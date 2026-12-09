@@ -6,10 +6,16 @@ active: true
 
 # The three project sets learners pick from. Key → title. Briefs live in projects/<key>/brief.md.
 projects:
-  project-1: "Junior: Leave Management System"
-  project-2: "Mid: Recruitment System"
-  project-3: "Senior: Fleet Management with rule-based HR letters and a mobile API"
+  project-1: "Junior: Leave Management (about 2 hours)"
+  project-2: "Mid: Recruitment (about 3 hours)"
+  project-3: "Senior: Fleet Management with rule-based HR letters and a mobile API (about 3 hours)"
 
 # Rules for this module only (names from config/checker.env), e.g. the deadline.
 env:
+  # Set before the session, e.g. 2026-12-20T17:00:00+06:00: the last commit before it is checked.
   SUBMISSION_DEADLINE: ""
+  # A few hours of work: lighter limits than the defaults.
+  AIDLC_MIN_STORIES: "3"
+  README_MIN_WORDS: "100"
+  MIN_COVERAGE: "0"
+  DOCKER_REQUIRED: "false"

@@ -1,129 +1,88 @@
-# HR module · Project 2 (Mid): Recruitment System
+# HR module · Project 2 (Mid): Recruitment
 
-**Size:** two to three weeks · ~18 tables · 5 epics · ~30 stories
-**Goal:** a job opening is approved, published, applied for, moved through a pipeline, interviewed by a panel, and
-closed with an offer letter assembled from clauses chosen by conditions.
+**Time:** about 3 hours, with AI assistance.
+**Goal:** recruiters post jobs that go live and expire on schedule, candidates find them with search and filters
+and apply, recruiters filter applicants and move them through a controlled pipeline, interviews are scheduled
+without clashes, and an offer letter is assembled from clauses chosen by conditions.
 
-## 1. Users and roles
-| Role | Can |
+## Roles
+Recruiter and Interviewer (seed data); Candidate uses public endpoints without an account.
+
+## Must have
+### Job posts
+| ID | Requirement |
 |---|---|
-| Candidate | See open jobs, apply, see own application status (public pages, email link login) |
-| Recruiter | Create requisitions and jobs, manage candidates and pipeline, schedule interviews, draft letters |
-| Hiring Manager | Approve requisitions and offers, see candidates and scorecards for own jobs |
-| Interviewer | See assigned interviews, submit scorecards |
-| HR Admin | Users, stages, scorecard templates, letter templates and clauses, employment types |
+| RC-FR-01 | Recruiter creates and edits a job post: title, description, department, location, employment type (permanent, contract, intern), grade, salary min and max, number of openings, application deadline, skills (tags). |
+| RC-FR-02 | Job post status: Draft → Published → Closed. Only Published posts are public. Recruiter can close early or reopen a closed post with a new deadline. |
+| RC-FR-03 | A post closes by itself when its deadline passes, or when Hired reaches the number of openings. |
+| RC-FR-04 | Public job list with filters: keyword (title, description, skills), department, location, employment type, salary range, posted within (7, 30 days); sort by newest, deadline, salary; pagination. |
+| RC-FR-05 | Public job detail page by a readable slug (`/jobs/backend-engineer-dhaka`); unpublished or unknown slug answers 404. |
 
-## 2. Functional requirements
-### Epic A: Requisitions and jobs
-| ID | Requirement | Priority |
-|---|---|---|
-| RC-FR-01 | Recruiter raises a requisition (title, department, headcount, grade, employment type, budget range); the hiring manager approves or rejects it. | Must |
-| RC-FR-02 | An approved requisition becomes a job; recruiter publishes or closes it. | Must |
-| RC-FR-03 | Public careers page lists published jobs with search by department and location. | Must |
+### Applications
+| ID | Requirement |
+|---|---|
+| RC-FR-06 | Candidate applies to a published job: name, email, phone, years of experience, CV upload, optional cover note. |
+| RC-FR-07 | Recruiter lists applications with filters: job, stage, applied date range, years of experience range, minimum interview score, keyword (name or email); sort and pagination. |
+| RC-FR-08 | Recruiter adds notes to an application; a rejection asks for a reason from a fixed list (not qualified, salary, withdrew, other with text). |
+| RC-FR-09 | Per job: count of applications in each stage. |
 
-### Epic B: Applications
-| ID | Requirement | Priority |
-|---|---|---|
-| RC-FR-04 | Candidate applies with contact details, CV upload and answers to job-specific questions. | Must |
-| RC-FR-05 | Duplicate applications (same email, same job) are refused; the same candidate may apply to other jobs. | Must |
-| RC-FR-06 | Recruiter searches and filters candidates (job, stage, skills, date); pagination. | Must |
-| RC-FR-07 | Candidate sees status through an emailed magic link. | Should |
+### Pipeline, interviews, offer
+| ID | Requirement |
+|---|---|
+| RC-FR-10 | Pipeline stages: Applied, Screening, Interview, Offer, Hired, Rejected. Recruiter moves an application; every move is stored with who and when. |
+| RC-FR-11 | Recruiter schedules an interview: interviewer, start, end. |
+| RC-FR-12 | Interviewer gives a score and a comment. |
+| RC-FR-13 | Offer letter built from clauses; each clause may have a condition (`employment_type == contract` adds the contract term clause, `grade >= 5` adds the allowance clause). The letter can be downloaded. |
 
-### Epic C: Pipeline
-| ID | Requirement | Priority |
-|---|---|---|
-| RC-FR-08 | Kanban board per job; drag a card to move stage. | Must |
-| RC-FR-09 | Stages and allowed moves are configured by HR Admin (state machine). | Must |
-| RC-FR-10 | Every move records who, when and an optional note; history is visible on the candidate. | Must |
-| RC-FR-11 | Rejecting at any stage asks for a reason and queues a rejection email. | Must |
-
-### Epic D: Interviews
-| ID | Requirement | Priority |
-|---|---|---|
-| RC-FR-12 | Recruiter schedules an interview with a panel, time, place or video link; invitations are emailed. | Must |
-| RC-FR-13 | Each panel member fills a scorecard (criteria from a template, 1–5 score, comment). | Must |
-| RC-FR-14 | Hiring manager sees a scorecard summary once all panel members have submitted. | Must |
-
-### Epic E: Letters
-| ID | Requirement | Priority |
-|---|---|---|
-| RC-FR-15 | Letter types: interview invitation, rejection, offer, appointment. | Must |
-| RC-FR-16 | A template is an ordered list of clauses; a clause may carry a condition on candidate or offer fields (for example `employment_type == contract`, `grade >= 5`). | Must |
-| RC-FR-17 | HR configures leave types per employment type; offer and appointment letters include a generated leave table for that type. | Must |
-| RC-FR-18 | Rich text editor with letterhead; preview with sample data. | Must |
-| RC-FR-19 | Recruiter drafts an offer; hiring manager approves; the PDF is emailed through a background queue. | Must |
-| RC-FR-20 | Templates are versioned; each sent letter keeps the version and data it used. | Must |
-
-## 3. Business rules
+## Validation
 | ID | Rule |
 |---|---|
-| RC-BR-01 | A job cannot be published from an unapproved requisition. |
-| RC-BR-02 | Only moves allowed by the state machine succeed (for example no Applied to Hired). |
-| RC-BR-03 | An interviewer cannot be booked into two interviews that overlap. |
-| RC-BR-04 | CV must be PDF or DOCX, at most 5 MB; files are stored outside the database (object storage such as MinIO) and served through short-lived links. |
-| RC-BR-05 | An offer above the requisition's budget range needs the hiring manager's explicit approval note. |
-| RC-BR-06 | A clause whose condition fails is left out; a template with no clause for a required section cannot be saved. |
-| RC-BR-07 | A sent letter is immutable and stored with a hash; any change is detectable. |
-| RC-BR-08 | Hired closes the candidate's other open applications only if the recruiter confirms. |
+| RC-V-01 | Job title 3–100 characters; description required; salary min and max positive with min not greater than max; openings 1–100; grade a whole number 1–10; at most 10 skills, each at most 30 characters. |
+| RC-V-02 | Deadline is a valid future date when publishing; a Draft may have none, a Published post must have one. |
+| RC-V-03 | Candidate name required, at most 100 characters, Bangla accepted; email and phone in a valid format; years of experience 0–50. |
+| RC-V-04 | CV is PDF or DOCX, at most 5 MB, not empty; the type is checked from the file content, not only the extension. |
+| RC-V-05 | Filters: page at least 1, page size 1–50 (default 20); sort only from the allowed list; date and salary ranges with from not after to; an invalid filter answers 422, not 500. |
+| RC-V-06 | Interview end after start, start not in the past; score a whole number 1–5. |
 
-## 4. Key acceptance criteria
-- **RC-FR-16:** Given an offer with employment type contract and grade 6, when the letter is generated, then it
-  contains the contract term clause and the vehicle allowance clause, and not the probation clause for permanent staff.
-- **RC-FR-20:** Given a sent offer using template v2, when HR saves v3, then re-opening the sent offer shows v2 text unchanged.
-- **RC-BR-03:** Given an interviewer booked 10:00–11:00, when another interview 10:30–11:30 is scheduled with them,
-  then it is refused naming the clash.
+## Edge cases
+| ID | Case | Expected |
+|---|---|---|
+| RC-E-01 | Same email applies twice to the same job | Refused (409); applying to another job is fine |
+| RC-E-02 | Same email with different case or spaces (`A@x.com ` vs `a@x.com`) | Treated as the same email |
+| RC-E-03 | Apply to a Draft or Closed post, or one minute after the deadline | Refused |
+| RC-E-04 | Deadline is today, Bangladesh time | Open until the end of the day in the company's time zone; stored in UTC |
+| RC-E-05 | Hired count reaches openings | Post closes; further applications refused |
+| RC-E-06 | Edit salary or employment type of a Published post that already has applications | Your rule, written in the SRS (refuse, or allow with a change log), and tested |
+| RC-E-07 | Salary filter 50,000–80,000 and a post paying 40,000–60,000 | Matches (ranges overlap); the overlap rule is written in the SRS |
+| RC-E-08 | Keyword with different case, Bangla text, or SQL-like text (`' OR 1=1 --`) | Case-insensitive; Bangla works; the SQL-like text is just text |
+| RC-E-09 | Page beyond the last page, or filters with no match | Empty list with the total count, not an error |
+| RC-E-10 | Two posts with the same title and location | Slugs stay unique (`-2` suffix) |
+| RC-E-11 | Move that skips stages (Applied to Hired), or out of Hired or Rejected | Refused; allowed moves are a state machine written in the SRS |
+| RC-E-12 | Interviewer booked 10:00–11:00; new interview 11:00–12:00, and another 10:59–12:00 | First accepted (touching is not overlap), second refused naming the clash |
+| RC-E-13 | Two recruiters move the same application at the same time | One wins; the other gets 409 (version check) |
+| RC-E-14 | Grade exactly 5, and grade 4 | Allowance clause present for 5, absent for 4 |
+| RC-E-15 | Interviewer scores an interview not assigned to them | 403 |
 
-## 5. Non-functional requirements
-| ID | Requirement |
-|---|---|
-| RC-NFR-01 | Emails and PDFs are produced by a worker through a queue (for example Redis); the API never waits for them. Mailpit (or similar) catches mail in development. |
-| RC-NFR-02 | Public apply endpoint handles 50 requests per second for one minute without errors (k6 or similar). |
-| RC-NFR-03 | Audit log of every change to requisitions, stages, offers and templates. |
-| RC-NFR-04 | Unit coverage at least 70%; contract tests against the OpenAPI document. |
+## Out of scope
+Requisition approval, email sending, candidate accounts, scorecard templates, Kanban UI (an API with Swagger UI,
+or a simple list page, is enough).
 
-## 6. Data (minimum)
-user, department, employment_type, employment_type_leave, requisition, job, job_question, candidate, application,
-attachment, stage, stage_transition, stage_history, interview, panel_member, scorecard, letter_template,
-template_version, clause, clause_condition, offer, generated_letter, email_log, audit_log.
+## Common to every HR task
+- Built with AI assistance; you are responsible for every line: read it, test it, fix it.
+- Any stack: a REST API with an OpenAPI document (`docs/api/openapi.yaml`), a relational database (PostgreSQL or
+  MySQL) with migrations and invented seed data, `docker compose up` to start, `.env.example`, no secrets.
+- Errors: 422 with the list of invalid fields, 401 not signed in, 403 not allowed, 404 not found (also for
+  another user's or company's records), 409 conflict. The API enforces every rule, not only the UI.
+- Text is UTF-8 end to end: Bangla names and text save, list and print correctly.
+- Every validation rule and edge case below has at least one unit or API test, named after the case.
 
-## 7. Tests the trainer looks for
-- Table-driven tests for clause conditions (each employment type, both sides of a grade boundary).
-- State machine tests for every allowed and refused move.
-- End-to-end: apply, drag through stages, interview, scorecards, offer approved and emailed.
-- A trace matrix from every RC-FR and RC-BR to its tests.
+## Deliverables (all in `aidlc-docs/`, see the starter's `GUIDE.md`)
+1. With **BMAD** agents: requirement analysis, BRD, PRD, SRS, personas, epics, stories with Given/When/Then
+   acceptance criteria (at least one failure case per story).
+2. With **AWS AI-DLC**: execution plan, architecture with an architecture diagram and a sequence diagram, data
+   model with an ERD, code, then the build-and-test summary with a trace matrix (each requirement and edge case
+   to its test).
+3. A filled-in `README.md`; the rules in `ENGINEERING-RULES.md` for your stack (lint, tests, audit).
 
-## 8. Out of scope
-Job board integrations, background checks, mobile app.
-
----
-
-## Common requirements (every HR project)
-| ID | Requirement |
-|---|---|
-| C-01 | Any stack. A backend REST API described by an OpenAPI document, a web frontend (and a mobile app where stated) and a relational database (PostgreSQL or MySQL) with migrations and seed data. |
-| C-02 | `docker compose up` starts everything; a `.env.example` lists every setting with a safe default. No secret in the repository. |
-| C-03 | Every API route checks the caller's role; the API refuses what a role may not do, not only the UI. |
-| C-04 | Errors answer one JSON shape (`error`, `code`, field errors on validation); no stack traces in responses. |
-| C-05 | Passwords hashed (bcrypt or argon2); tokens expire; login is rate limited. |
-| C-06 | Seed data is invented (`acme`, `learner-1`, made-up figures); nothing real. |
-| C-07 | Lists are paginated and searchable; dates stored in UTC and shown in the user's time zone. |
-| C-08 | Unit, API and end-to-end tests run with one command (`make test` or the stack's usual one). |
-
-## Deliverables (BMAD for the business documents, AWS AI-DLC for structure and the rest, all in `aidlc-docs/`)
-Follow `GUIDE.md` from the starter kit. In order:
-1. With **BMAD** agents (Analyst, PM): requirement analysis, clarifying questions answered, **BRD**, **PRD**,
-   **SRS** (`inception/requirements/`).
-2. With **BMAD** agents (PM, PO or SM): personas, **epics**, **user stories with Given/When/Then acceptance
-   criteria** (`inception/user-stories/`).
-3. With **AI-DLC** from here on: execution plan (`inception/plans/`).
-4. Architecture with an **architecture diagram** and a **sequence diagram**, and a data model with an **ERD**
-   (`inception/application-design/`), as Mermaid blocks or images.
-5. Code, per-unit notes (`construction/<unit>/`), then the test plan, results and trace matrix
-   (`construction/build-and-test/build-and-test-summary.md`).
-
-Use this brief's IDs in your documents, stories and tests so every requirement traces to a test.
-
-## Engineering rules
-Follow `ENGINEERING-RULES.md` from the starter kit: clean code, the linter and formatter for your stack, unit tests
-with a coverage report, the dependency audit, security rules, a filled-in `README.md` and, for the backend, an
-OpenAPI document at `docs/api/openapi.yaml`.
+Suggested time: 30–40 minutes documents, 1.5–2 hours code and tests, 10 minutes README and push.
+Commit as you go; the last commit before the deadline is checked.
