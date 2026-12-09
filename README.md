@@ -1,621 +1,238 @@
-# GitHub Action Checker
-
-Checks every learner's project automatically, module after module, on free GitHub Actions.
-
-- Each **module** (HR this week, another module later) has **three project sets** (junior, mid, senior).
-- Each learner picks one set and builds it in **their own public repo**, in any stack.
-- This repo clones those repos (nothing is added to them), runs the same checks on all of them, and writes a
-  **scoreboard** per module.
-- No server, no paid account, no token. Your computer is needed once, to push this folder; after that
-  everything happens in the browser.
-
-How it is built and the full journey, with diagrams: [ARCHITECTURE.md](ARCHITECTURE.md). What learners submit
-and every permitted stack name: [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md).
-
-## Contents
-
-1. [How it works](#1-how-it-works)
-2. [Who does what](#2-who-does-what)
-3. [First-time setup (admin, about 15 minutes)](#3-first-time-setup-admin-about-15-minutes)
-4. [Every week: add a module](#4-every-week-add-a-module)
-5. [Add the learners](#5-add-the-learners)
-6. [Onboard a learner](#6-onboard-a-learner)
-7. [What is checked](#7-what-is-checked)
-8. [Tracks and stacks](#8-tracks-and-stacks)
-9. [Change the rules](#9-change-the-rules)
-10. [SonarCloud (optional)](#10-sonarcloud-optional)
-11. [Read the results](#11-read-the-results)
-12. [Troubleshooting](#12-troubleshooting)
-13. [Security and limits](#13-security-and-limits)
-14. [Repository layout](#14-repository-layout)
-15. [Maintaining the checker](#15-maintaining-the-checker)
-16. [বাংলায় সংক্ষেপে](#16-বাংলায়-সংক্ষেপে)
-
----
-
-## 1. How it works
-
-### The big picture
-
-```mermaid
-flowchart LR
-  subgraph learners["Learners: public repos, any stack"]
-    L1["learner-1/hr-leave"]
-    L2["learner-2/hr-recruitment"]
-    L3["learner-3/hr-fleet"]
-  end
-  subgraph checker["This repo (public)"]
-    M["modules/hr/<br/>module.yml<br/>submissions.yml<br/>projects/*/brief.md"]
-    C["config/settings.conf<br/>config/stacks.yml"]
-    W["GitHub Actions<br/>check-all workflow"]
-    S["SCOREBOARD.md<br/>modules/hr/SCOREBOARD.md"]
-  end
-  M --> W
-  C --> W
-  L1 -. "clone, read only" .-> W
-  L2 -. "clone, read only" .-> W
-  L3 -. "clone, read only" .-> W
-  W --> S
-  T(["Trainer"]) -->|"edits in the browser"| M
-  T -->|"reads"| S
-```
-
-### What one run does
-
-```mermaid
-flowchart TB
-  start(["Trigger: Run workflow, the daily schedule (18:00 UTC),<br/>or saving a file under modules/ or config/"]) --> plan
-  plan["plan<br/>read active modules and learners, validate them,<br/>skip repos with no new commit, build job lists"] --> scan & test & codeql & sonar
-  subgraph perlearner["For each learner, in parallel"]
-    scan["scan<br/>AI-DLC + BMAD + docs, lint,<br/>security, Docker, complexity, duplication"]
-    test["test<br/>install + unit tests + coverage<br/>(macOS for iOS)"]
-    codeql["codeql<br/>one job per language"]
-    sonar["sonar<br/>optional, needs a token"]
-  end
-  scan & test & codeql & sonar --> board["scoreboard<br/>merge new and saved results, write scoreboards<br/>and reports, commit them to main"]
-```
-
-### Timeline of a run
-
-```mermaid
-sequenceDiagram
-  actor Trainer
-  participant GH as GitHub Actions
-  participant Repo as Learner repo
-  participant Board as Scoreboards
-  Trainer->>GH: Run workflow (or schedule, or save submissions.yml)
-  GH->>GH: plan: read modules/*/submissions.yml
-  loop each learner, up to 20 jobs at once
-    GH->>Repo: clone read-only, move to the last commit before the deadline
-    GH->>GH: scan, test, codeql, sonar
-  end
-  GH->>Board: write SCOREBOARD.md files and commit
-  Trainer->>Board: open SCOREBOARD.md
-```
-
-### How it stays fast
-
-| Step | What saves time |
-|---|---|
-| Plan | Asks GitHub for each repo's latest commit (no clone). A learner with no new commit and no rule change keeps the saved result and gets no jobs |
-| Checkout | Jobs check out the exact commit the plan saw. Only the scan job (Gitleaks, deadline) takes full history with file contents; the others skip old file contents |
-| Scan | The tool images download in the background while the quick checks (AI-DLC, complexity, duplication) run |
-| Lint | `LINT_FLAVOR=auto` picks the MegaLinter image for the learner's stacks (for example `javascript`, `go`, `dotnetweb`), several GB smaller than the full image |
-| Tests | Packages (npm, pip, Composer, Go, Cargo, NuGet, Maven, Gradle, pub, Playwright browsers) are cached per learner and reused while the lock files stay the same |
-| Parallel | Every learner's scan, test, CodeQL and SonarCloud jobs run at the same time, up to 20 jobs |
-| Runs | A newer run cancels an older one still running |
-
----
-
-## 2. Who does what
-
-| Who | Does | Where |
-|---|---|---|
-| **Admin** (once) | Creates the public repo, pushes this folder, sets Actions permissions | GitHub settings |
-| **Trainer** (every module) | Creates the module, writes or reviews the briefs, lists the learners, sets the deadline, reads scoreboards | Browser: the Actions tab and the ✏️ edit button |
-| **Learner** | Copies `starter/` into a new public repo, builds the brief with BMAD and AI-DLC, pushes before the deadline | Their own repo |
-| **The checker** | Clones, checks and scores every repo; runs daily and on every change | GitHub Actions |
-
----
-
-## 3. First-time setup (admin, about 15 minutes)
-
-### Step 1 · Create the repo
-1. In your GitHub organisation (a free one works), click **New repository**.
-2. Name it, for example `gh-action-checker`, and choose **Public**: Actions minutes are free and unlimited only on
-   public repos. Do not add a README or `.gitignore`; this folder has them.
-
-### Step 2 · Push this folder
-```bash
-cd gh-action-checker
-```
-```bash
-git remote add origin https://github.com/<org>/gh-action-checker.git
-```
-```bash
-git push -u origin main
-```
-**Check:** the repo page shows `modules/`, `scripts/`, `starter/` and this README.
-
-### Step 3 · Allow the workflows to run and save
-1. Repo **Settings → Actions → General**.
-2. **Actions permissions:** *Allow all actions and reusable workflows*. The checks use public actions such as
-   `actions/setup-node` and `github/codeql-action`; if your organisation restricts this, ask its owner.
-3. **Workflow permissions:** *Read and write permissions* → **Save**. Without it everything runs, but the
-   scoreboard cannot be saved.
-4. Leave *Allow GitHub Actions to create and approve pull requests* **unticked**; nothing here needs it.
-
-### Step 4 · Try an empty run
-1. **Actions → check-all → Run workflow → Run workflow**.
-2. **Check:** within a minute or two the run is green with the notice *No learners to check yet*, and
-   `SCOREBOARD.md` was committed by `scoreboard-bot`.
-3. Pull before your next push from a computer (`git pull`), because the bot commits too.
-
-### Step 5 · Prepare the first module
-The HR module is ready in `modules/hr/`:
-- `module.yml`: title, week, the three project sets and the module's rules;
-- `projects/project-1..3/brief.md`: the briefs (junior, mid, senior);
-- `problem-statements.md`: the same three tasks told as stories, for the question set;
-- `submissions.yml`: sample learners, all `skip: true`.
-
-Set the deadline in `modules/hr/module.yml` (✏️ in the browser):
-```yaml
-env:
-  SUBMISSION_DEADLINE: "2026-12-20T17:00:00+06:00"   # the last commit before this time is checked
-```
-
-Then [add the learners](#5-add-the-learners). Setup is done.
-
----
-
-## 4. Every week: add a module
-
-```mermaid
-flowchart LR
-  A["Actions → new-module<br/>→ Run workflow"] --> B["Fill in key, title, week,<br/>project sets, stop older modules"]
-  B --> C["Bot commits<br/>modules/key/"]
-  C --> D["Write the briefs<br/>(✏️ in the browser)"]
-  D --> E["List the learners<br/>in submissions.yml"]
-  E --> F["Saving starts<br/>a check by itself"]
-```
-
-### In the browser (no computer needed)
-1. **Actions → new-module → Run workflow**.
-2. Fill in:
-
-   | Field | Example | Meaning |
-   |---|---|---|
-   | key | `sales` | Folder name: lowercase letters, digits, dashes |
-   | title | `Sales module` | Shown on the scoreboards |
-   | week | `Week 2` | Free text |
-   | projects | `3` | How many project sets |
-   | deactivate_others | ticked | Earlier modules stop running daily; their scoreboards stay |
-
-3. **Run workflow**. The run page links the files to fill in.
-4. Write `modules/sales/projects/project-1..3/brief.md` and the stories in `modules/sales/problem-statements.md`
-   (created from a template with the submission section). Adjust the limits in `module.yml` (`env:`).
-5. List the learners in `modules/sales/submissions.yml`. Saving starts a check.
-
-### Or on a computer
-```bash
-python3 scripts/new_module.py sales "Sales module" --week "Week 2" --deactivate-others
-```
-Then commit and push. `--projects 4` makes four sets.
-
-Project keys (`project-1` …) can be renamed in `module.yml`, for example to `junior`, `mid`, `senior`. Learners'
-`project:` must use the same keys, and the folders under `projects/` must match.
-
----
-
-## 5. Add the learners
-
-Learners send their filled-in `SUBMISSION.md` (from the starter). Copy its YAML block into
-`modules/<module>/submissions.yml` (✏️ in the browser). Every field, every permitted stack name and examples per
-project: [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md). One entry per learner:
-
-```yaml
-submissions:
-  - name: Learner One                  # shown on the scoreboard
-    repo: learner-one/hr-leave         # or https://github.com/learner-one/hr-leave (must be public)
-    project: project-1                 # a key from module.yml
-    track: code                        # code | design | service-desk
-    stack: node                        # one app at the repo root
-
-  - name: Learner Two
-    repo: learner-two/hr-recruitment
-    project: project-2
-    parts:                             # several apps in folders
-      - { path: api, stack: dotnet }
-      - { path: web, stack: angular }
-
-  - name: Learner Three
-    repo: learner-three/hr-fleet
-    project: project-3
-    stack: go
-    env: { MIN_COVERAGE: "60" }        # a rule for this learner only
-```
-
-| Field | Required | Meaning |
-|---|---|---|
-| `name` | yes | Shown on the scoreboard; also used to run one learner |
-| `repo` | yes | `owner/name` or a full GitHub URL; must be public |
-| `project` | yes | A key from the module's `projects:` |
-| `track` | no (default `code`) | `code`, `design` or `service-desk` ([tracks](#8-tracks-and-stacks)) |
-| `stack` | for code | One or a list from `config/stacks.yml`; everyday names work (`.NET`, `Vue.js`, `golang`) |
-| `parts` | instead of `stack` | Several apps, each with `path` and `stack` |
-| `ref` | no | Branch or tag to check (otherwise the default branch) |
-| `install` / `test` | no | Own commands, run at the repo root |
-| `env` | no | Rule changes for this learner only |
-| `skip` | no | `true` leaves the entry out |
-
-Mistakes (unknown stack, project or setting, bad repo link) appear in the scoreboard's *mistakes* section; the
-other learners still run.
-
----
-
-## 6. Onboard a learner
-
-Give each learner two things: **the `starter/` folder** and **their brief** (or problem statement).
-
-```mermaid
-flowchart TB
-  A["1 · New public repo,<br/>copy everything from starter/"] --> B["2 · npx bmad-method install,<br/>commit the _bmad/ folder"]
-  B --> C["3 · BMAD agents write the business docs:<br/>requirement analysis, BRD, PRD, SRS,<br/>personas, epics, stories"]
-  C --> D["4 · AWS AI-DLC from workflow planning:<br/>execution plan, architecture and ERD,<br/>code, tests, build-and-test summary"]
-  D --> E["5 · README, OpenAPI, lint,<br/>tests, dependency audit"]
-  E --> F["6 · Fill in SUBMISSION.md, push before<br/>the deadline, send the repo link"]
-```
-
-What the starter holds:
-
-| File or folder | Purpose |
-|---|---|
-| `GUIDE.md` | What to deliver, in which stage, where, and how it is checked |
-| `ENGINEERING-RULES.md` | Clean code, API, tests, security and git rules; per stack the linter, test framework, coverage report, audit and OpenAPI tool |
-| `README.md` | The project README template |
-| `SUBMISSION.md` | The form the learner fills in and sends: name, repo, project, track, stack |
-| `aidlc-docs/` | Templates for every document, with `<…>` lines to replace |
-| `.aidlc/aidlc-rules/` | AWS AI-DLC rules v1.0.1 (MIT-0 licence in `.aidlc/LICENSE`) |
-| `.gitignore`, `.gitattributes`, `.editorconfig` | Ignore list for every stack and AI tool; LF line endings; shared editor settings |
-| `.env.example` | Invented placeholder settings; copy to `.env`, which is never committed |
-| `.pre-commit-config.yaml` | Optional: blocks a secret or private key before it reaches git history |
-| `Makefile.example` | Optional custom install and test commands |
-
-Who writes what:
-
-| Documents | Written with | Saved in `aidlc-docs/` |
-|---|---|---|
-| Requirement analysis, BRD | BMAD Analyst | `inception/requirements/` |
-| PRD, SRS | BMAD PM (with the Architect) | `inception/requirements/` |
-| Personas, epics, stories with Given/When/Then | BMAD PM, PO or SM | `inception/user-stories/` |
-| Execution plan | AWS AI-DLC | `inception/plans/` |
-| Architecture (with diagrams), data model (ERD) | AWS AI-DLC | `inception/application-design/` |
-| Per-unit notes, build-and-test summary, trace matrix | AWS AI-DLC | `construction/` |
-
-An untouched starter never passes: template lines (`<…>`) fail the AI-DLC check until they are replaced.
-
----
-
-## 7. What is checked
-
-| Check | Tool | Passes when |
-|---|---|---|
-| **AI-DLC, BMAD and docs** | `scripts/aidlc_check.py` | Every required document exists with no template lines; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; architecture and data model headings; an architecture diagram and an ERD (Mermaid or image); enough stories, each with a Given/When/Then criterion; BMAD installed (`_bmad/` or `.bmad-core/`) and each business document names its BMAD agent; `README.md` long enough with Setup, Usage and Tests; backend stacks commit an OpenAPI document |
-| **Lint** | MegaLinter (image picked per stack) | No lint errors; the report lists every linter and its error count |
-| **Unit tests** | The stack's own test command, per part | Every part (stack and folder) passes; the report shows tests passed, failed and skipped, coverage and time per part (fails below `MIN_COVERAGE` when set) |
-| **Security** | Gitleaks, Trivy, Semgrep | No secret in the git history; no fixable HIGH or CRITICAL dependency issue; no risky code pattern |
-| **Docker** | `docker compose`, `docker build` | Docker files, if any, are valid and build (optionally start and answer a URL). No Docker shows "no Docker" and costs nothing, unless `DOCKER_REQUIRED=true` |
-| **Code quality** | CodeQL, lizard, jscpd | No CodeQL errors; few functions above complexity 15; duplication under 5% |
-| **SonarCloud** (optional) | SonarCloud | The quality gate passes |
-
-Each check ends as ✅ **pass**, ❌ **fail**, or 🟡 **partial** when its parts are independent and only some passed:
-unit tests (some stacks or folders pass), lint (some linters clean), security (some tools clean) and code quality
-(some tools pass). The AI-DLC check is a gate: pass or fail, with every item listed.
-
-**Score** = ✅ counts 1, 🟡 counts ½, divided by the checks that apply. "n/a" (not in the track, no Docker,
-SonarCloud off) never counts against anyone. "All checks pass" needs ✅ everywhere.
-
-### Compared with SonarQube
-
-| | SonarCloud | This checker without SonarCloud |
-|---|---|---|
-| Account or token | needed | none |
-| Bugs, security | yes | CodeQL, Semgrep |
-| Vulnerable dependencies, leaked secrets | limited | Trivy, Gitleaks |
-| Code smells | strong | CodeQL quality queries, MegaLinter |
-| Complexity, duplication, coverage | yes | lizard, jscpd, `scripts/coverage.py` |
-| A–E ratings, dashboard, trends | yes | no (scoreboard table; history in git) |
-| AI-DLC, BMAD, Docker, all learners in one table | no | yes |
-| Judges whether the design is *good* | no | no; it checks the design is written and drawn |
-
-Both can run together: see [SonarCloud](#10-sonarcloud-optional).
-
----
-
-## 8. Tracks and stacks
-
-| Track | For | Checks |
-|---|---|---|
-| `code` | Any stack below | All |
-| `design` | UX-UI | AI-DLC (plus files in `design/`), lint, security |
-| `service-desk` | Service desk | AI-DLC (plus 300 words of process docs in `docs/`), lint, security |
-
-Supported stacks (`config/stacks.yml`): Node, React, Vue, Angular, React Native, .NET, PHP, Go, Rust, Python,
-Java, Kotlin, Android, iOS (macOS runner), Flutter, Playwright, Cypress, static. CodeQL has no PHP or Dart; those
-still get every other check.
-
-Which test command runs (first match wins):
-1. `install:` / `test:` in the learner's entry;
-2. the repo's own `Makefile` targets `install` and `test`;
-3. the stack's commands from `config/stacks.yml`, run in each part's folder.
-
-To add a stack, add an entry to `config/stacks.yml` (aliases, toolchain, install, test, CodeQL language).
-
----
-
-## 9. Change the rules
-
-Every rule is a setting with a safe default in `config/settings.conf` (public, no secrets). It can be changed at
-four levels; the most specific wins:
-
-```mermaid
-flowchart LR
-  A["config/settings.conf<br/>everyone, in git"] --> B["Repo Variables<br/>everyone, no commit"]
-  B --> C["module.yml env:<br/>one module"]
-  C --> D["learner env:<br/>one learner"]
-  D --> R(["Setting used"])
-```
-
-| Level | Where | Typical use |
-|---|---|---|
-| 1 | `config/settings.conf` | Defaults for everyone |
-| 2 | Repo **Settings → Secrets and variables → Actions → Variables** (same name) | A change without a commit |
-| 3 | `env:` in `modules/<module>/module.yml` | A module's deadline and limits |
-| 4 | `env:` in one learner's entry | An exception for one person |
-
-A misspelt setting name is reported as a mistake, never silently ignored.
-
-### Settings you will use most
-
-| Setting | Default | What it does |
-|---|---|---|
-| `SUBMISSION_DEADLINE` | empty (latest commit) | ISO time; each repo's last commit before it is checked |
-| `TRACK_CODE` | `aidlc,lint,test,security,docker,quality,sonar` | Which checks a track runs |
-| `MIN_COVERAGE` | `0` | Fails tests below this line coverage % |
-| `AIDLC_MIN_STORIES` | `5` | Stories needed, each with a Given/When/Then criterion |
-| `AIDLC_DIAGRAMS` | `architecture,data-model` | Diagrams the design must contain |
-| `BMAD_REQUIRED` | `true` | BMAD installed and named in business documents |
-| `README_MIN_WORDS` | `150` | README length |
-| `API_DOCS_STACKS` | backend stacks | Stacks that must commit an OpenAPI document |
-| `LINT_FLAVOR` | `auto` | Smallest MegaLinter image for the learner's stacks; or name one (`all`, `cupcake`, `javascript` …) |
-| `SECURITY_TOOLS` | `gitleaks,trivy,semgrep` | Security tools to run |
-| `TRIVY_SEVERITY` | `HIGH,CRITICAL` | Dependency severities that fail |
-| `QUALITY_TOOLS` | `codeql,complexity,duplication` | Quality tools to run |
-| `COMPLEXITY_MAX` | `15` | Complexity limit per function |
-| `DUPLICATION_MAX_PERCENT` | `5` | Copy-paste limit |
-| `DOCKER_REQUIRED` | `false` | `true` fails repos without Docker |
-| `DOCKER_SMOKE` / `DOCKER_SMOKE_URL` | `false` / `http://localhost:8080/` | Start the app and call a URL |
-| `SONAR_ENABLED` | `true` | Runs only when a token exists too |
-
-The HR module already lowers some limits for a few hours of work (3 stories, 100-word README, no coverage
-floor); see `modules/hr/module.yml`.
-
----
-
-## 10. SonarCloud (optional)
-
-Off until a token exists. One free account and one token cover every learner and module.
-
-1. **sonarcloud.io → Log in with GitHub** (a personal account is enough).
-2. **+ → Create new organization → create one manually**, free plan. Note the organization **key**.
-3. **My Account → Security → Generate token**.
-4. In this repo, **Settings → Secrets and variables → Actions**:
-   - **Secrets → New repository secret:** `SONAR_TOKEN` = the token;
-   - **Variables → New repository variable:** `SONAR_ORGANIZATION` = the key.
-5. Run check-all. Each learner gets a public SonarCloud project `gac_<module>--<learner>` (created
-   automatically) and a SonarCloud column on the scoreboard. Learners need no account.
-
-The token never reaches learner code: the scanner runs in its own container and builds nothing. C# needs a build,
-so .NET-only repos show n/a (CodeQL still checks C#). `SONAR_BUILD_DOTNET=true` builds .NET next to the token
-(kept out of the build's environment), at your own risk. `SONAR_ENABLED=false` turns SonarCloud off.
-
----
-
-## 11. Read the results
-
-| Where | Shows |
-|---|---|
-| `SCOREBOARD.md` | Every module: learners, average score, how many pass everything |
-| `modules/<module>/SCOREBOARD.md` | One row per learner; a checks overview (how many ✅ 🟡 ❌ per check); results by stack (test runs, tests passed and failed, average coverage, lint) |
-| `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard |
-| `modules/<module>/scoreboard.csv` | One row per learner with every status and reason, for a spreadsheet |
-| `modules/<module>/results/<learner>.json` | Saved results, so unchanged repos are not checked again |
-| Actions → check-all → a run | Each job; open a red one for its full log. Lint reports are attached as `lint-report-<learner>` |
-
-A module scoreboard looks like this (invented data):
-
-| Learner | Project | Stack | AI-DLC | Lint | Tests | Security | Docker | Quality | SonarCloud | Score |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Learner One | project-1 | php, vue | ❌ | 🟡 | 🟡 1/2 61.5% | 🟡 | no Docker | ✅ | n/a | 2.5/5 |
-| Learner Two | project-3 | go | ✅ | ✅ | ✅ 82.0% | ✅ | ✅ | ✅ | n/a | 6/6 |
-
-✅ pass · 🟡 partial · ❌ fail · ⚠️ no result (the job did not finish) · n/a does not apply. "🟡 1/2 61.5%" means
-one of two parts passed its tests, with 61.5% line coverage overall.
-
-And in Learner One's report, unit tests by stack:
-
-| Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time |
-|---|---|---|---|---|---|---|---|
-| php (api) | php | ✅ | 18 | 0 | 0 | 70.2% | 41s |
-| vue (web) | vue | ❌ | 4 | 2 | 0 | 40.0% | 22s |
-
-Test counts are read from each stack's own output (Jest, Vitest, pytest, dotnet test, PHPUnit, Go, Cargo, Maven,
-Flutter, Playwright, Cypress, Karma, xcodebuild) or from JUnit XML reports (Gradle); "test count not read" means
-the output had none of these.
-
-Run part of it by hand: **Actions → check-all → Run workflow** with `module` = `hr` for one module, `only` = a
-learner's name for one learner (always checked again; the scoreboard is not saved), and `force` to check everyone
-again even without new commits.
-
----
-
-## 12. Troubleshooting
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| Run green, but no learners checked | Every entry has `skip: true`, or the module is not `active` | Remove `skip`, or run with `module` = its key |
-| **scoreboard** job red at *Save it* | Workflow permissions are read-only | [Step 3](#step-3--allow-the-workflows-to-run-and-save): Read and write |
-| `git push` from your computer rejected | The bot committed a scoreboard since your last pull | `git pull --rebase`, then push |
-| A learner listed under *mistakes* | Unknown stack, project or setting, or a bad repo link | Fix the entry; the message names the field |
-| Every job of one learner red at the checkout step | Repo is private, renamed or deleted | Learner makes it public, or fix `repo:` |
-| Tests red: no test command | Stack not recognised, or an unusual setup | Set `stack`/`parts`, add a `Makefile`, or `install:`/`test:` in the entry |
-| AI-DLC red: template lines left | Starter documents not filled in | Learner replaces every `<…>` line |
-| AI-DLC red: BMAD not installed | `_bmad/` not committed | Learner runs `npx bmad-method install` and commits the folder |
-| Security red: secret found | A key or `.env` was committed at some point | Learner rotates the secret; deleting the file is not enough (history) |
-| A run was cancelled | A newer run started; only one runs at a time | Wait for the latest run |
-| A learner was not checked again | No new commit and no rule change since the saved result | Run with `force`, or `only` = their name |
-| Unit tests show "test count not read" | The test runner printed no summary the checker knows | Results still count; add a JUnit XML reporter for counts |
-| Actions do not start at all | Organisation policy blocks Actions or third-party actions | Ask the organisation owner to allow them for this repo |
-
----
-
-## 13. Security and limits
-
-- **Workflow hardening** (details in [SECURITY.md](SECURITY.md)): least-privilege permissions per job; every
-  action pinned to a commit SHA and kept current by Dependabot; tool images pinned to versions; checkouts keep no
-  credentials, and the push token is used for the push only; inputs reach scripts as environment variables;
-  zizmor audit clean.
-- **No secrets in files.** `config/settings.conf` holds public settings only. The one secret, `SONAR_TOKEN`, lives
-  in GitHub Secrets. `.gitignore` keeps `.env` files out; the learners' starter `.gitignore` does the same.
-- **Learner code is isolated.** Jobs that run learner code get a read-only token and no secrets, so they cannot
-  change this repo. Only the scoreboard job can write, and it runs no learner code.
-- **Public repos only.** Private learner repos would need a read token, a private checker repo and paid Actions
-  minutes; CodeQL and SonarCloud are not free on private code. Not built.
-- **Capacity.** Up to 20 jobs at once (5 on macOS); unlimited runs on a public repo. A first full run of 14
-  learners takes roughly 20–40 minutes; later runs check only learners with new commits.
-- **Dependency caches** are kept per learner, so one learner's packages never reach another learner's job.
-- **Honest limits.** The checker proves documents exist, rules are followed and tests pass. It cannot judge
-  whether a design is good, and a learner who wants to fake their own tests can. Review the work too.
-
----
-
-## 14. Repository layout
-
-```
-README.md                           setup and daily use
-ARCHITECTURE.md                     diagrams, structure, full journey
-SUBMISSION-FORMAT.md                what learners submit: fields, permitted stack names, examples
-modules/
-  hr/                               one module
-    module.yml                      title, week, active, project sets, module rules
-    projects/project-1..3/brief.md  briefs (junior, mid, senior)
-    problem-statements.md           the tasks as stories
-    submissions.yml                 the learners
-    SCOREBOARD.md, scoreboard.csv   results (written by the bot)
-    reports/<learner>.md            one detailed report per learner (bot)
-    results/<learner>.json          saved results for incremental runs (bot)
-  _template/                        copied for a new module
-SCOREBOARD.md                       index of every module
-config/
-  settings.conf                     every rule and its default (public)
-  stacks.yml                        per stack: tools, commands, CodeQL language, runner
-starter/                            what learners copy into their repo
-.github/
-  workflows/check-all.yml           the checks
-  workflows/new-module.yml          creates a module from the browser
-  actions/toolchain/                installs Node, .NET, PHP, Go, Rust, Python, Java, Flutter as needed
-scripts/
-  submissions.py                    reads modules, learners, settings, stacks
-  matrix.py                         learners → job lists; only new commits or changed rules
-  state.py                          saved results, fingerprints, remote commit lookup
-  checks.py                         runs one check for one learner
-  test_check.py                     unit tests per part, with counts, coverage and time
-  test_report.py                    reads test counts from every stack's output or JUnit XML
-  scan_tools.py                     MegaLinter (per linter, flavour per stack), Gitleaks, Trivy, Semgrep
-  aidlc_check.py                    AI-DLC, BMAD, diagrams, stories, README, OpenAPI
-  docker_check.py                   Docker files valid, build, optional start
-  coverage.py                       reads lcov, Cobertura, JaCoCo, Clover, OpenCover, Go coverage
-  sonar.py                          optional SonarCloud
-  scoreboard.py                     results → scoreboards, overview, results by stack
-  report.py                         one detailed report per learner
-  new_module.py                     creates a module
-  config.py                         settings layers
-.aidlc/aidlc-rules/                 AWS AI-DLC rules, for work on the checker itself (MIT-0, .aidlc/LICENSE)
-.github/dependabot.yml              weekly updates of the pinned actions
-.github/zizmor.yml                  accepted workflow-audit findings, with reasons
-SECURITY.md                         secrets, workflow controls, what to do after a leak
-.pre-commit-config.yaml             optional local checks: Gitleaks, ruff, actionlint
-.gitignore, .gitattributes, .editorconfig
-```
-
----
-
-## 15. Maintaining the checker
-
-Check one learner repo locally (Python 3 with PyYAML), from the `scripts/` folder:
+# Acme Leave Management
+
+A leave management API and small web page for Acme Textiles (120 employees). Employees apply for leave and see the
+working days a request will use before they submit. Managers approve or reject only their own team's requests. Balances
+stay correct, and every approved request can be downloaded as a letter. It replaces paper forms and chat messages.
+
+## Features
+
+- Leave types (name, days per year) created, edited and listed by managers (LM-FR-01).
+- A yearly balance per employee, leave type and year; entitlement, used, pending and available are shown (LM-FR-02).
+- Apply for leave with a working-day preview; weekends are not counted (LM-FR-03).
+- Own requests and balances; cancel a pending request (LM-FR-04).
+- Approve or reject with a comment, only for your own direct reports; approval reduces the balance (LM-FR-05, LM-FR-06).
+- A leave letter in HTML from one template, with Bangla names and reasons printed correctly (LM-FR-07).
+- A static web page at `/` and Swagger UI at `/api/docs` (LM-FR-08).
+- One error format for every failure, with a field list for validation errors (401, 403, 404, 409, 422).
+
+## Tech stack
+
+| Part     | Choice                                     | Why                                                                                       |
+| -------- | ------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Backend  | Node.js 22, NestJS 11, TypeScript `strict` | Modules, guards and validation pipes fit the role and rule checks                         |
+| Frontend | One static page, plain JavaScript and CSS  | The brief asks for a small page or Swagger; no build step, no inline scripts (strict CSP) |
+| Database | SQLite with Prisma (SQL migrations)        | One file, no server; an in-process lock plus a transaction keeps balances correct         |
+| Auth     | JWT (HS256) and bcrypt                     | Seeded users, no sign-up                                                                  |
+| Tests    | Jest, Supertest, real SQLite files         | Each suite gets a copy of a migrated, seeded template file; no server, no Docker          |
+| Quality  | ESLint, Prettier, `npm audit`              | Rules in `ENGINEERING-RULES.md`                                                           |
+
+## Architecture
+
+A single NestJS application. Controllers call services; services hold the rules; repositories are the only code that
+touches the database. Modules: auth, employees, leave-types, balances, leave-requests, approvals, letters, web, health.
+Pending requests reserve balance; approval moves the days from reserved to used in one transaction, run one at a time (in-process lock, Prisma transaction, SQLite single writer). A
+request across the year end is split by working days over both years. The full design, sequence diagrams and data model:
+[`aidlc-docs/inception/application-design/application-design.md`](aidlc-docs/inception/application-design/application-design.md)
+and [`data-model.md`](aidlc-docs/inception/application-design/data-model.md).
+
+## Getting started
+
+### Prerequisites
+
+Node.js 22 or newer and npm. Nothing else: the database is a SQLite file created by `npm run setup`
+(`prisma/data/leave.db`). No Docker and no database server.
+
+### Setup
 
 ```bash
-python3 -m pip install pyyaml
+npm install                 # also runs prisma generate
+cp .env.example .env        # then set JWT_SECRET to 32+ characters (generate one below)
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+npm run setup               # applies the migrations and loads the seed data
+npm run build && npm start  # or: npm run start:dev
 ```
+
+Open:
+
+- Web page: `http://localhost:3000/`
+- Swagger UI: `http://localhost:3000/api/docs`
+- Health check: `http://localhost:3000/health`
+
+### Seeded logins
+
+Invented users from `src/seed/seed-data.ts`. The shared development password is `DEV_SEED_PASSWORD` in that file (it is
+not repeated here).
+
+| Email                                  | Role     |
+| -------------------------------------- | -------- |
+| `farhana.rahman@acme-textiles.example` | manager  |
+| `tanvir.ahmed@acme-textiles.example`   | manager  |
+| `nusrat.jahan@acme-textiles.example`   | manager  |
+| `rakib.hasan@acme-textiles.example`    | employee |
+| `sumaiya.akter@acme-textiles.example`  | employee |
+| `michael.turner@acme-textiles.example` | employee |
+| `emily.carter@acme-textiles.example`   | employee |
+| `zahid.islam@acme-textiles.example`    | employee |
+
+### Why SQLite
+
+The brief names PostgreSQL or MySQL; SQLite is a deliberate choice for this delivery, so that anyone can clone, run and
+test it with `npm install` and nothing else. It is acceptable here because the load is small and every multi-step change
+(apply, approve, reject, cancel) runs through `UnitOfWork.runExclusive`: an in-process mutex, a Prisma interactive
+transaction, and SQLite's single writer (WAL mode and a busy timeout are set at start-up). The no-overspend rule is also a
+`CHECK` constraint. The no-overlap rule (LM-E-03) is checked in the leave-request repository inside that same exclusive
+unit. This is safe for one API process; several API processes on one file are not supported.
+
+### Moving to PostgreSQL later
+
+Change `provider` in `prisma/schema.prisma` to `postgresql` and `DATABASE_URL` to a PostgreSQL URL, regenerate the
+migrations (keep the check constraints from `prisma/migrations/*_constraints`), restore row locks (`SELECT ... FOR UPDATE`
+in the `lock*` repository methods) and optionally an exclusion constraint for overlap, and run tests against a PostgreSQL
+service.
+
+### Environment variables
+
+All are read and validated at start-up (`src/config/app-config.ts`); a bad value stops the app with a clear message.
+`.env.example` lists every one of them except `NODE_ENV`.
+
+| Name                        | Purpose                                                               | Default                                   |
+| --------------------------- | --------------------------------------------------------------------- | ----------------------------------------- |
+| `DATABASE_URL`              | SQLite file URL (required)                                            | `file:./data/leave.db` in `.env.example`  |
+| `JWT_SECRET`                | Signing secret, at least 32 characters (required)                     | placeholder in `.env.example`; replace it |
+| `JWT_EXPIRES_IN`            | Token lifetime such as `30m`, `8h`, `7d`                              | `8h`                                      |
+| `WEEKEND_DAYS`              | Weekend days, codes or names, comma separated                         | `FRI,SAT`                                 |
+| `TZ`                        | IANA time zone used to decide what "today" is                         | `Asia/Dhaka`                              |
+| `PORT`                      | HTTP port                                                             | `3000`                                    |
+| `CORS_ORIGINS`              | Comma separated allowed browser origins; empty means same-origin only | empty                                     |
+| `BODY_LIMIT`                | Largest request body                                                  | `100kb`                                   |
+| `LOGIN_RATE_LIMIT`          | Login attempts allowed per window and client address                  | `10`                                      |
+| `LOGIN_RATE_WINDOW_SECONDS` | Length of that window                                                 | `60`                                      |
+| `NODE_ENV`                  | `development`, `test` or `production`                                 | `development`                             |
+
+## Usage
+
+Open `http://localhost:3000/` for the web page or `http://localhost:3000/api/docs` for Swagger UI (try the calls
+there with the Authorize button). The OpenAPI document is `docs/api/openapi.yaml`.
+
+### Seeded users
+
+All data is invented. Every seeded account uses one development password, defined in `src/seed/seed-data.ts` (stored
+only as a bcrypt hash in the database) and also given in `aidlc-docs/construction/web-smoke-checklist.md`. It is for
+local development only; never use it anywhere else.
+
+| Email                                | Name            | Role                                | Manager |
+| ------------------------------------ | --------------- | ----------------------------------- | ------- |
+| farhana.rahman@acme-textiles.example | Farhana Rahman  | Director (manager role, no manager) | none    |
+| tanvir.ahmed@acme-textiles.example   | Tanvir Ahmed    | Manager (production)                | Farhana |
+| nusrat.jahan@acme-textiles.example   | Nusrat Jahan    | Manager (merchandising)             | Farhana |
+| rakib.hasan@acme-textiles.example    | রাকিব হাসান     | Employee                            | Tanvir  |
+| sumaiya.akter@acme-textiles.example  | সুমাইয়া আক্তার    | Employee                            | Tanvir  |
+| michael.turner@acme-textiles.example | Michael Turner  | Employee                            | Nusrat  |
+| emily.carter@acme-textiles.example   | Emily Carter    | Employee                            | Nusrat  |
+| zahid.islam@acme-textiles.example    | মোঃ জাহিদ ইসলাম | Employee                            | Nusrat  |
+
+Leave types: Annual (20 days), Sick (10), Casual (7), Unpaid (30). Balances exist for the current and the next year.
+
+### Main API calls
+
+Base path `/api/v1`. Set `DEV_PASSWORD` to the seed password first.
+
 ```bash
-cd scripts && python3 aidlc_check.py /path/to/learner-repo code api
+# 1. Sign in as an employee and keep the token
+TOKEN=$(curl -s localhost:3000/api/v1/auth/login -H 'Content-Type: application/json' \
+  -d "{\"email\":\"rakib.hasan@acme-textiles.example\",\"password\":\"$DEV_PASSWORD\"}" | jq -r .token)
+
+# 2. My balances, then the leave types
+curl -s localhost:3000/api/v1/balances -H "Authorization: Bearer $TOKEN"
+curl -s localhost:3000/api/v1/leave-types -H "Authorization: Bearer $TOKEN"
+
+# 3. Preview the working days, then apply (use a leaveTypeId from step 2 and a future date)
+curl -s localhost:3000/api/v1/leave-requests/preview -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"leaveTypeId":"TYPE_ID","fromDate":"2027-03-07","toDate":"2027-03-11"}'
+curl -s localhost:3000/api/v1/leave-requests -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"leaveTypeId":"TYPE_ID","fromDate":"2027-03-07","toDate":"2027-03-11","reason":"পারিবারিক কাজ"}'
+
+# 4. My requests, and cancel a pending one
+curl -s localhost:3000/api/v1/leave-requests -H "Authorization: Bearer $TOKEN"
+curl -s -X POST localhost:3000/api/v1/leave-requests/REQUEST_ID/cancel -H "Authorization: Bearer $TOKEN"
+
+# 5. As the manager (tanvir.ahmed@..., token in MANAGER_TOKEN): inbox, approve or reject, letter
+curl -s localhost:3000/api/v1/leave-requests/inbox -H "Authorization: Bearer $MANAGER_TOKEN"
+curl -s -X POST localhost:3000/api/v1/leave-requests/REQUEST_ID/approve -H "Authorization: Bearer $MANAGER_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"comment":"Enjoy the break."}'
+curl -s -X POST localhost:3000/api/v1/leave-requests/REQUEST_ID/reject -H "Authorization: Bearer $MANAGER_TOKEN" \
+  -H 'Content-Type: application/json' -d '{"comment":"Peak week, please move it."}'
+curl -s localhost:3000/api/v1/leave-requests/REQUEST_ID/letter -H "Authorization: Bearer $TOKEN" -o letter.html
 ```
+
+| Method and path                                                     | Who                      | Purpose                                    |
+| ------------------------------------------------------------------- | ------------------------ | ------------------------------------------ |
+| `POST /api/v1/auth/login`                                           | public                   | Token and user                             |
+| `GET /api/v1/me`, `GET /api/v1/auth/me`                             | any                      | Current employee                           |
+| `GET /api/v1/leave-types`                                           | any                      | List leave types                           |
+| `POST /api/v1/leave-types`, `PATCH /api/v1/leave-types/{id}`        | manager                  | Create, edit                               |
+| `GET /api/v1/balances?year=`                                        | any                      | Own balances                               |
+| `POST /api/v1/leave-requests/preview`                               | any                      | Working days per year, no data stored      |
+| `POST /api/v1/leave-requests`, `GET /api/v1/leave-requests?status=` | any                      | Apply, list own                            |
+| `POST /api/v1/leave-requests/{id}/cancel`                           | owner                    | Cancel a pending request                   |
+| `GET /api/v1/leave-requests/inbox`                                  | manager                  | Requests of own reports                    |
+| `POST /api/v1/leave-requests/{id}/approve`, `.../reject`            | manager                  | Decide with a comment (required on reject) |
+| `GET /api/v1/leave-requests/{id}/letter`                            | owner or owner's manager | HTML letter, approved only                 |
+| `GET /health`                                                       | public                   | Liveness and database check                |
+
+## Running tests
+
 ```bash
-cd scripts && MODULE=hr python3 matrix.py
+npm test             # all unit and API suites with coverage; needs nothing else
+npm run lint         # ESLint
+npm run build        # strict TypeScript build
+npm audit --audit-level=high
+npm run openapi:export   # regenerate docs/api/openapi.yaml
 ```
 
-Lint the workflows and scripts, audit the workflows and scan for secrets before pushing (or once:
-`pre-commit install`, see `.pre-commit-config.yaml`):
-```bash
-docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest
-```
-```bash
-docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:latest --offline .github
-```
-```bash
-docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --no-banner
-```
-```bash
-docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/astral-sh/ruff:latest check --line-length 120 scripts
-```
+API tests start the real Nest application on a real SQLite file, copied from a template database that jest's global setup
+migrates and seeds once, so they run anywhere Node runs. Latest run: 248 tests in 17 suites pass, 92.7% line coverage (`coverage/lcov.info`). `npm audit` shows 20
+moderate and no high or critical findings. Details and the requirement-to-test trace matrix:
+[`aidlc-docs/construction/build-and-test/build-and-test-summary.md`](aidlc-docs/construction/build-and-test/build-and-test-summary.md).
+The web page is checked by hand with `aidlc-docs/construction/web-smoke-checklist.md`.
 
-MegaLinter's full image is several GB; let GitHub run it rather than pulling it locally.
+## Decisions
 
----
+- **Weekend is Friday and Saturday** (Bangladesh), set by `WEEKEND_DAYS`. Public holidays and half days are not modelled.
+- **Year end:** a request such as 28 December to 3 January is split by working days across both years' balances; it is
+  refused (422) if either year is short.
+- **Pending reserve:** pending requests hold days (available = entitlement - used - pending); approval turns the reserve
+  into used days; reject and cancel release it.
+- **403 or 404:** a manager who decides their own request or a non-report's request gets 403 (LM-E-05); any other user
+  who asks for someone else's request, balance or letter gets 404 so that its existence is not revealed.
+- Changing a leave type's days per year does not alter balances that already exist.
+- Dates are date-only and "today" is judged in `Asia/Dhaka`.
 
-## 16. বাংলায় সংক্ষেপে
+## Limits and out of scope
 
-**এটা কী:** একটা public GitHub repo, যেটা প্রতিটা শিক্ষার্থীর repo নিজে নিজে চেক করে আর মডিউল ধরে scoreboard বানায়। কোনো server বা টাকা লাগে না। আপনার PC শুধু প্রথমবার push করতে লাগে।
+Holidays calendar, half days, carry-forward, attendance and email are out of scope. There is no sign-up or password
+reset (users are seeded). Docker and a CI workflow are not included (SQLite needs no database service). Dependency audit findings are moderate
+only. The web page has no automated browser test.
 
-**প্রথমবার (admin):**
-1. GitHub-এ একটা **public** repo খুলুন, এই ফোল্ডার push করুন।
-2. Settings → Actions → General:
-   - **Allow all actions**;
-   - **Read and write permissions**, তারপর Save।
-3. Actions → check-all → Run workflow। সবুজ হলে setup ঠিক আছে।
-4. `modules/hr/module.yml`-এ deadline বসান।
-5. `modules/hr/submissions.yml`-এ শিক্ষার্থীদের লিখুন: নাম, repo, project, stack।
+## Project structure
 
-**প্রতি সপ্তাহে (trainer, শুধু ব্রাউজারে):**
-1. Actions → new-module → Run workflow, key আর title দিন।
-2. ✏️ চেপে brief আর শিক্ষার্থীর তালিকা লিখুন। সেভ করলেই চেক শুরু হবে।
-3. `SCOREBOARD.md` খুলে ফল দেখুন।
+| Folder                  | Holds                                                                                                                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/`                  | The NestJS application, one folder per module (auth, employees, leave-types, balances, leave-requests, approvals, letters, web, health, common, config, database, seed) |
+| `public/`               | The static web page (`index.html`, `app.js`, `styles.css`)                                                                                                              |
+| `prisma/`               | `schema.prisma`, SQL migrations and the seed script                                                                                                                     |
+| `test/`                 | API suites (`*.e2e-spec.ts`); unit specs sit next to the code as `src/**/*.spec.ts`                                                                                     |
+| `docs/api/openapi.yaml` | The API contract, exported from the code                                                                                                                                |
+| `aidlc-docs/`           | AI-DLC records: requirements, stories, design, audit log, build and test summary                                                                                        |
 
-**শিক্ষার্থী:**
-1. `starter/` কপি করে নিজের public repo বানাবে।
-2. `npx bmad-method install` চালিয়ে BMAD বসাবে।
-3. BMAD দিয়ে ব্যবসার ডকুমেন্ট লিখবে: BRD, PRD, SRS, story।
-4. AI-DLC দিয়ে design, ERD, কোড আর test করবে।
-5. `SUBMISSION.md` ভরবে (নাম, repo, project, stack), deadline-এর আগে push করে repo link পাঠাবে।
+## AI-assisted development
 
-**কোন stack-এর নাম চলে:** `SUBMISSION-FORMAT.md`-এ পুরো তালিকা আর প্রতিটা প্রজেক্টের YAML উদাহরণ আছে। শিক্ষার্থীর পাঠানো YAML অংশটা `submissions.yml`-এ কপি করলেই হবে।
+This project was built with AI assistance (Claude) following AI-DLC and BMAD documents. Requirement and design documents
+were drafted directly by AI agents; the BMAD agent skills were not loaded (each file names its BMAD agent role). The
+honest step-by-step record is in `aidlc-docs/audit.md`; stages and status are in `aidlc-docs/aidlc-state.md`.
 
-**নিয়ম বদলানো:** চারটা জায়গায় করা যায়: `config/settings.conf` (সবার), GitHub Variables (commit ছাড়া), `module.yml`-এর `env:` (এক মডিউল), শিক্ষার্থীর `env:` (একজন)।
+## AI-DLC records
 
-**রিপোর্ট:** scoreboard-এ নামের ওপর চাপলে পুরো রিপোর্ট: প্রতিটা stack আর ফোল্ডারে কতটা test পাস, ফেল, skip, coverage, কোন linter-এ কত error, কোন security tool কী পেল। কিছু অংশ পাস হলে 🟡 partial (score-এ ½)।
-
-**দ্রুত চলে:** যার repo-তে নতুন commit নেই, তাকে আবার চেক করে না; আগের ফল থাকে। সবাইকে আবার চেক করতে Run workflow-এ `force` টিক দিন।
-
-**নিরাপত্তা:** কোনো ফাইলে secret নেই। SonarCloud token থাকে শুধু GitHub Secrets-এ। শিক্ষার্থীর কোড এই repo বদলাতে পারে না।
-
-**সমস্যা হলে:** [Troubleshooting](#12-troubleshooting) টেবিল দেখুন।
+Requirements, stories, design and test results: `aidlc-docs/`.

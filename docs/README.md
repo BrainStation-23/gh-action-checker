@@ -1,0 +1,1 @@
+- The database is a SQLite file; there is no Docker setup. Tests run on real SQLite files and need no server.
