@@ -1,5 +1,5 @@
-"""Settings: config/checker.env, then GitHub repo Variables (VARS_JSON), then the process environment, then one
-submission's `env:`. Later wins. Every key must exist in checker.env, so a typo is reported, not ignored."""
+"""Settings: config/settings.conf, then GitHub repo Variables (VARS_JSON), then the process environment, then one
+submission's `env:`. Later wins. Every key must exist in settings.conf, so a typo is reported, not ignored."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULTS = ROOT / "config" / "checker.env"
+DEFAULTS = ROOT / "config" / "settings.conf"
 
 
 class Settings(dict[str, str]):

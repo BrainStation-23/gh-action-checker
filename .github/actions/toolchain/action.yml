@@ -15,38 +15,41 @@ runs:
   using: composite
   steps:
     - if: inputs.node != ''
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node }}
     - if: inputs.dotnet != ''
-      uses: actions/setup-dotnet@v4
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: ${{ inputs.dotnet }}
     - if: inputs.php != ''
-      uses: shivammathur/setup-php@v2
+      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
       with:
         php-version: ${{ inputs.php }}
         tools: composer
         coverage: pcov
     - if: inputs.go != ''
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version: ${{ inputs.go }}
+    # rustup is on every GitHub runner; no third-party action needed.
     - if: inputs.rust != ''
-      uses: dtolnay/rust-toolchain@master
-      with:
-        toolchain: ${{ inputs.rust }}
-        components: clippy
+      shell: bash
+      env:
+        RUST: ${{ inputs.rust }}
+      run: |
+        rustup toolchain install "$RUST" --profile minimal --component clippy
+        rustup default "$RUST"
     - if: inputs.python != ''
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: ${{ inputs.python }}
     - if: inputs.java != ''
-      uses: actions/setup-java@v4
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
         distribution: temurin
         java-version: ${{ inputs.java }}
     - if: inputs.flutter != ''
-      uses: subosito/flutter-action@v2
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
       with:
         channel: ${{ inputs.flutter }}

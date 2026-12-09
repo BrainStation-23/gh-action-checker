@@ -1,0 +1,10 @@
+# Accepted findings of zizmor (workflow security audit), each with its reason.
+rules:
+  secrets-outside-env:
+    # SONAR_TOKEN is optional and a repo secret, so check-all can tell whether SonarCloud is on before any job
+    # starts. It reaches only the sonar job's scanner container, never learner code.
+    ignore:
+      - check-all.yml
+  self-repository:
+    # ./.github/actions/toolchain is the documented local-action syntax that actionlint also checks.
+    disable: true

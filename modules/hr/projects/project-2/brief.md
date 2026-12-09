@@ -48,7 +48,7 @@ Recruiter and Interviewer (seed data); Candidate uses public endpoints without a
 | ID | Case | Expected |
 |---|---|---|
 | RC-E-01 | Same email applies twice to the same job | Refused (409); applying to another job is fine |
-| RC-E-02 | Same email with different case or spaces (`A@x.com ` vs `a@x.com`) | Treated as the same email |
+| RC-E-02 | Same email with different case or spaces (`A@example.com ` vs `a@example.com`) | Treated as the same email |
 | RC-E-03 | Apply to a Draft or Closed post, or one minute after the deadline | Refused |
 | RC-E-04 | Deadline is today, Bangladesh time | Open until the end of the day in the company's time zone; stored in UTC |
 | RC-E-05 | Hired count reaches openings | Post closes; further applications refused |
@@ -86,3 +86,7 @@ or a simple list page, is enough).
 
 Suggested time: 30–40 minutes documents, 1.5–2 hours code and tests, 10 minutes README and push.
 Commit as you go; the last commit before the deadline is checked.
+
+## How to submit
+Fill in `SUBMISSION.md` (from the starter) with your name, repo, project and stack, commit it, and send the repo
+link to the trainer. Permitted stack names and examples: `SUBMISSION-FORMAT.md` in the checker repo.

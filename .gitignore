@@ -1,11 +1,51 @@
 # The checker repo itself. Learner repos get starter/.gitignore.
 
+# Secrets: tokens go in GitHub Secrets, never in files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*token*.txt
+*.secret
+credentials*.json
+
+# AI assistants and agent tools: personal settings, local skills, caches and logs
+.claude/
+CLAUDE.local.md
+.cursor/
+.windsurf/
+.codex/
+.gemini/
+.kiro/
+.continue/
+.aider*
+.roo/
+.cline/
+.clinerules/
+.augment/
+.opencode/
+.qwen/
+.trae/
+.junie/
+.amazonq/
+.agents/
+.skills/
+*.local.md
+
 # OS and editors
 .DS_Store
+._*
 Thumbs.db
+desktop.ini
 .idea/
 .vscode/
+*.code-workspace
+.history/
 *.swp
+*.swo
 *~
 
 # Python (scripts, local runs)
@@ -16,24 +56,24 @@ venv/
 .ruff_cache/
 .mypy_cache/
 .pytest_cache/
+.coverage
+htmlcov/
 
-# Secrets: tokens go in GitHub Secrets, never in files
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-*.p12
-*token*.txt
+# Node (npx jscpd and other tools run locally)
+node_modules/
+npm-debug.log*
 
 # What a local or CI run leaves behind (CI cleans up by itself)
-work/
-results/
-sarif/
-jscpd-report/
-megalinter-reports/
-coverage.tgz
-coverage-files.txt
-report/
+/work/
+/results/
+/sarif/
+/jscpd-report/
+/megalinter-reports/
+/coverage.tgz
+/coverage-files.txt
+/report/
+scripts/SCOREBOARD.md
+*.log
 
-# Kept: SCOREBOARD.md and modules/*/SCOREBOARD.md, modules/*/scoreboard.csv (written by the workflow)
+# Kept (written by the workflow): SCOREBOARD.md, modules/*/SCOREBOARD.md, modules/*/scoreboard.csv,
+# modules/*/reports/*.md, modules/*/results/*.json.

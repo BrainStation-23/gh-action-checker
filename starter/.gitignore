@@ -53,10 +53,44 @@ __pycache__/
 *.py[cod]
 megalinter-reports/
 
+# AI assistants and agent tools: personal settings, generated agent files, local skills, caches and logs.
+# Commit _bmad/ (the checker needs it) and your documents in aidlc-docs/; BMAD can regenerate the rest.
+.claude/
+CLAUDE.local.md
+.cursor/
+.windsurf/
+.codex/
+.gemini/
+.kiro/
+.continue/
+.aider*
+.roo/
+.cline/
+.clinerules/
+.augment/
+.opencode/
+.qwen/
+.trae/
+.junie/
+.amazonq/
+.agents/
+.skills/
+*.local.md
+_bmad/**/*.user.toml
+_bmad/**/*.user.yaml
+
 # OS and editors
 .DS_Store
+._*
 Thumbs.db
+desktop.ini
 .idea/
 .vscode/
+*.code-workspace
+.history/
 *.swp
+*.swo
+*~
 *.log
+npm-debug.log*
+yarn-error.log*

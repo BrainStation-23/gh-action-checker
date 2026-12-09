@@ -10,7 +10,7 @@ projects:
   project-2: "Mid: Recruitment (about 3 hours)"
   project-3: "Senior: Fleet Management with rule-based HR letters and a mobile API (about 3 hours)"
 
-# Rules for this module only (names from config/checker.env), e.g. the deadline.
+# Rules for this module only (names from config/settings.conf), e.g. the deadline.
 env:
   # Set before the session, e.g. 2026-12-20T17:00:00+06:00: the last commit before it is checked.
   SUBMISSION_DEADLINE: ""

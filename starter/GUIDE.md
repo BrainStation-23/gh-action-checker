@@ -124,11 +124,15 @@ The trainer's checker clones this repo and checks it. Keep the repo **public** a
 | AI-DLC | Every file in the table above exists with no template lines left; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; the requirement analysis has 80+ words; the design has Architecture and Data model headings, an architecture diagram and an ERD; stories have at least 5 "As a …" stories and as many "Given …" criteria; something is recorded under `construction/` |
 | Docs | `README.md` has 150+ words and Setup, Usage and Tests sections; backend projects commit an OpenAPI document |
 | Lint | Your code is clean for its language (MegaLinter) |
-| Unit tests | Tests pass with your stack's usual command; coverage report written (see `ENGINEERING-RULES.md`) |
+| Unit tests | Each part (stack and folder) passes with its usual command; coverage report written (see `ENGINEERING-RULES.md`). Your report shows tests passed, failed and skipped per part |
 | Security | No secret in the git history, no high or critical vulnerable dependency, no risky code pattern |
 | Docker | Optional: if you add a `Dockerfile` or `compose.yml`, it must build |
 | Code quality | No serious CodeQL finding, no very complex function, little copy-paste |
 | SonarCloud | Only if the trainer turned it on: the quality gate passes |
+
+Results: ✅ pass, 🟡 partial (some parts, linters or tools passed; counts ½), ❌ fail. Click your name on the
+module scoreboard for your full report: every check, why it failed, tests by stack, lint by linter, security by tool.
+The checker re-checks your repo after every new commit.
 
 Design track (UX-UI): also put screens, a prototype or a Figma link file in `design/`.
 Service-desk track: write your process (tickets, priorities, SLAs, escalation) in `docs/`, 300+ words.
@@ -152,5 +156,19 @@ aidlc-docs/                 AI-DLC records (documents only, no code)
     build-and-test/         build-and-test-summary.md
 docs/api/openapi.yaml       backend API contract
 design/                     design track only
-README.md  GUIDE.md  ENGINEERING-RULES.md  .env.example  .gitignore
+README.md  GUIDE.md  ENGINEERING-RULES.md  SUBMISSION.md  .env.example  .gitignore  .gitattributes
+.editorconfig  .pre-commit-config.yaml
 ```
+
+Copy `.env.example` to `.env` for your own settings. Optional but recommended: `pip install pre-commit &&
+pre-commit install` once, so `.pre-commit-config.yaml` stops a secret before it is committed.
+
+`.gitignore` already keeps out secrets, dependencies, build output, editor files and AI assistant folders
+(`.claude/`, `.cursor/`, local skills and settings). Commit `_bmad/` and `aidlc-docs/`; never commit `.env`.
+
+## 6. Submit
+1. Fill in `SUBMISSION.md`: your name, repo, project, track and stack (permitted names are listed there).
+2. Tick its checklist, commit and push before the deadline.
+3. Send the repo link to the trainer. The trainer adds you to the checker; your result appears on the module's
+   scoreboard, with the reason for every failed check.
+

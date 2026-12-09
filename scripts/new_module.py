@@ -42,9 +42,11 @@ def main() -> int:
     module = re.sub(r"projects:\n(?:  .*\n)+", lambda _: f"projects:\n{listing}\n", module)
     for field, value in (("title", args.title), ("week", args.week or "-")):
         line = f"{field}: {json.dumps(value, ensure_ascii=False)}"
-        module = re.sub(rf"^{field}:.*$", lambda _, line=line: line, module, flags=re.M)
+        module = re.sub(rf"^{field}:.*$", lambda _, line=line: line, module, flags=re.MULTILINE)
     (target / "module.yml").write_text(module, encoding="utf-8")
     shutil.copyfile(template / "submissions.yml", target / "submissions.yml")
+    stories = (template / "problem-statements.md").read_text(encoding="utf-8")
+    (target / "problem-statements.md").write_text(stories.replace("MODULE_TITLE", args.title), encoding="utf-8")
     brief = (template / "projects" / "project-1" / "brief.md").read_text(encoding="utf-8")
     for number, key in enumerate(projects, start=1):
         (target / "projects" / key).mkdir(parents=True)
@@ -56,7 +58,7 @@ def main() -> int:
             path = other / "module.yml"
             if other == target or other.name.startswith("_") or not path.is_file():
                 continue
-            path.write_text(re.sub(r"^active:.*$", "active: false", path.read_text(), flags=re.M), encoding="utf-8")
+            path.write_text(re.sub(r"^active:.*$", "active: false", path.read_text(), flags=re.MULTILINE), encoding="utf-8")
     print(f"Created modules/{args.key}. Next: write the briefs in modules/{args.key}/projects/*/brief.md, "
           f"list the learners in modules/{args.key}/submissions.yml, then commit and push.")
     return 0

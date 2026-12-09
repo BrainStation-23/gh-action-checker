@@ -294,18 +294,6 @@ All subsequent rule detail file references (e.g., `common/process-overview.md`, 
 
 **Focus**: Determine HOW to build it
 
-**NON-NEGOTIABLE for any generated controller**: no controller action may reach
-the user as a 500. Any call to a service, action or external system is wrapped in
-try/catch; the catch calls `report($e)` and answers with a readable translated
-message — a `ValidationException` on the field when the person can correct the
-input, a redirect-back with a message for an operational refusal (no stock, a
-gateway timeout, an address a courier cannot use). Where the invariant is knowable
-at request time it is validated in the FormRequest, so it fails on the field
-before any service runs; a rule declared `nullable` in the request while the
-service treats it as required is the defect this exists to prevent. Code
-generation is not complete until every controller action in the unit satisfies
-this.
-
 **Stages in CONSTRUCTION PHASE**:
 - Per-Unit Loop (executes for each unit):
   - Functional Design (CONDITIONAL, per-unit)

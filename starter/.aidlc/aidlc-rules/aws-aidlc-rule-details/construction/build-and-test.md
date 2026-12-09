@@ -358,9 +358,3 @@ Present completion message in this structure:
 
 ---
 ```
-
-## Project rule: where tests live
-Tests live only in the `tests/` folders (`codes/backend/tests`, `codes/frontend/tests`, `tools/e2e`), never beside application code (`internal/`, `src/`, `resources/`). When generating or reporting build-and-test instructions, point at those paths, and treat a stray test file in an application folder as a failed build.
-
-## Project rule: where tests live
-Tests live only in the `tests/` folders (`codes/backend/tests`, `codes/frontend/tests`, `tools/e2e`), never beside application code (`internal/`, `src/`, `resources/`). When generating or reporting build-and-test instructions, point at those paths, and treat a stray test file in an application folder as a failed build.

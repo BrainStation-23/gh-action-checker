@@ -1,0 +1,18 @@
+# Keeps the pinned GitHub Actions (commit SHAs) up to date with weekly pull requests. Review each one before
+# merging: a new action version changes how learners are checked.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/toolchain
+    schedule:
+      interval: weekly
+    # A new release waits a week first, so a compromised version is usually caught before it reaches here.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci

@@ -5,6 +5,7 @@
 #   project: a key from module.yml projects (project-1 junior | project-2 mid | project-3 senior)
 #   track:   code | design | service-desk (default code)
 #   stack:   one or more of config/stacks.yml, e.g. angular  or  [dotnet, angular]
+#            (permitted names and examples: SUBMISSION-FORMAT.md)
 #   parts:   for a repo with several apps in folders, instead of stack:
 #              - { path: api, stack: dotnet }
 #              - { path: web, stack: angular }

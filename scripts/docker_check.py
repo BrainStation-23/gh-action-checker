@@ -49,10 +49,13 @@ def _env_files(folder: Path) -> None:
 
 
 def _answers(url: str, wait: float) -> bool:
+    if not url.startswith(("http://", "https://")):
+        print(f"DOCKER_SMOKE_URL must be an http(s) address, not {url!r}")
+        return False
     deadline = time.monotonic() + wait
     while time.monotonic() < deadline:
         try:
-            with urllib.request.urlopen(url, timeout=5) as answer:
+            with urllib.request.urlopen(url, timeout=5) as answer:  # nosec B310 - http(s) checked above
                 if answer.status < 500:
                     return True
         except (urllib.error.URLError, OSError):
@@ -65,7 +68,7 @@ def _compose(entry: Entry, path: Path, shell: Shell, timeout: float | None) -> O
     settings = entry.settings
     folder = path.parent
     _env_files(folder)
-    base = f"docker compose -f {shlex.quote(path.name)} -p lnd-check"
+    base = f"docker compose -f {shlex.quote(path.name)} -p gac-check"
     if shell(f"{base} config -q", cwd=folder) != 0:
         return "fail", f"{path.name} is not valid (docker compose config)"
     if settings.switch("DOCKER_BUILD") and shell(f"{base} build", cwd=folder, timeout=timeout) != 0:
@@ -90,7 +93,7 @@ def _dockerfiles(entry: Entry, root: Path, paths: list[Path], shell: Shell, time
     built = []
     for number, path in enumerate(paths[:MAX_DOCKERFILES]):
         _env_files(path.parent)
-        command = f"docker build -f {shlex.quote(str(path))} -t lnd-check-{number} {shlex.quote(str(path.parent))}"
+        command = f"docker build -f {shlex.quote(str(path))} -t gac-check-{number} {shlex.quote(str(path.parent))}"
         if shell(command, cwd=root, timeout=timeout) != 0:
             return "fail", f"{path.relative_to(root)}: docker build failed"
         built.append(str(path.relative_to(root)))

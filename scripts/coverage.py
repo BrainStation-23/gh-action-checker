@@ -6,11 +6,11 @@ from __future__ import annotations
 import os
 import re
 import sys
-import xml.etree.ElementTree as ElementTree
 from pathlib import Path
+from xml.etree import ElementTree
 
 SKIP = {"node_modules", ".git", "Pods", "vendor", ".gradle", "megalinter-reports"}
-XML_NAMES = re.compile(r"(coverage.*\.xml|cobertura.*\.xml|jacoco.*\.xml|clover\.xml|.*opencover.*\.xml)$", re.I)
+XML_NAMES = re.compile(r"(coverage.*\.xml|cobertura.*\.xml|jacoco.*\.xml|clover\.xml|.*opencover.*\.xml)$", re.IGNORECASE)
 Pair = tuple[int, int]
 
 
@@ -43,8 +43,22 @@ def _counter(element: ElementTree.Element | None, covered: str, total: str) -> P
     return int(float(element.get(covered, 0))), int(float(element.get(total, 0)))
 
 
+MAX_XML_BYTES = 64 * 1024 * 1024
+
+
+def parse_xml(path: Path) -> ElementTree.Element:
+    """Parses a report the learner's repo produced. Such files are untrusted: anything declaring a DTD or entities
+    (the way to entity-expansion and external-entity attacks) or larger than 64 MB is refused."""
+    if path.stat().st_size > MAX_XML_BYTES:
+        raise ValueError(f"{path.name} is larger than {MAX_XML_BYTES} bytes")
+    data = path.read_bytes()
+    if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
+        raise ValueError(f"{path.name} declares a DTD or entities")
+    return ElementTree.fromstring(data)  # nosec B314 - DTDs and entities refused above
+
+
 def _xml(path: Path) -> Pair:
-    root = ElementTree.parse(path).getroot()
+    root = parse_xml(path)
     if root.tag == "CoverageSession":
         return _counter(root.find("Summary"), "visitedSequencePoints", "numSequencePoints")
     if root.tag == "report":

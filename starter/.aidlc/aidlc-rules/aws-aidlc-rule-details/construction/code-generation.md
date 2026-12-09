@@ -182,11 +182,6 @@ This stage generates code for each unit of work through two integrated parts:
 - **Greenfield multi-unit (microservices)**: `{unit-name}/src/`, `{unit-name}/tests/`
 - **Greenfield multi-unit (monolith)**: `src/{unit-name}/`, `tests/{unit-name}/`
 
-### Where tests live (project rule, overrides the structure patterns above)
-- **Tests are never written in an application folder.** Backend: `codes/backend/tests/{Unit,Feature,Integration,support,fixtures}/`, mirroring `app/` paths. Frontend: `codes/frontend/tests/{Unit,Feature,support,fixtures}/`. End to end: `tools/e2e/`. Runners: `codes/runners/tests/`.
-- **Never** create `test_*.py`, `*_test.py`, `conftest.py`, `*.test.ts(x)`, `*.spec.ts(x)`, `__tests__/`, `__mocks__/` or snapshot files under `app/`, `bootstrap/`, `config/`, `routes/`, `database/`, `packages/*/src/`, `apps/*/src/` or any other application folder. `tests/Unit/support/guards/test_stray_tests.py` fails the build on it.
-- Code Generation plans name the test path from the first step; before finishing a unit, run `find codes -path '*/tests' -prune -o \( -name 'test_*.py' -o -name '*_test.py' -o -name 'conftest.py' -o -name '*.test.ts*' -o -name '*.spec.ts*' -o -name '__tests__' \) -print` and move anything it finds.
-
 ### Brownfield File Modification Rules
 - Check if file exists before generating
 - If exists: Modify in-place (never create copies like `ClassName_modified.java`)

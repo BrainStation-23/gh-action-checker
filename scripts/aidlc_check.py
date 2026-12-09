@@ -3,7 +3,7 @@
 template lines), every question is answered, the design names and draws its architecture and data model, stories
 carry acceptance criteria, work reached construction, the README covers setup, usage and tests, and backend
 projects commit an OpenAPI document. The design track also needs a design folder, the service-desk track written
-docs. Limits come from config/checker.env.
+docs. Limits come from config/settings.conf.
 
 Usage: python3 aidlc_check.py <repo-root> [track] [api]
 """

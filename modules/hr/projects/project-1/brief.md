@@ -62,3 +62,7 @@ Holidays calendar, half days, carry forward, attendance, email.
 
 Suggested time: 30–40 minutes documents, 1.5–2 hours code and tests, 10 minutes README and push.
 Commit as you go; the last commit before the deadline is checked.
+
+## How to submit
+Fill in `SUBMISSION.md` (from the starter) with your name, repo, project and stack, commit it, and send the repo
+link to the trainer. Permitted stack names and examples: `SUBMISSION-FORMAT.md` in the checker repo.

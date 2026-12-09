@@ -14,3 +14,7 @@
 
 ## Done means
 <What the trainer will look at: AI-DLC records, working tests, a short demo.>
+
+## How to submit
+Fill in `SUBMISSION.md` (from the starter) with your name, repo, project and stack, commit it, and send the repo
+link to the trainer. Permitted stack names and examples: `SUBMISSION-FORMAT.md` in the checker repo.

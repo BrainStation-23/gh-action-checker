@@ -1,0 +1,9 @@
+# Same line endings on every computer; scripts and workflows break with CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tgz binary

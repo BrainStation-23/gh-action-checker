@@ -1,46 +1,321 @@
-# LND submission checker
+# GitHub Action Checker
 
-One public GitHub repo that checks every learner's project, module after module. Each module (HR this week,
-another module later) has three project sets; each learner picks one and works in their own **public** repo in
-any stack. The checker clones those repos (nothing is added to them), runs the same checks on all of them and
-writes a scoreboard per module. Everything runs on free GitHub-hosted runners: no server, no account, no token,
-and your own computer is only needed once, to push this folder. After that everything is done in the browser.
+Checks every learner's project automatically, module after module, on free GitHub Actions.
 
+- Each **module** (HR this week, another module later) has **three project sets** (junior, mid, senior).
+- Each learner picks one set and builds it in **their own public repo**, in any stack.
+- This repo clones those repos (nothing is added to them), runs the same checks on all of them, and writes a
+  **scoreboard** per module.
+- No server, no paid account, no token. Your computer is needed once, to push this folder; after that
+  everything happens in the browser.
+
+How it is built and the full journey, with diagrams: [ARCHITECTURE.md](ARCHITECTURE.md). What learners submit
+and every permitted stack name: [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md).
+
+## Contents
+
+1. [How it works](#1-how-it-works)
+2. [Who does what](#2-who-does-what)
+3. [First-time setup (admin, about 15 minutes)](#3-first-time-setup-admin-about-15-minutes)
+4. [Every week: add a module](#4-every-week-add-a-module)
+5. [Add the learners](#5-add-the-learners)
+6. [Onboard a learner](#6-onboard-a-learner)
+7. [What is checked](#7-what-is-checked)
+8. [Tracks and stacks](#8-tracks-and-stacks)
+9. [Change the rules](#9-change-the-rules)
+10. [SonarCloud (optional)](#10-sonarcloud-optional)
+11. [Read the results](#11-read-the-results)
+12. [Troubleshooting](#12-troubleshooting)
+13. [Security and limits](#13-security-and-limits)
+14. [Repository layout](#14-repository-layout)
+15. [Maintaining the checker](#15-maintaining-the-checker)
+16. [বাংলায় সংক্ষেপে](#16-বাংলায়-সংক্ষেপে)
+
+---
+
+## 1. How it works
+
+### The big picture
+
+```mermaid
+flowchart LR
+  subgraph learners["Learners: public repos, any stack"]
+    L1["learner-1/hr-leave"]
+    L2["learner-2/hr-recruitment"]
+    L3["learner-3/hr-fleet"]
+  end
+  subgraph checker["This repo (public)"]
+    M["modules/hr/<br/>module.yml<br/>submissions.yml<br/>projects/*/brief.md"]
+    C["config/settings.conf<br/>config/stacks.yml"]
+    W["GitHub Actions<br/>check-all workflow"]
+    S["SCOREBOARD.md<br/>modules/hr/SCOREBOARD.md"]
+  end
+  M --> W
+  C --> W
+  L1 -. "clone, read only" .-> W
+  L2 -. "clone, read only" .-> W
+  L3 -. "clone, read only" .-> W
+  W --> S
+  T(["Trainer"]) -->|"edits in the browser"| M
+  T -->|"reads"| S
 ```
-modules/hr/                         ← one folder per module
-  module.yml        title, week, active, the 3 project sets, module rules (deadline)
-  projects/project-1..3/brief.md    what each project set must build
-  submissions.yml   the learners: name, repo, project, track, stack
-        │
-        │  Actions → check-all → Run workflow  (or daily for active modules)
-        ▼
-┌──────────────────── for each learner, in parallel ─────────────────────┐
-│ scan     AI-DLC records · lint · security · Docker build ·             │
-│          complexity · duplication                                      │
-│ test     install + unit tests + coverage %   (macOS for iOS)           │
-│ codeql   bugs and risky code, one job per language                     │
-│ sonar    SonarCloud quality gate (optional, needs a token)             │
-└────────────────────────────────────────────────────────────────────────┘
-        ▼
-modules/hr/SCOREBOARD.md + scoreboard.csv      SCOREBOARD.md (index of all modules)
+
+### What one run does
+
+```mermaid
+flowchart TB
+  start(["Trigger: Run workflow, the daily schedule (18:00 UTC),<br/>or saving a file under modules/ or config/"]) --> plan
+  plan["plan<br/>read active modules and learners, validate them,<br/>skip repos with no new commit, build job lists"] --> scan & test & codeql & sonar
+  subgraph perlearner["For each learner, in parallel"]
+    scan["scan<br/>AI-DLC + BMAD + docs, lint,<br/>security, Docker, complexity, duplication"]
+    test["test<br/>install + unit tests + coverage<br/>(macOS for iOS)"]
+    codeql["codeql<br/>one job per language"]
+    sonar["sonar<br/>optional, needs a token"]
+  end
+  scan & test & codeql & sonar --> board["scoreboard<br/>merge new and saved results, write scoreboards<br/>and reports, commit them to main"]
 ```
 
-## What is checked
+### Timeline of a run
+
+```mermaid
+sequenceDiagram
+  actor Trainer
+  participant GH as GitHub Actions
+  participant Repo as Learner repo
+  participant Board as Scoreboards
+  Trainer->>GH: Run workflow (or schedule, or save submissions.yml)
+  GH->>GH: plan: read modules/*/submissions.yml
+  loop each learner, up to 20 jobs at once
+    GH->>Repo: clone read-only, move to the last commit before the deadline
+    GH->>GH: scan, test, codeql, sonar
+  end
+  GH->>Board: write SCOREBOARD.md files and commit
+  Trainer->>Board: open SCOREBOARD.md
+```
+
+### How it stays fast
+
+| Step | What saves time |
+|---|---|
+| Plan | Asks GitHub for each repo's latest commit (no clone). A learner with no new commit and no rule change keeps the saved result and gets no jobs |
+| Checkout | Jobs check out the exact commit the plan saw. Only the scan job (Gitleaks, deadline) takes full history with file contents; the others skip old file contents |
+| Scan | The tool images download in the background while the quick checks (AI-DLC, complexity, duplication) run |
+| Lint | `LINT_FLAVOR=auto` picks the MegaLinter image for the learner's stacks (for example `javascript`, `go`, `dotnetweb`), several GB smaller than the full image |
+| Tests | Packages (npm, pip, Composer, Go, Cargo, NuGet, Maven, Gradle, pub, Playwright browsers) are cached per learner and reused while the lock files stay the same |
+| Parallel | Every learner's scan, test, CodeQL and SonarCloud jobs run at the same time, up to 20 jobs |
+| Runs | A newer run cancels an older one still running |
+
+---
+
+## 2. Who does what
+
+| Who | Does | Where |
+|---|---|---|
+| **Admin** (once) | Creates the public repo, pushes this folder, sets Actions permissions | GitHub settings |
+| **Trainer** (every module) | Creates the module, writes or reviews the briefs, lists the learners, sets the deadline, reads scoreboards | Browser: the Actions tab and the ✏️ edit button |
+| **Learner** | Copies `starter/` into a new public repo, builds the brief with BMAD and AI-DLC, pushes before the deadline | Their own repo |
+| **The checker** | Clones, checks and scores every repo; runs daily and on every change | GitHub Actions |
+
+---
+
+## 3. First-time setup (admin, about 15 minutes)
+
+### Step 1 · Create the repo
+1. In your GitHub organisation (a free one works), click **New repository**.
+2. Name it, for example `gh-action-checker`, and choose **Public**: Actions minutes are free and unlimited only on
+   public repos. Do not add a README or `.gitignore`; this folder has them.
+
+### Step 2 · Push this folder
+```bash
+cd gh-action-checker
+```
+```bash
+git remote add origin https://github.com/<org>/gh-action-checker.git
+```
+```bash
+git push -u origin main
+```
+**Check:** the repo page shows `modules/`, `scripts/`, `starter/` and this README.
+
+### Step 3 · Allow the workflows to run and save
+1. Repo **Settings → Actions → General**.
+2. **Actions permissions:** *Allow all actions and reusable workflows*. The checks use public actions such as
+   `actions/setup-node` and `github/codeql-action`; if your organisation restricts this, ask its owner.
+3. **Workflow permissions:** *Read and write permissions* → **Save**. Without it everything runs, but the
+   scoreboard cannot be saved.
+4. Leave *Allow GitHub Actions to create and approve pull requests* **unticked**; nothing here needs it.
+
+### Step 4 · Try an empty run
+1. **Actions → check-all → Run workflow → Run workflow**.
+2. **Check:** within a minute or two the run is green with the notice *No learners to check yet*, and
+   `SCOREBOARD.md` was committed by `scoreboard-bot`.
+3. Pull before your next push from a computer (`git pull`), because the bot commits too.
+
+### Step 5 · Prepare the first module
+The HR module is ready in `modules/hr/`:
+- `module.yml`: title, week, the three project sets and the module's rules;
+- `projects/project-1..3/brief.md`: the briefs (junior, mid, senior);
+- `problem-statements.md`: the same three tasks told as stories, for the question set;
+- `submissions.yml`: sample learners, all `skip: true`.
+
+Set the deadline in `modules/hr/module.yml` (✏️ in the browser):
+```yaml
+env:
+  SUBMISSION_DEADLINE: "2026-12-20T17:00:00+06:00"   # the last commit before this time is checked
+```
+
+Then [add the learners](#5-add-the-learners). Setup is done.
+
+---
+
+## 4. Every week: add a module
+
+```mermaid
+flowchart LR
+  A["Actions → new-module<br/>→ Run workflow"] --> B["Fill in key, title, week,<br/>project sets, stop older modules"]
+  B --> C["Bot commits<br/>modules/key/"]
+  C --> D["Write the briefs<br/>(✏️ in the browser)"]
+  D --> E["List the learners<br/>in submissions.yml"]
+  E --> F["Saving starts<br/>a check by itself"]
+```
+
+### In the browser (no computer needed)
+1. **Actions → new-module → Run workflow**.
+2. Fill in:
+
+   | Field | Example | Meaning |
+   |---|---|---|
+   | key | `sales` | Folder name: lowercase letters, digits, dashes |
+   | title | `Sales module` | Shown on the scoreboards |
+   | week | `Week 2` | Free text |
+   | projects | `3` | How many project sets |
+   | deactivate_others | ticked | Earlier modules stop running daily; their scoreboards stay |
+
+3. **Run workflow**. The run page links the files to fill in.
+4. Write `modules/sales/projects/project-1..3/brief.md` and the stories in `modules/sales/problem-statements.md`
+   (created from a template with the submission section). Adjust the limits in `module.yml` (`env:`).
+5. List the learners in `modules/sales/submissions.yml`. Saving starts a check.
+
+### Or on a computer
+```bash
+python3 scripts/new_module.py sales "Sales module" --week "Week 2" --deactivate-others
+```
+Then commit and push. `--projects 4` makes four sets.
+
+Project keys (`project-1` …) can be renamed in `module.yml`, for example to `junior`, `mid`, `senior`. Learners'
+`project:` must use the same keys, and the folders under `projects/` must match.
+
+---
+
+## 5. Add the learners
+
+Learners send their filled-in `SUBMISSION.md` (from the starter). Copy its YAML block into
+`modules/<module>/submissions.yml` (✏️ in the browser). Every field, every permitted stack name and examples per
+project: [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md). One entry per learner:
+
+```yaml
+submissions:
+  - name: Learner One                  # shown on the scoreboard
+    repo: learner-one/hr-leave         # or https://github.com/learner-one/hr-leave (must be public)
+    project: project-1                 # a key from module.yml
+    track: code                        # code | design | service-desk
+    stack: node                        # one app at the repo root
+
+  - name: Learner Two
+    repo: learner-two/hr-recruitment
+    project: project-2
+    parts:                             # several apps in folders
+      - { path: api, stack: dotnet }
+      - { path: web, stack: angular }
+
+  - name: Learner Three
+    repo: learner-three/hr-fleet
+    project: project-3
+    stack: go
+    env: { MIN_COVERAGE: "60" }        # a rule for this learner only
+```
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | Shown on the scoreboard; also used to run one learner |
+| `repo` | yes | `owner/name` or a full GitHub URL; must be public |
+| `project` | yes | A key from the module's `projects:` |
+| `track` | no (default `code`) | `code`, `design` or `service-desk` ([tracks](#8-tracks-and-stacks)) |
+| `stack` | for code | One or a list from `config/stacks.yml`; everyday names work (`.NET`, `Vue.js`, `golang`) |
+| `parts` | instead of `stack` | Several apps, each with `path` and `stack` |
+| `ref` | no | Branch or tag to check (otherwise the default branch) |
+| `install` / `test` | no | Own commands, run at the repo root |
+| `env` | no | Rule changes for this learner only |
+| `skip` | no | `true` leaves the entry out |
+
+Mistakes (unknown stack, project or setting, bad repo link) appear in the scoreboard's *mistakes* section; the
+other learners still run.
+
+---
+
+## 6. Onboard a learner
+
+Give each learner two things: **the `starter/` folder** and **their brief** (or problem statement).
+
+```mermaid
+flowchart TB
+  A["1 · New public repo,<br/>copy everything from starter/"] --> B["2 · npx bmad-method install,<br/>commit the _bmad/ folder"]
+  B --> C["3 · BMAD agents write the business docs:<br/>requirement analysis, BRD, PRD, SRS,<br/>personas, epics, stories"]
+  C --> D["4 · AWS AI-DLC from workflow planning:<br/>execution plan, architecture and ERD,<br/>code, tests, build-and-test summary"]
+  D --> E["5 · README, OpenAPI, lint,<br/>tests, dependency audit"]
+  E --> F["6 · Fill in SUBMISSION.md, push before<br/>the deadline, send the repo link"]
+```
+
+What the starter holds:
+
+| File or folder | Purpose |
+|---|---|
+| `GUIDE.md` | What to deliver, in which stage, where, and how it is checked |
+| `ENGINEERING-RULES.md` | Clean code, API, tests, security and git rules; per stack the linter, test framework, coverage report, audit and OpenAPI tool |
+| `README.md` | The project README template |
+| `SUBMISSION.md` | The form the learner fills in and sends: name, repo, project, track, stack |
+| `aidlc-docs/` | Templates for every document, with `<…>` lines to replace |
+| `.aidlc/aidlc-rules/` | AWS AI-DLC rules v1.0.1 (MIT-0 licence in `.aidlc/LICENSE`) |
+| `.gitignore`, `.gitattributes`, `.editorconfig` | Ignore list for every stack and AI tool; LF line endings; shared editor settings |
+| `.env.example` | Invented placeholder settings; copy to `.env`, which is never committed |
+| `.pre-commit-config.yaml` | Optional: blocks a secret or private key before it reaches git history |
+| `Makefile.example` | Optional custom install and test commands |
+
+Who writes what:
+
+| Documents | Written with | Saved in `aidlc-docs/` |
+|---|---|---|
+| Requirement analysis, BRD | BMAD Analyst | `inception/requirements/` |
+| PRD, SRS | BMAD PM (with the Architect) | `inception/requirements/` |
+| Personas, epics, stories with Given/When/Then | BMAD PM, PO or SM | `inception/user-stories/` |
+| Execution plan | AWS AI-DLC | `inception/plans/` |
+| Architecture (with diagrams), data model (ERD) | AWS AI-DLC | `inception/application-design/` |
+| Per-unit notes, build-and-test summary, trace matrix | AWS AI-DLC | `construction/` |
+
+An untouched starter never passes: template lines (`<…>`) fail the AI-DLC check until they are replaced.
+
+---
+
+## 7. What is checked
 
 | Check | Tool | Passes when |
 |---|---|---|
-| AI-DLC, BMAD and docs | `scripts/aidlc_check.py` | BMAD installed (`_bmad/` or `.bmad-core/`) and every business document (requirement analysis, BRD, PRD, SRS, personas, epics, stories) names its BMAD agent; AWS AI-DLC records exist and are filled in (no starter template lines): requirement analysis, BRD, PRD, SRS, personas, epics, stories, execution plan, application design, data model, build-and-test summary; `aidlc-state.md` shows progress; `audit.md`; every `[Answer]:` filled; **Architecture** and **Data model** headings; an architecture diagram and an ERD (Mermaid or image); 5+ stories each with a Given/When/Then criterion; `README.md` with 150+ words and Setup, Usage and Tests sections; backend stacks commit an OpenAPI document |
-| Lint | MegaLinter | No lint errors in any language it finds |
-| Unit tests | the stack's own test command | Tests pass; line coverage is measured (fails below `MIN_COVERAGE` if set) |
-| Security | Gitleaks, Trivy, Semgrep | No secret in history, no fixable HIGH/CRITICAL dependency or Docker issue, no risky code pattern |
-| Docker | docker compose, docker build | Dockerized repos: compose file valid and builds (optionally starts and a URL answers). Repos without Docker show "no Docker" and lose nothing, unless `DOCKER_REQUIRED=true` |
-| Code quality | CodeQL, lizard, jscpd | No CodeQL errors; few functions above complexity 15; duplication under 5% |
-| SonarCloud (optional) | SonarCloud | The quality gate passes; bugs, smells, coverage, duplication and A–E ratings are listed |
+| **AI-DLC, BMAD and docs** | `scripts/aidlc_check.py` | Every required document exists with no template lines; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; architecture and data model headings; an architecture diagram and an ERD (Mermaid or image); enough stories, each with a Given/When/Then criterion; BMAD installed (`_bmad/` or `.bmad-core/`) and each business document names its BMAD agent; `README.md` long enough with Setup, Usage and Tests; backend stacks commit an OpenAPI document |
+| **Lint** | MegaLinter (image picked per stack) | No lint errors; the report lists every linter and its error count |
+| **Unit tests** | The stack's own test command, per part | Every part (stack and folder) passes; the report shows tests passed, failed and skipped, coverage and time per part (fails below `MIN_COVERAGE` when set) |
+| **Security** | Gitleaks, Trivy, Semgrep | No secret in the git history; no fixable HIGH or CRITICAL dependency issue; no risky code pattern |
+| **Docker** | `docker compose`, `docker build` | Docker files, if any, are valid and build (optionally start and answer a URL). No Docker shows "no Docker" and costs nothing, unless `DOCKER_REQUIRED=true` |
+| **Code quality** | CodeQL, lizard, jscpd | No CodeQL errors; few functions above complexity 15; duplication under 5% |
+| **SonarCloud** (optional) | SonarCloud | The quality gate passes |
 
-Score = checks passed / checks that apply. "n/a" (not part of the track, no Docker, SonarCloud off) never
-counts against anyone.
+Each check ends as ✅ **pass**, ❌ **fail**, or 🟡 **partial** when its parts are independent and only some passed:
+unit tests (some stacks or folders pass), lint (some linters clean), security (some tools clean) and code quality
+(some tools pass). The AI-DLC check is a gate: pass or fail, with every item listed.
 
-### SonarQube compared
+**Score** = ✅ counts 1, 🟡 counts ½, divided by the checks that apply. "n/a" (not in the track, no Docker,
+SonarCloud off) never counts against anyone. "All checks pass" needs ✅ everywhere.
+
+### Compared with SonarQube
 
 | | SonarCloud | This checker without SonarCloud |
 |---|---|---|
@@ -49,207 +324,298 @@ counts against anyone.
 | Vulnerable dependencies, leaked secrets | limited | Trivy, Gitleaks |
 | Code smells | strong | CodeQL quality queries, MegaLinter |
 | Complexity, duplication, coverage | yes | lizard, jscpd, `scripts/coverage.py` |
-| A–E ratings, dashboard, trend graphs | yes | no (scoreboard table; history in git) |
-| AI-DLC, Docker, all learners in one table | no | yes |
-| Is the architecture or DB design *good*? | no | no; the checker only makes sure both are written down |
+| A–E ratings, dashboard, trends | yes | no (scoreboard table; history in git) |
+| AI-DLC, BMAD, Docker, all learners in one table | no | yes |
+| Judges whether the design is *good* | no | no; it checks the design is written and drawn |
 
-Turn SonarCloud on as well to get both (see below).
+Both can run together: see [SonarCloud](#10-sonarcloud-optional).
 
-### Tracks
+---
+
+## 8. Tracks and stacks
 
 | Track | For | Checks |
 |---|---|---|
-| `code` | Node, React, Vue, Angular, React Native, .NET, PHP, Go, Rust, Python, Java, Kotlin, Android, iOS, Flutter, Playwright, Cypress | all |
-| `design` | UX-UI | AI-DLC (+ files in `design/`), lint, security |
-| `service-desk` | Service Desk | AI-DLC (+ 300 words of process docs in `docs/`), lint, security |
+| `code` | Any stack below | All |
+| `design` | UX-UI | AI-DLC (plus files in `design/`), lint, security |
+| `service-desk` | Service desk | AI-DLC (plus 300 words of process docs in `docs/`), lint, security |
 
-### Stacks
+Supported stacks (`config/stacks.yml`): Node, React, Vue, Angular, React Native, .NET, PHP, Go, Rust, Python,
+Java, Kotlin, Android, iOS (macOS runner), Flutter, Playwright, Cypress, static. CodeQL has no PHP or Dart; those
+still get every other check.
 
-`config/stacks.yml` gives each stack its toolchain, install and test command, CodeQL language and runner.
-Everyday names work (`.NET`, `C#`, `Vue.js`, `golang`, `swift`, `dart`, `automation` …). CodeQL has no PHP or
-Dart; those still get lint, security, complexity, duplication and (optionally) SonarCloud. A repo with several
-apps in folders lists them with `parts:`.
+Which test command runs (first match wins):
+1. `install:` / `test:` in the learner's entry;
+2. the repo's own `Makefile` targets `install` and `test`;
+3. the stack's commands from `config/stacks.yml`, run in each part's folder.
 
-Which test commands run, first match wins:
-1. `install:` / `test:` in the learner's entry
-2. the repo's own `Makefile` (`install`, `test`)
-3. the stack's commands in `config/stacks.yml`, run in each part's folder
+To add a stack, add an entry to `config/stacks.yml` (aliases, toolchain, install, test, CodeQL language).
 
-## Setup (once, about 10 minutes)
+---
 
-1. Create a free GitHub organisation (or use your account) and a **public** repo, e.g. `lnd-checker`.
-2. Push this folder:
-   ```bash
-   git remote add origin https://github.com/<org>/lnd-checker.git
-   git add -A && git commit -m "chore: first version" && git push -u origin main
-   ```
-3. Repo Settings → Actions → General → Workflow permissions → **Read and write** (to save the scoreboards).
-4. Write the three briefs in `modules/hr/projects/project-*/brief.md`, list the learners in
-   `modules/hr/submissions.yml` (delete the samples), push.
-5. Actions → **check-all** → Run workflow. Then open `SCOREBOARD.md`.
+## 9. Change the rules
 
-Give learners the `starter/` folder and their brief. It holds:
-- the AWS AI-DLC rules (`.aidlc/aidlc-rules/`, v0.1.8, without LND-only extensions);
-- `aidlc-docs/` templates for every document: requirement analysis, BRD, PRD, SRS, personas, epics, stories with
-  acceptance criteria, execution plan, architecture and data model (with diagram examples), build-and-test summary;
-- `GUIDE.md`: BMAD for the business documents, AWS AI-DLC for the structure and technical stages; what to
-  deliver in which stage, where, and how the checker judges it;
-- `ENGINEERING-RULES.md`: clean code, API, tests, security and git rules, and per stack the linter, formatter, test
-  framework, coverage report, dependency audit and OpenAPI tool;
-- `README.md`: the project README template; `.gitignore` for every supported stack; `Makefile.example`.
+Every rule is a setting with a safe default in `config/settings.conf` (public, no secrets). It can be changed at
+four levels; the most specific wins:
 
-The checker never lints `.aidlc/`, `aidlc-docs/`, `GUIDE.md` or `ENGINEERING-RULES.md`. Template files fail until
-filled in, so an untouched starter never passes.
+```mermaid
+flowchart LR
+  A["config/settings.conf<br/>everyone, in git"] --> B["Repo Variables<br/>everyone, no commit"]
+  B --> C["module.yml env:<br/>one module"]
+  C --> D["learner env:<br/>one learner"]
+  D --> R(["Setting used"])
+```
 
-## Every module (each week)
+| Level | Where | Typical use |
+|---|---|---|
+| 1 | `config/settings.conf` | Defaults for everyone |
+| 2 | Repo **Settings → Secrets and variables → Actions → Variables** (same name) | A change without a commit |
+| 3 | `env:` in `modules/<module>/module.yml` | A module's deadline and limits |
+| 4 | `env:` in one learner's entry | An exception for one person |
 
-In the browser: **Actions → new-module → Run workflow**, fill in key (`sales`), title (`Sales module`), week,
-number of project sets (3) and whether to stop the daily check of earlier modules. It commits the new module and
-links the files to fill in on the run page. Or on a computer:
+A misspelt setting name is reported as a mistake, never silently ignored.
+
+### Settings you will use most
+
+| Setting | Default | What it does |
+|---|---|---|
+| `SUBMISSION_DEADLINE` | empty (latest commit) | ISO time; each repo's last commit before it is checked |
+| `TRACK_CODE` | `aidlc,lint,test,security,docker,quality,sonar` | Which checks a track runs |
+| `MIN_COVERAGE` | `0` | Fails tests below this line coverage % |
+| `AIDLC_MIN_STORIES` | `5` | Stories needed, each with a Given/When/Then criterion |
+| `AIDLC_DIAGRAMS` | `architecture,data-model` | Diagrams the design must contain |
+| `BMAD_REQUIRED` | `true` | BMAD installed and named in business documents |
+| `README_MIN_WORDS` | `150` | README length |
+| `API_DOCS_STACKS` | backend stacks | Stacks that must commit an OpenAPI document |
+| `LINT_FLAVOR` | `auto` | Smallest MegaLinter image for the learner's stacks; or name one (`all`, `cupcake`, `javascript` …) |
+| `SECURITY_TOOLS` | `gitleaks,trivy,semgrep` | Security tools to run |
+| `TRIVY_SEVERITY` | `HIGH,CRITICAL` | Dependency severities that fail |
+| `QUALITY_TOOLS` | `codeql,complexity,duplication` | Quality tools to run |
+| `COMPLEXITY_MAX` | `15` | Complexity limit per function |
+| `DUPLICATION_MAX_PERCENT` | `5` | Copy-paste limit |
+| `DOCKER_REQUIRED` | `false` | `true` fails repos without Docker |
+| `DOCKER_SMOKE` / `DOCKER_SMOKE_URL` | `false` / `http://localhost:8080/` | Start the app and call a URL |
+| `SONAR_ENABLED` | `true` | Runs only when a token exists too |
+
+The HR module already lowers some limits for a few hours of work (3 stories, 100-word README, no coverage
+floor); see `modules/hr/module.yml`.
+
+---
+
+## 10. SonarCloud (optional)
+
+Off until a token exists. One free account and one token cover every learner and module.
+
+1. **sonarcloud.io → Log in with GitHub** (a personal account is enough).
+2. **+ → Create new organization → create one manually**, free plan. Note the organization **key**.
+3. **My Account → Security → Generate token**.
+4. In this repo, **Settings → Secrets and variables → Actions**:
+   - **Secrets → New repository secret:** `SONAR_TOKEN` = the token;
+   - **Variables → New repository variable:** `SONAR_ORGANIZATION` = the key.
+5. Run check-all. Each learner gets a public SonarCloud project `gac_<module>--<learner>` (created
+   automatically) and a SonarCloud column on the scoreboard. Learners need no account.
+
+The token never reaches learner code: the scanner runs in its own container and builds nothing. C# needs a build,
+so .NET-only repos show n/a (CodeQL still checks C#). `SONAR_BUILD_DOTNET=true` builds .NET next to the token
+(kept out of the build's environment), at your own risk. `SONAR_ENABLED=false` turns SonarCloud off.
+
+---
+
+## 11. Read the results
+
+| Where | Shows |
+|---|---|
+| `SCOREBOARD.md` | Every module: learners, average score, how many pass everything |
+| `modules/<module>/SCOREBOARD.md` | One row per learner; a checks overview (how many ✅ 🟡 ❌ per check); results by stack (test runs, tests passed and failed, average coverage, lint) |
+| `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard |
+| `modules/<module>/scoreboard.csv` | One row per learner with every status and reason, for a spreadsheet |
+| `modules/<module>/results/<learner>.json` | Saved results, so unchanged repos are not checked again |
+| Actions → check-all → a run | Each job; open a red one for its full log. Lint reports are attached as `lint-report-<learner>` |
+
+A module scoreboard looks like this (invented data):
+
+| Learner | Project | Stack | AI-DLC | Lint | Tests | Security | Docker | Quality | SonarCloud | Score |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Learner One | project-1 | php, vue | ❌ | 🟡 | 🟡 1/2 61.5% | 🟡 | no Docker | ✅ | n/a | 2.5/5 |
+| Learner Two | project-3 | go | ✅ | ✅ | ✅ 82.0% | ✅ | ✅ | ✅ | n/a | 6/6 |
+
+✅ pass · 🟡 partial · ❌ fail · ⚠️ no result (the job did not finish) · n/a does not apply. "🟡 1/2 61.5%" means
+one of two parts passed its tests, with 61.5% line coverage overall.
+
+And in Learner One's report, unit tests by stack:
+
+| Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time |
+|---|---|---|---|---|---|---|---|
+| php (api) | php | ✅ | 18 | 0 | 0 | 70.2% | 41s |
+| vue (web) | vue | ❌ | 4 | 2 | 0 | 40.0% | 22s |
+
+Test counts are read from each stack's own output (Jest, Vitest, pytest, dotnet test, PHPUnit, Go, Cargo, Maven,
+Flutter, Playwright, Cypress, Karma, xcodebuild) or from JUnit XML reports (Gradle); "test count not read" means
+the output had none of these.
+
+Run part of it by hand: **Actions → check-all → Run workflow** with `module` = `hr` for one module, `only` = a
+learner's name for one learner (always checked again; the scoreboard is not saved), and `force` to check everyone
+again even without new commits.
+
+---
+
+## 12. Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Run green, but no learners checked | Every entry has `skip: true`, or the module is not `active` | Remove `skip`, or run with `module` = its key |
+| **scoreboard** job red at *Save it* | Workflow permissions are read-only | [Step 3](#step-3--allow-the-workflows-to-run-and-save): Read and write |
+| `git push` from your computer rejected | The bot committed a scoreboard since your last pull | `git pull --rebase`, then push |
+| A learner listed under *mistakes* | Unknown stack, project or setting, or a bad repo link | Fix the entry; the message names the field |
+| Every job of one learner red at the checkout step | Repo is private, renamed or deleted | Learner makes it public, or fix `repo:` |
+| Tests red: no test command | Stack not recognised, or an unusual setup | Set `stack`/`parts`, add a `Makefile`, or `install:`/`test:` in the entry |
+| AI-DLC red: template lines left | Starter documents not filled in | Learner replaces every `<…>` line |
+| AI-DLC red: BMAD not installed | `_bmad/` not committed | Learner runs `npx bmad-method install` and commits the folder |
+| Security red: secret found | A key or `.env` was committed at some point | Learner rotates the secret; deleting the file is not enough (history) |
+| A run was cancelled | A newer run started; only one runs at a time | Wait for the latest run |
+| A learner was not checked again | No new commit and no rule change since the saved result | Run with `force`, or `only` = their name |
+| Unit tests show "test count not read" | The test runner printed no summary the checker knows | Results still count; add a JUnit XML reporter for counts |
+| Actions do not start at all | Organisation policy blocks Actions or third-party actions | Ask the organisation owner to allow them for this repo |
+
+---
+
+## 13. Security and limits
+
+- **Workflow hardening** (details in [SECURITY.md](SECURITY.md)): least-privilege permissions per job; every
+  action pinned to a commit SHA and kept current by Dependabot; tool images pinned to versions; checkouts keep no
+  credentials, and the push token is used for the push only; inputs reach scripts as environment variables;
+  zizmor audit clean.
+- **No secrets in files.** `config/settings.conf` holds public settings only. The one secret, `SONAR_TOKEN`, lives
+  in GitHub Secrets. `.gitignore` keeps `.env` files out; the learners' starter `.gitignore` does the same.
+- **Learner code is isolated.** Jobs that run learner code get a read-only token and no secrets, so they cannot
+  change this repo. Only the scoreboard job can write, and it runs no learner code.
+- **Public repos only.** Private learner repos would need a read token, a private checker repo and paid Actions
+  minutes; CodeQL and SonarCloud are not free on private code. Not built.
+- **Capacity.** Up to 20 jobs at once (5 on macOS); unlimited runs on a public repo. A first full run of 14
+  learners takes roughly 20–40 minutes; later runs check only learners with new commits.
+- **Dependency caches** are kept per learner, so one learner's packages never reach another learner's job.
+- **Honest limits.** The checker proves documents exist, rules are followed and tests pass. It cannot judge
+  whether a design is good, and a learner who wants to fake their own tests can. Review the work too.
+
+---
+
+## 14. Repository layout
+
+```
+README.md                           setup and daily use
+ARCHITECTURE.md                     diagrams, structure, full journey
+SUBMISSION-FORMAT.md                what learners submit: fields, permitted stack names, examples
+modules/
+  hr/                               one module
+    module.yml                      title, week, active, project sets, module rules
+    projects/project-1..3/brief.md  briefs (junior, mid, senior)
+    problem-statements.md           the tasks as stories
+    submissions.yml                 the learners
+    SCOREBOARD.md, scoreboard.csv   results (written by the bot)
+    reports/<learner>.md            one detailed report per learner (bot)
+    results/<learner>.json          saved results for incremental runs (bot)
+  _template/                        copied for a new module
+SCOREBOARD.md                       index of every module
+config/
+  settings.conf                     every rule and its default (public)
+  stacks.yml                        per stack: tools, commands, CodeQL language, runner
+starter/                            what learners copy into their repo
+.github/
+  workflows/check-all.yml           the checks
+  workflows/new-module.yml          creates a module from the browser
+  actions/toolchain/                installs Node, .NET, PHP, Go, Rust, Python, Java, Flutter as needed
+scripts/
+  submissions.py                    reads modules, learners, settings, stacks
+  matrix.py                         learners → job lists; only new commits or changed rules
+  state.py                          saved results, fingerprints, remote commit lookup
+  checks.py                         runs one check for one learner
+  test_check.py                     unit tests per part, with counts, coverage and time
+  test_report.py                    reads test counts from every stack's output or JUnit XML
+  scan_tools.py                     MegaLinter (per linter, flavour per stack), Gitleaks, Trivy, Semgrep
+  aidlc_check.py                    AI-DLC, BMAD, diagrams, stories, README, OpenAPI
+  docker_check.py                   Docker files valid, build, optional start
+  coverage.py                       reads lcov, Cobertura, JaCoCo, Clover, OpenCover, Go coverage
+  sonar.py                          optional SonarCloud
+  scoreboard.py                     results → scoreboards, overview, results by stack
+  report.py                         one detailed report per learner
+  new_module.py                     creates a module
+  config.py                         settings layers
+.aidlc/aidlc-rules/                 AWS AI-DLC rules, for work on the checker itself (MIT-0, .aidlc/LICENSE)
+.github/dependabot.yml              weekly updates of the pinned actions
+.github/zizmor.yml                  accepted workflow-audit findings, with reasons
+SECURITY.md                         secrets, workflow controls, what to do after a leak
+.pre-commit-config.yaml             optional local checks: Gitleaks, ruff, actionlint
+.gitignore, .gitattributes, .editorconfig
+```
+
+---
+
+## 15. Maintaining the checker
+
+Check one learner repo locally (Python 3 with PyYAML), from the `scripts/` folder:
 
 ```bash
-python3 scripts/new_module.py sales "Sales module" --week "Week 2" --deactivate-others
+python3 -m pip install pyyaml
+```
+```bash
+cd scripts && python3 aidlc_check.py /path/to/learner-repo code api
+```
+```bash
+cd scripts && MODULE=hr python3 matrix.py
 ```
 
-Either way this creates `modules/sales/` with `module.yml`, three project briefs and an empty `submissions.yml`;
-`--deactivate-others` stops the daily run for earlier modules (their scoreboards stay). Then write the briefs and
-list the learners (GitHub's ✏️ edit button is enough). Saving a file under `modules/` starts a check by itself. Rename the project keys in `module.yml` if you like (`leave`, `payroll` …); learners'
-`project:` must use the same keys. `--projects 4` makes four sets instead of three.
-
-Run one module: Run workflow → `module` = `sales`. One learner: `only` = their name.
-
-## The learner list
-
-`modules/<module>/submissions.yml`:
-
-```yaml
-submissions:
-  - name: Learner One
-    repo: learner-one/hr-leave          # or https://github.com/learner-one/hr-leave
-    project: project-1                  # a key from module.yml
-    track: code                         # code | design | service-desk
-    parts:                              # two apps in one repo
-      - { path: api, stack: dotnet }
-      - { path: web, stack: angular }
-  - name: Learner Two
-    repo: learner-two/hr-payroll
-    project: project-2
-    stack: vue                          # one app at the root
-    env: { MIN_COVERAGE: "60" }         # a rule for this learner only
-  - name: Learner Three
-    repo: learner-three/hr-ux
-    project: project-3
-    track: design
-    stack: static
+Lint the workflows and scripts, audit the workflows and scan for secrets before pushing (or once:
+`pre-commit install`, see `.pre-commit-config.yaml`):
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest
+```
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:latest --offline .github
+```
+```bash
+docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --no-banner
+```
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/astral-sh/ruff:latest check --line-length 120 scripts
 ```
 
-Other fields: `ref` (branch or tag), `install` / `test` (own commands), `skip: true`. Mistakes (unknown stack,
-project or setting, bad repo link) are listed on the scoreboard; the other learners still run.
+MegaLinter's full image is several GB; let GitHub run it rather than pulling it locally.
 
-## Change the rules (env-wise)
+---
 
-Every rule is a setting in `config/checker.env` with its default. Later wins:
+## 16. বাংলায় সংক্ষেপে
 
-1. `config/checker.env`: everyone, kept in git
-2. Repo **Settings → Secrets and variables → Actions → Variables**, same name: everyone, no commit needed
-3. `env:` in `modules/<module>/module.yml`: one module (e.g. its `SUBMISSION_DEADLINE`)
-4. `env:` in a learner's entry: one learner
+**এটা কী:** একটা public GitHub repo, যেটা প্রতিটা শিক্ষার্থীর repo নিজে নিজে চেক করে আর মডিউল ধরে scoreboard বানায়। কোনো server বা টাকা লাগে না। আপনার PC শুধু প্রথমবার push করতে লাগে।
 
-Examples: `MIN_COVERAGE=70` · `COMPLEXITY_MAX=10` · `DUPLICATION_MAX_PERCENT=3` · `TRIVY_SEVERITY=CRITICAL` ·
-`DOCKER_REQUIRED=true` · `DOCKER_SMOKE=true` with `DOCKER_SMOKE_URL=http://localhost:8000/health` ·
-`QUALITY_TOOLS=codeql` · `TRACK_DESIGN=aidlc,security` · `LINT_FLAVOR=cupcake` (smaller, faster) ·
-`SUBMISSION_DEADLINE=2026-12-20T18:00:00+06:00` (checks each repo's last commit before it).
-A misspelt setting name is reported, not ignored. To support a new stack, add it to `config/stacks.yml`.
+**প্রথমবার (admin):**
+1. GitHub-এ একটা **public** repo খুলুন, এই ফোল্ডার push করুন।
+2. Settings → Actions → General:
+   - **Allow all actions**;
+   - **Read and write permissions**, তারপর Save।
+3. Actions → check-all → Run workflow। সবুজ হলে setup ঠিক আছে।
+4. `modules/hr/module.yml`-এ deadline বসান।
+5. `modules/hr/submissions.yml`-এ শিক্ষার্থীদের লিখুন: নাম, repo, project, stack।
 
-## SonarCloud (optional)
+**প্রতি সপ্তাহে (trainer, শুধু ব্রাউজারে):**
+1. Actions → new-module → Run workflow, key আর title দিন।
+2. ✏️ চেপে brief আর শিক্ষার্থীর তালিকা লিখুন। সেভ করলেই চেক শুরু হবে।
+3. `SCOREBOARD.md` খুলে ফল দেখুন।
 
-Off until you add a token. One free account and one token cover all learners and modules:
+**শিক্ষার্থী:**
+1. `starter/` কপি করে নিজের public repo বানাবে।
+2. `npx bmad-method install` চালিয়ে BMAD বসাবে।
+3. BMAD দিয়ে ব্যবসার ডকুমেন্ট লিখবে: BRD, PRD, SRS, story।
+4. AI-DLC দিয়ে design, ERD, কোড আর test করবে।
+5. `SUBMISSION.md` ভরবে (নাম, repo, project, stack), deadline-এর আগে push করে repo link পাঠাবে।
 
-1. sonarcloud.io → **Log in with GitHub** (your own account is enough; an organisation works too).
-2. **+ → Create new organization → create one manually**, free plan. Note its **key**.
-3. **My Account → Security → Generate token**.
-4. In this repo: Settings → Secrets and variables → Actions → **Secrets** `SONAR_TOKEN` = the token;
-   **Variables** `SONAR_ORGANIZATION` = the key.
+**কোন stack-এর নাম চলে:** `SUBMISSION-FORMAT.md`-এ পুরো তালিকা আর প্রতিটা প্রজেক্টের YAML উদাহরণ আছে। শিক্ষার্থীর পাঠানো YAML অংশটা `submissions.yml`-এ কপি করলেই হবে।
 
-Each learner then gets a public SonarCloud project `lnd_<module>--<learner>` (created automatically) and a
-SonarCloud column with the gate, the main measures and a link. Learners need no account.
+**নিয়ম বদলানো:** চারটা জায়গায় করা যায়: `config/settings.conf` (সবার), GitHub Variables (commit ছাড়া), `module.yml`-এর `env:` (এক মডিউল), শিক্ষার্থীর `env:` (একজন)।
 
-The token stays away from learner code: the scanner runs in its own container and builds nothing. C# needs a
-build, so .NET-only repos show n/a (CodeQL still checks C#); `SONAR_BUILD_DOTNET=true` builds .NET next to the
-token (kept out of the build's environment), at your own risk. `SONAR_ENABLED=false` turns it off.
+**রিপোর্ট:** scoreboard-এ নামের ওপর চাপলে পুরো রিপোর্ট: প্রতিটা stack আর ফোল্ডারে কতটা test পাস, ফেল, skip, coverage, কোন linter-এ কত error, কোন security tool কী পেল। কিছু অংশ পাস হলে 🟡 partial (score-এ ½)।
 
-## Results
+**দ্রুত চলে:** যার repo-তে নতুন commit নেই, তাকে আবার চেক করে না; আগের ফল থাকে। সবাইকে আবার চেক করতে Run workflow-এ `force` টিক দিন।
 
-- `SCOREBOARD.md`: every module with learners, average score and how many pass everything.
-- `modules/<module>/SCOREBOARD.md`: one row per learner (✅ / ❌ / ⚠️ no result / n/a), coverage, score, the
-  commit checked, and a details section with the reason behind every result. `scoreboard.csv` for a spreadsheet.
-- The run page (Actions → check-all → a run) shows each job; open a red one for the full log. Lint reports are
-  attached as `lint-report-<learner>`.
+**নিরাপত্তা:** কোনো ফাইলে secret নেই। SonarCloud token থাকে শুধু GitHub Secrets-এ। শিক্ষার্থীর কোড এই repo বদলাতে পারে না।
 
-## Limits and cautions
-
-- Public repos only. Private learner repos would need a read token, a private checker repo (or the logs would
-  show their code) and Actions minutes (2,000 a month free); CodeQL and SonarCloud are not free on private code.
-  Not built yet.
-- Up to 20 jobs run at once (5 on macOS), so a full run of 14 learners takes a while.
-- The checker runs learners' code in jobs with a read-only token and no secrets, so they cannot change this repo.
-  A learner who wants to cheat could still fake their own result, as in any test they control.
-- Verified locally: module and learner reading, settings layers, per-module deadline, AI-DLC check, tests with
-  coverage, complexity, duplication, Gitleaks, Docker (none, required, Dockerfile, compose with smoke test,
-  broken compose), CodeQL result reading, SonarCloud on/off paths, scoreboards, `new_module.py`; workflow linted
-  with actionlint. First exercised on GitHub by the first real run: MegaLinter, Trivy, Semgrep, CodeQL itself,
-  the SonarCloud API and scanner, macOS and the toolchains.
-
-## Files
-
-```
-modules/<key>/module.yml           title, week, active, project sets, module rules
-modules/<key>/projects/*/brief.md  the project briefs
-modules/<key>/submissions.yml      the learners
-modules/<key>/SCOREBOARD.md        that module's results (+ scoreboard.csv)
-modules/_template/                 copied by new_module.py
-SCOREBOARD.md                      index of all modules
-config/checker.env                 every rule and its default
-config/stacks.yml                  per stack: tools, commands, CodeQL language, runner
-starter/                           what learners copy into their repo (AI-DLC rules and layout, .gitignore, README)
-.aidlc/aidlc-rules/                AWS AI-DLC rules v0.1.8, for work on this checker itself
-.github/workflows/check-all.yml    the checks
-.github/workflows/new-module.yml   creates a module from the browser
-.github/actions/toolchain          installs Node/.NET/PHP/Go/Rust/Python/Java/Flutter as needed
-scripts/submissions.py             reads modules, learners, settings, stacks
-scripts/matrix.py                  learners → job lists
-scripts/checks.py                  runs one check for one learner (+ deadline, setting helpers)
-scripts/aidlc_check.py             AWS AI-DLC records
-scripts/docker_check.py            Docker files valid, build, optional start and URL check
-scripts/sonar.py                   optional SonarCloud project, scan, gate, measures
-scripts/coverage.py                reads lcov, Cobertura, JaCoCo, Clover, OpenCover, Go coverage
-scripts/scoreboard.py              results → scoreboards
-scripts/new_module.py              creates a module
-scripts/config.py                  settings layers
-```
-
-## বাংলায় সংক্ষেপে
-
-```
-প্রথমবার:
-১. GitHub-এ একটা public repo খুলে এই ফোল্ডার push করুন
-২. Settings → Actions → Workflow permissions → Read and write
-৩. modules/hr/projects/-এ ৩টা প্রজেক্টের brief লিখুন
-৪. modules/hr/submissions.yml-এ শিক্ষার্থীদের নাম, repo, project, track, stack লিখুন
-৫. Actions → check-all → Run workflow → SCOREBOARD.md দেখুন
-
-প্রতি সপ্তাহে নতুন মডিউল (ব্রাউজারেই, PC লাগবে না):
-   Actions → new-module → Run workflow → key (sales), title, week লিখে Run চাপুন
-   → modules/sales/ তৈরি হবে (৩টা প্রজেক্ট সেট)
-   → GitHub-এ ✏️ চেপে brief আর submissions.yml লিখুন → সেভ করলেই চেক শুরু হবে
-```
-- আপনার PC শুধু প্রথমবার ফোল্ডার push করতে লাগবে। এরপর সব চেক GitHub-এর ফ্রি কম্পিউটারে চলে, PC বন্ধ থাকলেও।
-- প্রতিটা মডিউলের scoreboard আলাদা থাকে। আগের মডিউলের ফল মুছে যায় না।
-- শিক্ষার্থীদের `starter/` ফোল্ডার আর তাদের brief দিন। তাদের repo public রাখতে হবে, checker-এর জন্য কিছু বসাতে হবে না।
-- starter-এ আছে: AWS AI-DLC rules, সব ডকুমেন্টের টেমপ্লেট (BRD, PRD, SRS, epic, story আর acceptance criteria,
-  architecture আর ERD diagram), `GUIDE.md` (কী কোথায় জমা দেবে), `ENGINEERING-RULES.md` (stack অনুযায়ী lint, test,
-  coverage, security, OpenAPI)। টেমপ্লেট না ভরলে AI-DLC চেক fail করে।
-- ব্যবসার ডকুমেন্ট (requirement analysis, BRD, PRD, SRS, epic, story) BMAD agent দিয়ে, আর প্রজেক্টের গঠন,
-  design, কোড আর test AWS AI-DLC দিয়ে। repo-তে `_bmad/` থাকতে হবে, প্রতিটা ব্যবসার ডকুমেন্টে কোন BMAD agent ব্যবহার হলো লেখা থাকবে।
-- নিয়ম বদলাতে চাইলে চারটা জায়গা আছে: `config/checker.env` (সবার জন্য), GitHub Variables, `module.yml`-এর `env:` (এক মডিউলের জন্য), শিক্ষার্থীর `env:` (একজনের জন্য)।
-- SonarCloud ঐচ্ছিক: `SONAR_TOKEN` secret আর `SONAR_ORGANIZATION` variable দিলে চালু হয়।
+**সমস্যা হলে:** [Troubleshooting](#12-troubleshooting) টেবিল দেখুন।

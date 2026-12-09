@@ -24,18 +24,22 @@ on:
         type: boolean
         default: true
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: new-module
 
 jobs:
   create:
+    name: create the module
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: write # commits the new module folder
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: python3 -m pip install --quiet pyyaml
       - name: Create the module
         # Inputs reach the script as environment variables, never as shell text.
@@ -52,12 +56,15 @@ jobs:
       - name: Commit it
         env:
           KEY: ${{ inputs.key }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "module-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add modules
           git commit -m "chore: add module $KEY"
-          git push
+          # The token is used for this push only and never saved in .git/config.
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$auth" push
       - name: Next steps
         env:
           KEY: ${{ inputs.key }}
@@ -68,8 +75,11 @@ jobs:
             echo "## Module \`$KEY\` created"
             echo
             echo "1. Write the briefs: [modules/$KEY/projects]($SERVER/$REPO/tree/main/modules/$KEY/projects)"
-            echo "2. List the learners: [modules/$KEY/submissions.yml]($SERVER/$REPO/edit/main/modules/$KEY/submissions.yml)"
-            echo "3. Set the deadline (optional): [modules/$KEY/module.yml]($SERVER/$REPO/edit/main/modules/$KEY/module.yml)"
+            echo "2. Tell them as stories (optional): [modules/$KEY/problem-statements.md]($SERVER/$REPO/edit/main/modules/$KEY/problem-statements.md)"
+            echo "3. Set the deadline and limits: [modules/$KEY/module.yml]($SERVER/$REPO/edit/main/modules/$KEY/module.yml)"
+            echo "4. List the learners from their SUBMISSION.md: [modules/$KEY/submissions.yml]($SERVER/$REPO/edit/main/modules/$KEY/submissions.yml)"
+            echo
+            echo "Permitted stack names and examples: [SUBMISSION-FORMAT.md]($SERVER/$REPO/blob/main/SUBMISSION-FORMAT.md)"
             echo
             echo "Saving submissions.yml starts the check by itself; or Actions → check-all → Run workflow, module = $KEY."
           } >> "$GITHUB_STEP_SUMMARY"

@@ -1,79 +1,92 @@
 # What the checker does for each stack when the repo has no Makefile and the submission gives no commands.
 # tools: toolchains to install. runner: GitHub machine (iOS needs macOS). codeql: CodeQL language (none = not
-# supported). codeql_build: none (reads source) or autobuild (CodeQL builds it).
+# supported). codeql_build: none (reads source) or autobuild (CodeQL builds it). lint_flavor: the MegaLinter image
+# used when LINT_FLAVOR=auto (a smaller image pulls much faster than the full one).
 # Commands run in the part's folder; config values (e.g. $IOS_DESTINATION) are available as env.
 
 node:
-  aliases: [nodejs, node.js, javascript, typescript, express, nestjs]
+  aliases: [nodejs, node.js, javascript, typescript, express, nestjs, nest.js]
   tools: [node]
   codeql: javascript-typescript
+  lint_flavor: javascript
   install: npm ci || npm install
   test: npm test -- --coverage
 react:
-  aliases: [reactjs, next, nextjs]
+  aliases: [reactjs, react.js, next, nextjs, next.js]
   tools: [node]
   codeql: javascript-typescript
+  lint_flavor: javascript
   install: npm ci || npm install
   test: npm test -- --coverage
 vue:
-  aliases: [vuejs, vue.js, nuxt]
+  aliases: [vuejs, vue.js, nuxt, nuxtjs, nuxt.js]
   tools: [node]
   codeql: javascript-typescript
+  lint_flavor: javascript
   install: npm ci || npm install
   test: npm test -- --coverage
 angular:
   aliases: [angularjs]
   tools: [node]
   codeql: javascript-typescript
+  lint_flavor: javascript
   install: npm ci || npm install
   test: npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
 react-native:
   aliases: [reactnative, rn, expo]
   tools: [node]
   codeql: javascript-typescript
+  lint_flavor: javascript
   install: npm ci || npm install
   test: npx jest --coverage
 dotnet:
-  aliases: [.net, net, c#, csharp, asp.net, aspnet]
+  aliases: [.net, net, c#, csharp, asp.net, aspnet, .net-core, dotnet-core, asp.net-core]
   tools: [dotnet]
   codeql: csharp
+  lint_flavor: dotnet
   install: dotnet restore
   test: dotnet test --collect:"XPlat Code Coverage"
 php:
   aliases: [laravel, symfony]
   tools: [php]
   codeql: none
+  lint_flavor: php
   install: composer install --no-interaction --prefer-dist
   test: vendor/bin/phpunit --coverage-clover clover.xml
 go:
   aliases: [golang]
   tools: [go]
   codeql: go
+  lint_flavor: go
   codeql_build: autobuild
   install: go mod download
-  test: go test ./... -coverprofile=coverage.out
+  test: go test -v ./... -coverprofile=coverage.out
 rust:
   aliases: [cargo]
   tools: [rust]
   codeql: rust
+  lint_flavor: rust
   install: cargo fetch
   test: cargo test
 python:
   aliases: [django, flask, fastapi]
   tools: [python]
   codeql: python
+  lint_flavor: python
   install: (pip install -r requirements.txt || true) && pip install pytest pytest-cov
   test: pytest --cov --cov-report=xml
 java:
-  aliases: [spring, springboot, maven, gradle]
+  aliases: [spring, springboot, spring-boot, maven, gradle]
   tools: [java]
   codeql: java-kotlin
+  lint_flavor: java
   install: "true"
   test: if [ -f gradlew ]; then chmod +x gradlew && ./gradlew test jacocoTestReport; else mvn -B verify; fi
 kotlin:
   aliases: []
   tools: [java]
   codeql: java-kotlin
+  lint_flavor: cupcake
   codeql_build: autobuild
   install: chmod +x gradlew || true
   test: ./gradlew test
@@ -81,6 +94,7 @@ android:
   aliases: [android-native]
   tools: [java]
   codeql: java-kotlin
+  lint_flavor: cupcake
   codeql_build: autobuild
   install: chmod +x gradlew
   test: ./gradlew testDebugUnitTest
@@ -89,6 +103,7 @@ ios:
   tools: []
   runner: macos-latest
   codeql: swift
+  lint_flavor: swift
   codeql_build: autobuild
   install: "true"
   test: >-
@@ -99,23 +114,27 @@ flutter:
   aliases: [dart]
   tools: [flutter]
   codeql: none
+  lint_flavor: cupcake
   install: flutter pub get
   test: flutter test --coverage
 playwright:
   aliases: [automation, automation-testing, e2e]
   tools: [node]
   codeql: javascript-typescript
+  lint_flavor: javascript
   install: (npm ci || npm install) && npx playwright install --with-deps
   test: npx playwright test
 cypress:
   aliases: []
   tools: [node]
   codeql: javascript-typescript
+  lint_flavor: javascript
   install: npm ci || npm install
   test: npx cypress run
 static:
   aliases: [html, css, ui, ux, ux-ui, figma]
   tools: []
   codeql: javascript-typescript
+  lint_flavor: cupcake
   install: "true"
   test: "true"

@@ -19,17 +19,9 @@ from pathlib import Path
 from coverage import reports
 from submissions import Entry, sonar_builds_dotnet
 
-METRICS = ",".join(
-    [
-        "bugs",
-        "vulnerabilities",
-        "code_smells",
-        "coverage",
-        "duplicated_lines_density",
-        "reliability_rating",
-        "security_rating",
-        "sqale_rating",
-    ]
+METRICS = (
+    "bugs,vulnerabilities,code_smells,coverage,duplicated_lines_density,"
+    "reliability_rating,security_rating,sqale_rating"
 )
 RATINGS = {"1.0": "A", "2.0": "B", "3.0": "C", "4.0": "D", "5.0": "E"}
 TIMEOUT = 30
@@ -39,9 +31,11 @@ Steps = Callable[[Entry], list[tuple[Path, str]]]
 
 
 def _call(host: str, token: str, path: str, form: dict[str, str] | None = None) -> dict[str, object]:
+    if not host.startswith("https://"):
+        raise ValueError("SONAR_HOST_URL must start with https:// (the token must never travel in clear text)")
     data = urllib.parse.urlencode(form).encode() if form is not None else None
     request = urllib.request.Request(f"{host}{path}", data=data, headers={"Authorization": f"Bearer {token}"})
-    with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:
+    with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:  # nosec B310 - https checked above
         body = answer.read()
     return json.loads(body) if body else {}
 
@@ -161,9 +155,11 @@ def check_sonar(entry: Entry, work: Path, shell: Shell, steps: Steps) -> Outcome
     if only_dotnet and not builds:
         return "na", "C# needs a build; SONAR_BUILD_DOTNET is false (CodeQL still covers C#)"
     host = settings["SONAR_HOST_URL"].rstrip("/")
+    if not host.startswith("https://"):
+        return "fail", "SONAR_HOST_URL must start with https:// (the token must never travel in clear text)"
     key = f"{settings['SONAR_PROJECT_PREFIX']}_{entry.id}"
     try:
-        ensure_project(host, token, settings["SONAR_ORGANIZATION"], key, f"{entry.name} ({entry.project or 'lnd'})")
+        ensure_project(host, token, settings["SONAR_ORGANIZATION"], key, f"{entry.name} ({entry.project or 'checker'})")
     except (RuntimeError, urllib.error.URLError) as error:
         return "fail", str(error)
     props = _properties(entry, work, key)

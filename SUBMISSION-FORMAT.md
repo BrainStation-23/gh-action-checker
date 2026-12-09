@@ -1,0 +1,222 @@
+# Submission format
+
+How a learner hands in a project, and exactly what goes into the module's `submissions.yml`. Learners fill in
+`SUBMISSION.md` in their own repo (it comes with `starter/`); the trainer copies its YAML block into
+`modules/<module>/submissions.yml`.
+
+```mermaid
+flowchart LR
+  A["Learner fills SUBMISSION.md<br/>in their repo"] --> B["Sends the repo link<br/>to the trainer"]
+  B --> C["Trainer copies the YAML block<br/>into submissions.yml"]
+  C --> D["Saving starts a check;<br/>mistakes show on the scoreboard"]
+```
+
+## Contents
+
+1. [The entry, field by field](#1-the-entry-field-by-field)
+2. [Permitted stack names](#2-permitted-stack-names)
+3. [Which projects need what](#3-which-projects-need-what)
+4. [Examples by project and stack](#4-examples-by-project-and-stack)
+5. [Tracks other than code](#5-tracks-other-than-code)
+6. [Own commands](#6-own-commands)
+7. [Mistakes the checker reports](#7-mistakes-the-checker-reports)
+
+---
+
+## 1. The entry, field by field
+
+```yaml
+  - name: Learner One                 # required
+    repo: learner-one/hr-leave        # required, public
+    project: project-1                # required: project-1 | project-2 | project-3
+    track: code                       # code | design | service-desk (default code)
+    stack: node                       # one app at the repo root ...
+    # parts:                          # ... or several apps in folders (instead of stack)
+    #   - { path: api, stack: dotnet }
+    #   - { path: web, stack: angular }
+    # ref: main                       # branch or tag, if not the default branch
+```
+
+| Field | Required | Allowed values | Notes |
+|---|---|---|---|
+| `name` | yes | any text, Bangla allowed | Shown on the scoreboard; unique within the module |
+| `repo` | yes | `owner/name` or `https://github.com/owner/name` | Must be **public** |
+| `project` | yes | a key from the module's `module.yml` | HR: `project-1` (junior), `project-2` (mid), `project-3` (senior) |
+| `track` | no | `code`, `design`, `service-desk` | Default `code` |
+| `stack` | code track, one app | one name from [the list](#2-permitted-stack-names), or a list `[node, react]` | The app is at the repo root |
+| `parts` | code track, several apps | list of `{ path, stack }` | `path` is the folder from the repo root |
+| `ref` | no | branch or tag | Default: the repo's default branch |
+| `install`, `test` | no | shell commands | Replace the automatic commands ([own commands](#6-own-commands)) |
+| `env` | no | settings from `config/settings.conf` | Trainer only: an exception for one learner |
+| `skip` | no | `true` | Trainer only: leaves the entry out |
+
+Rules:
+- Use **two spaces** for indentation, never tabs. Each entry starts with `  - name:`.
+- Use `stack` **or** `parts`, not both. With `parts`, each folder must exist in the repo.
+- Stack names are case-insensitive; spaces become dashes (`React Native` = `react-native`).
+
+---
+
+## 2. Permitted stack names
+
+Write the **name** or any of its **other accepted spellings**. Anything else is reported as `unknown stack`.
+
+| Name | Other accepted spellings | Use for | CodeQL | Needs OpenAPI | Runs on |
+|---|---|---|---|---|---|
+| `node` | `nodejs`, `node.js`, `javascript`, `typescript`, `express`, `nestjs`, `nest.js` | Node.js back end | yes | yes | Ubuntu |
+| `react` | `reactjs`, `react.js`, `next`, `nextjs`, `next.js` | React web app | yes | no | Ubuntu |
+| `vue` | `vuejs`, `vue.js`, `nuxt`, `nuxtjs`, `nuxt.js` | Vue web app | yes | no | Ubuntu |
+| `angular` | `angularjs` | Angular web app | yes | no | Ubuntu |
+| `react-native` | `reactnative`, `rn`, `expo` | React Native or Expo mobile app | yes | no | Ubuntu |
+| `dotnet` | `.net`, `net`, `c#`, `csharp`, `asp.net`, `aspnet`, `.net-core`, `dotnet-core`, `asp.net-core` | .NET back end | yes | yes | Ubuntu |
+| `php` | `laravel`, `symfony` | PHP back end | no (other checks run) | yes | Ubuntu |
+| `go` | `golang` | Go back end | yes | yes | Ubuntu |
+| `rust` | `cargo` | Rust back end | yes | yes | Ubuntu |
+| `python` | `django`, `flask`, `fastapi` | Python back end | yes | yes | Ubuntu |
+| `java` | `spring`, `springboot`, `spring-boot`, `maven`, `gradle` | Java back end | yes | yes | Ubuntu |
+| `kotlin` | — | Kotlin back end (Gradle) | yes | yes | Ubuntu |
+| `android` | `android-native` | Native Android app | yes | no | Ubuntu |
+| `ios` | `swift`, `ios-native`, `swiftui` | Native iOS app | yes | no | macOS |
+| `flutter` | `dart` | Flutter mobile app | no (other checks run) | no | Ubuntu |
+| `playwright` | `automation`, `automation-testing`, `e2e` | QA automation with Playwright | yes | no | Ubuntu |
+| `cypress` | — | QA automation with Cypress | yes | no | Ubuntu |
+| `static` | `html`, `css`, `ui`, `ux`, `ux-ui`, `figma` | Plain HTML/CSS, design work | yes | no | Ubuntu |
+
+"Needs OpenAPI": the repo must commit an OpenAPI document (a file named like `openapi`, `swagger` or
+`api-docs`, for example `docs/api/openapi.yaml`). The list comes from `API_DOCS_STACKS` in `config/settings.conf`.
+
+What runs for each stack (install and test commands, coverage report) is in `config/stacks.yml`. A stack that
+is not listed can be added there by the trainer.
+
+---
+
+## 3. Which projects need what
+
+| Project | Level | Must include | Typical shape |
+|---|---|---|---|
+| `project-1` Leave Management | Junior | Back end with REST API and database; a simple web page is optional | `stack: node` or `parts: api + web` |
+| `project-2` Recruitment | Mid | Back end with REST API and database; public job pages and an HR screen | `parts: api + web` |
+| `project-3` Fleet Management | Senior | Back end with REST API, versioned mobile API, rules and letters; **no app** | `stack: go` (or any back end) |
+
+Every code project also needs (checked automatically): BMAD installed, the `aidlc-docs/` documents filled in,
+`README.md`, tests, and an OpenAPI document for the back end.
+
+---
+
+## 4. Examples by project and stack
+
+**Junior, one Node.js app at the root**
+```yaml
+  - name: Learner One
+    repo: learner-one/hr-leave
+    project: project-1
+    stack: node
+```
+
+**Junior, Laravel API with a Vue page in folders**
+```yaml
+  - name: Learner Two
+    repo: learner-two/hr-leave
+    project: project-1
+    parts:
+      - { path: api, stack: laravel }
+      - { path: web, stack: vue }
+```
+
+**Mid, ASP.NET Core API with an Angular front end**
+```yaml
+  - name: Learner Three
+    repo: https://github.com/learner-three/hr-recruitment
+    project: project-2
+    parts:
+      - { path: backend, stack: dotnet }
+      - { path: frontend, stack: angular }
+```
+
+**Mid, Django API with a Next.js front end, on a branch**
+```yaml
+  - name: Learner Four
+    repo: learner-four/recruitment
+    project: project-2
+    ref: submission
+    parts:
+      - { path: server, stack: django }
+      - { path: client, stack: nextjs }
+```
+
+**Senior, Go API only**
+```yaml
+  - name: Learner Five
+    repo: learner-five/hr-fleet
+    project: project-3
+    stack: golang
+```
+
+**Senior, Spring Boot API with Playwright API tests in a folder**
+```yaml
+  - name: Learner Six
+    repo: learner-six/fleet-platform
+    project: project-3
+    parts:
+      - { path: ., stack: spring-boot }
+      - { path: e2e, stack: playwright }
+```
+
+---
+
+## 5. Tracks other than code
+
+| Track | For | Instead of a stack | Checks |
+|---|---|---|---|
+| `design` | UX-UI | Design files in `design/` (exports, links, notes); `stack: static` | AI-DLC documents, lint, security |
+| `service-desk` | Service desk | At least 300 words of process documents in `docs/` | AI-DLC documents, lint, security |
+
+```yaml
+  - name: Learner Seven
+    repo: learner-seven/hr-leave-ux
+    project: project-1
+    track: design
+    stack: static
+
+  - name: Learner Eight
+    repo: learner-eight/hr-service-desk
+    project: project-2
+    track: service-desk
+```
+
+---
+
+## 6. Own commands
+
+The checker picks the test command in this order:
+1. `install:` and `test:` in the entry;
+2. `make install` and `make test`, if the repo has a `Makefile` with those targets (see `starter/Makefile.example`);
+3. the stack's defaults in `config/stacks.yml`, run in each part's folder.
+
+A `Makefile` in the repo is the cleanest option. Use `install:`/`test:` only when there is none:
+
+```yaml
+  - name: Learner Nine
+    repo: learner-nine/hr-leave
+    project: project-1
+    stack: node
+    install: cd api && npm ci
+    test: cd api && npm run test:coverage
+```
+
+---
+
+## 7. Mistakes the checker reports
+
+Shown in the *Entries with mistakes* section of the module scoreboard. The other learners still run.
+
+| Message | Cause | Fix |
+|---|---|---|
+| `name is missing` | No `name:` | Add a name |
+| `repo must be owner/name or a github.com link` | Typo, or a link to another site | Use `owner/name` |
+| `project 'x' is not one of project-1, project-2, project-3` | Wrong key | Use a key from `module.yml` |
+| `track 'x' is unknown` | Misspelt track | `code`, `design` or `service-desk` |
+| `unknown stack 'x'` | Name not in [the list](#2-permitted-stack-names) | Use a permitted name, or ask the trainer to add it |
+| `a code track needs stack:, parts: or test:` | Code track with nothing to run | Add `stack:` or `parts:` |
+| `env X is not a setting` | Misspelt setting name | Use a name from `config/settings.conf` |
+| All jobs red at checkout | Repo private, renamed or deleted | Make it public, or fix `repo:` |

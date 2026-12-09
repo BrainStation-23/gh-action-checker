@@ -1,10 +1,11 @@
 """Reads the modules (modules/<key>/module.yml), their learners (submissions.yml) and the stack catalogue.
 
-Settings for one learner, later wins: config/checker.env < repo Variables < module.yml env < the learner's env.
+Settings for one learner, later wins: config/settings.conf < repo Variables < module.yml env < the learner's env.
 A learner's id is <module>--<name>, so the same person can appear in several modules."""
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 from dataclasses import dataclass, field
@@ -68,7 +69,12 @@ def aliases(catalogue: dict[str, dict[str, Any]]) -> dict[str, str]:
 
 
 def slug(text: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "entry"
+    """ASCII id for file and job names; a name with other letters (Bangla) adds a short stable hash of itself."""
+    plain = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    if text.isascii():
+        return plain or "entry"
+    digest = hashlib.sha256(text.strip().encode("utf-8")).hexdigest()[:8]
+    return f"{plain}-{digest}" if plain else f"learner-{digest}"
 
 
 def read_modules() -> list[Module]:
@@ -123,7 +129,7 @@ def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: s
     errors: list[str] = []
     name = str(raw.get("name") or "").strip()
     settings, unknown = load({**module.env, **(raw.get("env") or {})})
-    errors += [f"env {key} is not a setting in config/checker.env" for key in unknown]
+    errors += [f"env {key} is not a setting in config/settings.conf" for key in unknown]
     match = REPO.match(str(raw.get("repo") or "").strip())
     if not name:
         errors.append("name is missing")
@@ -135,7 +141,7 @@ def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: s
     track = str(raw.get("track") or "code").strip().lower()
     track_key = "TRACK_" + track.upper().replace("-", "_")
     if track_key not in settings:
-        errors.append(f"track '{track}' is unknown (no {track_key} in config/checker.env)")
+        errors.append(f"track '{track}' is unknown (no {track_key} in config/settings.conf)")
     checks = [check for check in settings.items_of(track_key) if check in CHECKS]
     parts = _parts(raw, known, errors)
     if "test" in checks and not parts and not raw.get("test"):
