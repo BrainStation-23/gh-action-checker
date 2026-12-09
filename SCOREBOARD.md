@@ -1,6 +1,6 @@
 # Submission scoreboards
 
-One scoreboard per module. Add a module with `python3 scripts/new_module.py <key> "<Title>"`.
+One scoreboard per module. Add a module from Actions → new-module, or with `python3 scripts/new_module.py <key> "<Title>"`.
 
 | Module | Week | Active | Learners | Average score | All checks pass | Scoreboard |
 |---|---|---|---|---|---|---|
