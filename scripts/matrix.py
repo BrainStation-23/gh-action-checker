@@ -86,7 +86,9 @@ def main() -> int:
         f"{len(found['test'])} test, {len(found['quality'])} CodeQL, {len(found['sonar'])} SonarCloud job(s)"
         + ("" if sonar_on() else " (SonarCloud off: no SONAR_TOKEN secret or SONAR_ENABLED=false)")
     )
-    return 0 if found["scan"] else 1
+    if not found["scan"]:
+        print("::notice::No learners to check yet: add them to modules/<module>/submissions.yml.")
+    return 0
 
 
 if __name__ == "__main__":
