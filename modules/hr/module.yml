@@ -1,0 +1,15 @@
+# One module = one week's (or one block's) work: three project sets, its learners and its scoreboard.
+title: HR module
+week: Week 1
+# Active modules run on the schedule; any module can still be run by hand.
+active: true
+
+# The three project sets learners pick from. Key → title. Briefs live in projects/<key>/brief.md.
+projects:
+  project-1: HR project set 1
+  project-2: HR project set 2
+  project-3: HR project set 3
+
+# Rules for this module only (names from config/checker.env), e.g. the deadline.
+env:
+  SUBMISSION_DEADLINE: ""

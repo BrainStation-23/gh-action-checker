@@ -1,0 +1,121 @@
+# What the checker does for each stack when the repo has no Makefile and the submission gives no commands.
+# tools: toolchains to install. runner: GitHub machine (iOS needs macOS). codeql: CodeQL language (none = not
+# supported). codeql_build: none (reads source) or autobuild (CodeQL builds it).
+# Commands run in the part's folder; config values (e.g. $IOS_DESTINATION) are available as env.
+
+node:
+  aliases: [nodejs, node.js, javascript, typescript, express, nestjs]
+  tools: [node]
+  codeql: javascript-typescript
+  install: npm ci || npm install
+  test: npm test -- --coverage
+react:
+  aliases: [reactjs, next, nextjs]
+  tools: [node]
+  codeql: javascript-typescript
+  install: npm ci || npm install
+  test: npm test -- --coverage
+vue:
+  aliases: [vuejs, vue.js, nuxt]
+  tools: [node]
+  codeql: javascript-typescript
+  install: npm ci || npm install
+  test: npm test -- --coverage
+angular:
+  aliases: [angularjs]
+  tools: [node]
+  codeql: javascript-typescript
+  install: npm ci || npm install
+  test: npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+react-native:
+  aliases: [reactnative, rn, expo]
+  tools: [node]
+  codeql: javascript-typescript
+  install: npm ci || npm install
+  test: npx jest --coverage
+dotnet:
+  aliases: [.net, net, c#, csharp, asp.net, aspnet]
+  tools: [dotnet]
+  codeql: csharp
+  install: dotnet restore
+  test: dotnet test --collect:"XPlat Code Coverage"
+php:
+  aliases: [laravel, symfony]
+  tools: [php]
+  codeql: none
+  install: composer install --no-interaction --prefer-dist
+  test: vendor/bin/phpunit --coverage-clover clover.xml
+go:
+  aliases: [golang]
+  tools: [go]
+  codeql: go
+  codeql_build: autobuild
+  install: go mod download
+  test: go test ./... -coverprofile=coverage.out
+rust:
+  aliases: [cargo]
+  tools: [rust]
+  codeql: rust
+  install: cargo fetch
+  test: cargo test
+python:
+  aliases: [django, flask, fastapi]
+  tools: [python]
+  codeql: python
+  install: (pip install -r requirements.txt || true) && pip install pytest pytest-cov
+  test: pytest --cov --cov-report=xml
+java:
+  aliases: [spring, springboot, maven, gradle]
+  tools: [java]
+  codeql: java-kotlin
+  install: "true"
+  test: if [ -f gradlew ]; then chmod +x gradlew && ./gradlew test jacocoTestReport; else mvn -B verify; fi
+kotlin:
+  aliases: []
+  tools: [java]
+  codeql: java-kotlin
+  codeql_build: autobuild
+  install: chmod +x gradlew || true
+  test: ./gradlew test
+android:
+  aliases: [android-native]
+  tools: [java]
+  codeql: java-kotlin
+  codeql_build: autobuild
+  install: chmod +x gradlew
+  test: ./gradlew testDebugUnitTest
+ios:
+  aliases: [swift, ios-native, swiftui]
+  tools: []
+  runner: macos-latest
+  codeql: swift
+  codeql_build: autobuild
+  install: "true"
+  test: >-
+    scheme=$(xcodebuild -list -json | python3 -c "import json,sys; d=json.load(sys.stdin);
+    print((d.get('project') or d.get('workspace'))['schemes'][0])") &&
+    xcodebuild test -scheme "$scheme" -destination "$IOS_DESTINATION" -enableCodeCoverage YES
+flutter:
+  aliases: [dart]
+  tools: [flutter]
+  codeql: none
+  install: flutter pub get
+  test: flutter test --coverage
+playwright:
+  aliases: [automation, automation-testing, e2e]
+  tools: [node]
+  codeql: javascript-typescript
+  install: (npm ci || npm install) && npx playwright install --with-deps
+  test: npx playwright test
+cypress:
+  aliases: []
+  tools: [node]
+  codeql: javascript-typescript
+  install: npm ci || npm install
+  test: npx cypress run
+static:
+  aliases: [html, css, ui, ux, ux-ui, figma]
+  tools: []
+  codeql: javascript-typescript
+  install: "true"
+  test: "true"

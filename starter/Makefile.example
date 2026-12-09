@@ -1,0 +1,34 @@
+# Optional. Rename to Makefile only if the checker's automatic commands do not fit your project.
+# When a Makefile with a `test` target exists, the checker runs `make install` (if present) then `make test`.
+# `make test` should run your unit tests and write a coverage report.
+#
+# .NET:          dotnet test --collect:"XPlat Code Coverage"
+# Angular:       npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+# React / Vue:   npx vitest run --coverage      (or: npx jest --coverage)
+# React Native:  npx jest --coverage
+# Node:          npm test -- --coverage
+# PHP:           vendor/bin/phpunit --coverage-clover clover.xml
+# Go:            go test ./... -coverprofile=coverage.out
+# Rust:          cargo test
+# Python:        pytest --cov --cov-report=xml
+# Java (Maven):  mvn -B verify        (with the jacoco plugin)
+# Android:       ./gradlew testDebugUnitTest
+# iOS:           xcodebuild test -scheme App -destination "$IOS_DESTINATION" -enableCodeCoverage YES
+# Flutter:       flutter test --coverage
+# Playwright:    npx playwright test
+#
+# Two apps in one repo (api + web):
+#   install:  cd api && dotnet restore
+#             cd web && npm ci
+#   test:     cd api && dotnet test --collect:"XPlat Code Coverage"
+#             cd web && npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+
+.PHONY: install test
+
+install:
+	cd api && dotnet restore
+	cd web && npm ci
+
+test:
+	cd api && dotnet test --collect:"XPlat Code Coverage"
+	cd web && npx ng test --watch=false --browsers=ChromeHeadless --code-coverage

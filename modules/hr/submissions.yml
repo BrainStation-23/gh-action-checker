@@ -1,0 +1,51 @@
+# The learners of this module. The checker clones each public repo (any owner); nothing goes into their repo.
+#
+#   name:    shown on the scoreboard (required)
+#   repo:    owner/name or https://github.com/owner/name (required, public)
+#   project: a key from module.yml projects (project-1 | project-2 | project-3)
+#   track:   code | design | service-desk (default code)
+#   stack:   one or more of config/stacks.yml, e.g. angular  or  [dotnet, angular]
+#   parts:   for a repo with several apps in folders, instead of stack:
+#              - { path: api, stack: dotnet }
+#              - { path: web, stack: angular }
+#   ref:     branch or tag to check (default: the repo's default branch)
+#   install / test: commands that replace the automatic ones (run at the repo root)
+#   env:     rule changes for this person only (beats module.yml env), e.g. { MIN_COVERAGE: "60" }
+#   skip:    true to leave this entry out
+#
+# Order of test commands: install/test here > the repo's Makefile (install, test) > config/stacks.yml defaults.
+
+submissions:
+  - name: Learner One
+    repo: learner-one/hr-leave
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: dotnet }
+      - { path: web, stack: angular }
+    skip: true
+
+  - name: Learner Two
+    repo: learner-two/hr-payroll
+    project: project-2
+    stack: vue
+    skip: true
+
+  - name: Learner Three
+    repo: learner-three/hr-mobile
+    project: project-3
+    stack: flutter
+    skip: true
+
+  - name: Learner Four
+    repo: learner-four/hr-design
+    project: project-1
+    track: design
+    stack: static
+    skip: true
+
+  - name: Learner Five
+    repo: learner-five/hr-service-desk
+    project: project-2
+    track: service-desk
+    skip: true

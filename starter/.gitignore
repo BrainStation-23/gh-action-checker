@@ -1,0 +1,62 @@
+# Starter .gitignore for a learner's project. Add what your stack needs.
+
+# Secrets: commit .env.example, never .env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+
+# Dependencies
+node_modules/
+vendor/
+.venv/
+venv/
+Pods/
+.dart_tool/
+.pub-cache/
+
+# Build output
+dist/
+build/
+out/
+target/
+bin/
+obj/
+.next/
+.nuxt/
+.angular/
+.gradle/
+*.apk
+*.aab
+*.ipa
+DerivedData/
+
+# Test and coverage output (the checker makes its own)
+coverage/
+coverage.xml
+coverage.out
+lcov.info
+clover.xml
+*.cobertura.xml
+*.opencover.xml
+TestResults/
+test-results/
+playwright-report/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+megalinter-reports/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log

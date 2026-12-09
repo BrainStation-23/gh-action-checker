@@ -1,0 +1,75 @@
+# Creates a new module from the browser: Actions → new-module → Run workflow, fill in the boxes.
+# It adds modules/<key>/ (module.yml, project briefs, empty learner list) and commits it to main.
+name: new-module
+
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: "Short folder name: lowercase letters, digits, dashes (e.g. sales)"
+        required: true
+      title:
+        description: "Module title (e.g. Sales module)"
+        required: true
+      week:
+        description: "Week or dates (e.g. Week 2)"
+        required: false
+        default: ""
+      projects:
+        description: "How many project sets"
+        required: false
+        default: "3"
+      deactivate_others:
+        description: "Stop the daily check of earlier modules (their scoreboards stay)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: new-module
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Create the module
+        # Inputs reach the script as environment variables, never as shell text.
+        env:
+          KEY: ${{ inputs.key }}
+          TITLE: ${{ inputs.title }}
+          WEEK: ${{ inputs.week }}
+          PROJECTS: ${{ inputs.projects }}
+          DEACTIVATE: ${{ inputs.deactivate_others }}
+        run: |
+          set -- "$KEY" "$TITLE" --week "$WEEK" --projects "$PROJECTS"
+          if [ "$DEACTIVATE" = "true" ]; then set -- "$@" --deactivate-others; fi
+          python3 scripts/new_module.py "$@"
+      - name: Commit it
+        env:
+          KEY: ${{ inputs.key }}
+        run: |
+          git config user.name "module-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add modules
+          git commit -m "chore: add module $KEY"
+          git push
+      - name: Next steps
+        env:
+          KEY: ${{ inputs.key }}
+          SERVER: ${{ github.server_url }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "## Module \`$KEY\` created"
+            echo
+            echo "1. Write the briefs: [modules/$KEY/projects]($SERVER/$REPO/tree/main/modules/$KEY/projects)"
+            echo "2. List the learners: [modules/$KEY/submissions.yml]($SERVER/$REPO/edit/main/modules/$KEY/submissions.yml)"
+            echo "3. Set the deadline (optional): [modules/$KEY/module.yml]($SERVER/$REPO/edit/main/modules/$KEY/module.yml)"
+            echo
+            echo "Saving submissions.yml starts the check by itself; or Actions → check-all → Run workflow, module = $KEY."
+          } >> "$GITHUB_STEP_SUMMARY"

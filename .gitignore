@@ -1,0 +1,39 @@
+# The checker repo itself. Learner repos get starter/.gitignore.
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Python (scripts, local runs)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+
+# Secrets: tokens go in GitHub Secrets, never in files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*token*.txt
+
+# What a local or CI run leaves behind (CI cleans up by itself)
+work/
+results/
+sarif/
+jscpd-report/
+megalinter-reports/
+coverage.tgz
+coverage-files.txt
+report/
+
+# Kept: SCOREBOARD.md and modules/*/SCOREBOARD.md, modules/*/scoreboard.csv (written by the workflow)

@@ -1,0 +1,199 @@
+"""Reads the modules (modules/<key>/module.yml), their learners (submissions.yml) and the stack catalogue.
+
+Settings for one learner, later wins: config/checker.env < repo Variables < module.yml env < the learner's env.
+A learner's id is <module>--<name>, so the same person can appear in several modules."""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from config import ROOT, Settings, load
+
+MODULES = ROOT / "modules"
+CHECKS = ("aidlc", "lint", "test", "security", "docker", "quality", "sonar")
+REPO = re.compile(r"^(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?$")
+
+
+@dataclass
+class Module:
+    key: str
+    title: str
+    week: str
+    active: bool
+    projects: dict[str, str]
+    env: dict[str, Any]
+    path: Path
+
+
+@dataclass
+class Entry:
+    id: str
+    module: Module
+    name: str
+    project: str
+    track: str
+    repo: str
+    ref: str
+    checks: list[str]
+    parts: list[dict[str, str]]
+    settings: Settings
+    raw: dict[str, Any]
+    errors: list[str] = field(default_factory=list)
+
+    @property
+    def project_title(self) -> str:
+        return self.module.projects.get(self.project, self.project or "-")
+
+
+def _yaml(path: Path) -> dict[str, Any]:
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    return data if isinstance(data, dict) else {}
+
+
+def stacks() -> dict[str, dict[str, Any]]:
+    return {str(key): value for key, value in _yaml(ROOT / "config" / "stacks.yml").items()}
+
+
+def aliases(catalogue: dict[str, dict[str, Any]]) -> dict[str, str]:
+    found = {key: key for key in catalogue}
+    for key, value in catalogue.items():
+        found.update({str(alias).lower(): key for alias in value.get("aliases") or []})
+    return found
+
+
+def slug(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-") or "entry"
+
+
+def read_modules() -> list[Module]:
+    found = []
+    for folder in sorted(MODULES.iterdir()) if MODULES.is_dir() else []:
+        if folder.name.startswith("_") or not (folder / "module.yml").is_file():
+            continue
+        data = _yaml(folder / "module.yml")
+        found.append(
+            Module(
+                key=folder.name,
+                title=str(data.get("title") or folder.name),
+                week=str(data.get("week") or ""),
+                active=bool(data.get("active", True)),
+                projects={str(key): str(value) for key, value in (data.get("projects") or {}).items()},
+                env=dict(data.get("env") or {}),
+                path=folder,
+            )
+        )
+    return found
+
+
+def _words(value: Any) -> list[str]:
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return [item.strip() for item in str(value or "").split(",") if item.strip()]
+
+
+def _parts(raw: dict[str, Any], known: dict[str, str], errors: list[str]) -> list[dict[str, str]]:
+    given = raw.get("parts") or [{"path": ".", "stack": stack} for stack in _words(raw.get("stack"))]
+    parts = []
+    for part in given:
+        word = str(part.get("stack", "")).strip().lower()
+        stack = known.get(word) or known.get(word.replace(" ", "-"))
+        if stack is None:
+            errors.append(f"unknown stack '{word}' (see config/stacks.yml)")
+            continue
+        parts.append({"path": str(part.get("path") or "."), "stack": stack})
+    return parts
+
+
+def _unique(base: str, seen: set[str]) -> str:
+    identifier, counter = base, 2
+    while identifier in seen:
+        identifier = f"{base}-{counter}"
+        counter += 1
+    seen.add(identifier)
+    return identifier
+
+
+def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: set[str]) -> Entry:
+    errors: list[str] = []
+    name = str(raw.get("name") or "").strip()
+    settings, unknown = load({**module.env, **(raw.get("env") or {})})
+    errors += [f"env {key} is not a setting in config/checker.env" for key in unknown]
+    match = REPO.match(str(raw.get("repo") or "").strip())
+    if not name:
+        errors.append("name is missing")
+    if match is None:
+        errors.append("repo must be owner/name or a github.com link")
+    project = str(raw.get("project") or "")
+    if module.projects and project not in module.projects:
+        errors.append(f"project '{project}' is not one of {', '.join(module.projects)} (module.yml)")
+    track = str(raw.get("track") or "code").strip().lower()
+    track_key = "TRACK_" + track.upper().replace("-", "_")
+    if track_key not in settings:
+        errors.append(f"track '{track}' is unknown (no {track_key} in config/checker.env)")
+    checks = [check for check in settings.items_of(track_key) if check in CHECKS]
+    parts = _parts(raw, known, errors)
+    if "test" in checks and not parts and not raw.get("test"):
+        errors.append("a code track needs stack:, parts: or test:")
+    return Entry(
+        id=_unique(f"{module.key}--{slug(name)}", seen),
+        module=module,
+        name=name,
+        project=project,
+        track=track,
+        repo=f"{match.group(1)}/{match.group(2)}" if match else "",
+        ref=str(raw.get("ref") or ""),
+        checks=checks,
+        parts=parts,
+        settings=settings,
+        raw=raw,
+        errors=errors,
+    )
+
+
+def read_entries(module: str = "", only: str = "", active_only: bool = False) -> list[Entry]:
+    """Learners of the named module (or every module; with active_only, only active ones), optionally one."""
+    known = aliases(stacks())
+    seen: set[str] = set()
+    wanted = only.strip().lower()
+    entries = []
+    for found in read_modules():
+        if (module and found.key != module) or (not module and active_only and not found.active):
+            continue
+        listed = _yaml(found.path / "submissions.yml").get("submissions") or []
+        entries += [entry_of(raw, found, known, seen) for raw in listed if not raw.get("skip")]
+    return [entry for entry in entries if not wanted or wanted in {entry.id, entry.name.lower()}]
+
+
+def find_entry(identifier: str) -> Entry | None:
+    module = identifier.split("--", 1)[0]
+    return next((entry for entry in read_entries(module=module) if entry.id == identifier), None)
+
+
+def languages_of(entry: Entry, catalogue: dict[str, dict[str, Any]]) -> dict[str, str]:
+    """CodeQL language → build mode. autobuild wins when two parts share a language."""
+    found: dict[str, str] = {}
+    for part in entry.parts:
+        stack = catalogue[part["stack"]]
+        language = str(stack.get("codeql") or "none")
+        if language == "none":
+            continue
+        mode = str(stack.get("codeql_build") or "none")
+        found[language] = "autobuild" if "autobuild" in {mode, found.get(language)} else mode
+    return found
+
+
+def sonar_on(entry: Entry | None = None) -> bool:
+    """SonarCloud runs when the workflow has a SONAR_TOKEN secret and the setting does not switch it off."""
+    has_token = os.environ.get("HAS_SONAR_TOKEN", "").lower() == "true"
+    settings = entry.settings if entry else load()[0]
+    return has_token and settings.get("SONAR_ENABLED", "true").lower() != "false"
+
+
+def sonar_builds_dotnet(entry: Entry) -> bool:
+    return entry.settings.switch("SONAR_BUILD_DOTNET") and any(part["stack"] == "dotnet" for part in entry.parts)

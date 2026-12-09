@@ -1,0 +1,305 @@
+# Checks every learner of the active modules (modules/<key>/submissions.yml): clones each public repo (nothing is
+# added to it) and runs
+# AI-DLC, lint, unit tests, security and code quality (CodeQL, complexity, duplication). Free on a public repo.
+# SonarCloud runs too when the repo secret SONAR_TOKEN is set (see config/checker.env, SONAR_*).
+# Run: Actions → check-all → Run workflow (one module and/or one person), or on the schedule below.
+# Rules: config/checker.env, overridable by repo Variables of the same name.
+name: check-all
+
+on:
+  workflow_dispatch:
+    inputs:
+      module:
+        description: "Module key, e.g. hr (empty = every active module)"
+        required: false
+        default: ""
+      only:
+        description: "One person (name or id); empty = everyone"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 18 * * *" # every day 18:00 UTC; edit to taste
+  push:
+    branches: [main]
+    paths: [modules/**, config/**]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-all
+  cancel-in-progress: true
+
+env:
+  VARS_JSON: ${{ toJSON(vars) }}
+  HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
+  MODULE: ${{ inputs.module }}
+  ONLY: ${{ inputs.only }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      scan: ${{ steps.matrix.outputs.scan }}
+      test: ${{ steps.matrix.outputs.test }}
+      quality: ${{ steps.matrix.outputs.quality }}
+      sonar: ${{ steps.matrix.outputs.sonar }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet pyyaml
+      - id: matrix
+        name: Read the modules' submissions
+        run: python3 scripts/matrix.py
+
+  # Learner code runs in the jobs below: read-only token, no secrets, credentials not kept.
+  scan:
+    name: scan · ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.scan != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.scan) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Commit to check (SUBMISSION_DEADLINE)
+        run: python3 scripts/checks.py deadline "${{ matrix.id }}"
+      - name: AI-DLC
+        if: always()
+        run: python3 scripts/checks.py aidlc "${{ matrix.id }}"
+      - name: Lint
+        if: always()
+        run: python3 scripts/checks.py lint "${{ matrix.id }}"
+      - name: Security
+        if: always()
+        run: python3 scripts/checks.py security "${{ matrix.id }}"
+      - name: Docker
+        if: always()
+        run: python3 scripts/checks.py docker "${{ matrix.id }}"
+      - name: Complexity
+        if: always()
+        run: python3 scripts/checks.py complexity "${{ matrix.id }}"
+      - name: Duplication
+        if: always()
+        run: python3 scripts/checks.py duplication "${{ matrix.id }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-scan-${{ matrix.id }}
+          path: results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report-${{ matrix.id }}
+          path: work/megalinter-reports
+          if-no-files-found: ignore
+
+  test:
+    name: test · ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.test != '[]'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.test) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Commit to check (SUBMISSION_DEADLINE)
+        run: python3 scripts/checks.py deadline "${{ matrix.id }}"
+      - uses: ./.github/actions/toolchain
+        with:
+          node: ${{ matrix.node }}
+          dotnet: ${{ matrix.dotnet }}
+          php: ${{ matrix.php }}
+          go: ${{ matrix.go }}
+          rust: ${{ matrix.rust }}
+          python: ${{ matrix.python }}
+          java: ${{ matrix.java }}
+          flutter: ${{ matrix.flutter }}
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Unit tests
+        run: python3 scripts/checks.py test "${{ matrix.id }}"
+      - name: Pack coverage reports for SonarCloud
+        if: always()
+        run: python3 scripts/coverage.py work > coverage-files.txt && tar -czf coverage.tgz -C work -T coverage-files.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-test-${{ matrix.id }}
+          path: results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.id }}
+          path: coverage.tgz
+          if-no-files-found: ignore
+
+  quality:
+    name: codeql · ${{ matrix.name }} · ${{ matrix.language }}
+    needs: plan
+    if: needs.plan.outputs.quality != '[]'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.quality) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Commit to check (SUBMISSION_DEADLINE)
+        run: python3 scripts/checks.py deadline "${{ matrix.id }}"
+      - if: matrix.build_mode == 'autobuild'
+        uses: ./.github/actions/toolchain
+        with:
+          node: ${{ matrix.node }}
+          dotnet: ${{ matrix.dotnet }}
+          go: ${{ matrix.go }}
+          rust: ${{ matrix.rust }}
+          java: ${{ matrix.java }}
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Suite
+        id: suite
+        run: echo "suite=$(python3 scripts/checks.py setting "${{ matrix.id }}" CODEQL_SUITE)" >> "$GITHUB_OUTPUT"
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build_mode }}
+          queries: ${{ steps.suite.outputs.suite }}
+          source-root: work
+      - uses: github/codeql-action/analyze@v3
+        with:
+          category: ${{ matrix.id }}-${{ matrix.language }}
+          upload: never
+          output: sarif
+      - name: Code quality (CodeQL)
+        if: always()
+        env:
+          LANGUAGE: ${{ matrix.language }}
+          SARIF_DIR: sarif
+        run: python3 scripts/checks.py codeql "${{ matrix.id }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-codeql-${{ matrix.id }}-${{ matrix.language }}
+          path: results
+
+  # Optional. The plain scanner runs in its own container and builds nothing, so learner code never sees the
+  # token; only SONAR_BUILD_DOTNET=true builds .NET, with the token kept out of the build's environment.
+  sonar:
+    name: sonar · ${{ matrix.name }}
+    needs: [plan, test]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.sonar != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.sonar) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          path: work
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 -m pip install --quiet pyyaml
+      - name: Commit to check (SUBMISSION_DEADLINE)
+        run: python3 scripts/checks.py deadline "${{ matrix.id }}"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: coverage-${{ matrix.id }}
+      - name: Unpack coverage reports
+        run: if [ -f coverage.tgz ]; then tar -xzf coverage.tgz -C work; else echo "No coverage from the test job."; fi
+      - if: matrix.dotnet_build == 'true'
+        uses: ./.github/actions/toolchain
+        with:
+          node: ${{ matrix.node }}
+          dotnet: ${{ matrix.dotnet }}
+          java: ${{ matrix.java }}
+      - run: python3 -m pip install --quiet pyyaml
+      - name: SonarCloud
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: python3 scripts/checks.py sonar "${{ matrix.id }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-sonar-${{ matrix.id }}
+          path: results
+
+  scoreboard:
+    needs: [plan, scan, test, quality, sonar]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet pyyaml
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: results
+          merge-multiple: true
+      - name: Build the scoreboard
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 scripts/scoreboard.py results .
+      - run: cat SCOREBOARD.md modules/*/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save it
+        if: inputs.only == ''
+        run: |
+          git config user.name "scoreboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add SCOREBOARD.md modules/*/SCOREBOARD.md modules/*/scoreboard.csv
+          if git diff --cached --quiet; then
+            echo "No change."
+            exit 0
+          fi
+          git commit -m "chore: update scoreboard"
+          git push
