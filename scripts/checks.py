@@ -50,12 +50,13 @@ def capture(command: str) -> tuple[int, str]:
 
 def check_aidlc(entry: Entry) -> Outcome:
     aidlc_check.configure(entry.settings)
-    results = aidlc_check.run(WORK, entry.track)
+    api_stacks = set(entry.settings.items_of("API_DOCS_STACKS"))
+    results = aidlc_check.run(WORK, entry.track, any(part["stack"] in api_stacks for part in entry.parts))
     print(aidlc_check.report(results))
     failed = [result for result in results if result.required and not result.passed]
     if failed:
         return "fail", "; ".join(f"{result.name}: {result.detail}" for result in failed)
-    return "pass", f"{len(results)} record checks passed"
+    return "pass", f"{len(results)} record and doc checks passed"
 
 
 def check_lint(entry: Entry) -> Outcome:
@@ -87,7 +88,8 @@ def check_security(entry: Entry) -> Outcome:
         f"--severity {settings['TRIVY_SEVERITY']} --ignore-unfixed --exit-code 1 --no-progress /repo",
         "semgrep": f"{run}:/src {settings['SEMGREP_IMAGE']} semgrep scan "
         f"--config {shlex.quote(settings['SEMGREP_CONFIG'])} --metrics=off --error "
-        f"--exclude {shlex.quote(settings['AIDLC_DOCS_DIR'])} --exclude .aidlc /src",
+        f"--exclude {shlex.quote(settings['AIDLC_DOCS_DIR'])} --exclude .aidlc "
+        "--exclude _bmad --exclude .bmad-core /src",
     }
     tools = [tool for tool in settings.items_of("SECURITY_TOOLS") if tool in commands]
     failed = [tool for tool in tools if shell(commands[tool], cwd=Path.cwd()) != 0]

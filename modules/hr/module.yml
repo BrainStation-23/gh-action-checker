@@ -6,9 +6,9 @@ active: true
 
 # The three project sets learners pick from. Key → title. Briefs live in projects/<key>/brief.md.
 projects:
-  project-1: HR project set 1
-  project-2: HR project set 2
-  project-3: HR project set 3
+  project-1: "Junior: Leave Management System"
+  project-2: "Mid: Recruitment System"
+  project-3: "Senior: Fleet Management with rule-based HR letters and a mobile API"
 
 # Rules for this module only (names from config/checker.env), e.g. the deadline.
 env:

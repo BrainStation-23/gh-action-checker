@@ -29,7 +29,7 @@ modules/hr/SCOREBOARD.md + scoreboard.csv      SCOREBOARD.md (index of all modul
 
 | Check | Tool | Passes when |
 |---|---|---|
-| AI-DLC | `scripts/aidlc_check.py` | AWS AI-DLC records exist: `aidlc-state.md` shows progress, `audit.md`, requirements (80+ words), every `[Answer]:` filled, `inception/plans/execution-plan.md`, a design with **Architecture** and **Data model** headings, `construction/build-and-test/build-and-test-summary.md` |
+| AI-DLC, BMAD and docs | `scripts/aidlc_check.py` | BMAD installed (`_bmad/` or `.bmad-core/`) and every business document (requirement analysis, BRD, PRD, SRS, personas, epics, stories) names its BMAD agent; AWS AI-DLC records exist and are filled in (no starter template lines): requirement analysis, BRD, PRD, SRS, personas, epics, stories, execution plan, application design, data model, build-and-test summary; `aidlc-state.md` shows progress; `audit.md`; every `[Answer]:` filled; **Architecture** and **Data model** headings; an architecture diagram and an ERD (Mermaid or image); 5+ stories each with a Given/When/Then criterion; `README.md` with 150+ words and Setup, Usage and Tests sections; backend stacks commit an OpenAPI document |
 | Lint | MegaLinter | No lint errors in any language it finds |
 | Unit tests | the stack's own test command | Tests pass; line coverage is measured (fails below `MIN_COVERAGE` if set) |
 | Security | Gitleaks, Trivy, Semgrep | No secret in history, no fixable HIGH/CRITICAL dependency or Docker issue, no risky code pattern |
@@ -88,9 +88,18 @@ Which test commands run, first match wins:
    `modules/hr/submissions.yml` (delete the samples), push.
 5. Actions → **check-all** → Run workflow. Then open `SCOREBOARD.md`.
 
-Give learners the `starter/` folder and their brief. It holds the AWS AI-DLC rules (`.aidlc/aidlc-rules/`,
-v0.1.8, without LND-only extensions), the `aidlc-docs/` layout the checker reads, a `.gitignore` for every
-supported stack and a README with the rules. The checker never lints `.aidlc/`.
+Give learners the `starter/` folder and their brief. It holds:
+- the AWS AI-DLC rules (`.aidlc/aidlc-rules/`, v0.1.8, without LND-only extensions);
+- `aidlc-docs/` templates for every document: requirement analysis, BRD, PRD, SRS, personas, epics, stories with
+  acceptance criteria, execution plan, architecture and data model (with diagram examples), build-and-test summary;
+- `GUIDE.md`: BMAD for the business documents, AWS AI-DLC for the structure and technical stages; what to
+  deliver in which stage, where, and how the checker judges it;
+- `ENGINEERING-RULES.md`: clean code, API, tests, security and git rules, and per stack the linter, formatter, test
+  framework, coverage report, dependency audit and OpenAPI tool;
+- `README.md`: the project README template; `.gitignore` for every supported stack; `Makefile.example`.
+
+The checker never lints `.aidlc/`, `aidlc-docs/`, `GUIDE.md` or `ENGINEERING-RULES.md`. Template files fail until
+filled in, so an untouched starter never passes.
 
 ## Every module (each week)
 
@@ -237,5 +246,10 @@ scripts/config.py                  settings layers
 - আপনার PC শুধু প্রথমবার ফোল্ডার push করতে লাগবে। এরপর সব চেক GitHub-এর ফ্রি কম্পিউটারে চলে, PC বন্ধ থাকলেও।
 - প্রতিটা মডিউলের scoreboard আলাদা থাকে। আগের মডিউলের ফল মুছে যায় না।
 - শিক্ষার্থীদের `starter/` ফোল্ডার আর তাদের brief দিন। তাদের repo public রাখতে হবে, checker-এর জন্য কিছু বসাতে হবে না।
+- starter-এ আছে: AWS AI-DLC rules, সব ডকুমেন্টের টেমপ্লেট (BRD, PRD, SRS, epic, story আর acceptance criteria,
+  architecture আর ERD diagram), `GUIDE.md` (কী কোথায় জমা দেবে), `ENGINEERING-RULES.md` (stack অনুযায়ী lint, test,
+  coverage, security, OpenAPI)। টেমপ্লেট না ভরলে AI-DLC চেক fail করে।
+- ব্যবসার ডকুমেন্ট (requirement analysis, BRD, PRD, SRS, epic, story) BMAD agent দিয়ে, আর প্রজেক্টের গঠন,
+  design, কোড আর test AWS AI-DLC দিয়ে। repo-তে `_bmad/` থাকতে হবে, প্রতিটা ব্যবসার ডকুমেন্টে কোন BMAD agent ব্যবহার হলো লেখা থাকবে।
 - নিয়ম বদলাতে চাইলে চারটা জায়গা আছে: `config/checker.env` (সবার জন্য), GitHub Variables, `module.yml`-এর `env:` (এক মডিউলের জন্য), শিক্ষার্থীর `env:` (একজনের জন্য)।
 - SonarCloud ঐচ্ছিক: `SONAR_TOKEN` secret আর `SONAR_ORGANIZATION` variable দিলে চালু হয়।

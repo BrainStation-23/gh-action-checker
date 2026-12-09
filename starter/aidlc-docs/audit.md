@@ -1,2 +1,2 @@
 # Audit log
-Record each AI-DLC step: date, stage, what was asked, what was decided.
+Record each step: date, stage, tool (BMAD agent and command, or AI-DLC), what was asked, what was decided.

@@ -2,7 +2,7 @@
 #
 #   name:    shown on the scoreboard (required)
 #   repo:    owner/name or https://github.com/owner/name (required, public)
-#   project: a key from module.yml projects (project-1 | project-2 | project-3)
+#   project: a key from module.yml projects (project-1 junior | project-2 mid | project-3 senior)
 #   track:   code | design | service-desk (default code)
 #   stack:   one or more of config/stacks.yml, e.g. angular  or  [dotnet, angular]
 #   parts:   for a repo with several apps in folders, instead of stack:

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Checks that a project followed AI-DLC: the records exist, every question is answered, the design names its
-architecture and data model, and work reached construction. The design track also needs a design folder, the
-service-desk track written docs. Limits come from config/checker.env.
+"""Checks that a project followed AI-DLC and documented itself: the records exist and are filled in (no starter
+template lines), every question is answered, the design names and draws its architecture and data model, stories
+carry acceptance criteria, work reached construction, the README covers setup, usage and tests, and backend
+projects commit an OpenAPI document. The design track also needs a design folder, the service-desk track written
+docs. Limits come from config/checker.env.
 
-Usage: python3 aidlc_check.py <repo-root> [track]
+Usage: python3 aidlc_check.py <repo-root> [track] [api]
 """
 
 from __future__ import annotations
@@ -21,6 +23,24 @@ EMPTY_ANSWER = re.compile(r"^\s*\[Answer\]:\s*$", re.MULTILINE)
 ANY_ANSWER = re.compile(r"^\s*\[Answer\]:", re.MULTILINE)
 DESIGN_FILE = re.compile(r"application-design|reverse-engineering|design|architecture|component|data", re.IGNORECASE)
 MOVED = re.compile(r"\b(done|complete|completed|approved|in[ -]progress)\b", re.IGNORECASE)
+FENCE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+HTML_TAGS = (
+    "a|b|i|p|s|u|br|hr|em|li|ol|ul|td|th|tr|img|div|pre|sub|sup|kbd|code|span|mark|small|table|thead|tbody"
+    "|strong|center|details|summary|picture|source|video|iframe"
+)
+# A starter placeholder such as <role> or <What the system does>: not an HTML tag, an autolink or an email.
+TEMPLATE_LINE = re.compile(rf"(?<![\w`])<(?!/?(?:{HTML_TAGS})\b)[A-Za-z][^<>\n:@]*>")
+MERMAID = re.compile(r"^```mermaid\s*\n\s*(?:%%.*\n\s*)*(\w[\w-]*)", re.MULTILINE)
+IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+\.(?:png|svg|jpe?g|webp))\)", re.IGNORECASE)
+STORY = re.compile(r"^\W*as an?\s", re.IGNORECASE | re.MULTILINE)
+GIVEN = re.compile(r"^\W*given\b", re.IGNORECASE | re.MULTILINE)
+DIAGRAMS = {
+    "architecture": (
+        {"flowchart", "graph", "c4context", "c4container", "c4component", "c4deployment", "architecture-beta"},
+        re.compile(r"arch|component|system|context|container|deploy", re.IGNORECASE),
+    ),
+    "data-model": ({"erdiagram", "classdiagram"}, re.compile(r"erd|data|schema|database|entity|db", re.IGNORECASE)),
+}
 
 
 @dataclass(frozen=True)
@@ -41,6 +61,16 @@ class Rules:
         self.design_dir = settings.get("DESIGN_DIR") or "design"
         self.desk_dir = settings.get("SERVICE_DESK_DOCS_DIR") or "docs"
         self.desk_words = int(settings.number("SERVICE_DESK_DOCS_WORDS"))
+        self.no_template = settings.switch("AIDLC_NO_TEMPLATE_LINES")
+        self.diagrams = settings.items_of("AIDLC_DIAGRAMS")
+        self.min_stories = int(settings.number("AIDLC_MIN_STORIES"))
+        self.readme_words = int(settings.number("README_MIN_WORDS"))
+        self.readme_sections = settings.items_of("README_SECTIONS")
+        self.api_names = settings.items_of("API_DOCS_NAMES")
+        self.bmad = settings.switch("BMAD_REQUIRED")
+        self.bmad_dirs = settings.items_of("BMAD_DIRS")
+        self.bmad_files = settings.items_of("BMAD_FILES")
+        self.bmad_mark = settings.get("BMAD_AGENT_MARK") or "BMAD agent:"
         self.settings = settings
 
     def files(self, track: str) -> list[str]:
@@ -67,6 +97,16 @@ def _words(path: Path) -> int:
     return len(path.read_text(encoding="utf-8", errors="replace").split())
 
 
+def _prose(path: Path) -> str:
+    """Text outside fenced code blocks."""
+    return FENCE.sub("", path.read_text(encoding="utf-8", errors="replace"))
+
+
+def _headings(path: Path) -> str:
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    return " ".join(line.lower() for line in lines if line.lstrip().startswith("#"))
+
+
 def _shown(root: Path, paths: list[Path]) -> str:
     return ", ".join(str(path.relative_to(root)) for path in paths[:3])
 
@@ -80,7 +120,8 @@ def check_state(root: Path) -> Result:
     state = root / DOCS / "aidlc-state.md"
     if not state.is_file():
         return Result("state file", False, f"{DOCS}/aidlc-state.md is missing")
-    moved = MOVED.search(state.read_text(encoding="utf-8", errors="replace")) is not None
+    rows = [line for line in state.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("|")]
+    moved = MOVED.search("\n".join(rows)) is not None
     detail = "aidlc-state.md shows progress" if moved else "aidlc-state.md marks no stage done or in progress"
     return Result("state file", moved, detail)
 
@@ -106,9 +147,7 @@ def check_questions(root: Path) -> Result:
 
 
 def check_design(root: Path) -> Result:
-    named = [
-        path for path in _markdown(root, "inception") if re.search(r"design|plan|stor", path.name, re.IGNORECASE)
-    ]
+    named = [path for path in _markdown(root, "inception") if re.search(r"design|plan|stor", path.name, re.IGNORECASE)]
     found = [path for path in named if _words(path) >= RULES.design_words]
     if found:
         return Result("design or plan", True, _shown(root, found))
@@ -161,9 +200,92 @@ def required_files(track: str) -> Callable[[Path], Result]:
         missing = [name for name in wanted if not (root / DOCS / name).is_file()]
         if missing:
             return Result("AI-DLC files", False, "missing: " + ", ".join(missing))
-        return Result("AI-DLC files", True, f"{len(wanted)} required file(s) present")
+        unfilled = [name for name in wanted if RULES.no_template and TEMPLATE_LINE.search(_prose(root / DOCS / name))]
+        if unfilled:
+            return Result("AI-DLC files", False, "starter template lines (<...>) left in: " + ", ".join(unfilled))
+        return Result("AI-DLC files", True, f"{len(wanted)} required file(s) present and filled in")
 
     return check_files
+
+
+def _drawn(folder: Path, kinds: set[str], image_name: re.Pattern[str]) -> bool:
+    texts = [path.read_text(encoding="utf-8", errors="replace") for path in folder.rglob("*.md")]
+    if any(match.lower() in kinds for text in texts for match in MERMAID.findall(text)):
+        return True
+    images = [name for text in texts for name in IMAGE.findall(text)]
+    files = [path.name for path in folder.rglob("*") if path.suffix.lower() in {".png", ".svg", ".jpg", ".drawio"}]
+    return any(image_name.search(Path(name).stem) for name in images + files)
+
+
+def check_diagrams(root: Path) -> Result:
+    folder = root / DOCS / "inception" / "application-design"
+    wanted = [name for name in RULES.diagrams if name in DIAGRAMS]
+    missing = [name for name in wanted if not (folder.is_dir() and _drawn(folder, *DIAGRAMS[name]))]
+    if missing:
+        detail = "no diagram for: " + ", ".join(missing) + " (Mermaid block or image in inception/application-design/)"
+        return Result("diagrams", False, detail)
+    return Result("diagrams", True, ", ".join(wanted) + " drawn")
+
+
+def check_stories(root: Path) -> Result:
+    files = _markdown(root, "inception/user-stories") or [
+        path for path in _markdown(root, "inception") if "stor" in path.name.lower()
+    ]
+    text = "\n".join(_prose(path) for path in files)
+    stories, criteria = len(STORY.findall(text)), len(GIVEN.findall(text))
+    detail = f"{stories} stories, {criteria} Given/When/Then criteria"
+    passed = stories >= RULES.min_stories and criteria >= stories
+    if not passed:
+        detail += f" (needs {RULES.min_stories}+ stories, each with a criterion)"
+    return Result("stories and acceptance criteria", passed, detail, required=RULES.min_stories > 0)
+
+
+def check_readme(root: Path) -> Result:
+    readme = next((path for path in root.iterdir() if path.name.lower() == "readme.md"), None)
+    if readme is None:
+        return Result("README", False, "no README.md at the repo root")
+    words, headings = _words(readme), _headings(readme)
+    missing = [item.split("|")[0] for item in RULES.readme_sections if not re.search(rf"\b({item})\b", headings)]
+    problems = ([f"{words} words (needs {RULES.readme_words})"] if words < RULES.readme_words else []) + (
+        [f"no heading for: {', '.join(missing)}"] if missing else []
+    )
+    if TEMPLATE_LINE.search(_prose(readme)):
+        problems.append("starter template lines (<...>) left")
+    return Result("README", not problems, "; ".join(problems) or f"{words} words, setup, usage and tests covered")
+
+
+def check_api_docs(root: Path) -> Result:
+    names = {name.lower() for name in RULES.api_names}
+    found = [
+        path
+        for path in root.rglob("*")
+        if path.suffix.lower() in {".yaml", ".yml", ".json"}
+        and len(path.relative_to(root).parts) <= 4
+        and "node_modules" not in path.parts
+        and any(path.stem.lower().startswith(name) for name in names)
+    ]
+    if found:
+        return Result("API docs", True, _shown(root, found))
+    return Result("API docs", False, "no OpenAPI document committed (for example docs/api/openapi.yaml)")
+
+
+def check_bmad(track: str) -> Check:
+    def check(root: Path) -> Result:
+        installed = [name for name in RULES.bmad_dirs if (root / name).is_dir()]
+        mark = re.compile(rf"{re.escape(RULES.bmad_mark)}\**\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)
+        wanted = [name for name in RULES.files(track) if name in RULES.bmad_files]
+        unmarked = [
+            name
+            for name in wanted
+            if (root / DOCS / name).is_file() and not mark.search((root / DOCS / name).read_text(errors="replace"))
+        ]
+        problems = ([] if installed else [f"BMAD not installed (no {' or '.join(RULES.bmad_dirs)} folder)"]) + (
+            [f"no '{RULES.bmad_mark}' line in: " + ", ".join(unmarked)] if unmarked else []
+        )
+        detail = "; ".join(problems) or f"installed in {installed[0]}/, agent named in {len(wanted)} business doc(s)"
+        return Result("BMAD", not problems, detail, required=RULES.bmad)
+
+    return check
 
 
 def check_design_folder(root: Path) -> Result:
@@ -183,23 +305,33 @@ def check_desk_docs(root: Path) -> Result:
 
 
 Check = Callable[[Path], Result]
-COMMON: tuple[Check, ...] = (check_state, check_requirements, check_questions, check_design, check_sections)
+COMMON: tuple[Check, ...] = (
+    check_state,
+    check_requirements,
+    check_questions,
+    check_design,
+    check_sections,
+    check_stories,
+)
 TRACKS: dict[str, tuple[Check, ...]] = {
-    "code": (*COMMON, check_construction, check_audit),
-    "design": (*COMMON, check_design_folder, check_audit),
-    "service-desk": (check_state, check_requirements, check_questions, check_desk_docs, check_audit),
+    "code": (*COMMON, check_diagrams, check_construction, check_audit, check_readme),
+    "design": (*COMMON, check_design_folder, check_audit, check_readme),
+    "service-desk": (check_state, check_requirements, check_questions, check_desk_docs, check_audit, check_readme),
 }
 
 
-def run(root: Path, track: str = "code") -> list[Result]:
+def run(root: Path, track: str = "code", serves_api: bool = False) -> list[Result]:
+    """serves_api: the submission has a backend stack (API_DOCS_STACKS), so an OpenAPI document is required."""
+    extra = [check_api_docs(root)] if serves_api and track == "code" else []
     if not (root / DOCS).is_dir():
-        return [check_docs(root)]
+        return [check_docs(root), check_readme(root), *extra]
     checks = TRACKS.get(track, TRACKS["code"])
-    return [check_docs(root), required_files(track)(root), *(check(root) for check in checks)]
+    bmad = [check_bmad(track)(root)] if RULES.bmad else []
+    return [check_docs(root), required_files(track)(root), *bmad, *(check(root) for check in checks), *extra]
 
 
 def report(results: list[Result]) -> str:
-    lines = ["## AI-DLC records", "", "| Check | Result | Detail |", "|---|---|---|"]
+    lines = ["## AI-DLC records and docs", "", "| Check | Result | Detail |", "|---|---|---|"]
     for result in results:
         mark = "PASS" if result.passed else ("FAIL" if result.required else "WARN")
         lines.append(f"| {result.name} | {mark} | {result.detail} |")
@@ -208,7 +340,8 @@ def report(results: list[Result]) -> str:
 
 def main(argv: list[str]) -> int:
     root = Path(argv[1] if len(argv) > 1 else ".").resolve()
-    results = run(root, argv[2] if len(argv) > 2 else "code")
+    track = argv[2] if len(argv) > 2 else "code"
+    results = run(root, track, serves_api=len(argv) > 3 and argv[3] == "api")
     text = report(results)
     print(text)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
