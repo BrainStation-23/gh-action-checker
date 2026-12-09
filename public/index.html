@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leave Management</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/endpoints.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <h1>Leave Management</h1>
+      <div id="session" class="session" hidden>
+        <span id="whoami"></span>
+        <button type="button" id="logout" class="btn btn-quiet">Sign out</button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <div id="banner" class="banner" role="alert" hidden></div>
+
+      <section id="login-view" aria-labelledby="login-title" class="card narrow">
+        <h2 id="login-title">Sign in</h2>
+        <form id="login-form" novalidate>
+          <div class="field">
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" autocomplete="username" required />
+            <p class="field-error" data-error-for="email" hidden></p>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+            <p class="field-error" data-error-for="password" hidden></p>
+          </div>
+          <button type="submit" class="btn">Sign in</button>
+        </form>
+      </section>
+
+      <div id="app-view" hidden>
+        <section aria-labelledby="balances-title" class="block">
+          <h2 id="balances-title">My balances <span id="balances-year" class="muted"></span></h2>
+          <p id="balances-status" class="state" role="status"></p>
+          <div id="balances" class="cards"></div>
+        </section>
+
+        <section aria-labelledby="apply-title" class="block card">
+          <h2 id="apply-title">Apply for leave</h2>
+          <form id="apply-form" novalidate>
+            <div class="grid">
+              <div class="field">
+                <label for="apply-type">Leave type</label>
+                <select id="apply-type" name="leaveTypeId" required></select>
+                <p class="field-error" data-error-for="leaveTypeId" hidden></p>
+              </div>
+              <div class="field">
+                <label for="apply-from">From</label>
+                <input id="apply-from" name="fromDate" type="date" required />
+                <p class="field-error" data-error-for="fromDate" hidden></p>
+              </div>
+              <div class="field">
+                <label for="apply-to">To</label>
+                <input id="apply-to" name="toDate" type="date" required />
+                <p class="field-error" data-error-for="toDate" hidden></p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="apply-reason">Reason</label>
+              <textarea
+                id="apply-reason"
+                name="reason"
+                rows="3"
+                maxlength="500"
+                lang="bn"
+                required
+              ></textarea>
+              <p class="field-error" data-error-for="reason" hidden></p>
+            </div>
+            <div id="preview" class="preview" role="status" aria-live="polite"></div>
+            <button type="submit" class="btn">Submit request</button>
+          </form>
+        </section>
+
+        <section aria-labelledby="mine-title" class="block">
+          <h2 id="mine-title">My requests</h2>
+          <p id="mine-status" class="state" role="status"></p>
+          <ul id="mine" class="list"></ul>
+        </section>
+
+        <section id="inbox-section" aria-labelledby="inbox-title" class="block" hidden>
+          <h2 id="inbox-title">Team inbox</h2>
+          <p id="inbox-status" class="state" role="status"></p>
+          <ul id="inbox" class="list"></ul>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
