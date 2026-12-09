@@ -1,0 +1,123 @@
+// Mirrors aidlc-docs/inception/application-design/data-model.md.
+// SQLite. Constraints Prisma cannot express (checks, lower(email) unique index) live in
+// prisma/migrations/*_constraints/migration.sql. Overlap (LM-E-03) is checked in the service.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Employee {
+  id           String   @id @default(uuid())
+  employeeCode String   @unique @map("employee_code")
+  fullName     String   @map("full_name")
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String
+  managerId    String?  @map("manager_id")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at")
+
+  manager   Employee?           @relation("ManagerReports", fields: [managerId], references: [id], onDelete: Restrict)
+  reports   Employee[]          @relation("ManagerReports")
+  balances  LeaveBalance[]
+  requests  LeaveRequest[]      @relation("RequestOwner")
+  decisions LeaveRequest[]      @relation("RequestDecider")
+  events    LeaveRequestEvent[]
+
+  @@index([managerId])
+  @@map("employees")
+}
+
+model LeaveType {
+  id          String   @id @default(uuid())
+  name        String
+  nameKey     String   @unique @map("name_key")
+  daysPerYear Int      @map("days_per_year")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  balances LeaveBalance[]
+  requests LeaveRequest[]
+
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id            String @id @default(uuid())
+  employeeId    String @map("employee_id")
+  leaveTypeId   String @map("leave_type_id")
+  year          Int
+  allocatedDays Float  @map("allocated_days")
+  usedDays      Float  @default(0) @map("used_days")
+  reservedDays  Float  @default(0) @map("reserved_days")
+  version       Int    @default(0)
+
+  employee  Employee  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  leaveType LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@index([leaveTypeId])
+  @@map("leave_balances")
+}
+
+model LeaveRequest {
+  id              String    @id @default(uuid())
+  employeeId      String    @map("employee_id")
+  leaveTypeId     String    @map("leave_type_id")
+  fromDate        DateTime  @map("from_date")
+  toDate          DateTime  @map("to_date")
+  workingDays     Int       @map("working_days")
+  reason          String
+  status          String
+  decidedBy       String?   @map("decided_by")
+  decisionComment String?   @map("decision_comment")
+  decidedAt       DateTime? @map("decided_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  employee  Employee            @relation("RequestOwner", fields: [employeeId], references: [id], onDelete: Restrict)
+  decider   Employee?           @relation("RequestDecider", fields: [decidedBy], references: [id], onDelete: Restrict)
+  leaveType LeaveType           @relation(fields: [leaveTypeId], references: [id], onDelete: Restrict)
+  days      LeaveRequestDay[]
+  events    LeaveRequestEvent[]
+
+  @@index([employeeId, status])
+  @@index([status])
+  @@index([decidedBy, status])
+  @@map("leave_requests")
+}
+
+model LeaveRequestDay {
+  id             String @id @default(uuid())
+  leaveRequestId String @map("leave_request_id")
+  year           Int
+  workingDays    Int    @map("working_days")
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+
+  @@unique([leaveRequestId, year])
+  @@map("leave_request_days")
+}
+
+model LeaveRequestEvent {
+  id             String   @id @default(uuid())
+  leaveRequestId String   @map("leave_request_id")
+  actorId        String   @map("actor_id")
+  action         String
+  fromStatus     String?  @map("from_status")
+  toStatus       String   @map("to_status")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  leaveRequest LeaveRequest @relation(fields: [leaveRequestId], references: [id], onDelete: Restrict)
+  actor        Employee     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([leaveRequestId])
+  @@index([createdAt])
+  @@map("leave_request_events")
+}

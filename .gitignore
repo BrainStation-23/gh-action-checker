@@ -77,3 +77,16 @@ scripts/SCOREBOARD.md
 
 # Kept (written by the workflow): SCOREBOARD.md, modules/*/SCOREBOARD.md, modules/*/scoreboard.csv,
 # modules/*/reports/*.md, modules/*/results/*.json.
+
+# Node / NestJS
+dist/
+coverage/
+*.tsbuildinfo
+_bmad-output/
+
+# SQLite data (created by npm run setup)
+prisma/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
