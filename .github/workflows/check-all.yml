@@ -296,7 +296,8 @@ jobs:
         run: |
           git config user.name "scoreboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add SCOREBOARD.md modules/*/SCOREBOARD.md modules/*/scoreboard.csv
+          # Only the scoreboard writes here; a module with no learners yet has no csv.
+          git add -A SCOREBOARD.md modules
           if git diff --cached --quiet; then
             echo "No change."
             exit 0
