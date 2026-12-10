@@ -5,23 +5,23 @@ below is already added to `modules/hr/submissions.yml` on this branch.
 
 ## About you and the project
 
-| | |
-|---|---|
-| Name | smrefat02 |
-| Repo | https://github.com/BrainStation-23/gh-action-checker (branch `feature/hr-project-1-leave-management`) |
-| Project | project-1 (junior): Leave Management |
-| Track | code |
-| Stack | NestJS (Node, TypeScript) API with Prisma and SQLite, plain HTML/JS web page in `public/` |
+|         |                                                                                                       |
+| ------- | ----------------------------------------------------------------------------------------------------- |
+| Name    | smrefat02                                                                                             |
+| Repo    | https://github.com/BrainStation-23/gh-action-checker (branch `feature/hr-project-1-leave-management`) |
+| Project | project-1 (junior): Leave Management                                                                  |
+| Track   | code                                                                                                  |
+| Stack   | NestJS (Node, TypeScript) API with Prisma and SQLite, plain HTML/JS web page in `public/`             |
 
 ## For the learner list
 
 ```yaml
-  - name: smrefat02
-    repo: BrainStation-23/gh-action-checker
-    ref: feature/hr-project-1-leave-management
-    project: project-1
-    track: code
-    stack: nestjs
+- name: smrefat02
+  repo: BrainStation-23/gh-action-checker
+  ref: feature/hr-project-1-leave-management
+  project: project-1
+  track: code
+  stack: nestjs
 ```
 
 ## Before you send it
