@@ -4,25 +4,25 @@
 
 | Repo | Commit | Project | Track | Stacks | Score |
 |---|---|---|---|---|---|
-| [BrainStation-23/gh-action-checker](https://github.com/BrainStation-23/gh-action-checker) | `57f7b52` | Junior: Leave Management (about 2 hours) | code | node (.) | 4/5 |
+| [BrainStation-23/gh-action-checker](https://github.com/BrainStation-23/gh-action-checker) | `7edf02f` | Junior: Leave Management (about 2 hours) | code | node (.) | 4/5 |
 
 ## Summary
 
 | Check | Result | Detail |
 |---|---|---|
 | AI-DLC, BMAD and docs | ✅ | 14 record and doc checks passed |
-| Lint | 🟡 | 11/19 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (4), EDITORCONFIG_EDITORCONFIG_CHECKER (1), HTML_DJLINT (2), HTML_HTMLHINT (2), JAVASCRIPT_STANDARD (1), MARKDOWN_MARKDOWN_LINK_CHECK (9) |
+| Lint | 🟡 | 16/20 linter(s) clean (flavor javascript); errors in EDITORCONFIG_EDITORCONFIG_CHECKER (1), MARKDOWN_MARKDOWN_LINK_CHECK (1), TYPESCRIPT_STANDARD (1), YAML_V8R (1) |
 | Unit tests | ✅ | 1/1 part(s) passed, 248 passed, 0 failed, 0 skipped, coverage 92.7% from 1 report(s) |
 | Security | 🟡 | found by semgrep; clean: gitleaks, trivy |
 | Docker | n/a | not dockerized (runs without Docker) |
-| Code quality | ✅ | complexity: 3 function(s) above complexity 15 (allowed 5); worst: check_test, entry_of, main; duplication: 0.5% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s) |
+| Code quality | ✅ | complexity: 3 function(s) above complexity 15 (allowed 5); worst: entry_of, main, check_test; duplication: 0.5% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s) |
 | SonarCloud | n/a | SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false) |
 
 ## Unit tests by stack
 
 | Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time | Why |
 |---|---|---|---|---|---|---|---|---|
-| node (.) | node | ✅ | 248 | 0 | 0 | 92.7% | 39s | - |
+| node (.) | node | ✅ | 248 | 0 | 0 | 92.7% | 37s | - |
 
 Commands run:
 
@@ -34,25 +34,26 @@ Full MegaLinter output: the `lint-report` artifact of the run.
 
 | Item | Result | Detail |
 |---|---|---|
-| CSS_STYLELINT | ❌ | 4 error(s) in 1 file(s) |
-| EDITORCONFIG_EDITORCONFIG_CHECKER | ❌ | 1 error(s) in 173 file(s) |
-| HTML_DJLINT | ❌ | 2 error(s) in 1 file(s) |
-| HTML_HTMLHINT | ❌ | 2 error(s) in 1 file(s) |
-| JAVASCRIPT_STANDARD | ❌ | 1 error(s) in 3 file(s) |
-| MARKDOWN_MARKDOWN_LINK_CHECK | ❌ | 9 error(s) in 18 file(s) |
+| EDITORCONFIG_EDITORCONFIG_CHECKER | ❌ | 1 error(s) in 177 file(s) |
+| MARKDOWN_MARKDOWN_LINK_CHECK | ❌ | 1 error(s) in 19 file(s) |
 | TYPESCRIPT_STANDARD | ❌ | 1 error(s) in 100 file(s) |
-| YAML_V8R | ❌ | 1 error(s) in 13 file(s) |
+| YAML_V8R | ❌ | 1 error(s) in 14 file(s) |
 | ACTION_ACTIONLINT | ✅ | 0 error(s) in 2 file(s) |
 | API_SPECTRAL | ✅ | 0 error(s) in 2 file(s) |
-| JSON_JSONLINT | ✅ | 0 error(s) in 6 file(s) |
-| JSON_NPM_PACKAGE_JSON_LINT | ✅ | 0 error(s) in 6 file(s) |
-| JSON_PRETTIER | ✅ | 0 error(s) in 6 file(s) |
-| JSON_V8R | ✅ | 0 error(s) in 6 file(s) |
-| MARKDOWN_MARKDOWNLINT | ✅ | 29 error(s) in 18 file(s) |
-| MARKDOWN_MARKDOWN_TABLE_FORMATTER | ✅ | 1 error(s) in 18 file(s) |
+| CSS_STYLELINT | ✅ | 0 error(s) in 1 file(s) |
+| HTML_DJLINT | ✅ | 0 error(s) in 1 file(s) |
+| HTML_HTMLHINT | ✅ | 0 error(s) in 1 file(s) |
+| JAVASCRIPT_PRETTIER | ✅ | 0 error(s) in 3 file(s) |
+| JSON_JSONLINT | ✅ | 0 error(s) in 7 file(s) |
+| JSON_NPM_PACKAGE_JSON_LINT | ✅ | 0 error(s) in 7 file(s) |
+| JSON_PRETTIER | ✅ | 1 error(s) in 7 file(s) |
+| JSON_V8R | ✅ | 0 error(s) in 7 file(s) |
+| MARKDOWN_MARKDOWNLINT | ✅ | 21 error(s) in 19 file(s) |
+| MARKDOWN_MARKDOWN_TABLE_FORMATTER | ✅ | 1 error(s) in 19 file(s) |
 | REPOSITORY_GIT_DIFF | ✅ | 0 error(s) |
-| YAML_PRETTIER | ✅ | 1 error(s) in 13 file(s) |
-| YAML_YAMLLINT | ✅ | 0 error(s) in 13 file(s) |
+| TYPESCRIPT_PRETTIER | ✅ | 0 error(s) in 100 file(s) |
+| YAML_PRETTIER | ✅ | 1 error(s) in 14 file(s) |
+| YAML_YAMLLINT | ✅ | 0 error(s) in 14 file(s) |
 
 ## Security by tool
 
@@ -86,16 +87,16 @@ Full MegaLinter output: the `lint-report` artifact of the run.
 | Tool | Result | Detail |
 |---|---|---|
 | codeql-javascript-typescript | ✅ | 0 error(s), 0 warning(s), 0 note(s) |
-| complexity | ✅ | 3 function(s) above complexity 15 (allowed 5); worst: check_test, entry_of, main |
+| complexity | ✅ | 3 function(s) above complexity 15 (allowed 5); worst: entry_of, main, check_test |
 | duplication | ✅ | 0.5% duplicated lines (allowed 5%) |
 
 Functions above the complexity limit:
 
 | Where | Measure |
 |---|---|
-| scripts/test_check.py:147: | check_test has 15 NLOC, 17 CCN, 237 token, 2 PARAM, 15 length, 0 ND |
 | scripts/submissions.py:128: | entry_of has 35 NLOC, 19 CCN, 380 token, 4 PARAM, 35 length, 0 ND |
 | scripts/matrix.py:90: | main has 32 NLOC, 18 CCN, 362 token, 0 PARAM, 32 length, 0 ND |
+| scripts/test_check.py:147: | check_test has 15 NLOC, 17 CCN, 237 token, 2 PARAM, 15 length, 0 ND |
 
 ## Docker
 
