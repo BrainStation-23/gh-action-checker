@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Checks that a project followed AI-DLC and documented itself: the records exist and are filled in (no starter
 template lines), every question is answered, the design names and draws its architecture and data model, stories
-carry acceptance criteria, work reached construction, the README covers setup, usage and tests, and backend
-projects commit an OpenAPI document. The design track also needs a design folder, the service-desk track written
+carry acceptance criteria, work reached construction, the README covers setup, usage and tests, the ignore files
+keep secrets and AI tool folders out of git and Docker images, and backend projects commit an OpenAPI document. The design track also needs a design folder, the service-desk track written
 docs. Limits come from config/settings.conf.
 
 Usage: python3 aidlc_check.py <repo-root> [track] [api]
@@ -10,6 +10,7 @@ Usage: python3 aidlc_check.py <repo-root> [track] [api]
 
 from __future__ import annotations
 
+import fnmatch
 import os
 import re
 import sys
@@ -71,6 +72,10 @@ class Rules:
         self.bmad_dirs = settings.items_of("BMAD_DIRS")
         self.bmad_files = settings.items_of("BMAD_FILES")
         self.bmad_mark = settings.get("BMAD_AGENT_MARK") or "BMAD agent:"
+        self.ignore_required = settings.switch("IGNORE_FILES_REQUIRED")
+        self.gitignore_cover = settings.items_of("GITIGNORE_MUST_COVER")
+        self.dockerignore_cover = settings.items_of("DOCKERIGNORE_MUST_COVER")
+        self.ai_dirs = settings.items_of("AI_TOOL_DIRS")
         self.settings = settings
 
     def files(self, track: str) -> list[str]:
@@ -254,6 +259,63 @@ def check_readme(root: Path) -> Result:
     return Result("README", not problems, "; ".join(problems) or f"{words} words, setup, usage and tests covered")
 
 
+def _patterns(path: Path) -> list[str]:
+    if not path.is_file():
+        return []
+    lines = (line.strip() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
+    return [line for line in lines if line and not line.startswith(("#", "!"))]
+
+
+def _covers(patterns: list[str], name: str) -> bool:
+    """True when an ignore pattern matches the file or folder name (.env, .claude)."""
+    bare = name.strip("/")
+    cores = (pattern.strip("/").removeprefix("**/").removesuffix("/**").removesuffix("/*") for pattern in patterns)
+    return any(fnmatch.fnmatch(bare, core) for core in cores)
+
+
+def _dockerfiles(root: Path) -> list[Path]:
+    return sorted(
+        path
+        for path in root.rglob("*Dockerfile*")
+        if path.is_file()
+        and len(path.relative_to(root).parts) <= 4
+        and not {"node_modules", *RULES.ai_dirs} & set(path.parts)
+        and (path.name == "Dockerfile" or path.name.startswith("Dockerfile.") or path.name.endswith(".Dockerfile"))
+    )
+
+
+def _gitignore_problems(root: Path) -> list[str]:
+    if not (root / ".gitignore").is_file():
+        return ["no .gitignore at the repo root"]
+    patterns = _patterns(root / ".gitignore")
+    missing = [name for name in [*RULES.gitignore_cover, *RULES.ai_dirs] if not _covers(patterns, name)]
+    return [".gitignore does not cover: " + ", ".join(missing)] if missing else []
+
+
+def _dockerignore_problem(root: Path, dockerfile: Path) -> str:
+    where = dockerfile.relative_to(root).as_posix()
+    found = next(
+        (place / ".dockerignore" for place in (dockerfile.parent, root) if (place / ".dockerignore").is_file()), None
+    )
+    if found is None:
+        return f"no .dockerignore for {where}"
+    missing = [name for name in RULES.dockerignore_cover if not _covers(_patterns(found), name)]
+    return f"{found.relative_to(root).as_posix()} does not cover: {', '.join(missing)}" if missing else ""
+
+
+def check_ignore_files(root: Path) -> Result:
+    committed = [f"{name}/" for name in RULES.ai_dirs if (root / name).exists()]
+    dockerfiles = _dockerfiles(root)
+    problems = [
+        *_gitignore_problems(root),
+        *(["AI tool folder committed: " + ", ".join(committed)] if committed else []),
+        *(problem for problem in (_dockerignore_problem(root, path) for path in dockerfiles) if problem),
+    ]
+    docker = f", .dockerignore for {len(dockerfiles)} Dockerfile(s)" if dockerfiles else ""
+    detail = "; ".join(problems) or f".gitignore covers secrets and AI tool folders, none committed{docker}"
+    return Result("ignore files", not problems, detail, required=RULES.ignore_required)
+
+
 def check_api_docs(root: Path) -> Result:
     names = {name.lower() for name in RULES.api_names}
     found = [
@@ -314,7 +376,7 @@ COMMON: tuple[Check, ...] = (
     check_stories,
 )
 TRACKS: dict[str, tuple[Check, ...]] = {
-    "code": (*COMMON, check_diagrams, check_construction, check_audit, check_readme),
+    "code": (*COMMON, check_diagrams, check_construction, check_audit, check_readme, check_ignore_files),
     "design": (*COMMON, check_design_folder, check_audit, check_readme),
     "service-desk": (check_state, check_requirements, check_questions, check_desk_docs, check_audit, check_readme),
 }
@@ -324,7 +386,8 @@ def run(root: Path, track: str = "code", serves_api: bool = False) -> list[Resul
     """serves_api: the submission has a backend stack (API_DOCS_STACKS), so an OpenAPI document is required."""
     extra = [check_api_docs(root)] if serves_api and track == "code" else []
     if not (root / DOCS).is_dir():
-        return [check_docs(root), check_readme(root), *extra]
+        ignore = [check_ignore_files(root)] if track == "code" else []
+        return [check_docs(root), check_readme(root), *ignore, *extra]
     checks = TRACKS.get(track, TRACKS["code"])
     bmad = [check_bmad(track)(root)] if RULES.bmad else []
     return [check_docs(root), required_files(track)(root), *bmad, *(check(root) for check in checks), *extra]

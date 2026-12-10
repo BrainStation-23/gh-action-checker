@@ -167,11 +167,14 @@ GitHub Pages republishes the page by itself.
 The site has three pages: Results, How it works, and the candidate guide (`docs/guide.html`) to send to learners
 before they start. To look at it on your own computer, open `docs/index.html` straight from disk: the data is a
 script, so no server is needed. After you edit `config/guide.yml`, a module's `guide.yml` or a file in
-`config/site/`, rebuild the data:
+`config/site/`, rebuild the data on your computer:
 
 ```bash
 python3 scripts/site_data.py
 ```
+
+On GitHub the `site` workflow does this by itself after a push that changes one of those files, a brief,
+`README.md`, `ARCHITECTURE.md`, `SECURITY.md`, `SUBMISSION-FORMAT.md` or `starter/GUIDE.md` (the reader shows them).
 
 ### Step 6 · Prepare the first module
 The HR module is ready in `modules/hr/`:
@@ -326,7 +329,7 @@ An untouched starter never passes: template lines (`<…>`) fail the AI-DLC chec
 
 | Check | Tool | Passes when |
 |---|---|---|
-| **AI-DLC, BMAD and docs** | `scripts/aidlc_check.py` | Every required document exists with no template lines; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; architecture and data model headings; an architecture diagram and an ERD (Mermaid or image); enough stories, each with a Given/When/Then criterion; BMAD installed (`_bmad/` or `.bmad-core/`) and each business document names its BMAD agent; `README.md` long enough with Setup, Usage and Tests; backend stacks commit an OpenAPI document |
+| **AI-DLC, BMAD and docs** | `scripts/aidlc_check.py` | Every required document exists with no template lines; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; architecture and data model headings; an architecture diagram and an ERD (Mermaid or image); enough stories, each with a Given/When/Then criterion; BMAD installed (`_bmad/` or `.bmad-core/`) and each business document names its BMAD agent; `README.md` long enough with Setup, Usage and Tests; a `.gitignore` that covers `.env` and every AI tool folder, no AI tool folder (`.claude/`, `.cursor/`, `.agents/`...) committed, and a `.dockerignore` (covering `.git` and `.env`) beside each Dockerfile; backend stacks commit an OpenAPI document |
 | **Lint** | MegaLinter (image picked per stack) | No lint errors; the report lists every linter and its error count |
 | **Unit tests** | The stack's own test command, per part | Every part (stack and folder) passes; the report shows tests passed, failed and skipped, coverage and time per part (fails below `MIN_COVERAGE` when set) |
 | **Security** | Gitleaks, Trivy, Semgrep | No secret in the git history; no fixable HIGH or CRITICAL dependency issue; no risky code pattern |
@@ -441,6 +444,9 @@ A misspelt setting name is reported as a mistake, never silently ignored.
 | `AIDLC_DIAGRAMS` | `architecture,data-model` | Diagrams the design must contain |
 | `BMAD_REQUIRED` | `true` | BMAD installed and named in business documents |
 | `README_MIN_WORDS` | `150` | README length |
+| `IGNORE_FILES_REQUIRED` | true | `.gitignore`, `.dockerignore` and no committed AI tool folder are needed to pass (false: a warning) |
+| `GITIGNORE_MUST_COVER`, `DOCKERIGNORE_MUST_COVER` | `.env`; `.git,.env` | What each ignore file must cover |
+| `AI_TOOL_DIRS` | `.claude`, `.cursor`, `.agents`... | AI assistant folders: covered by `.gitignore`, never committed |
 | `API_DOCS_STACKS` | backend stacks | Stacks that must commit an OpenAPI document |
 | `LINT_FLAVOR` | `auto` | Smallest MegaLinter image for the learner's stacks; or name one (`all`, `cupcake`, `javascript` …) |
 | `SECURITY_TOOLS` | `gitleaks,trivy,semgrep` | Security tools to run |
@@ -528,6 +534,7 @@ again even without new commits.
 | Tests red: no test command | Stack not recognised, or an unusual setup | Set `stack`/`parts`, add a `Makefile`, or `install:`/`test:` in the entry |
 | AI-DLC red: template lines left | Starter documents not filled in | Learner replaces every `<…>` line |
 | AI-DLC red: BMAD not installed | `_bmad/` not committed | Learner runs `npx bmad-method install` and commits the folder |
+| AI-DLC red: ignore files | No `.gitignore`, an AI tool folder committed, or a Dockerfile without `.dockerignore` | Learner copies the starter's `.gitignore` and `.dockerignore`, then `git rm -r --cached .claude` (or the folder named) |
 | Security red: secret found | A key or `.env` was committed at some point | Learner rotates the secret; deleting the file is not enough (history) |
 | A run was cancelled | A newer run started; only one runs at a time | Wait for the latest run |
 | A learner was not checked again | No new commit and no rule change since the saved result | Run with `force`, or `only` = their name |
@@ -567,7 +574,8 @@ docs/                               the results site, served by GitHub Pages
   guide.html                        candidate guide: the stories, the path, dos and don'ts, how marks work
   read.html                         reader: a markdown file of the repo (briefs, submission format...) in the site's look
   data/site.js                      results, scoring, glossary, steps and guide in one script (written by the bot)
-  assets/css/base.css               shared by every page: system font, light and dark colours, glass, bar, footer, chips
+  assets/css/base.css               shared by every page: Geist Mono type, light and dark colours, glass, bar, footer, chips
+  assets/fonts/                     Geist Mono, self-hosted woff2 (SIL OFL 1.1, OFL.txt beside it)
   assets/css/<page>.css             what only one page needs
   assets/js/icons.js                one icon sprite for every page, added inline so it also works from disk
   assets/js/theme-boot.js, site.js  shared: theme before paint, the theme switch, chip thumbs, the "/" search key
@@ -604,6 +612,7 @@ starter/                            what learners copy into their repo
 .github/
   workflows/check-all.yml           the checks
   workflows/new-module.yml          creates a module from the browser
+  workflows/site.yml                rebuilds the site's data when the guide, a brief or a doc it shows changes
   actions/toolchain/                installs Node, .NET, PHP, Go, Rust, Python, Java, Flutter as needed
 scripts/
   submissions.py                    reads modules, learners, settings, stacks
@@ -613,7 +622,7 @@ scripts/
   test_check.py                     unit tests per part, with counts, coverage and time
   test_report.py                    reads test counts from every stack's output or JUnit XML
   scan_tools.py                     MegaLinter (per linter, flavour per stack), Gitleaks, Trivy, Semgrep
-  aidlc_check.py                    AI-DLC, BMAD, diagrams, stories, README, OpenAPI
+  aidlc_check.py                    AI-DLC, BMAD, diagrams, stories, README, ignore files, OpenAPI
   docker_check.py                   Docker files valid, build, optional start
   coverage.py                       reads lcov, Cobertura, JaCoCo, Clover, OpenCover, Go coverage
   sonar.py                          optional SonarCloud

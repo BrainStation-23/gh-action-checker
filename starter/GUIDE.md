@@ -121,7 +121,7 @@ The trainer's checker clones this repo and checks it. Keep the repo **public** a
 | Check | Passes when |
 |---|---|
 | BMAD | `_bmad/` (or `.bmad-core/`) committed; each business document's `**BMAD agent:**` line filled |
-| AI-DLC | Every file in the table above exists with no template lines left; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; the requirement analysis has 80+ words; the design has Architecture and Data model headings, an architecture diagram and an ERD; stories have at least 5 "As a …" stories and as many "Given …" criteria; something is recorded under `construction/` |
+| AI-DLC | Every file in the table above exists with no template lines left; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; the requirement analysis has 80+ words; the design has Architecture and Data model headings, an architecture diagram and an ERD; stories have at least 5 "As a …" stories and as many "Given …" criteria; something is recorded under `construction/`; the starter's `.gitignore` (covering `.env` and every AI tool folder) and a `.dockerignore` beside each Dockerfile are kept, and no AI tool folder such as `.claude/` or `.cursor/` is committed |
 | Docs | `README.md` has 150+ words and Setup, Usage and Tests sections; backend projects commit an OpenAPI document |
 | Lint | Your code is clean for its language (MegaLinter) |
 | Unit tests | Each part (stack and folder) passes with its usual command; coverage report written (see `ENGINEERING-RULES.md`). Your report shows tests passed, failed and skipped per part |

@@ -11,3 +11,5 @@
 9. `site_data.py` bundles the reader files; `read.html`, `read.css`, `markdown.js`, `diagram.js`, `read.js`; every footer and guide link to a markdown file goes to the reader (CG-9, CG-10).
 10. Story lines as `{text, example}` in `modules/hr/guide.yml` and the template; the new rules in `config/guide.yml` and `starter/ENGINEERING-RULES.md` (CG-11, CG-12).
 11. Diagram rules as must and testing rules as should in `config/guide.yml` and `starter/ENGINEERING-RULES.md` (CG-13, CG-14).
+12. `check_ignore_files` in `aidlc_check.py` with its settings; `starter/.dockerignore`; rules in the guide and the starter docs; `.github/workflows/site.yml` (CG-15 to CG-17).
+13. Console type: Geist Mono woff2 (latin, latin-ext, latin italic) and its licence in `docs/assets/fonts/`, `@font-face` and the mono stack in `base.css`, a preload of the latin file on each page, `--face` set to that stack, display sizes and tracking per page, `.prompt` caret on page titles, terminal code blocks and heading marks in `read.css`, step text in the guide's path wrapped for mono (CG-18).

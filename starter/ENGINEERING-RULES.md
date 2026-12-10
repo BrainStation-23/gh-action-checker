@@ -56,7 +56,11 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
 - Must not: an AI tool as co-author. No `Co-Authored-By:` line naming an AI tool; you are the author.
 - Commit the lock file (`package-lock.json`, `composer.lock`, `poetry.lock` or `uv.lock`, `go.sum`, `Cargo.lock`,
   `pubspec.lock`, `packages.lock.json`).
-- `.gitignore` keeps out dependencies, builds, IDE files and secrets (the starter one covers every stack).
+- Must: keep the starter's `.gitignore`: it keeps out secrets, dependencies, builds, IDE files and AI tool folders
+  (`.claude/`, `.cursor/`, `.agents/`, local skills and settings). Never commit one of those folders; if one
+  slipped in, `git rm -r --cached .claude` and commit.
+- Must: a `.dockerignore` beside each Dockerfile (start from the starter's): at least `.git` and `.env`, so the
+  image holds no history or secrets. The checker tests all three.
 
 ## 2. Per stack
 

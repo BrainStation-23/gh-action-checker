@@ -46,10 +46,17 @@ def _now() -> str:
 def _learner(row: SiteRow) -> dict[str, Any]:
     entry = row.entry
     summary = row.summary
-    checks = {check: {"status": row.status[check], "detail": row.detail[check],
-                      "items": list(row.results.get(check, {}).get("items") or [])} for check in CHECKS}
-    quality_parts = {name: {"status": part.get("status"), "detail": part.get("detail")}
-                     for name, part in row.quality_parts.items()}
+    checks = {
+        check: {
+            "status": row.status[check],
+            "detail": row.detail[check],
+            "items": list(row.results.get(check, {}).get("items") or []),
+        }
+        for check in CHECKS
+    }
+    quality_parts = {
+        name: {"status": part.get("status"), "detail": part.get("detail")} for name, part in row.quality_parts.items()
+    }
     return {
         "id": entry.id,
         "name": entry.name,
@@ -66,8 +73,17 @@ def _learner(row: SiteRow) -> dict[str, Any]:
         "total": summary.total,
         "percent": summary.percent,
         "band": summary.band,
-        "marks": [{"key": mark.key, "status": mark.status, "share": round(mark.share, 4), "earned": mark.earned,
-                   "marks": mark.marks, "detail": mark.detail} for mark in row.marks],
+        "marks": [
+            {
+                "key": mark.key,
+                "status": mark.status,
+                "share": round(mark.share, 4),
+                "earned": mark.earned,
+                "marks": mark.marks,
+                "detail": mark.detail,
+            }
+            for mark in row.marks
+        ],
         "checks": checks,
         "quality_parts": quality_parts,
     }
@@ -137,8 +153,11 @@ def _guide(modules: list[Module], root: Path) -> dict[str, Any]:
         found_doc = _doc(root, str(path))
         if found_doc:
             docs[doc_key(str(path))] = found_doc
-    links = [{**link, "href": f"read.html?doc={doc_key(str(link['doc']))}"} if link.get("doc") else link
-             for link in shared.get("links") or [] if isinstance(link, dict)]
+    links = [
+        {**link, "href": f"read.html?doc={doc_key(str(link['doc']))}"} if link.get("doc") else link
+        for link in shared.get("links") or []
+        if isinstance(link, dict)
+    ]
     found = []
     for module in modules:
         own = _yaml(module.path / "guide.yml")
@@ -153,9 +172,17 @@ def _guide(modules: list[Module], root: Path) -> dict[str, Any]:
                 docs[doc_key(path)] = brief
                 story["brief"] = doc_key(path)
             stories.append(story)
-        found.append({"key": module.key, "title": module.title, "week": module.week, "active": module.active,
-                      "scoring": _rules(scoring.rules(module.scoring)), "stories": stories,
-                      "rules": own.get("rules") or {}})
+        found.append(
+            {
+                "key": module.key,
+                "title": module.title,
+                "week": module.week,
+                "active": module.active,
+                "scoring": _rules(scoring.rules(module.scoring)),
+                "stories": stories,
+                "rules": own.get("rules") or {},
+            }
+        )
     found.sort(key=lambda item: (not item["active"], str(item["week"]), str(item["title"])))
     return {**shared, "links": links, "modules": found, "docs": docs}
 
@@ -173,7 +200,9 @@ def write_site(modules: list[Module], root: Path) -> None:
     }
     folder = root / "docs" / "data"
     folder.mkdir(parents=True, exist_ok=True)
-    text = "// Written by scripts/site_data.py: do not edit.\nwindow.GAC = " + json.dumps(site, ensure_ascii=False) + ";\n"
+    text = (
+        "// Written by scripts/site_data.py: do not edit.\nwindow.GAC = " + json.dumps(site, ensure_ascii=False) + ";\n"
+    )
     (folder / "site.js").write_text(text, encoding="utf-8")
     for old in ("results.json", "scoring.json"):
         (folder / old).unlink(missing_ok=True)

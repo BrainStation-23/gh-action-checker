@@ -58,7 +58,7 @@ function stepsFigure(steps) {
       svg("circle", { cx: middle, cy: 124, r: 34, class: "medal" }),
       svg("use", { href: `#i-${step.icon || "s-pass"}`, x: middle - 13, y: 111, width: 26, height: 26, class: "glyph" }),
       svg("text", { x: middle, y: 214, class: "title", "text-anchor": "middle" }, step.title));
-    lines(step.text).slice(0, 2).forEach((line, row) => group.append(svg("text", { x: middle, y: 242 + row * 22, class: "text", "text-anchor": "middle" }, line)));
+    lines(step.text, 20).slice(0, 3).forEach((line, row) => group.append(svg("text", { x: middle, y: 242 + row * 22, class: "text", "text-anchor": "middle" }, line)));
     chart.append(group);
   });
   const list = el("ol", { class: "steps-list" }, ...steps.map((step, index) => el("li", { class: step.focal ? "focal" : "" },

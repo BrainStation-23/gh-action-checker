@@ -71,6 +71,7 @@ flowchart LR
   subgraph wf[".github/workflows"]
     CA["check-all.yml<br/>plan → scan, test, codeql, sonar → scoreboard"]
     NM["new-module.yml<br/>form → new module folder"]
+    SD["site.yml<br/>docs and guide changed → site data"]
   end
   TC[".github/actions/toolchain<br/>installs language runtimes"]
 
@@ -83,12 +84,13 @@ flowchart LR
     TST["test_check.py + test_report.py<br/>tests per part, counts"]
     SCN["scan_tools.py<br/>lint per linter, security per tool"]
     REP["report.py<br/>one report per learner"]
-    AID["aidlc_check.py<br/>AI-DLC, BMAD, docs"]
+    AID["aidlc_check.py<br/>AI-DLC, BMAD, docs, ignore files"]
     DOC["docker_check.py"]
     COV["coverage.py"]
     SON["sonar.py"]
     SCO["scoreboard.py"]
     NEW["new_module.py"]
+    SIT["site_data.py<br/>site.js for docs/"]
   end
 
   CA --> MAT
@@ -96,6 +98,8 @@ flowchart LR
   CA --> SCO
   CA --> TC
   NM --> NEW
+  SD --> SIT
+  SCO --> SIT
   MAT --> SUB
   CHK --> SUB
   SCO --> SUB
@@ -117,6 +121,7 @@ flowchart LR
 |---|---|---|---|
 | `check-all.yml` | Orchestrates a run: triggers, jobs, permissions, artifacts | everything below | scoreboards (through `scoreboard.py`) |
 | `new-module.yml` | Creates a module from a browser form | `modules/_template/` | `modules/<key>/`, one commit |
+| `site.yml` | Rebuilds the site's data when a file it shows changes (guide, briefs, README, submission format...); checks nobody | `config/guide.yml`, `config/site/`, the markdown files | `docs/data/site.js`, one commit |
 | `toolchain` action | Installs only the runtimes a learner's stacks need | versions from `matrix.py` | the runner |
 | `config.py` | Merges the four settings layers; rejects unknown keys | `config/settings.conf`, repo Variables, env | nothing |
 | `submissions.py` | Reads modules and learner entries, validates them, resolves stacks | `modules/*/module.yml`, `submissions.yml`, `config/stacks.yml` | nothing |
@@ -130,7 +135,7 @@ flowchart LR
 | `scoring.py` | Marks per item, categories, partial share, total, percent, band and passed or not | results, `config/scoring.yml`, module `scoring:` | marks and a summary per learner |
 | `site_data.py` | Writes each module's rows for the site and joins them with the scoring rules, glossary, steps and guide into one script; keeps the old time stamp when nothing changed, so a quiet run commits nothing; runs by hand too | scoreboard rows, `config/scoring.yml`, `config/guide.yml`, `config/site/`, module `guide.yml` | `modules/*/site.json`, `docs/data/site.js` |
 | `docs/` | The site (results, how it works, candidate guide): static HTML, CSS and classic scripts, no build step, no outside script; works from disk too | `docs/data/site.js` | the pages GitHub Pages serves |
-| `aidlc_check.py` | Documents: AI-DLC files, template lines, BMAD, diagrams, stories, README, OpenAPI | `work/aidlc-docs/`, `work/README.md` | a report |
+| `aidlc_check.py` | Documents: AI-DLC files, template lines, BMAD, diagrams, stories, README, ignore files, OpenAPI | `work/aidlc-docs/`, `work/README.md` | a report |
 | `docker_check.py` | Compose and Dockerfile validity, build, optional start and URL check | `work/` | a report |
 | `coverage.py` | Finds and reads coverage reports (lcov, Cobertura, JaCoCo, Clover, OpenCover, Go) | `work/` | a percentage |
 | `sonar.py` | Optional SonarCloud project, scan and quality gate | `work/`, coverage files | a report |
@@ -197,6 +202,7 @@ gh-action-checker/
 ├── .github/
 │   ├── workflows/check-all.yml       the checking pipeline
 │   ├── workflows/new-module.yml      module creation from the browser
+│   ├── workflows/site.yml            site data after a docs or guide change
 │   └── actions/toolchain/            composite action for language runtimes
 │
 ├── starter/                          what learners copy into their own repo

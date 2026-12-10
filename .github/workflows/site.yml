@@ -1,0 +1,59 @@
+# Keeps the site's data (docs/data/site.js) in step with the files it shows: the guide, the glossary and steps,
+# the briefs and the markdown files the reader page opens. Runs no learner code and checks nobody; check-all
+# writes the same file with the results after a run.
+name: site
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - ARCHITECTURE.md
+      - SECURITY.md
+      - SUBMISSION-FORMAT.md
+      - starter/GUIDE.md
+      - config/guide.yml
+      - config/site/**
+      - config/scoring.yml
+      - modules/*/guide.yml
+      - modules/*/module.yml
+      - modules/*/projects/**
+      - scripts/site_data.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  data:
+    name: site data
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # commits docs/data/site.js only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install --quiet pyyaml
+      - run: python3 scripts/site_data.py
+      - name: Save it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs/data
+          if git diff --cached --quiet; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "scoreboard-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update site data"
+          # The token is used for this push only and never saved in .git/config.
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+          git -c http.extraheader="$auth" pull --rebase --quiet
+          git -c http.extraheader="$auth" push

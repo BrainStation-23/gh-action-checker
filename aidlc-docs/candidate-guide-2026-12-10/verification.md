@@ -18,6 +18,9 @@ Run on 2026-12-10 on a copy of the repo with 15 invented learners (scratch folde
 | CG-10 | Guide, story brief, reader, Back: lands on the same story slide; links in the guide carry `from=guide`; no `../*.md` link left in docs/ | pass |
 | CG-11, CG-12 | 48 examples on the guide at 1440 (story lines included); the five new rules shown under Must, Must not and Should not; no console error | pass |
 | CG-13, CG-14 | Guide in dark at 1440: 12 must and 6 should lines on the Do side, the two diagram rules and two testing rules shown with examples; rule text matches `scripts/aidlc_check.py` (folder, Mermaid kinds, image names) | pass |
+| CG-15 | A repo with the starter `.gitignore`, a Dockerfile and a `.dockerignore`: pass. A repo with a bare `.gitignore`, a committed `.claude/skills/` and a Dockerfile with no `.dockerignore`: fail, naming all three | pass |
+| CG-17 | `site.yml` parses; same pinned checkout and push-with-token pattern as the scoreboard job | pass (not run on GitHub) |
+| CG-18 | Results, guide, how it works and reader at 1440 and 390 (no sideways scroll), reader in dark and light (terminal code readable in both), guide path labels no longer overlap; Geist Mono loads from `assets/fonts/` (document.fonts reports it loaded, no outside request) | pass |
 
 Not checked: a run on GitHub (the bot writing `site.js`), Safari, real phones. A module created by the new-module
 workflow is pushed with the workflow token, which does not start check-all; its guide appears on the site after the

@@ -40,3 +40,18 @@ testing.
 |---|---|
 | CG-13 | Must: an architecture diagram and a database diagram (ERD) in `aidlc-docs/inception/application-design/`, as a Mermaid block or an image. This is what the existing "diagrams" check of the AI-DLC item already tests (`AIDLC_DIAGRAMS=architecture,data-model`), so a missing one fails AI-DLC and docs. |
 | CG-14 | Should: API tests (each endpoint once with good and once with bad input) and UI tests of the main journeys with a browser test tool from the permitted list, in their own folder listed as a part; once listed, they run inside Unit tests, so a failing UI test lowers that must item. Same lines in `starter/ENGINEERING-RULES.md`. |
+
+Asked next: .gitignore, .dockerignore and ignoring AI tool skills as a must, by standard practice; keep CI and the
+docs up to date.
+
+| ID | Requirement |
+|---|---|
+| CG-15 | The AI-DLC and docs item (must) gains an "ignore files" part for the code track: a root `.gitignore` covering `.env` and every `AI_TOOL_DIRS` folder; no AI tool folder committed; a `.dockerignore` covering `.git` and `.env` beside each Dockerfile or at the root. Settings `IGNORE_FILES_REQUIRED`, `GITIGNORE_MUST_COVER`, `DOCKERIGNORE_MUST_COVER`, `AI_TOOL_DIRS`; false makes it a warning. |
+| CG-16 | The starter ships a `.dockerignore`; the guide, `starter/GUIDE.md`, `starter/ENGINEERING-RULES.md`, README and ARCHITECTURE describe the rule; lint skips the AI tool folders. |
+| CG-17 | A `site` workflow rebuilds `docs/data/site.js` after a push that changes a file the site shows (guide, glossary, steps, scoring, briefs, README, ARCHITECTURE, SECURITY, submission format, starter guide); it checks nobody and commits only `docs/data`. |
+
+Asked next: shell-console typography across the site, more refined.
+
+| ID | Requirement |
+|---|---|
+| CG-18 | Every page speaks in one monospace voice Geist Mono, self-hosted under SIL OFL 1.1 from `docs/assets/fonts/` (no outside font host), with the platform's mono stack (SF Mono, Cascadia, Menlo...) as the fallback so `file://` still reads well; display sizes are scaled for the wider glyphs; page titles end in an accent caret that blinks a few times and then holds (still under reduced motion); the reader marks headings `##` / `###`, shows code blocks as a terminal in both themes and drops one-sided bars from quotes and the contents list. |

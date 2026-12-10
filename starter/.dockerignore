@@ -1,0 +1,73 @@
+# Starter .dockerignore: keep the build context small and secrets out of the image. Put one beside each
+# Dockerfile, or one at the root when the root is the build context. Add what your stack needs.
+
+# Git and CI
+.git
+.gitignore
+.gitattributes
+.github
+
+# Secrets: never in an image (pass them at run time)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and build output: the Dockerfile installs and builds its own
+node_modules/
+vendor/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+dist/
+build/
+out/
+target/
+bin/
+obj/
+.next/
+.nuxt/
+.angular/
+.gradle/
+
+# Tests, coverage and reports
+coverage/
+test-results/
+playwright-report/
+.pytest_cache/
+megalinter-reports/
+
+# Documents, design and AI tools: not needed to run the app
+aidlc-docs/
+.aidlc/
+_bmad/
+.bmad-core/
+design/
+docs/
+*.md
+.claude/
+.cursor/
+.windsurf/
+.codex/
+.gemini/
+.kiro/
+.continue/
+.roo/
+.cline/
+.clinerules/
+.augment/
+.opencode/
+.qwen/
+.trae/
+.junie/
+.amazonq/
+.agents/
+.skills/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp

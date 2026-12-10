@@ -3,7 +3,7 @@
 body { font-size: 1.0625rem; line-height: 1.6; }
 .wrap { width: min(1180px, 100% - 2 * clamp(16px, 3vw, 32px)); }
 header.top { padding: var(--s7) 0 var(--s6); display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s5) var(--s7); align-items: end; }
-h1 { font-size: clamp(2.4rem, 5.2vw, 4.25rem); line-height: 1; letter-spacing: -0.04em; font-weight: 700; margin: 0; }
+h1 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; margin: 0; }
 .lede { margin: 0; color: var(--ink-2); font-size: 1.1rem; max-width: 46ch; }
 .lede strong { color: var(--ink); font-weight: 620; }
 
@@ -74,7 +74,7 @@ h1 { font-size: clamp(2.4rem, 5.2vw, 4.25rem); line-height: 1; letter-spacing: -
 
 /* The stop detail */
 .detail { margin-top: var(--gap); padding: var(--pad) calc(var(--pad) + 4px); display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: var(--s5) var(--s7); }
-.detail h2 { margin: 0 0 var(--s2); font-size: clamp(1.6rem, 2.6vw, 2.1rem); letter-spacing: -0.028em; line-height: 1.1; }
+.detail h2 { margin: 0 0 var(--s2); font-size: clamp(1.4rem, 2.3vw, 1.85rem); letter-spacing: -0.032em; line-height: 1.12; }
 .detail .what { margin: 0 0 var(--s4); color: var(--ink-2); font-size: 1.04rem; max-width: 58ch; }
 .detail ol { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: var(--s3); }
 .detail ol li { counter-increment: step; position: relative; padding-left: 38px; max-width: 64ch; }
@@ -91,7 +91,7 @@ h1 { font-size: clamp(2.4rem, 5.2vw, 4.25rem); line-height: 1; letter-spacing: -
 
 /* Reading sections: one gap above each, one rhythm inside */
 section.more { padding-top: var(--section); }
-section.more > h2, .pair h2 { font-size: clamp(1.7rem, 3vw, 2.35rem); letter-spacing: -0.03em; line-height: 1.08; margin: 0 0 var(--s3); }
+section.more > h2, .pair h2 { font-size: clamp(1.5rem, 2.6vw, 2.05rem); letter-spacing: -0.034em; line-height: 1.1; margin: 0 0 var(--s3); }
 section.more > p { margin: 0 0 var(--s5); color: var(--ink-2); max-width: 62ch; }
 .must { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--gap); margin: 0 0 var(--s5); }
 .must > div { padding: var(--s4) var(--s5); }

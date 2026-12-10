@@ -40,6 +40,10 @@ rules:
       example: Setup, Run, Test, each with its exact command.
     - text: "Start every commit message with its type: feat, fix, refactor, docs, test or chore."
       example: "feat: add leave balance check"
+    - text: Keep the starter's .gitignore. It keeps secrets and AI tool folders (skills, settings, caches) out of git.
+      example: ".env, .claude/ and .cursor/ are listed in it."
+    - text: Put a .dockerignore beside each Dockerfile, so the image holds no git history or secrets.
+      example: "It lists at least .git and .env."
   must_not:
     - text: "Never commit a password, key or token. Old commits are checked too."
       example: A key added and deleted in the next commit still fails.
@@ -51,6 +55,8 @@ rules:
       example: Can't explain a function? Don't push it.
     - text: No AI tool as co-author in your commits. You are the author.
       example: "No \"Co-Authored-By:\" line naming an AI tool."
+    - text: Never commit an AI tool folder, its skills or its settings.
+      example: "Slipped in? git rm -r --cached .claude, then commit."
   should:
     - text: Commit in small steps, with messages that say what changed.
       example: "\"add leave balance check\", not \"update\"."
