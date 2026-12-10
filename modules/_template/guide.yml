@@ -1,0 +1,20 @@
+# The stories of this module for the candidate guide (docs/guide.html). No level and no stack here: every learner
+# may pick any story. project: the key in module.yml, whose brief is projects/<key>/brief.md. Until a story is
+# written, the guide shows the project's title from module.yml.
+stories:
+  - project: project-1
+    title: MODULE_TITLE story 1
+    who: Who uses it
+    problem: The problem it solves, in one sentence.
+    done:
+      - text: What a user can do when it is finished, in one plain sentence.
+        example: One short case that shows it.
+    decide:
+      - text: One choice the learner makes and writes down in the SRS.
+        example: One way it could go.
+
+# Rules for this module only, added after the shared ones in config/guide.yml (same keys, all optional).
+# rules:
+#   must:
+#     - text: A rule only this module has.
+#       example: One short line that shows it.

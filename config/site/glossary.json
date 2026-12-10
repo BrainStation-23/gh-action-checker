@@ -1,0 +1,22 @@
+{
+  "terms": [
+    {"term": "AI-DLC", "aliases": ["AIDLC"], "kind": "Way of working", "what": "AI-Driven Development Life Cycle. The plan, requirements, design and decisions live as documents in the repo, written stage by stage, with an approval before code."},
+    {"term": "BMAD", "kind": "Way of working", "what": "An open set of AI agents for product work: analyst, product manager, architect and more. Each business document names the BMAD agent that wrote it."},
+    {"term": "Lint", "aliases": ["lint", "linter", "linters", "Linter"], "kind": "Check", "what": "A linter reads code without running it and flags style mistakes and likely bugs. Lint passes when every linter for the stack finds nothing."},
+    {"term": "MegaLinter", "kind": "Tool", "what": "Runs the right linters for every language in a repo. The checker picks its smallest image that covers the learner's stacks.", "aliases": ["megalinter"]},
+    {"term": "Gitleaks", "kind": "Tool", "what": "Reads the whole git history for passwords, keys and tokens committed by mistake. One secret fails the No secrets item.", "aliases": ["gitleaks"]},
+    {"term": "Secrets", "kind": "Scored item", "what": "No secret anywhere in the git history, checked by Gitleaks. A must-pass item."},
+    {"term": "Trivy", "kind": "Tool", "what": "Looks up every package a project depends on in public lists of security holes. Only HIGH or CRITICAL issues that have a fix count.", "aliases": ["trivy"]},
+    {"term": "Semgrep", "kind": "Tool", "what": "Searches the code for risky patterns, such as SQL built from user input or certificate checks turned off.", "aliases": ["semgrep"]},
+    {"term": "Vulns", "kind": "Scored item", "what": "Dependencies and risky code: Trivy for known holes in packages, Semgrep for risky patterns. Good to have."},
+    {"term": "CodeQL", "kind": "Tool", "what": "GitHub's code analysis. It turns the code into a database and runs security and quality queries on it, one language at a time.", "aliases": ["codeql"]},
+    {"term": "lizard", "kind": "Tool", "what": "Counts the branches in every function. Functions above 15 count against code quality."},
+    {"term": "jscpd", "kind": "Tool", "what": "Finds copied and pasted code. Under 5% repeated code passes."},
+    {"term": "zizmor", "kind": "Tool", "what": "Audits GitHub Actions workflows for security mistakes before they are pushed."},
+    {"term": "SonarCloud", "aliases": ["Sonar"], "kind": "Service", "what": "A hosted code review service, free for public repos. When the trainer turns it on, its quality gate is a scored item."},
+    {"term": "Coverage", "aliases": ["coverage"], "kind": "Measure", "what": "The share of code lines the unit tests run. Shown per part; a minimum can be set with MIN_COVERAGE."},
+    {"term": "Docker", "kind": "Tool", "what": "Packs an app with everything it needs to run. If a repo has a Dockerfile or a compose file, it has to build."},
+    {"term": "GitHub Actions", "kind": "Service", "what": "GitHub's own automation. Workflows run on GitHub's machines, with no minute limit for public repos."},
+    {"term": "GitHub Pages", "kind": "Service", "what": "Free static hosting from a folder of a repo. This results page is served from docs/."}
+  ]
+}

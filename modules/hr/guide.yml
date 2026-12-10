@@ -1,0 +1,59 @@
+# The stories of this module for the candidate guide (docs/guide.html). No level and no stack here: every learner
+# may pick any story. project: the key in module.yml, whose brief is projects/<key>/brief.md.
+stories:
+  - project: project-1
+    title: Leave Management
+    who: Employees and their managers
+    problem: People ask for days off on paper or in chat, balances drift, and nobody can show what was approved.
+    done:
+      - text: An employee asks for leave and sees how many working days it uses.
+        example: Thursday to Monday is 3 working days, not 5.
+      - text: A manager approves or rejects requests from their own team only, with a comment.
+        example: "Rejected: \"Year-end release week.\""
+      - text: The balance changes only when a request is approved.
+        example: 10 days left, 3 approved, 7 left.
+      - text: An approved request becomes a letter from a template.
+        example: "\"Dear {{name}}, your leave from {{from}} to {{to}} is approved.\""
+    decide:
+      - text: What happens to a request that crosses the year end. Write your choice in the SRS.
+        example: 28 Dec to 3 Jan is split across both years, or refused.
+  - project: project-2
+    title: Recruitment
+    who: Recruiters, interviewers and job seekers
+    problem: Job posts go stale, applicants get lost between steps, and interviews clash.
+    done:
+      - text: Job posts go live and close on time; anyone can search and filter them.
+        example: A post closes by itself after its deadline.
+      - text: Applicants move through fixed steps; a step that skips ahead is refused.
+        example: Applied to Hired in one move is refused.
+      - text: Two interviews for the same person never overlap.
+        example: 10:00 to 11:00 and 11:00 to 12:00 is fine; 10:59 is not.
+      - text: An offer letter is built from clauses picked by simple conditions.
+        example: A contract job adds the contract-term clause.
+    decide:
+      - text: Which moves between steps are allowed, and who may undo one.
+        example: Offer back to Interview, by the recruiter only.
+  - project: project-3
+    title: Fleet and HR letters
+    who: Fleet managers, HR officers and drivers
+    problem: Licences and insurance expire unnoticed, trips are logged by hand, and warning letters go out late.
+    done:
+      - text: Vehicles and drivers have expiry dates; each company sees only its own.
+        example: Company A never sees company B's vehicles.
+      - text: Drivers start and end trips from a phone; sending the same request twice makes one trip.
+        example: A retry on a weak signal does not log a second trip.
+      - text: Rules saved as data choose a letter and send it when they match.
+        example: Licence expires in 30 days, send the reminder letter.
+      - text: A dry run shows what a rule would send, without sending anything.
+        example: "\"3 drivers would get the reminder.\""
+    decide:
+      - text: How a rule is written and checked before it is saved.
+        example: Two rules that clash are refused on save.
+
+# Rules for this module only, added after the shared ones in config/guide.yml (same keys, all optional).
+rules:
+  must:
+    - text: "Answer with the right error code: 422 with the bad fields, 401, 403, 404 or 409."
+      example: "No end date: 422, naming end_date."
+    - text: Each user sees only their own records. Anyone else's answers 404.
+      example: "Opening another person's leave by its id: 404."

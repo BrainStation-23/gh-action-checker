@@ -130,8 +130,13 @@ The trainer's checker clones this repo and checks it. Keep the repo **public** a
 | Code quality | No serious CodeQL finding, no very complex function, little copy-paste |
 | SonarCloud | Only if the trainer turned it on: the quality gate passes |
 
-Results: ✅ pass, 🟡 partial (some parts, linters or tools passed; counts ½), ❌ fail. Click your name on the
-module scoreboard for your full report: every check, why it failed, tests by stack, lint by linter, security by tool.
+To pass, these must all be ✅: the AI-DLC documents, BMAD, lint, unit tests, and no secrets in your git history.
+Everything else (Trivy, Semgrep, Docker, code quality, SonarCloud) is good to have: it raises your marks.
+
+Results: ✅ pass, 🟡 partial (some parts, linters or tools passed: you earn that share of the item's marks), ❌ fail.
+You also get a total as a percent and a band (Excellent, Good, Fair, Needs work). Open the results site your
+trainer shares (or the module scoreboard) and pick your name for your full report: what you still need to pass, your
+marks per check, why each failed, tests by stack, lint by linter, security by tool.
 The checker re-checks your repo after every new commit.
 
 Design track (UX-UI): also put screens, a prototype or a Figma link file in `design/`.

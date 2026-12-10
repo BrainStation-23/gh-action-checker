@@ -5,6 +5,9 @@
 - Public settings only (`config/settings.conf`). No password, token or key is ever written in a file.
 - The one optional secret, `SONAR_TOKEN`, lives in **Settings → Secrets and variables → Actions → Secrets**.
 - Learner repos are public; the checker clones them read-only and adds nothing to them.
+- The results site (`docs/`, GitHub Pages) shows the same names and results as `SCOREBOARD.md`. It is static: no
+  form, no cookie, no outside script or font, no secret. Its data is written only by the scoreboard job, which runs
+  no learner code, and every value is put on the page as text, never as HTML.
 
 ## How the workflows are kept safe
 

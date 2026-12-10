@@ -1,0 +1,137 @@
+// The learner table: filters, one row per learner with every scored item, level group rows and the active filter.
+(() => {
+const { average, category, choice, el, glyph, icon, items, levels, markOf, number, projectShort, replay, share, stackText, state, visible, word } = window.gac;
+const phone = window.matchMedia("(max-width: 640px)");
+
+function tileText(mark) {
+  if (mark.status === "na" || mark.status === "pass") return "";
+  return mark.share > 0 ? `${Math.round(mark.share * 100)}%` : "";
+}
+
+function tile(learner, item) {
+  const mark = markOf(learner, item.key);
+  const text = tileText(mark);
+  const earned = mark.status === "na" ? "" : ` · ${number(mark.earned)} of ${number(mark.marks)} marks`;
+  return el("div", { class: `tile ${mark.status}`, "data-label": item.short, title: `${item.title}: ${word(mark.status)}${earned}${mark.detail ? " · " + mark.detail : ""}` },
+    icon(mark.status), text ? el("span", { text }) : null, el("span", { class: "sr", text: `${item.title} ${word(mark.status)}${earned}` }));
+}
+
+function bandTone(title) {
+  return ((state.module.scoring?.bands || []).find((band) => band.title === title) || {}).tone || "grey";
+}
+
+function scoreCell(learner) {
+  return el("td", { class: "score last" },
+    el("div", { class: "pct" }, el("b", { text: number(learner.percent) }), el("small", { text: "%" })),
+    el("span", { class: "marks-of", text: `${number(learner.earned)} / ${number(learner.total)}` }),
+    el("div", { class: `meter tone-${bandTone(learner.band)}`, "aria-hidden": "true" }, el("i", { style: `--v:${share(learner).toFixed(3)}` })));
+}
+
+function row(learner, index, onOpen) {
+  const who = el("button", { type: "button", class: "who", "data-testid": `results-open-${learner.id}` },
+    el("b", { text: learner.name }), el("span", { text: [learner.level, projectShort(state.module, learner.project), stackText(learner)].filter(Boolean).join(" · ") }));
+  who.addEventListener("click", (event) => { event.stopPropagation(); onOpen(learner.id, who); });
+  const result = learner.passed
+    ? el("span", { class: "chip pass" }, icon("pass"), "Passed")
+    : el("span", { class: "chip fail" }, icon("fail"), "Not yet");
+  const band = learner.band ? el("span", { class: `band tone-${bandTone(learner.band)}`, text: learner.band }) : null;
+  const resultCell = el("td", { class: "res" }, result, band, learner.passed ? null : el("span", { class: "needs", text: `Needs ${learner.needs.join(", ")}` }));
+  const line = el("tr", { "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, who), resultCell);
+  if (phone.matches) line.append(el("td", { class: "tiles", style: `--n:${Math.min(5, items().length)}` }, ...items().map((item) => tile(learner, item))));
+  else line.append(...items().map((item) => el("td", { class: "chk" }, tile(learner, item))));
+  line.append(scoreCell(learner));
+  line.addEventListener("click", () => onOpen(learner.id, who));
+  return line;
+}
+
+function groupRow(level, list) {
+  const passed = list.filter((learner) => learner.passed).length;
+  const span = phone.matches ? 1 : items().length + 3;
+  return el("tr", { class: "group" }, el("th", { scope: "rowgroup", colspan: String(span) },
+    el("b", {}, level ? glyph(levelIcon(level)) : null, level || "No level"),
+    el("span", { text: `${list.length} learner${list.length === 1 ? "" : "s"} · ${passed} passed · average ${number(average(list, (learner) => learner.percent))}%` })));
+}
+
+function activeChip(onClear) {
+  const holder = document.getElementById("active");
+  if (!state.filter) { holder.replaceChildren(); return; }
+  const chip = el("button", { type: "button", class: "active", "aria-label": `Clear the filter: ${state.filter.label}`, "data-testid": "results-clear-filter" },
+    state.filter.label, icon("clear"));
+  chip.addEventListener("click", onClear);
+  holder.replaceChildren(chip);
+}
+
+const levelIcon = (level) => `level-${Math.min(3, Math.max(1, levels().indexOf(level) + 1))}`;
+
+const SORTS = [
+  { value: "result", label: "Passed first", icon: "medal" },
+  { value: "score", label: "Highest marks", icon: "trend" },
+  { value: "name", label: "Name", icon: "az" },
+];
+
+/* The level, project and sort choices come from the module; onPick(name, value) updates the state. */
+function renderControls(onPick) {
+  const found = levels();
+  choice(document.getElementById("level"), {
+    label: "Level", value: state.level, testid: "results-level", onPick: (value) => onPick("level", value),
+    options: found.length ? [{ value: "", label: "Every level", icon: "layers" }, ...found.map((name) => ({ value: name, label: name, icon: levelIcon(name) }))] : [],
+  });
+  choice(document.getElementById("project"), {
+    label: "Project", value: state.project, testid: "results-project", onPick: (value) => onPick("project", value),
+    options: [{ value: "", label: "Every project", icon: "folders" }, ...Object.keys(state.module.projects || {}).map((key) => ({ value: key, label: projectShort(state.module, key), icon: "folder" }))],
+  });
+  choice(document.getElementById("sort"), { label: "Sort", value: state.sort, testid: "results-sort", options: SORTS, onPick: (value) => onPick("sort", value) });
+  const group = document.getElementById("group");
+  group.hidden = found.length === 0;
+  group.setAttribute("aria-pressed", String(state.group));
+  document.getElementById("head").replaceChildren(
+    el("th", { class: "first", scope: "col", text: "Learner" }), el("th", { scope: "col", text: "Result" }),
+    ...items().map((item) => {
+      const kind = category(item.category);
+      return el("th", { class: "chk", scope: "col" },
+        item.short || item.title, el("span", { class: `kind tone-${kind.tone || "grey"}`, "aria-hidden": "true", text: number(item.marks) }),
+        el("span", { class: "sr", text: `: ${kind.title}, ${number(item.marks)} marks` }));
+    }),
+    el("th", { class: "last", scope: "col", text: "Marks" }));
+}
+
+function renderRows(onOpen, onClear, { animate = false } = {}) {
+  const list = visible();
+  document.getElementById("count").textContent = `${list.length} of ${state.module.learners.length} learners`;
+  activeChip(onClear);
+  const empty = document.getElementById("empty");
+  empty.hidden = list.length > 0;
+  empty.querySelector("p").textContent = state.module.learners.length ? "No learner matches these filters. Clear a filter or the search to see more." : "No learner has been checked in this module yet.";
+  const lines = [];
+  list.forEach((learner, index) => {
+    if (state.group && learner.level !== list[index - 1]?.level) lines.push(groupRow(learner.level, list.filter((other) => other.level === learner.level)));
+    lines.push(row(learner, index, onOpen));
+  });
+  const body = document.getElementById("rows");
+  body.replaceChildren(...lines);
+  if (animate) replay(body, "swap");
+}
+
+function markRows() {
+  for (const line of document.querySelectorAll("#rows tr:not(.group)")) {
+    const id = line.querySelector(".who")?.dataset.testid?.replace("results-open-", "");
+    line.setAttribute("aria-current", String(id === state.open));
+  }
+}
+
+/* Up and down arrows move between learners in the table. */
+function keyboard() {
+  document.getElementById("rows").addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const all = [...document.querySelectorAll("#rows .who")];
+    const at = all.indexOf(document.activeElement);
+    const next = all[at + (event.key === "ArrowDown" ? 1 : -1)];
+    if (!next) return;
+    event.preventDefault();
+    next.focus();
+  });
+}
+
+const onPhoneChange = (callback) => phone.addEventListener("change", callback);
+Object.assign(window.gac, { bandTone, levelIcon, renderControls, renderRows, markRows, keyboard, onPhoneChange });
+})();

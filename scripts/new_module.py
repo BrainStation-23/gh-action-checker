@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Creates a new module from modules/_template: module.yml, an empty submissions.yml and three project briefs.
+"""Creates a new module from modules/_template: module.yml, an empty submissions.yml, the guide stories and three
+project briefs.
 
 Usage: python3 scripts/new_module.py <key> "<Title>" [--week "Week 2"] [--projects 3] [--deactivate-others]
-  key: short folder name, e.g. sales, inventory, crm
+  key: short folder name, e.g. sales, inventory
 """
 
 from __future__ import annotations
@@ -37,7 +38,11 @@ def main() -> int:
     target.mkdir(parents=True)
     projects = {f"project-{number}": f"{args.title} project set {number}" for number in range(1, args.projects + 1)}
     # json.dumps gives a quoted string YAML reads as-is, whatever the title contains.
-    listing = "\n".join(f"  {key}: {json.dumps(title, ensure_ascii=False)}" for key, title in projects.items())
+    levels = ["Junior", "Mid", "Senior"]
+    listing = "\n".join(
+        f"  {key}: {{ title: {json.dumps(title, ensure_ascii=False)}, "
+        f"level: {levels[number] if number < len(levels) else f'Level {number + 1}'} }}"
+        for number, (key, title) in enumerate(projects.items()))
     module = (template / "module.yml").read_text(encoding="utf-8")
     module = re.sub(r"projects:\n(?:  .*\n)+", lambda _: f"projects:\n{listing}\n", module)
     for field, value in (("title", args.title), ("week", args.week or "-")):
@@ -45,8 +50,9 @@ def main() -> int:
         module = re.sub(rf"^{field}:.*$", lambda _, line=line: line, module, flags=re.MULTILINE)
     (target / "module.yml").write_text(module, encoding="utf-8")
     shutil.copyfile(template / "submissions.yml", target / "submissions.yml")
-    stories = (template / "problem-statements.md").read_text(encoding="utf-8")
-    (target / "problem-statements.md").write_text(stories.replace("MODULE_TITLE", args.title), encoding="utf-8")
+    for name in ("problem-statements.md", "guide.yml"):
+        text = (template / name).read_text(encoding="utf-8")
+        (target / name).write_text(text.replace("MODULE_TITLE", args.title), encoding="utf-8")
     brief = (template / "projects" / "project-1" / "brief.md").read_text(encoding="utf-8")
     for number, key in enumerate(projects, start=1):
         (target / "projects" / key).mkdir(parents=True)
@@ -59,7 +65,8 @@ def main() -> int:
             if other == target or other.name.startswith("_") or not path.is_file():
                 continue
             path.write_text(re.sub(r"^active:.*$", "active: false", path.read_text(), flags=re.MULTILINE), encoding="utf-8")
-    print(f"Created modules/{args.key}. Next: write the briefs in modules/{args.key}/projects/*/brief.md, "
+    print(f"Created modules/{args.key}. Next: write the briefs in modules/{args.key}/projects/*/brief.md "
+          f"and the stories in modules/{args.key}/guide.yml, "
           f"list the learners in modules/{args.key}/submissions.yml, then commit and push.")
     return 0
 

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Results · GitHub Action Checker</title>
+<meta name="description" content="Every learner's result from GitHub Action Checker: who passed, marks per item, percent and band, and the full report, rewritten after each run.">
+<meta name="theme-color" content="#f3f4f8">
+<script src="assets/js/theme-boot.js"></script>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/results.css">
+</head>
+<body>
+<header class="bar">
+  <nav class="wrap bar-in" aria-label="Site">
+    <a class="brand" href="index.html" data-testid="nav-home"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg><span><span class="long">GitHub </span>Action Checker</span></a>
+    <span class="status" id="updated" aria-live="polite"></span>
+    <div class="seg">
+      <a href="index.html" aria-current="page" data-testid="nav-results"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg><span>Results</span></a>
+      <a href="how-it-works.html" data-testid="nav-how-it-works"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>How it works</span></a>
+      <a href="guide.html" data-testid="nav-guide"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg><span>Guide</span></a>
+    </div>
+    <button class="theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Use the dark theme" data-testid="nav-theme-toggle">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="wrap page" id="app" data-glossary>
+
+  <nav class="seg modules" id="modules" aria-label="Modules" data-no-gloss></nav>
+
+  <section class="lead-pane hero" aria-labelledby="lead">
+    <div class="hero-text">
+      <h1 class="lead" id="lead"><span class="bones" aria-hidden="true"><span class="bone" style="width:92%;height:0.82em"></span><span class="bone" style="width:64%;height:0.82em;margin-top:0.26em"></span></span><span class="sr">Reading the latest results</span></h1>
+      <p class="sub" id="leadsub"><span class="bones" aria-hidden="true"><span class="bone" style="width:80%;height:1em"></span></span></p>
+    </div>
+    <div class="stats" id="stats" data-no-gloss><span class="bones stat-bones" aria-hidden="true"><span class="bone"></span><span class="bone"></span></span></div>
+    <div class="cells" id="cells" role="list" aria-label="Every learner" data-no-gloss><span class="bones cell-bones" aria-hidden="true"><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span></span></div>
+    <div class="key" aria-hidden="true" data-no-gloss><span><i class="ok"></i>Passed every must-pass item</span><span><i></i>Not passed yet, filled by share of marks</span><span><i class="on"></i>Open in the report</span></div>
+  </section>
+
+  <div class="work">
+    <section class="pane board" aria-label="Learners">
+      <div class="tools">
+        <div class="find">
+          <label class="sr" for="q">Find a learner</label>
+          <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="q" type="search" placeholder="Search names, repos or stacks" autocomplete="off" spellcheck="false" data-find data-testid="results-search">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" data-show="all" aria-pressed="true" data-testid="results-show-all"><svg class="i" aria-hidden="true"><use href="#i-all"/></svg><span>All</span></button>
+          <button type="button" data-show="yes" aria-pressed="false" data-testid="results-show-passed"><svg class="i" aria-hidden="true"><use href="#i-passed"/></svg><span>Passed</span></button>
+          <button type="button" data-show="no" aria-pressed="false" data-testid="results-show-not-yet"><svg class="i" aria-hidden="true"><use href="#i-pending"/></svg><span>Not yet</span></button>
+        </div>
+        <button class="btn" type="button" id="group" aria-pressed="false" data-testid="results-group-level"><svg class="i" aria-hidden="true"><use href="#i-group"/></svg>Group by level</button>
+      </div>
+      <div class="tools">
+        <div class="choice" id="level" data-label="Level"></div>
+        <div class="choice" id="project" data-label="Project"></div>
+        <div class="choice end" id="sort" data-label="Sort"></div>
+      </div>
+      <div class="filter-line">
+        <span class="count num" id="count" aria-live="polite"></span>
+        <span id="active"></span>
+      </div>
+      <div class="rows">
+        <table class="list">
+          <thead><tr id="head"></tr></thead>
+          <tbody id="rows" data-no-gloss>
+            <tr class="bones"><td><span class="bone"></span></td></tr><tr class="bones"><td><span class="bone"></span></td></tr><tr class="bones"><td><span class="bone"></span></td></tr>
+            <tr class="bones"><td><span class="bone"></span></td></tr><tr class="bones"><td><span class="bone"></span></td></tr><tr class="bones"><td><span class="bone"></span></td></tr>
+          </tbody>
+        </table>
+        <div class="empty" id="empty" hidden><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><p></p></div>
+      </div>
+    </section>
+
+    <div class="scrim" id="scrim"></div>
+    <aside class="pane report" id="report" aria-label="Learner report" tabindex="-1">
+      <div class="grip" id="grip" aria-hidden="true"><i></i></div>
+      <button class="close" type="button" id="close" aria-label="Close the report" data-testid="report-close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div class="report-body" id="report-body"><span class="bones" aria-hidden="true"><span class="bone" style="width:60%;height:28px"></span><span class="bone" style="width:40%;height:14px;margin-top:10px"></span><span class="bone" style="height:110px;margin-top:20px;border-radius:18px"></span><span class="bone" style="height:220px;margin-top:16px;border-radius:18px"></span></span></div>
+    </aside>
+  </div>
+
+  <div class="charts">
+    <section class="pane card wide" aria-labelledby="by-check">
+      <header><h2 id="by-check">Every scored item, across the group</h2><p>Category and marks come from the scoring rules. Pick part of a bar to list those learners.</p></header>
+      <div id="checks" class="chart-rows"><p class="bones"><span class="bone" style="height:200px;border-radius:14px"></span></p></div>
+      <div class="legend" id="status-legend" aria-hidden="true"></div>
+    </section>
+    <section class="pane card" aria-labelledby="by-score">
+      <header><h2 id="by-score">How the marks spread</h2><p id="spread-note">Learners by share of marks, passed and not yet.</p></header>
+      <div id="spread" class="spread"><p class="bones"><span class="bone"></span></p></div>
+    </section>
+    <section class="pane card" id="bands-card" aria-labelledby="by-band">
+      <header><h2 id="by-band">Learners by band</h2><p>Bands by percent of the marks. Pick one to list its learners.</p></header>
+      <div class="bands"><div class="dial big" id="band-dial"></div><div class="band-legend" id="band-legend"></div></div>
+    </section>
+    <section class="pane card" id="levels-card" aria-labelledby="by-level">
+      <header><h2 id="by-level">Levels</h2><p>Average share of marks and passes for each level.</p></header>
+      <div id="levels" class="level-rows"></div>
+    </section>
+    <section class="pane card" aria-labelledby="by-stack">
+      <header><h2 id="by-stack">Unit tests by stack</h2><p>Test runs that passed, with the average line coverage.</p></header>
+      <div id="stacks" class="chart-rows"><p class="bones"><span class="bone" style="height:120px;border-radius:14px"></span></p></div>
+    </section>
+  </div>
+</main>
+
+<div class="pop" id="tip" role="tooltip"></div>
+
+<footer class="wrap pane foot">
+  <div>
+    <a class="brand" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>GitHub Action Checker</a>
+    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. No server, no paid tool.</p>
+  </div>
+  <nav aria-label="More documents">
+    <a href="guide.html"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg>Candidate guide</a>
+    <a href="how-it-works.html"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg>How it works</a>
+    <a href="read.html?doc=readme"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Setup guide</a>
+    <a href="read.html?doc=submission-format"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Submission format</a>
+    <a href="read.html?doc=architecture"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg>Architecture</a>
+    <a href="read.html?doc=security"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Security</a>
+  </nav>
+  <div class="fine"><span>Rewritten by the check-all workflow after every run.</span><a href="#app">Back to top</a></div>
+</footer>
+
+<script src="data/site.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/glossary.js" defer></script>
+<script src="assets/js/dom.js" defer></script>
+<script src="assets/js/results/spring.js" defer></script>
+<script src="assets/js/results/data.js" defer></script>
+<script src="assets/js/results/board.js" defer></script>
+<script src="assets/js/results/plate.js" defer></script>
+<script src="assets/js/results/report.js" defer></script>
+<script src="assets/js/results/charts.js" defer></script>
+<script src="assets/js/results/sheet.js" defer></script>
+<script src="assets/js/results/main.js" defer></script>
+</body>
+</html>

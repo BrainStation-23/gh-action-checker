@@ -1,12 +1,13 @@
-"""One detailed report per learner (modules/<module>/reports/<id>.md): every check with its reason, unit tests by
-stack and folder (passed, failed, skipped, coverage, time), lint by linter, security by tool, every AI-DLC and
-document check, and code quality by tool and language.
+"""One detailed report per learner (modules/<module>/reports/<id>.md): the marks of every item by category (from
+config/scoring.yml), every check with its reason, unit tests by stack and folder (passed, failed, skipped, coverage,
+time), lint by linter, security by tool, every AI-DLC and document check, and code quality by tool and language.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from scoring import Mark, Summary, number
 from submissions import Entry
 
 MARKS = {"pass": "✅", "partial": "🟡", "fail": "❌", "na": "n/a", "missing": "⚠️", "warn": "⚠️"}
@@ -19,7 +20,7 @@ TITLES = {
     "quality": "Code quality",
     "sonar": "SonarCloud",
 }
-LEGEND = "✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not part of the track"
+LEGEND = "✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not counted"
 Results = dict[str, dict[str, Any]]
 
 
@@ -78,21 +79,41 @@ def _quality(results: Results) -> list[str]:
     return lines
 
 
-def learner_report(entry: Entry, status: dict[str, str], detail: dict[str, str], results: Results,
-                   score: str, commit: str) -> str:
+def _marks(marks: list[Mark], summary: Summary, rules: dict[str, Any]) -> list[str]:
+    categories = rules.get("categories") or {}
+    lines = ["## Marks", ""]
+    lines.append("Passed: every must-pass item passed in full." if summary.passed
+                 else f"Not passed yet: {summary.result_text}.")
+    if summary.should:
+        lines.append(f"Fix next (should pass): {', '.join(summary.should)}.")
+    lines.append("")
+    rows = [[item.title, str(categories.get(item.category, {}).get("title", item.category)), mark(item.status),
+             number(item.earned) if item.counted else "-", number(item.marks) if item.counted else "-",
+             f"{100 * item.share:.0f}%" if item.counted else "-", item.detail] for item in marks]
+    rows.append(["**Total**", "", "", f"**{number(summary.earned)}**", f"**{number(summary.total)}**",
+                 f"**{number(summary.percent)}%**", summary.band])
+    return [*lines, *_table(["Item", "Category", "Result", "Earned", "Of", "Share", "Detail"], rows)]
+
+
+def learner_report(entry: Entry, status: dict[str, str], detail: dict[str, str], results: Results, commit: str,
+                   marks: list[Mark], summary: Summary, rules: dict[str, Any]) -> str:
     stacks = ", ".join(f"{part['stack']} ({part['path']})" for part in entry.parts) or "-"
-    head = ["Repo", "Commit", "Project", "Track", "Stacks", "Score"]
+    head = ["Repo", "Commit", "Project", "Level", "Track", "Stacks", "Result", "Marks"]
+    result = "✅ passed" if summary.passed else "❌ not passed"
+    score = f"{number(summary.earned)}/{number(summary.total)} ({number(summary.percent)}%, {summary.band})"
     repo = f"[{entry.repo}](https://github.com/{entry.repo})"
     lines = [
         f"# {entry.name} · {entry.module.title}",
         "",
         "[Back to the scoreboard](../SCOREBOARD.md) · " + LEGEND,
         "",
-        *_table(head, [[repo, f"`{commit}`" if commit else None, entry.project_title, entry.track, stacks, score]]),
-        "## Summary",
+        *_table(head, [[repo, f"`{commit}`" if commit else None, entry.project_title,
+                        entry.module.level_of(entry.project) or None, entry.track, stacks, result, score]]),
+        *_marks(marks, summary, rules),
+        "## All checks",
         "",
         *_table(["Check", "Result", "Detail"], [[TITLES[check], mark(status[check]), detail[check]]
-                                                 for check in TITLES]),
+                                                for check in TITLES]),
     ]
     lines += _tests(results)
     lines += _by_tool(results, "lint", "Lint by linter", "Full MegaLinter output: the `lint-report` artifact of the run.")

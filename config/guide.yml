@@ -1,0 +1,113 @@
+# The candidate guide (docs/guide.html): what every module asks of a learner, in any stack. A module adds its stories,
+# and may add rules of its own, in modules/<key>/guide.yml. The marks and categories on the page come from
+# config/scoring.yml, so they are never written here.
+
+title: Build one story, any stack
+lede: >-
+  Pick one of the module's stories, write down what you will build and why, then build it with AI help. The checker
+  reads your public repo the same way for everyone and writes a report you can read.
+
+# The path of one submission: 3 to 7 steps. focal marks the one step the page draws in the accent colour.
+path:
+  - { title: Pick a story, text: Read its brief and choose one, icon: book }
+  - { title: Write the why, text: BMAD documents from brief to stories, icon: file }
+  - { title: Plan first, text: AI-DLC design approved before code, icon: route, focal: true }
+  - { title: Build and test, text: Every rule and edge case has a test, icon: cube }
+  - { title: Push, text: Public repo, newest commit on main, icon: out }
+  - { title: Read the report, text: Fix what it lists and push again, icon: results }
+
+# Dos and don'ts, high level and free of any stack. must and must_not decide pass or fail; should and should_not are
+# next to fix; good earns marks; yours lists the decisions left to you. example: one short line the page shows below.
+rules:
+  must:
+    - text: Keep your repo public until the results are out.
+      example: Settings, Visibility stays Public.
+    - text: Write the plan before the code. Requirements, design and stories go in aidlc-docs/.
+      example: The first commits are documents; code comes after.
+    - text: Answer every question in aidlc-docs/. A blank answer counts as missing.
+      example: "[Answer]: An employee sees only their own leave."
+    - text: In each business document, name the BMAD agent that wrote it.
+      example: "BMAD agent: Analyst"
+    - text: "Draw the architecture: the parts of your app and how they talk. Put it in aidlc-docs/inception/application-design/."
+      example: Web page, API, database and mail queue, as a Mermaid flowchart or an image.
+    - text: "Draw the database: tables, keys and links (an ERD). Put it in the same folder."
+      example: "A Mermaid erDiagram in data-model.md: one EMPLOYEE has many LEAVE_REQUEST."
+    - text: Every rule and edge case gets a test, named after the case.
+      example: rejects leave longer than the balance
+    - text: Your linters report nothing.
+      example: 0 errors, 0 warnings.
+    - text: The README says how to set up, run and test the project.
+      example: Setup, Run, Test, each with its exact command.
+    - text: "Start every commit message with its type: feat, fix, refactor, docs, test or chore."
+      example: "feat: add leave balance check"
+  must_not:
+    - text: "Never commit a password, key or token. Old commits are checked too."
+      example: A key added and deleted in the next commit still fails.
+    - text: Don't copy another learner's repo or documents.
+      example: The same SRS with the names changed is a copy.
+    - text: Don't count on a push after the deadline. Only the last commit before it is checked.
+      example: "Deadline 18:00: a push at 18:05 is not read."
+    - text: "Don't push code you haven't read. AI helps; you answer for every line."
+      example: Can't explain a function? Don't push it.
+    - text: No AI tool as co-author in your commits. You are the author.
+      example: "No \"Co-Authored-By:\" line naming an AI tool."
+  should:
+    - text: Commit in small steps, with messages that say what changed.
+      example: "\"add leave balance check\", not \"update\"."
+    - text: Keep functions short and easy to read.
+      example: One function, one job.
+    - text: Bad input gets a clear error, never a crash.
+      example: "\"End date must be after start date.\""
+    - text: Text works in Bangla as well as English.
+      example: "আবেদন saves, lists and prints right."
+    - text: "Test the API from outside: call each endpoint once with good input and once with bad."
+      example: "Create a leave request: 201; again with no end date: 422."
+    - text: Test the main screens the way a user does, with a browser test tool from the permitted list. Put these tests in their own folder and list it as a part; then they count in Unit tests.
+      example: Open the page, apply for leave, see it in My requests.
+  should_not:
+    - text: Don't paste the same code in many places. Make one shared piece.
+      example: One date check, used by every form.
+    - text: Don't switch off a linter rule to hide a warning. Fix the code.
+      example: No disable comments to pass lint.
+    - text: Don't leave dead code, debug lines or commented-out blocks.
+      example: No leftover "got here" lines.
+    - text: Don't write documents nobody asked for. The ones the brief lists are enough.
+      example: No extra NOTES.md, SUMMARY.md or CHANGES.md.
+    - text: Don't comment what the code already says. Comment only why.
+      example: "\"add 1 to count\" is noise; \"the API counts from 1\" helps."
+    - text: "Don't ship a screen that looks machine-made: filler text, random gradients, emoji for icons."
+      example: No "Lorem ipsum", no glow on every card; real labels, one style.
+  good:
+    - text: Packages with no known high or critical security holes, and no risky code.
+      example: Update the library the scan marks CRITICAL.
+    - text: A Dockerfile or compose file that builds and starts.
+      example: One command starts the app and it answers.
+    - text: Test coverage you can show for each part.
+      example: "API 80%, web 65%."
+    - text: A clean SonarCloud quality gate, when the trainer turns it on.
+      example: "Quality gate: Passed."
+  yours:
+    - text: Your stack, framework and database, from the permitted list.
+      example: Any listed backend with any listed database.
+    - text: How the screens or the API look, as long as every rule holds.
+      example: Cards or a table; both are fine.
+    - text: "Anything the brief leaves open: choose, then write the choice and the reason in the SRS."
+      example: "Half-day leave? Yes, because shifts are four hours."
+    - text: Short on time? Cut scope. A small story that works beats a big one that doesn't.
+      example: Finish leave requests with tests; skip the letters.
+
+# Markdown files the site shows in its reader (docs/read.html?doc=<key>, key = the path in lower case with dashes,
+# e.g. starter/GUIDE.md is starter-guide). Each module's briefs are added by themselves.
+docs:
+  - SUBMISSION-FORMAT.md
+  - starter/GUIDE.md
+  - README.md
+  - ARCHITECTURE.md
+  - SECURITY.md
+
+# Links shown at the end of the guide: doc opens a file above in the reader, href any page in docs/.
+links:
+  - { title: Submission format, doc: SUBMISSION-FORMAT.md, icon: file }
+  - { title: Starter template, doc: starter/GUIDE.md, icon: book }
+  - { title: How the checker works, href: how-it-works.html, icon: route }
+  - { title: Results, href: index.html, icon: results }

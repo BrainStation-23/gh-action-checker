@@ -1,0 +1,92 @@
+// Shared by every page: the theme switch, the top bar's scroll edge, the gliding thumb of every chip control and the
+// local-file hint. A classic script wrapped in a function, so it also runs from disk and keeps its names to itself.
+(() => {
+  "use strict";
+  const root = document.documentElement;
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function saved() {
+    try { return localStorage.getItem("gac-theme"); } catch { return null; }
+  }
+
+  function apply(theme) {
+    root.dataset.theme = theme;
+    for (const button of document.querySelectorAll("[data-theme-toggle]")) {
+      button.setAttribute("aria-pressed", String(theme === "dark"));
+      button.setAttribute("aria-label", theme === "dark" ? "Use the light theme" : "Use the dark theme");
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = getComputedStyle(root).getPropertyValue("--ground").trim();
+    root.dispatchEvent(new CustomEvent("themechange", { detail: theme }));
+  }
+
+  /* The new theme opens as a circle from the switch, so the change has a source. */
+  function toggle(event) {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem("gac-theme", next); } catch { /* private mode keeps it for this page only */ }
+    if (!document.startViewTransition || calm.matches) { apply(next); return; }
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => apply(next)).ready.then(() => {
+      root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${reach}px at ${x}px ${y}px)`] },
+        { duration: 520, easing: "cubic-bezier(0.32, 0.72, 0, 1)", pseudoElement: "::view-transition-new(root)" });
+    }).catch(() => {});
+  }
+
+  for (const button of document.querySelectorAll("[data-theme-toggle]")) button.addEventListener("click", toggle);
+  media.addEventListener("change", (event) => { if (!saved()) apply(event.matches ? "dark" : "light"); });
+  apply(root.dataset.theme || "light");
+
+  /* A chip control's thumb glides to the chosen chip; the first placement and a resize jump straight there. */
+  function glide(seg, instant = false) {
+    const chosen = seg.querySelector('[aria-pressed="true"], [aria-current="page"]');
+    let thumb = seg.querySelector(":scope > .thumb");
+    if (!thumb) {
+      thumb = document.createElement("span");
+      thumb.className = "thumb";
+      thumb.setAttribute("aria-hidden", "true");
+      seg.prepend(thumb);
+      instant = true;
+    }
+    thumb.style.opacity = chosen ? "1" : "0";
+    if (!chosen) return;
+    if (instant) seg.classList.add("still");
+    thumb.style.width = `${chosen.offsetWidth}px`;
+    thumb.style.height = `${chosen.offsetHeight}px`;
+    thumb.style.transform = `translate(${chosen.offsetLeft}px, ${chosen.offsetTop - 3}px)`;
+    if (instant) requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.remove("still")));
+  }
+  const sized = new ResizeObserver((entries) => { for (const entry of entries) glide(entry.target, true); });
+  function watch(seg) {
+    if (seg.dataset.glide) return;
+    seg.dataset.glide = "1";
+    sized.observe(seg);
+  }
+  document.querySelectorAll(".seg").forEach((seg) => { watch(seg); glide(seg, true); });
+  document.addEventListener("click", (event) => {
+    const seg = event.target.closest?.(".seg");
+    if (seg) requestAnimationFrame(() => glide(seg));
+  });
+  window.site = { glide: (seg, instant = false) => { watch(seg); glide(seg, instant); } };
+
+  const bar = document.querySelector(".bar");
+  if (bar) {
+    const edge = () => bar.classList.toggle("scrolled", window.scrollY > 4);
+    window.addEventListener("scroll", edge, { passive: true });
+    edge();
+  }
+
+  /* "/" moves to the page's search field, as on most sites that have one. */
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable]")) return;
+    const field = document.querySelector("[data-find]");
+    if (!field) return;
+    event.preventDefault();
+    field.focus();
+  });
+
+})();

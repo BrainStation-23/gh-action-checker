@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Candidate guide · GitHub Action Checker</title>
+<meta name="description" content="What to build for a module, in any stack: the stories, the path of a submission, what must and must not be done, and how the checker marks it.">
+<meta name="theme-color" content="#f3f4f8">
+<script src="assets/js/theme-boot.js"></script>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/guide.css">
+</head>
+<body>
+<header class="bar">
+  <nav class="wrap bar-in" aria-label="Site">
+    <a class="brand" href="index.html" data-testid="nav-home"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg><span><span class="long">GitHub </span>Action Checker</span></a>
+    <div class="seg">
+      <a href="index.html" data-testid="nav-results"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg><span>Results</span></a>
+      <a href="how-it-works.html" data-testid="nav-how-it-works"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>How it works</span></a>
+      <a href="guide.html" aria-current="page" data-testid="nav-guide"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg><span>Guide</span></a>
+    </div>
+    <button class="theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Use the dark theme" data-testid="nav-theme-toggle">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="wrap deck" id="deck" data-glossary>
+  <section class="slide cover" id="start" data-title="Start" aria-labelledby="cover-title">
+    <div class="cover-text">
+      <div class="module-line" data-no-gloss>
+        <div class="choice" id="modules"></div>
+        <span class="chip module-chip" id="module-name"></span>
+      </div>
+      <h1 id="cover-title">Build one story, any stack</h1>
+      <p class="lede" id="cover-lede"></p>
+      <p class="keys" data-no-gloss>Scroll, or press <kbd>→</kbd> for the next slide.</p>
+    </div>
+    <nav class="story-picks" id="story-picks" aria-label="The stories"></nav>
+  </section>
+
+  <section class="slide path" id="path" data-title="The path" aria-labelledby="path-title">
+    <h2 id="path-title">The path of one submission</h2>
+    <p class="sub">The same six steps for every story and every stack. The highlighted step is where most marks are lost.</p>
+    <figure class="steps" id="steps"></figure>
+  </section>
+
+  <div id="stories"></div>
+
+  <section class="slide marks" id="marks" data-title="How it is marked" aria-labelledby="marks-title">
+    <h2 id="marks-title">How the checker marks it</h2>
+    <p class="sub" id="pass-rule"></p>
+    <div class="stack" id="stack"></div>
+    <div class="band-line" id="band-line"></div>
+  </section>
+
+  <section class="slide rules" id="rules" data-title="Do and don't" aria-labelledby="rules-title">
+    <h2 id="rules-title">Do and don't</h2>
+    <p class="sub">High level and free of any stack. Must and must not decide pass or fail; should and should not are what to fix next.</p>
+    <div class="dodont">
+      <div class="pane side do"><h3><svg class="i" aria-hidden="true"><use href="#i-s-pass"/></svg>Do</h3><ul id="do-list"></ul></div>
+      <div class="pane side dont"><h3><svg class="i" aria-hidden="true"><use href="#i-s-fail"/></svg>Don't</h3><ul id="dont-list"></ul></div>
+    </div>
+    <div class="good-line">
+      <h3><svg class="i" aria-hidden="true"><use href="#i-medal"/></svg>Good to have</h3>
+      <ul id="good-list"></ul>
+    </div>
+  </section>
+
+  <section class="slide yours" id="yours" data-title="Your call" aria-labelledby="yours-title">
+    <div class="yours-text">
+      <h2 id="yours-title">Your call</h2>
+      <p class="sub">These are left to you. Decide, then write the choice and its reason in your SRS, so a reviewer can follow it.</p>
+      <ul class="calls" id="calls"></ul>
+    </div>
+    <nav class="pane links" id="links" aria-label="Read next" data-no-gloss></nav>
+  </section>
+</main>
+
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+
+<footer class="wrap pane foot">
+  <div>
+    <a class="brand" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>GitHub Action Checker</a>
+    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. No server, no paid tool.</p>
+  </div>
+  <nav aria-label="More documents">
+    <a href="index.html"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg>Results</a>
+    <a href="how-it-works.html"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg>How it works</a>
+    <a href="read.html?doc=submission-format"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Submission format</a>
+    <a href="read.html?doc=readme"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Setup guide</a>
+  </nav>
+  <div class="fine"><span>Read from config/guide.yml, each module's guide.yml and config/scoring.yml.</span><a href="#start">Back to top</a></div>
+</footer>
+
+<script src="data/site.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/glossary.js" defer></script>
+<script src="assets/js/dom.js" defer></script>
+<script src="assets/js/guide.js" defer></script>
+</body>
+</html>

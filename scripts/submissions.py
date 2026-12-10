@@ -30,6 +30,11 @@ class Module:
     projects: dict[str, str]
     env: dict[str, Any]
     path: Path
+    levels: dict[str, str] = field(default_factory=dict)
+    scoring: dict[str, Any] = field(default_factory=dict)
+
+    def level_of(self, project: str) -> str:
+        return self.levels.get(project, "")
 
 
 @dataclass
@@ -77,21 +82,38 @@ def slug(text: str) -> str:
     return f"{plain}-{digest}" if plain else f"learner-{digest}"
 
 
+def _projects(raw: Any) -> tuple[dict[str, str], dict[str, str]]:
+    """A project is a title, or {title, level}; a title like "Junior: Leave Management" gives the level Junior."""
+    titles: dict[str, str] = {}
+    levels: dict[str, str] = {}
+    for key, value in (raw or {}).items():
+        given = value if isinstance(value, dict) else {"title": value}
+        title = str(given.get("title") or key)
+        titles[str(key)] = title
+        level = str(given.get("level") or (title.split(":", 1)[0] if ":" in title else "")).strip()
+        if level:
+            levels[str(key)] = level
+    return titles, levels
+
+
 def read_modules() -> list[Module]:
     found = []
     for folder in sorted(MODULES.iterdir()) if MODULES.is_dir() else []:
         if folder.name.startswith("_") or not (folder / "module.yml").is_file():
             continue
         data = _yaml(folder / "module.yml")
+        titles, levels = _projects(data.get("projects"))
         found.append(
             Module(
                 key=folder.name,
                 title=str(data.get("title") or folder.name),
                 week=str(data.get("week") or ""),
                 active=bool(data.get("active", True)),
-                projects={str(key): str(value) for key, value in (data.get("projects") or {}).items()},
+                projects=titles,
                 env=dict(data.get("env") or {}),
                 path=folder,
+                levels=levels,
+                scoring=dict(data.get("scoring") or {}),
             )
         )
     return found

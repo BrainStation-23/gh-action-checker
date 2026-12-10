@@ -9,6 +9,9 @@ Checks every learner's project automatically, module after module, on free GitHu
 - No server, no paid account, no token. Your computer is needed once, to push this folder; after that
   everything happens in the browser.
 
+Results site, updated after every run: `docs/index.html`, served by GitHub Pages once [Step 5](#step-5--turn-on-the-results-site) is done.
+One-page visual map of a run: [docs/how-it-works.html](docs/how-it-works.html).
+
 How it is built and the full journey, with diagrams: [ARCHITECTURE.md](ARCHITECTURE.md). What learners submit
 and every permitted stack name: [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md).
 
@@ -151,11 +154,33 @@ git push -u origin main
    `SCOREBOARD.md` was committed by `scoreboard-bot`.
 3. Pull before your next push from a computer (`git pull`), because the bot commits too.
 
-### Step 5 · Prepare the first module
+### Step 5 · Turn on the results site
+1. Repo **Settings → Pages**.
+2. **Source:** *Deploy from a branch*; **Branch:** `main`, folder **`/docs`** → **Save**.
+3. **Check:** after a minute, the address GitHub shows (`https://<org>.github.io/gh-action-checker/`) opens the
+   results page. Until the first run with learners it says *No run has finished yet*.
+
+The site shows the same names and results as `SCOREBOARD.md`, to anyone with the link, like everything in a public
+repo. It needs no server and no secret: the scoreboard job writes `docs/data/site.js` and commits it, and
+GitHub Pages republishes the page by itself.
+
+The site has three pages: Results, How it works, and the candidate guide (`docs/guide.html`) to send to learners
+before they start. To look at it on your own computer, open `docs/index.html` straight from disk: the data is a
+script, so no server is needed. After you edit `config/guide.yml`, a module's `guide.yml` or a file in
+`config/site/`, rebuild the data:
+
+```bash
+python3 scripts/site_data.py
+```
+
+### Step 6 · Prepare the first module
 The HR module is ready in `modules/hr/`:
-- `module.yml`: title, week, the three project sets and the module's rules;
+- `module.yml`: title, week, the three project sets with their level (Junior, Mid, Senior), the module's rules and,
+  if wanted, its own `scoring:` changes;
 - `projects/project-1..3/brief.md`: the briefs (junior, mid, senior);
 - `problem-statements.md`: the same three tasks told as stories, for the question set;
+- `guide.yml`: the stories for the candidate guide (`docs/guide.html`), with no level and no stack, so a learner
+  can pick any of them; the dos and don'ts every module shares are in `config/guide.yml`;
 - `submissions.yml`: sample learners, all `skip: true`.
 
 Set the deadline in `modules/hr/module.yml` (✏️ in the browser):
@@ -192,8 +217,9 @@ flowchart LR
    | deactivate_others | ticked | Earlier modules stop running daily; their scoreboards stay |
 
 3. **Run workflow**. The run page links the files to fill in.
-4. Write `modules/sales/projects/project-1..3/brief.md` and the stories in `modules/sales/problem-statements.md`
-   (created from a template with the submission section). Adjust the limits in `module.yml` (`env:`).
+4. Write `modules/sales/projects/project-1..3/brief.md`, the stories in `modules/sales/problem-statements.md`
+   (created from a template with the submission section) and the guide stories in `modules/sales/guide.yml`.
+   Adjust the limits in `module.yml` (`env:`).
 5. List the learners in `modules/sales/submissions.yml`. Saving starts a check.
 
 ### Or on a computer
@@ -312,8 +338,37 @@ Each check ends as ✅ **pass**, ❌ **fail**, or 🟡 **partial** when its part
 unit tests (some stacks or folders pass), lint (some linters clean), security (some tools clean) and code quality
 (some tools pass). The AI-DLC check is a gate: pass or fail, with every item listed.
 
-**Score** = ✅ counts 1, 🟡 counts ½, divided by the checks that apply. "n/a" (not in the track, no Docker,
-SonarCloud off) never counts against anyone. "All checks pass" needs ✅ everywhere.
+### Marks, categories and passing (`config/scoring.yml`)
+
+Every rule about marks lives in one file, `config/scoring.yml`; a module can change any of it in a `scoring:` block
+of its `module.yml` (items and categories merge by key). No code changes when a rule changes.
+
+- **Items.** Each scored item reads one check, or some of its parts (`only` / `except` by part name), and is worth
+  a number of **marks**. Default: AI-DLC and docs 20, BMAD 5, Lint 15, Unit tests 20, No secrets 5,
+  Dependencies and risky code (Trivy, Semgrep) 10, Code quality 15, Docker 5, SonarCloud 5.
+- **Categories.** `must` (needed in full to pass), `should` (never needed to pass, listed as next to fix) and
+  `good` (never needed to pass, earns marks when it passes). Any category can be added or renamed; `required: true` makes it needed to pass.
+- **Partial.** `partial: ratio` earns the share of the parts that passed (2 of 3 linters clean = 66.7% of Lint's
+  marks); `half` earns 50%; `none` earns nothing. An item can set its own.
+- **Total.** Marks earned ÷ the marks of the items that apply, as a percent. "n/a" (not in the track, no Docker,
+  SonarCloud off) is left out of the total, so it never counts against anyone.
+- **Bands.** Excellent 85%+, Good 70%+, Fair 50%+, Needs work below.
+
+A learner **passes** only when every item of a required category passed in full (🟡 partial is not enough).
+A should or good item that fails, has no result, or does not apply never fails a learner: it only changes the
+marks (and one that does not apply is left out of the total).
+
+| Must pass (default) | Good to have (default) |
+|---|---|
+| AI-DLC documents and repo docs (everything in the AI-DLC row except BMAD) | Dependencies and risky code: Trivy and Semgrep |
+| BMAD: installed, and each business document names its BMAD agent | Docker |
+| Lint: every linter clean | Code quality: CodeQL, complexity, duplication |
+| Unit tests: every part passes | SonarCloud |
+| No secrets: Gitleaks finds none in the git history | |
+
+The design and service-desk tracks have no unit tests, so their total and must-pass items leave tests out.
+Code conventions per stack (PSR-12, PHPStan, ESLint and the rest), what the lint job covers today and its gaps:
+[aidlc-docs/scoring-config-2026-12-10/conventions-analysis.md](aidlc-docs/scoring-config-2026-12-10/conventions-analysis.md).
 
 ### Compared with SonarQube
 
@@ -425,22 +480,24 @@ so .NET-only repos show n/a (CodeQL still checks C#). `SONAR_BUILD_DOTNET=true` 
 
 | Where | Shows |
 |---|---|
-| `SCOREBOARD.md` | Every module: learners, average score, how many pass everything |
-| `modules/<module>/SCOREBOARD.md` | One row per learner; a checks overview (how many ✅ 🟡 ❌ per check); results by stack (test runs, tests passed and failed, average coverage, lint) |
+| Results site (`docs/index.html` on GitHub Pages) | Every module and learner: who passed, marks per item, percent and band, the full report of anyone with one click, and charts of the group (every item, how the marks spread, bands, levels, unit tests by stack). Search, filters by result, level and project, group by level, light and dark theme; works on a phone |
+| `SCOREBOARD.md` | Every module: learners, average marks, how many passed every must-pass item |
+| `modules/<module>/SCOREBOARD.md` | One row per learner with a **Result** (✅ passed, or ❌ and the must-pass items still needed), the marks of every item, total, percent and band; an overview per item (how many ✅ 🟡 ❌, average marks earned); results by stack (test runs, tests passed and failed, average coverage, lint) |
 | `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard |
-| `modules/<module>/scoreboard.csv` | One row per learner with every status and reason, for a spreadsheet |
+| `modules/<module>/scoreboard.csv` | One row per learner: level, result, every item's status and marks, total, percent, band and every reason, for a spreadsheet |
 | `modules/<module>/results/<learner>.json` | Saved results, so unchanged repos are not checked again |
 | Actions → check-all → a run | Each job; open a red one for its full log. Lint reports are attached as `lint-report-<learner>` |
 
 A module scoreboard looks like this (invented data):
 
-| Learner | Project | Stack | AI-DLC | Lint | Tests | Security | Docker | Quality | SonarCloud | Score |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Learner One | project-1 | php, vue | ❌ | 🟡 | 🟡 1/2 61.5% | 🟡 | no Docker | ✅ | n/a | 2.5/5 |
-| Learner Two | project-3 | go | ✅ | ✅ | ✅ 82.0% | ✅ | ✅ | ✅ | n/a | 6/6 |
+| Person | Level | Stack | Result | AI-DLC | BMAD | Lint | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Learner Two | Senior | go | ✅ passed | ✅ 20 | ✅ 5 | ✅ 15 | ✅ 20 | ✅ 5 | 🟡 5/10 | ✅ 15 | ✅ 5 | n/a | 90/95 | 94.7% | Excellent |
+| Learner One | Junior | php, vue | ❌ needs BMAD, Lint, Unit tests | ✅ 20 | ❌ 0/5 | 🟡 10/15 | 🟡 10/20 | ✅ 5 | ✅ 10 | ✅ 15 | n/a | n/a | 70/90 | 77.8% | Good |
 
-✅ pass · 🟡 partial · ❌ fail · ⚠️ no result (the job did not finish) · n/a does not apply. "🟡 1/2 61.5%" means
-one of two parts passed its tests, with 61.5% line coverage overall.
+✅ pass · 🟡 partial · ❌ fail · ⚠️ no result (the job did not finish) · n/a not counted. "🟡 10/15" on Lint means
+two of three linters were clean, so Lint earned two thirds of its 15 marks. Learner Two passes with a 🟡 on
+Dependencies because that item is good to have; it cost 5 of its 10 marks.
 
 And in Learner One's report, unit tests by stack:
 
@@ -504,21 +561,45 @@ again even without new commits.
 ```
 README.md                           setup and daily use
 ARCHITECTURE.md                     diagrams, structure, full journey
+docs/                               the results site, served by GitHub Pages
+  index.html                        results: every learner, marks per check, reports, charts
+  how-it-works.html                 one-page visual map of a run
+  guide.html                        candidate guide: the stories, the path, dos and don'ts, how marks work
+  read.html                         reader: a markdown file of the repo (briefs, submission format...) in the site's look
+  data/site.js                      results, scoring, glossary, steps and guide in one script (written by the bot)
+  assets/css/base.css               shared by every page: system font, light and dark colours, glass, bar, footer, chips
+  assets/css/<page>.css             what only one page needs
+  assets/js/icons.js                one icon sprite for every page, added inline so it also works from disk
+  assets/js/theme-boot.js, site.js  shared: theme before paint, the theme switch, chip thumbs, the "/" search key
+  assets/js/dom.js                  shared helpers: elements, icons, chip control
+  assets/js/glossary.js             marks glossary terms in the text and shows their card on hover, focus or tap
+  assets/js/results/                results page modules: data, table, report, charts, phone sheet
+  assets/js/how-it-works.js         the map's stops, views and run animation
+  assets/js/guide.js                the guide's slides, drawn from the guide data
+  assets/js/markdown.js, diagram.js markdown and Mermaid drawn as page elements, no outside script
+  assets/js/read.js                 the reader: contents on the side, back to the guide
 SUBMISSION-FORMAT.md                what learners submit: fields, permitted stack names, examples
+aidlc-docs/<change>-<date>/          one folder per change to the checker: requirements, plan, verification
 modules/
   hr/                               one module
     module.yml                      title, week, active, project sets, module rules
     projects/project-1..3/brief.md  briefs (junior, mid, senior)
     problem-statements.md           the tasks as stories
+    guide.yml                       the stories for the candidate guide: no level, no stack
     submissions.yml                 the learners
     SCOREBOARD.md, scoreboard.csv   results (written by the bot)
     reports/<learner>.md            one detailed report per learner (bot)
+    site.json                       this module's rows for the results site (bot)
     results/<learner>.json          saved results for incremental runs (bot)
   _template/                        copied for a new module
 SCOREBOARD.md                       index of every module
 config/
   settings.conf                     every rule and its default (public)
   stacks.yml                        per stack: tools, commands, CodeQL language, runner
+  scoring.yml                       items, marks, must / should / good to have, partial, bands
+  guide.yml                         the candidate guide: the path, dos and don'ts for every module, links, the files the reader shows
+  site/glossary.json                short terms (Trivy, CodeQL, AI-DLC...) and the card each one shows
+  site/how-it-works.json            the steps of the how-it-works map
 starter/                            what learners copy into their repo
 .github/
   workflows/check-all.yml           the checks
@@ -538,6 +619,8 @@ scripts/
   sonar.py                          optional SonarCloud
   scoreboard.py                     results → scoreboards, overview, results by stack
   report.py                         one detailed report per learner
+  site_data.py                      results → modules/<key>/site.json and docs/data/site.js
+  scoring.py                        marks, categories, partial, bands and passed or not (config/scoring.yml)
   new_module.py                     creates a module
   config.py                         settings layers
 .aidlc/aidlc-rules/                 AWS AI-DLC rules, for work on the checker itself (MIT-0, .aidlc/LICENSE)
@@ -612,7 +695,11 @@ MegaLinter's full image is several GB; let GitHub run it rather than pulling it 
 
 **নিয়ম বদলানো:** চারটা জায়গায় করা যায়: `config/settings.conf` (সবার), GitHub Variables (commit ছাড়া), `module.yml`-এর `env:` (এক মডিউল), শিক্ষার্থীর `env:` (একজন)।
 
-**রিপোর্ট:** scoreboard-এ নামের ওপর চাপলে পুরো রিপোর্ট: প্রতিটা stack আর ফোল্ডারে কতটা test পাস, ফেল, skip, coverage, কোন linter-এ কত error, কোন security tool কী পেল। কিছু অংশ পাস হলে 🟡 partial (score-এ ½)।
+**রিপোর্ট:** scoreboard-এ নামের ওপর চাপলে পুরো রিপোর্ট: প্রতিটা stack আর ফোল্ডারে কতটা test পাস, ফেল, skip, coverage, কোন linter-এ কত error, কোন security tool কী পেল। কিছু অংশ পাস হলে 🟡 partial: যত ভাগ পাস, তত ভাগ নম্বর (৩টার ২টা linter পাস হলে Lint-এর ১৫ নম্বরের ১০)।
+
+**ফলাফলের সাইট:** Settings → Pages → `main`, ফোল্ডার `/docs` একবার চালু করলে প্রতিটা run-এর পর সাইটটা নিজে আপডেট হয়: কে পাস করল, প্রতিটা চেকে কত নম্বর, নামে চাপলে পুরো রিপোর্ট, দলের চার্ট। light ও dark দুটোই আছে, ফোনেও চলে।
+
+**পাস করতে যা লাগবেই (must pass):** AI-DLC ডকুমেন্ট, BMAD, lint, unit tests আর কোনো secret না থাকা (Gitleaks)। এগুলোর কোনোটায় 🟡 বা ❌ থাকলে পাস হবে না। বাকিগুলো (Trivy, Semgrep, Docker, code quality, SonarCloud) good to have: শুধু নম্বর বাড়ায়। কোনটা must, should বা good to have, কোনটায় কত নম্বর, partial কীভাবে গোনা হবে, band: সব `config/scoring.yml`-এ; কোনো module নিজের `module.yml`-এর `scoring:` অংশে বদলাতে পারে।
 
 **দ্রুত চলে:** যার repo-তে নতুন commit নেই, তাকে আবার চেক করে না; আগের ফল থাকে। সবাইকে আবার চেক করতে Run workflow-এ `force` টিক দিন।
 

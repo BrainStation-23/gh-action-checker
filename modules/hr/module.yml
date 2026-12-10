@@ -4,11 +4,18 @@ week: Week 1
 # Active modules run on the schedule; any module can still be run by hand.
 active: true
 
-# The three project sets learners pick from. Key → title. Briefs live in projects/<key>/brief.md.
+# The three project sets learners pick from: key → title and level (the results site groups and filters by level).
+# Briefs live in projects/<key>/brief.md.
 projects:
-  project-1: "Junior: Leave Management (about 2 hours)"
-  project-2: "Mid: Recruitment (about 3 hours)"
-  project-3: "Senior: Fleet Management with rule-based HR letters and a mobile API (about 3 hours)"
+  project-1: { title: "Junior: Leave Management (about 2 hours)", level: Junior }
+  project-2: { title: "Mid: Recruitment (about 3 hours)", level: Mid }
+  project-3: { title: "Senior: Fleet Management with rule-based HR letters and a mobile API (about 3 hours)", level: Senior }
+
+# Scoring for this module only (optional): same shape as config/scoring.yml; categories and items merge by key.
+# Example: make Docker a should-pass item worth 10 marks.
+# scoring:
+#   items:
+#     - { key: docker, category: should, marks: 10 }
 
 # Rules for this module only (names from config/settings.conf), e.g. the deadline.
 env:

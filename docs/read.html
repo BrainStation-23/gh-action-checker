@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" class="reader-page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reader · GitHub Action Checker</title>
+<meta name="description" content="A document of the GitHub Action Checker, in the site's own look.">
+<meta name="theme-color" content="#f3f4f8">
+<script src="assets/js/theme-boot.js"></script>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/read.css">
+</head>
+<body>
+<header class="bar">
+  <nav class="wrap bar-in" aria-label="Site">
+    <a class="brand" href="index.html" data-testid="nav-home"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg><span><span class="long">GitHub </span>Action Checker</span></a>
+    <div class="seg">
+      <a href="index.html" data-testid="nav-results"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg><span>Results</span></a>
+      <a href="how-it-works.html" data-testid="nav-how-it-works"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>How it works</span></a>
+      <a href="guide.html" aria-current="page" data-testid="nav-guide"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg><span>Guide</span></a>
+    </div>
+    <button class="theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Use the dark theme" data-testid="nav-theme-toggle">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="wrap reader" id="top">
+  <div class="reader-bar">
+    <a class="btn back" id="back" href="guide.html" data-testid="read-back"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg><span>Back to the guide</span></a>
+    <a class="source" id="source" href="#" data-testid="read-source"></a>
+  </div>
+  <div class="reader-grid">
+    <nav class="toc" id="toc" aria-label="On this page"></nav>
+    <article class="pane md" id="doc" data-glossary></article>
+  </div>
+</main>
+
+<script src="data/site.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/glossary.js" defer></script>
+<script src="assets/js/dom.js" defer></script>
+<script src="assets/js/diagram.js" defer></script>
+<script src="assets/js/markdown.js" defer></script>
+<script src="assets/js/read.js" defer></script>
+</body>
+</html>

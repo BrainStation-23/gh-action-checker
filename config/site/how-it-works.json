@@ -1,0 +1,242 @@
+{
+ "stops": {
+  "learner": {
+   "title": "Learner's repo",
+   "what": "Each learner builds their project in their own public GitHub repo. The checker only reads it: it clones the repo and never adds anything to it.",
+   "steps": [
+    "The trainer adds one entry per learner to the module's submissions file: name, repo address, project and stacks.",
+    "The repo holds the code, a README, the AI-DLC or BMAD documents, unit tests and, when the project needs one, a Dockerfile.",
+    "Learners start from the starter template, which already has the folders, the ignore lists and a submission form."
+   ],
+   "facts": [
+    [
+     "Files",
+     [
+      "modules/hr/submissions.yml",
+      "starter/"
+     ]
+    ],
+    [
+     "Learn more",
+     "SUBMISSION-FORMAT.md lists every field and every permitted stack name."
+    ]
+   ]
+  },
+  "trigger": {
+   "title": "Trigger",
+   "what": "Nothing runs on a server. GitHub starts the workflow in one of three ways.",
+   "steps": [
+    "Every day at 18:00 UTC, on a schedule the trainer can change.",
+    "When someone pushes to main and changes a module or the settings.",
+    "When a trainer presses Run workflow, optionally for one module, one learner, or everyone again."
+   ],
+   "facts": [
+    [
+     "Runs",
+     "One at a time; a newer run cancels an older one"
+    ],
+    [
+     "Inputs",
+     [
+      "module",
+      "only",
+      "force"
+     ]
+    ],
+    [
+     "Workflow",
+     [
+      ".github/workflows/check-all.yml"
+     ]
+    ]
+   ]
+  },
+  "plan": {
+   "title": "Plan",
+   "what": "Decides who needs a check, so a run does no work it already did.",
+   "steps": [
+    "Reads every active module and its learners, and merges the settings for each learner.",
+    "Asks each repo for its newest commit, eight repos at a time.",
+    "Compares that commit and the current rules with the learner's saved result. Unchanged learners keep their result and get no jobs.",
+    "Reports a broken entry, such as an unknown stack, on the scoreboard instead of failing the run."
+   ],
+   "facts": [
+    [
+     "Time limit",
+     "5 minutes"
+    ],
+    [
+     "Scripts",
+     [
+      "scripts/matrix.py",
+      "scripts/state.py",
+      "scripts/submissions.py"
+     ]
+    ]
+   ]
+  },
+  "scan": {
+   "title": "Scan",
+   "what": "Reads the learner's repo without running it, with the same tools for everyone.",
+   "steps": [
+    "Starts downloading the tool images in the background.",
+    "Picks the commit to check: the newest one, or the last one before the deadline.",
+    "AI-DLC: are the required documents and stories there? This one is a gate.",
+    "Complexity and duplication: functions that are too complex, and copied code.",
+    "Security: Gitleaks for secrets, Trivy for vulnerable packages, Semgrep for risky code.",
+    "Lint with MegaLinter, then builds the Dockerfile and checks that the app answers."
+   ],
+   "facts": [
+    [
+     "Time limit",
+     "45 minutes"
+    ],
+    [
+     "Partial when",
+     "some linters or some security tools pass"
+    ],
+    [
+     "Scripts",
+     [
+      "scripts/checks.py",
+      "scripts/scan_tools.py",
+      "scripts/docker_check.py"
+     ]
+    ]
+   ]
+  },
+  "test": {
+   "title": "Unit tests",
+   "what": "Installs and runs the learner's tests for every part of the project, such as an API and a web app.",
+   "steps": [
+    "Restores this learner's package cache, so installs are fast and nothing is shared with anyone else.",
+    "For each part, uses its stack's install and test commands, or the learner's own Makefile.",
+    "Reads passed, failed and skipped counts from the test output, or from JUnit XML.",
+    "Reads coverage and keeps the files for SonarCloud."
+   ],
+   "facts": [
+    [
+     "Time limit",
+     "45 minutes"
+    ],
+    [
+     "Partial when",
+     "only some parts pass"
+    ],
+    [
+     "Scripts",
+     [
+      "scripts/test_check.py",
+      "scripts/test_report.py",
+      "config/stacks.yml"
+     ]
+    ]
+   ]
+  },
+  "quality": {
+   "title": "CodeQL",
+   "what": "GitHub's own code analysis, run once for each language in the learner's project.",
+   "steps": [
+    "Finds the languages from the learner's stacks.",
+    "Builds what needs a build, then runs the chosen CodeQL query suite.",
+    "Findings decide pass or fail. The scoreboard puts CodeQL together with complexity and duplication in one quality column."
+   ],
+   "facts": [
+    [
+     "Time limit",
+     "60 minutes"
+    ],
+    [
+     "Setting",
+     [
+      "CODEQL_SUITE"
+     ]
+    ]
+   ]
+  },
+  "sonar": {
+   "title": "SonarCloud",
+   "what": "An extra quality gate. It runs only when the repo has a SONAR_TOKEN secret; otherwise this check shows as N/A.",
+   "steps": [
+    "Creates the learner's SonarCloud project if it does not exist yet.",
+    "Scans the code together with the coverage from the unit test job.",
+    "The SonarCloud quality gate decides pass or fail, and the report links to the project."
+   ],
+   "facts": [
+    [
+     "Time limit",
+     "45 minutes"
+    ],
+    [
+     "Secret",
+     [
+      "SONAR_TOKEN"
+     ]
+    ],
+    [
+     "Safety",
+     "The token reaches only the scanner container, never learner code"
+    ],
+    [
+     "Script",
+     [
+      "scripts/sonar.py"
+     ]
+    ]
+   ]
+  },
+  "scoreboard": {
+   "title": "Scoreboard",
+   "what": "Waits for every job, then turns all the results into pages a person can read.",
+   "steps": [
+    "Collects every result file. Learners who were not checked again keep their saved result.",
+    "Writes one detailed report per learner: every test by stack, every linter, every security tool and every AI-DLC item.",
+    "Works out every learner's marks, percent, band and passed or not from config/scoring.yml: every must-pass item must pass in full.",
+    "Writes each module's scoreboard, a CSV file and the overview of all modules.",
+    "Commits it all, using its token for that one push."
+   ],
+   "facts": [
+    [
+     "Time limit",
+     "10 minutes"
+    ],
+    [
+     "The only job that writes",
+     "and it runs no learner code"
+    ],
+    [
+     "Scripts",
+     [
+      "scripts/scoreboard.py",
+      "scripts/scoring.py",
+      "scripts/report.py",
+      "scripts/site_data.py",
+      "config/scoring.yml"
+     ]
+    ]
+   ]
+  },
+  "results": {
+   "title": "Saved in git",
+   "what": "The results are ordinary files in the checker repo, so anyone can read them on GitHub and see how they changed over time.",
+   "steps": [
+    "SCOREBOARD.md at the top lists every module.",
+    "Each module has its own SCOREBOARD.md, with a row per learner and a table per stack.",
+    "Each learner has a report in reports/ and a saved result in results/, which the next run reuses.",
+    "The Actions page shows the same scoreboard as the run's summary."
+   ],
+   "facts": [
+    [
+     "Files",
+     [
+      "SCOREBOARD.md",
+      "modules/<key>/SCOREBOARD.md",
+      "modules/<key>/reports/<id>.md",
+      "modules/<key>/results/<id>.json",
+      "modules/<key>/scoreboard.csv"
+     ]
+    ]
+   ]
+  }
+ }
+}

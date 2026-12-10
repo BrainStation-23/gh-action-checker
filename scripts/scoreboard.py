@@ -18,12 +18,23 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import scoring
+import site_data
 import state
-from report import LEGEND, TITLES, Results, learner_report, mark
-from submissions import CHECKS, Entry, Module, languages_of, read_entries, read_modules, sonar_on, stacks
+from report import LEGEND, Results, learner_report, mark
+from scoring import Mark, Summary, number
+from submissions import (
+    CHECKS,
+    Entry,
+    Module,
+    languages_of,
+    read_entries,
+    read_modules,
+    sonar_on,
+    stacks,
+)
 
 MISSING = {"status": "missing", "detail": "no result (job failed or cancelled)"}
-WEIGHTS = {"pass": 1.0, "partial": 0.5}
 
 
 @dataclass
@@ -33,18 +44,28 @@ class Row:
     status: dict[str, str] = field(default_factory=dict)
     detail: dict[str, str] = field(default_factory=dict)
     commit: str = ""
+    quality_parts: dict[str, dict[str, Any]] = field(default_factory=dict)
+    marks: list[Mark] = field(default_factory=list)
+    summary: Summary = field(default_factory=lambda: Summary(0, 0, 0, "", False, [], []))
 
     @property
-    def applicable(self) -> list[str]:
-        return [check for check in CHECKS if self.status.get(check) != "na"]
+    def passed(self) -> bool:
+        return self.summary.passed
 
     @property
-    def score(self) -> float:
-        return sum(WEIGHTS.get(self.status.get(check, ""), 0.0) for check in self.applicable)
+    def result_text(self) -> str:
+        return "✅ passed" if self.passed else f"❌ {self.summary.result_text}"
 
-    @property
-    def score_text(self) -> str:
-        return f"{self.score:g}/{len(self.applicable)}"
+    def checks(self) -> dict[str, dict[str, Any]]:
+        """Each check's status, detail and parts, as scoring.marks_of reads them."""
+        found = {}
+        for check in CHECKS:
+            items = list(self.results.get(check, {}).get("items") or [])
+            if check == "quality":
+                items = [{"name": name, "status": part.get("status"), "detail": part.get("detail")}
+                         for name, part in self.quality_parts.items()]
+            found[check] = {"status": self.status[check], "detail": self.detail[check], "items": items}
+        return found
 
 
 def _read(folder: Path) -> Results:
@@ -67,25 +88,28 @@ def _rollup(statuses: list[str]) -> str:
     return "fail"
 
 
-def _quality(entry: Entry, results: Results) -> tuple[str, str]:
-    if "quality" not in entry.checks:
-        return "na", f"not checked for track {entry.track}"
+def quality_parts(entry: Entry, results: Results) -> dict[str, dict[str, Any]]:
     tools = entry.settings.items_of("QUALITY_TOOLS")
     wanted = [tool for tool in ("complexity", "duplication") if tool in tools]
     if "codeql" in tools:
         wanted += [f"codeql-{language}" for language in languages_of(entry, stacks())]
-    parts = {name: results.get(name, MISSING) for name in wanted}
+    return {name: results.get(name, MISSING) for name in wanted}
+
+
+def _quality(entry: Entry, parts: dict[str, dict[str, Any]]) -> tuple[str, str]:
+    if "quality" not in entry.checks:
+        return "na", f"not checked for track {entry.track}"
     if not parts:
         return "pass", "no quality tools set"
     detail = "; ".join(f"{name}: {part['detail']}" for name, part in parts.items())
     return _rollup([str(part["status"]) for part in parts.values()]), detail
 
 
-def row_of(entry: Entry, results: Results) -> Row:
-    row = Row(entry=entry, results=results)
+def row_of(entry: Entry, results: Results, rules: dict[str, Any]) -> Row:
+    row = Row(entry=entry, results=results, quality_parts=quality_parts(entry, results))
     for check in CHECKS:
         if check == "quality":
-            row.status[check], row.detail[check] = _quality(entry, results)
+            row.status[check], row.detail[check] = _quality(entry, row.quality_parts)
             continue
         if check not in entry.checks:
             row.status[check], row.detail[check] = "na", f"not checked for track {entry.track}"
@@ -96,32 +120,40 @@ def row_of(entry: Entry, results: Results) -> Row:
         result = results.get(check, MISSING)
         row.status[check], row.detail[check] = str(result["status"]), str(result["detail"])
     row.commit = next((str(result.get("commit", "")) for result in results.values() if result.get("commit")), "")
+    row.marks = scoring.marks_of(row.checks(), rules)
+    row.summary = scoring.summarize(row.marks, rules)
     return row
 
 
-def _cell(row: Row, check: str) -> str:
-    status, detail = row.status[check], row.detail[check]
-    if check == "docker" and detail.startswith("not dockerized"):
-        return "no Docker"
-    if check != "test" or "coverage " not in detail:
-        return mark(status)
-    parts = list(row.results.get("test", {}).get("items") or [])
-    good = sum(1 for item in parts if item.get("status") == "pass")
-    share = f" {good}/{len(parts)}" if len(parts) > 1 else ""
-    return f"{mark(status)}{share} {detail.split('coverage ')[1].split(' ')[0]}"
+def _cell(item: Mark) -> str:
+    if not item.counted:
+        return "n/a"
+    if item.status == "pass":
+        return f"{mark('pass')} {number(item.marks)}"
+    return f"{mark(item.status)} {number(item.earned)}/{number(item.marks)}"
 
 
 def _projects(module: Module) -> str:
     return " · ".join(f"[{key}](projects/{key}/brief.md) {title}" for key, title in module.projects.items())
 
 
-def _overview(rows: list[Row]) -> list[str]:
+def _overview(rows: list[Row], rules: dict[str, Any]) -> list[str]:
     states = ["pass", "partial", "fail", "missing", "na"]
-    lines = ["## Checks overview", "", "| Check | " + " | ".join(mark(state) for state in states) + " |",
-             "|---|" + "---|" * len(states)]
-    for check in CHECKS:
-        counts = [sum(1 for row in rows if row.status[check] == state) for state in states]
-        lines.append(f"| {TITLES[check]} | " + " | ".join(str(count) for count in counts) + " |")
+    passed = sum(1 for row in rows if row.passed)
+    average = sum(row.summary.percent for row in rows) / len(rows) if rows else 0
+    categories = rules.get("categories") or {}
+    lead = f"Passed every must-pass item: **{passed} of {len(rows)}** · average **{average:.1f}%** of the marks."
+    lines = ["## Checks overview", "", lead, "",
+             "| Item | Category | Marks | " + " | ".join(mark(state) for state in states) + " | Average earned |",
+             "|---|---|---|" + "---|" * len(states) + "---|"]
+    for index, item in enumerate(rules.get("items") or []):
+        marks = [row.marks[index] for row in rows]
+        counts = [sum(1 for found in marks if found.status == state) for state in states]
+        counted = [found for found in marks if found.counted]
+        earned = sum(found.earned for found in counted) / len(counted) if counted else 0
+        category = str(categories.get(item.get("category"), {}).get("title", item.get("category")))
+        lines.append(f"| {item.get('title')} | {category} | {number(float(item.get('marks') or 0))} | "
+                     + " | ".join(str(count) for count in counts) + f" | {earned:.1f} |")
     return [*lines, ""]
 
 
@@ -158,16 +190,30 @@ def _by_stack(rows: list[Row]) -> list[str]:
     return [*lines, ""]
 
 
-def markdown(module: Module, rows: list[Row], broken: list[Entry]) -> str:
-    head = ["Person", "Project", "Track", "Stack", "Repo", *(TITLES[check] for check in CHECKS), "Score"]
+def _rules_line(rules: dict[str, Any]) -> str:
+    categories = rules.get("categories") or {}
+    parts = []
+    for key, category in categories.items():
+        names = [str(item.get("title")) for item in rules.get("items") or [] if item.get("category") == key]
+        if names:
+            parts.append(f"**{category.get('title', key)}** ({category.get('note', '')}): {', '.join(names)}")
+    return " · ".join(parts)
+
+
+def markdown(module: Module, rows: list[Row], broken: list[Entry], rules: dict[str, Any]) -> str:
+    items = rules.get("items") or []
+    head = ["Person", "Project", "Level", "Stack", "Repo", "Result", *(str(item.get("short")) for item in items),
+            "Marks", "%", "Band"]
     run = os.environ.get("RUN_URL", "")
     lines = [
         f"# {module.title}{f' · {module.week}' if module.week else ''} · scoreboard",
         "",
         "Projects: " + _projects(module),
         "",
-        (f"Built by the `check-all` workflow{f' ([this run]({run}))' if run else ''}. {LEGEND}. Unit tests show parts "
-        "passed and line coverage. Score: ✅ = 1, 🟡 = ½. Click a name for the full report."),
+        (f"Built by the `check-all` workflow{f' ([this run]({run}))' if run else ''}. {LEGEND}. Each item shows the "
+        f"marks earned; a partial result earns {_partial_text(rules)}. Click a name for the full report."),
+        "",
+        _rules_line(rules),
         "",
         "| " + " | ".join(head) + " |",
         "|" + "---|" * len(head),
@@ -176,41 +222,53 @@ def markdown(module: Module, rows: list[Row], broken: list[Entry]) -> str:
         entry = row.entry
         stack = ", ".join(part["stack"] for part in entry.parts) or "-"
         repo = f"[{entry.repo}](https://github.com/{entry.repo})" + (f" `{row.commit}`" if row.commit else "")
-        cells = [f"[{entry.name}](reports/{entry.id}.md)", entry.project_title, entry.track, stack, repo]
-        cells += [_cell(row, check) for check in CHECKS] + [row.score_text]
+        cells = [f"[{entry.name}](reports/{entry.id}.md)", entry.project_title, entry.module.level_of(entry.project) or "-",
+                 stack, repo, row.result_text]
+        cells += [_cell(item) for item in row.marks]
+        cells += [f"{number(row.summary.earned)}/{number(row.summary.total)}", f"{number(row.summary.percent)}%",
+                  row.summary.band]
         lines.append("| " + " | ".join(cells) + " |")
-    lines += ["", *_overview(rows), *_by_stack(rows)]
+    lines += ["", *_overview(rows, rules), *_by_stack(rows)]
     if broken:
         lines += ["## Entries with mistakes in submissions.yml", ""]
         lines += [f"- {entry.name or entry.id}: {'; '.join(entry.errors)}" for entry in broken]
     return "\n".join(lines) + "\n"
 
 
-def write_csv(rows: list[Row], path: Path) -> None:
+def _partial_text(rules: dict[str, Any]) -> str:
+    return {"half": "half its marks", "none": "nothing"}.get(str(rules.get("partial")), "the share of its parts that passed")
+
+
+def write_csv(rows: list[Row], path: Path, rules: dict[str, Any]) -> None:
+    keys = [str(item["key"]) for item in rules.get("items") or []]
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["module", "person", "project", "track", "stacks", "repo", "commit", *CHECKS, "score",
-                         "applicable", *(f"{check}_detail" for check in CHECKS)])
+        writer.writerow(["module", "person", "project", "level", "track", "stacks", "repo", "commit", "result", "needs",
+                         "should", *keys, *(f"{key}_marks" for key in keys), "earned", "total", "percent", "band",
+                         *CHECKS, *(f"{check}_detail" for check in CHECKS)])
         for row in rows:
             entry = row.entry
             stacks_used = " ".join(f"{part['stack']}:{part['path']}" for part in entry.parts)
-            writer.writerow([entry.module.key, entry.name, entry.project, entry.track, stacks_used, entry.repo,
-                             row.commit, *(row.status[check] for check in CHECKS), f"{row.score:g}",
-                             len(row.applicable), *(row.detail[check] for check in CHECKS)])
+            summary = row.summary
+            writer.writerow([entry.module.key, entry.name, entry.project, entry.module.level_of(entry.project),
+                             entry.track, stacks_used, entry.repo, row.commit, "pass" if summary.passed else "fail",
+                             ", ".join(summary.needs), ", ".join(summary.should), *(item.status for item in row.marks),
+                             *(number(item.earned) if item.counted else "" for item in row.marks),
+                             number(summary.earned), number(summary.total), number(summary.percent), summary.band,
+                             *(row.status[check] for check in CHECKS), *(row.detail[check] for check in CHECKS)])
 
 
 def _summary(module: Module) -> tuple[int, str, int]:
-    """Learners, average score and fully passing learners, from the module's last scoreboard.csv."""
+    """Learners, average score and learners who passed every must-pass check, from the module's last scoreboard.csv."""
     path = module.path / "scoreboard.csv"
     if not path.is_file():
         return 0, "-", 0
     with path.open(encoding="utf-8") as handle:
         rows = list(csv.DictReader(handle))
-    scores = [(float(row["score"]), int(row["applicable"])) for row in rows if row.get("applicable", "0") != "0"]
+    scores = [float(row["percent"]) for row in rows if row.get("total") not in {None, "", "0"}]
     if not scores:
         return len(rows), "-", 0
-    average = sum(score / applicable for score, applicable in scores) / len(scores)
-    return len(rows), f"{100 * average:.0f}%", sum(1 for score, applicable in scores if score == applicable)
+    return len(rows), f"{sum(scores) / len(scores):.0f}%", sum(1 for row in rows if row.get("result") == "pass")
 
 
 def index(modules: list[Module]) -> str:
@@ -220,7 +278,7 @@ def index(modules: list[Module]) -> str:
         ("One scoreboard per module. Add a module from Actions → new-module, or with "
         "`python3 scripts/new_module.py <key> \"<Title>\"`."),
         "",
-        "| Module | Week | Active | Learners | Average score | All checks pass | Scoreboard |",
+        "| Module | Week | Active | Learners | Average marks | Passed (must-pass items) | Scoreboard |",
         "|---|---|---|---|---|---|---|",
     ]
     for module in modules:
@@ -253,10 +311,11 @@ def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, fu
     target = root / "modules" / module.key
     (target / "reports").mkdir(parents=True, exist_ok=True)
     valid = [entry for entry in mine if not entry.errors]
-    rows = sorted((row_of(entry, results_of(entry, folder, fresh)) for entry in valid),
-                  key=lambda row: (row.entry.project, -row.score, row.entry.name.lower()))
+    rules = scoring.rules(module.scoring)
+    rows = sorted((row_of(entry, results_of(entry, folder, fresh), rules) for entry in valid),
+                  key=lambda row: (row.entry.project, not row.passed, -row.summary.percent, row.entry.name.lower()))
     for row in rows:
-        text = learner_report(row.entry, row.status, row.detail, row.results, row.score_text, row.commit)
+        text = learner_report(row.entry, row.status, row.detail, row.results, row.commit, row.marks, row.summary, rules)
         (target / "reports" / f"{row.entry.id}.md").write_text(text, encoding="utf-8")
         checked_now = fresh is None or row.entry.id in fresh
         if checked_now and row.entry.id in planned and "missing" not in row.status.values():
@@ -266,8 +325,9 @@ def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, fu
         state.prune(target / "reports", keep, ".md")
         state.prune(target / "results", keep, ".json")
     broken = [entry for entry in mine if entry.errors]
-    (target / "SCOREBOARD.md").write_text(markdown(module, rows, broken), encoding="utf-8")
-    write_csv(rows, target / "scoreboard.csv")
+    (target / "SCOREBOARD.md").write_text(markdown(module, rows, broken, rules), encoding="utf-8")
+    write_csv(rows, target / "scoreboard.csv", rules)
+    site_data.write_module(module, rows, target, rules)
     print(f"{module.key}: {len(rows)} submission(s) on the scoreboard")
 
 
@@ -282,6 +342,7 @@ def main(argv: list[str]) -> int:
         if mine:
             build_module(module, mine, results, root, full=not only)
     (root / "SCOREBOARD.md").write_text(index(read_modules()), encoding="utf-8")
+    site_data.write_site(read_modules(), root)
     return 0
 
 
