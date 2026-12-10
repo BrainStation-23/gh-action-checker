@@ -50,3 +50,10 @@ submissions:
     project: project-2
     track: service-desk
     skip: true
+
+  - name: smrefat02
+    repo: BrainStation-23/gh-action-checker
+    ref: feature/hr-project-1-leave-management
+    project: project-1
+    track: code
+    stack: nestjs
