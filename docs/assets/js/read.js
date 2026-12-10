@@ -6,7 +6,8 @@ const { el, glyph, markdown, calm } = window.gac;
 const docs = window.GAC?.guide?.docs || {};
 const params = new URLSearchParams(location.search);
 const key = params.get("doc") || "";
-const fromGuide = params.get("from") === "guide";
+const ORIGINS = { guide: { href: "guide.html", label: "Back to the guide" }, paper: { href: "paper.html", label: "Back to the question paper" } };
+const from = Object.hasOwn(ORIGINS, params.get("from") || "") ? params.get("from") : "";
 const doc = docs[key];
 const byPath = new Map(Object.entries(docs).map(([name, item]) => [item.path, name]));
 
@@ -32,13 +33,13 @@ function resolve(url) {
   const [path, fragment] = url.split("#");
   const target = normalise(`${doc.path.split("/").slice(0, -1).join("/")}/${path}`);
   const name = byPath.get(target);
-  if (name) return { href: `read.html?doc=${name}${fromGuide ? "&from=guide" : ""}${fragment ? `#${fragment}` : ""}` };
+  if (name) return { href: `read.html?doc=${name}${from ? `&from=${from}` : ""}${fragment ? `#${fragment}` : ""}` };
   return { href: repoHref(target), rel: "noopener noreferrer" };
 }
 
-/* Opened from the guide: going back returns to the same slide. Otherwise the link opens the guide. */
+/* Opened from the guide or the paper: going back returns to the same place. Otherwise the link opens that page. */
 function goBack(event) {
-  if (history.length < 2 || !fromGuide) return;
+  if (history.length < 2 || !from) return;
   event.preventDefault();
   history.back();
 }
@@ -60,7 +61,12 @@ function contents(article) {
 
 function start() {
   const article = document.getElementById("doc");
-  document.getElementById("back").addEventListener("click", goBack);
+  const back = document.getElementById("back");
+  back.addEventListener("click", goBack);
+  if (from) {
+    back.href = ORIGINS[from].href;
+    back.querySelector("span").textContent = ORIGINS[from].label;
+  }
   if (!doc) {
     article.replaceChildren(el("h1", { text: "This page is not here" }), el("p", { text: "Go back to the guide and open it from there." }));
     document.getElementById("toc").hidden = true;

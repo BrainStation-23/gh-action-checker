@@ -3,7 +3,8 @@
 Each module's rows are kept in modules/<key>/site.json, written with its scoreboard, so a run of one module never
 drops another module from the site. docs/data/site.js joins every module's file with the default scoring rules,
 the glossary and the how-it-works steps (config/site/), the guide (config/guide.yml plus each module's
-guide.yml) and the markdown files the reader page shows (config/guide.yml docs, plus every brief). It is a script, not JSON, so the pages also work opened from disk, where a browser blocks fetch.
+guide.yml) and the markdown files the reader page shows (config/guide.yml docs, plus every brief). It also writes
+each module's problem-statements.md, the question paper as markdown, from the same guide data. It is a script, not JSON, so the pages also work opened from disk, where a browser blocks fetch.
 Each module carries its own scoring rules, so the pages draw whatever config/scoring.yml says.
 
 Run it by hand after editing config/site/ or a guide file: python3 scripts/site_data.py
@@ -166,6 +167,10 @@ def _guide(modules: list[Module], root: Path) -> dict[str, Any]:
         for key, title in module.projects.items():
             # A story not written yet shows its project's title, without the "Junior: " style level prefix.
             story = dict(known.get(key) or {"project": key, "title": title.split(": ", 1)[-1]})
+            story["level"] = module.level_of(key)
+            time = re.search(r"\((about [^)]+)\)", title)
+            if time:
+                story["time"] = time.group(1)
             path = f"modules/{module.key}/projects/{key}/brief.md"
             brief = _doc(root, path, module.level_of(key))
             if brief:
@@ -180,11 +185,80 @@ def _guide(modules: list[Module], root: Path) -> dict[str, Any]:
                 "active": module.active,
                 "scoring": _rules(scoring.rules(module.scoring)),
                 "stories": stories,
+                "common": own.get("common") or [],
+                "words": own.get("words") or [],
                 "rules": own.get("rules") or {},
             }
         )
     found.sort(key=lambda item: (not item["active"], str(item["week"]), str(item["title"])))
     return {**shared, "links": links, "modules": found, "docs": docs}
+
+
+def _text(line: Any, key: str = "text") -> str:
+    return str(line.get(key, "")) if isinstance(line, dict) else str(line)
+
+
+def _items(title: str, items: list[Any], numbered: bool = False) -> list[str]:
+    if not items:
+        return []
+    lines = ["", f"### {title}", ""]
+    for index, item in enumerate(items, 1):
+        example = item.get("example") if isinstance(item, dict) else None
+        lines += [
+            f"{f'{index}.' if numbered else '-'} {_text(item)}" + (f" *For example:* {example}" if example else "")
+        ]
+    return lines
+
+
+def _story_markdown(number: int, story: dict[str, Any]) -> list[str]:
+    head = " · ".join(part for part in (f"Project {number}", story.get("level"), story.get("time")) if part)
+    lines = [f"## {head}: {story.get('title', '')}", ""]
+    if story.get("who"):
+        lines += [f"**For:** {story['who']}  "]
+    lines += [f"**Project key:** `{story.get('project', '')}` (write it in SUBMISSION.md)", ""]
+    if story.get("story"):
+        lines += ["### The brief", ""]
+    for paragraph in story.get("story") or []:
+        lines += [str(paragraph), ""]
+    if story.get("task"):
+        lines += [f"**Your task:** {story['task']}", ""]
+    if story.get("start"):
+        lines += [f"**How to start:** {story['start']}"]
+    lines += _items("What they ask for", story.get("needs") or [], numbered=True)
+    lines += _items("How it should feel to use", story.get("ui") or [])
+    lines += _items("You decide, and write it in your SRS", story.get("decide") or [])
+    if story.get("out"):
+        lines += ["", f"**Not in scope:** {story['out']}"]
+    if story.get("brief"):
+        lines += ["", f"Detailed spec: `projects/{story['project']}/brief.md`"]
+    return [*lines, "", "---", ""]
+
+
+def problem_statements(guide: dict[str, Any], module: dict[str, Any]) -> str:
+    """The question paper as markdown, from the same data as docs/paper.html."""
+    paper = guide.get("paper") or {}
+    lines = [
+        "<!-- Written by scripts/site_data.py from guide.yml and config/guide.yml: edit those, not this file. -->",
+        f"# {module['title']} · {paper.get('title', 'Project question paper')}",
+        "",
+    ]
+    if paper.get("lede"):
+        lines += [str(paper["lede"]), ""]
+    instructions = paper.get("instructions") or []
+    if instructions:
+        lines += (
+            ["## Instructions", ""] + [f"{index}. {_text(item)}" for index, item in enumerate(instructions, 1)] + [""]
+        )
+    if module.get("common"):
+        lines += ["## Every project", ""] + [f"- {_text(item)}" for item in module["common"]] + [""]
+    lines += ["---", ""]
+    for number, story in enumerate(module.get("stories") or [], 1):
+        lines += _story_markdown(number, story)
+    words = [*(paper.get("words") or []), *(module.get("words") or [])]
+    if words:
+        lines += ["## Words used in this paper", "", "| Word | Meaning |", "|---|---|"]
+        lines += [f"| {_text(word, 'term')} | {_text(word, 'means').replace('|', '/')} |" for word in words]
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def write_site(modules: list[Module], root: Path) -> None:
@@ -198,6 +272,9 @@ def write_site(modules: list[Module], root: Path) -> None:
         "steps": _read(root / "config" / "site" / "how-it-works.json"),
         "guide": _guide(modules, root),
     }
+    for module_guide in site["guide"]["modules"]:
+        target = root / "modules" / module_guide["key"] / "problem-statements.md"
+        target.write_text(problem_statements(site["guide"], module_guide), encoding="utf-8")
     folder = root / "docs" / "data"
     folder.mkdir(parents=True, exist_ok=True)
     text = (

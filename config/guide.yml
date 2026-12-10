@@ -10,8 +10,8 @@ lede: >-
 # The path of one submission: 3 to 7 steps. focal marks the one step the page draws in the accent colour.
 path:
   - { title: Pick a story, text: Read its brief and choose one, icon: book }
-  - { title: Write the why, text: BMAD documents from brief to stories, icon: file }
-  - { title: Plan first, text: AI-DLC design approved before code, icon: route, focal: true }
+  - { title: Write the why, text: "BRD, PRD, epics, stories and QA", icon: file }
+  - { title: Plan first, text: Design and plan approved before code, icon: route, focal: true }
   - { title: Build and test, text: Every rule and edge case has a test, icon: cube }
   - { title: Push, text: Public repo, newest commit on main, icon: out }
   - { title: Read the report, text: Fix what it lists and push again, icon: results }
@@ -115,5 +115,57 @@ docs:
 links:
   - { title: Submission format, doc: SUBMISSION-FORMAT.md, icon: file }
   - { title: Starter template, doc: starter/GUIDE.md, icon: book }
+  - { title: Question paper, href: paper.html, icon: file }
   - { title: How the checker works, href: how-it-works.html, icon: route }
   - { title: Results, href: index.html, icon: results }
+
+# The question paper (docs/paper.html, and its PDF, Excel and text downloads): these instructions, then the module's
+# common list, its briefs and the words below plus the module's own. One action per line, plain words, an example
+# where a line could be read two ways.
+paper:
+  title: Project question paper
+  lede: >-
+    Each project is a brief, the way a product owner receives it: the business, what went wrong and what they ask for.
+    You turn it into the documents a team builds from, then build it. A junior brief explains more; a senior brief
+    leaves more for you to find and decide.
+  instructions:
+    - text: Read the whole paper once before you start. Then work on one project only, the one your trainer gave you.
+    - text: Create a public GitHub repo from the starter folder. Keep it public until the results are out.
+    - text: "With BMAD agents, turn the brief into documents in aidlc-docs/, in this order: BRD, PRD, epics, user stories with acceptance criteria, and QA checkpoints."
+      example: "Need: the balance never goes below zero. Story: as an employee, I want my request refused when it is longer than my balance, so that... AC: given 3 days left, when I ask for 4, then it is refused. QA: 3 passes, 4 fails."
+    - text: Then write the AI-DLC plan and design, with the architecture diagram and the ERD. Code starts after they are approved.
+    - text: Build it. Every acceptance criterion has at least one test, named after it.
+    - text: Where the paper says "You decide", choose, then write the choice and the reason in your SRS.
+    - text: Use AI to help, and read every line before you commit. You must be able to explain it.
+    - text: Write the README with the exact commands to set up, run and test the project.
+    - text: Commit in small steps. Only the last commit before the deadline is checked.
+    - text: To hand in, fill in SUBMISSION.md, commit it and send the repo link to your trainer.
+  words:
+    - term: BRD
+      means: "Business requirements document: the business problem, who has it, and what success looks like."
+    - term: PRD
+      means: "Product requirements document: what the product does to solve it, feature by feature."
+    - term: Epic
+      means: A large piece of work that groups related user stories, such as "Leave approval".
+    - term: User story
+      means: "One need of one user: as a [role], I want [something], so that [reason]."
+    - term: Acceptance criteria
+      means: "The cases that prove a story is done: given [a start], when [an action], then [a result]."
+    - term: QA checkpoint
+      means: One thing a tester checks, usually one acceptance criterion with a pass case and a fail case.
+    - term: SRS
+      means: Software requirements specification. What the system must do, and the choices you made.
+    - term: API
+      means: How other programs use your app. It takes a request at a URL and answers with data, usually JSON.
+    - term: Status code
+      means: "The number an API answers with: 201 created, 401 not signed in, 403 not allowed, 404 not found, 409 clashes with existing data, 422 invalid input."
+    - term: Edge case
+      means: An input at the very edge of a rule, such as a request for exactly the days left.
+    - term: Seed data
+      means: Invented records the app loads on start, so it can be tried without signing up.
+    - term: Migration
+      means: A script, kept in git, that creates or changes the database tables.
+    - term: ERD
+      means: A drawing of the database tables, their keys and how they link.
+    - term: UTC
+      means: The world time standard. Store times in UTC; judge dates in the company's time, Dhaka (UTC+6).

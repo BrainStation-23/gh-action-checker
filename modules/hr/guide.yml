@@ -1,54 +1,165 @@
-# The stories of this module for the candidate guide (docs/guide.html). No level and no stack here: every learner
-# may pick any story. project: the key in module.yml, whose brief is projects/<key>/brief.md.
+# The stories of this module, for the candidate guide (docs/guide.html), the question paper (docs/paper.html and its
+# PDF, Excel and text downloads) and problem-statements.md, which scripts/site_data.py writes from this file.
+# project: the key in module.yml, whose brief is projects/<key>/brief.md. Level and time come from module.yml.
+# Each story is a brief as a product owner receives it. The learner turns it into BRD, PRD, epics, user stories with
+# acceptance criteria and QA checkpoints with BMAD, so the brief never writes those for them. The junior brief
+# explains the most, the mid brief is balanced, the senior brief is short and leaves more to decide.
+#   who      who uses it          problem  the pain, in one sentence (the guide's cover)
+#   story    the brief: the business, what went wrong, what they ask for; every person and company invented
+#   task     what to build and what it must include
+#   start    optional: how to begin, for the levels that need it
+#   needs    what the business asks for, one plain sentence each; an example where it helps
+#   ui       how it should feel to use (or, with no screen, how the API and the letters should read)
+#   decide   open questions the learner answers in the SRS     out  what not to build
 stories:
   - project: project-1
     title: Leave Management
     who: Employees and their managers
-    problem: People ask for days off on paper or in chat, balances drift, and nobody can show what was approved.
-    done:
-      - text: An employee asks for leave and sees how many working days it uses.
+    problem: People ask for leave on paper or in chat, balances go wrong, and nobody can prove what was approved.
+    story:
+      - >-
+        Acme Textiles is a garment factory with 120 employees, eight line managers and one HR officer. Today leave
+        works on paper: an employee fills in a slip, the manager signs it, and every Friday the HR officer types the
+        slips into a spreadsheet that holds everyone's balance.
+      - >-
+        Last month this went wrong four times. The spreadsheet counted a weekend as leave, so an employee lost three
+        days instead of one. A manager approved two requests that overlapped by a day. Another manager approved four
+        days for someone who had only three left. Then an approval letter went out that began "Dear {{name}}",
+        because the template was never filled in.
+      - >-
+        The managing director wants a small system to replace the slips and the spreadsheet. Employees apply,
+        managers decide, HR can trust every balance, and an approved request gives the employee a proper letter. The
+        factory's weekend is Friday and Saturday, and many employees write their names in Bangla.
+    task: >-
+      Build the leave system for Acme Textiles: a REST API with a database, plus a small web page or Swagger UI for the
+      flows below.
+    start: >-
+      Begin with the BRD: who uses the system and which problem each incident above shows. Group the needs below into
+      epics, such as leave types and balances, requests, approval and letters. Each need becomes one or more user
+      stories; give each story acceptance criteria in Given / When / Then, and turn each criterion into a QA
+      checkpoint you will test. The four incidents in the brief are your first failure cases.
+    needs:
+      - text: Employees apply for leave with a type, a start date, an end date and a reason, and see how many working days it uses before sending it.
         example: Thursday to Monday is 3 working days, not 5.
-      - text: A manager approves or rejects requests from their own team only, with a comment.
-        example: "Rejected: \"Year-end release week.\""
-      - text: The balance changes only when a request is approved.
-        example: 10 days left, 3 approved, 7 left.
-      - text: An approved request becomes a letter from a template.
-        example: "\"Dear {{name}}, your leave from {{from}} to {{to}} is approved.\""
+      - text: Managers approve or reject requests from their own team only, never their own, and add a comment.
+        example: Approving a request from another team is refused.
+      - text: Each employee has a balance per leave type per year. It changes only when a request is approved, and never goes below zero.
+        example: 10 days left and 3 approved leaves 7; a request for 8 more is refused.
+      - text: Two requests from the same person never overlap.
+        example: A request that starts on the last day of an approved one is refused.
+      - text: An employee can cancel their own request while it is pending, not after a decision.
+      - text: An approved request becomes a letter made from a template, ready to download.
+        example: A name in Bangla prints correctly, and no letter ever shows {{...}}.
+    ui:
+      - text: The apply form shows the working days and the balance left as soon as both dates are picked.
+        example: "\"3 working days · 7 days left after this\""
+      - text: An error appears beside the field that caused it, in plain words, and the form keeps what was typed.
+        example: "\"The end date must be on or after the start date.\""
+      - text: A manager sees pending requests first and decides each one in a single step, with the comment box right there.
+      - text: Lists say what to do when they are empty, and every page works on a phone and with the keyboard alone.
+        example: "\"No requests yet. Apply for leave.\""
     decide:
-      - text: What happens to a request that crosses the year end. Write your choice in the SRS.
+      - text: What happens to a request that crosses the year end.
         example: 28 Dec to 3 Jan is split across both years, or refused.
+    out: Holiday calendar, half days, carry forward, attendance, email.
+
   - project: project-2
     title: Recruitment
     who: Recruiters, interviewers and job seekers
-    problem: Job posts go stale, applicants get lost between steps, and interviews clash.
-    done:
-      - text: Job posts go live and close on time; anyone can search and filter them.
-        example: A post closes by itself after its deadline.
-      - text: Applicants move through fixed steps; a step that skips ahead is refused.
-        example: Applied to Hired in one move is refused.
-      - text: Two interviews for the same person never overlap.
-        example: 10:00 to 11:00 and 11:00 to 12:00 is fine; 10:59 is not.
-      - text: An offer letter is built from clauses picked by simple conditions.
-        example: A contract job adds the contract-term clause.
+    problem: Job posts stay open too long, applicants get lost between steps, and interviews clash.
+    story:
+      - >-
+        Acme Digital, a software company, posted a backend engineer job with a deadline of 15 March. CVs kept arriving
+        in April and May because nobody closed the post. The recruiter now has 200 CVs: some are images renamed to
+        .pdf, one is empty, and seven people applied twice with the same email in different capitals.
+      - >-
+        Then it got worse. One candidate went straight from Applied to Hired, skipping every interview. An interviewer
+        was booked at 10:00 and 10:30 on the same morning. The company needed two engineers and four people got
+        offers, one of them a contract hire whose letter carried a permanent employee's terms.
+      - >-
+        The CTO wants a recruitment system that keeps every step in order: public job pages that look after
+        themselves, one screen where the recruiter sees every applicant, interviews that never clash, and offer
+        letters that pick the right terms.
+    task: >-
+      Build the recruitment system for Acme Digital: a REST API with a database, public job pages and one screen for
+      the recruiter.
+    start: >-
+      Write the BRD and PRD first. The applicant pipeline and the offer clauses are the two hardest epics; give them
+      the most acceptance criteria and QA checkpoints.
+    needs:
+      - text: A job post closes by itself on its deadline, Dhaka time, or as soon as every opening is filled.
+        example: With a deadline of today, applying at 23:59 works and at 00:00 is refused.
+      - text: Job seekers search and filter jobs by keyword, department, location, type and salary.
+        example: "The keyword ' OR 1=1 -- is searched as plain text."
+      - text: A job seeker applies once per job, with a real PDF or DOCX CV of at most 5 MB.
+        example: A@example.com and a@example.com count as the same person.
+      - text: An applicant moves only through the allowed steps, and every move records who made it and when.
+      - text: Interviews never overlap for the same interviewer or the same applicant.
+        example: 10:00 to 11:00 and 11:00 to 12:00 is fine.
+      - text: An offer letter is built from clauses that simple conditions pick.
+    ui:
+      - text: The public job list keeps its filters in the URL, so a search can be shared, bookmarked and reloaded.
+      - text: A closed or full job says so at the top and shows no apply button.
+      - text: The apply form checks the CV's type and size before it uploads and keeps every answer when something fails.
+      - text: The recruiter screen shows how many applicants each step holds and offers only the moves that are allowed.
+      - text: Public pages work on a phone; loading and empty results are shown, never a blank page.
     decide:
       - text: Which moves between steps are allowed, and who may undo one.
-        example: Offer back to Interview, by the recruiter only.
+      - text: What happens to existing applications when a published job's salary or type changes.
+    out: Requisition approval, email, candidate accounts, scorecard templates, a Kanban board.
+
   - project: project-3
     title: Fleet and HR letters
     who: Fleet managers, HR officers and drivers
-    problem: Licences and insurance expire unnoticed, trips are logged by hand, and warning letters go out late.
-    done:
-      - text: Vehicles and drivers have expiry dates; each company sees only its own.
-        example: Company A never sees company B's vehicles.
-      - text: Drivers start and end trips from a phone; sending the same request twice makes one trip.
-        example: A retry on a weak signal does not log a second trip.
-      - text: Rules saved as data choose a letter and send it when they match.
-        example: Licence expires in 30 days, send the reminder letter.
-      - text: A dry run shows what a rule would send, without sending anything.
-        example: "\"3 drivers would get the reminder.\""
+    problem: Licences and insurance expire unnoticed, trips are logged twice, and warning letters go out late.
+    story:
+      - >-
+        Acme Logistics: 80 trucks, 110 drivers, three client companies, one depot. Last month a truck left with an
+        expired licence and expired insurance; the police stopped it and the client threatened to leave. Warning
+        letters are handwritten, late, sometimes doubled, and English only, though half the drivers read Bangla. The
+        drivers' phone app logs two trips when the signal drops.
+      - >-
+        The operations director asks for four things: no unsafe trip, reliable trips on a bad network, letter rules HR
+        can change without a release, and no data crossing between client companies.
+    task: >-
+      Build the backend for Acme Logistics: a REST API with a database and a versioned mobile API for drivers. No
+      mobile app.
+    needs:
+      - text: An expired licence, registration or insurance blocks assignment and trip start, in Dhaka time.
+      - text: Trips through a versioned mobile API; a retry never makes a second trip.
+      - text: Every record belongs to one client company, and no company sees another's.
+      - text: HR rules saved as data send a letter once per cool-down, in the driver's language, retried if mail fails.
+      - text: A dry run of any rule, sending nothing.
+      - text: Templates are text and never run as code.
+    ui:
+      - text: The API is the product. Errors a phone can show as they are, one call per screen, Swagger with examples.
+      - text: Letters correct in both languages; a dry run HR can read and act on.
     decide:
-      - text: How a rule is written and checked before it is saved.
-        example: Two rules that clash are refused on save.
+      - text: What "expires today" means.
+      - text: How a rule is written, validated and kept from clashing with another.
+      - text: How long the cool-down is, and what counts as the same letter.
+    out: A mobile app, GPS tracking, fuel, maintenance, bulk downloads.
+
+# The same for every project of this module, on the question paper after the shared instructions.
+common:
+  - text: "Any stack from the permitted list, with a REST API and its OpenAPI file (docs/api/openapi.yaml)."
+  - text: A relational database (PostgreSQL or MySQL) with migrations and invented seed data.
+  - text: "One command starts it: docker compose up. Add .env.example; never commit a secret."
+  - text: "The API enforces every rule, not only the screen, and answers 422, 401, 403, 404 or 409 as needed."
+  - text: Text works in Bangla as well as English, from saving to printing.
+
+# Words this module uses, added after the shared ones in config/guide.yml.
+words:
+  - term: Working day
+    means: A day that is not Friday or Saturday. Leave counts only working days.
+  - term: Pipeline
+    means: The fixed steps an applicant moves through, from Applied to Hired or Rejected.
+  - term: Retry-safe
+    means: Sending the same request twice has the same effect as sending it once. Also called idempotent.
+  - term: Dry run
+    means: Running a rule to see what it would do, without doing it.
+  - term: Cool-down
+    means: The time after a letter during which the same letter is not sent again.
 
 # Rules for this module only, added after the shared ones in config/guide.yml (same keys, all optional).
 rules:

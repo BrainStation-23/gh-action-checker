@@ -121,7 +121,7 @@ flowchart LR
 |---|---|---|---|
 | `check-all.yml` | Orchestrates a run: triggers, jobs, permissions, artifacts | everything below | scoreboards (through `scoreboard.py`) |
 | `new-module.yml` | Creates a module from a browser form | `modules/_template/` | `modules/<key>/`, one commit |
-| `site.yml` | Rebuilds the site's data when a file it shows changes (guide, briefs, README, submission format...); checks nobody | `config/guide.yml`, `config/site/`, the markdown files | `docs/data/site.js`, one commit |
+| `site.yml` | Rebuilds the site's data when a file it shows changes (guide, briefs, README, submission format...); checks nobody | `config/guide.yml`, each module's `guide.yml`, `config/site/`, the markdown files | `docs/data/site.js`, each `problem-statements.md`, one commit |
 | `toolchain` action | Installs only the runtimes a learner's stacks need | versions from `matrix.py` | the runner |
 | `config.py` | Merges the four settings layers; rejects unknown keys | `config/settings.conf`, repo Variables, env | nothing |
 | `submissions.py` | Reads modules and learner entries, validates them, resolves stacks | `modules/*/module.yml`, `submissions.yml`, `config/stacks.yml` | nothing |
@@ -174,7 +174,7 @@ gh-action-checker/
 │       │   ├── project-1/brief.md    junior brief
 │       │   ├── project-2/brief.md    mid brief
 │       │   └── project-3/brief.md    senior brief
-│       ├── problem-statements.md     the three tasks told as stories
+│       ├── problem-statements.md     the question paper as markdown, written from guide.yml
 │       ├── guide.yml                 the stories for the candidate guide (no level, no stack)
 │       ├── submissions.yml           the learners of this module
 │       ├── SCOREBOARD.md             results (bot)
@@ -185,6 +185,7 @@ gh-action-checker/
 │   ├── index.html                    results page
 │   ├── how-it-works.html             visual map of a run
 │   ├── guide.html                    candidate guide
+│   ├── paper.html                    question paper with PDF, Excel and text downloads
 │   ├── read.html                     reader for the repo's markdown files (briefs, submission format, guides)
 │   ├── data/site.js                  results, scoring, glossary, steps and guide in one script (bot)
 │   └── assets/                       css/ (base.css shared, one file per page), js/ (icons.js, site.js, dom.js and
@@ -406,7 +407,7 @@ flowchart LR
   I --> K
   I --> J["modules/&lt;key&gt;/SCOREBOARD.md, scoreboard.csv<br/>modules/&lt;key&gt;/reports/&lt;id&gt;.md<br/>SCOREBOARD.md"]
   I --> S["modules/&lt;key&gt;/site.json<br/>docs/data/site.js"]
-  S --> P["docs/index.html, how-it-works.html, guide.html<br/>on GitHub Pages"]
+  S --> P["docs/index.html, how-it-works.html, guide.html, paper.html<br/>on GitHub Pages"]
 ```
 
 | File | Format | Example |

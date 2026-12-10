@@ -45,7 +45,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add docs/data
+          git add docs/data modules/*/problem-statements.md
           if git diff --cached --quiet; then
             echo "No change."
             exit 0

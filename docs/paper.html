@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Question paper · GitHub Action Checker</title>
+<meta name="description" content="Every project of a module as a brief the way a product owner receives it, with its needs and UI expectations, and the question paper as a PDF, Excel or text file, made in the browser.">
+<meta name="theme-color" content="#f3f4f8">
+<script src="assets/js/theme-boot.js"></script>
+<link rel="preload" href="assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/paper.css">
+</head>
+<body>
+<header class="bar">
+  <nav class="wrap bar-in" aria-label="Site">
+    <a class="brand" href="index.html" data-testid="nav-home"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg><span><span class="long">GitHub </span>Action Checker</span></a>
+    <div class="seg">
+      <a href="index.html" data-testid="nav-results"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg><span>Results</span></a>
+      <a href="how-it-works.html" data-testid="nav-how-it-works"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>How it works</span></a>
+      <a href="guide.html" data-testid="nav-guide"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg><span>Guide</span></a>
+      <a href="paper.html" aria-current="page" data-testid="nav-paper"><svg class="i" aria-hidden="true"><use href="#i-paper"/></svg><span>Paper</span></a>
+    </div>
+    <button class="theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Use the dark theme" data-testid="nav-theme-toggle">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="wrap paper" id="paper">
+  <section class="intro" aria-labelledby="paper-title">
+    <div class="module-line">
+      <div class="choice" id="modules"></div>
+      <span class="chip module-chip" id="module-name"></span>
+    </div>
+    <h1 class="prompt" id="paper-title">Project question paper</h1>
+    <p class="lede" id="paper-lede"></p>
+  </section>
+
+  <div class="layout">
+    <aside class="pane maker" aria-labelledby="maker-title">
+      <h2 id="maker-title"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Make the paper</h2>
+      <fieldset>
+        <legend>Projects</legend>
+        <div class="picks" id="picks"></div>
+      </fieldset>
+      <div class="dates">
+        <label>Date<input type="date" id="paper-date" data-testid="paper-date"></label>
+        <label>Deadline<input type="datetime-local" id="paper-deadline" data-testid="paper-deadline"></label>
+      </div>
+      <fieldset>
+        <legend>Include</legend>
+        <div class="picks" id="parts"></div>
+      </fieldset>
+      <div class="downloads" role="group" aria-label="Download the paper">
+        <button class="btn solid" type="button" data-format="pdf" data-testid="paper-download-pdf"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>PDF</span></button>
+        <button class="btn" type="button" data-format="xlsx" data-testid="paper-download-xlsx"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Excel</span></button>
+        <button class="btn" type="button" data-format="txt" data-testid="paper-download-txt"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Text</span></button>
+      </div>
+      <p class="fine" id="maker-note" role="status">Made in your browser from this page. Nothing is sent anywhere.</p>
+    </aside>
+
+    <div class="sheet" id="sheet" data-glossary></div>
+  </div>
+</main>
+
+<footer class="wrap pane foot">
+  <div>
+    <a class="brand" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>GitHub Action Checker</a>
+    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. No server, no paid tool.</p>
+  </div>
+  <nav aria-label="More documents">
+    <a href="guide.html"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg>Candidate guide</a>
+    <a href="index.html"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg>Results</a>
+    <a href="read.html?doc=submission-format"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Submission format</a>
+    <a href="read.html?doc=starter-guide"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Starter template</a>
+  </nav>
+  <div class="fine"><span>Read from config/guide.yml and each module's guide.yml.</span><a href="#paper">Back to top</a></div>
+</footer>
+
+<script src="data/site.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/glossary.js" defer></script>
+<script src="assets/js/dom.js" defer></script>
+<script src="assets/js/paper/pdf.js" defer></script>
+<script src="assets/js/paper/xlsx.js" defer></script>
+<script src="assets/js/paper/model.js" defer></script>
+<script src="assets/js/paper.js" defer></script>
+</body>
+</html>

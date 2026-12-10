@@ -164,8 +164,10 @@ The site shows the same names and results as `SCOREBOARD.md`, to anyone with the
 repo. It needs no server and no secret: the scoreboard job writes `docs/data/site.js` and commits it, and
 GitHub Pages republishes the page by itself.
 
-The site has three pages: Results, How it works, and the candidate guide (`docs/guide.html`) to send to learners
-before they start. To look at it on your own computer, open `docs/index.html` straight from disk: the data is a
+The site has four pages: Results, How it works, the candidate guide (`docs/guide.html`) to send to learners
+before they start, and the question paper (`docs/paper.html`). The paper shows each project as a brief the way a
+product owner receives it, with what they ask for and how it should feel to use; pick the projects, a date and a deadline, then download it as PDF, Excel or
+text. The files are made in the browser from the page's data; nothing is sent anywhere. To look at it on your own computer, open `docs/index.html` straight from disk: the data is a
 script, so no server is needed. After you edit `config/guide.yml`, a module's `guide.yml` or a file in
 `config/site/`, rebuild the data on your computer:
 
@@ -181,9 +183,13 @@ The HR module is ready in `modules/hr/`:
 - `module.yml`: title, week, the three project sets with their level (Junior, Mid, Senior), the module's rules and,
   if wanted, its own `scoring:` changes;
 - `projects/project-1..3/brief.md`: the briefs (junior, mid, senior);
-- `problem-statements.md`: the same three tasks told as stories, for the question set;
-- `guide.yml`: the stories for the candidate guide (`docs/guide.html`), with no level and no stack, so a learner
-  can pick any of them; the dos and don'ts every module shares are in `config/guide.yml`;
+- `guide.yml`: the three projects as briefs, the way a product owner receives them (the business, what went wrong,
+  the task, what they ask for, how it should feel to use, what to decide, what is out of scope). Learners derive the
+  BRD, PRD, epics, user stories, acceptance criteria and QA checkpoints from it with BMAD; the junior brief explains
+  the most and the senior brief the least, plus the module's shared rules and words. The candidate guide and the question
+  paper read it; the instructions and words every module shares are in `config/guide.yml`;
+- `problem-statements.md`: the question paper as markdown, written from `guide.yml` by `scripts/site_data.py`
+  (do not edit it by hand);
 - `submissions.yml`: sample learners, all `skip: true`.
 
 Set the deadline in `modules/hr/module.yml` (✏️ in the browser):
@@ -220,8 +226,8 @@ flowchart LR
    | deactivate_others | ticked | Earlier modules stop running daily; their scoreboards stay |
 
 3. **Run workflow**. The run page links the files to fill in.
-4. Write `modules/sales/projects/project-1..3/brief.md`, the stories in `modules/sales/problem-statements.md`
-   (created from a template with the submission section) and the guide stories in `modules/sales/guide.yml`.
+4. Write `modules/sales/projects/project-1..3/brief.md` and the stories in `modules/sales/guide.yml` (the
+   template lists every field). `problem-statements.md` is then written by itself.
    Adjust the limits in `module.yml` (`env:`).
 5. List the learners in `modules/sales/submissions.yml`. Saving starts a check.
 
@@ -572,6 +578,7 @@ docs/                               the results site, served by GitHub Pages
   index.html                        results: every learner, marks per check, reports, charts
   how-it-works.html                 one-page visual map of a run
   guide.html                        candidate guide: the stories, the path, dos and don'ts, how marks work
+  paper.html                        question paper: product-owner briefs by level; PDF, Excel and text downloads
   read.html                         reader: a markdown file of the repo (briefs, submission format...) in the site's look
   data/site.js                      results, scoring, glossary, steps and guide in one script (written by the bot)
   assets/css/base.css               shared by every page: Geist Mono type, light and dark colours, glass, bar, footer, chips
@@ -584,6 +591,7 @@ docs/                               the results site, served by GitHub Pages
   assets/js/results/                results page modules: data, table, report, charts, phone sheet
   assets/js/how-it-works.js         the map's stops, views and run animation
   assets/js/guide.js                the guide's slides, drawn from the guide data
+  assets/js/paper.js, paper/        the paper page; model.js, pdf.js and xlsx.js write the downloads, no library
   assets/js/markdown.js, diagram.js markdown and Mermaid drawn as page elements, no outside script
   assets/js/read.js                 the reader: contents on the side, back to the guide
 SUBMISSION-FORMAT.md                what learners submit: fields, permitted stack names, examples
@@ -592,8 +600,8 @@ modules/
   hr/                               one module
     module.yml                      title, week, active, project sets, module rules
     projects/project-1..3/brief.md  briefs (junior, mid, senior)
-    problem-statements.md           the tasks as stories
-    guide.yml                       the stories for the candidate guide: no level, no stack
+    guide.yml                       the projects as product-owner briefs (guide and paper)
+    problem-statements.md           the question paper as markdown (written from guide.yml)
     submissions.yml                 the learners
     SCOREBOARD.md, scoreboard.csv   results (written by the bot)
     reports/<learner>.md            one detailed report per learner (bot)
@@ -612,7 +620,7 @@ starter/                            what learners copy into their repo
 .github/
   workflows/check-all.yml           the checks
   workflows/new-module.yml          creates a module from the browser
-  workflows/site.yml                rebuilds the site's data when the guide, a brief or a doc it shows changes
+  workflows/site.yml                rebuilds the site's data and each problem-statements.md when the guide, a brief or a doc changes
   actions/toolchain/                installs Node, .NET, PHP, Go, Rust, Python, Java, Flutter as needed
 scripts/
   submissions.py                    reads modules, learners, settings, stacks

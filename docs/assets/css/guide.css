@@ -54,6 +54,7 @@ html.guide { scroll-padding-top: 92px; }
 .who svg.i { color: var(--accent); width: 20px; height: 20px; }
 .problem { margin: var(--s5) 0 var(--s6); font-size: clamp(1.15rem, 1.8vw, 1.4rem); line-height: 1.45; letter-spacing: -0.02em; color: var(--ink); max-width: 34ch; text-wrap: pretty; }
 .story-side { display: grid; gap: var(--s5); }
+.story-links { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .done { padding: var(--s5) var(--s5) var(--s4); }
 .done ul, .decide ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s3); }
 .done li { display: grid; grid-template-columns: 22px 1fr; gap: var(--s3); align-items: start; line-height: 1.5; }
@@ -84,9 +85,9 @@ html.guide { scroll-padding-top: 92px; }
 .side { padding: var(--s5); }
 .side h3 { font-size: 1.2rem; }
 .do h3 svg.i { color: var(--pass); } .dont h3 svg.i { color: var(--fail); }
-.side ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
-.side li { display: grid; grid-template-columns: 82px 1fr; gap: var(--s3); align-items: baseline; line-height: 1.5; }
-.side li .band { justify-self: start; font-size: 0.72rem; }
+.side ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 14px var(--s3); }
+.side li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; line-height: 1.5; }
+.side li .band { justify-self: start; font-size: 0.72rem; white-space: nowrap; }
 .good-line { display: grid; grid-template-columns: auto 1fr; gap: var(--s3) var(--s5); align-items: start; padding: var(--s2) var(--s5) 0; }
 .good-line h3 { margin: 0; white-space: nowrap; color: var(--tone-blue-ink); }
 .good-line ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3) var(--s5); color: var(--ink-2); }
@@ -143,7 +144,8 @@ html.guide { scroll-padding-top: 92px; }
   .steps-list b { display: block; font-size: 1rem; }
   .steps-list li.focal b { color: var(--accent-ink); }
   .steps-list span { color: var(--ink-2); font-size: 0.92rem; }
-  .side li { grid-template-columns: 1fr; gap: 4px; }
+  .side ul { grid-template-columns: minmax(0, 1fr); }
+  .side li { gap: 4px; }
   .keys { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -50,9 +50,8 @@ def main() -> int:
         module = re.sub(rf"^{field}:.*$", lambda _, line=line: line, module, flags=re.MULTILINE)
     (target / "module.yml").write_text(module, encoding="utf-8")
     shutil.copyfile(template / "submissions.yml", target / "submissions.yml")
-    for name in ("problem-statements.md", "guide.yml"):
-        text = (template / name).read_text(encoding="utf-8")
-        (target / name).write_text(text.replace("MODULE_TITLE", args.title), encoding="utf-8")
+    guide = (template / "guide.yml").read_text(encoding="utf-8")
+    (target / "guide.yml").write_text(guide.replace("MODULE_TITLE", args.title), encoding="utf-8")
     brief = (template / "projects" / "project-1" / "brief.md").read_text(encoding="utf-8")
     for number, key in enumerate(projects, start=1):
         (target / "projects" / key).mkdir(parents=True)

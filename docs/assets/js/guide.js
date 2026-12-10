@@ -69,14 +69,16 @@ function stepsFigure(steps) {
 
 function storySlide(story, index) {
   const brief = story.brief ? `read.html?doc=${story.brief}&from=guide` : null;
-  const done = (story.done || []).map(asRule);
+  const done = (story.needs || story.done || []).map((item) => ({ text: asRule(item).text }));
   const decide = (story.decide || []).map(asRule);
   return el("section", { class: "slide story", id: `story-${index + 1}`, "data-title": story.title, "aria-labelledby": `story-${index + 1}-title` },
     el("div", { class: "story-text" },
       el("h2", { id: `story-${index + 1}-title`, text: story.title }),
       story.who ? el("p", { class: "who" }, glyph("people"), el("span", { text: story.who })) : null,
       story.problem ? el("p", { class: "problem", text: story.problem }) : null,
-      brief ? el("a", { class: "btn", href: brief, "data-testid": `guide-brief-${index + 1}` }, glyph("file"), el("span", { text: "Read the full brief" })) : null),
+      el("div", { class: "story-links" },
+        brief ? el("a", { class: "btn", href: brief, "data-testid": `guide-brief-${index + 1}` }, glyph("file"), el("span", { text: "Read the detailed spec" })) : null,
+        story.needs ? el("a", { class: "btn", href: `paper.html#${current.key}`, "data-testid": `guide-paper-${index + 1}` }, glyph("paper"), el("span", { text: "Open the question paper" })) : null)),
     el("div", { class: "story-side" },
       done.length ? el("div", { class: "pane done" }, el("h3", { text: "Done when" }),
         el("ul", {}, ...done.map((rule) => el("li", {}, glyph("s-pass"), body(rule))))) : null,
