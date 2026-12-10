@@ -1,0 +1,286 @@
+{
+ "checks": {
+  "aidlc": {
+   "commit": "57f7b52",
+   "detail": "14 record and doc checks passed",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "12 required file(s) present and filled in",
+     "name": "AI-DLC files",
+     "status": "pass"
+    },
+    {
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "1 question file(s), every answer filled",
+     "name": "questions answered",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/plans/execution-plan.md, aidlc-docs/inception/user-stories/stories.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "17 stories, 69 Given/When/Then criteria",
+     "name": "stories and acceptance criteria",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/construction/build-and-test/build-and-test-summary.md, aidlc-docs/construction/web-smoke-checklist.md",
+     "name": "construction records",
+     "status": "pass"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "1936 words, setup, usage and tests covered",
+     "name": "README",
+     "status": "pass"
+    },
+    {
+     "detail": "docs/api/openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "57f7b52",
+   "detail": "0 error(s), 0 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "57f7b52",
+   "detail": "3 function(s) above complexity 15 (allowed 5); worst: check_test, entry_of, main",
+   "items": [
+    {
+     "detail": "check_test has 15 NLOC, 17 CCN, 237 token, 2 PARAM, 15 length, 0 ND",
+     "name": "scripts/test_check.py:147:",
+     "status": "fail"
+    },
+    {
+     "detail": "entry_of has 35 NLOC, 19 CCN, 380 token, 4 PARAM, 35 length, 0 ND",
+     "name": "scripts/submissions.py:128:",
+     "status": "fail"
+    },
+    {
+     "detail": "main has 32 NLOC, 18 CCN, 362 token, 0 PARAM, 32 length, 0 ND",
+     "name": "scripts/matrix.py:90:",
+     "status": "fail"
+    }
+   ],
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "57f7b52",
+   "detail": "not dockerized (runs without Docker)",
+   "status": "na"
+  },
+  "duplication": {
+   "commit": "57f7b52",
+   "detail": "0.5% duplicated lines (allowed 5%)",
+   "status": "pass"
+  },
+  "lint": {
+   "commit": "57f7b52",
+   "detail": "11/19 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (4), EDITORCONFIG_EDITORCONFIG_CHECKER (1), HTML_DJLINT (2), HTML_HTMLHINT (2), JAVASCRIPT_STANDARD (1), MARKDOWN_MARKDOWN_LINK_CHECK (9)",
+   "items": [
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "ACTION_ACTIONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "API_SPECTRAL",
+     "status": "pass"
+    },
+    {
+     "detail": "4 error(s) in 1 file(s)",
+     "errors": 4,
+     "name": "CSS_STYLELINT",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 173 file(s)",
+     "errors": 1,
+     "name": "EDITORCONFIG_EDITORCONFIG_CHECKER",
+     "status": "fail"
+    },
+    {
+     "detail": "2 error(s) in 1 file(s)",
+     "errors": 2,
+     "name": "HTML_DJLINT",
+     "status": "fail"
+    },
+    {
+     "detail": "2 error(s) in 1 file(s)",
+     "errors": 2,
+     "name": "HTML_HTMLHINT",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 3 file(s)",
+     "errors": 1,
+     "name": "JAVASCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 6 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 6 file(s)",
+     "errors": 0,
+     "name": "JSON_NPM_PACKAGE_JSON_LINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 6 file(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 6 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "29 error(s) in 18 file(s)",
+     "errors": 29,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "9 error(s) in 18 file(s)",
+     "errors": 9,
+     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 18 file(s)",
+     "errors": 1,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 100 file(s)",
+     "errors": 1,
+     "name": "TYPESCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 13 file(s)",
+     "errors": 1,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 13 file(s)",
+     "errors": 1,
+     "name": "YAML_V8R",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 13 file(s)",
+     "errors": 0,
+     "name": "YAML_YAMLLINT",
+     "status": "pass"
+    }
+   ],
+   "status": "partial"
+  },
+  "security": {
+   "commit": "57f7b52",
+   "detail": "found by semgrep; clean: gitleaks, trivy",
+   "items": [
+    {
+     "detail": "no secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "pass"
+    },
+    {
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "pass"
+    },
+    {
+     "detail": "found risky code patterns",
+     "name": "semgrep",
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "test": {
+   "commit": "57f7b52",
+   "detail": "1/1 part(s) passed, 248 passed, 0 failed, 0 skipped, coverage 92.7% from 1 report(s)",
+   "items": [
+    {
+     "command": "npm test -- --coverage",
+     "counts": "248 passed, 0 failed, 0 skipped",
+     "coverage": 92.7,
+     "detail": "248 passed, 0 failed, 0 skipped, coverage 92.7%, 39s",
+     "exit": 0,
+     "failed": 0,
+     "name": "node (.)",
+     "passed": 248,
+     "path": ".",
+     "seconds": 39,
+     "skipped": 0,
+     "stack": "node",
+     "status": "pass",
+     "step": "test"
+    }
+   ],
+   "status": "pass"
+  }
+ },
+ "fingerprint": "182e1d3db41022daf665c1abcd75649bf4d33399b64cd6a4731d82c9ceab2f66",
+ "head": "57f7b5200566a4390828f5c0334692149671caa8"
+}

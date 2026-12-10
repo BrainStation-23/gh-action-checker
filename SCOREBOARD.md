@@ -4,4 +4,4 @@ One scoreboard per module. Add a module from Actions → new-module, or with `py
 
 | Module | Week | Active | Learners | Average score | All checks pass | Scoreboard |
 |---|---|---|---|---|---|---|
-| HR module | Week 1 | yes | 0 | - | 0 | [open](modules/hr/SCOREBOARD.md) |
+| HR module | Week 1 | yes | 1 | 80% | 0 | [open](modules/hr/SCOREBOARD.md) |
