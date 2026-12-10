@@ -120,16 +120,16 @@ All data is invented. Every seeded account uses one development password, define
 only as a bcrypt hash in the database) and also given in `aidlc-docs/construction/web-smoke-checklist.md`. It is for
 local development only; never use it anywhere else.
 
-| Email                                | Name            | Role                                | Manager |
-| ------------------------------------ | --------------- | ----------------------------------- | ------- |
-| farhana.rahman@acme-textiles.example | Farhana Rahman  | Director (manager role, no manager) | none    |
-| tanvir.ahmed@acme-textiles.example   | Tanvir Ahmed    | Manager (production)                | Farhana |
-| nusrat.jahan@acme-textiles.example   | Nusrat Jahan    | Manager (merchandising)             | Farhana |
-| rakib.hasan@acme-textiles.example    | রাকিব হাসান     | Employee                            | Tanvir  |
-| sumaiya.akter@acme-textiles.example  | সুমাইয়া আক্তার    | Employee                            | Tanvir  |
-| michael.turner@acme-textiles.example | Michael Turner  | Employee                            | Nusrat  |
-| emily.carter@acme-textiles.example   | Emily Carter    | Employee                            | Nusrat  |
-| zahid.islam@acme-textiles.example    | মোঃ জাহিদ ইসলাম | Employee                            | Nusrat  |
+| Email                                  | Name            | Role                                | Manager |
+| -------------------------------------- | --------------- | ----------------------------------- | ------- |
+| `farhana.rahman@acme-textiles.example` | Farhana Rahman  | Director (manager role, no manager) | none    |
+| `tanvir.ahmed@acme-textiles.example`   | Tanvir Ahmed    | Manager (production)                | Farhana |
+| `nusrat.jahan@acme-textiles.example`   | Nusrat Jahan    | Manager (merchandising)             | Farhana |
+| `rakib.hasan@acme-textiles.example`    | রাকিব হাসান     | Employee                            | Tanvir  |
+| `sumaiya.akter@acme-textiles.example`  | সুমাইয়া আক্তার    | Employee                            | Tanvir  |
+| `michael.turner@acme-textiles.example` | Michael Turner  | Employee                            | Nusrat  |
+| `emily.carter@acme-textiles.example`   | Emily Carter    | Employee                            | Nusrat  |
+| `zahid.islam@acme-textiles.example`    | মোঃ জাহিদ ইসলাম | Employee                            | Nusrat  |
 
 Leave types: Annual (20 days), Sick (10), Casual (7), Unpaid (30). Balances exist for the current and the next year.
 
@@ -140,7 +140,7 @@ Base path `/api/v1`. Set `DEV_PASSWORD` to the seed password first.
 ```bash
 # 1. Sign in as an employee and keep the token
 TOKEN=$(curl -s localhost:3000/api/v1/auth/login -H 'Content-Type: application/json' \
-  -d "{\"email\":\"rakib.hasan@acme-textiles.example\",\"password\":\"$DEV_PASSWORD\"}" | jq -r .token)
+  -d "{\"email\":\"`rakib.hasan@acme-textiles.example`\",\"password\":\"$DEV_PASSWORD\"}" | jq -r .token)
 
 # 2. My balances, then the leave types
 curl -s localhost:3000/api/v1/balances -H "Authorization: Bearer $TOKEN"

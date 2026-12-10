@@ -1,0 +1,3 @@
+# MegaLinter settings for this project: Prettier is the JavaScript and TypeScript style (see .prettierrc).
+JAVASCRIPT_DEFAULT_STYLE: prettier
+TYPESCRIPT_DEFAULT_STYLE: prettier

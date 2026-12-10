@@ -1,11 +1,11 @@
 :root {
   --bg: #f4f6f8;
-  --surface: #ffffff;
+  --surface: #fff;
   --text: #1c2733;
   --muted: #5b6b7a;
   --border: #d5dce3;
   --accent: #1f6f78;
-  --accent-text: #ffffff;
+  --accent-text: #fff;
   --danger: #b3261e;
   --danger-bg: #fdecea;
   --ok: #1b6e3c;
@@ -275,7 +275,7 @@ textarea[aria-invalid='true'] {
 .status {
   padding: 2px 10px;
   border-radius: 999px;
-  border: 1px solid currentColor;
+  border: 1px solid currentcolor;
   font-size: 0.85rem;
 }
 
@@ -309,7 +309,7 @@ textarea[aria-invalid='true'] {
   margin: 8px 0;
 }
 
-@media (max-width: 480px) {
+@media (width <= 480px) {
   main {
     padding: 12px;
   }
