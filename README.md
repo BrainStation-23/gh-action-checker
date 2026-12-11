@@ -166,8 +166,9 @@ GitHub Pages republishes the page by itself.
 
 The site has four pages: Results, How it works, the candidate guide (`docs/guide.html`) to send to learners
 before they start, and the question paper (`docs/paper.html`). The paper shows each project as a brief the way a
-product owner receives it, with what they ask for and how it should feel to use; pick the projects, a date and a deadline, then download it as PDF, Excel or
-text. The files are made in the browser from the page's data; nothing is sent anywhere. To look at it on your own computer, open `docs/index.html` straight from disk: the data is a
+product owner receives it, with what they ask for and how it should feel to use. Pick the projects and, if you like, a
+deadline, then download them as PDF, Excel, text or Markdown; the instructions every project shares, in groups from
+start to hand-in, download on their own the same four ways. The files are made in the browser from the page's data; nothing is sent anywhere. To look at it on your own computer, open `docs/index.html` straight from disk: the data is a
 script, so no server is needed. After you edit `config/guide.yml`, a module's `guide.yml` or a file in
 `config/site/`, rebuild the data on your computer:
 
@@ -295,8 +296,8 @@ Give each learner two things: **the `starter/` folder** and **their brief** (or 
 ```mermaid
 flowchart TB
   A["1 · New public repo,<br/>copy everything from starter/"] --> B["2 · npx bmad-method install,<br/>commit the _bmad/ folder"]
-  B --> C["3 · BMAD agents write the business docs:<br/>requirement analysis, BRD, PRD, SRS,<br/>personas, epics, stories"]
-  C --> D["4 · AWS AI-DLC from workflow planning:<br/>execution plan, architecture and ERD,<br/>code, tests, build-and-test summary"]
+  B --> C["3 · Start with AWS AI-DLC; in its requirement<br/>and story stages BMAD agents write requirement<br/>analysis, BRD, PRD, SRS, personas, epics, stories"]
+  C --> D["4 · AI-DLC goes on: execution plan,<br/>architecture and ERD, code, tests,<br/>build-and-test summary"]
   D --> E["5 · README, OpenAPI, lint,<br/>tests, dependency audit"]
   E --> F["6 · Fill in SUBMISSION.md, push before<br/>the deadline, send the repo link"]
 ```
@@ -578,7 +579,7 @@ docs/                               the results site, served by GitHub Pages
   index.html                        results: every learner, marks per check, reports, charts
   how-it-works.html                 one-page visual map of a run
   guide.html                        candidate guide: the stories, the path, dos and don'ts, how marks work
-  paper.html                        question paper: product-owner briefs by level; PDF, Excel and text downloads
+  paper.html                        question paper: briefs by level; PDF, Excel, text and Markdown downloads
   read.html                         reader: a markdown file of the repo (briefs, submission format...) in the site's look
   data/site.js                      results, scoring, glossary, steps and guide in one script (written by the bot)
   assets/css/base.css               shared by every page: Geist Mono type, light and dark colours, glass, bar, footer, chips

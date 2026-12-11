@@ -185,7 +185,7 @@ gh-action-checker/
 │   ├── index.html                    results page
 │   ├── how-it-works.html             visual map of a run
 │   ├── guide.html                    candidate guide
-│   ├── paper.html                    question paper with PDF, Excel and text downloads
+│   ├── paper.html                    question paper with PDF, Excel, text and Markdown downloads
 │   ├── read.html                     reader for the repo's markdown files (briefs, submission format, guides)
 │   ├── data/site.js                  results, scoring, glossary, steps and guide in one script (bot)
 │   └── assets/                       css/ (base.css shared, one file per page), js/ (icons.js, site.js, dom.js and
@@ -260,8 +260,9 @@ sequenceDiagram
   Trainer->>Checker: write briefs, problem statements, deadline
   Trainer-->>Learner: starter/ + brief
   Learner->>LRepo: create public repo, copy starter, install BMAD
-  Learner->>LRepo: BMAD: requirement analysis, BRD, PRD, SRS, stories
-  Learner->>LRepo: AI-DLC: design, ERD, code, tests
+  Learner->>LRepo: start with AI-DLC ("Using AI-DLC, ...")
+  Learner->>LRepo: BMAD inside AI-DLC: requirement analysis, BRD, PRD, SRS, stories
+  Learner->>LRepo: AI-DLC: plan, design, ERD, code, tests
   Learner->>LRepo: fill in SUBMISSION.md
   Learner-->>Trainer: repo link
   Trainer->>Checker: copy its YAML block into submissions.yml
@@ -296,9 +297,9 @@ flowchart LR
 ```mermaid
 flowchart TB
   A([Get brief and starter]) --> B[Create public repo,<br/>copy starter]
-  B --> C[Install BMAD]
-  C --> D[Business documents with BMAD<br/>analysis · BRD · PRD · SRS · stories]
-  D --> E[Technical stages with AI-DLC<br/>plan · architecture · ERD]
+  B --> C[Install BMAD,<br/>start with AI-DLC]
+  C --> D[AI-DLC requirement and story stages,<br/>documents by BMAD agents<br/>analysis · BRD · PRD · SRS · stories]
+  D --> E[AI-DLC technical stages<br/>plan · architecture · ERD]
   E --> F[Build and test<br/>validation and edge cases]
   F --> G[README · OpenAPI · lint · audit]
   G --> H[Push]

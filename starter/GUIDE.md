@@ -5,19 +5,35 @@ Rules for code, linting, tests and security per stack: `ENGINEERING-RULES.md`.
 
 ## 1. Two tools, two jobs
 
+AWS AI-DLC starts and drives the project. BMAD writes the business documents inside AI-DLC's requirement and story
+stages.
+
 | Tool | Used for | Lives in |
 |---|---|---|
-| **BMAD Method** | The business side: requirement analysis, BRD, PRD, SRS, personas, epics, stories with acceptance criteria | installed in `_bmad/` (or `.bmad-core/`), outputs saved in `aidlc-docs/inception/` |
-| **AWS AI-DLC** | The project structure and the technical side: stages and approval gates, execution plan, architecture, data model, construction, build and test | rules in `.aidlc/aidlc-rules/`, records in `aidlc-docs/` |
+| **AWS AI-DLC** | The project itself, from the first prompt: stages and approval gates, execution plan, architecture, data model, construction, build and test | rules in `.aidlc/aidlc-rules/`, records in `aidlc-docs/` |
+| **BMAD Method** | The business documents within AI-DLC's stages: requirement analysis, BRD, PRD, SRS, personas, epics, stories with acceptance criteria | installed in `_bmad/` (or `.bmad-core/`), outputs saved in `aidlc-docs/inception/` |
 
-### Set up BMAD (once)
+### Set up BMAD (once, before you start)
 ```bash
 npx bmad-method install
 ```
 Run it at the repo root, choose the BMad Method module and your AI tool. Commit the folder it creates (`_bmad/` or
 `.bmad-core/`): the checker looks for it. Do not edit it; the checker skips it.
 
-Use the BMAD agents for the business documents:
+### Start with AI-DLC
+Point your AI assistant at `.aidlc/aidlc-rules/aws-aidlc-rules/core-workflow.md` (from `CLAUDE.md`, `AGENTS.md` or
+your tool's rules file) and start the project with "Using AI-DLC, …", before any document or code. Do not edit the
+rules.
+
+- AI-DLC asks before it builds: questions go in `.md` files with `[Answer]:` lines. Answer every one.
+- It stops at each stage for your approval. Approve, ask for changes, or skip a stage with a reason.
+- Keep `aidlc-docs/aidlc-state.md` and `aidlc-docs/audit.md` current from the first prompt (the "Done with" column
+  says AI-DLC or BMAD).
+- No code before the inception documents are approved.
+
+### BMAD inside the requirement and story stages
+When AI-DLC reaches requirements analysis and user stories, write those documents with the BMAD agents, then tell
+AI-DLC they are ready so it continues with workflow planning:
 
 | Document | BMAD agent | Save as (in `aidlc-docs/`) |
 |---|---|---|
@@ -32,16 +48,6 @@ Use the BMAD agents for the business documents:
 Point BMAD's output folder at `aidlc-docs/` when the installer asks, or move each output to the path above. Every
 business document keeps its `**BMAD agent:**` line, filled with the agent you used; log each BMAD session in
 `aidlc-docs/audit.md`.
-
-### Then AI-DLC for the rest
-Point your AI assistant at `.aidlc/aidlc-rules/aws-aidlc-rules/core-workflow.md` (from `CLAUDE.md`, `AGENTS.md` or
-your tool's rules file) and start with "Using AI-DLC, …". Tell it the requirements and stories already exist in
-`aidlc-docs/inception/` from BMAD, so it continues from workflow planning. Do not edit the rules.
-
-- AI-DLC asks before it builds: questions go in `.md` files with `[Answer]:` lines. Answer every one.
-- It stops at each stage for your approval. Approve, ask for changes, or skip a stage with a reason.
-- Keep `aidlc-docs/aidlc-state.md` current (the "Done with" column says BMAD or AI-DLC).
-- No code before the inception documents are approved.
 
 ## 2. Documents, in order
 

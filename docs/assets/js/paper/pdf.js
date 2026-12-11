@@ -3,7 +3,7 @@
 // blocks: the paper model from paper/model.js; footer: the line printed at the foot of every page.
 window.gac = window.gac || {};
 (() => {
-const PAGE = { width: 595.28, height: 841.89, left: 56, right: 56, top: 64, bottom: 72 };
+const PAGE = { width: 595.28, height: 841.89, left: 50, right: 50, top: 52, bottom: 64 };
 const WIDE = PAGE.width - PAGE.left - PAGE.right;
 const INK = "0.11 0.12 0.16";
 const SOFT = "0.36 0.38 0.45";
@@ -11,16 +11,15 @@ const ACCENT = "0.76 0.30 0.10";
 const LINE = "0.80 0.81 0.85";
 const FONT = { regular: "F1", bold: "F2", italic: "F3" };
 const LOOK = {
-  title: { font: "bold", size: 17, lead: 22, before: 0, after: 6, color: INK },
-  meta: { font: "regular", size: 9, lead: 13, before: 0, after: 0, color: SOFT },
-  field: { font: "regular", size: 10, lead: 20, before: 0, after: 0, color: INK },
-  h1: { font: "bold", size: 10.5, lead: 14, before: 20, after: 8, color: ACCENT, upper: true, rule: true },
-  h2: { font: "bold", size: 15, lead: 19, before: 4, after: 4, color: INK },
-  h3: { font: "bold", size: 10, lead: 14, before: 12, after: 3, color: INK },
-  p: { font: "regular", size: 10, lead: 14, before: 0, after: 6, color: INK },
-  item: { font: "regular", size: 10, lead: 14, before: 0, after: 2, color: INK },
-  note: { font: "italic", size: 9, lead: 12.5, before: 0, after: 4, color: SOFT },
-  term: { font: "bold", size: 10, lead: 14, before: 2, after: 0, color: INK },
+  title: { font: "bold", size: 15, lead: 19, before: 0, after: 2, color: INK },
+  meta: { font: "regular", size: 9, lead: 12, before: 0, after: 0, color: SOFT },
+  h1: { font: "bold", size: 9.5, lead: 12, before: 10, after: 2, color: ACCENT, upper: true },
+  h2: { font: "bold", size: 14, lead: 17, before: 0, after: 1, color: INK },
+  h3: { font: "bold", size: 10, lead: 13, before: 8, after: 1, color: INK },
+  p: { font: "regular", size: 10, lead: 13, before: 0, after: 3, color: INK },
+  item: { font: "regular", size: 10, lead: 13, before: 0, after: 1, color: INK },
+  note: { font: "italic", size: 9, lead: 11.5, before: 0, after: 2, color: SOFT },
+  code: { font: "regular", size: 8.5, lead: 10.5, before: 0, after: 0, color: INK },
 };
 const MAP = { "€": 128, "‚": 130, "„": 132, "…": 133, "‘": 145, "’": 146, "“": 147, "”": 148, "•": 149, "–": 150, "—": 151, "™": 153, "→": 0 };
 
@@ -78,15 +77,54 @@ function layout(blocks) {
       y -= look.lead;
       draw(look, line, PAGE.left + indent + (at ? hang : 0));
     });
-    if (look.rule) { y -= 5; rule(y, ACCENT); }
     y -= look.after;
   };
   for (const block of blocks) {
-    if (block.kind === "break") {
-      if (page().length && y - PAGE.bottom < (PAGE.height - PAGE.top - PAGE.bottom) * 0.6) fresh();
+    if (block.kind === "rule" || block.kind === "split") {
+      y -= block.kind === "split" ? 10 : 6;
+      room(80);
+      rule(y, block.kind === "split" ? ACCENT : LINE);
+      y -= 8;
       continue;
     }
-    if (block.kind === "rule") { y -= 6; rule(y); y -= 10; continue; }
+    if (block.kind === "table") {
+      room(LOOK.item.lead * 2);
+      y -= LOOK.item.lead;
+      draw({ ...LOOK.item, color: SOFT }, block.head.join(" · "), PAGE.left + 30);
+      block.rows.forEach((row) => {
+        const look = LOOK.item;
+        const indent = 30;
+        room(look.lead * 2);
+        wrap(window.gac.paper.rowText(block.head, row), chars(look.size, indent)).forEach((text, at) => {
+          room(look.lead);
+          y -= look.lead;
+          if (!at) draw({ ...look, color: SOFT }, "-", PAGE.left + indent - 12);
+          draw(look, text, PAGE.left + indent);
+        });
+        y -= 2;
+      });
+      y -= 4;
+      continue;
+    }
+    if (block.kind === "code") {
+      const look = LOOK.code;
+      const indent = 24;
+      const width = chars(look.size, indent + 10);
+      const lines = String(block.text).split("\n").flatMap((text) => {
+        const lead = text.match(/^ */)[0];
+        return text.trim() ? wrap(text.slice(lead.length), width - lead.length).map((part) => lead + part) : [""];
+      });
+      y -= 4;
+      room(look.lead * Math.min(lines.length, 8));
+      lines.forEach((text) => {
+        room(look.lead);
+        y -= look.lead;
+        page().push(`${LINE} RG 1.2 w ${PAGE.left + indent - 8} ${(y - 3).toFixed(2)} m ${PAGE.left + indent - 8} ${(y + look.lead - 3).toFixed(2)} l S`);
+        if (text) draw(look, text, PAGE.left + indent);
+      });
+      y -= 8;
+      continue;
+    }
     if (block.kind === "item") {
       const label = `${block.label} `;
       const look = LOOK.item;
@@ -102,11 +140,6 @@ function layout(blocks) {
       });
       y -= look.after;
       if (block.note) write("note", block.note, indent);
-      continue;
-    }
-    if (block.kind === "pair") {
-      write("term", block.term);
-      write("p", block.means, 24);
       continue;
     }
     write(block.kind, block.text);

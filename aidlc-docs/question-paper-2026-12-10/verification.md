@@ -12,3 +12,9 @@ Run on 2026-12-10 on a copy of the repo with invented learners (scratch folder, 
 | QP-4 | Text: 78 columns, numbered instructions and needs with their examples | pass |
 | QP-6 | Guide story slide fits one screen at 1440 with six needs; reader opened with `from=paper` goes back to the paper | pass |
 | QP-4 | Opened in Microsoft Excel itself | not run |
+| QP-11 | One project: 2 PDF pages, starting with the title, date and deadline, then the project; all three: 4 pages (was 10). Text and Excel hold the same; Excel has 4 sheets | pass |
+| QP-12 | Instructions only: PDF, Excel, text and Markdown, each with no project | pass |
+| QP-13 | Markdown for projects and instructions: headings, lists, italic examples, brackets and stars escaped; all 8 downloads made in the browser with the right types | pass |
+| QP-14 | Downloads from the browser and the harness: no "Date" line in text, Markdown, PDF or Excel; deadline shown when set; file names hr-question-paper.* and hr-instructions.*; no date field in the maker | pass |
+| QP-15 | Page, PDF (3 pages), Excel (one Instructions sheet with Group, No., Instruction, For example), text, Markdown and problem-statements.md show the same 8 groups, the HR group after Build; guide page still lists its rules (20 do, 12 don't) with no console errors | pass |
+| QP-16 | Script check against the CI config: every stack name in the sample resolves in config/stacks.yml and every stack key is listed; sample parts resolve to php, vue, playwright; back-end list equals API_DOCS_STACKS; every AIDLC_FILES_CODE file and audit.md is in starter/aidlc-docs/; README, ignore, complexity, duplication and test command order match settings.conf and test_check.py. Page shows 7 groups, the field table and the SUBMISSION.md sample; downloads carry both; phone width 390 has no sideways scroll | pass |

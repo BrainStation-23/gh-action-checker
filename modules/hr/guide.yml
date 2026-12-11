@@ -142,11 +142,10 @@ stories:
 
 # The same for every project of this module, on the question paper after the shared instructions.
 common:
-  - text: "Any stack from the permitted list, with a REST API and its OpenAPI file (docs/api/openapi.yaml)."
-  - text: A relational database (PostgreSQL or MySQL) with migrations and invented seed data.
-  - text: "One command starts it: docker compose up. Add .env.example; never commit a secret."
-  - text: "The API enforces every rule, not only the screen, and answers 422, 401, 403, 404 or 409 as needed."
-  - text: Text works in Bangla as well as English, from saving to printing.
+  - text: "Count working days only: Friday and Saturday are the weekend."
+  - text: Judge dates and deadlines in Dhaka time (UTC+6).
+  - text: Each user sees only their own records, and a manager only their team's. Anyone else's answers 404.
+  - text: Names, letters and searches work in Bangla as well as English, from saving to printing.
 
 # Words this module uses, added after the shared ones in config/guide.yml.
 words:

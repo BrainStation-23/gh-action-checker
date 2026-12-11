@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Question paper · GitHub Action Checker</title>
-<meta name="description" content="Every project of a module as a brief the way a product owner receives it, with its needs and UI expectations, and the question paper as a PDF, Excel or text file, made in the browser.">
+<meta name="description" content="Every project of a module as a brief the way a product owner receives it, with its needs and UI expectations, and the question paper or its instructions as a PDF, Excel, text or Markdown file, made in the browser.">
 <meta name="theme-color" content="#f3f4f8">
 <script src="assets/js/theme-boot.js"></script>
 <link rel="preload" href="assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -46,18 +46,24 @@
         <div class="picks" id="picks"></div>
       </fieldset>
       <div class="dates">
-        <label>Date<input type="date" id="paper-date" data-testid="paper-date"></label>
         <label>Deadline<input type="datetime-local" id="paper-deadline" data-testid="paper-deadline"></label>
       </div>
-      <fieldset>
-        <legend>Include</legend>
-        <div class="picks" id="parts"></div>
-      </fieldset>
-      <div class="downloads" role="group" aria-label="Download the paper">
-        <button class="btn solid" type="button" data-format="pdf" data-testid="paper-download-pdf"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>PDF</span></button>
-        <button class="btn" type="button" data-format="xlsx" data-testid="paper-download-xlsx"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Excel</span></button>
-        <button class="btn" type="button" data-format="txt" data-testid="paper-download-txt"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Text</span></button>
+      <div class="downloads" role="group" aria-label="Download the chosen projects">
+        <button class="btn solid" type="button" data-format="pdf" data-what="projects" data-testid="paper-projects-pdf"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>PDF</span></button>
+        <button class="btn" type="button" data-format="xlsx" data-what="projects" data-testid="paper-projects-xlsx"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Excel</span></button>
+        <button class="btn" type="button" data-format="txt" data-what="projects" data-testid="paper-projects-txt"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Text</span></button>
+        <button class="btn" type="button" data-format="md" data-what="projects" data-testid="paper-projects-md"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Markdown</span></button>
       </div>
+      <section class="only" aria-labelledby="only-title">
+        <h3 id="only-title"><svg class="i" aria-hidden="true"><use href="#i-paper"/></svg>Instructions only</h3>
+        <p class="fine">What every project shares, in groups from start to hand-in, with no project.</p>
+        <div class="downloads" role="group" aria-label="Download the instructions">
+          <button class="btn" type="button" data-format="pdf" data-what="instructions" data-testid="paper-instructions-pdf"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>PDF</span></button>
+          <button class="btn" type="button" data-format="xlsx" data-what="instructions" data-testid="paper-instructions-xlsx"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Excel</span></button>
+          <button class="btn" type="button" data-format="txt" data-what="instructions" data-testid="paper-instructions-txt"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Text</span></button>
+          <button class="btn" type="button" data-format="md" data-what="instructions" data-testid="paper-instructions-md"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg><span>Markdown</span></button>
+        </div>
+      </section>
       <p class="fine" id="maker-note" role="status">Made in your browser from this page. Nothing is sent anywhere.</p>
     </aside>
 

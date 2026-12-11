@@ -207,12 +207,33 @@ def _items(title: str, items: list[Any], numbered: bool = False) -> list[str]:
         lines += [
             f"{f'{index}.' if numbered else '-'} {_text(item)}" + (f" *For example:* {example}" if example else "")
         ]
+        lines += _code(item.get("code") if isinstance(item, dict) else None)
+        lines += _table(item.get("table") if isinstance(item, dict) else None)
     return lines
 
 
+def _table(table: Any) -> list[str]:
+    if not isinstance(table, dict) or not table.get("rows"):
+        return []
+    head = [str(cell) for cell in table.get("head") or []]
+    rows = [[str(cell).replace("|", "/") for cell in row] for row in table["rows"]]
+    return [
+        "",
+        f"   | {' | '.join(head)} |",
+        f"   |{'|'.join('---' for _ in head)}|",
+        *[f"   | {' | '.join(row)} |" for row in rows],
+        "",
+    ]
+
+
+def _code(code: Any) -> list[str]:
+    if not code:
+        return []
+    return ["", "   ~~~~markdown", *[f"   {row}".rstrip() for row in str(code).split("\n")], "   ~~~~", ""]
+
+
 def _story_markdown(number: int, story: dict[str, Any]) -> list[str]:
-    head = " · ".join(part for part in (f"Project {number}", story.get("level"), story.get("time")) if part)
-    lines = [f"## {head}: {story.get('title', '')}", ""]
+    lines = [f"## Project {number}: {story.get('title', '')}", ""]
     if story.get("who"):
         lines += [f"**For:** {story['who']}  "]
     lines += [f"**Project key:** `{story.get('project', '')}` (write it in SUBMISSION.md)", ""]
@@ -226,12 +247,25 @@ def _story_markdown(number: int, story: dict[str, Any]) -> list[str]:
         lines += [f"**How to start:** {story['start']}"]
     lines += _items("What they ask for", story.get("needs") or [], numbered=True)
     lines += _items("How it should feel to use", story.get("ui") or [])
-    lines += _items("You decide, and write it in your SRS", story.get("decide") or [])
+    lines += _items("You decide", story.get("decide") or [])
+    if story.get("decide"):
+        lines += ["", "Write the choice and the reason in your SRS."]
     if story.get("out"):
         lines += ["", f"**Not in scope:** {story['out']}"]
     if story.get("brief"):
-        lines += ["", f"Detailed spec: `projects/{story['project']}/brief.md`"]
+        lines += ["", f"Read the detailed spec: `projects/{story['project']}/brief.md`"]
     return [*lines, "", "---", ""]
+
+
+def instruction_groups(paper: dict[str, Any], module: dict[str, Any]) -> list[dict[str, Any]]:
+    """The shared groups, with the module's common list where the entry `module: true` stands (else last)."""
+    short = re.sub(r"\s*module$", "", str(module.get("title", "")), flags=re.IGNORECASE)
+    own = {"group": f"Every {short} project", "items": module.get("common") or []}
+    entries = list(paper.get("instructions") or [])
+    if not any(isinstance(entry, dict) and entry.get("module") for entry in entries):
+        entries.append({"module": True})
+    groups = [own if isinstance(entry, dict) and entry.get("module") else entry for entry in entries]
+    return [group for group in groups if isinstance(group, dict) and group.get("items")]
 
 
 def problem_statements(guide: dict[str, Any], module: dict[str, Any]) -> str:
@@ -244,13 +278,13 @@ def problem_statements(guide: dict[str, Any], module: dict[str, Any]) -> str:
     ]
     if paper.get("lede"):
         lines += [str(paper["lede"]), ""]
-    instructions = paper.get("instructions") or []
-    if instructions:
-        lines += (
-            ["## Instructions", ""] + [f"{index}. {_text(item)}" for index, item in enumerate(instructions, 1)] + [""]
-        )
-    if module.get("common"):
-        lines += ["## Every project", ""] + [f"- {_text(item)}" for item in module["common"]] + [""]
+    groups = instruction_groups(paper, module)
+    if groups:
+        lines += ["## Instructions"]
+    for group in groups:
+        lines += _items(str(group.get("group", "")), group["items"], numbered=True)
+    if groups:
+        lines += [""]
     lines += ["---", ""]
     for number, story in enumerate(module.get("stories") or [], 1):
         lines += _story_markdown(number, story)

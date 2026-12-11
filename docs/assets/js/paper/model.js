@@ -1,17 +1,24 @@
 // The question paper as data, built at the moment of a download from window.GAC.guide: blocks for the PDF and the
-// text file, sheets for the Excel workbook. Same order as docs/paper.html and the module's problem-statements.md.
+// text and Markdown files, sheets for the Excel workbook. A projects download holds the title and the chosen
+// projects, as docs/paper.html shows them; an instructions download holds what every project shares: the
+// grouped instructions and the module's common list.
 window.gac = window.gac || {};
 (() => {
 const { wrap } = window.gac;
-const SECTIONS = { story: "The brief", task: "Your task", start: "How to start", needs: "What they ask for", ui: "How it should feel to use", decide: "You decide, and write it in your SRS", out: "Not in scope" };
+const DECIDE_NOTE = "Write the choice and the reason in your SRS.";
+const SECTIONS = { story: "The brief", task: "Your task", start: "How to start", needs: "What they ask for", ui: "How it should feel to use", decide: "You decide", out: "Not in scope" };
 const ORDER = ["must", "should", "good"];
 
 function line(item) {
   return typeof item === "string" ? { text: item } : item || {};
 }
 
-function rulesOf(guide, module, key) {
-  return [...(guide.rules?.[key] || []), ...(module.rules?.[key] || [])].map(line).filter((rule) => rule.text);
+/* The shared instruction groups, with the module's common list as its own group where config/guide.yml puts it. */
+function groupsOf(guide, module) {
+  const own = module.common?.length ? { group: `Every ${module.title.replace(/\s*module$/i, "")} project`, items: module.common } : null;
+  const list = guide.paper?.instructions || [];
+  const placed = list.some((entry) => entry.module) ? list : [...list, { module: true }];
+  return placed.map((entry) => (entry.module ? own : entry)).filter((group) => group?.items?.length).map((group) => ({ title: group.group, items: group.items.map(line) }));
 }
 
 function wordsOf(guide, module) {
@@ -35,78 +42,72 @@ function marking(module) {
   };
 }
 
-function head(story, number) {
-  return [`Project ${number}`, story.level, story.time].filter(Boolean).join(" · ");
+function head(number) {
+  return `Project ${number}`;
 }
 
 function storyBlocks(story, number, link) {
-  const blocks = [{ kind: "break" }, { kind: "h1", text: head(story, number) }, { kind: "h2", text: story.title }];
-  if (story.who) blocks.push({ kind: "meta", text: `For: ${story.who}` });
-  blocks.push({ kind: "meta", text: `Project key: ${story.project} (write it in SUBMISSION.md)` });
-  const items = (key, numbered) => (story[key] || []).map(line).forEach((item, index) => blocks.push({ kind: "item", label: numbered ? `${index + 1}.` : "-", text: item.text, note: item.example ? `For example: ${item.example}` : "" }));
+  const blocks = [{ kind: "h1", text: head(number) }, { kind: "h2", text: story.title }];
+  blocks.push({ kind: "meta", text: [story.who && `For: ${story.who}`, story.project].filter(Boolean).join(" · ") });
+  const items = (key, numbered) => (story[key] || []).map(line).forEach((item, index) => blocks.push({ kind: "item", label: numbered ? String(index + 1).padStart(2, "0") : "-", text: item.text, note: item.example ? `For example: ${item.example}` : "" }));
   if (story.story?.length) blocks.push({ kind: "h3", text: SECTIONS.story }, ...story.story.map((text) => ({ kind: "p", text })));
   if (story.task) blocks.push({ kind: "h3", text: SECTIONS.task }, { kind: "p", text: story.task });
   if (story.start) blocks.push({ kind: "h3", text: SECTIONS.start }, { kind: "p", text: story.start });
   if (story.needs?.length) { blocks.push({ kind: "h3", text: SECTIONS.needs }); items("needs", true); }
   if (story.ui?.length) { blocks.push({ kind: "h3", text: SECTIONS.ui }); items("ui", false); }
-  if (story.decide?.length) { blocks.push({ kind: "h3", text: SECTIONS.decide }); items("decide", false); }
+  if (story.decide?.length) { blocks.push({ kind: "h3", text: SECTIONS.decide }); items("decide", false); blocks.push({ kind: "p", text: DECIDE_NOTE }); }
   if (story.out) blocks.push({ kind: "h3", text: SECTIONS.out }, { kind: "p", text: story.out });
-  if (link) blocks.push({ kind: "rule" }, { kind: "meta", text: `Detailed spec: ${link}` });
+  if (link) blocks.push({ kind: "meta", text: `Read the detailed spec: ${link}` });
   return blocks;
 }
 
-/* options: { stories: [story], date, deadline, include: { instructions, marking, rules, words }, links: { key: url } } */
-function blocks(guide, module, options) {
+function opening(title, options) {
+  return [{ kind: "title", text: title }, ...(options.deadline ? [{ kind: "meta", text: `Deadline: ${options.deadline}` }] : [])];
+}
+
+function titles(guide, module) {
   const paper = guide.paper || {};
-  const out = [
-    { kind: "title", text: `${module.title} · ${paper.title || "Project question paper"}` },
-    { kind: "meta", text: [module.week, options.date && `Date: ${options.date}`, `Deadline: ${options.deadline || "________________"}`].filter(Boolean).join(" · ") },
-    { kind: "rule" },
-    { kind: "field", text: "Name: ________________________________ · Project key: ____________" },
-    { kind: "field", text: "Repo: https://github.com/__________________________________________" },
-    { kind: "rule" },
-  ];
-  if (paper.lede) out.push({ kind: "p", text: paper.lede });
-  if (options.include.instructions && paper.instructions?.length) {
-    out.push({ kind: "h1", text: "Instructions" });
-    paper.instructions.map(line).forEach((item, index) => out.push({ kind: "item", label: `${String(index + 1).padStart(2, " ")}.`, text: item.text, note: item.example ? `For example: ${item.example}` : "" }));
-  }
-  if (options.include.instructions && module.common?.length) {
-    out.push({ kind: "h1", text: "Every project" });
-    module.common.map(line).forEach((item) => out.push({ kind: "item", label: "-", text: item.text }));
-  }
-  if (options.include.marking) {
-    const marks = marking(module);
-    out.push({ kind: "h1", text: "How it is marked" }, { kind: "p", text: marks.rule });
-    marks.lines.forEach((entry) => out.push({ kind: "item", label: "-", text: `${entry.title}: ${entry.text}`, note: entry.note }));
-  }
-  if (options.include.rules) {
-    for (const [key, title] of [["must", "Must"], ["must_not", "Must not"]]) {
-      const rules = rulesOf(guide, module, key);
-      if (!rules.length) continue;
-      out.push({ kind: "h1", text: title });
-      rules.forEach((rule) => out.push({ kind: "item", label: "-", text: rule.text, note: rule.example ? `For example: ${rule.example}` : "" }));
-    }
-  }
-  options.stories.forEach((story) => out.push(...storyBlocks(story, story.number, options.links[story.project])));
-  const words = wordsOf(guide, module);
-  if (options.include.words && words.length) {
-    out.push({ kind: "break" }, { kind: "h1", text: "Words used in this paper" });
-    words.forEach((word) => out.push({ kind: "pair", term: word.term, means: word.means }));
-  }
+  return { projects: `${module.title} · ${paper.title || "Project question paper"}`, instructions: `${module.title} · Instructions for every project` };
+}
+
+/* options: { stories: [story], deadline, links: { key: url } } */
+function blocks(guide, module, options) {
+  const out = opening(titles(guide, module).projects, options);
+  options.stories.forEach((story, index) => {
+    out.push({ kind: index ? "split" : "rule" }, ...storyBlocks(story, story.number, options.links[story.project]));
+  });
+  return out;
+}
+
+function instructionBlocks(guide, module, options) {
+  const out = [...opening(titles(guide, module).instructions, options), { kind: "rule" }];
+  groupsOf(guide, module).forEach((group) => {
+    out.push({ kind: "h1", text: group.title });
+    group.items.forEach((item, index) => {
+      out.push({ kind: "item", label: `${index + 1}.`, text: item.text, note: item.example ? `For example: ${item.example}` : "" });
+      if (item.code) out.push({ kind: "code", text: item.code });
+      if (item.table?.rows?.length) out.push({ kind: "table", head: item.table.head || [], rows: item.table.rows });
+    });
+  });
   return out;
 }
 
 const WIDTH = 78;
 
+/* A table row as one line for the PDF and the text file: "name: Your name ... · Example: Learner One". */
+function rowText(head, row) {
+  return `${row[0]}: ${row.slice(1).map((cell, index) => (index && head[index + 1] ? `${head[index + 1]}: ${cell}` : cell)).join(" · ")}`;
+}
+
 function textLines(block) {
-  if (block.kind === "break") return ["", "=".repeat(WIDTH), ""];
+  if (block.kind === "split") return ["", "=".repeat(WIDTH)];
+  if (block.kind === "code") return ["", ...String(block.text).split("\n").map((text) => `    ${text}`.trimEnd()), ""];
+  if (block.kind === "table") return [`    ${block.head.join(" · ")}`, ...block.rows.flatMap((row) => wrap(rowText(block.head, row), WIDTH - 6).map((text, at) => `${at ? "      " : "    - "}${text}`))];
   if (block.kind === "rule") return ["-".repeat(WIDTH)];
   if (block.kind === "title") return [block.text.toUpperCase(), "=".repeat(Math.min(WIDTH, block.text.length))];
-  if (block.kind === "h1") return ["", block.text.toUpperCase(), "-".repeat(Math.min(WIDTH, block.text.length))];
+  if (block.kind === "h1") return ["", block.text.toUpperCase()];
   if (block.kind === "h2") return [block.text];
   if (block.kind === "h3") return ["", `${block.text}:`];
-  if (block.kind === "pair") return [block.term, ...wrap(block.means, WIDTH - 4).map((text) => `    ${text}`)];
   if (block.kind === "item") {
     const label = `${block.label} `;
     const pad = " ".repeat(label.length);
@@ -121,36 +122,43 @@ function text(list) {
   return list.flatMap(textLines).join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
+const ESCAPE = /([\\`*_[\]<>|])/g;
+
+function markdownLines(block) {
+  const plain = (value) => String(value).replace(ESCAPE, "\\$1");
+  if (block.kind === "title") return [`# ${plain(block.text)}`, ""];
+  if (block.kind === "meta") return [`${plain(block.text)}  `];
+  if (block.kind === "rule" || block.kind === "split") return ["", "---", ""];
+  if (block.kind === "code") return ["", "~~~~markdown", ...String(block.text).split("\n"), "~~~~", ""];
+  if (block.kind === "table") {
+    const cells = (row) => `| ${row.map((cell) => plain(cell)).join(" | ")} |`;
+    return ["", cells(block.head), `|${block.head.map(() => "---").join("|")}|`, ...block.rows.map(cells), ""];
+  }
+  if (block.kind === "h1") return [`## ${plain(block.text)}`, ""];
+  if (block.kind === "h2") return [`### ${plain(block.text)}`, ""];
+  if (block.kind === "h3") return ["", `#### ${plain(block.text)}`, ""];
+  if (block.kind === "item") {
+    const pad = " ".repeat(block.label.length + 1);
+    return [`${block.label} ${plain(block.text)}`, ...(block.note ? [`${pad}*${plain(block.note)}*`] : [])];
+  }
+  return [plain(block.text), ""];
+}
+
+function markdown(list) {
+  return list.flatMap(markdownLines).join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+}
+
 /* The same paper as workbook sheets: one row per thing, with empty columns a trainer fills in. */
 function sheets(guide, module, options) {
-  const paper = guide.paper || {};
-  const marks = marking(module);
   const front = [
-    [{ value: `${module.title} · ${paper.title || "Project question paper"}`, style: "title" }],
-    [{ value: "Week", style: "bold" }, module.week || ""],
-    [{ value: "Date", style: "bold" }, options.date || ""],
-    [{ value: "Deadline", style: "bold" }, options.deadline || ""],
-    [{ value: "Name", style: "bold" }, ""],
-    [{ value: "Repo", style: "bold" }, ""],
-    [{ value: "Project key", style: "bold" }, ""],
-    [],
+    [{ value: `${module.title} · ${guide.paper?.title || "Project question paper"}`, style: "title" }],
+    ...(options.deadline ? [[{ value: "Deadline", style: "bold" }, options.deadline]] : []),
   ];
-  if (options.include.instructions) {
-    front.push([{ value: "Instructions", style: "head" }, { value: "", style: "head" }, { value: "For example", style: "head" }]);
-    (paper.instructions || []).map(line).forEach((item, index) => front.push([index + 1, item.text, item.example || ""]));
-    front.push([], [{ value: "Every project", style: "head" }, { value: "", style: "head" }, { value: "", style: "head" }]);
-    (module.common || []).map(line).forEach((item) => front.push(["-", item.text, ""]));
-    front.push([]);
-  }
-  if (options.include.marking) {
-    front.push([{ value: "How it is marked", style: "head" }, { value: marks.rule, style: "head" }, { value: "", style: "head" }]);
-    marks.lines.forEach((entry) => front.push([entry.title, entry.text, entry.note]));
-  }
   const list = [
-    { name: "Paper", widths: [16, 80, 44], rows: front },
-    { name: "Projects", header: true, widths: [12, 10, 14, 24, 30, 80, 60, 60, 40, 50],
-      rows: [["Key", "Level", "Time", "Title", "For", "The brief", "Your task", "How to start", "Not in scope", "Detailed spec"],
-        ...options.stories.map((story) => [story.project, story.level || "", story.time || "", story.title, story.who || "", (story.story || []).join("\n\n"), story.task || "", story.start || "", story.out || "", options.links[story.project] || ""])] },
+    { name: "Paper", widths: [16, 80], rows: front },
+    { name: "Projects", header: true, widths: [12, 14, 24, 30, 80, 60, 60, 40, 50],
+      rows: [["Key", "Title", "For", "The brief", "Your task", "How to start", "Not in scope", "Detailed spec"],
+        ...options.stories.map((story) => [story.project, story.title, story.who || "", (story.story || []).join("\n\n"), story.task || "", story.start || "", story.out || "", options.links[story.project] || ""])] },
     { name: "Needs", header: true, widths: [12, 6, 18, 60, 44, 10, 30],
       rows: [["Project", "No.", "Kind", "What they ask for", "For example", "Done (Y/N)", "Notes"],
         ...options.stories.flatMap((story) => [["needs", "Need"], ["ui", "UI and UX"]].flatMap(([key, kind]) => (story[key] || []).map(line).map((item, index) => [story.project, index + 1, kind, item.text, item.example || "", "", ""])))] },
@@ -158,15 +166,22 @@ function sheets(guide, module, options) {
       rows: [["Project", "Decision", "For example", "Your choice and reason"],
         ...options.stories.flatMap((story) => (story.decide || []).map(line).map((item) => [story.project, item.text, item.example || "", ""]))] },
   ];
-  if (options.include.rules) {
-    list.push({ name: "Rules", header: true, widths: [12, 70, 50],
-      rows: [["Kind", "Rule", "For example"], ...[["must", "Must"], ["must_not", "Must not"]].flatMap(([key, title]) => rulesOf(guide, module, key).map((rule) => [title, rule.text, rule.example || ""]))] });
-  }
-  if (options.include.words) {
-    list.push({ name: "Words", header: true, widths: [18, 90], rows: [["Word", "Meaning"], ...wordsOf(guide, module).map((word) => [word.term, word.means || ""])] });
-  }
   return list;
 }
 
-window.gac.paper = { blocks, text, sheets, marking, wordsOf, rulesOf, SECTIONS };
+function instructionSheets(guide, module, options) {
+  const rows = [
+    [{ value: titles(guide, module).instructions, style: "title" }],
+    ...(options.deadline ? [[{ value: "Deadline", style: "bold" }, options.deadline]] : []),
+    [],
+    [{ value: "Group", style: "head" }, { value: "No.", style: "head" }, { value: "Instruction", style: "head" }, { value: "For example", style: "head" }],
+    ...groupsOf(guide, module).flatMap((group) => group.items.flatMap((item, index) => [
+      [group.title, index + 1, item.text, item.code || item.example || ""],
+      ...(item.table?.rows || []).map((row) => ["", "", row[0], row.slice(1).join(" · ")]),
+    ])),
+  ];
+  return [{ name: "Instructions", widths: [20, 6, 90, 60], rows }];
+}
+
+window.gac.paper = { DECIDE_NOTE, rowText, groupsOf, blocks, instructionBlocks, text, markdown, sheets, instructionSheets, titles, marking, wordsOf, SECTIONS };
 })();
