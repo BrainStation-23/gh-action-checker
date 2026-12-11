@@ -11,7 +11,7 @@ data; a liquid glass look; and a report on code-convention tools per stack and t
 | SC-3 | A partial result earns the share of its parts that passed (`ratio`), or 50% (`half`), or nothing (`none`); an item can set its own mode. |
 | SC-4 | Total = marks earned ÷ marks of the items that apply, as a percent, with a band. Items whose check does not apply are left out. |
 | SC-5 | Passed = every item of a category with `required: true` passed in full. `should` items are listed as next to fix. Replaces `MUST_PASS` and `gates.py`. |
-| SC-6 | A project has a level (`{title, level}` in `module.yml`; a title like `Junior: …` still works). Scoreboard, CSV, reports and site show it. |
+| SC-6 | A project has a level (`{title, level}` in `module.yml`; a title like `Level 1: …` still works). Scoreboard, CSV, reports and site show it. |
 | SC-7 | Scoreboard, report and CSV show marks per item, total, percent and band; the overview shows, per item, the category, marks and average earned. |
 | SC-8 | The site draws items, categories, statuses and bands from each module's `scoring` in `site.json`: no list in the page code. |
 | SC-9 | The site filters by level, groups the table by level, and charts marks per item, the spread of percents, bands and levels. Every chart part filters the table. |

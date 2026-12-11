@@ -1,6 +1,6 @@
 # Question paper: stories in plain words, a paper page, PDF, Excel and text downloads
 
-Asked on 2026-12-10: make the writing clearer, so a trainee, a junior, a mid and a senior all read it the same way;
+Asked on 2026-12-10: make the writing clearer, so every reader, new or experienced, reads it the same way;
 show the stories that are given as questions in story form, professional, with clear and minimal instructions; build
 another page from the guide for them; at the end of the day, generate the question paper for the projects from that
 page as PDF, Excel and text, on demand.
@@ -17,13 +17,13 @@ page as PDF, Excel and text, on demand.
 
 Asked next: add UI and UX expectations to each task; do not write user stories, since learners generate them with
 BMAD; write each story the way a product owner receives the requirement, so the learner can be judged on deriving
-the BRD, PRD, epics, acceptance criteria, user stories and QA checkpoints; explain more for a junior, balance for a
-mid, explain less for a senior.
+the BRD, PRD, epics, acceptance criteria, user stories and QA checkpoints; explain more in project 1, balance in
+project 2, explain less in project 3.
 
 | ID | Requirement |
 |---|---|
 | QP-8 | Every project lists how it should feel to use: screens (feedback on the form, errors beside the field, empty and loading states, phone and keyboard) or, with no screen, the API and the letters (clear errors, one call per screen, Swagger examples, both languages). |
-| QP-9 | Depth by level: the junior brief has the most context, a "How to start" that names the documents in order and an example for most needs; the mid brief is balanced, with a short start and examples only where a rule is tricky; the senior brief is short, has no start, almost no examples and more open questions. |
+| QP-9 | Depth by project: the project 1 brief has the most context, a "How to start" that names the documents in order and an example for most needs; the project 2 brief is balanced, with a short start and examples only where a rule is tricky; the project 3 brief is short, has no start, almost no examples and more open questions. |
 | QP-10 | The shared instructions name the BMAD order (BRD, PRD, epics, user stories with acceptance criteria, QA checkpoints) with one worked example from need to QA checkpoint, and the words explain each document. |
 
 Asked next: a download holds only what was chosen, with no name field and less empty space.

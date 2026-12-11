@@ -38,7 +38,7 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
 - Should: UI (end-to-end) tests for the main journeys, written with a browser test tool from the permitted list
   (`playwright`, `cypress`), in their own folder listed as a part in `SUBMISSION.md`
   (`- { path: e2e, stack: playwright }`). Once listed, the checker runs them with the unit tests, so keep them green.
-- Coverage targets: junior 60%, mid 70%, senior 80% of business logic. Write a coverage report (formats below).
+- Coverage targets: project 1 60%, project 2 70%, project 3 80% of business logic. Write a coverage report (formats below).
 
 ### Security (OWASP Top 10)
 - Parameterised queries or the ORM; never build SQL from strings.

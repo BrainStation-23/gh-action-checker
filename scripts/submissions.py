@@ -83,7 +83,7 @@ def slug(text: str) -> str:
 
 
 def _projects(raw: Any) -> tuple[dict[str, str], dict[str, str]]:
-    """A project is a title, or {title, level}; a title like "Junior: Leave Management" gives the level Junior."""
+    """A project is a title, or {title, level}; a title like "Level 1: Leave Management" gives the level Level 1."""
     titles: dict[str, str] = {}
     levels: dict[str, str] = {}
     for key, value in (raw or {}).items():

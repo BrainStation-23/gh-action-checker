@@ -38,11 +38,8 @@ def main() -> int:
     target.mkdir(parents=True)
     projects = {f"project-{number}": f"{args.title} project set {number}" for number in range(1, args.projects + 1)}
     # json.dumps gives a quoted string YAML reads as-is, whatever the title contains.
-    levels = ["Junior", "Mid", "Senior"]
     listing = "\n".join(
-        f"  {key}: {{ title: {json.dumps(title, ensure_ascii=False)}, "
-        f"level: {levels[number] if number < len(levels) else f'Level {number + 1}'} }}"
-        for number, (key, title) in enumerate(projects.items()))
+        f"  {key}: {{ title: {json.dumps(title, ensure_ascii=False)} }}" for key, title in projects.items())
     module = (template / "module.yml").read_text(encoding="utf-8")
     module = re.sub(r"projects:\n(?:  .*\n)+", lambda _: f"projects:\n{listing}\n", module)
     for field, value in (("title", args.title), ("week", args.week or "-")):

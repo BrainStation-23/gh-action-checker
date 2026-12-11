@@ -2,7 +2,7 @@
 
 Checks every learner's project automatically, module after module, on free GitHub Actions.
 
-- Each **module** (HR this week, another module later) has **three project sets** (junior, mid, senior).
+- Each **module** (HR this week, another module later) has **three project sets** (project 1, 2 and 3).
 - Each learner picks one set and builds it in **their own public repo**, in any stack.
 - This repo clones those repos (nothing is added to them), runs the same checks on all of them, and writes a
   **scoreboard** per module.
@@ -181,13 +181,13 @@ On GitHub the `site` workflow does this by itself after a push that changes one 
 
 ### Step 6 · Prepare the first module
 The HR module is ready in `modules/hr/`:
-- `module.yml`: title, week, the three project sets with their level (Junior, Mid, Senior), the module's rules and,
+- `module.yml`: title, week, the three project sets, the module's rules and,
   if wanted, its own `scoring:` changes;
-- `projects/project-1..3/brief.md`: the briefs (junior, mid, senior);
+- `projects/project-1..3/brief.md`: the briefs;
 - `guide.yml`: the three projects as briefs, the way a product owner receives them (the business, what went wrong,
   the task, what they ask for, how it should feel to use, what to decide, what is out of scope). Learners derive the
-  BRD, PRD, epics, user stories, acceptance criteria and QA checkpoints from it with BMAD; the junior brief explains
-  the most and the senior brief the least, plus the module's shared rules and words. The candidate guide and the question
+  BRD, PRD, epics, user stories, acceptance criteria and QA checkpoints from it with BMAD; the project 1 brief explains
+  the most and the project 3 brief the least, plus the module's shared rules and words. The candidate guide and the question
   paper read it; the instructions and words every module shares are in `config/guide.yml`;
 - `problem-statements.md`: the question paper as markdown, written from `guide.yml` by `scripts/site_data.py`
   (do not edit it by hand);
@@ -238,7 +238,7 @@ python3 scripts/new_module.py sales "Sales module" --week "Week 2" --deactivate-
 ```
 Then commit and push. `--projects 4` makes four sets.
 
-Project keys (`project-1` …) can be renamed in `module.yml`, for example to `junior`, `mid`, `senior`. Learners'
+Project keys (`project-1` …) can be renamed in `module.yml`, for example to `leave`, `recruitment`, `fleet`. Learners'
 `project:` must use the same keys, and the folders under `projects/` must match.
 
 ---
@@ -497,16 +497,16 @@ so .NET-only repos show n/a (CodeQL still checks C#). `SONAR_BUILD_DOTNET=true` 
 | `SCOREBOARD.md` | Every module: learners, average marks, how many passed every must-pass item |
 | `modules/<module>/SCOREBOARD.md` | One row per learner with a **Result** (✅ passed, or ❌ and the must-pass items still needed), the marks of every item, total, percent and band; an overview per item (how many ✅ 🟡 ❌, average marks earned); results by stack (test runs, tests passed and failed, average coverage, lint) |
 | `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard |
-| `modules/<module>/scoreboard.csv` | One row per learner: level, result, every item's status and marks, total, percent, band and every reason, for a spreadsheet |
+| `modules/<module>/scoreboard.csv` | One row per learner: project, result, every item's status and marks, total, percent, band and every reason, for a spreadsheet |
 | `modules/<module>/results/<learner>.json` | Saved results, so unchanged repos are not checked again |
 | Actions → check-all → a run | Each job; open a red one for its full log. Lint reports are attached as `lint-report-<learner>` |
 
 A module scoreboard looks like this (invented data):
 
-| Person | Level | Stack | Result | AI-DLC | BMAD | Lint | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
+| Person | Project | Stack | Result | AI-DLC | BMAD | Lint | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Learner Two | Senior | go | ✅ passed | ✅ 20 | ✅ 5 | ✅ 15 | ✅ 20 | ✅ 5 | 🟡 5/10 | ✅ 15 | ✅ 5 | n/a | 90/95 | 94.7% | Excellent |
-| Learner One | Junior | php, vue | ❌ needs BMAD, Lint, Unit tests | ✅ 20 | ❌ 0/5 | 🟡 10/15 | 🟡 10/20 | ✅ 5 | ✅ 10 | ✅ 15 | n/a | n/a | 70/90 | 77.8% | Good |
+| Learner Two | project-3 | go | ✅ passed | ✅ 20 | ✅ 5 | ✅ 15 | ✅ 20 | ✅ 5 | 🟡 5/10 | ✅ 15 | ✅ 5 | n/a | 90/95 | 94.7% | Excellent |
+| Learner One | project-1 | php, vue | ❌ needs BMAD, Lint, Unit tests | ✅ 20 | ❌ 0/5 | 🟡 10/15 | 🟡 10/20 | ✅ 5 | ✅ 10 | ✅ 15 | n/a | n/a | 70/90 | 77.8% | Good |
 
 ✅ pass · 🟡 partial · ❌ fail · ⚠️ no result (the job did not finish) · n/a not counted. "🟡 10/15" on Lint means
 two of three linters were clean, so Lint earned two thirds of its 15 marks. Learner Two passes with a 🟡 on
@@ -600,7 +600,7 @@ aidlc-docs/<change>-<date>/          one folder per change to the checker: requi
 modules/
   hr/                               one module
     module.yml                      title, week, active, project sets, module rules
-    projects/project-1..3/brief.md  briefs (junior, mid, senior)
+    projects/project-1..3/brief.md  briefs
     guide.yml                       the projects as product-owner briefs (guide and paper)
     problem-statements.md           the question paper as markdown (written from guide.yml)
     submissions.yml                 the learners

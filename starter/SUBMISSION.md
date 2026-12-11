@@ -10,7 +10,7 @@ checker repo.
 |---|---|
 | Name | <your name, as it should appear on the scoreboard> |
 | Repo | <https://github.com/owner/name (public)> |
-| Project | <project-1 junior / project-2 mid / project-3 senior> |
+| Project | <project-1 / project-2 / project-3> |
 | Track | <code / design / service-desk> |
 | Stack | <for example: Laravel API in api/, Vue in web/> |
 

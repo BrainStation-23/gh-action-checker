@@ -1,4 +1,4 @@
-# HR module · Project 1 (Junior): Leave Management
+# HR module · Project 1: Leave Management
 
 **Time:** about 2 hours, with AI assistance.
 **Goal:** employees apply for leave, a manager decides, balances stay right, and an approved request produces a letter.

@@ -1,4 +1,4 @@
-# HR module · Project 2 (Mid): Recruitment
+# HR module · Project 2: Recruitment
 
 **Time:** about 3 hours, with AI assistance.
 **Goal:** recruiters post jobs that go live and expire on schedule, candidates find them with search and filters

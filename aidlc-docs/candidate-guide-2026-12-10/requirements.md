@@ -9,7 +9,7 @@ screenshot: the pages opened from disk showed no data and no icons.
 | ID | Requirement |
 |---|---|
 | CG-1 | `docs/guide.html`: a cover with the module and its stories, the path of one submission as a steps diagram, one slide per story, how the checker marks it, do and don't, your call, links. One screen per slide on a wide screen (gentle snap, dot rail, arrow and Page keys); a plain scroll on a phone. Light, dark, reduced motion. |
-| CG-2 | No level (junior, mid, senior) and no stack anywhere in the guide. |
+| CG-2 | No level and no stack anywhere in the guide. |
 | CG-3 | Shared rules in `config/guide.yml` (path; rules: must, must_not, should, should_not, good, yours; links). Each module's stories, and optional extra rules, in `modules/<key>/guide.yml`. Marks, categories and the pass rule come from the module's scoring rules, never from the guide files. |
 | CG-4 | A new module gets `guide.yml` from `modules/_template` through `new_module.py` and the new-module workflow; a story not written yet shows its project's title without the level prefix. Two or more modules show as chips. |
 | CG-5 | Only items of a `required: true` category decide pass or fail. A should or good item that fails, has no result or does not apply never fails a learner; one that does not apply is left out of the total. The category notes say so. |

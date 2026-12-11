@@ -41,7 +41,7 @@ flowchart LR
 |---|---|---|---|
 | `name` | yes | any text, Bangla allowed | Shown on the scoreboard; unique within the module |
 | `repo` | yes | `owner/name` or `https://github.com/owner/name` | Must be **public** |
-| `project` | yes | a key from the module's `module.yml` | HR: `project-1` (junior), `project-2` (mid), `project-3` (senior) |
+| `project` | yes | a key from the module's `module.yml` | HR: `project-1`, `project-2`, `project-3` |
 | `track` | no | `code`, `design`, `service-desk` | Default `code` |
 | `stack` | code track, one app | one name from [the list](#2-permitted-stack-names), or a list `[node, react]` | The app is at the repo root |
 | `parts` | code track, several apps | list of `{ path, stack }` | `path` is the folder from the repo root |
@@ -92,11 +92,11 @@ is not listed can be added there by the trainer.
 
 ## 3. Which projects need what
 
-| Project | Level | Must include | Typical shape |
-|---|---|---|---|
-| `project-1` Leave Management | Junior | Back end with REST API and database; a simple web page is optional | `stack: node` or `parts: api + web` |
-| `project-2` Recruitment | Mid | Back end with REST API and database; public job pages and an HR screen | `parts: api + web` |
-| `project-3` Fleet Management | Senior | Back end with REST API, versioned mobile API, rules and letters; **no app** | `stack: go` (or any back end) |
+| Project | Must include | Typical shape |
+|---|---|---|
+| `project-1` Leave Management | Back end with REST API and database; a simple web page is optional | `stack: node` or `parts: api + web` |
+| `project-2` Recruitment | Back end with REST API and database; public job pages and an HR screen | `parts: api + web` |
+| `project-3` Fleet Management | Back end with REST API, versioned mobile API, rules and letters; **no app** | `stack: go` (or any back end) |
 
 Every code project also needs (checked automatically): BMAD installed, the `aidlc-docs/` documents filled in,
 `README.md`, tests, and an OpenAPI document for the back end.
@@ -105,7 +105,7 @@ Every code project also needs (checked automatically): BMAD installed, the `aidl
 
 ## 4. Examples by project and stack
 
-**Junior, one Node.js app at the root**
+**Project 1, one Node.js app at the root**
 ```yaml
   - name: Learner One
     repo: learner-one/hr-leave
@@ -113,7 +113,7 @@ Every code project also needs (checked automatically): BMAD installed, the `aidl
     stack: node
 ```
 
-**Junior, Laravel API with a Vue page in folders**
+**Project 1, Laravel API with a Vue page in folders**
 ```yaml
   - name: Learner Two
     repo: learner-two/hr-leave
@@ -123,7 +123,7 @@ Every code project also needs (checked automatically): BMAD installed, the `aidl
       - { path: web, stack: vue }
 ```
 
-**Mid, ASP.NET Core API with an Angular front end**
+**Project 2, ASP.NET Core API with an Angular front end**
 ```yaml
   - name: Learner Three
     repo: https://github.com/learner-three/hr-recruitment
@@ -133,7 +133,7 @@ Every code project also needs (checked automatically): BMAD installed, the `aidl
       - { path: frontend, stack: angular }
 ```
 
-**Mid, Django API with a Next.js front end, on a branch**
+**Project 2, Django API with a Next.js front end, on a branch**
 ```yaml
   - name: Learner Four
     repo: learner-four/recruitment
@@ -144,7 +144,7 @@ Every code project also needs (checked automatically): BMAD installed, the `aidl
       - { path: client, stack: nextjs }
 ```
 
-**Senior, Go API only**
+**Project 3, Go API only**
 ```yaml
   - name: Learner Five
     repo: learner-five/hr-fleet
@@ -152,7 +152,7 @@ Every code project also needs (checked automatically): BMAD installed, the `aidl
     stack: golang
 ```
 
-**Senior, Spring Boot API with Playwright API tests in a folder**
+**Project 3, Spring Boot API with Playwright API tests in a folder**
 ```yaml
   - name: Learner Six
     repo: learner-six/fleet-platform

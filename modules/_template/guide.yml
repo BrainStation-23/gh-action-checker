@@ -1,14 +1,14 @@
 # The stories of this module, for the candidate guide (docs/guide.html), the question paper (docs/paper.html and its
 # PDF, Excel and text downloads) and problem-statements.md, which scripts/site_data.py writes from this file.
-# project: the key in module.yml, whose brief is projects/<key>/brief.md. Level and time come from module.yml.
+# project: the key in module.yml, whose brief is projects/<key>/brief.md. Time comes from module.yml.
 # Until a story is written, the guide shows the project's title from module.yml.
 # Each story is a brief as a product owner receives it. The learner turns it into BRD, PRD, epics, user stories with
-# acceptance criteria and QA checkpoints with BMAD, so never write those here. Junior: explain the most, add start
-# and an example per need. Mid: balanced. Senior: short, few examples, more left to decide.
+# acceptance criteria and QA checkpoints with BMAD, so never write those here. Project 1: explain the most, add start
+# and an example per need. Project 2: balanced. Project 3: short, few examples, more left to decide.
 #   who      who uses it          problem  the pain, in one sentence (the guide's cover)
 #   story    the brief: the business, what went wrong, what they ask for; every person and company invented (Acme)
 #   task     what to build and what it must include
-#   start    optional: how to begin, for the levels that need it
+#   start    optional: how to begin, for the projects that need it
 #   needs    what the business asks for, one plain sentence each; an example where it helps
 #   ui       how it should feel to use (or, with no screen, how the API and the letters should read)
 #   decide   open questions the learner answers in the SRS     out  what not to build
@@ -22,7 +22,7 @@ stories:
       - Two or three things that went wrong, each one a rule or an edge case in disguise.
       - What the owner asks for now.
     task: What to build, and what it must include (a REST API with a database, a screen...).
-    start: Where to begin and which epics to expect (junior and mid only).
+    start: Where to begin and which epics to expect (projects 1 and 2 only).
     needs:
       - text: One thing the business needs, in one plain sentence.
         example: One case that shows it.

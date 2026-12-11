@@ -143,7 +143,7 @@ def _doc(root: Path, path: str, level: str = "") -> dict[str, str] | None:
     if not file.is_file():
         return None
     text = file.read_text(encoding="utf-8")
-    # The guide names no level, so a brief's title drops its "(Junior)" style mark.
+    # The guide names no level, so a brief's title drops its "(Level 1)" style mark.
     return {"path": path, "text": text.replace(f" ({level})", "", 1) if level else text}
 
 
@@ -165,7 +165,7 @@ def _guide(modules: list[Module], root: Path) -> dict[str, Any]:
         known = {str(story.get("project")): story for story in own.get("stories") or [] if isinstance(story, dict)}
         stories = []
         for key, title in module.projects.items():
-            # A story not written yet shows its project's title, without the "Junior: " style level prefix.
+            # A story not written yet shows its project's title, without a "Level 1: " style prefix.
             story = dict(known.get(key) or {"project": key, "title": title.split(": ", 1)[-1]})
             story["level"] = module.level_of(key)
             time = re.search(r"\((about [^)]+)\)", title)

@@ -171,9 +171,9 @@ gh-action-checker/
 │   └── hr/
 │       ├── module.yml                title, week, active, project sets, module settings
 │       ├── projects/
-│       │   ├── project-1/brief.md    junior brief
-│       │   ├── project-2/brief.md    mid brief
-│       │   └── project-3/brief.md    senior brief
+│       │   ├── project-1/brief.md    project 1 brief
+│       │   ├── project-2/brief.md    project 2 brief
+│       │   └── project-3/brief.md    project 3 brief
 │       ├── problem-statements.md     the question paper as markdown, written from guide.yml
 │       ├── guide.yml                 the stories for the candidate guide (no level, no stack)
 │       ├── submissions.yml           the learners of this module
@@ -419,7 +419,7 @@ flowchart LR
 | Result status | one of `pass`, `partial`, `fail`, `na` | `na` = does not apply |
 | Saved results | `modules/<key>/results/<id>.json` | `{"fingerprint": "…", "head": "<commit>", "checks": {…}}` |
 | Report | `modules/<key>/reports/<id>.md` | linked from the learner's name |
-| Site rows | `modules/<key>/site.json`: module title, week, projects, `updated`, `run`, `levels`, `scoring` (the rules), and per learner `level`, `passed`, `needs`, `should`, `earned`, `total`, `percent`, `band`, `marks`, every check with its items | `{"id": "hr--learner-one", "level": "Junior", "passed": false, "needs": ["Lint"], "earned": 70, "total": 90, "percent": 77.8, "band": "Good", …}` |
+| Site rows | `modules/<key>/site.json`: module title, week, projects, `updated`, `run`, `levels`, `scoring` (the rules), and per learner `level`, `passed`, `needs`, `should`, `earned`, `total`, `percent`, `band`, `marks`, every check with its items | `{"id": "hr--learner-one", "passed": false, "needs": ["Lint"], "earned": 70, "total": 90, "percent": 77.8, "band": "Good", …}` |
 | Site data | `docs/data/site.js`: `window.GAC = {results: {generated, modules: [site rows, active first]}, scoring, glossary, steps, guide}` | read by every page's scripts |
 | Scoring rules | `config/scoring.yml` (module override: `scoring:` in `module.yml`); copied into `site.js` | read by `scripts/scoring.py`, how-it-works and the guide |
 | Page steps | `config/site/how-it-works.json`: one entry per stop of the map (title, what, steps, facts) | read by `docs/assets/js/how-it-works.js` |

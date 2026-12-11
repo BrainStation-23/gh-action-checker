@@ -1,9 +1,9 @@
 # The stories of this module, for the candidate guide (docs/guide.html), the question paper (docs/paper.html and its
 # PDF, Excel and text downloads) and problem-statements.md, which scripts/site_data.py writes from this file.
-# project: the key in module.yml, whose brief is projects/<key>/brief.md. Level and time come from module.yml.
+# project: the key in module.yml, whose brief is projects/<key>/brief.md. Time comes from module.yml.
 # Each story is a brief as a product owner receives it. The learner turns it into BRD, PRD, epics, user stories with
-# acceptance criteria and QA checkpoints with BMAD, so the brief never writes those for them. The junior brief
-# explains the most, the mid brief is balanced, the senior brief is short and leaves more to decide.
+# acceptance criteria and QA checkpoints with BMAD, so the brief never writes those for them. The project 1 brief
+# explains the most, the project 2 brief is balanced, the project 3 brief is short and leaves more to decide.
 #   who      who uses it          problem  the pain, in one sentence (the guide's cover)
 #   story    the brief: the business, what went wrong, what they ask for; every person and company invented
 #   task     what to build and what it must include
