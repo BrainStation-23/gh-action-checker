@@ -25,7 +25,7 @@ moment a learner sees their result. For setup steps, see [README.md](README.md).
 |---|---|
 | **No server** | Everything runs on GitHub-hosted runners, triggered by GitHub Actions. State lives in git. |
 | **Nothing in learner repos** | The checker clones learner repos read-only; learners add no workflow, token or file for it. |
-| **Configuration over code** | Every limit is a setting (`config/settings.conf`); every stack is data (`config/stacks.yml`); every module is a folder. |
+| **Configuration over code** | Every limit is a setting (`config/settings.conf`); every stack is data (`config/stacks.yml`); every mark and category is data (`config/scoring.yml`); every module is a folder. |
 | **One result per check** | Each check writes one small JSON file. The scoreboard is built only from those files. |
 | **Untrusted code stays powerless** | Jobs that run learner code have a read-only token and no secrets. Only the scoreboard job writes, and it runs no learner code. |
 | **Fail loudly, keep going** | A broken learner entry is reported on the scoreboard; the other learners still run. |
@@ -71,6 +71,7 @@ flowchart LR
   subgraph wf[".github/workflows"]
     CA["check-all.yml<br/>plan → scan, test, codeql, sonar → scoreboard"]
     NM["new-module.yml<br/>form → new module folder"]
+    SD["site.yml<br/>docs and guide changed → site data"]
   end
   TC[".github/actions/toolchain<br/>installs language runtimes"]
 
@@ -83,12 +84,13 @@ flowchart LR
     TST["test_check.py + test_report.py<br/>tests per part, counts"]
     SCN["scan_tools.py<br/>lint per linter, security per tool"]
     REP["report.py<br/>one report per learner"]
-    AID["aidlc_check.py<br/>AI-DLC, BMAD, docs"]
+    AID["aidlc_check.py<br/>AI-DLC, BMAD, docs, ignore files"]
     DOC["docker_check.py"]
     COV["coverage.py"]
     SON["sonar.py"]
     SCO["scoreboard.py"]
     NEW["new_module.py"]
+    SIT["site_data.py<br/>site.js for docs/"]
   end
 
   CA --> MAT
@@ -96,6 +98,8 @@ flowchart LR
   CA --> SCO
   CA --> TC
   NM --> NEW
+  SD --> SIT
+  SCO --> SIT
   MAT --> SUB
   CHK --> SUB
   SCO --> SUB
@@ -117,6 +121,7 @@ flowchart LR
 |---|---|---|---|
 | `check-all.yml` | Orchestrates a run: triggers, jobs, permissions, artifacts | everything below | scoreboards (through `scoreboard.py`) |
 | `new-module.yml` | Creates a module from a browser form | `modules/_template/` | `modules/<key>/`, one commit |
+| `site.yml` | Rebuilds the site's data when a file it shows changes (guide, briefs, README, submission format...); checks nobody | `config/guide.yml`, each module's `guide.yml`, `config/site/`, the markdown files | `docs/data/site.js`, each `problem-statements.md`, one commit |
 | `toolchain` action | Installs only the runtimes a learner's stacks need | versions from `matrix.py` | the runner |
 | `config.py` | Merges the four settings layers; rejects unknown keys | `config/settings.conf`, repo Variables, env | nothing |
 | `submissions.py` | Reads modules and learner entries, validates them, resolves stacks | `modules/*/module.yml`, `submissions.yml`, `config/stacks.yml` | nothing |
@@ -127,7 +132,10 @@ flowchart LR
 | `test_report.py` | Reads passed, failed and skipped tests from each stack's output, or JUnit XML | test output | counts |
 | `scan_tools.py` | MegaLinter (flavour per stack, result per linter), Gitleaks, Trivy, Semgrep (result per tool) | `work/` | items for lint and security |
 | `report.py` | Writes one detailed report per learner | results | `modules/*/reports/<id>.md` |
-| `aidlc_check.py` | Documents: AI-DLC files, template lines, BMAD, diagrams, stories, README, OpenAPI | `work/aidlc-docs/`, `work/README.md` | a report |
+| `scoring.py` | Marks per item, categories, partial share, total, percent, band and passed or not | results, `config/scoring.yml`, module `scoring:` | marks and a summary per learner |
+| `site_data.py` | Writes each module's rows for the site and joins them with the scoring rules, glossary, steps and guide into one script; keeps the old time stamp when nothing changed, so a quiet run commits nothing; runs by hand too | scoreboard rows, `config/scoring.yml`, `config/guide.yml`, `config/site/`, module `guide.yml` | `modules/*/site.json`, `docs/data/site.js` |
+| `docs/` | The site (results, how it works, candidate guide): static HTML, CSS and classic scripts, no build step, no outside script; works from disk too | `docs/data/site.js` | the pages GitHub Pages serves |
+| `aidlc_check.py` | Documents: AI-DLC files, template lines, BMAD, diagrams, stories, README, ignore files, OpenAPI | `work/aidlc-docs/`, `work/README.md` | a report |
 | `docker_check.py` | Compose and Dockerfile validity, build, optional start and URL check | `work/` | a report |
 | `coverage.py` | Finds and reads coverage reports (lcov, Cobertura, JaCoCo, Clover, OpenCover, Go) | `work/` | a percentage |
 | `sonar.py` | Optional SonarCloud project, scan and quality gate | `work/`, coverage files | a report |
@@ -163,23 +171,39 @@ gh-action-checker/
 │   └── hr/
 │       ├── module.yml                title, week, active, project sets, module settings
 │       ├── projects/
-│       │   ├── project-1/brief.md    junior brief
-│       │   ├── project-2/brief.md    mid brief
-│       │   └── project-3/brief.md    senior brief
-│       ├── problem-statements.md     the three tasks told as stories
+│       │   ├── project-1/brief.md    project 1 brief
+│       │   ├── project-2/brief.md    project 2 brief
+│       │   └── project-3/brief.md    project 3 brief
+│       ├── problem-statements.md     the question paper as markdown, written from guide.yml
+│       ├── guide.yml                 the stories for the candidate guide (no level, no stack)
 │       ├── submissions.yml           the learners of this module
 │       ├── SCOREBOARD.md             results (bot)
-│       └── scoreboard.csv            results for a spreadsheet (bot)
+│       ├── scoreboard.csv            results for a spreadsheet (bot)
+│       └── site.json                 this module's rows for the results site (bot)
+│
+├── docs/                             the results site (GitHub Pages, folder /docs)
+│   ├── index.html                    results page
+│   ├── how-it-works.html             visual map of a run
+│   ├── guide.html                    candidate guide
+│   ├── paper.html                    question paper with PDF, Excel, text and Markdown downloads
+│   ├── read.html                     reader for the repo's markdown files (briefs, submission format, guides)
+│   ├── data/site.js                  results, scoring, glossary, steps and guide in one script (bot)
+│   └── assets/                       css/ (base.css shared, one file per page), js/ (icons.js, site.js, dom.js and
+│                                     glossary.js shared, results/ modules, how-it-works.js, guide.js, markdown.js, diagram.js, read.js)
 │
 ├── config/
 │   ├── settings.conf                 every rule and its default (public, no secrets)
-│   └── stacks.yml                    per stack: aliases, toolchain, install, test, CodeQL language, runner
+│   ├── stacks.yml                    per stack: aliases, toolchain, install, test, CodeQL language, runner
+│   ├── scoring.yml                   items, marks, categories (must, should, good), partial, bands
+│   ├── guide.yml                     candidate guide: the path, dos and don'ts for every module, links
+│   └── site/                         glossary.json and how-it-works.json for the site
 │
 ├── scripts/                          the checker's logic (Python, standard library + PyYAML)
 │
 ├── .github/
 │   ├── workflows/check-all.yml       the checking pipeline
 │   ├── workflows/new-module.yml      module creation from the browser
+│   ├── workflows/site.yml            site data after a docs or guide change
 │   └── actions/toolchain/            composite action for language runtimes
 │
 ├── starter/                          what learners copy into their own repo
@@ -236,8 +260,9 @@ sequenceDiagram
   Trainer->>Checker: write briefs, problem statements, deadline
   Trainer-->>Learner: starter/ + brief
   Learner->>LRepo: create public repo, copy starter, install BMAD
-  Learner->>LRepo: BMAD: requirement analysis, BRD, PRD, SRS, stories
-  Learner->>LRepo: AI-DLC: design, ERD, code, tests
+  Learner->>LRepo: start with AI-DLC ("Using AI-DLC, ...")
+  Learner->>LRepo: BMAD inside AI-DLC: requirement analysis, BRD, PRD, SRS, stories
+  Learner->>LRepo: AI-DLC: plan, design, ERD, code, tests
   Learner->>LRepo: fill in SUBMISSION.md
   Learner-->>Trainer: repo link
   Trainer->>Checker: copy its YAML block into submissions.yml
@@ -272,9 +297,9 @@ flowchart LR
 ```mermaid
 flowchart TB
   A([Get brief and starter]) --> B[Create public repo,<br/>copy starter]
-  B --> C[Install BMAD]
-  C --> D[Business documents with BMAD<br/>analysis · BRD · PRD · SRS · stories]
-  D --> E[Technical stages with AI-DLC<br/>plan · architecture · ERD]
+  B --> C[Install BMAD,<br/>start with AI-DLC]
+  C --> D[AI-DLC requirement and story stages,<br/>documents by BMAD agents<br/>analysis · BRD · PRD · SRS · stories]
+  D --> E[AI-DLC technical stages<br/>plan · architecture · ERD]
   E --> F[Build and test<br/>validation and edge cases]
   F --> G[README · OpenAPI · lint · audit]
   G --> H[Push]
@@ -382,6 +407,8 @@ flowchart LR
   K["modules/&lt;key&gt;/results/&lt;id&gt;.json<br/>saved results"] --> I
   I --> K
   I --> J["modules/&lt;key&gt;/SCOREBOARD.md, scoreboard.csv<br/>modules/&lt;key&gt;/reports/&lt;id&gt;.md<br/>SCOREBOARD.md"]
+  I --> S["modules/&lt;key&gt;/site.json<br/>docs/data/site.js"]
+  S --> P["docs/index.html, how-it-works.html, guide.html, paper.html<br/>on GitHub Pages"]
 ```
 
 | File | Format | Example |
@@ -392,6 +419,12 @@ flowchart LR
 | Result status | one of `pass`, `partial`, `fail`, `na` | `na` = does not apply |
 | Saved results | `modules/<key>/results/<id>.json` | `{"fingerprint": "…", "head": "<commit>", "checks": {…}}` |
 | Report | `modules/<key>/reports/<id>.md` | linked from the learner's name |
+| Site rows | `modules/<key>/site.json`: module title, week, projects, `updated`, `run`, `levels`, `scoring` (the rules), and per learner `level`, `passed`, `needs`, `should`, `earned`, `total`, `percent`, `band`, `marks`, every check with its items | `{"id": "hr--learner-one", "passed": false, "needs": ["Lint"], "earned": 70, "total": 90, "percent": 77.8, "band": "Good", …}` |
+| Site data | `docs/data/site.js`: `window.GAC = {results: {generated, modules: [site rows, active first]}, scoring, glossary, steps, guide}` | read by every page's scripts |
+| Scoring rules | `config/scoring.yml` (module override: `scoring:` in `module.yml`); copied into `site.js` | read by `scripts/scoring.py`, how-it-works and the guide |
+| Page steps | `config/site/how-it-works.json`: one entry per stop of the map (title, what, steps, facts) | read by `docs/assets/js/how-it-works.js` |
+| Guide | `config/guide.yml` (title, lede, path, rules: must, must_not, should, should_not, good, yours, each `{text, example}`; links) plus `modules/<key>/guide.yml` (stories: project, title, who, problem, done, decide; optional rules) | read by `docs/assets/js/guide.js` |
+| Reader files | `docs:` in `config/guide.yml` plus every brief, bundled as `guide.docs` (`{key: {path, text}}`, key = the path in lower case with dashes; a brief's title drops its level) | read by `docs/assets/js/read.js` at `read.html?doc=<key>` |
 | CodeQL result | one file per language | `codeql-javascript.json` |
 | SonarCloud project | `<SONAR_PROJECT_PREFIX>_<id>` | `gac_hr--learner-one` |
 
@@ -433,17 +466,25 @@ stateDiagram-v2
   Missing --> [*]
 ```
 
-| State | Mark | Counts in score |
+| State | Mark | Earns (default `partial: ratio`) |
 |---|---|---|
-| pass | ✅ | 1 |
-| partial | 🟡 | ½ (unit tests by part, lint by linter, security by tool, quality by tool) |
+| pass | ✅ | all the item's marks |
+| partial | 🟡 | the share of its parts that passed (unit tests by part, lint by linter, security by tool, quality by tool, AI-DLC by item) |
 | fail | ❌ | 0 |
-| na | n/a | no |
+| na | n/a | left out of the total |
 | missing | ⚠️ | 0 |
 
-**Score** = points ÷ checks that apply. The quality column combines complexity, duplication and every CodeQL
-language: ✅ when all pass, 🟡 when some pass, ⚠️ when one did not finish. The AI-DLC check is a gate: ✅ or ❌,
-with every item in the report.
+`scripts/scoring.py` turns the check results the jobs already wrote into **marks**, following `config/scoring.yml`
+(a module's `scoring:` block in `module.yml` overrides it):
+
+- each **item** reads one check, or only some of its parts (`only` / `except` by part name: BMAD and Gitleaks are
+  items of their own this way), and is worth its `marks`;
+- each item has a **category**; every item of a category with `required: true` (default: `must`) must be a full
+  pass for the learner to pass, `should` items are listed as next to fix, `good` items only add marks;
+- **total** = marks earned ÷ marks of the items that apply, as a percent, with a **band** from `bands`.
+
+The scoreboard, the reports, the CSV and the results site all read the same summary, and each module's
+`site.json` carries its rules, so the site draws whatever items and categories the file lists.
 
 ---
 

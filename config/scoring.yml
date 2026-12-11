@@ -1,0 +1,92 @@
+# How check results become marks, a category per item and the pass decision. Change this file (or a module's
+# `scoring:` block in modules/<key>/module.yml, which wins) to change the rules: no code change is needed. Read by
+# scripts/scoring.py; the scoreboards, the reports and the results site all follow it.
+
+# The five results a check can end in, in the order the charts stack them.
+statuses:
+  pass: { title: Pass, mark: "✅" }
+  partial: { title: Partial, mark: "🟡" }
+  fail: { title: Fail, mark: "❌" }
+  missing: { title: No result, mark: "⚠️" }
+  na: { title: Not counted, mark: "n/a" }
+
+# What an item's category means. `required: true` makes every item of the category needed, in full, to pass.
+# tone picks the colour on the results site: red, amber, blue, green or grey.
+categories:
+  must: { title: Must pass, required: true, tone: red, note: Needed in full to pass. }
+  should: { title: Should pass, required: false, tone: amber, note: Never needed to pass; listed as next to fix. }
+  good: { title: Good to have, required: false, tone: blue, note: Never needed to pass; earns marks when it passes. }
+
+# How much a partial result earns. ratio: the share of its parts that passed (2 of 3 linters clean = 66.7%);
+# half: always 50%; none: nothing. An item can set its own `partial`.
+partial: ratio
+
+# Every marked item. check: the job result it reads (aidlc, lint, test, security, docker, quality, sonar).
+# only / except: count just these parts of the check, or all but these (by part name). marks: what it is worth
+# when it passes. An item whose check does not apply to the learner's track is left out of the total.
+items:
+  - key: aidlc
+    title: AI-DLC and docs
+    short: AI-DLC
+    check: aidlc
+    except: [BMAD]
+    category: must
+    marks: 20
+  - key: bmad
+    title: BMAD
+    short: BMAD
+    check: aidlc
+    only: [BMAD]
+    category: must
+    marks: 5
+  - key: lint
+    title: Lint
+    short: Lint
+    check: lint
+    category: must
+    marks: 15
+  - key: test
+    title: Unit tests
+    short: Tests
+    check: test
+    category: must
+    marks: 20
+  - key: secrets
+    title: No secrets
+    short: Secrets
+    check: security
+    only: [gitleaks]
+    category: must
+    marks: 5
+  - key: vulnerabilities
+    title: Dependencies and risky code
+    short: Vulns
+    check: security
+    except: [gitleaks]
+    category: good
+    marks: 10
+  - key: quality
+    title: Code quality
+    short: Quality
+    check: quality
+    category: good
+    marks: 15
+  - key: docker
+    title: Docker
+    short: Docker
+    check: docker
+    category: good
+    marks: 5
+  - key: sonar
+    title: SonarCloud
+    short: Sonar
+    check: sonar
+    category: good
+    marks: 5
+
+# Grade bands by percent of the marks that apply, highest first.
+bands:
+  - { min: 85, title: Excellent, tone: green }
+  - { min: 70, title: Good, tone: blue }
+  - { min: 50, title: Fair, tone: amber }
+  - { min: 0, title: Needs work, tone: red }

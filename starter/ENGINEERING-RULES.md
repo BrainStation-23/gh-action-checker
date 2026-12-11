@@ -11,6 +11,10 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
 - Early return instead of nested `if`; no magic numbers or strings (named constants or configuration).
 - No copy-paste: the checker flags more than 5% duplicated code.
 - Comments explain *why*, never *what*; no commented-out code; no `TODO` left in the final submission.
+- Should not: comments that repeat the code, or documents nobody asked for. The documents the brief and this
+  starter list are enough; no extra notes, summaries or change logs.
+- Should not: a screen that looks machine-made (filler text, random gradients, emoji for icons, a different style
+  on every page). Real labels, one font, one spacing scale.
 - Format with your stack's formatter before every commit.
 
 ### Structure
@@ -29,8 +33,12 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
 ### Tests
 - Every business rule in the brief (`*-BR-*`) has at least one unit test; name tests after the behaviour.
 - Arrange, act, assert; one behaviour per test; no test depends on another or on the clock or network.
-- API tests for each role's allowed and refused actions; end-to-end tests for the main journeys.
-- Coverage targets: junior 60%, mid 70%, senior 80% of business logic. Write a coverage report (formats below).
+- Should: API tests for each role's allowed and refused actions (call each endpoint once with good input and once
+  with bad: `201`, then `422`).
+- Should: UI (end-to-end) tests for the main journeys, written with a browser test tool from the permitted list
+  (`playwright`, `cypress`), in their own folder listed as a part in `SUBMISSION.md`
+  (`- { path: e2e, stack: playwright }`). Once listed, the checker runs them with the unit tests, so keep them green.
+- Coverage targets: project 1 60%, project 2 70%, project 3 80% of business logic. Write a coverage report (formats below).
 
 ### Security (OWASP Top 10)
 - Parameterised queries or the ORM; never build SQL from strings.
@@ -43,10 +51,16 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
   after deletion: if it happens, tell the trainer and rotate the secret.
 
 ### Git
-- Commit small and often with clear messages (`feat: apply for leave`, `fix: overlap check`, `test: …`, `docs: …`).
+- Must: every commit message starts with its type: `feat:`, `fix:`, `refactor:`, `docs:`, `test:` or `chore:`
+  (`feat: apply for leave`, `fix: overlap check`). Commit small and often.
+- Must not: an AI tool as co-author. No `Co-Authored-By:` line naming an AI tool; you are the author.
 - Commit the lock file (`package-lock.json`, `composer.lock`, `poetry.lock` or `uv.lock`, `go.sum`, `Cargo.lock`,
   `pubspec.lock`, `packages.lock.json`).
-- `.gitignore` keeps out dependencies, builds, IDE files and secrets (the starter one covers every stack).
+- Must: keep the starter's `.gitignore`: it keeps out secrets, dependencies, builds, IDE files and AI tool folders
+  (`.claude/`, `.cursor/`, `.agents/`, local skills and settings). Never commit one of those folders; if one
+  slipped in, `git rm -r --cached .claude` and commit.
+- Must: a `.dockerignore` beside each Dockerfile (start from the starter's): at least `.git` and `.env`, so the
+  image holds no history or secrets. The checker tests all three.
 
 ## 2. Per stack
 

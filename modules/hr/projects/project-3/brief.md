@@ -1,4 +1,4 @@
-# HR module · Project 3 (Senior): Fleet Management with Rule-Based HR Letters and a Mobile API
+# HR module · Project 3: Fleet Management with Rule-Based HR Letters and a Mobile API
 
 **Time:** about 3 hours, with AI assistance.
 **Goal:** vehicles and drivers with expiry dates, trips started and ended from a mobile API, and a small rule
