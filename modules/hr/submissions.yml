@@ -16,15 +16,12 @@
 #
 # Order of test commands: install/test here > the repo's Makefile (install, test) > config/stacks.yml defaults.
 
-# Learners from the trainer's list (employee id, name, project). Entries with skip: true are not checked yet:
-# after a learner submits, set repo (owner/name), stack (or parts) and track, then remove the skip line.
+# Learners from the trainer's list (employee id, name, project). Learners who have not submitted yet are
+# commented out below: after a submission, uncomment the entry and set repo (owner/name), stack (or parts), track.
 submissions:
-  - name: Rakibul Islam (BS1506)
-    repo: owner/repo # fill in after the submission
-    project: project-2
-    track: code
-    # stack: fill in after the submission
-    skip: true
+  # - name: Rakibul Islam (BS1506)
+  #   project: project-2
+  #   track: code
 
   - name: Md. Tareq Haider (BS1253)
     repo: TareqHaider93/FleetManagement
@@ -33,12 +30,9 @@ submissions:
     parts:
       - { path: src/api, stack: dotnet }
 
-  - name: Md. Sazzad Hossain (BS0294)
-    repo: owner/repo # fill in after the submission
-    project: project-3
-    track: code
-    # stack: fill in after the submission
-    skip: true
+  # - name: Md. Sazzad Hossain (BS0294)
+  #   project: project-3
+  #   track: code
 
   - name: Fuad Hasan (BS0848)
     repo: fuadwasi/AcmeLogistics_FleetnHR
@@ -58,26 +52,17 @@ submissions:
       - { path: web, stack: angular }
       - { path: e2e, stack: playwright }
 
-  - name: Kashfia Jashim (BS1315)
-    repo: owner/repo # fill in after the submission
-    project: project-3
-    track: code
-    # stack: fill in after the submission
-    skip: true
+  # - name: Kashfia Jashim (BS1315)
+  #   project: project-3
+  #   track: code
 
-  - name: Mohsina Tabassum Rifa (BS1704)
-    repo: owner/repo # fill in after the submission
-    project: project-2
-    track: code
-    # stack: fill in after the submission
-    skip: true
+  # - name: Mohsina Tabassum Rifa (BS1704)
+  #   project: project-2
+  #   track: code
 
-  - name: Mahmudul Hassan Mafi (BS2180)
-    repo: owner/repo # fill in after the submission
-    project: project-1
-    track: code
-    # stack: fill in after the submission
-    skip: true
+  # - name: Mahmudul Hassan Mafi (BS2180)
+  #   project: project-1
+  #   track: code
 
   - name: Md. Mostafizur Rahman (BS2193)
     repo: mostafiz2025/leave-management-system
