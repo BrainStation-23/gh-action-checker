@@ -1,0 +1,111 @@
+# Md Sefat Ahmed (BS2234) acme-leave · HR module
+
+[Back to the scoreboard](../SCOREBOARD.md) · ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not counted
+
+| Repo | Commit | Project | Level | Track | Stacks | Result | Marks |
+|---|---|---|---|---|---|---|---|
+| [SeFatAhMed1848/acme-leave](https://github.com/SeFatAhMed1848/acme-leave) | `496593d` | Leave Management (about 2 hours) | - | code | node (api), react (web), playwright (e2e) | ❌ not passed | 58.4/90 (64.9%, Fair) |
+
+## Marks
+
+Not passed yet: needs AI-DLC and docs, Lint, Unit tests.
+
+| Item | Category | Result | Earned | Of | Share | Detail |
+|---|---|---|---|---|---|---|
+| AI-DLC and docs | Must pass | 🟡 | 11.4 | 20 | 57% | AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills |
+| BMAD | Must pass | ✅ | 5 | 5 | 100% | installed in _bmad/, agent named in 7 business doc(s) |
+| Lint | Must pass | 🟡 | 12 | 15 | 80% | 12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1) |
+| Unit tests | Must pass | ❌ | 0 | 20 | 0% | 0/1 part(s) passed, no coverage report |
+| No secrets | Must pass | ✅ | 5 | 5 | 100% | no secrets in the whole git history |
+| Dependencies and risky code | Good to have | ✅ | 10 | 10 | 100% | no fixable HIGH,CRITICAL dependency and config issues; no risky code patterns |
+| Code quality | Good to have | ✅ | 15 | 15 | 100% | complexity: 2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous); duplication: 1.4% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 10 warning(s), 0 note(s) |
+| Docker | Good to have | n/a | - | - | - | not dockerized (runs without Docker) |
+| SonarCloud | Good to have | n/a | - | - | - | SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false) |
+| **Total** | - | - | **58.4** | **90** | **64.9%** | Fair |
+
+## All checks
+
+| Check | Result | Detail |
+|---|---|---|
+| AI-DLC, BMAD and docs | ❌ | 9/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills |
+| Lint | 🟡 | 12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1) |
+| Unit tests | ❌ | 0/1 part(s) passed, no coverage report |
+| Security | ✅ | clean: gitleaks, trivy, semgrep |
+| Docker | n/a | not dockerized (runs without Docker) |
+| Code quality | ✅ | complexity: 2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous); duplication: 1.4% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 10 warning(s), 0 note(s) |
+| SonarCloud | n/a | SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false) |
+
+## Unit tests by stack
+
+| Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time | Why |
+|---|---|---|---|---|---|---|---|---|
+| node, react, playwright (Makefile) | node, react, playwright | ❌ | - | - | - | - | 8s | install failed: `make install` (exit 2) |
+
+## Lint by linter
+
+Full MegaLinter output: the `lint-report` artifact of the run.
+
+| Item | Result | Detail |
+|---|---|---|
+| CSS_STYLELINT | ❌ | 74 error(s) in 1 file(s) |
+| HTML_DJLINT | ❌ | 2 error(s) in 1 file(s) |
+| TYPESCRIPT_STANDARD | ❌ | 1 error(s) in 14 file(s) |
+| API_SPECTRAL | ✅ | 0 error(s) in 1 file(s) |
+| HTML_HTMLHINT | ✅ | 0 error(s) in 1 file(s) |
+| JSON_JSONLINT | ✅ | 0 error(s) in 8 file(s) |
+| JSON_PRETTIER | ✅ | 0 error(s) in 8 file(s) |
+| JSON_V8R | ✅ | 0 error(s) in 8 file(s) |
+| MARKDOWN_MARKDOWNLINT | ✅ | 1 error(s) in 4 file(s) |
+| MARKDOWN_MARKDOWN_LINK_CHECK | ✅ | 0 error(s) in 4 file(s) |
+| MARKDOWN_MARKDOWN_TABLE_FORMATTER | ✅ | 1 error(s) in 4 file(s) |
+| REPOSITORY_GIT_DIFF | ✅ | 0 error(s) |
+| YAML_PRETTIER | ✅ | 1 error(s) in 1 file(s) |
+| YAML_V8R | ✅ | 0 error(s) in 1 file(s) |
+| YAML_YAMLLINT | ✅ | 0 error(s) in 1 file(s) |
+
+## Security by tool
+
+| Item | Result | Detail |
+|---|---|---|
+| gitleaks | ✅ | no secrets in the whole git history |
+| trivy | ✅ | no fixable HIGH,CRITICAL dependency and config issues |
+| semgrep | ✅ | no risky code patterns |
+
+## AI-DLC, BMAD and docs, item by item
+
+| Item | Result | Detail |
+|---|---|---|
+| AI-DLC files | ❌ | missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md |
+| requirements | ❌ | no inception/**/requirements*.md |
+| questions answered | ❌ | no question file with [Answer]: tags |
+| stories and acceptance criteria | ❌ | 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion) |
+| construction records | ❌ | nothing under construction/ yet |
+| ignore files | ❌ | .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills |
+| aidlc-docs folder | ✅ | aidlc-docs/ found |
+| BMAD | ✅ | installed in _bmad/, agent named in 7 business doc(s) |
+| state file | ✅ | aidlc-state.md shows progress |
+| design or plan | ✅ | aidlc-docs/inception/user-stories/user-stories.md |
+| design sections | ✅ | architecture and data model headings found |
+| diagrams | ✅ | architecture, data-model drawn |
+| audit log | ✅ | audit.md found |
+| README | ✅ | 248 words, setup, usage and tests covered |
+| API docs | ✅ | docs/api/openapi.yaml |
+
+## Code quality
+
+| Tool | Result | Detail |
+|---|---|---|
+| codeql-javascript-typescript | ✅ | 0 error(s), 10 warning(s), 0 note(s) |
+| complexity | ✅ | 2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous) |
+| duplication | ✅ | 1.4% duplicated lines (allowed 5%) |
+
+Functions above the complexity limit:
+
+| Where | Measure |
+|---|---|
+| web/src/App.tsx:103: | App has 440 NLOC, 39 CCN, 1739 token, 0 PARAM, 934 length, 0 ND |
+| api/src/app.ts:451: | (anonymous) has 65 NLOC, 16 CCN, 464 token, 2 PARAM, 137 length, 0 ND |
+
+## Docker
+
+n/a not dockerized (runs without Docker)
