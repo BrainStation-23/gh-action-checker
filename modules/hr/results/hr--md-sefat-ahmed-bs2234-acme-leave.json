@@ -1,0 +1,255 @@
+{
+ "checks": {
+  "aidlc": {
+   "commit": "496593d",
+   "detail": "9/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
+     "status": "fail"
+    },
+    {
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "no inception/**/requirements*.md",
+     "name": "requirements",
+     "status": "fail"
+    },
+    {
+     "detail": "no question file with [Answer]: tags",
+     "name": "questions answered",
+     "status": "fail"
+    },
+    {
+     "detail": "aidlc-docs/inception/user-stories/user-stories.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "name": "stories and acceptance criteria",
+     "status": "fail"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "nothing under construction/ yet",
+     "name": "construction records",
+     "status": "fail"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "248 words, setup, usage and tests covered",
+     "name": "README",
+     "status": "pass"
+    },
+    {
+     "detail": ".gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+     "name": "ignore files",
+     "status": "fail"
+    },
+    {
+     "detail": "docs/api/openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    }
+   ],
+   "status": "fail"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "496593d",
+   "detail": "0 error(s), 10 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "496593d",
+   "detail": "2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous)",
+   "items": [
+    {
+     "detail": "App has 440 NLOC, 39 CCN, 1739 token, 0 PARAM, 934 length, 0 ND",
+     "name": "web/src/App.tsx:103:",
+     "status": "fail"
+    },
+    {
+     "detail": "(anonymous) has 65 NLOC, 16 CCN, 464 token, 2 PARAM, 137 length, 0 ND",
+     "name": "api/src/app.ts:451:",
+     "status": "fail"
+    }
+   ],
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "496593d",
+   "detail": "not dockerized (runs without Docker)",
+   "status": "na"
+  },
+  "duplication": {
+   "commit": "496593d",
+   "detail": "1.4% duplicated lines (allowed 5%)",
+   "status": "pass"
+  },
+  "lint": {
+   "commit": "496593d",
+   "detail": "12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1)",
+   "items": [
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "API_SPECTRAL",
+     "status": "pass"
+    },
+    {
+     "detail": "74 error(s) in 1 file(s)",
+     "errors": 74,
+     "name": "CSS_STYLELINT",
+     "status": "fail"
+    },
+    {
+     "detail": "2 error(s) in 1 file(s)",
+     "errors": 2,
+     "name": "HTML_DJLINT",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "HTML_HTMLHINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 8 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 8 file(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 8 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 4 file(s)",
+     "errors": 1,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 4 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 4 file(s)",
+     "errors": 1,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 14 file(s)",
+     "errors": 1,
+     "name": "TYPESCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 1 file(s)",
+     "errors": 1,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "YAML_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "YAML_YAMLLINT",
+     "status": "pass"
+    }
+   ],
+   "status": "partial"
+  },
+  "security": {
+   "commit": "496593d",
+   "detail": "clean: gitleaks, trivy, semgrep",
+   "items": [
+    {
+     "detail": "no secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "pass"
+    },
+    {
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "pass"
+    },
+    {
+     "detail": "no risky code patterns",
+     "name": "semgrep",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "test": {
+   "commit": "496593d",
+   "detail": "0/1 part(s) passed, no coverage report",
+   "items": [
+    {
+     "detail": "install failed: `make install` (exit 2)",
+     "name": "node, react, playwright (Makefile)",
+     "path": ".",
+     "seconds": 8,
+     "stack": "node, react, playwright",
+     "status": "fail",
+     "step": "install"
+    }
+   ],
+   "status": "fail"
+  }
+ },
+ "fingerprint": "77ecab6673a00c88ad1cc766e27f8e2ada4f2597e1279c5fef617e9e83a1bca6",
+ "head": "496593d1b6dee4441b19ff5d580c253e9d45d696"
+}

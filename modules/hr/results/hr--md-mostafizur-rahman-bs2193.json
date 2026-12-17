@@ -1,0 +1,262 @@
+{
+ "checks": {
+  "aidlc": {
+   "commit": "6cb6984",
+   "detail": "12/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; stories and acceptance criteria: 17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
+     "status": "fail"
+    },
+    {
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/requirements/requirement-clarification-questions.md, aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "4 question file(s), every answer filled",
+     "name": "questions answered",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/plans/application-design-plan.md, aidlc-docs/inception/plans/execution-plan.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "name": "stories and acceptance criteria",
+     "status": "fail"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/construction/plans/leave-management-code-generation-plan.md",
+     "name": "construction records",
+     "status": "pass"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "750 words, setup, usage and tests covered",
+     "name": "README",
+     "status": "pass"
+    },
+    {
+     "detail": ".gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
+     "name": "ignore files",
+     "status": "fail"
+    },
+    {
+     "detail": "docs/api/openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    }
+   ],
+   "status": "fail"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "6cb6984",
+   "detail": "0 error(s), 0 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "6cb6984",
+   "detail": "0 function(s) above complexity 15 (allowed 5)",
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "6cb6984",
+   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "status": "pass"
+  },
+  "duplication": {
+   "commit": "6cb6984",
+   "detail": "1.6% duplicated lines (allowed 5%)",
+   "status": "pass"
+  },
+  "lint": {
+   "commit": "6cb6984",
+   "detail": "12/17 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), MARKDOWN_MARKDOWN_LINK_CHECK (2), TYPESCRIPT_STANDARD (1)",
+   "items": [
+    {
+     "detail": "1 error(s) in 2 file(s)",
+     "errors": 1,
+     "name": "API_SPECTRAL",
+     "status": "fail"
+    },
+    {
+     "detail": "2 error(s) in 2 file(s)",
+     "errors": 2,
+     "name": "BASH_EXEC",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "BASH_SHELLCHECK",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "BASH_SHFMT",
+     "status": "pass"
+    },
+    {
+     "detail": "96 error(s) in 1 file(s)",
+     "errors": 96,
+     "name": "CSS_STYLELINT",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 3 file(s)",
+     "errors": 1,
+     "name": "DOCKERFILE_HADOLINT",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 12 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 12 file(s)",
+     "errors": 1,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 12 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 1 file(s)",
+     "errors": 1,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "2 error(s) in 1 file(s)",
+     "errors": 2,
+     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 1 file(s)",
+     "errors": 1,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 84 file(s)",
+     "errors": 1,
+     "name": "TYPESCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 3 file(s)",
+     "errors": 1,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 3 file(s)",
+     "errors": 0,
+     "name": "YAML_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 3 file(s)",
+     "errors": 0,
+     "name": "YAML_YAMLLINT",
+     "status": "pass"
+    }
+   ],
+   "status": "partial"
+  },
+  "security": {
+   "commit": "6cb6984",
+   "detail": "found by gitleaks, trivy, semgrep; clean: none",
+   "items": [
+    {
+     "detail": "found secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "fail"
+    },
+    {
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "fail"
+    },
+    {
+     "detail": "found risky code patterns",
+     "name": "semgrep",
+     "status": "fail"
+    }
+   ],
+   "status": "fail"
+  },
+  "test": {
+   "commit": "6cb6984",
+   "detail": "1/1 part(s) passed, 25 passed, 0 failed, 0 skipped, coverage 91.1% from 4 report(s)",
+   "items": [
+    {
+     "command": "make test",
+     "counts": "25 passed, 0 failed, 0 skipped",
+     "coverage": 91.1,
+     "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 207s",
+     "exit": 0,
+     "failed": 0,
+     "name": "node, react, playwright (Makefile)",
+     "passed": 25,
+     "path": ".",
+     "seconds": 207,
+     "skipped": 0,
+     "stack": "node, react, playwright",
+     "status": "pass",
+     "step": "test"
+    }
+   ],
+   "status": "pass"
+  }
+ },
+ "fingerprint": "baea8948f61b25cd803ca3bb79b3beaeac13a46338a29c31bba183ec91a25ed1",
+ "head": "6cb6984663edc2278108b879185a8ef97372ce95"
+}
