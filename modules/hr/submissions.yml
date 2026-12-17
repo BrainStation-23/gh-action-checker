@@ -16,37 +16,68 @@
 #
 # Order of test commands: install/test here > the repo's Makefile (install, test) > config/stacks.yml defaults.
 
+# Learners from the trainer's list (employee id, name, project). Learners who have not submitted yet are
+# commented out below: after a submission, uncomment the entry and set repo (owner/name), stack (or parts), track.
 submissions:
-  - name: Learner One
-    repo: learner-one/hr-leave
-    project: project-1
+  # - name: Rakibul Islam (BS1506)
+  #   project: project-2
+  #   track: code
+
+  - name: Md. Tareq Haider (BS1253)
+    repo: TareqHaider93/FleetManagement
+    project: project-3
+    track: code
+    parts:
+      - { path: src/api, stack: dotnet }
+
+  # - name: Md. Sazzad Hossain (BS0294)
+  #   project: project-3
+  #   track: code
+
+  - name: Fuad Hasan (BS0848)
+    repo: fuadwasi/AcmeLogistics_FleetnHR
+    project: project-3
     track: code
     parts:
       - { path: api, stack: dotnet }
       - { path: web, stack: angular }
-    skip: true
+      - { path: e2e, stack: playwright }
 
-  - name: Learner Two
-    repo: learner-two/hr-payroll
-    project: project-2
-    stack: vue
-    skip: true
-
-  - name: Learner Three
-    repo: learner-three/hr-mobile
+  - name: Mahmudul Amin (BS1323)
+    repo: mahmudul-bs23/RMGHRModule
     project: project-3
-    stack: flutter
-    skip: true
+    track: code
+    parts:
+      - { path: api, stack: dotnet }
+      - { path: web, stack: angular }
+      - { path: e2e, stack: playwright }
 
-  - name: Learner Four
-    repo: learner-four/hr-design
+  # - name: Kashfia Jashim (BS1315)
+  #   project: project-3
+  #   track: code
+
+  # - name: Mohsina Tabassum Rifa (BS1704)
+  #   project: project-2
+  #   track: code
+
+  # - name: Mahmudul Hassan Mafi (BS2180)
+  #   project: project-1
+  #   track: code
+
+  - name: Md. Mostafizur Rahman (BS2193)
+    repo: mostafiz2025/leave-management-system
     project: project-1
-    track: design
-    stack: static
-    skip: true
+    track: code
+    parts:
+      - { path: api, stack: nestjs }
+      - { path: web, stack: nextjs }
+      - { path: e2e, stack: playwright }
 
-  - name: Learner Five
-    repo: learner-five/hr-service-desk
-    project: project-2
-    track: service-desk
-    skip: true
+  - name: Md Sefat Ahmed (BS2234) acme-leave
+    repo: SeFatAhMed1848/acme-leave
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: node }
+      - { path: web, stack: react }
+      - { path: e2e, stack: playwright }
