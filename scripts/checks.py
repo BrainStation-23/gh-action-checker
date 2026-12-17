@@ -41,11 +41,11 @@ def shell(command: str, cwd: Path = WORK, env: dict[str, str] | None = None, tim
     """Commands come from config/stacks.yml, the settings or the learner's own entry, and run inside that
     learner's job, which holds no secrets and a read-only token. Paths in them are quoted with shlex."""
     print(f"$ {command}", flush=True)
+    process = subprocess.Popen(command, shell=True, cwd=cwd, env=env, start_new_session=True)  # nosec B602 - see docstring
     try:
-        return subprocess.run(  # nosec B602 - see docstring
-            command, shell=True, cwd=cwd, env=env, timeout=timeout, check=False
-        ).returncode
+        return process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
+        test_check.stop_group(process)
         print(f"timed out after {timeout:.0f}s")
         return 124
 

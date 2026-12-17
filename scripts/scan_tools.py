@@ -85,7 +85,13 @@ def check_lint(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[I
     }
     flags = " ".join(f"-e {key}={shlex.quote(value)}" for key, value in options.items() if value)
     image = lint_image(entry)
-    code = shell(f"docker run --rm -v {shlex.quote(str(work))}:/tmp/lint {flags} {image}", cwd=Path.cwd())
+    name = f"lint-{entry.id}"[:60]
+    limit = entry.settings.number("LINT_TIMEOUT_MINUTES") * 60 or None
+    run = f"docker run --rm --name {shlex.quote(name)} -v {shlex.quote(str(work))}:/tmp/lint {flags} {image}"
+    code = shell(run, cwd=Path.cwd(), timeout=limit)
+    if code == 124:
+        shell(f"docker rm -f {shlex.quote(name)}", cwd=Path.cwd())
+        return "fail", f"MegaLinter timed out after {limit / 60:.0f} minutes", lint_items(work)
     items = lint_items(work)
     failing = [item for item in items if item["status"] == "fail"]
     flavor = f"flavor {lint_flavor(entry)}"

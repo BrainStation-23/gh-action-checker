@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 import os
+import signal
 import subprocess
 import threading
 import time
@@ -29,19 +30,27 @@ class Unit:
     test: str
 
 
+def stop_group(process: subprocess.Popen[Any]) -> None:
+    """Kills the command and every process it started (a test host or a container client keeps the pipe open)."""
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        return
+
+
 def run_logged(command: str, cwd: Path, env: dict[str, str], timeout: float | None) -> tuple[int, str]:
     """Runs a shell command, streams its output to the log and returns the exit code and the output's tail."""
     print(f"$ {command}", flush=True)
     # The learner's or the stack's command, run in the learner's job only (no secrets, read-only token).
     process = subprocess.Popen(  # nosec B602
         command, shell=True, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-        errors="replace",
+        errors="replace", start_new_session=True,
     )
     killed: list[bool] = []
 
     def stop() -> None:
         killed.append(True)
-        process.kill()
+        stop_group(process)
 
     timer = threading.Timer(timeout, stop) if timeout else None
     if timer:
