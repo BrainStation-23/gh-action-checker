@@ -1,0 +1,27 @@
+# One module = one week's (or one block's) work: three project sets, its learners and its scoreboard.
+title: "CRM module"
+week: "Week 2"
+# Active modules run on the schedule; any module can still be run by hand.
+active: true
+
+# The three project sets learners pick from: key → title.
+# Briefs live in projects/<key>/brief.md.
+projects:
+  project-1: { title: "Leads and Pipeline (about 2 hours)" }
+  project-2: { title: "Sales Follow-ups (about 3 hours)" }
+  project-3: { title: "Quotations (about 3 hours)" }
+
+# Scoring for this module only (optional): same shape as config/scoring.yml; categories and items merge by key.
+# scoring:
+#   items:
+#     - { key: docker, category: should, marks: 10 }
+
+# Rules for this module only (names from config/settings.conf), e.g. the deadline.
+env:
+  # Set before the session, e.g. 2026-12-20T17:00:00+06:00: the last commit before it is checked.
+  SUBMISSION_DEADLINE: ""
+  # A few hours of work: lighter limits than the defaults in config/settings.conf. Remove a line to use the default.
+  AIDLC_MIN_STORIES: "3"
+  README_MIN_WORDS: "100"
+  MIN_COVERAGE: "0"
+  DOCKER_REQUIRED: "false"
