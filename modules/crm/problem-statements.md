@@ -37,8 +37,9 @@ Each project is a brief, the way a product owner receives it: the business, what
 
 ### Every CRM project
 
-1. Money is in taka (BDT).
-2. Names and notes in Bangla save and show correctly.
+1. All three projects ask for the same eight things in the same order: Record, Check, Flow, Find, Access, Time, Numbers and History. Each project asks more of each one, so they can be compared side by side.
+2. Money is in taka (BDT).
+3. Names and notes in Bangla save and show correctly.
 
 ### Test
 
@@ -151,14 +152,16 @@ Acme Blooms is a flower shop. Customers ask about wedding and event flowers by p
 
 ### What they ask for
 
-1. Save an enquiry (a lead) with the customer's name, phone, where it came from (Phone, Facebook, Website) and a note. *For example:* Rina phones about flowers for a wedding. Staff save: Rina, 01711000000, Phone, "wedding on 20 Feb".
-2. The same phone cannot be saved twice. *For example:* Rina phones again; the system says she is already saved.
-3. Each lead has one salesperson in charge and an expected amount in taka. *For example:* Rina's lead is Karim's, about ৳ 50,000.
-4. Move a lead through New, Proposal sent, Won or Lost, and give a reason when it is Lost. *For example:* Rina chooses a cheaper shop: Lost, reason "Too expensive".
-5. Find a lead by name or phone. *For example:* Rina calls; Karim types 01711 and finds her.
-6. Show each step with how many leads it has and their total amount. *For example:* Proposal sent: 3 leads, ৳ 1,40,000.
+1. Record: save an enquiry (a lead) with the customer's name, phone, where it came from (Phone, Facebook, Website), a note and an expected amount in taka. *For example:* Rina phones about wedding flowers: Rina, 01711000000, Phone, "wedding on 20 Feb", ৳ 50,000.
+2. Check: the same phone cannot be saved twice, however it is typed. *For example:* 01711-000000 and +8801711000000 are Rina's number too: refused.
+3. Flow: a lead moves New, Proposal sent, then Won or Lost. Lost needs a reason. A Won or Lost lead is closed and does not move again. *For example:* Rina chooses a cheaper shop: Lost, reason "Too expensive".
+4. Find: search leads by name or phone, newest first. *For example:* Typing 01711 finds Rina.
+5. Access: each lead has one salesperson. A salesperson sees only their own leads; the owner sees all. *For example:* Rina's lead is Karim's. Sumi cannot open it.
+6. Time: every lead shows the date it came in, and leads untouched for 7 days are marked Waiting. *For example:* Rina came in on 2 Dec and nobody moved her lead; on 9 Dec it shows Waiting.
+7. Numbers: each step shows how many leads it has and their total amount. *For example:* Proposal sent: 3 leads, ৳ 1,40,000.
+8. History: every step change is kept with who made it and when. *For example:* "Karim moved Rina to Proposal sent, 3 Dec, 11:20."
 
-**Not in scope:** Reminders, teams, quotations, emails.
+**Not in scope:** Reminders, teams, quotations, emails, file uploads.
 
 Read the detailed spec: `projects/project-1/brief.md`
 
@@ -171,19 +174,21 @@ Read the detailed spec: `projects/project-1/brief.md`
 
 ### The brief
 
-Acme Tees sells T-shirts. Salespeople tell customers "I will call you tomorrow", then forget. Last month three customers waited and bought from another shop. The manager wants every salesperson to see whom to call and when, and wants to see who has calls left undone.
+Acme Tees sells T-shirts. Salespeople tell customers "I will call you tomorrow", then forget. Last month three customers waited and bought from another shop. The manager wants every salesperson to see whom to call and when, wants to see who has calls left undone, and wants to hand a lead to someone else when a salesperson is away.
 
 **Your task:** Build a follow-up tool for Acme Tees, with an API, a database and a simple screen.
 
 
 ### What they ask for
 
-1. Each lead belongs to one salesperson. *For example:* The school's order for 150 shirts belongs to Sumi.
-2. A salesperson plans a call or meeting on a lead with a date and a note. *For example:* "Call the school on Sunday about sizes."
-3. After the call, the salesperson marks it done and writes what happened. *For example:* Done: "They want 100 M and 50 L."
-4. A planned call can be moved to another date. *For example:* The school asks Sumi to call on Tuesday instead.
-5. Each salesperson sees their own calls as Overdue, Today or Upcoming. *For example:* On Monday, Sumi sees the Sunday call under Overdue.
-6. The manager sees every salesperson with their number of overdue calls. A salesperson sees only their own leads. *For example:* Jamil: 4 overdue, Sumi: 0. Jamil cannot open Sumi's lead.
+1. Record: a lead belongs to one salesperson. On a lead, plan a call or meeting with a date, a time and a note. *For example:* The school's order for 150 shirts is Sumi's. "Call on Sunday, 11:00, about sizes."
+2. Check: a call cannot be planned in the past, and one salesperson cannot have two calls at the same time. *For example:* Sumi already has a call on Sunday at 11:00; a second one at 11:00 is refused.
+3. Flow: a call is Planned, then Done (with what happened) or Cancelled (with a reason). A Done or Cancelled call does not change again. *For example:* Done: "They want 100 M and 50 L."
+4. Find: each salesperson sees their calls as Overdue, Today and Upcoming. *For example:* On Monday, Sumi sees the Sunday call under Overdue.
+5. Access: a salesperson sees only their own leads and calls. The manager sees all and can move a lead to another salesperson; its open calls move with it. *For example:* Jamil cannot open Sumi's lead. Sumi is on leave, so the manager gives the school to Jamil, with its Sunday call.
+6. Time: all dates are in Dhaka time. A call can be moved to another date, and the old date is kept. *For example:* A call due today checked at 11:30 pm is still Today. The school asks Sumi to call on Tuesday instead.
+7. Numbers: the manager sees, for each salesperson, the overdue calls and the calls done this week. *For example:* Jamil: 4 overdue, 6 done. Sumi: 0 overdue, 11 done.
+8. History: each lead shows its calls, moves and hand-overs in order, with who did each and when. *For example:* "Manager gave the school to Jamil, 12 Dec, 09:05."
 
 **Not in scope:** Automatic assignment, teams, SMS, emails, quotations.
 
@@ -198,19 +203,21 @@ Read the detailed spec: `projects/project-2/brief.md`
 
 ### The brief
 
-Acme Furniture sends customers price offers (quotations). Salespeople mark a deal Won as soon as the customer sounds happy, but many never buy, and prices are changed after the customer has seen them. The director wants a deal to be Won only when the customer accepts a quotation, and wants to see what was really sold this month.
+Acme Furniture sends customers price offers (quotations). Salespeople mark a deal Won as soon as the customer sounds happy, but many never buy, and prices are changed after the customer has seen them. Large offers go out without the director knowing. The director wants a deal to be Won only when the customer accepts a quotation, wants to approve the large ones, and wants to see what was really sold this month.
 
 **Your task:** Build a quotation tool for Acme Furniture, with an API, a database and a simple screen.
 
 
 ### What they ask for
 
-1. A deal has a customer and an expected amount. *For example:* Mr Hasan wants a sofa set for about ৳ 80,000.
-2. Make a quotation for a deal with products, quantities and prices, and show the total. *For example:* One sofa ৳ 60,000 and two cushions ৳ 1,500 each: total ৳ 63,000.
-3. A quotation is Draft until it is sent. A sent quotation cannot be changed; make a new one instead. *For example:* Mr Hasan finds it too costly, so a second quotation with a smaller sofa is made for ৳ 48,000.
-4. When the customer accepts one quotation, the deal becomes Won and the other quotations are cancelled. *For example:* Mr Hasan accepts the ৳ 48,000 one. The deal is Won and the first quotation is cancelled.
-5. A deal cannot be marked Won by hand. It can be marked Lost with a reason.
-6. The director sees the deals won this month with their total. *For example:* December: 7 deals won, ৳ 4,20,000.
+1. Record: a deal has a customer, a salesperson and an expected amount. A quotation for a deal lists products from a price list, with quantities, and shows the total. *For example:* Mr Hasan wants a sofa set for about ৳ 80,000. One sofa ৳ 60,000 and two cushions ৳ 1,500 each: total ৳ 63,000.
+2. Check: a quantity is at least 1, and a quotation keeps the price it was made with, even if the price list changes later. *For example:* The sofa goes up to ৳ 65,000 next week; Mr Hasan's quotation still says ৳ 60,000.
+3. Flow: a quotation is Draft, then Sent, then Accepted, Rejected or Expired. A sent quotation cannot be changed; make a new version instead. *For example:* Mr Hasan finds it too costly, so version 2 with a smaller sofa is made for ৳ 48,000.
+4. Find: list deals by stage and by customer, and see every version of a deal's quotations. *For example:* Mr Hasan's deal shows version 1 (Rejected) and version 2 (Sent).
+5. Access: a salesperson works only on their own deals. A quotation above ৳ 1,00,000 needs the director's approval before it can be sent. *For example:* A ৳ 1,20,000 dining set waits for the director; the salesperson cannot send it yet.
+6. Time: a sent quotation is valid for 15 days. After that it is Expired and cannot be accepted. *For example:* Sent on 1 Dec, Mr Hasan tries to accept on 17 Dec: refused, Expired.
+7. Numbers: the director sees the deals won this month, their total, and how many sent quotations were accepted. *For example:* December: 7 deals won, ৳ 4,20,000, 7 of 18 quotations accepted.
+8. History: accepting a quotation makes the deal Won and cancels its other quotations, all at once or not at all. A deal is never marked Won by hand; Lost with a reason is allowed. Every change is kept with who and when. *For example:* Mr Hasan accepts version 2. The deal is Won and version 1 is cancelled.
 
 **Not in scope:** Invoices, payments, delivery, stock, discounts, taxes.
 

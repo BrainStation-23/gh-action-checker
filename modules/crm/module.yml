@@ -9,7 +9,7 @@ active: true
 projects:
   project-1: { title: "Leads and Pipeline (about 2 hours)" }
   project-2: { title: "Sales Follow-ups (about 3 hours)" }
-  project-3: { title: "Quotations (about 3 hours)" }
+  project-3: { title: "Quotations (about 4 hours)" }
 
 # Scoring for this module only (optional): same shape as config/scoring.yml; categories and items merge by key.
 # scoring:

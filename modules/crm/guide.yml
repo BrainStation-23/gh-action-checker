@@ -25,19 +25,23 @@ stories:
         wants to see how much money is coming.
     task: Build a small CRM for Acme Blooms, with an API, a database and a simple screen.
     needs:
-      - text: Save an enquiry (a lead) with the customer's name, phone, where it came from (Phone, Facebook, Website) and a note.
-        example: "Rina phones about flowers for a wedding. Staff save: Rina, 01711000000, Phone, \"wedding on 20 Feb\"."
-      - text: The same phone cannot be saved twice.
-        example: Rina phones again; the system says she is already saved.
-      - text: Each lead has one salesperson in charge and an expected amount in taka.
-        example: Rina's lead is Karim's, about ৳ 50,000.
-      - text: Move a lead through New, Proposal sent, Won or Lost, and give a reason when it is Lost.
+      - text: "Record: save an enquiry (a lead) with the customer's name, phone, where it came from (Phone, Facebook, Website), a note and an expected amount in taka."
+        example: "Rina phones about wedding flowers: Rina, 01711000000, Phone, \"wedding on 20 Feb\", ৳ 50,000."
+      - text: "Check: the same phone cannot be saved twice, however it is typed."
+        example: "01711-000000 and +8801711000000 are Rina's number too: refused."
+      - text: "Flow: a lead moves New, Proposal sent, then Won or Lost. Lost needs a reason. A Won or Lost lead is closed and does not move again."
         example: "Rina chooses a cheaper shop: Lost, reason \"Too expensive\"."
-      - text: Find a lead by name or phone.
-        example: Rina calls; Karim types 01711 and finds her.
-      - text: Show each step with how many leads it has and their total amount.
+      - text: "Find: search leads by name or phone, newest first."
+        example: Typing 01711 finds Rina.
+      - text: "Access: each lead has one salesperson. A salesperson sees only their own leads; the owner sees all."
+        example: Rina's lead is Karim's. Sumi cannot open it.
+      - text: "Time: every lead shows the date it came in, and leads untouched for 7 days are marked Waiting."
+        example: Rina came in on 2 Dec and nobody moved her lead; on 9 Dec it shows Waiting.
+      - text: "Numbers: each step shows how many leads it has and their total amount."
         example: "Proposal sent: 3 leads, ৳ 1,40,000."
-    out: Reminders, teams, quotations, emails.
+      - text: "History: every step change is kept with who made it and when."
+        example: "\"Karim moved Rina to Proposal sent, 3 Dec, 11:20.\""
+    out: Reminders, teams, quotations, emails, file uploads.
 
   - project: project-2
     title: Sales Follow-ups
@@ -47,49 +51,60 @@ stories:
       - >-
         Acme Tees sells T-shirts. Salespeople tell customers "I will call you tomorrow", then forget. Last month three
         customers waited and bought from another shop. The manager wants every salesperson to see whom to call and
-        when, and wants to see who has calls left undone.
+        when, wants to see who has calls left undone, and wants to hand a lead to someone else when a salesperson is away.
     task: Build a follow-up tool for Acme Tees, with an API, a database and a simple screen.
     needs:
-      - text: Each lead belongs to one salesperson.
-        example: The school's order for 150 shirts belongs to Sumi.
-      - text: A salesperson plans a call or meeting on a lead with a date and a note.
-        example: "\"Call the school on Sunday about sizes.\""
-      - text: After the call, the salesperson marks it done and writes what happened.
+      - text: "Record: a lead belongs to one salesperson. On a lead, plan a call or meeting with a date, a time and a note."
+        example: "The school's order for 150 shirts is Sumi's. \"Call on Sunday, 11:00, about sizes.\""
+      - text: "Check: a call cannot be planned in the past, and one salesperson cannot have two calls at the same time."
+        example: Sumi already has a call on Sunday at 11:00; a second one at 11:00 is refused.
+      - text: "Flow: a call is Planned, then Done (with what happened) or Cancelled (with a reason). A Done or Cancelled call does not change again."
         example: "Done: \"They want 100 M and 50 L.\""
-      - text: A planned call can be moved to another date.
-        example: The school asks Sumi to call on Tuesday instead.
-      - text: Each salesperson sees their own calls as Overdue, Today or Upcoming.
+      - text: "Find: each salesperson sees their calls as Overdue, Today and Upcoming."
         example: On Monday, Sumi sees the Sunday call under Overdue.
-      - text: The manager sees every salesperson with their number of overdue calls. A salesperson sees only their own leads.
-        example: "Jamil: 4 overdue, Sumi: 0. Jamil cannot open Sumi's lead."
+      - text: "Access: a salesperson sees only their own leads and calls. The manager sees all and can move a lead to another salesperson; its open calls move with it."
+        example: Jamil cannot open Sumi's lead. Sumi is on leave, so the manager gives the school to Jamil, with its Sunday call.
+      - text: "Time: all dates are in Dhaka time. A call can be moved to another date, and the old date is kept."
+        example: A call due today checked at 11:30 pm is still Today. The school asks Sumi to call on Tuesday instead.
+      - text: "Numbers: the manager sees, for each salesperson, the overdue calls and the calls done this week."
+        example: "Jamil: 4 overdue, 6 done. Sumi: 0 overdue, 11 done."
+      - text: "History: each lead shows its calls, moves and hand-overs in order, with who did each and when."
+        example: "\"Manager gave the school to Jamil, 12 Dec, 09:05.\""
     out: Automatic assignment, teams, SMS, emails, quotations.
 
   - project: project-3
     title: Quotations
     who: Salespeople and the sales director
-    problem: Deals are marked Won before the customer agrees to a price, so the sales numbers are wrong.
+    problem: Deals are marked Won before the customer agrees to a price, prices change after the customer has seen them, and the sales numbers are wrong.
     story:
       - >-
         Acme Furniture sends customers price offers (quotations). Salespeople mark a deal Won as soon as the customer
-        sounds happy, but many never buy, and prices are changed after the customer has seen them. The director wants
-        a deal to be Won only when the customer accepts a quotation, and wants to see what was really sold this month.
+        sounds happy, but many never buy, and prices are changed after the customer has seen them. Large offers go out
+        without the director knowing. The director wants a deal to be Won only when the customer accepts a quotation,
+        wants to approve the large ones, and wants to see what was really sold this month.
     task: Build a quotation tool for Acme Furniture, with an API, a database and a simple screen.
     needs:
-      - text: A deal has a customer and an expected amount.
-        example: Mr Hasan wants a sofa set for about ৳ 80,000.
-      - text: Make a quotation for a deal with products, quantities and prices, and show the total.
-        example: "One sofa ৳ 60,000 and two cushions ৳ 1,500 each: total ৳ 63,000."
-      - text: A quotation is Draft until it is sent. A sent quotation cannot be changed; make a new one instead.
-        example: Mr Hasan finds it too costly, so a second quotation with a smaller sofa is made for ৳ 48,000.
-      - text: When the customer accepts one quotation, the deal becomes Won and the other quotations are cancelled.
-        example: Mr Hasan accepts the ৳ 48,000 one. The deal is Won and the first quotation is cancelled.
-      - text: A deal cannot be marked Won by hand. It can be marked Lost with a reason.
-      - text: The director sees the deals won this month with their total.
-        example: "December: 7 deals won, ৳ 4,20,000."
+      - text: "Record: a deal has a customer, a salesperson and an expected amount. A quotation for a deal lists products from a price list, with quantities, and shows the total."
+        example: "Mr Hasan wants a sofa set for about ৳ 80,000. One sofa ৳ 60,000 and two cushions ৳ 1,500 each: total ৳ 63,000."
+      - text: "Check: a quantity is at least 1, and a quotation keeps the price it was made with, even if the price list changes later."
+        example: The sofa goes up to ৳ 65,000 next week; Mr Hasan's quotation still says ৳ 60,000.
+      - text: "Flow: a quotation is Draft, then Sent, then Accepted, Rejected or Expired. A sent quotation cannot be changed; make a new version instead."
+        example: Mr Hasan finds it too costly, so version 2 with a smaller sofa is made for ৳ 48,000.
+      - text: "Find: list deals by stage and by customer, and see every version of a deal's quotations."
+        example: "Mr Hasan's deal shows version 1 (Rejected) and version 2 (Sent)."
+      - text: "Access: a salesperson works only on their own deals. A quotation above ৳ 1,00,000 needs the director's approval before it can be sent."
+        example: A ৳ 1,20,000 dining set waits for the director; the salesperson cannot send it yet.
+      - text: "Time: a sent quotation is valid for 15 days. After that it is Expired and cannot be accepted."
+        example: "Sent on 1 Dec, Mr Hasan tries to accept on 17 Dec: refused, Expired."
+      - text: "Numbers: the director sees the deals won this month, their total, and how many sent quotations were accepted."
+        example: "December: 7 deals won, ৳ 4,20,000, 7 of 18 quotations accepted."
+      - text: "History: accepting a quotation makes the deal Won and cancels its other quotations, all at once or not at all. A deal is never marked Won by hand; Lost with a reason is allowed. Every change is kept with who and when."
+        example: Mr Hasan accepts version 2. The deal is Won and version 1 is cancelled.
     out: Invoices, payments, delivery, stock, discounts, taxes.
 
 # The same for every project of this module, on the question paper after the shared instructions.
 common:
+  - text: "All three projects ask for the same eight things in the same order: Record, Check, Flow, Find, Access, Time, Numbers and History. Each project asks more of each one, so they can be compared side by side."
   - text: Money is in taka (BDT).
   - text: Names and notes in Bangla save and show correctly.
 
