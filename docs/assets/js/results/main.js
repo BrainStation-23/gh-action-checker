@@ -1,7 +1,7 @@
 // Results page: reads the results from docs/data/site.js (written by the scoreboard job) and wires every view to one state.
 // What is scored, its categories and marks come with each module (config/scoring.yml), so the page has no list of its own.
 (() => {
-const { createSheet, el, glyph, keyboard, load, markOpen, markRows, onPhoneChange, renderCharts, renderControls, renderPlate, renderReport, renderRows, state, tooltips, visible, when } = window.gac;
+const { createSheet, el, glyph, keyboard, load, markOpen, markRows, onPhoneChange, renderCharts, renderControls, renderGraphs, renderPlate, renderReport, renderRows, state, tooltips, visible, when } = window.gac;
 const sheet = createSheet({
   sheet: document.getElementById("report"),
   grip: document.getElementById("grip"),
@@ -20,6 +20,7 @@ function openLearner(id, trigger) {
   markOpen();
   markRows();
   if (changed || !sheet.narrow) renderReport({ animate: changed });
+  renderGraphs(openLearner);
   sheet.open(trigger);
 }
 
@@ -73,6 +74,7 @@ function renderAll({ enter = false } = {}) {
   renderRows(openLearner, clearFilter, { animate: enter });
   renderReport();
   renderCharts(setFilter, { enter });
+  renderGraphs(openLearner, { enter });
 }
 
 function wire() {

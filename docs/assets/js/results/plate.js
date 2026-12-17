@@ -82,5 +82,5 @@ function markOpen() {
   const learners = state.module.learners;
   document.querySelectorAll("#cells .cell").forEach((cell, index) => cell.setAttribute("aria-current", String(learners[index]?.id === state.open)));
 }
-Object.assign(window.gac, { renderPlate, markOpen });
+Object.assign(window.gac, { renderPlate, markOpen, initials });
 })();

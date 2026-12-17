@@ -49,6 +49,7 @@
   /* the ground's light: one warm wash of the accent at the top, one cool light low on the left */
   --wash: oklch(0.86 0.09 45 / 0.42);
   --cool: oklch(0.86 0.06 250 / 0.5);
+  --glow: oklch(0.9 0.07 330 / 0.32);
   /* category and band tones (the data names them) */
   --tone-red: var(--fail-fill); --tone-amber: #f5b300; --tone-blue: var(--info-fill); --tone-green: var(--pass-fill); --tone-grey: oklch(0.7 0.015 262);
   --tone-red-ink: var(--fail); --tone-amber-ink: var(--part); --tone-blue-ink: var(--info); --tone-green-ink: var(--pass); --tone-grey-ink: var(--na);
@@ -103,6 +104,7 @@
   --sh-lg: 0 4px 12px -2px oklch(0 0 0 / 0.35), 0 28px 56px -14px oklch(0 0 0 / 0.6);
   --wash: oklch(0.45 0.09 45 / 0.28);
   --cool: oklch(0.38 0.08 255 / 0.5);
+  --glow: oklch(0.42 0.1 320 / 0.22);
   --tone-amber: #ffd60a; --tone-grey: oklch(0.5 0.015 262);
   --term: oklch(0.11 0.02 266);
 }
@@ -114,7 +116,8 @@ body { margin: 0; font: 400 1rem/1.6 var(--face); letter-spacing: 0; font-varian
 body > main { flex: 1 0 auto; }
 /* The ground: painted once on a fixed layer and never moved. */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
-  background: radial-gradient(90% 42% at 50% -10%, var(--wash), transparent 72%), radial-gradient(60% 55% at -8% 104%, var(--cool), transparent 70%), var(--ground); }
+  background: radial-gradient(90% 42% at 50% -10%, var(--wash), transparent 72%), radial-gradient(60% 55% at -8% 104%, var(--cool), transparent 70%),
+    radial-gradient(48% 40% at 108% 48%, var(--glow), transparent 72%), var(--ground); }
 
 h1, h2, h3 { text-wrap: balance; font-weight: 680; letter-spacing: -0.024em; color: var(--ink); }
 h1 { letter-spacing: -0.04em; }
@@ -140,7 +143,14 @@ svg.i { width: 18px; height: 18px; flex: none; display: block; }
 }
 
 /* Panes: frosted, lit from the top, one hairline edge. A lead pane adds the lens rim: bright where light lands. */
-.pane { background: var(--pane); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--spec), var(--sh-sm); }
+.pane { position: relative; isolation: isolate; background: var(--pane); border: 0; border-radius: var(--r-card); box-shadow: var(--spec), var(--sh-sm); }
+.pane::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(160deg, var(--rim), var(--line) 34%, var(--line) 70%, color-mix(in oklch, var(--rim) 45%, transparent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+/* A pane that scrolls inside keeps a plain edge: a drawn rim would scroll away with its content. */
+.pane.report, .pane.maker, .pane.board { border: 1px solid var(--line); }
+.pane.report::before, .pane.maker::before, .pane.board::before { display: none; }
+:root[data-theme="dark"] .pane::before { background: linear-gradient(160deg, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0.07) 36%, oklch(1 0 0 / 0.06) 70%, oklch(1 0 0 / 0.1)); }
 .lead-pane { position: relative; isolation: isolate; border-radius: var(--r-lead); background: radial-gradient(70% 90% at 0% 0%, var(--accent-soft), transparent 62%), var(--pane-hi);
   box-shadow: var(--spec), var(--sh-lg); }
 .lead-pane::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
@@ -152,6 +162,8 @@ svg.i { width: 18px; height: 18px; flex: none; display: block; }
 .btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 40px; padding: 0 var(--s4); border-radius: 999px;
   border: 1px solid var(--line); background: var(--pane-hi); box-shadow: var(--spec), var(--sh-sm); color: var(--ink); font-weight: 600; font-size: 0.88rem; cursor: pointer; white-space: nowrap;
   transition: transform var(--quick) var(--press), background-color var(--quick) ease, border-color var(--quick) ease, color var(--quick) ease; }
+.btn { background: linear-gradient(180deg, oklch(1 0 0 / 0.5), transparent 70%), var(--pane-hi); }
+:root[data-theme="dark"] .btn { background: linear-gradient(180deg, oklch(1 0 0 / 0.08), transparent 70%), var(--pane-hi); }
 .btn:hover { border-color: var(--line-2); }
 .btn:active { transform: scale(0.96); transition-duration: 80ms; }
 .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: color-mix(in oklch, var(--accent) 40%, transparent); color: var(--accent-ink); }
@@ -201,7 +213,9 @@ select.pick { appearance: none; font: inherit; font-weight: 600; font-size: 0.86
 .bar::before { content: ""; position: absolute; inset: 0 0 -22px; z-index: -1; pointer-events: none; background: linear-gradient(var(--ground) 30%, transparent); opacity: 0; transition: opacity var(--base) ease; }
 .bar.scrolled::before { opacity: 0.85; }
 .bar-in { pointer-events: auto; position: relative; display: flex; align-items: center; gap: var(--s3); min-height: 58px; padding: 7px 7px 7px 12px; border-radius: 999px;
-  background: var(--chrome); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); border: 1px solid var(--rim); box-shadow: var(--spec), var(--sh-md); transition: box-shadow var(--base) ease; }
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.34), transparent 55%), var(--chrome); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); border: 1px solid var(--rim);
+  box-shadow: var(--spec), inset 0 -1px 0 oklch(1 0 0 / 0.22), var(--sh-md); transition: box-shadow var(--base) ease; }
+:root[data-theme="dark"] .bar-in { background: linear-gradient(180deg, oklch(1 0 0 / 0.07), transparent 55%), var(--chrome); box-shadow: var(--spec), var(--sh-md); }
 :root[data-theme="dark"] .bar-in { border-color: var(--line-2); }
 .bar.scrolled .bar-in { box-shadow: var(--spec), var(--sh-lg); }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; font-size: 1.02rem; padding-right: 4px; }
@@ -241,9 +255,10 @@ select.pick { appearance: none; font: inherit; font-weight: 600; font-size: 0.86
 /* Popovers: the chart tip and the glossary card share one glass. */
 .pop { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; max-width: min(300px, calc(100vw - 24px)); padding: 10px 12px; border-radius: 14px; font-size: 0.84rem; line-height: 1.4; color: var(--ink);
   background: var(--chrome-solid); border: 1px solid var(--line-2); box-shadow: var(--spec), var(--sh-lg); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
-  opacity: 0; transform: translate(-50%, calc(-100% - 6px)) scale(0.97); transform-origin: 50% 100%; transition: opacity var(--quick) ease, transform var(--base) var(--spring); }
-.pop.on { opacity: 1; transform: translate(-50%, calc(-100% - 12px)); }
-.pop.below { transform-origin: 50% 0; transform: translate(-50%, 6px) scale(0.97); }
+  opacity: 0; filter: blur(6px); transform: translate(-50%, calc(-100% - 6px)) scale(0.94); transform-origin: 50% 100%;
+  transition: opacity var(--quick) ease, filter var(--base) var(--ease-out), transform var(--base) var(--spring); }
+.pop.on { opacity: 1; filter: none; transform: translate(-50%, calc(-100% - 12px)); }
+.pop.below { transform-origin: 50% 0; transform: translate(-50%, 6px) scale(0.94); }
 .pop.below.on { transform: translate(-50%, 12px); }
 .pop b { display: block; font-weight: 680; letter-spacing: 0; }
 .pop small { display: block; color: var(--accent-ink); font-size: 0.72rem; font-weight: 650; margin: 1px 0 4px; }
@@ -270,5 +285,7 @@ select.pick { appearance: none; font: inherit; font-weight: 600; font-size: 0.86
 }
 @media (prefers-contrast: more) {
   :root { --line: var(--ink-3); --line-2: var(--ink-2); --chrome: var(--ground); }
+  .pane { border: 1px solid var(--line); }
+  .pane::before { display: none; }
   .bar-in, .pop { -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--ink-2); }
 }

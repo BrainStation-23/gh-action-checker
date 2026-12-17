@@ -89,6 +89,10 @@
   </div>
 
   <div class="charts">
+    <section class="pane card wide" aria-labelledby="by-strip">
+      <header><h2 id="by-strip">Where each learner stands</h2><p>Every learner on one line of marks, over the bands. Green passed every must-pass item. Pick a dot to open the report.</p></header>
+      <div id="strip"><div class="field"><span class="zones"></span><span class="ticks" aria-hidden="true"><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></span><span class="mean"></span></div></div>
+    </section>
     <section class="pane card wide" aria-labelledby="by-check">
       <header><h2 id="by-check">Every scored item, across the group</h2><p>Category and marks come from the scoring rules. Pick part of a bar to list those learners.</p></header>
       <div id="checks" class="chart-rows"><p class="bones"><span class="bone" style="height:200px;border-radius:14px"></span></p></div>
@@ -105,6 +109,10 @@
     <section class="pane card" id="levels-card" aria-labelledby="by-level">
       <header><h2 id="by-level">Levels</h2><p>Average share of marks and passes for each level.</p></header>
       <div id="levels" class="level-rows"></div>
+    </section>
+    <section class="pane card" id="shape-card" aria-labelledby="by-shape">
+      <header><h2 id="by-shape">Group shape by item</h2><p>Average share of marks per item. <b id="shape-who"></b></p></header>
+      <div id="shape" class="shape"></div>
     </section>
     <section class="pane card" aria-labelledby="by-stack">
       <header><h2 id="by-stack">Unit tests by stack</h2><p>Test runs that passed, with the average line coverage.</p></header>
@@ -142,6 +150,7 @@
 <script src="assets/js/results/plate.js" defer></script>
 <script src="assets/js/results/report.js" defer></script>
 <script src="assets/js/results/charts.js" defer></script>
+<script src="assets/js/results/graphs.js" defer></script>
 <script src="assets/js/results/sheet.js" defer></script>
 <script src="assets/js/results/main.js" defer></script>
 </body>
