@@ -39,9 +39,9 @@ Not passed yet: needs AI-DLC and docs, BMAD, Lint, Unit tests.
 
 | Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time | Why |
 |---|---|---|---|---|---|---|---|---|
-| dotnet (api) | dotnet | ❌ | - | - | - | - | 4s | install failed: `dotnet restore` (exit 1) |
-| angular (web) | angular | ✅ | 1 | 0 | 0 | - | 23s | - |
-| playwright (e2e) | playwright | ❌ | - | - | - | - | 43s | `npx playwright test` exit 1; test count not read, 43s |
+| dotnet (api) | dotnet | ❌ | - | - | - | - | 8s | install failed: `dotnet restore` (exit 1) |
+| angular (web) | angular | ✅ | 1 | 0 | 0 | - | 33s | - |
+| playwright (e2e) | playwright | ❌ | - | - | - | - | 51s | `npx playwright test` exit 1; test count not read, 51s |
 
 Commands run:
 

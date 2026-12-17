@@ -94,16 +94,11 @@
   },
   "complexity": {
    "commit": "980076b",
-   "detail": "7 function(s) above complexity 15 (allowed 5); worst: bodyFor, (anonymous), WarningCandidate::ExpiryAsync",
+   "detail": "7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync",
    "items": [
     {
      "detail": "bodyFor has 297 NLOC, 18 CCN, 1157 token, 1 PARAM, 313 length, 0 ND",
      "name": "web/src/app/pages/pages.spec.ts:167:",
-     "status": "fail"
-    },
-    {
-     "detail": "(anonymous) has 544 NLOC, 47 CCN, 2481 token, 1 PARAM, 572 length, 0 ND",
-     "name": "e2e/tests/access-control.spec.ts:16:",
      "status": "fail"
     },
     {
@@ -117,6 +112,11 @@
      "status": "fail"
     },
     {
+     "detail": "RuleEndpoints::PublishRule has 68 NLOC, 17 CCN, 574 token, 4 PARAM, 75 length, 0 ND",
+     "name": "api/Api/RuleEndpoints.cs:198:",
+     "status": "fail"
+    },
+    {
      "detail": "IdentityEndpoints::UpdateUser has 51 NLOC, 28 CCN, 498 token, 5 PARAM, 57 length, 0 ND",
      "name": "api/Api/IdentityEndpoints.cs:286:",
      "status": "fail"
@@ -127,8 +127,8 @@
      "status": "fail"
     },
     {
-     "detail": "RuleEndpoints::PublishRule has 68 NLOC, 17 CCN, 574 token, 4 PARAM, 75 length, 0 ND",
-     "name": "api/Api/RuleEndpoints.cs:198:",
+     "detail": "(anonymous) has 544 NLOC, 47 CCN, 2481 token, 1 PARAM, 572 length, 0 ND",
+     "name": "e2e/tests/access-control.spec.ts:16:",
      "status": "fail"
     }
    ],
@@ -340,6 +340,6 @@
    "status": "fail"
   }
  },
- "fingerprint": "415d6492aeb31089a595f59c90526e8a97d534420b9b65284dbcff26de35845f",
+ "fingerprint": "827be5733623137ff2998331de3b4cd5be21491cd5208d604315c751eaaa6395",
  "head": "980076bc72e415fa47dd1456b38999fe686f6780"
 }

@@ -39,7 +39,7 @@ Not passed yet: needs AI-DLC and docs, Lint, Unit tests.
 
 | Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time | Why |
 |---|---|---|---|---|---|---|---|---|
-| node, react, playwright (Makefile) | node, react, playwright | ❌ | - | - | - | - | 5s | install failed: `make install` (exit 2) |
+| node, react, playwright (Makefile) | node, react, playwright | ❌ | - | - | - | - | 8s | install failed: `make install` (exit 2) |
 
 ## Lint by linter
 

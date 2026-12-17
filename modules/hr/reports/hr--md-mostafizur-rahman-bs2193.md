@@ -39,7 +39,7 @@ Not passed yet: needs AI-DLC and docs, Lint, No secrets.
 
 | Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time | Why |
 |---|---|---|---|---|---|---|---|---|
-| node, react, playwright (Makefile) | node, react, playwright | ✅ | 25 | 0 | 0 | 91.1% | 201s | - |
+| node, react, playwright (Makefile) | node, react, playwright | ✅ | 25 | 0 | 0 | 91.1% | 194s | - |
 
 Commands run:
 

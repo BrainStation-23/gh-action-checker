@@ -162,8 +162,8 @@
    }
   ]
  },
- "updated": "2026-12-17T11:24:11Z",
- "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/50036750605",
+ "updated": "2026-12-17T16:46:05Z",
+ "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/50099217433",
  "learners": [
   {
    "id": "hr--md-mostafizur-rahman-bs2193",
@@ -475,12 +475,12 @@
        "command": "make test",
        "exit": 0,
        "coverage": 91.1,
-       "seconds": 201,
+       "seconds": 194,
        "counts": "25 passed, 0 failed, 0 skipped",
        "passed": 25,
        "failed": 0,
        "skipped": 0,
-       "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 201s"
+       "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 194s"
       }
      ]
     },
@@ -832,7 +832,7 @@
        "status": "fail",
        "step": "install",
        "detail": "install failed: `make install` (exit 2)",
-       "seconds": 5
+       "seconds": 8
       }
      ]
     },
@@ -1439,7 +1439,7 @@
        "status": "fail",
        "step": "install",
        "detail": "install failed: `dotnet restore` (exit 1)",
-       "seconds": 4
+       "seconds": 8
       },
       {
        "name": "angular (web)",
@@ -1450,12 +1450,12 @@
        "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
        "exit": 0,
        "coverage": null,
-       "seconds": 23,
+       "seconds": 33,
        "counts": "1 passed, 0 failed, 0 skipped",
        "passed": 1,
        "failed": 0,
        "skipped": 0,
-       "detail": "1 passed, 0 failed, 0 skipped, 23s"
+       "detail": "1 passed, 0 failed, 0 skipped, 33s"
       },
       {
        "name": "playwright (e2e)",
@@ -1466,12 +1466,12 @@
        "command": "npx playwright test",
        "exit": 1,
        "coverage": null,
-       "seconds": 43,
+       "seconds": 51,
        "counts": "",
        "passed": null,
        "failed": null,
        "skipped": null,
-       "detail": "`npx playwright test` exit 1; test count not read, 43s"
+       "detail": "`npx playwright test` exit 1; test count not read, 51s"
       }
      ]
     },
@@ -1621,7 +1621,7 @@
      "share": 0.5,
      "earned": 7.5,
      "marks": 15.0,
-     "detail": "complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, (anonymous), WarningCandidate::ExpiryAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
+     "detail": "complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -1921,7 +1921,7 @@
     },
     "quality": {
      "status": "partial",
-     "detail": "complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, (anonymous), WarningCandidate::ExpiryAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)",
+     "detail": "complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)",
      "items": []
     },
     "sonar": {
@@ -1933,7 +1933,7 @@
    "quality_parts": {
     "complexity": {
      "status": "fail",
-     "detail": "7 function(s) above complexity 15 (allowed 5); worst: bodyFor, (anonymous), WarningCandidate::ExpiryAsync"
+     "detail": "7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync"
     },
     "duplication": {
      "status": "fail",

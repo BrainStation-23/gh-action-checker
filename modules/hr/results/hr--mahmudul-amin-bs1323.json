@@ -149,7 +149,7 @@
      "detail": "install failed: `dotnet restore` (exit 1)",
      "name": "dotnet (api)",
      "path": "api",
-     "seconds": 4,
+     "seconds": 8,
      "stack": "dotnet",
      "status": "fail",
      "step": "install"
@@ -158,13 +158,13 @@
      "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
      "counts": "1 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "1 passed, 0 failed, 0 skipped, 23s",
+     "detail": "1 passed, 0 failed, 0 skipped, 33s",
      "exit": 0,
      "failed": 0,
      "name": "angular (web)",
      "passed": 1,
      "path": "web",
-     "seconds": 23,
+     "seconds": 33,
      "skipped": 0,
      "stack": "angular",
      "status": "pass",
@@ -174,13 +174,13 @@
      "command": "npx playwright test",
      "counts": "",
      "coverage": null,
-     "detail": "`npx playwright test` exit 1; test count not read, 43s",
+     "detail": "`npx playwright test` exit 1; test count not read, 51s",
      "exit": 1,
      "failed": null,
      "name": "playwright (e2e)",
      "passed": null,
      "path": "e2e",
-     "seconds": 43,
+     "seconds": 51,
      "skipped": null,
      "stack": "playwright",
      "status": "fail",
@@ -190,6 +190,6 @@
    "status": "partial"
   }
  },
- "fingerprint": "2f8bb83bbe07941ecf6e7c4614ebce120a6083c859d863ab21336404cd383c8e",
+ "fingerprint": "1d81c2d1637510144cfdf6a5b93ae87f6c336f9f1acef36c0431c43401acda36",
  "head": "4322a02a067242de2d699a2b4667ec1286cb80a8"
 }
