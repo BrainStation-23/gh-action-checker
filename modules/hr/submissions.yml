@@ -16,44 +16,83 @@
 #
 # Order of test commands: install/test here > the repo's Makefile (install, test) > config/stacks.yml defaults.
 
+# Learners from the trainer's list (employee id, name, project). Entries with skip: true are not checked yet:
+# after a learner submits, set repo (owner/name), stack (or parts) and track, then remove the skip line.
 submissions:
-  - name: Learner One
-    repo: learner-one/hr-leave
-    project: project-1
+  - name: Rakibul Islam (BS1506)
+    repo: owner/repo # fill in after the submission
+    project: project-2
+    track: code
+    # stack: fill in after the submission
+    skip: true
+
+  - name: Md. Tareq Haider (BS1253)
+    repo: TareqHaider93/FleetManagement
+    project: project-3
+    track: code
+    parts:
+      - { path: src/api, stack: dotnet }
+
+  - name: Md. Sazzad Hossain (BS0294)
+    repo: owner/repo # fill in after the submission
+    project: project-3
+    track: code
+    # stack: fill in after the submission
+    skip: true
+
+  - name: Fuad Hasan (BS0848)
+    repo: fuadwasi/AcmeLogistics_FleetnHR
+    project: project-3
     track: code
     parts:
       - { path: api, stack: dotnet }
       - { path: web, stack: angular }
-    skip: true
+      - { path: e2e, stack: playwright }
 
-  - name: Learner Two
-    repo: learner-two/hr-payroll
-    project: project-2
-    stack: vue
-    skip: true
-
-  - name: Learner Three
-    repo: learner-three/hr-mobile
+  - name: Mahmudul Amin (BS1323)
+    repo: mahmudul-bs23/RMGHRModule
     project: project-3
-    stack: flutter
+    track: code
+    parts:
+      - { path: api, stack: dotnet }
+      - { path: web, stack: angular }
+      - { path: e2e, stack: playwright }
+
+  - name: Kashfia Jashim (BS1315)
+    repo: owner/repo # fill in after the submission
+    project: project-3
+    track: code
+    # stack: fill in after the submission
     skip: true
 
-  - name: Learner Four
-    repo: learner-four/hr-design
-    project: project-1
-    track: design
-    stack: static
-    skip: true
-
-  - name: Learner Five
-    repo: learner-five/hr-service-desk
+  - name: Mohsina Tabassum Rifa (BS1704)
+    repo: owner/repo # fill in after the submission
     project: project-2
-    track: service-desk
+    track: code
+    # stack: fill in after the submission
     skip: true
 
-  - name: smrefat02
-    repo: BrainStation-23/gh-action-checker
-    ref: feature/hr-project-1-leave-management
+  - name: Mahmudul Hassan Mafi (BS2180)
+    repo: owner/repo # fill in after the submission
     project: project-1
     track: code
-    stack: nestjs
+    # stack: fill in after the submission
+    skip: true
+
+  - name: Md. Mostafizur Rahman (BS2193)
+    repo: mostafiz2025/leave-management-system
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: nestjs }
+      - { path: web, stack: nextjs }
+      - { path: e2e, stack: playwright }
+
+  - name: Md Sefat Ahmed (BS2234) acme-leave
+    repo: SeFatAhMed1848/acme-leave
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: node }
+      - { path: web, stack: react }
+      - { path: e2e, stack: playwright }
