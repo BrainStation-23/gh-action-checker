@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes modules/<key>/SUMMARY.md, a one-page summary for the trainer, from the module's saved results
+"""Writes trainer-reports/<key>/REPORT.md, a report for the trainer, from the module's saved results
 (modules/<key>/site.json, written with its scoreboard). Nothing in it is typed by hand: run it again after a new
 check run and it follows the data.
 
@@ -36,6 +36,114 @@ def _project(data: dict[str, Any], key: str) -> str:
     return str(data.get("projects", {}).get(key, key)).split(" (about")[0]
 
 
+def _stopped(learner: dict[str, Any]) -> list[dict[str, Any]]:
+    """Items with no result: the job that checks them stopped (timed out, cancelled or crashed), so they say
+    nothing about the learner's work and need a re-run."""
+    return [
+        mark for mark in learner.get("marks") or [] if mark.get("status") == "missing"
+    ]
+
+
+def _checked_percent(learner: dict[str, Any]) -> float | None:
+    """The score on the items that were checked, leaving out the ones a stopped job never reached."""
+    lost = sum(float(mark.get("marks", 0)) for mark in _stopped(learner))
+    total = float(learner.get("total") or 0) - lost
+    return None if total <= 0 else float(learner.get("earned") or 0) / total * 100
+
+
+def _rules(data: dict[str, Any]) -> list[str]:
+    scoring = data["scoring"]
+    categories = scoring.get("categories") or {}
+    lines = ["| Item | Category | Marks |", "|---|---|---|"]
+    lines += [
+        f"| {item['title']} | {categories.get(item['category'], {}).get('title', item['category'])} | {_number(item['marks'])} |"
+        for item in scoring.get("items") or []
+    ]
+    bands = " · ".join(
+        f"{band['title']} {band['min']}%+" for band in scoring.get("bands") or []
+    )
+    notes = [
+        f"- **{value['title']}:** {value.get('note', '')}"
+        for key, value in categories.items()
+        if key in {item["category"] for item in scoring.get("items") or []}
+    ]
+    return [
+        *lines,
+        "",
+        *notes,
+        "- A passed item earns all its marks, a partial one the share that passed, a failed one none.",
+        "- An item that does not apply to the project (n/a) leaves the total, so totals differ between learners.",
+        f"- Bands by percent of the marks: {bands}.",
+        (
+            "- ⚠️ means the job that checks that item stopped before it gave a result (time limit, cancelled run). "
+            "It counts 0 on the scoreboard, but it is not a judgement of the work: the learner needs a re-run."
+        ),
+    ]
+
+
+def _mark(learner: dict[str, Any], key: str) -> dict[str, Any]:
+    return next(
+        (mark for mark in learner.get("marks") or [] if mark.get("key") == key),
+        {"status": "na"},
+    )
+
+
+def _breakdown(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
+    items = [
+        item
+        for item in data["scoring"].get("items") or []
+        if any(
+            _mark(learner, item["key"]).get("status") != "na" for learner in learners
+        )
+    ]
+    head = " | ".join(
+        f"{item.get('short') or item['title']} ({_number(item['marks'])})"
+        for item in items
+    )
+    lines = [f"| Learner | {head} | Total |", "|---|" + "---|" * (len(items) + 1)]
+    for learner in sorted(learners, key=lambda one: -float(one.get("percent", 0))):
+        cells = []
+        for item in items:
+            mark = _mark(learner, item["key"])
+            status = str(mark.get("status", "na"))
+            cells.append(
+                "n/a"
+                if status == "na"
+                else f"{MARK[status]} {_number(mark.get('earned'))}"
+            )
+        lines.append(
+            f"| {learner['name']} | {' | '.join(cells)} | **{_number(learner.get('earned'))}/{_number(learner.get('total'))}** |"
+        )
+    return lines
+
+
+def _projects(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
+    lines = ["| Project | Learner | Stack | Repo |", "|---|---|---|---|"]
+    order = list((data.get("projects") or {}).keys())
+    ranked = sorted(
+        learners,
+        key=lambda one: (
+            order.index(one.get("project")) if one.get("project") in order else 99,
+            one["name"],
+        ),
+    )
+    for learner in ranked:
+        key = str(learner.get("project", ""))
+        number = key.rsplit("-", 1)[-1]
+        stacks = (
+            ", ".join(
+                f"{part.get('stack')} ({part.get('path')})"
+                for part in learner.get("stacks") or []
+            )
+            or "-"
+        )
+        lines.append(
+            f"| Project {number}: {_project(data, key)} | {learner['name']} | {stacks} | "
+            f"[{learner.get('repo')}](https://github.com/{learner.get('repo')}) |"
+        )
+    return lines
+
+
 def _overview(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
     count = len(learners)
     passed = sum(1 for learner in learners if learner.get("passed"))
@@ -60,6 +168,15 @@ def _overview(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]
         f"- Average score: **{average:.1f}%**",
         f"- Bands: {spread or '-'}",
     ]
+    stopped = [learner for learner in learners if _stopped(learner)]
+    if stopped:
+        names = ", ".join(
+            f"{learner['name']} ({len(_stopped(learner))} item(s))"
+            for learner in stopped
+        )
+        lines.append(
+            f"- ⚠️ Not fully checked, the run stopped before some items: {names}. Re-run them before judging."
+        )
     if best:
         lines.append(
             f"- Highest score: {best['name']}, {best['percent']}% ({best['band']})"
@@ -69,17 +186,21 @@ def _overview(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]
 
 def _ranking(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
     lines = [
-        "| # | Learner | Project | Score | Band | Result | Must-pass items missing |",
-        "|---|---|---|---|---|---|---|",
+        "| # | Learner | Project | Score | Band | On what was checked | Result | Must-pass items missing |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     ranked = sorted(learners, key=lambda learner: -float(learner.get("percent", 0)))
     for place, learner in enumerate(ranked, 1):
         result = "✅ pass" if learner.get("passed") else "❌ not yet"
+        checked = _checked_percent(learner)
+        stopped = len(_stopped(learner))
+        fair = "-" if checked is None else f"{checked:.1f}%"
+        fair = f"{fair} (⚠️ {stopped} not checked)" if stopped else fair
         needs = ", ".join(learner.get("needs") or []) or "-"
         lines.append(
             f"| {place} | {learner['name']} | {_project(data, str(learner.get('project', '')))} | "
             f"{_number(learner.get('earned'))}/{_number(learner.get('total'))} ({learner.get('percent')}%) | {learner.get('band')} | "
-            f"{result} | {needs} |"
+            f"{fair} | {result} | {needs} |"
         )
     return lines
 
@@ -95,7 +216,10 @@ def _items(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
             for mark in learner.get("marks") or []
             if mark.get("key") == key
         ]
-        counted = [mark for mark in marks if mark.get("status") != "na"]
+        counted = [
+            mark for mark in marks if mark.get("status") not in ("na", "missing")
+        ]
+        stopped = sum(1 for mark in marks if mark.get("status") == "missing")
         if not counted:
             continue
         share = sum(float(mark.get("share", 0)) for mark in counted) / len(counted)
@@ -103,6 +227,7 @@ def _items(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
             status: sum(1 for mark in counted if mark.get("status") == status)
             for status in MARK
         }
+        tally["missing"] = stopped
         category = str(
             categories.get(item.get("category"), {}).get(
                 "title", item.get("category", "")
@@ -111,7 +236,7 @@ def _items(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
         rows.append((share, item["title"], category, tally))
     rows.sort(key=lambda row: row[0])
     lines = [
-        "| Item | Category | Group average | ✅ | 🟡 | ❌ | ⚠️ |",
+        "| Item | Category | Group average (checked only) | ✅ | 🟡 | ❌ | ⚠️ not checked |",
         "|---|---|---|---|---|---|---|",
     ]
     for share, title, category, tally in rows:
@@ -143,12 +268,23 @@ def _learner(data: dict[str, Any], learner: dict[str, Any]) -> list[str]:
             f"{_project(data, str(learner.get('project', '')))} · "
             f"[{learner.get('repo')}](https://github.com/{learner.get('repo')}) `{learner.get('commit')}` · "
             f"**{learner.get('percent')}%**, {learner.get('band')} · "
-            f"[full report](reports/{learner['id']}.md)"
+            f"[full report](learners/{learner['id']}.md)"
         ),
         "",
         f"- Done well: {', '.join(good) or 'nothing passed in full yet'}",
     ]
-    fixes = [mark for mark in marks if mark.get("status") in WEAK]
+    stopped = _stopped(learner)
+    if stopped:
+        names = ", ".join(
+            str(titles.get(mark["key"], {}).get("title", mark["key"]))
+            for mark in stopped
+        )
+        checked = _checked_percent(learner)
+        lines.append(
+            f"- ⚠️ Not checked, the run stopped first: {names}. "
+            f"On the items that were checked: {'-' if checked is None else f'{checked:.1f}%'}. Re-run before judging."
+        )
+    fixes = [mark for mark in marks if mark.get("status") in ("fail", "partial")]
     fixes.sort(
         key=lambda mark: (
             WEAK.index(str(mark.get("status"))),
@@ -169,11 +305,11 @@ def summary(data: dict[str, Any]) -> str:
     learners = list(data.get("learners") or [])
     head = [
         "<!-- Written by scripts/summary.py from site.json: run it again, do not edit. -->",
-        f"# {data.get('title')} · {data.get('week')} · summary for the trainer",
+        f"# {data.get('title')} · {data.get('week')} · report for the trainer",
         "",
         (
             f"From the check run of {str(data.get('updated', ''))[:10]} ([run]({data.get('run')})). "
-            "Scores and bands as on the [scoreboard](SCOREBOARD.md)."
+            "Scores and bands as on the [scoreboard](learners/SCOREBOARD.md)."
         ),
         "",
         "## At a glance",
@@ -184,6 +320,14 @@ def summary(data: dict[str, Any]) -> str:
     body = [
         *_overview(data, learners),
         "",
+        "## Who did which project",
+        "",
+        *_projects(data, learners),
+        "",
+        "## How marks are given",
+        "",
+        *_rules(data),
+        "",
         "## Ranking",
         "",
         *_ranking(data, learners),
@@ -192,6 +336,12 @@ def summary(data: dict[str, Any]) -> str:
         "",
         *_items(data, learners),
         "",
+        "## Marks by item",
+        "",
+        "Earned marks per item, out of the number in the header.",
+        "",
+        *_breakdown(data, learners),
+        "",
         "## Each learner",
         "",
     ]
@@ -199,6 +349,19 @@ def summary(data: dict[str, Any]) -> str:
     for learner in ranked:
         body += _learner(data, learner)
     return "\n".join([*head, *body]).rstrip() + "\n"
+
+
+def _copy_learners(folder: Path, into: Path) -> None:
+    """Each learner's report and the scoreboard sit beside the trainer's report, so its links work offline."""
+    into.mkdir(exist_ok=True)
+    for source in [
+        *sorted((folder / "reports").glob("*.md")),
+        folder / "SCOREBOARD.md",
+    ]:
+        if source.exists():
+            (into / source.name).write_text(
+                source.read_text(encoding="utf-8"), encoding="utf-8"
+            )
 
 
 def main(keys: list[str]) -> int:
@@ -212,10 +375,16 @@ def main(keys: list[str]) -> int:
         if not source.exists():
             print(f"{folder.name}: no site.json yet, skipped", file=sys.stderr)
             continue
-        target = folder / "SUMMARY.md"
-        target.write_text(
-            summary(json.loads(source.read_text(encoding="utf-8"))), encoding="utf-8"
+        target = ROOT / "trainer-reports" / folder.name / "REPORT.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        data = json.loads(source.read_text(encoding="utf-8"))
+        target.write_text(summary(data), encoding="utf-8")
+        import report_html
+
+        (target.parent / "REPORT.html").write_text(
+            report_html.page(data), encoding="utf-8"
         )
+        _copy_learners(folder, target.parent / "learners")
         print(f"wrote {target.relative_to(ROOT)}")
     return 0
 
