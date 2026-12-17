@@ -15,7 +15,7 @@ Not passed yet: needs AI-DLC and docs, Lint, Unit tests, No secrets.
 | AI-DLC and docs | Must pass | 🟡 | 10 | 20 | 50% | AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; design or plan: no design, plan or stories file under inception/; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills |
 | BMAD | Must pass | ✅ | 5 | 5 | 100% | installed in _bmad/, agent named in 7 business doc(s) |
 | Lint | Must pass | 🟡 | 13 | 15 | 87% | 13/15 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1), YAML_YAMLLINT (20) |
-| Unit tests | Must pass | ⚠️ | 0 | 20 | 0% | no result (job failed or cancelled) |
+| Unit tests | Must pass | ❌ | 0 | 20 | 0% | 0/1 part(s) passed, no coverage report |
 | No secrets | Must pass | ❌ | 0 | 5 | 0% | gitleaks: found secrets in the whole git history |
 | Dependencies and risky code | Good to have | 🟡 | 5 | 10 | 50% | semgrep: found risky code patterns |
 | Code quality | Good to have | 🟡 | 10 | 15 | 67% | complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 21.5% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 264 warning(s), 0 note(s) |
@@ -29,11 +29,17 @@ Not passed yet: needs AI-DLC and docs, Lint, Unit tests, No secrets.
 |---|---|---|
 | AI-DLC, BMAD and docs | ❌ | 8/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; design or plan: no design, plan or stories file under inception/; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills |
 | Lint | 🟡 | 13/15 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1), YAML_YAMLLINT (20) |
-| Unit tests | ⚠️ | no result (job failed or cancelled) |
+| Unit tests | ❌ | 0/1 part(s) passed, no coverage report |
 | Security | 🟡 | found by gitleaks, semgrep; clean: trivy |
 | Docker | ✅ | dockerized: docker-compose.yml is valid and builds |
 | Code quality | 🟡 | complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 21.5% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 264 warning(s), 0 note(s) |
 | SonarCloud | n/a | SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false) |
+
+## Unit tests by stack
+
+| Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time | Why |
+|---|---|---|---|---|---|---|---|---|
+| dotnet (Makefile) | dotnet | ❌ | - | - | - | - | 1200s | install failed: `make install` (exit 124) |
 
 ## Lint by linter
 

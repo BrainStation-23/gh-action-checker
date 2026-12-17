@@ -241,7 +241,7 @@
      "detail": "install failed: `make install` (exit 2)",
      "name": "node, react, playwright (Makefile)",
      "path": ".",
-     "seconds": 8,
+     "seconds": 5,
      "stack": "node, react, playwright",
      "status": "fail",
      "step": "install"
@@ -250,6 +250,6 @@
    "status": "fail"
   }
  },
- "fingerprint": "77ecab6673a00c88ad1cc766e27f8e2ada4f2597e1279c5fef617e9e83a1bca6",
+ "fingerprint": "7c0b337d7d5fb066f9df3e84e06c41c4698d986d73726c98b443cbf39356a8d6",
  "head": "496593d1b6dee4441b19ff5d580c253e9d45d696"
 }

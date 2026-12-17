@@ -1,0 +1,195 @@
+{
+ "checks": {
+  "aidlc": {
+   "commit": "4322a02",
+   "detail": "7/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; README: starter template lines (<...>) left; ignore files: .gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
+     "status": "fail"
+    },
+    {
+     "detail": "BMAD not installed (no _bmad or .bmad-core or bmad folder)",
+     "name": "BMAD",
+     "status": "fail"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "no inception/**/requirements*.md",
+     "name": "requirements",
+     "status": "fail"
+    },
+    {
+     "detail": "no question file with [Answer]: tags",
+     "name": "questions answered",
+     "status": "fail"
+    },
+    {
+     "detail": "aidlc-docs/inception/user-stories.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "name": "stories and acceptance criteria",
+     "status": "fail"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "nothing under construction/ yet",
+     "name": "construction records",
+     "status": "fail"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "starter template lines (<...>) left",
+     "name": "README",
+     "status": "fail"
+    },
+    {
+     "detail": ".gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+     "name": "ignore files",
+     "status": "fail"
+    },
+    {
+     "detail": "docs/api/openapi.json",
+     "name": "API docs",
+     "status": "pass"
+    }
+   ],
+   "status": "fail"
+  },
+  "codeql-csharp": {
+   "commit": "4322a02",
+   "detail": "0 error(s), 4 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "4322a02",
+   "detail": "0 error(s), 0 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "4322a02",
+   "detail": "1 function(s) above complexity 15 (allowed 5); worst: DbSeeder::SeedFleetAsync",
+   "items": [
+    {
+     "detail": "DbSeeder::SeedFleetAsync has 152 NLOC, 24 CCN, 1205 token, 3 PARAM, 164 length, 0 ND",
+     "name": "api/src/FleetHr.Api/Infrastructure/DbSeeder.cs:76:",
+     "status": "fail"
+    }
+   ],
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "4322a02",
+   "detail": "not dockerized (runs without Docker)",
+   "status": "na"
+  },
+  "duplication": {
+   "commit": "4322a02",
+   "detail": "16.4% duplicated lines (allowed 5%)",
+   "status": "fail"
+  },
+  "lint": {
+   "commit": "4322a02",
+   "detail": "MegaLinter timed out after 25 minutes",
+   "status": "fail"
+  },
+  "security": {
+   "commit": "4322a02",
+   "detail": "found by trivy; clean: gitleaks, semgrep",
+   "items": [
+    {
+     "detail": "no secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "pass"
+    },
+    {
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "fail"
+    },
+    {
+     "detail": "no risky code patterns",
+     "name": "semgrep",
+     "status": "pass"
+    }
+   ],
+   "status": "partial"
+  },
+  "test": {
+   "commit": "4322a02",
+   "detail": "1/3 part(s) passed, 1 passed, 0 failed, 0 skipped, no coverage report",
+   "items": [
+    {
+     "detail": "install failed: `dotnet restore` (exit 1)",
+     "name": "dotnet (api)",
+     "path": "api",
+     "seconds": 4,
+     "stack": "dotnet",
+     "status": "fail",
+     "step": "install"
+    },
+    {
+     "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
+     "counts": "1 passed, 0 failed, 0 skipped",
+     "coverage": null,
+     "detail": "1 passed, 0 failed, 0 skipped, 23s",
+     "exit": 0,
+     "failed": 0,
+     "name": "angular (web)",
+     "passed": 1,
+     "path": "web",
+     "seconds": 23,
+     "skipped": 0,
+     "stack": "angular",
+     "status": "pass",
+     "step": "test"
+    },
+    {
+     "command": "npx playwright test",
+     "counts": "",
+     "coverage": null,
+     "detail": "`npx playwright test` exit 1; test count not read, 43s",
+     "exit": 1,
+     "failed": null,
+     "name": "playwright (e2e)",
+     "passed": null,
+     "path": "e2e",
+     "seconds": 43,
+     "skipped": null,
+     "stack": "playwright",
+     "status": "fail",
+     "step": "test"
+    }
+   ],
+   "status": "partial"
+  }
+ },
+ "fingerprint": "2f8bb83bbe07941ecf6e7c4614ebce120a6083c859d863ab21336404cd383c8e",
+ "head": "4322a02a067242de2d699a2b4667ec1286cb80a8"
+}

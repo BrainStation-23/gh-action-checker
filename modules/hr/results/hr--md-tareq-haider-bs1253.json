@@ -1,0 +1,243 @@
+{
+ "checks": {
+  "aidlc": {
+   "commit": "57f7330",
+   "detail": "8/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; design or plan: no design, plan or stories file under inception/; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: inception/requirements/requirements.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
+     "status": "fail"
+    },
+    {
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "no inception/**/requirements*.md",
+     "name": "requirements",
+     "status": "fail"
+    },
+    {
+     "detail": "no question file with [Answer]: tags",
+     "name": "questions answered",
+     "status": "fail"
+    },
+    {
+     "detail": "no design, plan or stories file under inception/",
+     "name": "design or plan",
+     "status": "fail"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "name": "stories and acceptance criteria",
+     "status": "fail"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "nothing under construction/ yet",
+     "name": "construction records",
+     "status": "fail"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "3504 words, setup, usage and tests covered",
+     "name": "README",
+     "status": "pass"
+    },
+    {
+     "detail": ".gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills",
+     "name": "ignore files",
+     "status": "fail"
+    },
+    {
+     "detail": "docs/api/openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    }
+   ],
+   "status": "fail"
+  },
+  "codeql-csharp": {
+   "commit": "57f7330",
+   "detail": "0 error(s), 264 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "57f7330",
+   "detail": "0 function(s) above complexity 15 (allowed 5)",
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "57f7330",
+   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "status": "pass"
+  },
+  "duplication": {
+   "commit": "57f7330",
+   "detail": "21.5% duplicated lines (allowed 5%)",
+   "status": "fail"
+  },
+  "lint": {
+   "commit": "57f7330",
+   "detail": "13/15 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1), YAML_YAMLLINT (20)",
+   "items": [
+    {
+     "detail": "1 error(s) in 1 file(s)",
+     "errors": 1,
+     "name": "API_SPECTRAL",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 145 file(s)",
+     "errors": 1,
+     "name": "CSHARP_CSHARPIER",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 142 file(s)",
+     "errors": 1,
+     "name": "CSHARP_DOTNET_FORMAT",
+     "status": "pass"
+    },
+    {
+     "detail": "3 error(s) in 3 file(s)",
+     "errors": 3,
+     "name": "CSHARP_ROSLYNATOR",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "DOCKERFILE_HADOLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "129 error(s) in 106 file(s)",
+     "errors": 129,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 106 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 106 file(s)",
+     "errors": 1,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 3 file(s)",
+     "errors": 1,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 3 file(s)",
+     "errors": 0,
+     "name": "YAML_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "20 error(s) in 3 file(s)",
+     "errors": 20,
+     "name": "YAML_YAMLLINT",
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "security": {
+   "commit": "57f7330",
+   "detail": "found by gitleaks, semgrep; clean: trivy",
+   "items": [
+    {
+     "detail": "found secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "fail"
+    },
+    {
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "pass"
+    },
+    {
+     "detail": "found risky code patterns",
+     "name": "semgrep",
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "test": {
+   "commit": "57f7330",
+   "detail": "0/1 part(s) passed, no coverage report",
+   "items": [
+    {
+     "detail": "install failed: `make install` (exit 124)",
+     "name": "dotnet (Makefile)",
+     "path": ".",
+     "seconds": 1200,
+     "stack": "dotnet",
+     "status": "fail",
+     "step": "install"
+    }
+   ],
+   "status": "fail"
+  }
+ },
+ "fingerprint": "4ada05d79d21b4e0ad9b225fd2bfc14f07d19fa18c89f21d98ce6ddb285f837b",
+ "head": "57f73300a078e19d389bb692f0f823d696f36c2c"
+}
