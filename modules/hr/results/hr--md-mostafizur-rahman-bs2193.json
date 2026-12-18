@@ -2,7 +2,7 @@
  "checks": {
   "aidlc": {
    "commit": "6cb6984",
-   "detail": "12/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; stories and acceptance criteria: 17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "13/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -45,9 +45,9 @@
      "status": "pass"
     },
     {
-     "detail": "17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "detail": "17 stories, 82 Given/When/Then criteria",
      "name": "stories and acceptance criteria",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "architecture, data-model drawn",
@@ -84,7 +84,7 @@
   },
   "architecture": {
    "commit": "6cb6984",
-   "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+   "detail": "4/5 passed; runs: docker-compose.yml: docker compose up (exit 1); not running: api, web",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -107,12 +107,12 @@
      "status": "pass"
     },
     {
-     "detail": "not started yet; the next check run starts the project",
-     "name": "runs",
-     "status": "missing"
+     "detail": "docker compose up (exit 1); not running: api, web",
+     "name": "runs: docker-compose.yml",
+     "status": "fail"
     }
    ],
-   "status": "missing"
+   "status": "partial"
   },
   "codeql-javascript-typescript": {
    "commit": "6cb6984",
@@ -131,12 +131,12 @@
   },
   "duplication": {
    "commit": "6cb6984",
-   "detail": "1.6% duplicated lines (allowed 5%)",
+   "detail": "0.3% duplicated lines (allowed 5%)",
    "status": "pass"
   },
   "lint": {
    "commit": "6cb6984",
-   "detail": "12/17 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), MARKDOWN_MARKDOWN_LINK_CHECK (2), TYPESCRIPT_STANDARD (1)",
+   "detail": "12/16 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), TYPESCRIPT_STANDARD (1)",
    "items": [
     {
      "detail": "1 error(s) in 2 file(s)",
@@ -145,8 +145,8 @@
      "status": "fail"
     },
     {
-     "detail": "2 error(s) in 2 file(s)",
-     "errors": 2,
+     "detail": "2 warning(s), not blocking in 2 file(s)",
+     "errors": 0,
      "name": "BASH_EXEC",
      "status": "pass"
     },
@@ -181,8 +181,8 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 12 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 12 file(s)",
+     "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
@@ -193,20 +193,14 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
     },
     {
-     "detail": "2 error(s) in 1 file(s)",
-     "errors": 2,
-     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
-     "status": "fail"
-    },
-    {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
      "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
      "status": "pass"
     },
@@ -223,8 +217,8 @@
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 3 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 3 file(s)",
+     "errors": 0,
      "name": "YAML_PRETTIER",
      "status": "pass"
     },
@@ -245,12 +239,12 @@
   },
   "security": {
    "commit": "6cb6984",
-   "detail": "found by gitleaks, trivy, semgrep; clean: none",
+   "detail": "found by trivy, semgrep; clean: gitleaks",
    "items": [
     {
-     "detail": "found secrets in the whole git history",
+     "detail": "no secrets in the whole git history",
      "name": "gitleaks",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "found fixable HIGH,CRITICAL dependency and config issues",
@@ -263,7 +257,7 @@
      "status": "fail"
     }
    ],
-   "status": "fail"
+   "status": "partial"
   },
   "test": {
    "commit": "6cb6984",
@@ -273,13 +267,13 @@
      "command": "make test",
      "counts": "25 passed, 0 failed, 0 skipped",
      "coverage": 91.1,
-     "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 194s",
+     "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 185s",
      "exit": 0,
      "failed": 0,
      "name": "node, react, playwright (Makefile)",
      "passed": 25,
      "path": ".",
-     "seconds": 194,
+     "seconds": 185,
      "skipped": 0,
      "stack": "node, react, playwright",
      "status": "pass",
@@ -289,6 +283,6 @@
    "status": "pass"
   }
  },
- "fingerprint": "23e410dd6b1b03c84434784416836a49615de46ae5616a47c0472bf06fdf503d",
+ "fingerprint": "9e158e42c01727491a413e288e5f123eb3b082f069f6e079056f3867ed059bd5",
  "head": "6cb6984663edc2278108b879185a8ef97372ce95"
 }

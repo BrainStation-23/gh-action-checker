@@ -1,0 +1,347 @@
+{
+ "checks": {
+  "aidlc": {
+   "commit": "9e972e7",
+   "detail": "11/15 passed; AI-DLC files: missing: inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; state file: aidlc-state.md marks no stage done or in progress; README: no heading for: setup; starter template lines (<...>) left; ignore files: .gitignore does not cover: .continue, .cline, .augment, .junie, .amazonq, .skills",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
+     "status": "fail"
+    },
+    {
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md marks no stage done or in progress",
+     "name": "state file",
+     "status": "fail"
+    },
+    {
+     "detail": "aidlc-docs/inception/requirements/requirements-analysis-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "20 question file(s), every answer filled",
+     "name": "questions answered",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/contract-design/contract-design-questions.md, aidlc-docs/inception/delivery-planning/bolt-plan.md, aidlc-docs/inception/delivery-planning/delivery-planning-questions.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "40 stories, 294 Given/When/Then criteria",
+     "name": "stories and acceptance criteria",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/construction/u1-foundation/code-generation/code-generation-plan.md, aidlc-docs/construction/u1-foundation/code-generation/code-generation-questions.md, aidlc-docs/construction/u1-foundation/code-generation/code-summary.md",
+     "name": "construction records",
+     "status": "pass"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "no heading for: setup; starter template lines (<...>) left",
+     "name": "README",
+     "status": "fail"
+    },
+    {
+     "detail": ".gitignore does not cover: .continue, .cline, .augment, .junie, .amazonq, .skills",
+     "name": "ignore files",
+     "status": "fail"
+    },
+    {
+     "detail": "openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    }
+   ],
+   "status": "fail"
+  },
+  "architecture": {
+   "commit": "9e972e7",
+   "detail": "5 architecture and run checks passed",
+   "items": [
+    {
+     "detail": "architecture and data model headings found; architecture, data-model drawn",
+     "name": "architecture document",
+     "status": "pass"
+    },
+    {
+     "detail": "3 part(s) present, with code, named in the design",
+     "name": "parts match the design",
+     "status": "pass"
+    },
+    {
+     "detail": "found: logic, data; missing: entry points",
+     "name": "layers: python (app)",
+     "status": "pass"
+    },
+    {
+     "detail": "openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    },
+    {
+     "detail": "2 service(s) up; answers on :8000/",
+     "name": "runs: docker-compose.yml",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "9e972e7",
+   "detail": "0 error(s), 0 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "codeql-python": {
+   "commit": "9e972e7",
+   "detail": "0 error(s), 7 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "9e972e7",
+   "detail": "0 function(s) above complexity 15 (allowed 5)",
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "9e972e7",
+   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "status": "pass"
+  },
+  "duplication": {
+   "commit": "9e972e7",
+   "detail": "0.0% duplicated lines (allowed 5%)",
+   "status": "pass"
+  },
+  "lint": {
+   "commit": "9e972e7",
+   "detail": "14/25 linter(s) clean (flavor cupcake); errors in BASH_SHELLCHECK (1), CSS_STYLELINT (4), HTML_DJLINT (39), HTML_HTMLHINT (86), JAVASCRIPT_STANDARD (1), PYTHON_FLAKE8 (818)",
+   "items": [
+    {
+     "detail": "2 warning(s), not blocking in 2 file(s)",
+     "errors": 0,
+     "name": "BASH_EXEC",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 2 file(s)",
+     "errors": 1,
+     "name": "BASH_SHELLCHECK",
+     "status": "fail"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 2 file(s)",
+     "errors": 0,
+     "name": "BASH_SHFMT",
+     "status": "pass"
+    },
+    {
+     "detail": "4 error(s) in 1 file(s)",
+     "errors": 4,
+     "name": "CSS_STYLELINT",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "DOCKERFILE_HADOLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "39 error(s) in 25 file(s)",
+     "errors": 39,
+     "name": "HTML_DJLINT",
+     "status": "fail"
+    },
+    {
+     "detail": "86 error(s) in 25 file(s)",
+     "errors": 86,
+     "name": "HTML_HTMLHINT",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 22 file(s)",
+     "errors": 1,
+     "name": "JAVASCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 5 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 5 file(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 5 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "4 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 157 file(s)",
+     "errors": 0,
+     "name": "PYTHON_BLACK",
+     "status": "pass"
+    },
+    {
+     "detail": "818 error(s) in 157 file(s)",
+     "errors": 818,
+     "name": "PYTHON_FLAKE8",
+     "status": "fail"
+    },
+    {
+     "detail": "106 warning(s), not blocking in 157 file(s)",
+     "errors": 0,
+     "name": "PYTHON_ISORT",
+     "status": "pass"
+    },
+    {
+     "detail": "16 error(s) in 157 file(s)",
+     "errors": 16,
+     "name": "PYTHON_MYPY",
+     "status": "fail"
+    },
+    {
+     "detail": "247 error(s) in 157 file(s)",
+     "errors": 247,
+     "name": "PYTHON_PYLINT",
+     "status": "fail"
+    },
+    {
+     "detail": "272 error(s) in 157 file(s)",
+     "errors": 272,
+     "name": "PYTHON_PYRIGHT",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 157 file(s)",
+     "errors": 0,
+     "name": "PYTHON_RUFF",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 9 file(s)",
+     "errors": 1,
+     "name": "TYPESCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 2 file(s)",
+     "errors": 0,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "YAML_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "134 error(s) in 2 file(s)",
+     "errors": 134,
+     "name": "YAML_YAMLLINT",
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "security": {
+   "commit": "9e972e7",
+   "detail": "found by gitleaks, semgrep; clean: trivy",
+   "items": [
+    {
+     "detail": "found secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "fail"
+    },
+    {
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "pass"
+    },
+    {
+     "detail": "found risky code patterns",
+     "name": "semgrep",
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "test": {
+   "commit": "9e972e7",
+   "detail": "0/1 part(s) passed, no coverage report",
+   "items": [
+    {
+     "command": "make test",
+     "counts": "",
+     "coverage": null,
+     "detail": "`make test` exit 2; test count not read, 44s",
+     "exit": 2,
+     "failed": null,
+     "name": "python, static, playwright (Makefile)",
+     "passed": null,
+     "path": ".",
+     "seconds": 44,
+     "skipped": null,
+     "stack": "python, static, playwright",
+     "status": "fail",
+     "step": "test"
+    }
+   ],
+   "status": "fail"
+  }
+ },
+ "fingerprint": "ef362d6ad127aaaec3597aac347d47e9238e553a76beb5793471b0481f9f7702",
+ "head": "9e972e7d5763f9f173b9fcb0d4b80d64e08dafaa"
+}

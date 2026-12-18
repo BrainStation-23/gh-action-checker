@@ -84,7 +84,7 @@
   },
   "architecture": {
    "commit": "496593d",
-   "detail": "4/6 passed; runs: node (api): exited before answering (code 1): Error: Cannot find module '/home/runner/work/gh-action-checker/gh-action-checker/work/api/dist/server.js'; runs: react (web): `npm run build` failed: sh: 1: tsc: not found",
+   "detail": "5/6 passed; runs: react (web): `npm run build` failed: src/App.tsx(847,69): error TS2339: Property 'role' does not exist on type '{ id: string; nameEn: string; nameBn: string; team?: { name: string; } | null | undef",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -107,12 +107,12 @@
      "status": "pass"
     },
     {
-     "detail": "exited before answering (code 1): Error: Cannot find module '/home/runner/work/gh-action-checker/gh-action-checker/work/api/dist/server.js'",
+     "detail": "starts and answers on :18080/",
      "name": "runs: node (api)",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "`npm run build` failed: sh: 1: tsc: not found",
+     "detail": "`npm run build` failed: src/App.tsx(847,69): error TS2339: Property 'role' does not exist on type '{ id: string; nameEn: string; nameBn: string; team?: { name: string; } | null | undef",
      "name": "runs: react (web)",
      "status": "fail"
     }
@@ -121,8 +121,8 @@
   },
   "codeql-javascript-typescript": {
    "commit": "496593d",
-   "detail": "CodeQL did not finish (no SARIF); re-run it, and open the job log if it repeats",
-   "status": "missing"
+   "detail": "0 error(s), 10 warning(s), 0 note(s)",
+   "status": "pass"
   },
   "complexity": {
    "commit": "496593d",
@@ -281,6 +281,6 @@
    "status": "fail"
   }
  },
- "fingerprint": "c2cde6808ef4faaaa40ba949bcff9995d06fdae23409169b04f2439dd3418416",
+ "fingerprint": "b7d6f3dceca9baeda3f8d07287e24756982df4f6d08dff46232896ca921a5986",
  "head": "496593d1b6dee4441b19ff5d580c253e9d45d696"
 }
