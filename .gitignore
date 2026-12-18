@@ -84,7 +84,12 @@ scripts/SCOREBOARD.md
 *.log
 
 # Kept (written by the workflow): SCOREBOARD.md, modules/*/SCOREBOARD.md, modules/*/scoreboard.csv,
-# modules/*/reports/*.md, modules/*/results/*.json.
+# modules/*/results/*.json.
+
+# One Markdown report per learner, named after the learner: written again by every run, never kept in git.
+/modules/*/reports/*.md
+/trainer-reports/*/learners/*.md
+!/trainer-reports/*/learners/SCOREBOARD.md
 
 # Learner pages: scripts/summary.py writes one JSON per learner for trainer-reports/<module>/learner.html,
 # and with --static a page per learner. Both come from site.json, so they are written again, never kept.

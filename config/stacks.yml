@@ -12,7 +12,7 @@ node:
   lint_flavor: javascript
   install: npm ci || npm install
   test: npm test -- --coverage
-  run: npm start
+  run: npm run build --if-present && npm start
 react:
   aliases: [reactjs, react.js, next, nextjs, next.js]
   tools: [node]
@@ -146,7 +146,7 @@ cypress:
   install: npm ci || npm install
   test: npx cypress run
 static:
-  aliases: [html, css, ui, ux, ux-ui, figma]
+  aliases: [html, css, ui, ux, ux-ui, figma, alpinejs, alpine, htmx]
   tools: []
   codeql: javascript-typescript
   lint_flavor: cupcake

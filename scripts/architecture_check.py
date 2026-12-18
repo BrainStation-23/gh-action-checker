@@ -234,6 +234,22 @@ def _build(part: dict[str, str], command: str, folder: Path, env: dict[str, str]
     return _item(name, True, f"builds (`{command}`)")
 
 
+def _install(part: dict[str, str], config: dict[str, Any], folder: Path, env: dict[str, str], entry: Entry) -> Item | None:
+    """Installs the part's packages when the unit tests did not leave them there (their install may have failed or
+    used another command), so the start says something about the app, not about a missing package."""
+    command = str(config.get("install") or "").strip()
+    has_node_packages = (folder / "node_modules").is_dir() and "npm" in command
+    if not command or command == "true" or has_node_packages:
+        return None
+    code, output = run_logged(command, folder, env, entry.settings.number("RUN_TIMEOUT_MINUTES") * 60 or None)
+    name = f"runs: {part['stack']} ({part['path']})"
+    if code == TIMED_OUT:
+        return {"name": name, "status": "missing", "detail": f"`{command}` stopped at the time limit; re-run it"}
+    if code != 0:
+        return _item(name, False, f"install failed (`{command}`): {_reason(output.splitlines())}")
+    return None
+
+
 def _runs(entry: Entry, root: Path, catalogue: dict[str, Any]) -> list[Item]:
     if not entry.settings.switch("RUN_APP"):
         return [_item("runs", None, "switched off (RUN_APP=false)")]
@@ -248,6 +264,8 @@ def _runs(entry: Entry, root: Path, catalogue: dict[str, Any]) -> list[Item]:
         folder = root / part["path"]
         if not folder.is_dir():
             items.append(_item(f"runs: {part['stack']} ({part['path']})", False, "folder missing"))
+        elif problem := _install(part, config, folder, env, entry):
+            items.append(problem)
         elif config.get("run"):
             port = _free_port(port)
             items.append(_serve(part, str(config["run"]), folder, env, entry, port))

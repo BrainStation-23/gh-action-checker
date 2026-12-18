@@ -80,7 +80,7 @@ Write the **name** or any of its **other accepted spellings**. Anything else is 
 | `flutter` | `dart` | Flutter mobile app | no (other checks run) | no | Ubuntu |
 | `playwright` | `automation`, `automation-testing`, `e2e` | QA automation with Playwright | yes | no | Ubuntu |
 | `cypress` | — | QA automation with Cypress | yes | no | Ubuntu |
-| `static` | `html`, `css`, `ui`, `ux`, `ux-ui`, `figma` | Plain HTML/CSS, design work | yes | no | Ubuntu |
+| `static` | `html`, `css`, `ui`, `ux`, `ux-ui`, `figma`, `alpinejs`, `alpine`, `htmx` | Plain HTML/CSS, no-build front ends (Alpine.js, htmx), design work | yes | no | Ubuntu |
 
 "Needs OpenAPI": the repo must commit an OpenAPI document (a file named like `openapi`, `swagger` or
 `api-docs`, for example `docs/api/openapi.yaml`). The list comes from `API_DOCS_STACKS` in `config/settings.conf`.

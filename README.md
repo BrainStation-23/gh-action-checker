@@ -468,7 +468,7 @@ A misspelt setting name is reported as a mistake, never silently ignored.
 | `DOCKER_REQUIRED` | `false` | `true` fails repos without Docker |
 | `DOCKER_SMOKE` / `DOCKER_SMOKE_URL` | `false` / `http://localhost:8080/` | Start the app and call a URL |
 | `ARCHITECTURE_LAYERS_MIN` | `2` | Layers (entry points, logic, data) a backend part needs |
-| `RUN_APP` | `true` | Architecture and implementation starts the project; `false` checks the architecture only |
+| `RUN_APP` | `true` | Architecture and implementation starts the project (installing its packages first when the unit tests left none, and building before `npm start`); `false` checks the architecture only |
 | `RUN_WAIT_SECONDS` / `RUN_TIMEOUT_MINUTES` | `90` / `10` | How long a started app has to answer; time limit for compose up or a build |
 | `RUN_PORT` / `RUN_PATHS` | `18080` / `/,/health,...` | First port tried as `$PORT` (a busy one is skipped); paths tried (any answer below 500 counts) |
 | `SONAR_ENABLED` | `true` | Runs only when a token exists too |
@@ -504,17 +504,18 @@ so .NET-only repos show n/a (CodeQL still checks C#). `SONAR_BUILD_DOTNET=true` 
 | Results site (`docs/index.html` on GitHub Pages) | Every module and learner: who passed, marks per item, percent and band, the full report of anyone with one click, and charts of the group (every item, how the marks spread, bands, levels, unit tests by stack). Search, filters by result, level and project, group by level, light and dark theme; works on a phone |
 | `SCOREBOARD.md` | Every module: learners, average marks, how many passed every must-pass item |
 | `modules/<module>/SCOREBOARD.md` | One row per learner with a **Result** (✅ passed, or ❌ and the must-pass items still needed), the marks of every item, total, percent and band; an overview per item (how many ✅ 🟡 ❌, average marks earned); results by stack (test runs, tests passed and failed, average coverage, lint) |
-| `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; every architecture and run item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard |
+| `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; every architecture and run item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard. Named after the learner, so not kept in git: written by every run, and locally by the offline command in section 15 |
 | `modules/<module>/scoreboard.csv` | One row per learner: project, result, every item's status and marks, total, percent, band and every reason, for a spreadsheet |
 | `modules/<module>/results/<learner>.json` | Saved results, so unchanged repos are not checked again |
 | `trainer-reports/<module>/REPORT.html` | The trainer's report: stats, who did which project with each stack's logo, a stacks chart, ranking, marks by item, weak spots, a card per learner and the marking rules. Search, filters, Excel and Markdown export; light and dark; works on a phone. A learner's card fills from that learner's data the first time it opens (a shimmer meanwhile; hovering the name loads it early) |
 | `trainer-reports/<module>/learner.html?id=<learner>` | One page for every learner: rank, score, band, must-pass items still open, a bar per item, how the score adds up, what to fix first and every check in full. The data comes from `learners/<learner>.json`; the long list of checks is drawn when it comes near the screen. A missing or broken file shows what failed (page, server, file, version), the command that fixes it and the other learners |
-| `trainer-reports/<module>/REPORT.md`, `learners/<learner>.md` | The same report as Markdown, and a copy of each learner's report |
+| `trainer-reports/<module>/REPORT.md`, `learners/<learner>.md` | The same report as Markdown, and a copy of each learner's report (the copies are not kept in git) |
 | Actions → check-all → a run | Each job; open a red one for its full log. Lint reports are attached as `lint-report-<learner>` |
 
 The trainer reports are written by `scripts/summary.py` from `modules/<module>/site.json`; the workflow runs it after
-every check run. The learner data files (`trainer-reports/<module>/learners/*.json`) are written again each time and
-not kept in git, so after a pull run the script once, then serve the repo folder (a page opened from disk cannot read
+every check run. The learner data files (`trainer-reports/<module>/learners/*.json`) and the learner Markdown reports
+(`modules/<module>/reports/*.md`, `trainer-reports/<module>/learners/*.md`) are written again each time and not kept in
+git, so after a pull run the script once, then serve the repo folder (a page opened from disk cannot read
 them):
 
 ```bash
@@ -573,7 +574,7 @@ again even without new commits.
 | AI-DLC red: BMAD not installed | `_bmad/` not committed | Learner runs `npx bmad-method install` and commits the folder |
 | AI-DLC red: ignore files | No `.gitignore`, an AI tool folder committed, or a Dockerfile without `.dockerignore` | Learner copies the starter's `.gitignore` and `.dockerignore`, then `git rm -r --cached .claude` (or the folder named) |
 | Security red: secret found | A key or `.env` was committed at some point | Learner rotates the secret; deleting the file is not enough (history) |
-| A run was cancelled | A newer run started; only one runs at a time | Wait for the latest run |
+| A run was cancelled | A newer run was waiting behind another; GitHub keeps only the newest one | Wait for the latest run |
 | A learner was not checked again | No new commit and no rule change since the saved result | Run with `force`, or `only` = their name |
 | Unit tests show "test count not read" | The test runner printed no summary the checker knows | Results still count; add a JUnit XML reporter for counts |
 | Actions do not start at all | Organisation policy blocks Actions or third-party actions | Ask the organisation owner to allow them for this repo |
@@ -635,7 +636,7 @@ modules/
     problem-statements.md           the question paper as markdown (written from guide.yml)
     submissions.yml                 the learners
     SCOREBOARD.md, scoreboard.csv   results (written by the bot)
-    reports/<learner>.md            one detailed report per learner (bot)
+    reports/<learner>.md            one detailed report per learner (bot; not kept in git)
     site.json                       this module's rows for the results site (bot)
     results/<learner>.json          saved results for incremental runs (bot)
   _template/                        copied for a new module
@@ -644,7 +645,7 @@ index.html                          home page for the trainer: every module, its
 trainer-reports/<key>/              the trainer's report (scripts/summary.py)
   REPORT.html, REPORT.md            the report, as a page and as Markdown
   learner.html                      one page for every learner: ?id=<learner>
-  learners/<id>.md                  a copy of each learner's report
+  learners/<id>.md                  a copy of each learner's report (not kept in git)
   learners/<id>.json, index.json    each learner's data for the pages (written again each time, not in git)
 config/
   settings.conf                     every rule and its default (public)
@@ -708,6 +709,12 @@ cd scripts && python3 aidlc_check.py /path/to/learner-repo code api
 ```
 ```bash
 cd scripts && MODULE=hr python3 matrix.py
+```
+
+Rebuild the scoreboards, reports, results site and trainer pages offline from the saved results (no check
+runs; a learner just added to `submissions.yml` shows "no result" until the next run checks them):
+```bash
+mkdir -p /tmp/no-new-results && FRESH='[]' python3 scripts/scoreboard.py /tmp/no-new-results . && python3 scripts/summary.py
 ```
 
 Lint the workflows and scripts, audit the workflows and scan for secrets before pushing (or once:

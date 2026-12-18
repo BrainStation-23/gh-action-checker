@@ -339,7 +339,7 @@ stateDiagram-v2
 | Schedule | Daily, 18:00 UTC | Every active module |
 | Push | A change under `modules/` or `config/` on `main` | Every active module |
 
-Only one run at a time: a new run cancels the one in progress.
+Only one run at a time: a new run waits until the one in progress ends (GitHub keeps only the newest waiting run).
 
 ### Incremental runs
 
@@ -426,7 +426,7 @@ flowchart LR
 | Result item | one per part, linter or tool | `{"name": "vue (web)", "stack": "vue", "status": "fail", "passed": 4, "failed": 2, "skipped": 0, "coverage": 40.0, "seconds": 22}` |
 | Result status | one of `pass`, `partial`, `fail`, `na` | `na` = does not apply |
 | Saved results | `modules/<key>/results/<id>.json` | `{"fingerprint": "…", "head": "<commit>", "checks": {…}}` |
-| Report | `modules/<key>/reports/<id>.md` | linked from the learner's name |
+| Report | `modules/<key>/reports/<id>.md` | linked from the learner's name; written by every run, not kept in git |
 | Learner page data | `trainer-reports/<key>/learners/<id>.json`: `id`, `name`, `rank`, `count`, `percent`, `earned`, `total`, `band`, `passed`, `needs`, `good`, `calc` (rows per item), `fix`, `checks` (with parts), `stack_list`, `repo`, `branch`, `commit`, `stopped`; `learners/index.json` lists every learner in rank order | `learner.html?id=hr--learner-one` reads `learners/hr--learner-one.json` |
 | Site rows | `modules/<key>/site.json`: module title, week, projects, `updated`, `run`, `levels`, `scoring` (the rules), and per learner `level`, `passed`, `needs`, `should`, `earned`, `total`, `percent`, `band`, `marks`, every check with its items | `{"id": "hr--learner-one", "passed": false, "needs": ["Lint"], "earned": 70, "total": 90, "percent": 77.8, "band": "Good", …}` |
 | Site data | `docs/data/site.js`: `window.GAC = {results: {generated, modules: [site rows, active first]}, scoring, glossary, steps, guide}` | read by every page's scripts |
