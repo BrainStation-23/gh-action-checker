@@ -9,7 +9,9 @@ import sys
 from pathlib import Path
 from xml.etree import ElementTree
 
-SKIP = {"node_modules", ".git", "Pods", "vendor", ".gradle", "megalinter-reports"}
+import rules
+
+SKIP = rules.skip_folders("coverage")
 XML_NAMES = re.compile(r"(coverage.*\.xml|cobertura.*\.xml|jacoco.*\.xml|clover\.xml|.*opencover.*\.xml)$", re.IGNORECASE)
 Pair = tuple[int, int]
 

@@ -78,6 +78,12 @@ def _parts_line(item: dict[str, Any], check: dict[str, Any], mark: dict[str, Any
     return f"{passed}{half_text} of {len(counted)} parts passed{rest}"
 
 
+def _need_icons(data: dict[str, Any], learner: dict[str, Any]) -> list[str]:
+    """The item icon for each open must-pass item, in the order of `needs`."""
+    keys = {str(value.get("title", key)): str(key) for key, value in summary._titles(data).items()}
+    return [report_look.ITEM_ICONS.get(keys.get(str(name), ""), "file") for name in learner.get("needs") or []]
+
+
 def _calc(data: dict[str, Any], learner: dict[str, Any]) -> dict[str, Any]:
     titles = summary._titles(data)
     categories = data["scoring"].get("categories") or {}
@@ -98,6 +104,7 @@ def _calc(data: dict[str, Any], learner: dict[str, Any]) -> dict[str, Any]:
             sum_text = f"{summary._number(marks)} × {_percent(float(mark.get('share', 0)))}"
         rows.append({
             "title": str(item.get("title", mark["key"])),
+            "icon": report_look.ITEM_ICONS.get(str(mark["key"]), "file"),
             "category": category,
             "category_title": str(categories.get(category, {}).get("title", category)),
             "line": _parts_line(item, checks.get(str(item.get("check")), {}), mark),
@@ -208,6 +215,7 @@ def model(data: dict[str, Any], learner: dict[str, Any]) -> dict[str, Any]:
         "band": str(learner.get("band") or ""),
         "passed": bool(learner.get("passed")),
         "needs": [str(name) for name in learner.get("needs") or []],
+        "need_icons": _need_icons(data, learner),
         "band_line": _band_line(data, learner),
         "calc": _calc(data, learner),
         "fix": _fix(data, learner),
@@ -250,7 +258,7 @@ def _stack_list(learner: dict[str, Any]) -> list[dict[str, str]]:
 def index(data: dict[str, Any]) -> list[dict[str, Any]]:
     """Every learner in rank order, for the page's chooser when no learner or a wrong one is asked for."""
     return [
-        {"id": one["id"], "name": one["name"], "rank": place, "percent": summary._number(one.get("percent")),
+        {"id": one["id"], "name": one["name"], "repo": one.get("repo") or "", "rank": place, "percent": summary._number(one.get("percent")),
          "project": summary._project(data, str(one.get("project", ""))), "stacks": _stack_list(one)}
         for place, one in enumerate(base._ranked(list(data.get("learners") or [])), 1)
         if SAFE_ID.match(str(one.get("id", "")))

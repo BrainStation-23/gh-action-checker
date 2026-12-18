@@ -7,7 +7,7 @@
 .module-chip svg.i { color: var(--accent); }
 .module-chip small { color: var(--ink-3); font-weight: 560; }
 .module-chip[hidden] { display: none; }
-.intro h1 { margin: 0; font-size: clamp(2.1rem, 4.6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 720; text-wrap: balance; }
+.intro h1 { margin: 0; font-size: clamp(2.1rem, 4.6vw, 3.6rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; text-wrap: balance; }
 .lede { margin: var(--s4) 0 0; max-width: 62ch; color: var(--ink-2); font-size: clamp(1.02rem, 1.3vw, 1.15rem); line-height: 1.6; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: var(--s5); align-items: start; }
@@ -64,7 +64,7 @@
 .tag { background: var(--well); color: var(--ink-2); padding: 4px 10px; font-size: 0.76rem; }
 .tag.level { background: var(--accent-soft); color: var(--accent-ink); }
 .key { margin-left: auto; font-size: 0.8rem; }
-.project h2 { margin: var(--s4) 0 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 700; text-wrap: balance; }
+.project h2 { margin: var(--s4) 0 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.1; letter-spacing: -0.035em; font-weight: 600; text-wrap: balance; }
 .who { display: flex; align-items: center; gap: 9px; margin: var(--s3) 0 0; color: var(--ink-2); font-weight: 600; font-size: 0.92rem; }
 .who svg.i { color: var(--accent); width: 19px; height: 19px; flex: none; }
 .telling { max-width: 78ch; }
@@ -80,13 +80,13 @@
 .needs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .needs li { display: grid; grid-template-columns: 4ch 1fr; gap: var(--s3); padding: var(--s2) 0; border-top: 1px dashed var(--line-2); }
 .needs li:first-child { border-top: 0; padding-top: 0; }
-.needs .num { color: var(--accent); font-weight: 680; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.needs .num { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.5; }
 .needs p { margin: 0; line-height: 1.5; }
 .ends { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s5); margin: 0 0 var(--s4); }
 .ends .lines { padding-left: 2ch; }
 .out p { margin: 0; color: var(--ink-2); line-height: 1.6; }
 .words { display: grid; grid-template-columns: max-content 1fr; gap: var(--s3) var(--s5); margin: 0; }
-.words dt { font-weight: 680; color: var(--ink); }
+.words dt { font-weight: 600; color: var(--ink); }
 .words dd { margin: 0; color: var(--ink-2); line-height: 1.55; }
 .empty { margin: 0; padding: var(--pad); color: var(--ink-2); }
 

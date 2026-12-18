@@ -18,6 +18,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+import rules
 from config import Settings, load
 
 EMPTY_ANSWER = re.compile(r"^\s*\[Answer\]:\s*$", re.MULTILINE)
@@ -36,13 +37,13 @@ IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+\.(?:png|svg|jpe?g|webp))\)", re.IGNOREC
 # One story or criterion per line, wherever it starts: after a label (**Story 5.**, - **AC-1.1:**), in bold or in a table cell.
 STORY = re.compile(r"^[^\n]*?\bas\W+an?\b[^\n]*?\bi\W+want\b", re.IGNORECASE | re.MULTILINE)
 GIVEN = re.compile(r"^[^\n]*?\bgiven\b[^\n]*?\bwhen\b", re.IGNORECASE | re.MULTILINE)
-DIAGRAMS = {
-    "architecture": (
-        {"flowchart", "graph", "c4context", "c4container", "c4component", "c4deployment", "architecture-beta"},
-        re.compile(r"arch|component|system|context|container|deploy", re.IGNORECASE),
-    ),
-    "data-model": ({"erdiagram", "classdiagram"}, re.compile(r"erd|data|schema|database|entity|db", re.IGNORECASE)),
-}
+
+
+def _diagram_kinds() -> dict[str, tuple[set[str], re.Pattern[str]]]:
+    """config/rules.yml aidlc.diagrams: each diagram's Mermaid types and the image names that count for it."""
+    given = (rules.load().get("aidlc") or {}).get("diagrams") or {}
+    return {str(name): ({str(kind).lower() for kind in spec.get("mermaid") or []},
+                        re.compile(str(spec.get("image_names") or "$^"), re.IGNORECASE)) for name, spec in given.items()}
 
 
 @dataclass(frozen=True)
@@ -225,8 +226,9 @@ def _drawn(folder: Path, kinds: set[str], image_name: re.Pattern[str]) -> bool:
 
 def check_diagrams(root: Path) -> Result:
     folder = root / DOCS / "inception" / "application-design"
-    wanted = [name for name in RULES.diagrams if name in DIAGRAMS]
-    missing = [name for name in wanted if not (folder.is_dir() and _drawn(folder, *DIAGRAMS[name]))]
+    kinds = _diagram_kinds()
+    wanted = [name for name in RULES.diagrams if name in kinds]
+    missing = [name for name in wanted if not (folder.is_dir() and _drawn(folder, *kinds[name]))]
     if missing:
         detail = "no diagram for: " + ", ".join(missing) + " (Mermaid block or image in inception/application-design/)"
         return Result("diagrams", False, detail)
@@ -372,19 +374,19 @@ def check_desk_docs(root: Path) -> Result:
 
 
 Check = Callable[[Path], Result]
-COMMON: tuple[Check, ...] = (
-    check_state,
-    check_requirements,
-    check_questions,
-    check_design,
-    check_sections,
-    check_stories,
-)
-TRACKS: dict[str, tuple[Check, ...]] = {
-    "code": (*COMMON, check_diagrams, check_construction, check_audit, check_readme, check_ignore_files),
-    "design": (*COMMON, check_design_folder, check_audit, check_readme),
-    "service-desk": (check_state, check_requirements, check_questions, check_desk_docs, check_audit, check_readme),
+BY_NAME: dict[str, Check] = {
+    "state": check_state, "requirements": check_requirements, "questions": check_questions, "design": check_design,
+    "sections": check_sections, "stories": check_stories, "diagrams": check_diagrams,
+    "construction": check_construction, "audit": check_audit, "readme": check_readme,
+    "ignore_files": check_ignore_files, "design_folder": check_design_folder, "desk_docs": check_desk_docs,
 }
+
+
+def track_checks(track: str) -> tuple[Check, ...]:
+    """config/rules.yml aidlc.tracks: the items each track is checked for, in order; unknown names are left out."""
+    tracks = (rules.load().get("aidlc") or {}).get("tracks") or {}
+    names = tracks.get(track) or tracks.get("code") or []
+    return tuple(BY_NAME[name] for name in names if name in BY_NAME)
 
 
 def run(root: Path, track: str = "code", serves_api: bool = False) -> list[Result]:
@@ -393,7 +395,7 @@ def run(root: Path, track: str = "code", serves_api: bool = False) -> list[Resul
     if not (root / DOCS).is_dir():
         ignore = [check_ignore_files(root)] if track == "code" else []
         return [check_docs(root), check_readme(root), *ignore, *extra]
-    checks = TRACKS.get(track, TRACKS["code"])
+    checks = track_checks(track)
     bmad = [check_bmad(track)(root)] if RULES.bmad else []
     return [check_docs(root), required_files(track)(root), *bmad, *(check(root) for check in checks), *extra]
 

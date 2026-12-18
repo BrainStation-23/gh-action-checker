@@ -7,20 +7,27 @@ from __future__ import annotations
 
 import re
 from html import escape
+from pathlib import Path
 from typing import Callable
 
+import report_combo
+
+GITHUB_OWNER = re.compile(r"^(?:https?://github\.com/)?([A-Za-z0-9](?:[A-Za-z0-9-]{0,38}))/")
+
 FONT_FILES = (
-    ("normal", "geist-mono-latin.woff2", "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212"),
-    ("normal", "geist-mono-latin-ext.woff2", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20C0"),
+    ("Geist", "geist-latin.woff2", "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"),
+    ("Geist", "geist-latin-ext.woff2", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"),
+    ("Geist Mono", "geist-mono-latin.woff2", "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212"),
+    ("Geist Mono", "geist-mono-latin-ext.woff2", "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20C0"),
 )
 
 
 def fonts(prefix: str) -> str:
     """prefix: the path from the page to the repo root, so the page uses the site's own font files."""
     return "".join(
-        f'@font-face{{font-family:"Geist Mono";font-style:{style};font-weight:100 900;font-display:swap;'
+        f'@font-face{{font-family:"{family}";font-style:normal;font-weight:100 900;font-display:swap;'
         f'src:url("{prefix}docs/assets/fonts/{name}") format("woff2");unicode-range:{unicode}}}'
-        for style, name, unicode in FONT_FILES
+        for family, name, unicode in FONT_FILES
     )
 
 
@@ -37,14 +44,21 @@ html{background:var(--ground)}
 body::after{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;transform:translateZ(0);contain:strict;
 background:radial-gradient(38% 34% at 12% 8%,var(--blob-a),transparent 70%),radial-gradient(42% 38% at 92% 18%,var(--blob-b),transparent 72%),
 radial-gradient(40% 36% at 70% 96%,var(--blob-c),transparent 72%)}
-body{font-family:"Geist Mono",var(--mono);font-feature-settings:"ss01","tnum";-webkit-font-smoothing:antialiased}
+body{font-family:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.55;
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+p,li{text-wrap:pretty}
+table,.stat b,.module-stats b,.meterline span,.rank,.count,.pill,time{font-variant-numeric:tabular-nums}
 ::selection{background:var(--accent-soft);color:var(--ink)}
 main{width:min(1200px,100% - 2*clamp(14px,3.4vw,40px))}
-h1{font-size:clamp(30px,4.6vw,54px);font-weight:720;letter-spacing:-.04em;line-height:1.02;text-wrap:balance;margin:0 0 14px}
-h2,h2.ih{font-size:clamp(19px,1.9vw,23px);font-weight:680;letter-spacing:-.025em;margin:clamp(40px,6vw,72px) 0 var(--s4)}
-h3{letter-spacing:-.015em;font-weight:660}
+h1{font-size:clamp(30px,4.6vw,54px);font-weight:640;letter-spacing:-.032em;line-height:1.06;text-wrap:balance;margin:0 0 14px}
+h2,h2.ih{font-size:clamp(19px,1.9vw,23px);font-weight:620;letter-spacing:-.025em;margin:clamp(40px,6vw,72px) 0 var(--s4)}
+h3{letter-spacing:-.015em;font-weight:600}
+/* Names and labels read as medium, not black: Geist at 700+ looks heavy on screen. */
+b,strong{font-weight:580}
+.it{width:14px;height:14px;flex:none}
 h4{display:flex;align-items:center;gap:8px;margin:0 0 var(--s3);font-size:13.5px;font-weight:650;color:var(--ink-2)}
-.sub{font-size:14.5px;line-height:1.55;max-width:72ch}
+.sub{font-size:14.5px;line-height:1.55;max-width:72ch;margin:0 0 var(--s4);color:var(--ink-2)}
+h2:has(+.sub),h2:has(+.legend){margin-bottom:6px}
 .card,.scroll,details.learner{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--lift);border-radius:var(--r-card)}
 .body .scroll{background:var(--well);border:0;box-shadow:none}
 .card,details.learner{transition:transform var(--base) var(--ease)}
@@ -53,7 +67,7 @@ html.scrolling main{pointer-events:none}
 .stats{gap:var(--gap)}
 .stat{display:grid;gap:6px;align-content:start}
 .stat .li{width:22px;height:22px;color:var(--accent-ink)}
-.stat b{font-size:clamp(28px,3.2vw,40px);font-weight:720;letter-spacing:-.045em;line-height:1.05}
+.stat b{font-size:clamp(28px,3.2vw,40px);font-weight:600;letter-spacing:-.035em;line-height:1.05}
 .stat b.small{font-size:clamp(15px,1.5vw,18px);letter-spacing:-.01em;line-height:1.35;padding-top:4px}
 .lead{background:radial-gradient(90% 120% at 0% 0%,var(--accent-soft),transparent 62%),var(--glass)}
 .warn{display:flex;gap:10px;align-items:flex-start;border:0;box-shadow:none}.warn .li{margin-top:2px}
@@ -71,6 +85,7 @@ thead th{font-size:11.5px;letter-spacing:.02em}
 table.marks{min-width:620px}table.marks td:nth-child(3){white-space:nowrap}table.marks td:nth-child(2){min-width:120px}
 table.marks td:last-child{min-width:300px}
 .needs{display:flex;flex-wrap:wrap;gap:6px;min-width:0;max-width:100%}
+td:has(>.needs){min-width:min(340px,70vw)}
 .needs .chip{white-space:normal;overflow-wrap:anywhere;max-width:100%;min-width:0;border-radius:14px;line-height:1.35;padding-block:3px}
 .needs .chip .ico{flex:none}
 .stat{min-width:0}
@@ -79,7 +94,7 @@ font-size:12.5px;line-height:1.45;color:var(--ink);background:color-mix(in oklch
 opacity:0;translate:0 4px;
 transition:opacity var(--quick) ease,translate var(--quick) var(--ease)}
 .tip.on{opacity:1;translate:0 0}
-[data-tip]{cursor:help}a[data-tip]{cursor:pointer}
+a[data-tip]{cursor:pointer}
 details.learner,.check,.scroll,.chart,.projects>.card{content-visibility:auto;contain-intrinsic-size:auto 160px}
 details.learner[open]{contain-intrinsic-size:auto 900px}
 details.learner>.body{animation:fade var(--base) var(--ease-out)}
@@ -115,16 +130,17 @@ a.pill:hover{color:var(--accent-ink);background:var(--accent-soft);transform:tra
 td.cell{transition:filter var(--quick) ease}td.cell:hover{filter:brightness(.96) saturate(1.2)}
 :root[data-theme=dark] td.cell:hover{filter:brightness(1.18)}
 details.learner>summary{transition:background-color var(--quick) ease}details.learner>summary:hover{background:color-mix(in oklch,var(--ink) 3%,transparent)}
-.score b{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.04em}
+.score b{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.03em}
 .problem{display:flex;gap:12px;align-items:flex-start;padding:var(--s4) var(--s5)}.problem p{margin:0}.problem .li{margin-top:3px;width:18px;height:18px}
 .problem .hint{margin-top:8px;color:var(--ink-2);font-size:13px}.problem code{color:var(--ink)}
 .pick{list-style:none;margin:0;padding:0;display:grid;gap:var(--s3);grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.pick-card{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;align-items:center;padding:var(--s4) var(--s5);color:var(--ink)}
+.title-row{display:flex;align-items:center;gap:16px;margin:0 0 14px}.title-row h1{margin:0}
+.pick-card{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:14px;align-items:center;padding:var(--s4) var(--s5);color:var(--ink)}
 .pick-card:hover{color:var(--ink)}.pick-card .li:last-child{color:var(--ink-3);transition:transform var(--base) var(--ease)}
 .pick-card:hover .li:last-child{transform:translateX(3px);color:var(--accent-ink)}
 .pick-rank{font-size:12px;color:var(--ink-3)}.pick-name{display:grid;gap:2px;min-width:0}
 .pick-name small{color:var(--ink-3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pick-score{font-weight:700;letter-spacing:-.02em}
+.pick-score{font-weight:600;letter-spacing:-.02em}
 .sk{display:block;position:relative;overflow:hidden;border-radius:8px;background:var(--well);height:12px}
 .sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);will-change:transform;
 background:linear-gradient(90deg,transparent,color-mix(in oklch,var(--ink) 8%,transparent),transparent);animation:shimmer 1.4s var(--ease-out) infinite}
@@ -138,7 +154,7 @@ background:var(--well);border:0;border-radius:999px;padding:8px 14px;cursor:poin
 .retry:active{transform:scale(.96)}
 /* Outage card, after the app's Shell Console card: tinted lead mark, steps with marks, fix command, draining ring. */
 .outage{position:relative;max-width:36rem;margin:clamp(24px,7vh,72px) auto var(--s6);padding:clamp(24px,4vw,36px) clamp(20px,4vw,32px);
-text-align:center;border-radius:28px;background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--lift-hi);
+text-align:center;border-radius:var(--r-card);background:var(--glass);border:1px solid var(--glass-edge);box-shadow:var(--lift-hi);
 animation:rise .5s cubic-bezier(.16,1,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}}
 .outage .lead{--tone-bg:var(--fail-bg);--tone-fg:var(--fail);display:inline-grid;place-items:center;width:60px;height:60px;margin-bottom:var(--s4);
@@ -146,9 +162,9 @@ border-radius:18px;background:var(--tone-bg);color:var(--tone-fg)}
 .outage .lead .li{width:28px;height:28px;stroke-width:1.7}
 .outage.tone-data .lead,.outage.tone-address .lead{--tone-bg:var(--part-bg);--tone-fg:var(--part)}
 .outage.tone-pick .lead{--tone-bg:var(--accent-soft);--tone-fg:var(--accent-ink)}
-.outage .lead{position:relative}.outage.tone-offline .lead::after{content:"";position:absolute;inset:0;border-radius:inherit;
-box-shadow:0 0 0 0 var(--tone-bg);animation:beacon 2.4s ease-out infinite}
-@keyframes beacon{70%,to{box-shadow:0 0 0 14px transparent}}
+.outage .lead{position:relative;isolation:isolate}.outage.tone-offline .lead::after{content:"";position:absolute;inset:0;border-radius:inherit;
+background:var(--tone-bg);z-index:-1;animation:beacon 2.4s ease-out 6}
+@keyframes beacon{from{opacity:.9;transform:scale(1)}70%,to{opacity:0;transform:scale(1.45)}}
 .outage h1{font-size:clamp(22px,3vw,28px);letter-spacing:-.02em;line-height:1.15;margin:0}
 .outage .why{margin:10px auto 0;max-width:30rem;color:var(--ink-2);font-size:14.5px;line-height:1.55}
 .steps{list-style:none;margin:var(--s5) 0 0;padding:0;border-radius:18px;background:var(--well);text-align:start;overflow:hidden}
@@ -189,7 +205,7 @@ background:color-mix(in oklab,var(--brand) 15%,var(--chrome-solid));transition:t
 .stk:hover .stk-logo{transform:scale(1.1) rotate(-4deg)}
 .stk-logo svg{width:13px;height:13px;fill:var(--brand)}
 .stk-logo svg.stroke{fill:none;stroke:var(--brand);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.stk-logo.ink{background:var(--well)}.stk-logo.ink svg{fill:var(--ink)}.stk-logo.plain .li{width:13px;height:13px}
+.stk-logo.word{width:auto;min-width:30px;padding:0 5px;border-radius:7px;background:var(--brand);color:#fff;font:600 8.5px/1 var(--sans,system-ui);letter-spacing:-.01em}.stk-logo.ink{background:var(--well)}.stk-logo.ink svg{fill:var(--ink)}.stk-logo.plain .li{width:13px;height:13px}
 :root[data-theme="dark"] .stk-logo svg{fill:color-mix(in oklab,var(--brand) 62%,#fff)}
 :root[data-theme="dark"] .stk-logo svg.stroke{fill:none;stroke:color-mix(in oklab,var(--brand) 62%,#fff)}
 :root[data-theme="dark"] .stk-logo.ink svg{fill:var(--ink)}
@@ -198,7 +214,7 @@ background:color-mix(in oklab,var(--brand) 15%,var(--chrome-solid));transition:t
 .chart{padding:var(--s4) var(--s5)}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .bars li{display:grid;grid-template-columns:minmax(130px,230px) 1fr minmax(64px,auto);gap:14px;align-items:center}
-.bar-label{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;min-width:0}
+.bar-label{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:560;min-width:0}.bar-label .it-tile{width:24px;height:24px}.bar-label .ico{width:15px;height:15px}
 .bar-track{height:10px;border-radius:999px;background:var(--well);overflow:hidden}
 .bar{--tone:var(--accent);display:block;height:100%;width:var(--v);border-radius:inherit;
 background:linear-gradient(90deg,color-mix(in oklab,var(--tone) 70%,transparent),var(--tone));
@@ -210,6 +226,7 @@ transform-origin:left;animation:grow .8s cubic-bezier(.16,1,.3,1) both}
 .bar.brand{--tone:var(--brand)}
 .bar-value{font-size:12.5px;color:var(--ink-3);text-align:end;white-space:nowrap}.bar-value b{color:var(--ink);font-size:14px}
 .sk-bars{display:grid;gap:14px}.sk-bars .sk{height:12px;margin:0}
+details:not([open]) .sk::after{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (prefers-reduced-transparency:reduce){.card,.scroll,details.learner,.tip,.tools{background:var(--chrome-solid);
 -webkit-backdrop-filter:none;backdrop-filter:none}body::after{display:none}}
@@ -226,7 +243,7 @@ table.parts tr{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;padding:
 table.parts tr:first-child{border-top:0}table.parts td:last-child{grid-column:1/-1}
 .body .scroll table.parts tr{padding:12px 14px}}
 @media (max-width:560px){.bars li{grid-template-columns:1fr auto;gap:6px 10px}.bar-track{grid-column:1/-1;grid-row:2}
-.step{grid-template-columns:auto 1fr}.step-note{grid-column:2;text-align:start;margin-top:-6px}.outage{border-radius:22px}}
+.step{grid-template-columns:auto 1fr}.step-note{grid-column:2;text-align:start;margin-top:-6px}}
 @media (max-width:420px){.stats{gap:10px}.card{padding:16px}.stat b{font-size:26px}.stat b.small{font-size:14px}}
 @media print{body::after{display:none}.card,.scroll,details.learner{box-shadow:none;background:#fff}}
 """
@@ -287,6 +304,9 @@ THEME_HEAD = (
     "s==='dark'?'dark':'light'})()</script>"
 )
 
+CSS += report_combo.CSS
+CSS += '.ava{--size:36px;position:relative;flex:none;display:inline-grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;overflow:hidden;background:oklch(0.93 0.045 var(--hue,250));color:oklch(0.42 0.11 var(--hue,250));font:650 calc(var(--size) * .36)/1 var(--face,inherit);letter-spacing:-.01em;font-variant-numeric:tabular-nums;user-select:none}:root[data-theme=dark] .ava{background:oklch(0.34 0.06 var(--hue,250));color:oklch(0.88 0.07 var(--hue,250))}.ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease}.ava img.on{opacity:1}.ava.sm{--size:28px}.ava.lg{--size:56px}'
+
 THEME_JS = """(()=>{const root=document.documentElement,button=document.getElementById('theme');
 const label=()=>{const dark=root.dataset.theme==='dark';button.setAttribute('aria-pressed',String(dark));
 button.dataset.tip=dark?'Switch to the light theme':'Switch to the dark theme'};label();
@@ -301,7 +321,7 @@ THEME_CSS = """
 .navbar{width:min(1200px,100% - 2*clamp(14px,3.4vw,40px));margin:clamp(12px,2vw,20px) auto 0;position:relative;z-index:6}
 .navbar nav{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;
 background:color-mix(in oklch,var(--chrome-solid) 92%,transparent);border:1px solid var(--glass-edge);box-shadow:var(--lift)}
-.nav-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.nav-brand{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.02em;color:var(--ink);text-decoration:none;white-space:nowrap}
 .nav-brand svg{width:18px;height:18px;color:var(--accent-ink)}
 .nav-links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .nav-links a{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;
@@ -336,9 +356,17 @@ def head(prefix: str) -> str:
     """Head tags: colour scheme, the theme before first paint, and the site's font, preloaded."""
     return (
         '<meta name="color-scheme" content="light dark">'
-        f'<link rel="preload" href="{prefix}docs/assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>'
+        + ICON_LINK
+        + f'<link rel="preload" href="{prefix}docs/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>'
         f"{THEME_HEAD}<style>{fonts(prefix)}{THEME_CSS}</style>"
     )
+
+
+ICON_LINK = (
+    '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E'
+    "%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%23d4501f%27/%3E%3Cpath d=%27M9 16.5l4.5 4.5L23 11.5%27 "
+    'fill=%27none%27 stroke=%27white%27 stroke-width=%273.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">'
+)
 
 
 def theme_button() -> str:
@@ -380,8 +408,64 @@ def jumps(items: tuple[tuple[str, str, str], ...], line: Callable[[str], str]) -
     return f'<nav class="jumps" aria-label="On this page">{chips}</nav>'
 
 
+AVATAR_JS = """function plainPicture(picture) {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 20;
+    const paint = canvas.getContext("2d", { willReadFrequently: true });
+    paint.imageSmoothingEnabled = false;
+    paint.drawImage(picture, 0, 0, 20, 20);
+    const tones = new Set();
+    const pixels = paint.getImageData(0, 0, 20, 20).data;
+    for (let at = 0; at < pixels.length; at += 4) tones.add(`${pixels[at]},${pixels[at + 1]},${pixels[at + 2]}`);
+    return tones.size <= 2 && tones.has("240,240,240");
+  } catch {
+    return false;
+  }
+}
+function showPicture(picture) {
+  if (plainPicture(picture)) picture.remove(); else picture.classList.add("on");
+}"""
+
+
+# The site's icon sprite, so the report pages draw the same item icons as the results site.
+ICONS_JS = (Path(__file__).resolve().parent.parent / "docs" / "assets" / "js" / "icons.js").read_text(encoding="utf-8")
+ITEM_ICONS = {"aidlc": "it-aidlc", "bmad": "it-bmad", "lint": "it-lint", "architecture": "it-arch", "test": "it-test",
+              "secrets": "it-secrets", "vulnerabilities": "it-vulns", "security": "it-vulns", "quality": "it-quality",
+              "docker": "it-docker", "sonar": "it-sonar"}
+
+
+def item_icon(key: str) -> str:
+    """One scored item's own line icon (docs/assets/js/icons.js), the plain file icon for an item added later."""
+    return f'<span class="it-tile" data-item="{escape(key)}" aria-hidden="true"><svg class="it"><use href="#i-{ITEM_ICONS.get(key, "file")}"/></svg></span>'
+
+
 def scripts() -> str:
-    return f"<script>{THEME_JS}{TIP_JS}</script>"
+    return f"<script>{ICONS_JS}{THEME_JS}{TIP_JS}{report_combo.JS}{AVATAR_JS}</script>"
+
+
+def initials(name: str) -> str:
+    """"Rahim Uddin (BS0001)" gives RU: the id in brackets and a title such as "Md." are left out."""
+    words = [word for word in re.sub(r"\(.*?\)", " ", name).split() if not word.endswith(".")] or name.split() or ["?"]
+    if len(words) > 1 and words[-1].isdigit():
+        return (words[0][0] + words[-1][:2]).upper()
+    picked = [words[0], words[-1]] if len(words) > 1 else words
+    return "".join(word[0] for word in picked).upper()
+
+
+def hue(name: str) -> int:
+    return sum(ord(char) * (index + 1) for index, char in enumerate(name)) % 360
+
+
+def avatar(name: str, repo: str, size: str = "") -> str:
+    """The GitHub picture of the repo's owner over a placeholder of initials; the placeholder stays if it fails."""
+    owner = GITHUB_OWNER.match(repo or "")
+    picture = (
+        f'<img src="https://avatars.githubusercontent.com/{escape(owner.group(1))}?s=96" alt="" width="48" height="48" loading="lazy" '
+        'decoding="async" crossorigin="anonymous" referrerpolicy="no-referrer" onload="window.showPicture?showPicture(this):this.classList.add(\'on\')" onerror="this.remove()">'
+        if owner else ""
+    )
+    return f'<span class="ava {size}" style="--hue:{hue(name)}" aria-hidden="true">{escape(initials(name))}{picture}</span>'
 
 
 def skeleton(kind: str) -> str:

@@ -10,6 +10,12 @@
 #              - { path: api, stack: dotnet }
 #              - { path: web, stack: angular }
 #   ref:     branch or tag to check (default: the repo's default branch)
+#   sources: other repos or branches of this project, each cloned into its own folder, e.g.
+#              - { folder: web, repo: owner/hr-web, ref: develop }
+#              - { folder: mobile, ref: mobile }          (same repo, another branch)
+#   recheck: the next run checks only learners with this, only these sections; everything else is skipped and
+#            keeps its saved result. true (this learner, every check), [lint, test], or { lint: true, test: false }
+#            (aidlc, lint, architecture, test, security, docker, quality, sonar); runs once per list
 #   install / test: commands that replace the automatic ones (run at the repo root)
 #   env:     rule changes for this person only (beats module.yml env), e.g. { MIN_COVERAGE: "60" }
 #   skip:    true to leave this entry out
@@ -58,6 +64,7 @@ submissions:
 
   - name: Mohsina Tabassum Rifa (BS1704)
     repo: mohsina-rifa/hr-recruitment-module
+    recheck: true
     project: project-2
     track: code
     parts:
@@ -67,6 +74,7 @@ submissions:
 
   - name: Mahmudul Hassan Mafi (BS2180)
     repo: mafiulululu/acme-leave-management
+    recheck: true
     project: project-1
     track: code
     parts:

@@ -1,0 +1,59 @@
+# Rules the checks read that are neither a setting (config/settings.conf) nor tied to one stack
+# (config/stacks.yml). Edit here, not in the scripts; a change makes the next run check everyone again.
+
+# Folders each check never reads (names, matched anywhere in the tree; hidden folders are skipped too).
+skip_folders:
+  architecture: [node_modules, .git, vendor, bin, obj, build, dist, target, .venv, venv, Pods, .gradle]
+  coverage: [node_modules, .git, Pods, vendor, .gradle, megalinter-reports]
+  docker: [node_modules, .git, vendor, Pods, build, dist, megalinter-reports]
+  test_reports: [node_modules, .git, vendor, .venv, venv]
+
+# A folder "has code" when it holds a file with one of these endings (Architecture: parts match the design).
+code_extensions: [.ts, .tsx, .js, .jsx, .mjs, .cs, .php, .go, .rs, .py, .java, .kt, .dart, .swift, .vue, .html, .svelte]
+
+aidlc:
+  # The AI-DLC items each track is checked for, in order. Names: state, requirements, questions, design,
+  # sections, stories, diagrams, construction, audit, readme, ignore_files, design_folder, desk_docs.
+  # (BMAD and API docs are added by settings: BMAD_REQUIRED, API_DOCS_STACKS.)
+  tracks:
+    code: [state, requirements, questions, design, sections, stories, diagrams, construction, audit, readme, ignore_files]
+    design: [state, requirements, questions, design, sections, stories, design_folder, audit, readme]
+    service-desk: [state, requirements, questions, desk_docs, audit, readme]
+  # The diagrams AIDLC_DIAGRAMS can ask for: a Mermaid block of one of these types, or an image or file whose
+  # name matches image_names (a regular expression, ignoring case), in inception/application-design/.
+  diagrams:
+    architecture:
+      mermaid: [flowchart, graph, c4context, c4container, c4component, c4deployment, architecture-beta]
+      image_names: arch|component|system|context|container|deploy
+    data-model:
+      mermaid: [erdiagram, classdiagram]
+      image_names: erd|data|schema|database|entity|db
+
+architecture:
+  # The layers a back-end part (a stack in API_DOCS_STACKS) must show as folders, ARCHITECTURE_LAYERS_MIN of
+  # them. Each is a regular expression for one folder name, matched whole and ignoring case. A stack can give its
+  # own layers in config/stacks.yml (layers:), or layers: none to skip this item.
+  layers:
+    entry points: controllers?|routes?|routers?|handlers?|endpoints?|api|views?|resolvers?|http
+    logic: services?|use-?cases?|application|domain|business|core|managers?|logic
+    data: repositor(y|ies)|models?|entities|entity|data|infrastructure|persistence|db|database|migrations?|dal|schemas?|stores?
+
+# Toolchains a test or CodeQL job can install, and the setting that holds each one's version. Each name needs an
+# input of the same name in .github/actions/toolchain/action.yml; a stack lists the ones it needs (tools:).
+toolchains:
+  node: NODE_VERSION
+  dotnet: DOTNET_VERSION
+  php: PHP_VERSION
+  go: GO_VERSION
+  rust: RUST_VERSION
+  python: PYTHON_VERSION
+  java: JAVA_VERSION
+  flutter: FLUTTER_CHANNEL
+
+# MegaLinter image for a repo whose parts use these lint flavors together (LINT_FLAVOR=auto); any other mix uses
+# LINT_FLAVOR_MIXED.
+lint_mixed_flavors:
+  - { flavors: [dotnet, javascript], image: dotnetweb }
+
+# The exit code each security tool uses for "found something"; any other non-zero code means the tool failed.
+security_found_codes: { gitleaks: 3, trivy: 3, semgrep: 1 }

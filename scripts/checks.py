@@ -18,6 +18,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 from collections.abc import Callable
@@ -193,8 +194,44 @@ def deadline(entry: Entry) -> int:
     return shell(f"git log -1 --format='Checking %h (%ci), the last commit before {when}.'")
 
 
+def _before(folder: Path, entry: Entry) -> None:
+    when = entry.settings.get("SUBMISSION_DEADLINE", "").strip()
+    if not when:
+        return
+    found = subprocess.run(["git", "-C", str(folder), "rev-list", "-1", f"--before={when}", "HEAD"],
+                           capture_output=True, text=True, check=False).stdout.strip()
+    if found:
+        subprocess.run(["git", "-C", str(folder), "checkout", "--quiet", found], check=False)
+
+
+def fetch_sources(entry: Entry) -> int:
+    """Clones each extra repo or branch (sources:) into its folder, at the commit the plan read (SOURCES)."""
+    try:
+        given = json.loads(os.environ.get("SOURCES") or "[]")
+    except ValueError:
+        given = []
+    failed = 0
+    for source in given:
+        folder = (WORK / str(source.get("folder", ""))).resolve()
+        if WORK not in folder.parents:
+            print(f"::error::{entry.name}: sources folder {source.get('folder')} is outside the repo")
+            failed += 1
+            continue
+        shutil.rmtree(folder, ignore_errors=True)
+        url = f"https://github.com/{source['repo']}.git"
+        steps = [["git", "clone", "--quiet", "--filter=blob:none", "--no-checkout", url, str(folder)]]
+        steps.append(["git", "-C", str(folder), "checkout", "--quiet", str(source.get("ref") or "HEAD")])
+        if any(subprocess.run(step, check=False, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).returncode for step in steps):
+            print(f"::error::{entry.name}: could not check out {source['repo']} {source.get('ref') or ''} into {source['folder']}")
+            failed += 1
+            continue
+        _before(folder, entry)
+        print(f"{source['folder']}: {source['repo']} at {source.get('ref') or 'the default branch'}")
+    return 1 if failed else 0
+
+
 def main(argv: list[str]) -> int:
-    helper = len(argv) >= 3 and argv[1] in {"deadline", "setting", "images"}
+    helper = len(argv) >= 3 and argv[1] in {"deadline", "setting", "images", "sources"}
     if not helper and (len(argv) != 3 or argv[1] not in CHECKS):
         print(__doc__)
         return 2
@@ -208,6 +245,12 @@ def main(argv: list[str]) -> int:
         return 0
     if check == "deadline":
         return deadline(entry)
+    if check == "sources":
+        return fetch_sources(entry)
+    selected = [word for word in os.environ.get("RUN_CHECKS", "").split(",") if word]
+    if selected and PART_OF.get(check, check) not in selected:
+        print(f"{entry.name} · {check}: not in this run (recheck: {', '.join(selected)}); the saved result stays.")
+        return 0
     if check == "images":
         print(" ".join(scan_tools.images(entry)))
         return 0

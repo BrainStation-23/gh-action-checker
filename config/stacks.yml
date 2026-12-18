@@ -4,6 +4,11 @@
 # used when LINT_FLAVOR=auto (a smaller image pulls much faster than the full one).
 # run: starts the app, which listens on $PORT; build: proves a frontend or mobile part builds (Architecture and
 # implementation). Commands run in the part's folder; config values (e.g. $IOS_DESTINATION) are available as env.
+# layers (optional): the folders Architecture and implementation looks for in this stack's part, same shape as
+# architecture.layers in config/rules.yml, e.g.
+#   layers: { screens: "pages?|screens?|views?", logic: "services?|hooks?|stores?", data: "api|models?" }
+# Without it a back-end stack (API_DOCS_STACKS) uses the default of config/rules.yml and any other stack skips the
+# item; layers: none skips it for a back-end stack too.
 
 node:
   aliases: [nodejs, node.js, javascript, typescript, express, nestjs, nest.js]

@@ -51,6 +51,8 @@ class Entry:
     settings: Settings
     raw: dict[str, Any]
     errors: list[str] = field(default_factory=list)
+    sources: list[dict[str, str]] = field(default_factory=list)
+    recheck: list[str] = field(default_factory=list)
 
     @property
     def project_title(self) -> str:
@@ -138,6 +140,35 @@ def _parts(raw: dict[str, Any], known: dict[str, str], errors: list[str]) -> lis
     return parts
 
 
+def _sources(raw: dict[str, Any], repo: str, errors: list[str]) -> list[dict[str, str]]:
+    """Other repos or branches of the same project, each cloned into its own folder of the checked tree."""
+    found: list[dict[str, str]] = []
+    for given in raw.get("sources") or []:
+        folder = str((given or {}).get("folder") or "").strip().strip("/")
+        match = REPO.match(str(given.get("repo") or repo).strip()) if isinstance(given, dict) else None
+        if not folder or folder == "." or folder.startswith("/") or ".." in folder.split("/"):
+            errors.append(f"sources: folder '{folder}' must be a folder inside the repo, e.g. web")
+        elif match is None:
+            errors.append(f"sources: repo of '{folder}' must be owner/name or a github.com link")
+        elif folder in {source["folder"] for source in found}:
+            errors.append(f"sources: folder '{folder}' is used twice")
+        else:
+            found.append({"folder": folder, "repo": f"{match.group(1)}/{match.group(2)}", "ref": str(given.get("ref") or "")})
+    return found
+
+
+def _recheck(raw: dict[str, Any], checks: list[str], errors: list[str]) -> list[str]:
+    """recheck: true (every check), a list [lint, test], or a map {lint: true, test: false}; false or empty: off."""
+    given = raw.get("recheck")
+    if given is True:
+        return list(checks)
+    if isinstance(given, dict):
+        given = [str(name) for name, on in given.items() if on is True or str(on).lower() in {"true", "yes", "on"}]
+    wanted = [word.lower() for word in _words(given if given not in (False, None) else [])]
+    errors += [f"recheck: '{word}' is not one of {', '.join(checks)}" for word in wanted if word not in checks]
+    return [word for word in wanted if word in checks]
+
+
 def _unique(base: str, seen: set[str]) -> str:
     identifier, counter = base, 2
     while identifier in seen:
@@ -168,19 +199,24 @@ def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: s
     parts = _parts(raw, known, errors)
     if "test" in checks and not parts and not raw.get("test"):
         errors.append("a code track needs stack:, parts: or test:")
+    repo = f"{match.group(1)}/{match.group(2)}" if match else ""
+    sources = _sources(raw, repo, errors)
+    recheck = _recheck(raw, checks, errors)
     return Entry(
         id=_unique(f"{module.key}--{slug(name)}", seen),
         module=module,
         name=name,
         project=project,
         track=track,
-        repo=f"{match.group(1)}/{match.group(2)}" if match else "",
+        repo=repo,
         ref=str(raw.get("ref") or ""),
         checks=checks,
         parts=parts,
         settings=settings,
         raw=raw,
         errors=errors,
+        sources=sources,
+        recheck=recheck,
     )
 
 

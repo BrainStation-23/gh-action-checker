@@ -63,6 +63,8 @@ async function stackChart() {
   } catch (error) {
     if (!(error instanceof PageProblem)) console.error(error);
     holder.replaceChildren(inlineProblemView(error instanceof PageProblem ? error : unexpected("stacks chart")));
+  } finally {
+    holder.setAttribute("aria-busy", "false");
   }
 }
 

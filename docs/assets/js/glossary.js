@@ -3,7 +3,7 @@
 // and content drawn later by a page's own script is read when it appears.
 (() => {
   "use strict";
-  const SKIP = "a, button, input, select, textarea, option, code, kbd, svg, script, style, .term, .pop, .bone, [data-no-gloss]";
+  const SKIP = "a, button, input, select, textarea, option, code, kbd, svg, script, style, th, label, h1, h2, h3, h4, h5, h6, b, strong, summary, .term, .pop, .bone, .chip, .pill, [data-no-gloss]";
   const BLOCK = "p, li, th, td, dd, dt, h1, h2, h3, caption, small, .name, div";
   const scopes = [...document.querySelectorAll("[data-glossary]")];
   if (!scopes.length) return;

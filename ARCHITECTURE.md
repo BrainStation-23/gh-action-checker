@@ -48,6 +48,7 @@ flowchart TB
   subgraph outside["Outside services"]
     registries["Container registries<br/>MegaLinter, Gitleaks, Trivy, Semgrep images"]
     sonar["SonarCloud<br/>(optional)"]
+    avatars["GitHub avatars<br/>repo owners' pictures"]
   end
 
   trainer -->|"creates modules, lists learners,<br/>reads scoreboards (browser)"| checker
@@ -58,6 +59,7 @@ flowchart TB
   actions -->|"scan, read quality gate<br/>(token only in this job)"| sonar
   actions -->|"commit scoreboards"| checker
   learner -->|"reads own result"| checker
+  checker -.->|"pages load owner pictures<br/>in the reader's browser"| avatars
 ```
 
 ---
@@ -92,6 +94,9 @@ flowchart LR
     SCO["scoreboard.py"]
     NEW["new_module.py"]
     SIT["site_data.py<br/>site.js for docs/"]
+    RUL["rules.py<br/>config/rules.yml"]
+    SUM["summary.py<br/>report pages, home page,<br/>learner pages, shared combo + tables"]
+    SRV["serve.py<br/>local pages + Sync button"]
   end
 
   CA --> MAT
@@ -117,6 +122,12 @@ flowchart LR
   CHK --> ARC
   CHK --> SON
   SON --> COV
+  CA --> SUM
+  SRV --> SCO
+  SRV --> SUM
+  SRV --> SIT
+  MAT --> RUL
+  CHK --> RUL
 ```
 
 | Component | Responsibility | Reads | Writes |
@@ -126,7 +137,8 @@ flowchart LR
 | `site.yml` | Rebuilds the site's data when a file it shows changes (guide, briefs, README, submission format...); checks nobody | `config/guide.yml`, each module's `guide.yml`, `config/site/`, the markdown files | `docs/data/site.js`, each `problem-statements.md`, one commit |
 | `toolchain` action | Installs only the runtimes a learner's stacks need | versions from `matrix.py` | the runner |
 | `config.py` | Merges the four settings layers; rejects unknown keys | `config/settings.conf`, repo Variables, env | nothing |
-| `submissions.py` | Reads modules and learner entries, validates them, resolves stacks | `modules/*/module.yml`, `submissions.yml`, `config/stacks.yml` | nothing |
+| `submissions.py` | Reads modules and learner entries (with `sources:` and `recheck:`), validates them, resolves stacks | `modules/*/module.yml`, `submissions.yml`, `config/stacks.yml` | nothing |
+| `rules.py` | Reads the rules not tied to one stack: AI-DLC items per track, diagram kinds, default layers, skipped folders, toolchains, lint image pairs, security exit codes | `config/rules.yml` | nothing |
 | `matrix.py` | Turns learners into job lists; leaves out learners with no new commit and no rule change | `submissions.py`, `state.py` | `GITHUB_OUTPUT` (jobs, `fresh`, `state`) |
 | `state.py` | Fingerprint of everything that decides a result; latest remote commit by `git ls-remote`; saved results | `modules/*/results/` | `modules/*/results/<id>.json` |
 | `checks.py` | Runs one check for one learner; also the deadline, setting and image helpers | the cloned repo in `work/` | `results/<id>/<check>.json` with items |
@@ -136,12 +148,14 @@ flowchart LR
 | `report.py` | Writes one detailed report per learner | results | `modules/*/reports/<id>.md` |
 | `scoring.py` | Marks per item, categories, partial share, total, percent, band and passed or not | results, `config/scoring.yml`, module `scoring:` | marks and a summary per learner |
 | `site_data.py` | Writes each module's rows for the site and joins them with the scoring rules, glossary, steps and guide into one script; keeps the old time stamp when nothing changed, so a quiet run commits nothing; runs by hand too | scoreboard rows, `config/scoring.yml`, `config/guide.yml`, `config/site/`, module `guide.yml` | `modules/*/site.json`, `docs/data/site.js` |
+| `report_look.py`, `report_combo.py`, `report_home_filter.py`, `report_tools.py` | Shared look of the report pages: fonts, avatars (the repo owner's GitHub picture, initials when there is none), the searchable multi-select dropdowns (`docs/assets/js/combo.js`, `css/combo.css`), data tables with export (`js/datatable.js`, `css/datatable.css`, Excel through `js/paper/xlsx.js`), glass icon tiles and the frosted top bar (`css/tiles.css`, icons from `js/icons.js`) and the Sync button (`js/sync.js`), all inlined; filter bars | `docs/assets/` | nothing |
+| `serve.py` | Local server for the pages; its `/api/sync` pulls the saved results (fast-forward only) and reruns `scoreboard.py`, `summary.py` and `site_data.py`, one sync at a time | the repo folder | loopback only: host, origin and a page header checked; dot-files refused |
 | `summary.py` | Writes the trainer's report and the learner pages; a broken or missing file is reported on its own line and the exit code says so | `modules/*/site.json` | `index.html` (home: every module and learner), `trainer-reports/<key>/REPORT.md`, `REPORT.html`, `learner.html`, `learners/<id>.md`, `learners/<id>.json`, `learners/index.json` |
 | `report_html.py`, `report_tools.py`, `report_learner.py`, `report_look.py` | The report page, its filters and exports, the learner page and its JSON, and the look they share. The learner page is one file for every learner: its script reads `?id=`, checks the id, fetches `learners/<id>.json`, checks its fields and draws it; the report's cards fetch the same file when opened. Learner text is only ever set as text. The pages' scripts live in `scripts/web/learner/` and are joined into each page, so the pages need no outside script | `site.json`, `scripts/web/` | the pages above |
 | `docs/` | The site (results, how it works, candidate guide): static HTML, CSS and classic scripts, no build step, no outside script; works from disk too | `docs/data/site.js` | the pages GitHub Pages serves |
 | `aidlc_check.py` | Documents: AI-DLC files, template lines, BMAD, diagrams, stories, README, ignore files, OpenAPI | `work/aidlc-docs/`, `work/README.md` | a report |
 | `docker_check.py` | Compose and Dockerfile validity, build, optional start and URL check | `work/` | a report |
-| `architecture_check.py` | Architecture and implementation, in the test job: design headings and diagrams, every part present and named in the design, backend layers, OpenAPI; then starts the project (compose, else each part's `run` on `$PORT`, or `build` for web and mobile) and calls it | `work/`, `config/stacks.yml` | items for the architecture result |
+| `architecture_check.py` | Architecture and implementation, in the test job: design headings and diagrams, every part present and named in the design, layers per stack (`layers:` in `config/stacks.yml`, else the back-end default in `config/rules.yml`), OpenAPI; then starts the project (compose, else each part's `run` on `$PORT`, or `build` for web and mobile) and calls it | `work/`, `config/stacks.yml` | items for the architecture result |
 | `coverage.py` | Finds and reads coverage reports (lcov, Cobertura, JaCoCo, Clover, OpenCover, Go) | `work/` | a percentage |
 | `sonar.py` | Optional SonarCloud project, scan and quality gate | `work/`, coverage files | a report |
 | `scoreboard.py` | Merges new and saved results; builds the scoreboards with a checks overview and results by stack | `results/`, `modules/*/results/`, `submissions.py` | `SCOREBOARD.md`, `modules/*/SCOREBOARD.md`, `scoreboard.csv`, reports, saved results |
@@ -345,7 +359,9 @@ Only one run at a time: a new run waits until the one in progress ends (GitHub k
 
 ```mermaid
 flowchart TB
-  A["learner entry"] --> F["fingerprint = entry + settings +<br/>SonarCloud on/off + checker scripts,<br/>stacks file and workflow"]
+  A["learner entry"] --> F["fingerprint = entry (not recheck) + settings +<br/>SonarCloud on/off + checker scripts,<br/>stacks and rules files, workflow"]
+  A --> R{"recheck: set and<br/>not run yet?"}
+  R -- yes --> RT["targeted run: only learners with recheck,<br/>only their checks; the rest stay as saved"]
   A --> H["git ls-remote: latest commit<br/>of the branch (no clone)"]
   F --> C{"same fingerprint and commit<br/>as modules/key/results/id.json?"}
   H --> C
@@ -356,6 +372,12 @@ flowchart TB
 
 A learner whose job did not finish (⚠️) is not saved, so the next run checks them again. Changing a setting, a stack
 or any checker script changes every affected fingerprint, so everyone it touches is checked again.
+
+A learner's `sources:` (other repos or branches) are read the same way: a new commit in any of them counts. A
+`recheck:` list not yet run makes a targeted run: `matrix.py` gives only those learners jobs, each job's `RUN_CHECKS`
+skips the other checks, and `scoreboard.py` lays the new results over the saved ones. The saved commit and
+fingerprint stay as they were, so a learner with a new commit still gets a full check in the next full run.
+`recheck` is left out of the fingerprint.
 
 ### Job graph
 
@@ -425,7 +447,7 @@ flowchart LR
 | Result file | `results/<id>/<check>.json` | `{"status": "partial", "detail": "1/2 part(s) passed, …", "commit": "a1b2c3d", "items": [...]}` |
 | Result item | one per part, linter or tool | `{"name": "vue (web)", "stack": "vue", "status": "fail", "passed": 4, "failed": 2, "skipped": 0, "coverage": 40.0, "seconds": 22}` |
 | Result status | one of `pass`, `partial`, `fail`, `na` | `na` = does not apply |
-| Saved results | `modules/<key>/results/<id>.json` | `{"fingerprint": "…", "head": "<commit>", "checks": {…}}` |
+| Saved results | `modules/<key>/results/<id>.json` | `{"fingerprint": "…", "head": "<commit>", "sources": {folder: commit}, "recheck": "…", "checks": {…}}` |
 | Report | `modules/<key>/reports/<id>.md` | linked from the learner's name; written by every run, not kept in git |
 | Learner page data | `trainer-reports/<key>/learners/<id>.json`: `id`, `name`, `rank`, `count`, `percent`, `earned`, `total`, `band`, `passed`, `needs`, `good`, `calc` (rows per item), `fix`, `checks` (with parts), `stack_list`, `repo`, `branch`, `commit`, `stopped`; `learners/index.json` lists every learner in rank order | `learner.html?id=hr--learner-one` reads `learners/hr--learner-one.json` |
 | Site rows | `modules/<key>/site.json`: module title, week, projects, `updated`, `run`, `levels`, `scoring` (the rules), and per learner `level`, `passed`, `needs`, `should`, `earned`, `total`, `percent`, `band`, `marks`, every check with its items | `{"id": "hr--learner-one", "passed": false, "needs": ["Lint"], "earned": 70, "total": 90, "percent": 77.8, "band": "Good", …}` |

@@ -20,6 +20,8 @@ flowchart LR
 5. [Tracks other than code](#5-tracks-other-than-code)
 6. [Own commands](#6-own-commands)
 7. [Mistakes the checker reports](#7-mistakes-the-checker-reports)
+8. [Several repos or branches, one project](#8-several-repos-or-branches-one-project)
+9. [Check only some sections again (recheck)](#9-check-only-some-sections-again-recheck)
 
 ---
 
@@ -46,6 +48,8 @@ flowchart LR
 | `stack` | code track, one app | one name from [the list](#2-permitted-stack-names), or a list `[node, react]` | The app is at the repo root |
 | `parts` | code track, several apps | list of `{ path, stack }` | `path` is the folder from the repo root |
 | `ref` | no | branch or tag | Default: the repo's default branch |
+| `sources` | no | list of `{ folder, repo, ref }` | Other repos or branches of the same project ([section 8](#8-several-repos-or-branches-one-project)) |
+| `recheck` | no | `true`, a list `[lint, test]`, or `{ lint: true, test: false }` | Trainer only: the next run checks just these ([section 9](#9-check-only-some-sections-again-recheck)) |
 | `install`, `test` | no | shell commands | Replace the automatic commands ([own commands](#6-own-commands)) |
 | `env` | no | settings from `config/settings.conf` | Trainer only: an exception for one learner |
 | `skip` | no | `true` | Trainer only: leaves the entry out |
@@ -220,3 +224,85 @@ Shown in the *Entries with mistakes* section of the module scoreboard. The other
 | `a code track needs stack:, parts: or test:` | Code track with nothing to run | Add `stack:` or `parts:` |
 | `env X is not a setting` | Misspelt setting name | Use a name from `config/settings.conf` |
 | All jobs red at checkout | Repo private, renamed or deleted | Make it public, or fix `repo:` |
+| `sources: folder 'x' must be a folder inside the repo` | Empty folder, `.`, a leading `/` or `..` | Use a plain folder name such as `web` |
+| `sources: folder 'x' is used twice` | Two sources in one folder | Give each its own folder |
+| `recheck: 'x' is not one of ...` | Misspelt check, or one the track does not run | Use a name from the message |
+| Step *Other repos and branches* red | A `sources:` repo is private or the branch does not exist | Make it public, or fix `repo:`/`ref:` |
+
+---
+
+## 8. Several repos or branches, one project
+
+When a project lives in more than one repo, or in more than one branch of one repo, list the others under
+`sources:`. Each is cloned into its own folder of the checked tree, at its own latest commit (or the last one
+before `SUBMISSION_DEADLINE`), and then every check reads the whole tree as one project. `repo:` stays the main
+repo: its root holds the AI-DLC docs and the architecture document.
+
+```yaml
+  - name: Learner Two
+    repo: learner-two/hr-leave              # main repo: docs and the API
+    project: project-2
+    sources:
+      - { folder: web, repo: learner-two/hr-leave-web }       # another repo, default branch
+      - { folder: mobile, ref: mobile-app }                   # the same repo, another branch
+      - { folder: reports, repo: learner-two/hr-reports, ref: develop }
+    parts:
+      - { path: api, stack: dotnet }
+      - { path: web, stack: angular }
+      - { path: mobile, stack: flutter }
+      - { path: reports/src, stack: python }
+```
+
+- `folder` (required): where it goes, from the main repo's root. A folder the main repo already has is replaced.
+- `repo` (default: the main repo) and `ref` (default: that repo's default branch).
+- A new commit in any of them makes the next run check the learner again.
+- Secrets: Gitleaks reads each source's own history too, shown as `gitleaks (web)`.
+- Each source must be public, like the main repo.
+
+---
+
+## 9. Check only some sections again (recheck)
+
+A full check of everyone takes a long time. To check only some learners, and only some sections of each, add
+`recheck:` to those entries and push:
+
+```yaml
+  - name: Learner One
+    repo: learner-one/hr-leave
+    project: project-1
+    stack: node
+    recheck: [lint, test, architecture]
+
+  - name: Learner Two
+    repo: learner-two/hr-leave
+    project: project-2
+    stack: dotnet
+    recheck: [aidlc, security, docker]
+```
+
+Or say it check by check, `true` to check and `false` to skip; or `recheck: true` to check one learner in full,
+alone:
+
+```yaml
+    recheck:              # only these: true runs, false is skipped
+      aidlc: false
+      lint: true
+      architecture: true
+      test: true
+      security: false
+      docker: false
+      quality: false
+      sonar: false
+
+    recheck: true         # this learner only, every check
+```
+
+- The next run checks **only** these two learners, Learner One for lint, unit tests and architecture, Learner
+  Two for AI-DLC, secrets and Docker. Every other result, theirs and everyone else's, stays as saved.
+- Names: `aidlc`, `lint`, `architecture`, `test`, `security`, `docker`, `quality` (complexity, duplication and
+  CodeQL), `sonar`. SonarCloud reads the unit tests' coverage, so list `sonar` with `test`.
+- It runs once. A later push does not repeat it; change the list (or run the workflow with *force*) to run it
+  again. You can leave the line in place or delete it.
+- Learners waiting with a new commit are checked in full by the next run that has no pending `recheck:`
+  (the daily run, or *Run workflow*). A learner with no saved result yet always gets a full check.
+- *Run workflow* with *force* on, or with *only* set to one learner, ignores `recheck:` and checks in full.

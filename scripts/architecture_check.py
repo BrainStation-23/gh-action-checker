@@ -23,19 +23,13 @@ from typing import Any
 
 import aidlc_check
 import docker_check
+import rules
 from submissions import Entry, stacks
 from test_check import run_logged, stop_group
 
 Item = dict[str, Any]
-SKIP = {"node_modules", ".git", "vendor", "bin", "obj", "build", "dist", "target", ".venv", "venv", "Pods", ".gradle"}
-CODE = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cs", ".php", ".go", ".rs", ".py", ".java", ".kt", ".dart", ".swift",
-        ".vue", ".html", ".svelte"}
-LAYERS = {
-    "entry points": re.compile(r"^(controllers?|routes?|routers?|handlers?|endpoints?|api|views?|resolvers?|http)$"),
-    "logic": re.compile(r"^(services?|use-?cases?|application|domain|business|core|managers?|logic)$"),
-    "data": re.compile(r"^(repositor(y|ies)|models?|entities|entity|data|infrastructure|persistence|db|database"
-                       r"|migrations?|dal|schemas?|stores?)$"),
-}
+SKIP = rules.skip_folders("architecture")
+CODE = rules.code_extensions()
 TIMED_OUT = 124
 
 
@@ -103,16 +97,25 @@ def _parts_in_place(entry: Entry, root: Path, catalogue: dict[str, Any]) -> Item
     return _item("parts match the design", True, f"{len(entry.parts)} part(s) present, with code, named in the design")
 
 
-def _layers(part: dict[str, str], root: Path, need: int) -> Item:
+def layers_of(stack: str, catalogue: dict[str, Any], backend: set[str]) -> dict[str, re.Pattern[str]]:
+    """The layers a part must show: its stack's own layers: in stacks.yml, else the default of config/rules.yml
+    for a back-end stack (API_DOCS_STACKS); none for any other part, or when the stack says layers: none."""
+    given = catalogue.get(stack, {}).get("layers")
+    if given == "none" or (given is None and stack not in backend):
+        return {}
+    return rules.layers(given)
+
+
+def _layers(part: dict[str, str], root: Path, need: int, layers: dict[str, re.Pattern[str]]) -> Item:
     name = f"layers: {part['stack']} ({part['path']})"
     folder = root / part["path"]
     if not folder.is_dir():
         return _item(name, False, "folder missing")
     names = {path.name.lower() for path in _folders(folder)}
-    found = [layer for layer, pattern in LAYERS.items() if any(pattern.match(each) for each in names)]
-    missing = [layer for layer in LAYERS if layer not in found]
+    found = [layer for layer, pattern in layers.items() if any(pattern.match(each) for each in names)]
+    missing = [layer for layer in layers if layer not in found]
     detail = f"found: {', '.join(found) or 'none'}" + (f"; missing: {', '.join(missing)}" if missing else "")
-    return _item(name, len(found) >= need, detail)
+    return _item(name, len(found) >= min(need, len(layers)), detail)
 
 
 def _answers(port: int, paths: list[str], wait: float, alive: Any = None) -> str:
@@ -281,7 +284,8 @@ def check(entry: Entry, root: Path) -> tuple[str, str, list[Item]]:
     backend = set(entry.settings.items_of("API_DOCS_STACKS"))
     need = int(entry.settings.number("ARCHITECTURE_LAYERS_MIN") or 2)
     items = [_document(root), _parts_in_place(entry, root, catalogue)]
-    items += [_layers(part, root, need) for part in entry.parts if part["stack"] in backend]
+    shapes = {part["path"]: layers_of(part["stack"], catalogue, backend) for part in entry.parts}
+    items += [_layers(part, root, need, shapes[part["path"]]) for part in entry.parts if shapes[part["path"]]]
     if any(part["stack"] in backend for part in entry.parts):
         api = aidlc_check.check_api_docs(root)
         items.append(_item("API docs", api.passed, api.detail))

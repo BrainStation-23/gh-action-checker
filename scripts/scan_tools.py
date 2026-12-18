@@ -11,13 +11,14 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from config import ROOT
+import rules
 from submissions import Entry, stacks
+
+from config import ROOT
 
 Item = dict[str, Any]
 Shell = Callable[..., int]
 REPORT_DIR = "megalinter-reports"
-MIXED_FLAVORS = {frozenset({"dotnet", "javascript"}): "dotnetweb"}
 
 
 def lint_flavor(entry: Entry) -> str:
@@ -28,7 +29,7 @@ def lint_flavor(entry: Entry) -> str:
     flavors = {str(catalogue[part["stack"]].get("lint_flavor") or "all") for part in entry.parts}
     if len(flavors) == 1:
         return flavors.pop()
-    return MIXED_FLAVORS.get(frozenset(flavors), entry.settings.get("LINT_FLAVOR_MIXED", "cupcake"))
+    return rules.mixed_flavor(flavors) or entry.settings.get("LINT_FLAVOR_MIXED", "cupcake")
 
 
 def lint_image(entry: Entry) -> str:
@@ -111,8 +112,6 @@ def check_lint(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[I
 
 
 GITLEAKS_CONFIG = ROOT / "config" / "gitleaks.toml"
-# The exit code each tool uses for "found something"; any other non-zero code means the tool itself failed.
-FOUND_CODE = {"gitleaks": 3, "trivy": 3, "semgrep": 1}
 
 
 def _security_commands(entry: Entry, work: Path) -> dict[str, tuple[str, str]]:
@@ -137,7 +136,7 @@ def _security_commands(entry: Entry, work: Path) -> dict[str, tuple[str, str]]:
 def _security_item(tool: str, code: int, looks_for: str) -> Item:
     if code == 0:
         return {"name": tool, "status": "pass", "detail": f"no {looks_for}"}
-    if code == FOUND_CODE.get(tool, 1):
+    if code == rules.found_code(tool):
         return {"name": tool, "status": "fail", "detail": f"found {looks_for}"}
     return {"name": tool, "status": "missing", "detail": f"{tool} did not finish (exit {code}); re-run it"}
 
@@ -146,19 +145,25 @@ def check_security(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, li
     commands = _security_commands(entry, work)
     tools = [tool for tool in entry.settings.items_of("SECURITY_TOOLS") if tool in commands]
     items = []
-    for tool in tools:
-        command, looks_for = commands[tool]
+    runs = [(tool, *commands[tool]) for tool in tools]
+    if "gitleaks" in tools:
+        # Each extra repo or branch (sources:) has its own git history, read on its own.
+        gitleaks, looks_for = commands["gitleaks"]
+        runs += [(f"gitleaks ({source['folder']})", gitleaks.replace("--source /repo ", f"--source /repo/{shlex.quote(source['folder'])} "),
+                  looks_for) for source in entry.sources]
+    names = [run[0] for run in runs]
+    for tool, command, looks_for in runs:
         code = shell(command, cwd=Path.cwd())
-        items.append(_security_item(tool, code, looks_for))
+        items.append(_security_item(tool.split(" ")[0], code, looks_for) | {"name": tool})
     failed = [item["name"] for item in items if item["status"] == "fail"]
     broken = [item["name"] for item in items if item["status"] == "missing"]
     if broken and len(broken) == len(items):
         return "missing", f"did not run: {', '.join(broken)}; re-run it", items
     if not failed:
-        clean = [tool for tool in tools if tool not in broken]
+        clean = [tool for tool in names if tool not in broken]
         return ("partial" if broken else "pass"), f"clean: {', '.join(clean)}" + (
             f"; did not run: {', '.join(broken)}" if broken else ""), items
     status = "partial" if len(failed) < len(items) - len(broken) else "fail"
-    clean = [tool for tool in tools if tool not in failed and tool not in broken]
+    clean = [tool for tool in names if tool not in failed and tool not in broken]
     note = f"; did not run: {', '.join(broken)}" if broken else ""
     return status, f"found by {', '.join(failed)}; clean: {', '.join(clean) or 'none'}{note}", items

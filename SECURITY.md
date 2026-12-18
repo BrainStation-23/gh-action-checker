@@ -8,6 +8,8 @@
 - The results site (`docs/`, GitHub Pages) shows the same names and results as `SCOREBOARD.md`. It is static: no
   form, no cookie, no outside script or font, no secret. Its data is written only by the scoreboard job, which runs
   no learner code, and every value is put on the page as text, never as HTML.
+- The only outside request a page makes is for learners' pictures: `avatars.githubusercontent.com/<owner>`, the
+  owner of the learner's public repo, with no referrer. If it fails or the account has no picture, initials show.
 
 ## How the workflows are kept safe
 
@@ -21,6 +23,7 @@
 | Tool images are pinned to versions | `config/settings.conf` |
 | Package caches are per learner | `check-all.yml` |
 | Workflow audit with zizmor; accepted findings are listed with reasons | `.github/zizmor.yml` |
+| The local Sync server listens on 127.0.0.1, checks host, origin and a page header, refuses dot-files, and never runs learner code | `scripts/serve.py` |
 
 ## Before every push
 

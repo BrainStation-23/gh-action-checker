@@ -11,9 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree
 
+import rules
 from coverage import parse_xml
 
-SKIPPED_FOLDERS = {"node_modules", ".git", "vendor", ".venv", "venv"}
+SKIPPED_FOLDERS = rules.skip_folders("test_reports")
 
 
 @dataclass

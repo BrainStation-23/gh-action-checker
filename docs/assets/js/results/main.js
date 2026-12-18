@@ -40,13 +40,14 @@ function clearFilter() {
 
 function renderModules() {
   const holder = document.getElementById("modules");
+  holder.classList.toggle("solo", state.data.modules.length < 2);
   holder.replaceChildren(...state.data.modules.map((module) => {
     const note = module.week || (module.active ? "" : "archived");
     const button = el("button", { type: "button", "aria-pressed": String(module.key === state.module.key), "data-testid": `results-module-${module.key}` },
       glyph("layers"), el("span", {}, module.title, note ? el("small", { text: ` · ${note}` }) : null));
     button.addEventListener("click", () => {
       if (module.key === state.module.key) return;
-      Object.assign(state, { module, open: null, project: "", level: "", filter: null });
+      Object.assign(state, { module, open: null, project: [], level: [], filter: null });
       renderAll({ enter: true });
     });
     return button;

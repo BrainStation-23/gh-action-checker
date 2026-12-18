@@ -93,6 +93,9 @@ jobs:
     timeout-minutes: 45
     env:
       ID: ${{ matrix.id }}
+      # recheck: the checks this run makes (empty = all); sources: other repos or branches, by folder.
+      RUN_CHECKS: ${{ matrix.checks }}
+      SOURCES: ${{ matrix.sources }}
     strategy:
       fail-fast: false
       max-parallel: 10
@@ -118,6 +121,9 @@ jobs:
           done
       - name: Commit to check (SUBMISSION_DEADLINE)
         run: python3 scripts/checks.py deadline "$ID"
+      - name: Other repos and branches (sources)
+        if: matrix.sources != '[]'
+        run: python3 scripts/checks.py sources "$ID"
       # Quick checks first, while the images download.
       - name: AI-DLC
         if: always()
@@ -158,6 +164,9 @@ jobs:
     timeout-minutes: 60
     env:
       ID: ${{ matrix.id }}
+      # recheck: the checks this run makes (empty = all); sources: other repos or branches, by folder.
+      RUN_CHECKS: ${{ matrix.checks }}
+      SOURCES: ${{ matrix.sources }}
     strategy:
       fail-fast: false
       max-parallel: 10
@@ -178,6 +187,9 @@ jobs:
       - run: python3 -m pip install --quiet pyyaml
       - name: Commit to check (SUBMISSION_DEADLINE)
         run: python3 scripts/checks.py deadline "$ID"
+      - name: Other repos and branches (sources)
+        if: matrix.sources != '[]'
+        run: python3 scripts/checks.py sources "$ID"
       - uses: ./.github/actions/toolchain
         with:
           node: ${{ matrix.node }}
@@ -244,6 +256,9 @@ jobs:
     timeout-minutes: 60
     env:
       ID: ${{ matrix.id }}
+      # recheck: the checks this run makes (empty = all); sources: other repos or branches, by folder.
+      RUN_CHECKS: ${{ matrix.checks }}
+      SOURCES: ${{ matrix.sources }}
     strategy:
       fail-fast: false
       max-parallel: 10
@@ -264,6 +279,9 @@ jobs:
       - run: python3 -m pip install --quiet pyyaml
       - name: Commit to check (SUBMISSION_DEADLINE)
         run: python3 scripts/checks.py deadline "$ID"
+      - name: Other repos and branches (sources)
+        if: matrix.sources != '[]'
+        run: python3 scripts/checks.py sources "$ID"
       - if: matrix.build_mode == 'autobuild'
         uses: ./.github/actions/toolchain
         with:
@@ -308,6 +326,9 @@ jobs:
     timeout-minutes: 45
     env:
       ID: ${{ matrix.id }}
+      # recheck: the checks this run makes (empty = all); sources: other repos or branches, by folder.
+      RUN_CHECKS: ${{ matrix.checks }}
+      SOURCES: ${{ matrix.sources }}
     strategy:
       fail-fast: false
       max-parallel: 5
@@ -328,6 +349,9 @@ jobs:
       - run: python3 -m pip install --quiet pyyaml
       - name: Commit to check (SUBMISSION_DEADLINE)
         run: python3 scripts/checks.py deadline "$ID"
+      - name: Other repos and branches (sources)
+        if: matrix.sources != '[]'
+        run: python3 scripts/checks.py sources "$ID"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:

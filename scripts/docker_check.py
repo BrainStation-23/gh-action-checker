@@ -13,10 +13,11 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+import rules
 from submissions import Entry
 
 COMPOSE_NAMES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")
-SKIP = {"node_modules", ".git", "vendor", "Pods", "build", "dist", "megalinter-reports"}
+SKIP = rules.skip_folders("docker")
 MAX_DEPTH = 2
 MAX_DOCKERFILES = 5
 Outcome = tuple[str, str]

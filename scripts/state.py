@@ -2,7 +2,8 @@
 (read with git ls-remote, no clone) or anything that decides the result changed: their entry, their settings, the
 stacks file or the checker's own scripts and workflow. Everyone else keeps their saved result.
 
-Saved per learner in modules/<module>/results/<id>.json: {"fingerprint", "head", "checks": {check: result}}.
+Saved per learner in modules/<module>/results/<id>.json: {"fingerprint", "head", "sources": {folder: commit},
+"recheck", "checks": {check: result}}.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from typing import Any
 
 from submissions import ROOT, Entry, sonar_on
 
-CHECKER_FILES = ("scripts/*.py", "config/stacks.yml", ".github/workflows/check-all.yml",
+CHECKER_FILES = ("scripts/*.py", "config/stacks.yml", "config/rules.yml", ".github/workflows/check-all.yml",
                  ".github/actions/toolchain/action.yml")
 TIMEOUT = 20
 
@@ -31,15 +32,30 @@ def checker_hash() -> str:
 
 
 def fingerprint(entry: Entry, checker: str) -> str:
-    data = {"raw": entry.raw, "settings": dict(entry.settings), "sonar": sonar_on(entry), "checker": checker}
+    # recheck only picks what the next run checks; it never changes a result, so it is left out.
+    raw = {key: value for key, value in entry.raw.items() if key != "recheck"}
+    data = {"raw": raw, "settings": dict(entry.settings), "sonar": sonar_on(entry), "checker": checker}
     return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
 
 
 def remote_head(entry: Entry) -> str:
     """The commit the repo's branch (or ref) points at now, or empty when it cannot be read."""
-    ref = entry.ref or "HEAD"
+    return head_of(entry.repo, entry.ref)
+
+
+def source_heads(entry: Entry) -> dict[str, str]:
+    """The commit each extra repo or branch (sources:) points at now, by folder."""
+    return {source["folder"]: head_of(source["repo"], source["ref"]) for source in entry.sources}
+
+
+def recheck_key(entry: Entry) -> str:
+    return ",".join(sorted(entry.recheck))
+
+
+def head_of(repo: str, given: str) -> str:
+    ref = given or "HEAD"
     try:
-        done = subprocess.run(["git", "ls-remote", f"https://github.com/{entry.repo}.git", ref],
+        done = subprocess.run(["git", "ls-remote", f"https://github.com/{repo}.git", ref],
                               capture_output=True, text=True, timeout=TIMEOUT, check=False,
                               env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
     except subprocess.TimeoutExpired:
@@ -80,7 +96,8 @@ def load(entry: Entry) -> dict[str, Any]:
 def save(entry: Entry, plan: dict[str, str], checks: dict[str, Any]) -> None:
     path = path_of(entry)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = {"fingerprint": plan.get("fingerprint", ""), "head": plan.get("head", ""), "checks": checks}
+    data = {"fingerprint": plan.get("fingerprint", ""), "head": plan.get("head", ""), "checks": checks,
+            "sources": plan.get("sources") or {}, "recheck": plan.get("recheck", "")}
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
 

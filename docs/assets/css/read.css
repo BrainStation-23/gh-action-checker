@@ -22,8 +22,7 @@
 .md > * { max-width: 72ch; }
 .md > .md-table, .md > .md-code, .md > .md-diagram { max-width: none; }
 .md h1, .md h2, .md h3, .md h4 { color: var(--ink); text-wrap: balance; scroll-margin-top: 104px; }
-.md h1 { margin: 0 0 var(--s4); font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.08; letter-spacing: -0.04em; font-weight: 700; }
-.md h1::after { content: ""; display: inline-block; width: 0.5em; height: 0.8em; margin-left: 0.12em; vertical-align: -0.02em; border-radius: 1px; background: var(--accent); animation: caret 1.1s steps(1, end) 6; }
+.md h1 { margin: 0 0 var(--s4); font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.08; letter-spacing: -0.04em; font-weight: 600; }
 .md h1 + p { font-size: 1.06rem; line-height: 1.65; color: var(--ink-2); }
 .md h2 { margin: var(--s7) 0 var(--s3); padding-top: var(--s5); border-top: 1px dashed var(--line-2); font-size: 1.36rem; line-height: 1.2; letter-spacing: -0.03em; }
 .md h2::before { content: "## " / ""; color: var(--accent-ink); font-weight: 500; }
@@ -102,5 +101,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .reader-bar .back svg.i { transition: none; }
-  .md h1::after { animation: none; }
-}
+  }

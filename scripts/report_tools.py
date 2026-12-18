@@ -43,11 +43,13 @@ const items = data.items;
 
 function shown() {
   const query = $("f-search").value.trim().toLowerCase();
-  const project = $("f-project").value, band = $("f-band").value, result = $("f-result").value;
+  const many = (id) => [...$(id).selectedOptions].map((option) => option.value).filter(Boolean);
+  const project = many("f-project"), band = many("f-band"), result = many("f-result");
+  const fits = (one, kind) => (kind === "passed" && one.passed) || (kind === "not" && !one.passed) || (kind === "stopped" && one.stopped > 0);
   return data.learners.filter((one) =>
     (!query || [one.name, one.repo, one.stacks, one.project].join(" ").toLowerCase().includes(query)) &&
-    (!project || one.project === project) && (!band || one.band === band) &&
-    (!result || (result === "passed" && one.passed) || (result === "not" && !one.passed) || (result === "stopped" && one.stopped > 0)));
+    (!project.length || project.includes(one.project)) && (!band.length || band.includes(one.band)) &&
+    (!result.length || result.some((kind) => fits(one, kind))));
 }
 
 function apply() {
@@ -107,7 +109,8 @@ function markdown() {
   save(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }), `${data.key}-report.md`);
 }
 
-["f-search", "f-project", "f-band", "f-result"].forEach((id) => $(id).addEventListener("input", apply));
+$("f-search").addEventListener("input", apply);
+["f-project", "f-band", "f-result"].forEach((id) => $(id).addEventListener("change", apply));
 $("f-reset").addEventListener("click", () => { ["f-search", "f-project", "f-band", "f-result"].forEach((id) => { $(id).value = ""; }); apply(); });
 $("x-excel").addEventListener("click", excel);
 $("x-markdown").addEventListener("click", markdown);
@@ -117,7 +120,7 @@ apply();
 
 
 def _options(values: list[str], everyone: str) -> str:
-    return f'<option value="">{escape(everyone)}</option>' + "".join(
+    return f'<option value="" selected>{escape(everyone)}</option>' + "".join(
         f'<option value="{escape(value)}">{escape(value)}</option>' for value in values
     )
 
@@ -135,10 +138,10 @@ def toolbar(data: dict[str, Any], icon: Callable[[str], str]) -> str:
     return (
         '<div class="tools" role="search">'
         f'<label class="field">{icon("search")}<input id="f-search" type="search" placeholder="Search names, repos or stacks" aria-label="Search"></label>'
-        f'<select id="f-project" aria-label="Project">{_options(projects, "Every project")}</select>'
-        f'<select id="f-band" aria-label="Band">{_options(bands, "Every band")}</select>'
-        '<select id="f-result" aria-label="Result"><option value="">Every result</option><option value="passed">Passed</option>'
-        '<option value="not">Not passed yet</option><option value="stopped">Not fully checked</option></select>'
+        f'<select id="f-project" aria-label="Project" data-icon="folder" multiple>{_options(projects, "Every project")}</select>'
+        f'<select id="f-band" aria-label="Band" data-icon="medal" multiple>{_options(bands, "Every band")}</select>'
+        '<select id="f-result" aria-label="Result" data-icon="all" multiple><option value="" selected>Every result</option><option value="passed" data-icon="passed">Passed</option>'
+        '<option value="not" data-icon="pending">Not passed yet</option><option value="stopped" data-icon="s-missing">Not fully checked</option></select>'
         f'<button type="button" id="f-reset" data-tip="Clear every filter">{icon("close")}Clear</button>'
         f'<button type="button" class="main" id="x-excel" data-tip="The learners shown now, as an Excel file">{icon("download")}Excel</button>'
         f'<button type="button" id="x-markdown" data-tip="The learners shown now, as a Markdown file">{icon("download")}Markdown</button>'

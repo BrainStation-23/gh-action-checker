@@ -105,9 +105,23 @@ h2{font-size:18px;margin:var(--s7) 0 var(--s4)}h3{font-size:16px;margin:0}
 box-shadow:var(--sh-sm)}
 .card{padding:var(--pad)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-top:var(--s6)}
-.stat b{display:block;font-size:30px;font-weight:680;letter-spacing:-.03em;line-height:1.15}
+.stat b{display:block;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
 .stat b.small{font-size:17px;padding-top:8px}.stat span{color:var(--ink-3);font-size:13px}
 .lead{background:radial-gradient(80% 100% at 0% 0%,var(--accent-soft),transparent 65%),var(--pane-hi)}
+.stopped{margin:var(--gap) 0 0;padding:0;overflow:hidden}
+.stopped header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:var(--s4) var(--pad)}
+.stopped .tone{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--miss-bg);color:var(--miss)}
+.stopped h3{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.stopped header p{margin:2px 0 0;color:var(--ink-2);font-size:13.5px;line-height:1.5;max-width:62ch}
+.ava-stack{display:flex;padding-left:8px}.ava-stack .ava{margin-left:-8px;box-shadow:0 0 0 2px var(--chrome-solid)}
+.ava.more{background:var(--well);color:var(--ink-2);font-size:11px}
+.stopped ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.stopped li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px var(--pad)}
+.stopped li+li{border-top:1px solid var(--line)}
+.stopped li .named{color:var(--ink);font-size:14px}.stopped li .named b{font-weight:560}
+.chip.item{gap:7px;padding-left:3px;background:var(--well);color:var(--ink-2);font-weight:560}.chip.item .it-tile{width:20px;height:20px}
+th.cell .it-tile{display:grid;margin:0 auto 6px}.stopped li .named:hover b{color:var(--accent-ink)}
+@media (max-width:640px){.stopped header{grid-template-columns:auto minmax(0,1fr)}.ava-stack{grid-column:1/-1;justify-self:start}}
 .warn{margin:var(--gap) 0 0;background:var(--miss-bg);color:var(--miss);border-radius:var(--r-well);padding:var(--s3) var(--s4);font-size:14px}
 .projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--gap)}
 .projects ul{list-style:none;padding:0;margin:var(--s3) 0 0;display:grid;gap:var(--s3)}
@@ -147,16 +161,17 @@ details.learner>summary::after{content:"";grid-column:2;width:9px;height:9px;bor
 transform:rotate(45deg);justify-self:end;transition:transform var(--base) var(--ease)}
 details.learner[open]>summary::after{transform:rotate(225deg)}
 details.learner[open]>summary{border-bottom:1px solid var(--line)}
-.who small{color:var(--ink-3);display:block;margin-top:2px;font-size:12.5px}.score{text-align:right;grid-row:1;grid-column:2}
-.score b{font-size:22px;font-weight:680}
-details.learner>summary{grid-template-columns:1fr auto 16px}details.learner>summary::after{grid-column:3}
+.who small{color:var(--ink-3);display:block;margin-top:2px;font-size:12.5px}.score{text-align:right;grid-row:1;grid-column:3}
+.score b{font-size:22px;font-weight:600}
+details.learner>summary{grid-template-columns:auto minmax(0,1fr) auto 16px}details.learner>summary::after{grid-column:4}
+.named{display:inline-flex;align-items:center;gap:10px}.named b{min-width:0}
 .body{padding:var(--s4) var(--pad) var(--pad);display:grid;gap:var(--s5)}.body .scroll{box-shadow:none;background:var(--well);border:0;border-radius:var(--r-well)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .label{font-size:12px;color:var(--ink-3);font-weight:650;margin:0 0 var(--s2);text-transform:uppercase;letter-spacing:.06em}
 .detail{color:var(--ink-2);font-size:13px}.parts td:first-child{white-space:nowrap;width:1%}
-.rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap)}.rules ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14px}
+.rules{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--gap);align-items:start}.rules table{min-width:0}.with-ico{display:inline-flex;align-items:center;gap:10px}.rules ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14px}
 .body>*,.who{min-width:0}details.learner{overflow:hidden}
-@media (max-width:820px){details.learner>summary{grid-template-columns:1fr 16px}.score{grid-row:2;grid-column:1;text-align:left}
+@media (max-width:820px){details.learner>summary{grid-template-columns:auto minmax(0,1fr) 16px;align-items:start}details.learner>summary::after{grid-column:3}.score{grid-row:2;grid-column:2;text-align:left}details.learner .ava.lg{--size:44px}
 .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.weak .row{grid-template-columns:1fr}.rules{grid-template-columns:1fr}}
 @media print{.tools{display:none}details.learner{break-inside:avoid}}
 """
@@ -222,6 +237,8 @@ def _stack_logo(stack: str) -> str:
     hex_value = mark["hex"] if HEX.match(str(mark.get("hex", ""))) else "888888"
     value = int(hex_value, 16)
     light = 0.2126 * (value >> 16) + 0.7152 * ((value >> 8) & 255) + 0.0722 * (value & 255)
+    if mark.get("text"):
+        return f'<span class="stk-logo word" style="--brand:#{hex_value}" aria-hidden="true">{_text(mark["text"])}</span>'
     kind = "stroke" if mark.get("stroke") else ""
     return (
         f'<span class="stk-logo{" ink" if light < 40 else ""}" style="--brand:#{hex_value}" aria-hidden="true">'
@@ -306,15 +323,31 @@ def _stats(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
     html += "</div>"
     stopped = [learner for learner in learners if summary._stopped(learner)]
     if stopped:
-        names = ", ".join(
-            f"{learner['name']} ({len(summary._stopped(learner))} item(s))"
-            for learner in stopped
-        )
-        html += (
-            f'<p class="warn">{_line("clock")}<span>Not fully checked, the run stopped before some items: {_text(names)}. '
-            "Those items count 0 on the scoreboard but say nothing about the work. Re-run before judging.</span></p>"
-        )
+        html += _stopped_notice(data, stopped)
     return html
+
+
+def _stopped_notice(data: dict[str, Any], stopped: list[dict[str, Any]]) -> str:
+    """Who the run did not finish, one row each with the items it never reached, under a stack of their avatars."""
+    titles = {str(item.get("key")): str(item.get("short") or item.get("title") or item.get("key")) for item in (data.get("scoring") or {}).get("items") or []}
+    shown = stopped[:5]
+    stack = "".join(report_look.avatar(str(one["name"]), str(one.get("repo") or ""), "sm") for one in shown)
+    if len(stopped) > len(shown):
+        stack += f'<span class="ava sm more" aria-hidden="true">+{len(stopped) - len(shown)}</span>'
+    rows = "".join(
+        f'<li><a class="named" href="learner.html?id={_text(one["id"])}">{report_look.avatar(str(one["name"]), str(one.get("repo") or ""), "sm")}'
+        f'<b>{_text(one["name"])}</b></a><span class="tags">'
+        + "".join(f'<span class="chip item">{report_look.item_icon(str(mark.get("key")))}{_text(titles.get(str(mark.get("key")), str(mark.get("key"))))}</span>' for mark in summary._stopped(one))
+        + "</span></li>"
+        for one in stopped
+    )
+    count = len(stopped)
+    return (
+        f'<section class="card stopped" aria-labelledby="stopped-title"><header><span class="tone">{_line("clock")}</span>'
+        f'<div><h3 id="stopped-title">Not fully checked</h3><p>{count} learner{"s" if count != 1 else ""}: the run stopped before these items. '
+        "They count 0 on the scoreboard but say nothing about the work. Re-run before judging.</p></div>"
+        f'<span class="ava-stack">{stack}</span></header><ul>{rows}</ul></section>'
+    )
 
 
 def _projects(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
@@ -323,7 +356,7 @@ def _projects(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
         inside = [learner for learner in learners if learner.get("project") == key]
         number = str(key).rsplit("-", 1)[-1]
         rows = "".join(
-            f'<li data-row="{_text(learner["id"])}"><a class="name" href="learner.html?id={_text(learner["id"])}">{_line("user")}<b>{_text(learner["name"])}</b></a>{_stacks(learner)}'
+            f'<li data-row="{_text(learner["id"])}"><a class="name" href="learner.html?id={_text(learner["id"])}">{report_look.avatar(str(learner["name"]), str(learner.get("repo") or ""), "sm")}<b>{_text(learner["name"])}</b></a>{_stacks(learner)}'
             f'<div class="repo-row">{_repo(learner)}</div></li>'
             for learner in sorted(inside, key=lambda learner: learner["name"])
         )
@@ -346,7 +379,7 @@ def _ranking(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
         stopped = len(summary._stopped(learner))
         fair = "-" if checked is None else f"{checked:.1f}%"
         fair += (
-            f' <span class="chip missing">{stopped} not checked</span>'
+            f' {_chip("missing", f"{stopped} not checked")}'
             if stopped
             else ""
         )
@@ -357,7 +390,7 @@ def _ranking(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
         )
         needs = _needs(learner)
         rows.append(
-            f'<tr data-row="{_text(learner["id"])}"><td class="num">{place}</td><td><a href="learner.html?id={_text(learner["id"])}"><b>{_text(learner["name"])}</b></a>'
+            f'<tr data-row="{_text(learner["id"])}"><td class="num">{place}</td><td><a class="named" href="learner.html?id={_text(learner["id"])}">{report_look.avatar(str(learner["name"]), str(learner.get("repo") or ""), "sm")}<b>{_text(learner["name"])}</b></a>'
             f'<div class="repo-row">{_repo(learner)}</div></td>'
             f"<td>{_text(summary._project(data, str(learner.get('project', ''))).split(' with ')[0])}</td>"
             f"<td>{_meter(float(learner.get('percent', 0)), _band_tone(data, str(learner.get('band'))))}"
@@ -365,7 +398,7 @@ def _ranking(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
             f'<td>{_text(learner.get("band"))}</td><td class="num">{fair}</td><td>{result}</td><td>{needs}</td></tr>'
         )
     head = "<tr><th>#</th><th>Learner</th><th>Project</th><th>Score</th><th>Band</th><th>On what was checked</th><th>Result</th><th>Must-pass items missing</th></tr>"
-    return f'<div class="scroll"><table><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
+    return f'<div class="scroll"><table data-table="learners"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
 
 
 def _needs(learner: dict[str, Any]) -> str:
@@ -385,7 +418,7 @@ def _matrix(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
         )
     ]
     head = "".join(
-        f'<th class="cell">{_text(item.get("short") or item["title"])}<small>of {summary._number(item["marks"])}</small></th>'
+        f'<th class="cell">{report_look.item_icon(str(item.get("key")))}{_text(item.get("short") or item["title"])}<small>of {summary._number(item["marks"])}</small></th>'
         for item in items
     )
     rows = []
@@ -401,11 +434,11 @@ def _matrix(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
                 f'<span class="sr">{STATUS.get(status, status)}</span></td>'
             )
         rows.append(
-            f'<tr data-row="{_text(learner["id"])}"><td><a href="learner.html?id={_text(learner["id"])}">{_text(learner["name"])}</a></td>{"".join(cells)}'
+            f'<tr data-row="{_text(learner["id"])}"><td><a class="named" href="learner.html?id={_text(learner["id"])}">{report_look.avatar(str(learner["name"]), str(learner.get("repo") or ""), "sm")}<span>{_text(learner["name"])}</span></a></td>{"".join(cells)}'
             f'<td class="cell num"><b>{summary._number(learner.get("earned"))}</b><small>of {summary._number(learner.get("total"))}</small></td></tr>'
         )
     return (
-        f'<div class="scroll"><table class="matrix"><thead><tr><th>Learner</th>{head}<th class="cell">Total</th></tr></thead>'
+        f'<div class="scroll"><table class="matrix" data-table="learners"><thead><tr><th>Learner</th>{head}<th class="cell">Total</th></tr></thead>'
         f"<tbody>{''.join(rows)}</tbody></table></div>"
     )
 
@@ -470,7 +503,7 @@ def _parts(check: dict[str, Any]) -> str:
 def _learner(data: dict[str, Any], learner: dict[str, Any]) -> str:
     """The card's head is drawn here; its body comes from learners/<id>.json the first time it opens."""
     head = (
-        f'<summary><div class="who"><h3>{_text(learner["name"])}</h3><small>{_line("folder")}'
+        f'<summary>{report_look.avatar(str(learner["name"]), str(learner.get("repo") or ""), "lg")}<div class="who"><h3>{_text(learner["name"])}</h3><small>{_line("folder")}'
         f"{_text(summary._project(data, str(learner.get('project', ''))))}</small>{_stacks(learner)}"
         f"<div class=\"repo-row\">{_repo(learner)}</div></div>"
         f'<div class="score"><b class="num">{_text(learner.get("percent"))}%</b> {_text(learner.get("band"))}<br>'
@@ -487,7 +520,7 @@ def _rules(data: dict[str, Any]) -> str:
     scoring = data["scoring"]
     categories = scoring.get("categories") or {}
     rows = "".join(
-        f"<tr><td>{_text(item['title'])}</td><td>{_text(categories.get(item['category'], {}).get('title', item['category']))}</td>"
+        f"<tr><td><span class=\"with-ico\">{report_look.item_icon(str(item.get('key')))}{_text(item['title'])}</span></td><td>{_text(categories.get(item['category'], {}).get('title', item['category']))}</td>"
         f'<td class="num">{summary._number(item["marks"])}</td></tr>'
         for item in scoring.get("items") or []
     )
@@ -501,7 +534,7 @@ def _rules(data: dict[str, Any]) -> str:
         f"{band['title']} {band['min']}%+" for band in scoring.get("bands") or []
     )
     return (
-        '<div class="rules"><div class="scroll"><table><thead><tr><th>Item</th><th>Category</th><th>Marks</th></tr></thead>'
+        '<div class="rules"><div class="scroll"><table data-table="items"><thead><tr><th>Item</th><th>Category</th><th>Marks</th></tr></thead>'
         f'<tbody>{rows}</tbody></table></div><div class="card"><ul>{notes}'
         "<li>A passed item earns all its marks, a partial one the share that passed, a failed one none.</li>"
         "<li>The total is always 100, each item worth its listed marks. An item that does not apply to the project (n/a) earns 0 and never fails anyone.</li>"

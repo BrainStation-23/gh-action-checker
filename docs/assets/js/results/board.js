@@ -1,6 +1,6 @@
 // The learner table: filters, one row per learner with every scored item, level group rows and the active filter.
 (() => {
-const { average, category, choice, el, glyph, icon, items, levels, markOf, number, projectShort, replay, share, stackText, state, visible, word } = window.gac;
+const { average, avatar, category, choice, el, glyph, icon, items, levels, markOf, number, projectShort, replay, share, stackText, state, visible, word } = window.gac;
 const phone = window.matchMedia("(max-width: 640px)");
 
 function tileText(mark) {
@@ -29,12 +29,12 @@ function scoreCell(learner) {
 
 function row(learner, index, onOpen) {
   const who = el("button", { type: "button", class: "who", "data-testid": `results-open-${learner.id}` },
-    el("b", { text: learner.name }), el("span", { text: [learner.level, projectShort(state.module, learner.project), stackText(learner)].filter(Boolean).join(" · ") }));
+    avatar(learner.name, learner.repo), el("b", { text: learner.name }), el("span", { text: [learner.level, projectShort(state.module, learner.project), stackText(learner)].filter(Boolean).join(" · ") }));
   who.addEventListener("click", (event) => { event.stopPropagation(); onOpen(learner.id, who); });
   const result = learner.passed
     ? el("span", { class: "chip pass" }, icon("pass"), "Passed")
     : el("span", { class: "chip fail" }, icon("fail"), "Not yet");
-  const band = learner.band ? el("span", { class: `band tone-${bandTone(learner.band)}`, text: learner.band }) : null;
+  const band = learner.band ? el("span", { class: `band tone-${bandTone(learner.band)}` }, glyph("medal"), learner.band) : null;
   const resultCell = el("td", { class: "res" }, result, band, learner.passed ? null : el("span", { class: "needs", text: `Needs ${learner.needs.join(", ")}` }));
   const line = el("tr", { "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, who), resultCell);
   if (phone.matches) line.append(el("td", { class: "tiles", style: `--n:${Math.min(5, items().length)}` }, ...items().map((item) => tile(learner, item))));
@@ -64,23 +64,26 @@ function activeChip(onClear) {
 const levelIcon = (level) => `level-${Math.min(3, Math.max(1, levels().indexOf(level) + 1))}`;
 
 const SORTS = [
-  { value: "result", label: "Passed first", icon: "medal" },
+  { value: "result", label: "Passed first", icon: "passed" },
   { value: "score", label: "Highest marks", icon: "trend" },
-  { value: "name", label: "Name", icon: "az" },
+  { value: "name", label: "Name, A to Z", icon: "az" },
 ];
 
 /* The level, project and sort choices come from the module; onPick(name, value) updates the state. */
 function renderControls(onPick) {
   const found = levels();
   choice(document.getElementById("level"), {
-    label: "Level", value: state.level, testid: "results-level", onPick: (value) => onPick("level", value),
+    label: "Level", menu: "layers", multiple: true, value: state.level, testid: "results-level", onPick: (value) => onPick("level", value),
     options: found.length ? [{ value: "", label: "Every level", icon: "layers" }, ...found.map((name) => ({ value: name, label: name, icon: levelIcon(name) }))] : [],
   });
   choice(document.getElementById("project"), {
-    label: "Project", value: state.project, testid: "results-project", onPick: (value) => onPick("project", value),
-    options: [{ value: "", label: "Every project", icon: "folders" }, ...Object.keys(state.module.projects || {}).map((key) => ({ value: key, label: projectShort(state.module, key), icon: "folder" }))],
+    label: "Project", menu: "folder", multiple: true, value: state.project, testid: "results-project", onPick: (value) => onPick("project", value),
+    options: [{ value: "", label: "Every project" }, ...Object.keys(state.module.projects || {}).map((key) => ({ value: key, label: projectShort(state.module, key) }))],
   });
-  choice(document.getElementById("sort"), { label: "Sort", value: state.sort, testid: "results-sort", options: SORTS, onPick: (value) => onPick("sort", value) });
+  choice(document.getElementById("sort"), { label: "Sort", menu: "sort", value: state.sort, testid: "results-sort", options: SORTS, onPick: (value) => {
+    document.querySelector("table.list")?.dispatchEvent(new Event("sortreset"));
+    onPick("sort", value);
+  } });
   const group = document.getElementById("group");
   group.hidden = found.length === 0;
   group.setAttribute("aria-pressed", String(state.group));
@@ -89,7 +92,7 @@ function renderControls(onPick) {
     ...items().map((item) => {
       const kind = category(item.category);
       return el("th", { class: "chk", scope: "col" },
-        item.short || item.title, el("span", { class: `kind tone-${kind.tone || "grey"}`, "aria-hidden": "true", text: number(item.marks) }),
+        window.gac.itemGlyph(item.key, "it-tile th-ico"), item.short || item.title, el("span", { class: `kind tone-${kind.tone || "grey"}`, "aria-hidden": "true", text: number(item.marks) }),
         el("span", { class: "sr", text: `: ${kind.title}, ${number(item.marks)} marks` }));
     }),
     el("th", { class: "last", scope: "col", text: "Marks" }));

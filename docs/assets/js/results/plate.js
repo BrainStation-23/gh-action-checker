@@ -1,17 +1,18 @@
 // The hero: how many passed, what holds the rest back, the group's average marks and one square per learner.
 (() => {
-const { average, calm, el, glyph, levelIcon, levels, number, plural, replay, ring, state } = window.gac;
+const { average, avatar, calm, el, glyph, levelIcon, levels, number, plural, replay, ring, state } = window.gac;
 function countUp(node, target, digits = 0) {
   const show = (value) => { node.textContent = digits ? value.toFixed(digits) : String(Math.round(value)); };
   if (calm.matches || target === 0) { show(target); return; }
+  cancelAnimationFrame(node.countFrame);
   const start = performance.now();
   const length = 900;
   const tick = (now) => {
     const progress = Math.min(1, (now - start) / length);
     show(target * (1 - (1 - progress) ** 4));
-    if (progress < 1) requestAnimationFrame(tick);
+    if (progress < 1) node.countFrame = requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
+  node.countFrame = requestAnimationFrame(tick);
 }
 
 /* "Rahim Uddin" becomes RU, "Learner 04" becomes L04. */
@@ -43,6 +44,28 @@ function levelLine(learners) {
   }));
 }
 
+/* The dock: tiles near the pointer grow and rise, the nearest most, like the macOS Dock. One listener on the shelf,
+   one frame per pointer move, transform only; off for touch and for reduced motion. */
+const reach = 110;
+function dock(shelf) {
+  if (shelf.dataset.dock || calm.matches || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  shelf.dataset.dock = "1";
+  let frame = 0;
+  let pointer = null;
+  const paint = () => {
+    frame = 0;
+    for (const tile of shelf.querySelectorAll(".cell")) {
+      const box = tile.getBoundingClientRect();
+      const near = pointer ? Math.max(0, 1 - Math.abs(pointer.x - (box.left + box.width / 2)) / reach) : 0;
+      const lift = pointer && Math.abs(pointer.y - (box.top + box.height / 2)) < 60 ? near * near * (3 - 2 * near) : 0;
+      tile.style.setProperty("--lift", lift.toFixed(3));
+    }
+  };
+  const ask = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  shelf.addEventListener("pointermove", (event) => { pointer = { x: event.clientX, y: event.clientY }; shelf.classList.add("live"); ask(); });
+  shelf.addEventListener("pointerleave", () => { pointer = null; shelf.classList.remove("live"); ask(); });
+}
+
 function renderPlate(onOpen, { enter = false } = {}) {
   const learners = state.module.learners;
   const passed = learners.filter((learner) => learner.passed).length;
@@ -67,12 +90,13 @@ function renderPlate(onOpen, { enter = false } = {}) {
   cells.replaceChildren(...learners.map((learner, index) => {
     const cell = el("button", {
       type: "button", role: "listitem", class: `cell${learner.passed ? " ok" : ""}`, style: `--i:${index};--v:${(learner.percent / 100).toFixed(3)}`,
-      "aria-current": String(learner.id === state.open), title: `${learner.name} · ${number(learner.percent)}%`, "data-testid": `results-cell-${learner.id}`,
+      "aria-current": String(learner.id === state.open), "data-name": `${learner.name} · ${number(learner.percent)}%`, "data-testid": `results-cell-${learner.id}`,
       "aria-label": `${learner.name}: ${learner.passed ? "passed" : "not passed yet"}, ${number(learner.percent)}% of the marks`,
-    }, initials(learner.name));
+    }, avatar(learner.name, learner.repo, "fill"), el("i", { class: "meter", "aria-hidden": "true" }));
     cell.addEventListener("click", () => onOpen(learner.id, cell));
     return cell;
   }));
+  dock(cells);
   if (enter) replay(cells, "enter");
   const hero = document.querySelector(".hero");
   if (enter) replay(hero, "enter");

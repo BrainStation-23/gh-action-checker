@@ -7,8 +7,8 @@ const state = {
   open: null,
   show: "all",
   query: "",
-  project: "",
-  level: "",
+  project: [],
+  level: [],
   group: false,
   sort: "result",
   filter: null,
@@ -126,8 +126,8 @@ function visible() {
   const order = levels();
   return state.module.learners
     .filter((learner) => state.show === "all" || (state.show === "yes") === learner.passed)
-    .filter((learner) => !state.project || learner.project === state.project)
-    .filter((learner) => !state.level || learner.level === state.level)
+    .filter((learner) => !state.project.length || state.project.includes(learner.project))
+    .filter((learner) => !state.level.length || state.level.includes(learner.level))
     .filter((learner) => matchesFilter(learner, state.filter))
     .filter((learner) => !query || [learner.name, learner.repo, stackText(learner), learner.project, learner.level].join(" ").toLowerCase().includes(query))
     .sort((one, two) => (state.group ? order.indexOf(one.level) - order.indexOf(two.level) : 0) || ORDER[state.sort](one, two));

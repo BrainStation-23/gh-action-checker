@@ -59,12 +59,12 @@ function itemRows(onFilter) {
     const marks = learners.map((learner) => markOf(learner, item.key));
     const counted = marks.filter((mark) => mark.status !== "na");
     const line = keyed(box, item.key, () => el("div", { class: "chart-row" },
-      el("div", { class: "name" }, el("span"), el("small")),
+      el("div", { class: "name" }, window.gac.itemGlyph(item.key, "item-ico"), el("span"), el("small")),
       el("div", { class: "stack-bar" }), el("div", { class: "r" }, el("b"), el("small"))));
-    line.querySelector(".name span").textContent = item.title;
+    line.querySelector(".name > span:not(.item-ico)").textContent = item.title;
     const small = line.querySelector(".name small");
     small.className = `kind tone-${kind.tone || "grey"}`;
-    small.textContent = `${kind.title} · ${number(item.marks)} marks`;
+    small.replaceChildren(window.gac.kindGlyph(item.category), `${kind.title} · ${number(item.marks)} marks`);
     const bar = line.querySelector(".stack-bar");
     for (const status of order) {
       const part = keyed(bar, status, () => el("button", { type: "button", class: `seg-bar ${status}` }));
@@ -139,7 +139,7 @@ function bandRing(onFilter) {
   const legend = document.getElementById("band-legend");
   legend.replaceChildren(...list.map((band, index) => {
     const button = el("button", { type: "button", class: `band-key tone-${band.tone || "grey"}` },
-      el("i"), el("span", { text: band.title }), el("small", { text: `${band.min}%+` }), el("b", { text: String(counts[index]) }));
+      el("i"), glyph("medal"), el("span", { text: band.title }), el("small", { text: `${band.min}%+` }), el("b", { text: String(counts[index]) }));
     wire(button, { kind: "band", band: band.title, label: `Band: ${band.title}` }, onFilter, `${band.title} (${band.min}% and up): ${plural(counts[index], "learner")}`, counts[index]);
     return button;
   }));

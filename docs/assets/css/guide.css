@@ -4,7 +4,7 @@ html.guide { scroll-padding-top: 92px; }
 @media (min-width: 900px) and (min-height: 700px) { html.guide { scroll-snap-type: y proximity; } }
 .deck { display: block; }
 .slide { scroll-snap-align: start; min-height: calc(100svh - 92px); padding: var(--s7) 0; display: grid; align-content: center; gap: var(--s5); }
-.slide h2 { margin: 0; font-size: clamp(1.8rem, 3.8vw, 3rem); line-height: 1.06; letter-spacing: -0.04em; font-weight: 700; text-wrap: balance; }
+.slide h2 { margin: 0; font-size: clamp(1.8rem, 3.8vw, 3rem); line-height: 1.06; letter-spacing: -0.04em; font-weight: 600; text-wrap: balance; }
 .slide .sub { margin: 0; color: var(--ink-2); font-size: 1.12rem; line-height: 1.55; max-width: 64ch; }
 .slide h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 var(--s3); font-size: 1rem; letter-spacing: -0.01em; }
 
@@ -15,7 +15,7 @@ html.guide { scroll-padding-top: 92px; }
 .module-chip svg.i { color: var(--accent); }
 .module-chip small { color: var(--ink-3); font-weight: 560; }
 .module-chip[hidden] { display: none; }
-.cover h1 { margin: 0; font-size: clamp(2.4rem, 5.6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 720; text-wrap: balance; max-width: 17ch; }
+.cover h1 { margin: 0; font-size: clamp(2.4rem, 5.6vw, 4.6rem); line-height: 1.02; letter-spacing: -0.04em; font-weight: 600; text-wrap: balance; max-width: 17ch; }
 .cover .lede { margin: var(--s5) 0 0; font-size: clamp(1.1rem, 1.5vw, 1.3rem); line-height: 1.55; color: var(--ink-2); max-width: 46ch; }
 .keys { margin: var(--s6) 0 0; color: var(--ink-3); font-size: 0.88rem; display: flex; align-items: center; gap: 6px; }
 .story-picks { display: grid; gap: var(--s3); }
@@ -38,7 +38,7 @@ html.guide { scroll-padding-top: 92px; }
 .steps-svg .rail.alt { fill: color-mix(in oklch, var(--ink) 9%, transparent); }
 .steps-svg .medal { fill: var(--ground); stroke: var(--line-2); stroke-width: 1.5; }
 .steps-svg .glyph { color: var(--ink-2); }
-.steps-svg .title { font-size: 17px; font-weight: 660; fill: var(--ink); letter-spacing: -0.01em; }
+.steps-svg .title { font-size: 17px; font-weight: 600; fill: var(--ink); letter-spacing: -0.01em; }
 .steps-svg .text { font-size: 14px; fill: var(--ink-2); }
 .steps-svg .focal .rail { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
 .steps-svg .focal .medal { fill: var(--accent); stroke: var(--accent); }
@@ -76,7 +76,7 @@ html.guide { scroll-padding-top: 92px; }
 .part b { font-size: 0.86rem; font-weight: 640; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .part small { color: var(--tone-ink); font: 650 0.8rem var(--face); font-variant-numeric: tabular-nums; }
 .empty-layer { margin: 0; color: var(--ink-3); font-size: 0.9rem; }
-.layer-total { text-align: right; font-weight: 680; font-variant-numeric: tabular-nums; }
+.layer-total { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .band-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .band-label { color: var(--ink-3); font-size: 0.86rem; margin-right: var(--s2); }
 

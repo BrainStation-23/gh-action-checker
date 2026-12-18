@@ -130,6 +130,7 @@
       "scripts/test_check.py",
       "scripts/test_report.py",
       "config/stacks.yml",
+      "config/rules.yml",
       "scripts/architecture_check.py"
      ]
     ]

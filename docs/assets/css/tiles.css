@@ -1,0 +1,46 @@
+/* Glass icon tiles, one recipe for every icon (stack logos, scored items): a lit face of the icon's own colour (--t), a
+   hairline of it, a soft drop and a glow of it below, like an app icon in the Dock. A stack brings its brand colour, an
+   item its own hue. On hover (the tile, or the row, chip or link it sits in) it lifts a pixel on a spring. Shared by the
+   results site and, inlined, the trainer pages (scripts/report_combo.py). */
+.gt,.stk-logo,.item-ico,.it-tile{--t:var(--accent);display:inline-grid;place-items:center;flex:none;border-radius:28%;
+  color:color-mix(in oklab,var(--t) 80%,black);
+  background:radial-gradient(120% 70% at 30% 0%,rgb(255 255 255 / .85),transparent 58%),
+    linear-gradient(165deg,color-mix(in oklab,var(--t) 8%,white) 0%,color-mix(in oklab,var(--t) 24%,white) 100%);
+  box-shadow:inset 0 0 0 .5px color-mix(in oklab,var(--t) 28%,transparent),0 1px 1.5px rgb(0 0 0 / .08),0 4px 10px -5px color-mix(in oklab,var(--t) 50%,transparent);
+  transition:transform 280ms cubic-bezier(.32,.72,0,1),box-shadow 240ms ease-out,filter 240ms ease-out}
+:root[data-theme="dark"] :is(.gt,.stk-logo,.item-ico,.it-tile){color:color-mix(in oklab,var(--t) 62%,white);
+  background:radial-gradient(120% 70% at 30% 0%,rgb(255 255 255 / .16),transparent 58%),
+    linear-gradient(165deg,color-mix(in oklab,var(--t) 30%,oklch(.24 .02 265)) 0%,color-mix(in oklab,var(--t) 12%,oklch(.17 .02 265)) 100%);
+  box-shadow:inset 0 0 0 .5px rgb(255 255 255 / .09),0 1px 2px rgb(0 0 0 / .45),0 4px 12px -5px color-mix(in oklab,var(--t) 55%,transparent)}
+:is(.gt,.stk-logo,.item-ico,.it-tile) svg{width:62%;height:62%}
+:is(a,button,tr,li,.stk,.chip,.chart-row,.mrow):hover :is(.gt,.stk-logo,.item-ico,.it-tile),:is(.gt,.stk-logo,.item-ico,.it-tile):hover{
+  transform:translate3d(0,-1px,0) scale(1.08);filter:saturate(1.15) brightness(1.04)}
+:is(a,button):active :is(.gt,.stk-logo,.item-ico,.it-tile){transform:scale(.95);transition-duration:120ms}
+@media (prefers-reduced-motion:reduce){:is(.gt,.stk-logo,.item-ico,.it-tile){transition:box-shadow 240ms ease-out,filter 240ms ease-out}
+  :is(a,button,tr,li,.stk,.chip,.chart-row,.mrow):hover :is(.gt,.stk-logo,.item-ico,.it-tile),:is(.gt,.stk-logo,.item-ico,.it-tile):hover{transform:none}}
+.stk-logo{--t:var(--brand,var(--accent))}
+.stk-logo.word,:root[data-theme="dark"] .stk-logo.word{background:radial-gradient(120% 70% at 30% 0%,rgb(255 255 255 / .3),transparent 58%),var(--brand);color:#fff}
+/* each scored item its own hue */
+[data-item="aidlc"]{--t:#5b5bd6}[data-item="bmad"]{--t:#8e4ec6}[data-item="lint"]{--t:#12a594}[data-item="architecture"],[data-item="arch"]{--t:#0090ff}
+[data-item="test"]{--t:#30a46c}[data-item="secrets"]{--t:#d6a000}[data-item="vulnerabilities"],[data-item="vulns"],[data-item="security"]{--t:#e5484d}
+[data-item="quality"]{--t:#00a2c7}[data-item="docker"]{--t:#2496ed}[data-item="sonar"]{--t:#f76b15}
+.it-tile{width:22px;height:22px}.item-ico{width:32px;height:32px}
+/* The top bar is liquid glass, as the Dock draws it: a thin pane so what scrolls under shows through a deep blur, and the
+   pane's thickness drawn by light at its edge (bright along the top, softer down the sides, a bounce along the bottom)
+   instead of a border. Shared by the results site's bar and the trainer pages' bar. */
+.bar-in,.navbar nav{border:0!important;
+  background:linear-gradient(180deg,oklch(1 0 0 / .22),transparent 40%),oklch(.99 .004 265 / .42)!important;
+  -webkit-backdrop-filter:blur(36px) saturate(2);backdrop-filter:blur(36px) saturate(2);
+  box-shadow:inset 0 1px 0 oklch(1 0 0 / .95),inset 1px 0 0 oklch(1 0 0 / .4),inset 0 -1px 0 oklch(1 0 0 / .35),inset 0 0 18px -8px oklch(1 0 0 / .9),
+    0 0 0 .5px oklch(.3 .02 265 / .12),0 1px 1px oklch(.3 .02 265 / .04),0 10px 36px -10px oklch(.3 .03 265 / .22)!important}
+:root[data-theme="dark"] :is(.bar-in,.navbar nav){
+  background:linear-gradient(180deg,oklch(1 0 0 / .04),transparent 40%),oklch(.22 .02 265 / .6)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  box-shadow:inset 0 1px 0 oklch(1 0 0 / .1),inset 0 0 0 .5px oklch(1 0 0 / .08),0 1px 2px oklch(0 0 0 / .4),0 12px 36px -12px oklch(0 0 0 / .6)!important}
+@media (prefers-reduced-transparency:reduce){:is(.bar-in,.navbar nav){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--chrome-solid)!important}}
+/* A title's or label's leading icon: a small glass tile in the accent. */
+.lead-ico{width:28px;height:28px;margin-right:10px;vertical-align:-7px}
+h3 .lead-ico{width:24px;height:24px;margin-right:8px;vertical-align:-6px}
+.band svg.i,.kind svg.i,.band-key svg.i{width:13px;height:13px;flex:none;margin-right:4px;vertical-align:-2px}
+:is(.kind,.band){display:inline-flex;align-items:center;gap:4px}
+:is(.kind,.band,.band-key)>svg{width:13px;height:13px;flex:none;margin:0}

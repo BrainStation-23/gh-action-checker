@@ -50,7 +50,7 @@
     if (instant) seg.classList.add("still");
     thumb.style.width = `${chosen.offsetWidth}px`;
     thumb.style.height = `${chosen.offsetHeight}px`;
-    thumb.style.transform = `translate(${chosen.offsetLeft}px, ${chosen.offsetTop - 3}px)`;
+    thumb.style.transform = `translate(${chosen.offsetLeft}px, ${chosen.offsetTop - 2}px)`;
     if (instant) requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.remove("still")));
   }
   const sized = new ResizeObserver((entries) => { for (const entry of entries) glide(entry.target, true); });

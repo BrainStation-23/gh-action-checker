@@ -424,8 +424,20 @@ To add a stack, add an entry to `config/stacks.yml` (aliases, toolchain, install
 
 ## 9. Change the rules
 
-Every rule is a setting with a safe default in `config/settings.conf` (public, no secrets). It can be changed at
-four levels; the most specific wins:
+No rule lives in the scripts. Each sits in one of four files, all public and in git:
+
+| File | What it holds |
+|---|---|
+| `config/settings.conf` | Numbers and switches with safe defaults (coverage, timeouts, tools on or off), changeable per module or learner, below |
+| `config/stacks.yml` | Per stack: names, toolchains, install, test, run and build commands, CodeQL language, lint image, and optional `layers:` for Architecture |
+| `config/rules.yml` | Rules not tied to one stack: AI-DLC items per track and the diagram kinds, the default back-end layers, folders each check skips, code file endings, toolchain versions, lint image pairs, security exit codes |
+| `config/scoring.yml` | Items, marks, must-pass and good-to-have, partial marks, bands |
+
+Architecture layers are checked per stack: a stack with `layers:` in `stacks.yml` uses its own; a back-end stack
+(`API_DOCS_STACKS`) without one uses the default in `rules.yml`; front-end and mobile parts are checked by building
+or starting them instead. A change to `stacks.yml` or `rules.yml` makes the next run check everyone again.
+
+A setting can be changed at four levels; the most specific wins:
 
 ```mermaid
 flowchart LR
@@ -501,13 +513,13 @@ so .NET-only repos show n/a (CodeQL still checks C#). `SONAR_BUILD_DOTNET=true` 
 
 | Where | Shows |
 |---|---|
-| Results site (`docs/index.html` on GitHub Pages) | Every module and learner: who passed, marks per item, percent and band, the full report of anyone with one click, and charts of the group (every item, how the marks spread, bands, levels, unit tests by stack). Search, filters by result, level and project, group by level, light and dark theme; works on a phone |
+| Results site (`docs/index.html` on GitHub Pages) | Every module and learner: who passed, marks per item, percent and band, the full report of anyone with one click, and charts of the group (every item, how the marks spread, bands, levels, unit tests by stack). Search, filters by result, levels and projects (pick several), sort, group by level, each learner's GitHub picture, light and dark theme; works on a phone |
 | `SCOREBOARD.md` | Every module: learners, average marks, how many passed every must-pass item |
 | `modules/<module>/SCOREBOARD.md` | One row per learner with a **Result** (✅ passed, or ❌ and the must-pass items still needed), the marks of every item, total, percent and band; an overview per item (how many ✅ 🟡 ❌, average marks earned); results by stack (test runs, tests passed and failed, average coverage, lint) |
 | `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; every architecture and run item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard. Named after the learner, so not kept in git: written by every run, and locally by the offline command in section 15 |
 | `modules/<module>/scoreboard.csv` | One row per learner: project, result, every item's status and marks, total, percent, band and every reason, for a spreadsheet |
 | `modules/<module>/results/<learner>.json` | Saved results, so unchanged repos are not checked again |
-| `trainer-reports/<module>/REPORT.html` | The trainer's report: stats, who did which project with each stack's logo, a stacks chart, ranking, marks by item, weak spots, a card per learner and the marking rules. Search, filters, Excel and Markdown export; light and dark; works on a phone. A learner's card fills from that learner's data the first time it opens (a shimmer meanwhile; hovering the name loads it early) |
+| `trainer-reports/<module>/REPORT.html` | The trainer's report: stats, who did which project with each stack's logo, a stacks chart, ranking, marks by item, weak spots, a card per learner and the marking rules. Search, filters, Excel and Markdown export; light and dark; works on a phone. Every dropdown is searchable, and project, band and result take several values at once. A learner's card fills from that learner's data the first time it opens (a shimmer meanwhile; hovering the name loads it early) |
 | `trainer-reports/<module>/learner.html?id=<learner>` | One page for every learner: rank, score, band, must-pass items still open, a bar per item, how the score adds up, what to fix first and every check in full. The data comes from `learners/<learner>.json`; the long list of checks is drawn when it comes near the screen. A missing or broken file shows what failed (page, server, file, version), the command that fixes it and the other learners |
 | `trainer-reports/<module>/REPORT.md`, `learners/<learner>.md` | The same report as Markdown, and a copy of each learner's report (the copies are not kept in git) |
 | Actions → check-all → a run | Each job; open a red one for its full log. Lint reports are attached as `lint-report-<learner>` |
@@ -522,13 +534,25 @@ them):
 python3 scripts/summary.py
 ```
 ```bash
-python3 -m http.server 8765 --bind 127.0.0.1
+uv run --no-project --with pyyaml python3 scripts/serve.py
 ```
+
+(`python3 -m http.server 8765 --bind 127.0.0.1` also serves the pages, without the Sync button.)
 
 Then open `http://127.0.0.1:8765/`: the home page (`index.html`, also written by the script) lists every module
 with its numbers, a link to its report and each learner's page, and the site's pages. Every trainer page has the
 same top bar (home, the module's report, results site, how it works, guide, paper, theme); the report adds chips
-that jump to each section. Pages open in the light theme until the reader picks dark. To share a learner's page as one file that needs no
+that jump to each section. The home page filters by learner (search), modules, projects and marks, several of each,
+with an order; the choice stays in the address, so a shared link shows the same view. Every dropdown on every page
+has a search field. Every table sorts by any column (click its heading), and the longer ones get a search over
+their rows and pages of 10, 25 or 50; every table has an **Export** menu (Text, Excel, Markdown, or PDF through
+print) that saves the rows shown, across all pages, in their current order. Every scored item has its own icon in a
+tinted glass tile (one colour per item), on the results site, the trainer pages and the learner page; stacks show
+their brand mark the same way, and every dropdown, section title and band carries an icon. The top bar is frosted
+glass. Learners appear by their GitHub picture everywhere (initials when there is none): on the results site the squares are a dock of pictures that grow under the pointer, a check on each learner who passed, and the chart dots are pictures too. A learner whose run stopped early is listed under **Not fully checked** with
+the items it never reached. Served by `serve.py`, the top bar has a **Sync** button: it pulls the saved results
+(fast-forward only, skipped with a note when local changes are in the way), rebuilds the scoreboards, trainer pages
+and results site data, and reloads the page; the page shimmers while it runs. Pages open in the light theme until the reader picks dark. To share a learner's page as one file that needs no
 server, add `--static`: it writes `trainer-reports/<module>/learners/<learner>.html` with the data inside (also not
 kept in git).
 
@@ -557,6 +581,12 @@ the output had none of these.
 Run part of it by hand: **Actions → check-all → Run workflow** with `module` = `hr` for one module, `only` = a
 learner's name for one learner (always checked again; the scoreboard is not saved), and `force` to check everyone
 again even without new commits.
+
+Check only some learners and some sections, from the submissions file: add `recheck: [lint, test, architecture]`,
+`recheck: { lint: true, test: false }` or `recheck: true` (every check) to those entries and push. The next run checks
+only them, only for those sections; GitHub skips the rest, and every other result stays as saved.
+A project in several repos, or several branches of one repo, lists the others under `sources:`, each cloned into
+its own folder. Both are in [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md), sections 8 and 9.
 
 ---
 
@@ -596,6 +626,12 @@ again even without new commits.
 - **Capacity.** Up to 20 jobs at once (5 on macOS); unlimited runs on a public repo. A first full run of 14
   learners takes roughly 20–40 minutes; later runs check only learners with new commits.
 - **Dependency caches** are kept per learner, so one learner's packages never reach another learner's job.
+- **Sync stays on this machine.** `serve.py` listens on 127.0.0.1 only, answers only to a loopback host name, serves
+  no dot-file or dot-folder (`.git`, `.env`), and starts a sync only on a POST with the page's own header from a
+  loopback origin, so another site cannot start one. A sync reads saved results; it never runs learner code.
+- **Pictures from GitHub.** Every page shows a learner's avatar: the GitHub picture of the repo's owner, loaded
+  by the reader's browser from `avatars.githubusercontent.com` (no referrer sent). An account with no picture, or a
+  page read offline, shows the learner's initials instead. Nothing is sent to GitHub but the owner's user name.
 - **Honest limits.** The checker proves documents exist, rules are followed and tests pass. It cannot judge
   whether a design is good, and a learner who wants to fake their own tests can. Review the work too.
 
@@ -613,8 +649,14 @@ docs/                               the results site, served by GitHub Pages
   paper.html                        question paper: briefs by level; PDF, Excel, text and Markdown downloads
   read.html                         reader: a markdown file of the repo (briefs, submission format...) in the site's look
   data/site.js                      results, scoring, glossary, steps and guide in one script (written by the bot)
-  assets/css/base.css               shared by every page: Geist Mono type, light and dark colours, glass, bar, footer, chips
-  assets/fonts/                     Geist Mono, self-hosted woff2 (SIL OFL 1.1, OFL.txt beside it)
+  assets/css/base.css               shared by every page: Geist type (Geist Mono for code and data), light and dark colours, glass, bar, footer, chips
+  assets/js/combo.js                searchable dropdowns, one or several values; report pages inline it
+  assets/css/combo.css              their look
+  assets/js/datatable.js            sortable, searchable, paged tables; report pages inline it
+  assets/css/datatable.css          their look
+  assets/css/tiles.css              glass icon tiles (items, stacks, titles) and the frosted top bar
+  assets/js/sync.js                 the Sync button, shown only when serve.py answers
+  assets/fonts/                     Geist and Geist Mono, self-hosted variable woff2 (SIL OFL 1.1, OFL.txt beside it)
   assets/css/<page>.css             what only one page needs
   assets/js/icons.js                one icon sprite for every page, added inline so it also works from disk
   assets/js/theme-boot.js, site.js  shared: theme before paint, the theme switch, chip thumbs, the "/" search key
@@ -641,7 +683,8 @@ modules/
     results/<learner>.json          saved results for incremental runs (bot)
   _template/                        copied for a new module
 SCOREBOARD.md                       index of every module
-index.html                          home page for the trainer: every module, its report, each learner (scripts/summary.py)
+index.html                          home page for the trainer: every module, its report, each learner, filtered by
+                                    learner, module, project and marks (scripts/summary.py)
 trainer-reports/<key>/              the trainer's report (scripts/summary.py)
   REPORT.html, REPORT.md            the report, as a page and as Markdown
   learner.html                      one page for every learner: ?id=<learner>
@@ -649,7 +692,8 @@ trainer-reports/<key>/              the trainer's report (scripts/summary.py)
   learners/<id>.json, index.json    each learner's data for the pages (written again each time, not in git)
 config/
   settings.conf                     every rule and its default (public)
-  stacks.yml                        per stack: tools, commands, CodeQL language, runner
+  stacks.yml                        per stack: tools, commands, CodeQL language, runner, layers
+  rules.yml                         rules not tied to one stack: AI-DLC items, layers, skipped folders, toolchains
   scoring.yml                       items, marks, must / should / good to have, partial, bands
   guide.yml                         the candidate guide: the path, dos and don'ts for every module, links, the files the reader shows
   site/glossary.json                short terms (Trivy, CodeQL, AI-DLC...) and the card each one shows
@@ -679,13 +723,17 @@ scripts/
   summary.py                        site.json → trainer-reports/<key>/ (--static: a self-contained page per learner)
   report_html.py, report_tools.py   the trainer's report page: sections, filters, Excel and Markdown export
   report_learner.py                 the learner page and each learner's JSON
-  report_look.py                    their shared look: top bar, glass, type, tooltips, shimmer, outage card, charts
+  report_look.py                    their shared look: top bar, glass, type, tooltips, avatars, shimmer, outage card, charts
+  report_combo.py                   inlines the shared dropdown, table and sync scripts and styles into the report pages
+  serve.py                          local server: the pages plus the Sync button's rebuild
   report_home.py                    the home page (index.html at the root)
+  report_home_filter.py             the home page's filter bar (learner; modules, projects, marks, several each; order)
   web/learner/*.js                  the pages' scripts (dom, reasons, views, load, page, report), joined into each page
   web/stack-icons.json              each stack's logo (Simple Icons, CC0; Playwright drawn here)
   scoring.py                        marks, categories, partial, bands and passed or not (config/scoring.yml)
   new_module.py                     creates a module
   config.py                         settings layers
+  rules.py                          reads config/rules.yml
 .aidlc/aidlc-rules/                 AWS AI-DLC rules, for work on the checker itself (MIT-0, .aidlc/LICENSE)
 .github/dependabot.yml              weekly updates of the pinned actions
 .github/zizmor.yml                  accepted workflow-audit findings, with reasons

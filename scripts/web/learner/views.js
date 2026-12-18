@@ -22,9 +22,9 @@ function repoView(one) {
   return set;
 }
 
-function needsView(names) {
+function needsView(names, icons) {
   if (!names.length) return h("span", { class: "detail" }, "-");
-  return h("div", { class: "needs" }, names.map((name) => chip("fail", name)));
+  return h("div", { class: "needs" }, names.map((name, place) => h("span", { class: "chip item" }, itemTile(icons?.[place]), name)));
 }
 
 function sourceView(one) {
@@ -36,7 +36,7 @@ function sourceView(one) {
 function statsView(one) {
   const result = one.passed
     ? h("div", { class: "card stat result" }, chip("pass", "Passed"), h("span", {}, "every must-pass item passed"))
-    : h("div", { class: "card stat result" }, chip("fail", "Not passed yet"), h("span", {}, "Must-pass items still open:"), needsView(one.needs));
+    : h("div", { class: "card stat result" }, chip("fail", "Not passed yet"), h("span", {}, "Must-pass items still open:"), needsView(one.needs, one.need_icons));
   return h("div", { class: "stats" },
     h("div", { class: "card stat lead" }, line("percent"), h("b", {}, `${one.percent}%`), h("span", {}, "score")),
     h("div", { class: "card stat" }, line("sum"), h("b", {}, `${one.earned} / ${one.total}`), h("span", {}, "marks"), sourceView(one)),
@@ -50,7 +50,7 @@ function calcView(table) {
     h("td", {}, chip(row.status)),
     h("td", { class: "num" }, row.sum),
     h("td", { class: "num" }, h("b", {}, row.earned), ` / ${row.marks}`)));
-  return h("div", { class: "scroll" }, h("table", { class: "calc" },
+  return h("div", { class: "scroll" }, h("table", { class: "calc", "data-table": "items" },
     h("thead", {}, h("tr", {}, ["Item", "Result", "Marks × share passed", "Earned"].map((name) => h("th", {}, name)))),
     h("tbody", {}, rows),
     h("tfoot", {}, h("tr", {}, h("td", { colspan: "3" }, table.total_text), h("td", { class: "num" }, `${table.earned} / ${table.total}`)))));
@@ -135,7 +135,7 @@ function itemChartView(rows) {
     const full = Number.parseFloat(row.marks) || 0;
     const share = full ? Math.max(0, Math.min(1, earned / full)) : 0;
     return h("li", { "data-tip": `${row.title}: ${row.earned} of ${row.marks} (${row.status})` },
-      h("span", { class: "bar-label" }, statusIcon(row.status), row.title),
+      h("span", { class: "bar-label" }, itemTile(row.icon), row.title, statusIcon(row.status)),
       h("span", { class: "bar-track" }, h("i", { class: `bar ${row.status}`, style: `--v:${(share * 100).toFixed(1)}%` })),
       h("span", { class: "bar-value num" }, h("b", {}, row.earned), ` / ${row.marks}`));
   })));
@@ -144,7 +144,7 @@ function itemChartView(rows) {
 function learnerView(one) {
   return [
     ...navView(one),
-    h("h1", {}, one.name),
+    h("div", { class: "title-row" }, avatar(one.name, one.repo, "lg"), h("h1", {}, one.name)),
     h("p", { class: "who" }, h("span", {}, line("folder"), one.project), h("span", {}, stackRow(one.stack_list || [])), h("span", {}, repoView(one))),
     statsView(one),
     heading("chart", "Marks by item"), itemChartView(one.calc.rows),
@@ -198,7 +198,7 @@ function problemView(problem, learners) {
   const pick = learners.length
     ? [heading("users", problem.kind === "pick" ? "Learners" : "Or pick a learner"), h("ul", { class: "pick" }, learners.map((one) => h("li", {},
         h("a", { class: "card pick-card", href: learnerHref(one.id) },
-          h("span", { class: "pick-rank" }, `#${one.rank}`),
+          h("span", { class: "pick-rank" }, `#${one.rank}`), avatar(one.name, one.repo),
           h("span", { class: "pick-name" }, h("b", {}, one.name), h("small", {}, one.project), stackRow(one.stacks || [], true)),
           h("span", { class: "pick-score" }, `${one.percent}%`), line("next")))))]
     : [];

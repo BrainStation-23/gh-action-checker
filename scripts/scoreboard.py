@@ -298,22 +298,37 @@ def _json_env(name: str, default: Any) -> Any:
     return default if value is None else value
 
 
-def results_of(entry: Entry, folder: Path, fresh: set[str] | None) -> Results:
-    """This run's results for a learner it checked; the saved ones for a learner it did not."""
-    if fresh is None or entry.id in fresh:
-        return _read(folder / entry.id)
-    return dict(state.load(entry).get("checks") or {})
+GROUP_OF = {"complexity": "quality", "duplication": "quality", "codeql": "quality"}
+
+
+def _group(key: str) -> str:
+    name = key.split("-", 1)[0] if key.startswith("codeql-") else key
+    return GROUP_OF.get(name, name)
+
+
+def results_of(entry: Entry, folder: Path, fresh: set[str] | None, only: list[str] | None = None) -> Results:
+    """This run's results for a learner it checked; the saved ones for a learner it did not. A targeted run
+    (recheck:) checked only some groups: the saved results of the other groups stay."""
+    saved = dict(state.load(entry).get("checks") or {})
+    if fresh is not None and entry.id not in fresh:
+        return saved
+    found = _read(folder / entry.id)
+    if not only:
+        return found
+    kept = {key: value for key, value in saved.items() if _group(key) not in only}
+    return {**kept, **{key: value for key, value in found.items() if _group(key) in only}}
 
 
 def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, full: bool) -> None:
     fresh_list = _json_env("FRESH", None)
     fresh = set(fresh_list) if isinstance(fresh_list, list) else None
-    planned: dict[str, dict[str, str]] = _json_env("PLAN_STATE", {})
+    planned: dict[str, dict[str, Any]] = _json_env("PLAN_STATE", {})
     target = root / "modules" / module.key
     (target / "reports").mkdir(parents=True, exist_ok=True)
     valid = [entry for entry in mine if not entry.errors]
     rules = scoring.rules(module.scoring)
-    rows = sorted((row_of(entry, results_of(entry, folder, fresh), rules) for entry in valid),
+    rows = sorted((row_of(entry, results_of(entry, folder, fresh, planned.get(entry.id, {}).get("checks")), rules)
+                   for entry in valid),
                   key=lambda row: (row.entry.project, not row.passed, -row.summary.percent, row.entry.name.lower()))
     for row in rows:
         text = learner_report(row.entry, row.status, row.detail, row.results, row.commit, row.marks, row.summary, rules)

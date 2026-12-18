@@ -1,15 +1,20 @@
 // One learner's full report: verdict and percent, marks by category (from the module's scoring), then every part.
 (() => {
-const { bandTone, categories, el, glyph, icon, items, markOf, number, projectTitle, replay, ring, share, state, statusOf, visible, word } = window.gac;
+const { avatar, bandTone, categories, el, reasons, glyph, icon, items, markOf, number, projectTitle, replay, ring, share, state, statusOf, visible, word } = window.gac;
 function itemList(list) {
   return el("ul", { class: "items" }, ...list.map((item) => el("li", {},
     icon(item.status || "na", `ic ${item.status || "na"}`),
-    el("div", {}, el("b", { text: item.name || item.title || "" }), item.detail ? el("p", { text: item.detail }) : null),
+    el("div", {}, el("b", { text: item.name || item.title || "" }), reasons(item.detail)),
     item.extra ? el("em", { text: item.extra }) : el("span"))));
 }
 
+/* Each section of the sheet leads with the icon of the item it reports on. */
+const SECTION_ICONS = [[/^marks/i, "medal"], [/^unit tests/i, "it-test"], [/^lint/i, "it-lint"], [/^security|secret|vulner/i, "it-vulns"],
+  [/^ai-dlc|bmad/i, "it-aidlc"], [/^architecture/i, "it-arch"], [/^code quality/i, "it-quality"], [/^docker/i, "it-docker"], [/sonar/i, "it-sonar"]];
 function section(title, note, ...content) {
-  return [el("h3", {}, el("span", { class: "t", text: title }), note ? el("span", { class: "note", text: note }) : null), ...content];
+  const icon = (SECTION_ICONS.find(([test]) => test.test(title)) || [null, "list"])[1];
+  return [el("h3", {}, el("span", { class: "gt lead-ico", "aria-hidden": "true" }, glyph(icon)), el("span", { class: "t", text: title }),
+    note ? el("span", { class: "note", text: note }) : null), ...content];
 }
 
 function verdict(learner) {
@@ -21,15 +26,15 @@ function verdict(learner) {
       el("span", { class: `chip ${learner.passed ? "pass" : "fail"}` }, icon(learner.passed ? "pass" : "fail"), learner.passed ? "Passed" : "Not passed yet"),
       el("strong", { text: `${number(learner.earned)} of ${number(learner.total)} marks` }),
       el("span", { text: learner.passed ? "Every must-pass item passed in full." : `Needs ${learner.needs.join(", ")}.` }),
-      learner.band ? el("span", { class: `band tone-${tone}`, text: learner.band }) : null));
+      learner.band ? el("span", { class: `band tone-${tone}` }, glyph("medal"), learner.band) : null));
 }
 
 function markRow(learner, item) {
   const mark = markOf(learner, item.key);
   const counted = mark.status !== "na";
-  return el("li", { class: `mrow ${mark.status}`, title: mark.detail || "" },
+  return el("li", { class: `mrow ${mark.status}` },
     icon(mark.status, `ic ${mark.status}`),
-    el("div", {}, el("b", { text: item.title }), mark.detail ? el("p", { text: mark.detail }) : null,
+    el("div", {}, el("b", { class: "with-ico" }, window.gac.itemGlyph(item.key), item.title), reasons(mark.detail),
       counted ? el("div", { class: "meter" }, el("i", { style: `--v:${mark.share.toFixed(3)}` })) : null),
     el("em", { text: counted ? `${number(mark.earned)}/${number(mark.marks)}` : word("na") }));
 }
@@ -104,7 +109,7 @@ function renderReport({ animate = false } = {}) {
   const learner = state.module.learners.find((item) => item.id === state.open) || visible()[0];
   if (!learner) { body.replaceChildren(el("p", { class: "line", text: "Pick a learner to see the full report." })); return; }
   body.replaceChildren(
-    el("h2", { text: learner.name }),
+    el("div", { class: "sheet-who" }, avatar(learner.name, learner.repo, "lg"), el("h2", { text: learner.name })),
     el("p", { class: "line" }, [learner.level, projectTitle(state.module, learner.project).replace(/^[^:]+:\s*/, ""), `${learner.track} track`].filter(Boolean).join(" · ")),
     verdict(learner),
     ...section("Marks", "by category"),

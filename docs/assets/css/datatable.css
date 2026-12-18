@@ -1,0 +1,37 @@
+/* Data tables: a quiet bar over the table (search, rows per page, count, pages) and sortable headings. */
+.dt-bar[hidden]{display:none}
+.dt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px}
+.dt-find{appearance:none;flex:1 1 200px;max-width:280px;min-height:34px;padding:0 12px 0 34px;border:0;border-radius:999px;outline:none;font:inherit;font-size:13px;color:var(--ink);
+background:var(--well) no-repeat 12px center/14px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M20 20l-4.3-4.3'/%3E%3C/svg%3E");
+transition:background-color .15s ease}
+.dt-find:hover,.dt-find:focus{background-color:color-mix(in oklch,var(--ink) 7%,transparent)}
+.dt-find::placeholder{color:var(--ink-3);opacity:1}
+.dt-bar .combo{flex:none;max-width:none}
+.dt-bar .combo-btn{appearance:none;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px 0 14px;border:0;border-radius:999px;background:var(--well);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.dt-bar .combo-btn:hover{background:color-mix(in oklch,var(--ink) 7%,transparent)}
+.dt-count{color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums;margin-left:auto}
+.dt-pager{display:flex;gap:4px}
+.dt-pager button{appearance:none;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;
+font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.dt-pager button:hover:not(:disabled){background:var(--well);color:var(--ink)}
+.dt-pager button[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink)}
+.dt-pager button:disabled{opacity:.35;cursor:default}
+.dt{min-width:0}
+/* A short table needs no search, page size or pages: only its Export, small, at the right. */
+.dt-bar.dt-small{justify-content:flex-end;margin-bottom:6px}
+.dt-bar.dt-small :is(.dt-find,.dt-size,.dt-count,.dt-pager),.dt-bar.dt-small .combo:has(.dt-size){display:none}
+.dt-sort{appearance:none;display:inline-flex;align-items:center;gap:4px;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer;
+letter-spacing:inherit;text-transform:inherit}
+.dt-sort svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.35;transition:opacity .15s ease,rotate .2s ease}
+.dt-sort:hover svg{opacity:.8}
+th[aria-sort="ascending"] .dt-sort,th[aria-sort="descending"] .dt-sort{color:var(--accent-ink)}
+th[aria-sort="ascending"] .dt-sort svg,th[aria-sort="descending"] .dt-sort svg{opacity:1}
+th[aria-sort="ascending"] .dt-sort svg path{d:path("M8 14l4-4 4 4")}
+th[aria-sort="descending"] .dt-sort svg path{d:path("M8 10l4 4 4-4")}
+.dt-sort:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+tr.dt-miss,tr.dt-off{display:none!important}
+@media (max-width:640px){.dt-find{max-width:none;flex-basis:100%}.dt-count{margin-left:0}}
+.dt-bar .combo:has(.dt-export){margin-left:0}
+.dt-bar .combo:has(.dt-export) .combo-btn{background:var(--accent-soft);color:var(--accent-ink)}
+.dt-bar .combo:has(.dt-export) .combo-btn:hover{background:color-mix(in oklch,var(--accent) 18%,transparent)}
+.dt-bar.dt-small .combo:has(.dt-export) .combo-btn{min-height:28px;padding:0 10px 0 12px;font-size:12px}

@@ -1,7 +1,7 @@
 // Two live graphs of the module: every learner on one line of marks, over the bands, and the group's shape across
 // the scored items with the open learner laid over it. Both read only the module's results and scoring rules.
 (() => {
-const { average, bands, calm, el, initials, items, markOf, number, spring, state } = window.gac;
+const { average, avatar, bands, calm, el, items, markOf, number, spring, state } = window.gac;
 const NS = "http://www.w3.org/2000/svg";
 const DOT = 38;
 let lastShape = null;
@@ -61,7 +61,10 @@ function strip(onOpen, enter) {
       dot.style.left = "0%";
       field.append(dot);
     }
-    dot.textContent = initials(learner.name);
+    if (dot.dataset.name !== learner.name) {
+      dot.dataset.name = learner.name;
+      dot.replaceChildren(avatar(learner.name, learner.repo, "fill"));
+    }
     dot.classList.toggle("yes", learner.passed);
     dot.setAttribute("aria-current", String(state.open === learner.id));
     dot.dataset.tip = `${learner.name}: ${number(learner.percent)}%, ${learner.band}${learner.passed ? ", passed" : ""}`;
