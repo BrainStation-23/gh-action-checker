@@ -2,7 +2,7 @@
  "checks": {
   "aidlc": {
    "commit": "496593d",
-   "detail": "9/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "10/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -45,9 +45,9 @@
      "status": "pass"
     },
     {
-     "detail": "6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "detail": "6 stories, 15 Given/When/Then criteria",
      "name": "stories and acceptance criteria",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "architecture, data-model drawn",
@@ -84,7 +84,7 @@
   },
   "architecture": {
    "commit": "496593d",
-   "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+   "detail": "4/6 passed; runs: node (api): exited before answering (code 1): Error: Cannot find module '/home/runner/work/gh-action-checker/gh-action-checker/work/api/dist/server.js'; runs: react (web): `npm run build` failed: sh: 1: tsc: not found",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -107,17 +107,22 @@
      "status": "pass"
     },
     {
-     "detail": "not started yet; the next check run starts the project",
-     "name": "runs",
-     "status": "missing"
+     "detail": "exited before answering (code 1): Error: Cannot find module '/home/runner/work/gh-action-checker/gh-action-checker/work/api/dist/server.js'",
+     "name": "runs: node (api)",
+     "status": "fail"
+    },
+    {
+     "detail": "`npm run build` failed: sh: 1: tsc: not found",
+     "name": "runs: react (web)",
+     "status": "fail"
     }
    ],
-   "status": "missing"
+   "status": "partial"
   },
   "codeql-javascript-typescript": {
    "commit": "496593d",
-   "detail": "0 error(s), 10 warning(s), 0 note(s)",
-   "status": "pass"
+   "detail": "CodeQL did not finish (no SARIF); re-run it, and open the job log if it repeats",
+   "status": "missing"
   },
   "complexity": {
    "commit": "496593d",
@@ -143,12 +148,12 @@
   },
   "duplication": {
    "commit": "496593d",
-   "detail": "1.4% duplicated lines (allowed 5%)",
+   "detail": "1.5% duplicated lines (allowed 5%)",
    "status": "pass"
   },
   "lint": {
    "commit": "496593d",
-   "detail": "12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1)",
+   "detail": "11/14 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -193,20 +198,14 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 4 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 4 file(s)",
+     "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 4 file(s)",
+     "detail": "1 warning(s), not blocking in 4 file(s)",
      "errors": 0,
-     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
-     "status": "pass"
-    },
-    {
-     "detail": "1 error(s) in 4 file(s)",
-     "errors": 1,
      "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
      "status": "pass"
     },
@@ -223,8 +222,8 @@
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
      "name": "YAML_PRETTIER",
      "status": "pass"
     },
@@ -273,7 +272,7 @@
      "detail": "install failed: `make install` (exit 2)",
      "name": "node, react, playwright (Makefile)",
      "path": ".",
-     "seconds": 8,
+     "seconds": 5,
      "stack": "node, react, playwright",
      "status": "fail",
      "step": "install"
@@ -282,6 +281,6 @@
    "status": "fail"
   }
  },
- "fingerprint": "7ade2e5d535753184403cf9b0f71e27d2558093d7bbae16a73081a2cf63a7396",
+ "fingerprint": "c2cde6808ef4faaaa40ba949bcff9995d06fdae23409169b04f2439dd3418416",
  "head": "496593d1b6dee4441b19ff5d580c253e9d45d696"
 }
