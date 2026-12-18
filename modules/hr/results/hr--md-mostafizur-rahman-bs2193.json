@@ -267,13 +267,13 @@
      "command": "make test",
      "counts": "25 passed, 0 failed, 0 skipped",
      "coverage": 91.1,
-     "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 185s",
+     "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 226s",
      "exit": 0,
      "failed": 0,
      "name": "node, react, playwright (Makefile)",
      "passed": 25,
      "path": ".",
-     "seconds": 185,
+     "seconds": 226,
      "skipped": 0,
      "stack": "node, react, playwright",
      "status": "pass",
@@ -283,6 +283,8 @@
    "status": "pass"
   }
  },
- "fingerprint": "9e158e42c01727491a413e288e5f123eb3b082f069f6e079056f3867ed059bd5",
- "head": "6cb6984663edc2278108b879185a8ef97372ce95"
+ "fingerprint": "e56491e52678b692b1ea2ec04920766356cb63e3cc2b2c989228209abaa3f233",
+ "head": "6cb6984663edc2278108b879185a8ef97372ce95",
+ "recheck": "",
+ "sources": {}
 }
