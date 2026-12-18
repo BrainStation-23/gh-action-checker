@@ -98,7 +98,8 @@ def _parts(check: dict[str, Any], item: dict[str, Any]) -> list[dict[str, Any]] 
 
 
 def _share(parts: list[dict[str, Any]]) -> float:
-    counted = [str(part.get("status")) for part in parts if part.get("status") in COUNTED]
+    # A part with no result (it timed out or crashed) earns nothing but stays in the count, so it never gives free marks.
+    counted = [str(part.get("status")) for part in parts if part.get("status") in COUNTED | {"missing"}]
     if not counted:
         return 0.0
     return (counted.count("pass") + 0.5 * counted.count("partial")) / len(counted)
@@ -130,6 +131,8 @@ def _from_parts(item: dict[str, Any], check: dict[str, Any], mode: str) -> tuple
     if not parts:
         status = str(check.get("status", "missing"))
         return status, 1.0 if status == "pass" else 0.0, str(check.get("detail", ""))
+    if not any(part.get("status") in COUNTED for part in parts):
+        return "missing", 0.0, "; ".join(f"{part.get('name')}: {part.get('detail')}" for part in parts)
     ratio = _share(parts)
     status = _status_of(ratio)
     failed = [f"{part.get('name')}: {part.get('detail')}" for part in parts if part.get("status") != "pass"]
@@ -164,7 +167,8 @@ def summarize(marks: list[Mark], scoring: dict[str, Any]) -> Summary:
     required = {key for key, value in categories.items() if value.get("required")}
     counted = [mark for mark in marks if mark.counted]
     earned = round(sum(mark.earned for mark in counted), 2)
-    total = sum(mark.marks for mark in counted)
+    # The total is every item's marks (100), as the guideline lists them; an item that does not apply earns 0.
+    total = round(sum(mark.marks for mark in marks), 1)
     percent = round(100 * earned / total, 1) if total else 0.0
     needs = [mark.title for mark in counted if mark.category in required and mark.status != "pass"]
     should = [mark.title for mark in counted if mark.category == "should" and mark.status != "pass"]

@@ -107,17 +107,18 @@
   },
   "test": {
    "title": "Unit tests",
-   "what": "Installs and runs the learner's tests for every part of the project, such as an API and a web app.",
+   "what": "Installs and runs the learner's tests for every part of the project, then starts the project and checks its architecture.",
    "steps": [
     "Restores this learner's package cache, so installs are fast and nothing is shared with anyone else.",
     "For each part, uses its stack's install and test commands, or the learner's own Makefile.",
     "Reads passed, failed and skipped counts from the test output, or from JUnit XML.",
-    "Reads coverage and keeps the files for SonarCloud."
+    "Reads coverage and keeps the files for SonarCloud.",
+    "Architecture and implementation: the design draws the architecture, every part is where the design says, backend code keeps its layers, and the app starts and answers (a web or mobile part builds)."
    ],
    "facts": [
     [
      "Time limit",
-     "45 minutes"
+     "60 minutes"
     ],
     [
      "Partial when",
@@ -128,7 +129,8 @@
      [
       "scripts/test_check.py",
       "scripts/test_report.py",
-      "config/stacks.yml"
+      "config/stacks.yml",
+      "scripts/architecture_check.py"
      ]
     ]
    ]

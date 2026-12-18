@@ -2,7 +2,8 @@
 # tools: toolchains to install. runner: GitHub machine (iOS needs macOS). codeql: CodeQL language (none = not
 # supported). codeql_build: none (reads source) or autobuild (CodeQL builds it). lint_flavor: the MegaLinter image
 # used when LINT_FLAVOR=auto (a smaller image pulls much faster than the full one).
-# Commands run in the part's folder; config values (e.g. $IOS_DESTINATION) are available as env.
+# run: starts the app, which listens on $PORT; build: proves a frontend or mobile part builds (Architecture and
+# implementation). Commands run in the part's folder; config values (e.g. $IOS_DESTINATION) are available as env.
 
 node:
   aliases: [nodejs, node.js, javascript, typescript, express, nestjs, nest.js]
@@ -11,6 +12,7 @@ node:
   lint_flavor: javascript
   install: npm ci || npm install
   test: npm test -- --coverage
+  run: npm start
 react:
   aliases: [reactjs, react.js, next, nextjs, next.js]
   tools: [node]
@@ -18,6 +20,7 @@ react:
   lint_flavor: javascript
   install: npm ci || npm install
   test: npm test -- --coverage
+  build: npm run build
 vue:
   aliases: [vuejs, vue.js, nuxt, nuxtjs, nuxt.js]
   tools: [node]
@@ -25,6 +28,7 @@ vue:
   lint_flavor: javascript
   install: npm ci || npm install
   test: npm test -- --coverage
+  build: npm run build
 angular:
   aliases: [angularjs]
   tools: [node]
@@ -32,6 +36,7 @@ angular:
   lint_flavor: javascript
   install: npm ci || npm install
   test: npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+  build: npx ng build
 react-native:
   aliases: [reactnative, rn, expo]
   tools: [node]
@@ -46,6 +51,7 @@ dotnet:
   lint_flavor: dotnet
   install: dotnet restore
   test: dotnet test --collect:"XPlat Code Coverage"
+  run: dotnet run --urls "http://127.0.0.1:$PORT"
 php:
   aliases: [laravel, symfony]
   tools: [php]
@@ -53,6 +59,7 @@ php:
   lint_flavor: php
   install: composer install --no-interaction --prefer-dist
   test: vendor/bin/phpunit --coverage-clover clover.xml
+  run: if [ -f artisan ]; then php artisan serve --host=127.0.0.1 --port="$PORT"; else php -S "127.0.0.1:$PORT" -t public; fi
 go:
   aliases: [golang]
   tools: [go]
@@ -61,6 +68,7 @@ go:
   codeql_build: autobuild
   install: go mod download
   test: go test -v ./... -coverprofile=coverage.out
+  run: go run .
 rust:
   aliases: [cargo]
   tools: [rust]
@@ -68,6 +76,7 @@ rust:
   lint_flavor: rust
   install: cargo fetch
   test: cargo test
+  run: cargo run
 python:
   aliases: [django, flask, fastapi]
   tools: [python]
@@ -75,6 +84,7 @@ python:
   lint_flavor: python
   install: (pip install -r requirements.txt || true) && pip install pytest pytest-cov
   test: pytest --cov --cov-report=xml
+  run: if [ -f manage.py ]; then python manage.py runserver "127.0.0.1:$PORT" --noreload; else flask run --port "$PORT"; fi
 java:
   aliases: [spring, springboot, spring-boot, maven, gradle]
   tools: [java]
@@ -82,6 +92,7 @@ java:
   lint_flavor: java
   install: "true"
   test: if [ -f gradlew ]; then chmod +x gradlew && ./gradlew test jacocoTestReport; else mvn -B verify; fi
+  run: if [ -f pom.xml ]; then mvn -B -q spring-boot:run -Dspring-boot.run.arguments=--server.port=$PORT; else chmod +x gradlew && ./gradlew bootRun --args=--server.port=$PORT; fi
 kotlin:
   aliases: []
   tools: [java]
@@ -90,6 +101,7 @@ kotlin:
   codeql_build: autobuild
   install: chmod +x gradlew || true
   test: ./gradlew test
+  run: chmod +x gradlew && ./gradlew bootRun --args=--server.port=$PORT
 android:
   aliases: [android-native]
   tools: [java]
@@ -98,6 +110,7 @@ android:
   codeql_build: autobuild
   install: chmod +x gradlew
   test: ./gradlew testDebugUnitTest
+  build: chmod +x gradlew && ./gradlew assembleDebug
 ios:
   aliases: [swift, ios-native, swiftui]
   tools: []
@@ -117,6 +130,7 @@ flutter:
   lint_flavor: cupcake
   install: flutter pub get
   test: flutter test --coverage
+  build: flutter build apk --debug
 playwright:
   aliases: [automation, automation-testing, e2e]
   tools: [node]

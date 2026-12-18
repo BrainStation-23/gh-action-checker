@@ -107,9 +107,9 @@ table.list { border-collapse: collapse; width: 100%; min-width: 860px; font-vari
 .list tr.group th span { color: var(--ink-3); font-weight: 520; }
 .list tbody.swap tr { animation: row-in 0.36s var(--ease) both; animation-delay: calc(var(--i, 0) * 14ms); }
 @keyframes row-in { from { opacity: 0; transform: translateY(4px); } }
-.who { appearance: none; border: 0; background: none; padding: 4px 6px; margin: -4px -6px; text-align: left; cursor: pointer; border-radius: 8px; display: block; }
+.who { appearance: none; border: 0; background: none; padding: 4px 6px; margin: -4px -6px; text-align: left; cursor: pointer; border-radius: 8px; display: block; min-width: 220px; }
 .who b { display: block; font-weight: 640; letter-spacing: -0.01em; transition: color var(--quick) ease; }
-.who span { display: block; color: var(--ink-3); font-size: 0.8rem; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who span { display: block; color: var(--ink-3); font-size: 0.8rem; line-height: 1.4; margin-top: 2px; max-width: 240px; overflow-wrap: anywhere; }
 .first { padding-left: var(--s5) !important; }
 .last { padding-right: var(--s5) !important; }
 .res { min-width: 150px; }
@@ -306,7 +306,7 @@ table.list { border-collapse: collapse; width: 100%; min-width: 860px; font-vari
   .list td.tiles .tile::after { content: attr(data-label); font-size: 0.58rem; font-weight: 620; opacity: 0.85; }
   .list td.score { grid-row: 1; grid-column: 2; text-align: right; }
   .list td.score .meter { margin-left: auto; }
-  .who span { max-width: 58vw; }
+  .who span { max-width: 70vw; }
   .chart-row { grid-template-columns: 116px minmax(0, 1fr) 46px; gap: 10px; }
   .level-row { grid-template-columns: 116px minmax(0, 1fr) 52px; }
   .bands { grid-template-columns: 1fr; justify-items: center; }

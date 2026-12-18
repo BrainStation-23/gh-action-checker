@@ -154,7 +154,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.test != '[]'
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       ID: ${{ matrix.id }}
     strategy:
@@ -210,6 +210,10 @@ jobs:
       - name: Unit tests
         timeout-minutes: 40
         run: python3 scripts/checks.py test "$ID"
+      - name: Architecture and implementation
+        if: always()
+        timeout-minutes: 15
+        run: python3 scripts/checks.py architecture "$ID"
       - if: always() && steps.deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
@@ -370,6 +374,8 @@ jobs:
           FRESH: ${{ needs.plan.outputs.fresh }}
           PLAN_STATE: ${{ needs.plan.outputs.state }}
         run: python3 scripts/scoreboard.py results .
+      - name: Build the trainer's reports
+        run: python3 scripts/summary.py
       - run: cat SCOREBOARD.md modules/*/SCOREBOARD.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - name: Save it
         if: inputs.only == ''
@@ -378,8 +384,8 @@ jobs:
         run: |
           git config user.name "scoreboard-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Scoreboards, reports, saved results and the results site's data; a module with no learners yet has none.
-          git add -A SCOREBOARD.md modules docs/data
+          # Scoreboards, reports, saved results, the results site's data and the trainer's reports; a module with no learners yet has none.
+          git add -A SCOREBOARD.md index.html modules docs/data trainer-reports
           if git diff --cached --quiet; then
             echo "No change."
             exit 0

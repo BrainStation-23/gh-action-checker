@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from config import ROOT
 from submissions import Entry, stacks
 
 Item = dict[str, Any]
@@ -55,8 +56,10 @@ def _linter_item(linter: dict[str, Any]) -> Item:
     state = str(linter.get("status") or "").lower()
     status = "fail" if state == "error" or (state not in {"success", "warning"} and errors) else "pass"
     files = linter.get("files_number") or len(linter.get("files") or [])
-    return {"name": str(name), "status": status, "errors": errors,
-            "detail": f"{errors} error(s)" + (f" in {files} file(s)" if files else "")}
+    # MegaLinter reports a non-blocking linter's findings as a warning; it passes, so do not call them errors.
+    found = f"{errors} warning(s), not blocking" if state == "warning" and errors else f"{errors} error(s)"
+    return {"name": str(name), "status": status, "errors": errors if status == "fail" else 0,
+            "detail": found + (f" in {files} file(s)" if files else "")}
 
 
 def lint_items(work: Path) -> list[Item]:
@@ -91,7 +94,8 @@ def check_lint(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[I
     code = shell(run, cwd=Path.cwd(), timeout=limit)
     if code == 124:
         shell(f"docker rm -f {shlex.quote(name)}", cwd=Path.cwd())
-        return "fail", f"MegaLinter timed out after {limit / 60:.0f} minutes", lint_items(work)
+        # The run stopped, so it says nothing about the code: no result, to be re-run, never a fail.
+        return "missing", f"MegaLinter timed out after {limit / 60:.0f} minutes; re-run it", lint_items(work)
     items = lint_items(work)
     failing = [item for item in items if item["status"] == "fail"]
     flavor = f"flavor {lint_flavor(entry)}"
@@ -106,14 +110,21 @@ def check_lint(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[I
     return status, f"{summary}; errors in {names or 'MegaLinter run'}", items
 
 
+GITLEAKS_CONFIG = ROOT / "config" / "gitleaks.toml"
+# The exit code each tool uses for "found something"; any other non-zero code means the tool itself failed.
+FOUND_CODE = {"gitleaks": 3, "trivy": 3, "semgrep": 1}
+
+
 def _security_commands(entry: Entry, work: Path) -> dict[str, tuple[str, str]]:
     settings = entry.settings
     run = f"docker run --rm -v {shlex.quote(str(work))}"
+    rules = f"-v {shlex.quote(str(GITLEAKS_CONFIG))}:/cfg/gitleaks.toml:ro"
     return {
-        "gitleaks": (f"{run}:/repo {settings['GITLEAKS_IMAGE']} detect --source /repo --redact --no-banner",
+        "gitleaks": ((f"{run}:/repo {rules} {settings['GITLEAKS_IMAGE']} detect --source /repo "
+                      "--config /cfg/gitleaks.toml --exit-code 3 --redact --no-banner"),
                      "secrets in the whole git history"),
         "trivy": ((f"{run}:/repo {settings['TRIVY_IMAGE']} fs --scanners vuln,misconfig "
-                  f"--severity {settings['TRIVY_SEVERITY']} --ignore-unfixed --exit-code 1 --no-progress /repo"),
+                  f"--severity {settings['TRIVY_SEVERITY']} --ignore-unfixed --exit-code 3 --no-progress /repo"),
                   f"fixable {settings['TRIVY_SEVERITY']} dependency and config issues"),
         "semgrep": ((f"{run}:/src {settings['SEMGREP_IMAGE']} semgrep scan "
                     f"--config {shlex.quote(settings['SEMGREP_CONFIG'])} --metrics=off --error "
@@ -123,17 +134,31 @@ def _security_commands(entry: Entry, work: Path) -> dict[str, tuple[str, str]]:
     }
 
 
+def _security_item(tool: str, code: int, looks_for: str) -> Item:
+    if code == 0:
+        return {"name": tool, "status": "pass", "detail": f"no {looks_for}"}
+    if code == FOUND_CODE.get(tool, 1):
+        return {"name": tool, "status": "fail", "detail": f"found {looks_for}"}
+    return {"name": tool, "status": "missing", "detail": f"{tool} did not finish (exit {code}); re-run it"}
+
+
 def check_security(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[Item]]:
     commands = _security_commands(entry, work)
     tools = [tool for tool in entry.settings.items_of("SECURITY_TOOLS") if tool in commands]
     items = []
     for tool in tools:
         command, looks_for = commands[tool]
-        found = shell(command, cwd=Path.cwd()) != 0
-        items.append({"name": tool, "status": "fail" if found else "pass",
-                      "detail": f"{'found' if found else 'no'} {looks_for}"})
+        code = shell(command, cwd=Path.cwd())
+        items.append(_security_item(tool, code, looks_for))
     failed = [item["name"] for item in items if item["status"] == "fail"]
+    broken = [item["name"] for item in items if item["status"] == "missing"]
+    if broken and len(broken) == len(items):
+        return "missing", f"did not run: {', '.join(broken)}; re-run it", items
     if not failed:
-        return "pass", f"clean: {', '.join(tools)}", items
-    status = "partial" if len(failed) < len(items) else "fail"
-    return status, f"found by {', '.join(failed)}; clean: {', '.join(tool for tool in tools if tool not in failed) or 'none'}", items
+        clean = [tool for tool in tools if tool not in broken]
+        return ("partial" if broken else "pass"), f"clean: {', '.join(clean)}" + (
+            f"; did not run: {', '.join(broken)}" if broken else ""), items
+    status = "partial" if len(failed) < len(items) - len(broken) else "fail"
+    clean = [tool for tool in tools if tool not in failed and tool not in broken]
+    note = f"; did not run: {', '.join(broken)}" if broken else ""
+    return status, f"found by {', '.join(failed)}; clean: {', '.join(clean) or 'none'}{note}", items

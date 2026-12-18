@@ -59,7 +59,7 @@ function renderPlate(onOpen, { enter = false } = {}) {
 
   const mean = average(learners, (learner) => learner.percent);
   document.getElementById("stats").replaceChildren(
-    stat(mean, 100, "Average marks", `of the marks that apply, across ${plural(learners.length, "learner")}`, "blue", enter),
+    stat(mean, 100, "Average marks", `of 100, across ${plural(learners.length, "learner")}`, "blue", enter),
     stat(passed, learners.length, "Passed", "every must-pass item in full", "green", enter),
     levelLine(learners) || "");
 

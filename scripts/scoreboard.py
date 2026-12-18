@@ -79,7 +79,8 @@ def _read(folder: Path) -> Results:
 
 
 def _rollup(statuses: list[str]) -> str:
-    if "missing" in statuses:
+    # One part with no result does not wipe out the parts that ran; it scores 0 within the item instead.
+    if all(status == "missing" for status in statuses):
         return "missing"
     if all(status == "pass" for status in statuses):
         return "pass"

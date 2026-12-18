@@ -21,17 +21,19 @@ categories:
 # half: always 50%; none: nothing. An item can set its own `partial`.
 partial: ratio
 
-# Every marked item. check: the job result it reads (aidlc, lint, test, security, docker, quality, sonar).
+# Every marked item. check: the job result it reads (aidlc, lint, architecture, test, security, docker, quality,
+# sonar).
 # only / except: count just these parts of the check, or all but these (by part name). marks: what it is worth
-# when it passes. An item whose check does not apply to the learner's track is left out of the total.
+# when it passes. The total is always the sum of every item (100). An item whose check does
+# not apply (n/a) earns 0 and never fails anyone.
 items:
   - key: aidlc
     title: AI-DLC and docs
     short: AI-DLC
     check: aidlc
-    except: [BMAD]
+    except: [BMAD, design sections, diagrams, API docs]
     category: must
-    marks: 20
+    marks: 15
   - key: bmad
     title: BMAD
     short: BMAD
@@ -43,6 +45,12 @@ items:
     title: Lint
     short: Lint
     check: lint
+    category: must
+    marks: 10
+  - key: architecture
+    title: Architecture and implementation
+    short: Arch
+    check: architecture
     category: must
     marks: 15
   - key: test
@@ -70,7 +78,7 @@ items:
     short: Quality
     check: quality
     category: good
-    marks: 15
+    marks: 10
   - key: docker
     title: Docker
     short: Docker
@@ -84,7 +92,7 @@ items:
     category: good
     marks: 5
 
-# Grade bands by percent of the marks that apply, highest first.
+# Grade bands by percent of the total (100), highest first.
 bands:
   - { min: 85, title: Excellent, tone: green }
   - { min: 70, title: Good, tone: blue }

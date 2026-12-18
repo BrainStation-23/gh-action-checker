@@ -82,6 +82,38 @@
    ],
    "status": "fail"
   },
+  "architecture": {
+   "commit": "980076b",
+   "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+   "items": [
+    {
+     "detail": "architecture and data model headings found; architecture, data-model drawn",
+     "name": "architecture document",
+     "status": "pass"
+    },
+    {
+     "detail": "3 part(s) present, with code, named in the design",
+     "name": "parts match the design",
+     "status": "pass"
+    },
+    {
+     "detail": "found: entry points, logic, data",
+     "name": "layers: dotnet (api)",
+     "status": "pass"
+    },
+    {
+     "detail": "docs/api/openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    },
+    {
+     "detail": "not started yet; the next check run starts the project",
+     "name": "runs",
+     "status": "missing"
+    }
+   ],
+   "status": "missing"
+  },
   "codeql-csharp": {
    "commit": "980076b",
    "detail": "0 error(s), 8 warning(s), 0 note(s)",

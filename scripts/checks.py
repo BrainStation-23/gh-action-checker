@@ -5,7 +5,7 @@ Exits 1 when the check fails, so the step shows red; the workflow carries on wit
 A check may also write "items" (one per part, tool or linter) and the status "partial" when only some passed.
 
 Usage: python3 checks.py <check> <submission-id>
-  checks: aidlc, lint, security, docker, complexity, duplication, test, codeql, sonar
+  checks: aidlc, lint, architecture, security, docker, complexity, duplication, test, codeql, sonar
 Helpers: python3 checks.py deadline <id>      move the clone to its last commit before SUBMISSION_DEADLINE
          python3 checks.py setting <id> <KEY>  print one of that learner's settings
          python3 checks.py images <id>         print the container images its scan uses (to pull ahead)
@@ -27,6 +27,7 @@ from typing import Any
 import aidlc_check
 import scan_tools
 import test_check
+from architecture_check import check as check_architecture
 from docker_check import check_docker
 from sonar import check_sonar
 from submissions import Entry, find_entry
@@ -95,13 +96,14 @@ def check_duplication(entry: Entry) -> Outcome:
     limit = entry.settings.number("DUPLICATION_MAX_PERCENT")
     report = Path.cwd() / "jscpd-report"
     ignore = shlex.quote(",".join([*_excluded(entry), f"**/{entry.settings['AIDLC_DOCS_DIR']}/**", "**/*.md"]))
-    shell(
+    code = shell(
         f"npx --yes jscpd@4 --silent --reporters json --output {shlex.quote(str(report))} --ignore {ignore} .",
         timeout=900,
     )
     data = report / "jscpd-report.json"
     if not data.is_file():
-        return "pass", "no code to compare"
+        # Without a report a failed run must not read as a clean one.
+        return ("pass", "no code to compare") if code == 0 else ("missing", f"jscpd did not finish (exit {code}); re-run it")
     percent = float(json.loads(data.read_text())["statistics"]["total"]["percentage"])
     detail = f"{percent:.1f}% duplicated lines (allowed {limit:g}%)"
     return ("pass" if percent <= limit else "fail"), detail
@@ -115,7 +117,7 @@ def check_codeql(entry: Entry) -> Outcome:
     folder = Path(os.environ.get("SARIF_DIR", "sarif"))
     files = list(folder.glob("*.sarif")) if folder.is_dir() else []
     if not files:
-        return "fail", "CodeQL did not finish (no SARIF); open the job log"
+        return "missing", "CodeQL did not finish (no SARIF); re-run it, and open the job log if it repeats"
     counts = {"error": 0, "warning": 0, "note": 0}
     for path in files:
         for run in json.loads(path.read_text()).get("runs", []):
@@ -145,6 +147,7 @@ CHECKS: dict[str, Callable[[Entry], Outcome]] = {
     "codeql": check_codeql,
     "sonar": lambda entry: check_sonar(entry, WORK, shell, lambda found: test_check.steps(found, WORK)),
     "docker": lambda entry: check_docker(entry, WORK, shell),
+    "architecture": lambda entry: check_architecture(entry, WORK),
 }
 PART_OF = {"complexity": "quality", "duplication": "quality", "codeql": "quality"}
 

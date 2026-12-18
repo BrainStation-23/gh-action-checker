@@ -72,7 +72,7 @@ def _rules(data: dict[str, Any]) -> list[str]:
         "",
         *notes,
         "- A passed item earns all its marks, a partial one the share that passed, a failed one none.",
-        "- An item that does not apply to the project (n/a) leaves the total, so totals differ between learners.",
+        "- The total is always 100, each item worth its listed marks. An item that does not apply to the project (n/a) earns 0 and never fails anyone.",
         f"- Bands by percent of the marks: {bands}.",
         (
             "- ⚠️ means the job that checks that item stopped before it gave a result (time limit, cancelled run). "
@@ -266,7 +266,9 @@ def _learner(data: dict[str, Any], learner: dict[str, Any]) -> list[str]:
         "",
         (
             f"{_project(data, str(learner.get('project', '')))} · "
-            f"[{learner.get('repo')}](https://github.com/{learner.get('repo')}) `{learner.get('commit')}` · "
+            f"[{learner.get('repo')}](https://github.com/{learner.get('repo')})"
+            + (f" `{learner['branch']}`" if learner.get("branch") else "")
+            + f" `{learner.get('commit')}` · "
             f"**{learner.get('percent')}%**, {learner.get('band')} · "
             f"[full report](learners/{learner['id']}.md)"
         ),
@@ -364,29 +366,78 @@ def _copy_learners(folder: Path, into: Path) -> None:
             )
 
 
-def main(keys: list[str]) -> int:
-    folders = (
-        [MODULES / key for key in keys]
-        if keys
-        else sorted(path.parent for path in MODULES.glob("*/site.json"))
-    )
-    for folder in folders:
-        source = folder / "site.json"
-        if not source.exists():
-            print(f"{folder.name}: no site.json yet, skipped", file=sys.stderr)
-            continue
-        target = ROOT / "trainer-reports" / folder.name / "REPORT.md"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        data = json.loads(source.read_text(encoding="utf-8"))
-        target.write_text(summary(data), encoding="utf-8")
-        import report_html
+def _build(folder: Path, static: bool) -> list[str]:
+    """Writes one module's reports. Returns what went wrong, one line each; an empty list means all were written."""
+    import report_html
+    import report_learner
 
-        (target.parent / "REPORT.html").write_text(
-            report_html.page(data), encoding="utf-8"
-        )
+    source = folder / "site.json"
+    if not source.exists():
+        return [f"{folder.name}: no site.json yet (the check run writes it); skipped"]
+    try:
+        data = json.loads(source.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        return [f"{folder.name}: site.json is not valid JSON (line {error.lineno}, column {error.colno}: {error.msg})"]
+    except OSError as error:
+        return [f"{folder.name}: cannot read site.json ({error.strerror or error})"]
+    if not isinstance(data, dict) or not isinstance(data.get("scoring"), dict):
+        return [f"{folder.name}: site.json has no scoring block; run the scoreboard step first"]
+    target = ROOT / "trainer-reports" / folder.name / "REPORT.md"
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(summary(data), encoding="utf-8")
+        (target.parent / "REPORT.html").write_text(report_html.page(data), encoding="utf-8")
         _copy_learners(folder, target.parent / "learners")
-        print(f"wrote {target.relative_to(ROOT)}")
-    return 0
+    except (KeyError, TypeError, ValueError) as error:
+        return [f"{folder.name}: site.json has a field missing or of the wrong kind ({type(error).__name__}: {error})"]
+    except OSError as error:
+        return [f"{folder.name}: cannot write the report ({error.strerror or error})"]
+    problems = [f"{folder.name} · {line}" for line in report_learner.write(data, target.parent, static)]
+    print(f"wrote {target.relative_to(ROOT)}" + (" and a static page per learner" if static else ""))
+    return problems
+
+
+def _home() -> list[str]:
+    """index.html at the root, from every module that has results, whichever modules this run wrote."""
+    import report_home
+
+    modules = []
+    for source in sorted(MODULES.glob("*/site.json")):
+        try:
+            data = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(data, dict) and data.get("learners") is not None:
+            modules.append(data)
+    try:
+        report_home.write(ROOT, modules)
+    except (KeyError, TypeError, ValueError) as error:
+        return [f"home page: a site.json field is missing or of the wrong kind ({type(error).__name__}: {error})"]
+    except OSError as error:
+        return [f"home page: cannot write index.html ({error.strerror or error})"]
+    print("wrote index.html")
+    return []
+
+
+def main(arguments: list[str]) -> int:
+    """Arguments: module keys (default every module); --static also writes a self-contained page per learner."""
+    static = "--static" in arguments
+    unknown = [argument for argument in arguments if argument.startswith("--") and argument != "--static"]
+    if unknown:
+        print(f"unknown option {', '.join(unknown)}; the only option is --static", file=sys.stderr)
+        return 2
+    keys = [argument for argument in arguments if not argument.startswith("--")]
+    folders = [MODULES / key for key in keys] if keys else sorted(path.parent for path in MODULES.glob("*/site.json"))
+    missing = [folder.name for folder in folders if not folder.is_dir()]
+    if missing:
+        print(f"no such module: {', '.join(missing)} (modules: {', '.join(sorted(p.name for p in MODULES.iterdir() if p.is_dir()))})",
+              file=sys.stderr)
+        return 2
+    problems = [line for folder in folders for line in _build(folder, static)]
+    problems += _home()
+    for line in problems:
+        print(f"problem: {line}", file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":

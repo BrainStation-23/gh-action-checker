@@ -71,7 +71,7 @@ flowchart TB
   plan["plan<br/>read active modules and learners, validate them,<br/>skip repos with no new commit, build job lists"] --> scan & test & codeql & sonar
   subgraph perlearner["For each learner, in parallel"]
     scan["scan<br/>AI-DLC + BMAD + docs, lint,<br/>security, Docker, complexity, duplication"]
-    test["test<br/>install + unit tests + coverage<br/>(macOS for iOS)"]
+    test["test<br/>install + unit tests + coverage,<br/>then architecture and run<br/>(macOS for iOS)"]
     codeql["codeql<br/>one job per language"]
     sonar["sonar<br/>optional, needs a token"]
   end
@@ -336,17 +336,19 @@ An untouched starter never passes: template lines (`<…>`) fail the AI-DLC chec
 
 | Check | Tool | Passes when |
 |---|---|---|
-| **AI-DLC, BMAD and docs** | `scripts/aidlc_check.py` | Every required document exists with no template lines; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; architecture and data model headings; an architecture diagram and an ERD (Mermaid or image); enough stories, each with a Given/When/Then criterion; BMAD installed (`_bmad/` or `.bmad-core/`) and each business document names its BMAD agent; `README.md` long enough with Setup, Usage and Tests; a `.gitignore` that covers `.env` and every AI tool folder, no AI tool folder (`.claude/`, `.cursor/`, `.agents/`...) committed, and a `.dockerignore` (covering `.git` and `.env`) beside each Dockerfile; backend stacks commit an OpenAPI document |
+| **AI-DLC, BMAD and docs** | `scripts/aidlc_check.py` | Every required document exists with no template lines; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; architecture and data model headings; an architecture diagram and an ERD (Mermaid or image); enough stories, each with a Given/When/Then criterion; BMAD installed (`_bmad/` or `.bmad-core/`) and each business document names its BMAD agent; `README.md` long enough with Setup, Usage and Tests; a `.gitignore` that covers `.env` and every AI tool folder, no AI tool folder (`.claude/`, `.cursor/`, `.agents/`...) committed, and a `.dockerignore` (covering `.git` and `.env`) beside each Dockerfile; backend stacks commit an OpenAPI document. Design sections, diagrams and API docs earn their marks under Architecture and implementation |
 | **Lint** | MegaLinter (image picked per stack) | No lint errors; the report lists every linter and its error count |
+| **Architecture and implementation** | `scripts/architecture_check.py` (in the test job) | Architecture: the design has architecture and data model headings, an architecture diagram and an ERD; every submitted part (stack and folder) exists, holds code and is named in the design; each backend part keeps at least `ARCHITECTURE_LAYERS_MIN` of entry points, logic and data in their own folders; backend parts commit an OpenAPI document. Implementation: the project runs. A compose file is started (`up --build --wait`) and every service must stay up with a published port answering; without one, each part's `run` command (`config/stacks.yml`, listening on `$PORT`) must start and answer on one of `RUN_PATHS`, and a web or mobile part's `build` must pass |
 | **Unit tests** | The stack's own test command, per part | Every part (stack and folder) passes; the report shows tests passed, failed and skipped, coverage and time per part (fails below `MIN_COVERAGE` when set) |
 | **Security** | Gitleaks, Trivy, Semgrep | No secret in the git history; no fixable HIGH or CRITICAL dependency issue; no risky code pattern |
-| **Docker** | `docker compose`, `docker build` | Docker files, if any, are valid and build (optionally start and answer a URL). No Docker shows "no Docker" and costs nothing, unless `DOCKER_REQUIRED=true` |
+| **Docker** | `docker compose`, `docker build` | Docker files, if any, are valid and build (optionally start and answer a URL). No Docker shows "no Docker": it never fails anyone but earns 0 of its 5 marks, and fails the learner when `DOCKER_REQUIRED=true` |
 | **Code quality** | CodeQL, lizard, jscpd | No CodeQL errors; few functions above complexity 15; duplication under 5% |
 | **SonarCloud** (optional) | SonarCloud | The quality gate passes |
 
 Each check ends as ✅ **pass**, ❌ **fail**, or 🟡 **partial** when its parts are independent and only some passed:
-unit tests (some stacks or folders pass), lint (some linters clean), security (some tools clean) and code quality
-(some tools pass). The AI-DLC check is a gate: pass or fail, with every item listed.
+unit tests (some stacks or folders pass), lint (some linters clean), security (some tools clean), architecture and
+implementation (some of its parts pass) and code quality (some tools pass). A project start cut off by the time limit
+gives architecture no result, to be re-run. The AI-DLC check is a gate: pass or fail, with every item listed.
 
 ### Marks, categories and passing (`config/scoring.yml`)
 
@@ -354,26 +356,28 @@ Every rule about marks lives in one file, `config/scoring.yml`; a module can cha
 of its `module.yml` (items and categories merge by key). No code changes when a rule changes.
 
 - **Items.** Each scored item reads one check, or some of its parts (`only` / `except` by part name), and is worth
-  a number of **marks**. Default: AI-DLC and docs 20, BMAD 5, Lint 15, Unit tests 20, No secrets 5,
-  Dependencies and risky code (Trivy, Semgrep) 10, Code quality 15, Docker 5, SonarCloud 5.
+  a number of **marks**, 100 in all. Default: AI-DLC and docs 15, BMAD 5, Lint 10, Architecture and
+  implementation 15 (the architecture matches the design and the project starts and answers), Unit tests 20, No secrets 5, Dependencies and risky code (Trivy, Semgrep) 10, Code quality 10, Docker 5,
+  SonarCloud 5.
 - **Categories.** `must` (needed in full to pass), `should` (never needed to pass, listed as next to fix) and
   `good` (never needed to pass, earns marks when it passes). Any category can be added or renamed; `required: true` makes it needed to pass.
 - **Partial.** `partial: ratio` earns the share of the parts that passed (2 of 3 linters clean = 66.7% of Lint's
   marks); `half` earns 50%; `none` earns nothing. An item can set its own.
-- **Total.** Marks earned ÷ the marks of the items that apply, as a percent. "n/a" (not in the track, no Docker,
-  SonarCloud off) is left out of the total, so it never counts against anyone.
+- **Total.** Always 100: every item keeps its listed marks. An item that does not apply ("n/a": not in the track,
+  no Docker, SonarCloud off) earns 0 of its marks but never fails anyone. The percent equals the marks out of 100.
 - **Bands.** Excellent 85%+, Good 70%+, Fair 50%+, Needs work below.
 
 A learner **passes** only when every item of a required category passed in full (🟡 partial is not enough).
 A should or good item that fails, has no result, or does not apply never fails a learner: it only changes the
-marks (and one that does not apply is left out of the total).
+marks (one that does not apply earns 0).
 
 | Must pass (default) | Good to have (default) |
 |---|---|
-| AI-DLC documents and repo docs (everything in the AI-DLC row except BMAD) | Dependencies and risky code: Trivy and Semgrep |
+| AI-DLC documents and repo docs (the AI-DLC row except BMAD, design sections, diagrams and API docs) | Dependencies and risky code: Trivy and Semgrep |
 | BMAD: installed, and each business document names its BMAD agent | Docker |
 | Lint: every linter clean | Code quality: CodeQL, complexity, duplication |
-| Unit tests: every part passes | SonarCloud |
+| Architecture and implementation: the code matches the design and the project runs | SonarCloud |
+| Unit tests: every part passes | |
 | No secrets: Gitleaks finds none in the git history | |
 
 The design and service-desk tracks have no unit tests, so their total and must-pass items leave tests out.
@@ -463,6 +467,10 @@ A misspelt setting name is reported as a mistake, never silently ignored.
 | `DUPLICATION_MAX_PERCENT` | `5` | Copy-paste limit |
 | `DOCKER_REQUIRED` | `false` | `true` fails repos without Docker |
 | `DOCKER_SMOKE` / `DOCKER_SMOKE_URL` | `false` / `http://localhost:8080/` | Start the app and call a URL |
+| `ARCHITECTURE_LAYERS_MIN` | `2` | Layers (entry points, logic, data) a backend part needs |
+| `RUN_APP` | `true` | Architecture and implementation starts the project; `false` checks the architecture only |
+| `RUN_WAIT_SECONDS` / `RUN_TIMEOUT_MINUTES` | `90` / `10` | How long a started app has to answer; time limit for compose up or a build |
+| `RUN_PORT` / `RUN_PATHS` | `18080` / `/,/health,...` | First port tried as `$PORT` (a busy one is skipped); paths tried (any answer below 500 counts) |
 | `SONAR_ENABLED` | `true` | Runs only when a token exists too |
 
 The HR module already lowers some limits for a few hours of work (3 stories, 100-word README, no coverage
@@ -496,21 +504,43 @@ so .NET-only repos show n/a (CodeQL still checks C#). `SONAR_BUILD_DOTNET=true` 
 | Results site (`docs/index.html` on GitHub Pages) | Every module and learner: who passed, marks per item, percent and band, the full report of anyone with one click, and charts of the group (every item, how the marks spread, bands, levels, unit tests by stack). Search, filters by result, level and project, group by level, light and dark theme; works on a phone |
 | `SCOREBOARD.md` | Every module: learners, average marks, how many passed every must-pass item |
 | `modules/<module>/SCOREBOARD.md` | One row per learner with a **Result** (✅ passed, or ❌ and the must-pass items still needed), the marks of every item, total, percent and band; an overview per item (how many ✅ 🟡 ❌, average marks earned); results by stack (test runs, tests passed and failed, average coverage, lint) |
-| `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard |
+| `modules/<module>/reports/<learner>.md` | Everything for one learner: each check and why; unit tests by stack and folder with counts, coverage, time and the command run; lint by linter; security by tool; every AI-DLC item; every architecture and run item; code quality by tool and language, with the most complex functions. Click the learner's name on the scoreboard |
 | `modules/<module>/scoreboard.csv` | One row per learner: project, result, every item's status and marks, total, percent, band and every reason, for a spreadsheet |
 | `modules/<module>/results/<learner>.json` | Saved results, so unchanged repos are not checked again |
+| `trainer-reports/<module>/REPORT.html` | The trainer's report: stats, who did which project with each stack's logo, a stacks chart, ranking, marks by item, weak spots, a card per learner and the marking rules. Search, filters, Excel and Markdown export; light and dark; works on a phone. A learner's card fills from that learner's data the first time it opens (a shimmer meanwhile; hovering the name loads it early) |
+| `trainer-reports/<module>/learner.html?id=<learner>` | One page for every learner: rank, score, band, must-pass items still open, a bar per item, how the score adds up, what to fix first and every check in full. The data comes from `learners/<learner>.json`; the long list of checks is drawn when it comes near the screen. A missing or broken file shows what failed (page, server, file, version), the command that fixes it and the other learners |
+| `trainer-reports/<module>/REPORT.md`, `learners/<learner>.md` | The same report as Markdown, and a copy of each learner's report |
 | Actions → check-all → a run | Each job; open a red one for its full log. Lint reports are attached as `lint-report-<learner>` |
+
+The trainer reports are written by `scripts/summary.py` from `modules/<module>/site.json`; the workflow runs it after
+every check run. The learner data files (`trainer-reports/<module>/learners/*.json`) are written again each time and
+not kept in git, so after a pull run the script once, then serve the repo folder (a page opened from disk cannot read
+them):
+
+```bash
+python3 scripts/summary.py
+```
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Then open `http://127.0.0.1:8765/`: the home page (`index.html`, also written by the script) lists every module
+with its numbers, a link to its report and each learner's page, and the site's pages. Every trainer page has the
+same top bar (home, the module's report, results site, how it works, guide, paper, theme); the report adds chips
+that jump to each section. Pages open in the light theme until the reader picks dark. To share a learner's page as one file that needs no
+server, add `--static`: it writes `trainer-reports/<module>/learners/<learner>.html` with the data inside (also not
+kept in git).
 
 A module scoreboard looks like this (invented data):
 
-| Person | Project | Stack | Result | AI-DLC | BMAD | Lint | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Learner Two | project-3 | go | ✅ passed | ✅ 20 | ✅ 5 | ✅ 15 | ✅ 20 | ✅ 5 | 🟡 5/10 | ✅ 15 | ✅ 5 | n/a | 90/95 | 94.7% | Excellent |
-| Learner One | project-1 | php, vue | ❌ needs BMAD, Lint, Unit tests | ✅ 20 | ❌ 0/5 | 🟡 10/15 | 🟡 10/20 | ✅ 5 | ✅ 10 | ✅ 15 | n/a | n/a | 70/90 | 77.8% | Good |
+| Person | Project | Stack | Result | AI-DLC | BMAD | Lint | Arch | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Learner Two | project-3 | go | ✅ passed | ✅ 15 | ✅ 5 | ✅ 10 | ✅ 15 | ✅ 20 | ✅ 5 | 🟡 5/10 | ✅ 10 | ✅ 5 | n/a | 90/100 | 90% | Excellent |
+| Learner One | project-1 | php, vue | ❌ needs BMAD, Lint, Unit tests | ✅ 15 | ❌ 0/5 | 🟡 6.7/10 | ✅ 15 | 🟡 10/20 | ✅ 5 | ✅ 10 | ✅ 10 | n/a | n/a | 71.7/100 | 71.7% | Good |
 
-✅ pass · 🟡 partial · ❌ fail · ⚠️ no result (the job did not finish) · n/a not counted. "🟡 10/15" on Lint means
-two of three linters were clean, so Lint earned two thirds of its 15 marks. Learner Two passes with a 🟡 on
-Dependencies because that item is good to have; it cost 5 of its 10 marks.
+✅ pass · 🟡 partial · ❌ fail · ⚠️ no result (the job did not finish) · n/a not checked (earns 0). Every total is 100.
+"🟡 6.7/10" on Lint means two of three linters were clean, so Lint earned two thirds of its 10 marks. Learner Two
+passes with a 🟡 on Dependencies because that item is good to have; it cost 5 of its 10 marks.
 
 And in Learner One's report, unit tests by stack:
 
@@ -610,6 +640,12 @@ modules/
     results/<learner>.json          saved results for incremental runs (bot)
   _template/                        copied for a new module
 SCOREBOARD.md                       index of every module
+index.html                          home page for the trainer: every module, its report, each learner (scripts/summary.py)
+trainer-reports/<key>/              the trainer's report (scripts/summary.py)
+  REPORT.html, REPORT.md            the report, as a page and as Markdown
+  learner.html                      one page for every learner: ?id=<learner>
+  learners/<id>.md                  a copy of each learner's report
+  learners/<id>.json, index.json    each learner's data for the pages (written again each time, not in git)
 config/
   settings.conf                     every rule and its default (public)
   stacks.yml                        per stack: tools, commands, CodeQL language, runner
@@ -633,11 +669,19 @@ scripts/
   scan_tools.py                     MegaLinter (per linter, flavour per stack), Gitleaks, Trivy, Semgrep
   aidlc_check.py                    AI-DLC, BMAD, diagrams, stories, README, ignore files, OpenAPI
   docker_check.py                   Docker files valid, build, optional start
+  architecture_check.py             code matches the design (parts, layers, OpenAPI); the project starts and answers
   coverage.py                       reads lcov, Cobertura, JaCoCo, Clover, OpenCover, Go coverage
   sonar.py                          optional SonarCloud
   scoreboard.py                     results → scoreboards, overview, results by stack
   report.py                         one detailed report per learner
   site_data.py                      results → modules/<key>/site.json and docs/data/site.js
+  summary.py                        site.json → trainer-reports/<key>/ (--static: a self-contained page per learner)
+  report_html.py, report_tools.py   the trainer's report page: sections, filters, Excel and Markdown export
+  report_learner.py                 the learner page and each learner's JSON
+  report_look.py                    their shared look: top bar, glass, type, tooltips, shimmer, outage card, charts
+  report_home.py                    the home page (index.html at the root)
+  web/learner/*.js                  the pages' scripts (dom, reasons, views, load, page, report), joined into each page
+  web/stack-icons.json              each stack's logo (Simple Icons, CC0; Playwright drawn here)
   scoring.py                        marks, categories, partial, bands and passed or not (config/scoring.yml)
   new_module.py                     creates a module
   config.py                         settings layers
@@ -646,7 +690,8 @@ scripts/
 .github/zizmor.yml                  accepted workflow-audit findings, with reasons
 SECURITY.md                         secrets, workflow controls, what to do after a leak
 .pre-commit-config.yaml             optional local checks: Gitleaks, ruff, actionlint
-.gitignore, .gitattributes, .editorconfig
+.gitleaks.toml                      Gitleaks rules for this repo (learner repos use config/gitleaks.toml)
+.gitignore, .dockerignore, .gitattributes, .editorconfig
 ```
 
 ---
@@ -717,7 +762,7 @@ MegaLinter's full image is several GB; let GitHub run it rather than pulling it 
 
 **ফলাফলের সাইট:** Settings → Pages → `main`, ফোল্ডার `/docs` একবার চালু করলে প্রতিটা run-এর পর সাইটটা নিজে আপডেট হয়: কে পাস করল, প্রতিটা চেকে কত নম্বর, নামে চাপলে পুরো রিপোর্ট, দলের চার্ট। light ও dark দুটোই আছে, ফোনেও চলে।
 
-**পাস করতে যা লাগবেই (must pass):** AI-DLC ডকুমেন্ট, BMAD, lint, unit tests আর কোনো secret না থাকা (Gitleaks)। এগুলোর কোনোটায় 🟡 বা ❌ থাকলে পাস হবে না। বাকিগুলো (Trivy, Semgrep, Docker, code quality, SonarCloud) good to have: শুধু নম্বর বাড়ায়। কোনটা must, should বা good to have, কোনটায় কত নম্বর, partial কীভাবে গোনা হবে, band: সব `config/scoring.yml`-এ; কোনো module নিজের `module.yml`-এর `scoring:` অংশে বদলাতে পারে।
+**পাস করতে যা লাগবেই (must pass):** AI-DLC ডকুমেন্ট, BMAD, lint, architecture and implementation (কোড design-এর সাথে মেলে আর প্রজেক্ট চালু হয়ে সাড়া দেয়), unit tests আর কোনো secret না থাকা (Gitleaks)। এগুলোর কোনোটায় 🟡 বা ❌ থাকলে পাস হবে না। বাকিগুলো (Trivy, Semgrep, Docker, code quality, SonarCloud) good to have: শুধু নম্বর বাড়ায়। কোনটা must, should বা good to have, কোনটায় কত নম্বর, partial কীভাবে গোনা হবে, band: সব `config/scoring.yml`-এ; কোনো module নিজের `module.yml`-এর `scoring:` অংশে বদলাতে পারে।
 
 **দ্রুত চলে:** যার repo-তে নতুন commit নেই, তাকে আবার চেক করে না; আগের ফল থাকে। সবাইকে আবার চেক করতে Run workflow-এ `force` টিক দিন।
 

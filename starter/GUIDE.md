@@ -130,13 +130,15 @@ The trainer's checker clones this repo and checks it. Keep the repo **public** a
 | AI-DLC | Every file in the table above exists with no template lines left; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; the requirement analysis has 80+ words; the design has Architecture and Data model headings, an architecture diagram and an ERD; stories have at least 5 "As a …" stories and as many "Given …" criteria; something is recorded under `construction/`; the starter's `.gitignore` (covering `.env` and every AI tool folder) and a `.dockerignore` beside each Dockerfile are kept, and no AI tool folder such as `.claude/` or `.cursor/` is committed |
 | Docs | `README.md` has 150+ words and Setup, Usage and Tests sections; backend projects commit an OpenAPI document |
 | Lint | Your code is clean for its language (MegaLinter) |
+| Architecture and implementation | The design draws the architecture and ERD; every part you list (stack and folder) exists, has code and is named in the design; a backend keeps entry points, logic and data in their own folders (`controllers`/`routes`, `services`, `repositories`/`models`); backends commit an OpenAPI file. The project runs: `docker compose up` starts every service and a published port answers, or each part's start command answers on `$PORT` (`npm start`, `php artisan serve`, `dotnet run`...); a web or mobile part builds |
 | Unit tests | Each part (stack and folder) passes with its usual command; coverage report written (see `ENGINEERING-RULES.md`). Your report shows tests passed, failed and skipped per part |
 | Security | No secret in the git history, no high or critical vulnerable dependency, no risky code pattern |
 | Docker | Optional: if you add a `Dockerfile` or `compose.yml`, it must build |
 | Code quality | No serious CodeQL finding, no very complex function, little copy-paste |
 | SonarCloud | Only if the trainer turned it on: the quality gate passes |
 
-To pass, these must all be ✅: the AI-DLC documents, BMAD, lint, unit tests, and no secrets in your git history.
+To pass, these must all be ✅: the AI-DLC documents, BMAD, lint, architecture and implementation, unit tests, and no
+secrets in your git history.
 Everything else (Trivy, Semgrep, Docker, code quality, SonarCloud) is good to have: it raises your marks.
 
 Results: ✅ pass, 🟡 partial (some parts, linters or tools passed: you earn that share of the item's marks), ❌ fail.

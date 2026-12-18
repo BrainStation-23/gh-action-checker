@@ -1,0 +1,53 @@
+# The checker has no image of its own; this keeps any build context from this folder small and free of secrets.
+
+# Git and CI
+.git
+.github
+
+# Secrets: never in an image
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+.npmrc
+.pypirc
+.netrc
+*token*.txt
+*.secret
+credentials*.json
+
+# AI assistants, editors, OS
+.claude/
+.cursor/
+.codex/
+.gemini/
+.idea/
+.vscode/
+.DS_Store
+
+# Caches and what a run leaves behind
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+node_modules/
+/work/
+/results/
+/sarif/
+/jscpd-report/
+/megalinter-reports/
+/report/
+*.log
+
+# Learner data written from site.json
+/trainer-reports/*/learners/*.json
+/trainer-reports/*/learners/*.html

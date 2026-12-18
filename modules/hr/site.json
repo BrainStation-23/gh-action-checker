@@ -82,9 +82,12 @@
     "short": "AI-DLC",
     "check": "aidlc",
     "category": "must",
-    "marks": 20,
+    "marks": 15,
     "except": [
-     "BMAD"
+     "BMAD",
+     "design sections",
+     "diagrams",
+     "API docs"
     ]
    },
    {
@@ -103,6 +106,14 @@
     "title": "Lint",
     "short": "Lint",
     "check": "lint",
+    "category": "must",
+    "marks": 10
+   },
+   {
+    "key": "architecture",
+    "title": "Architecture and implementation",
+    "short": "Arch",
+    "check": "architecture",
     "category": "must",
     "marks": 15
    },
@@ -142,7 +153,7 @@
     "short": "Quality",
     "check": "quality",
     "category": "good",
-    "marks": 15
+    "marks": 10
    },
    {
     "key": "docker",
@@ -162,8 +173,8 @@
    }
   ]
  },
- "updated": "2026-12-17T16:46:05Z",
- "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/50099217433",
+ "updated": "2026-12-18T10:52:55Z",
+ "run": "",
  "learners": [
   {
    "id": "hr--md-mostafizur-rahman-bs2193",
@@ -187,24 +198,26 @@
    ],
    "repo": "mostafiz2025/leave-management-system",
    "commit": "6cb6984",
+   "branch": "main",
    "passed": false,
    "needs": [
     "AI-DLC and docs",
     "Lint",
+    "Architecture and implementation",
     "No secrets"
    ],
    "should": [],
-   "earned": 71.3,
-   "total": 95.0,
-   "percent": 75.1,
-   "band": "Good",
+   "earned": 57.97,
+   "total": 100.0,
+   "percent": 58.0,
+   "band": "Fair",
    "marks": [
     {
      "key": "aidlc",
      "status": "partial",
-     "share": 0.7857,
-     "earned": 15.71,
-     "marks": 20.0,
+     "share": 0.7273,
+     "earned": 10.91,
+     "marks": 15.0,
      "detail": "AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; stories and acceptance criteria: 17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills"
     },
     {
@@ -219,9 +232,17 @@
      "key": "lint",
      "status": "partial",
      "share": 0.7059,
-     "earned": 10.59,
-     "marks": 15.0,
+     "earned": 7.06,
+     "marks": 10.0,
      "detail": "12/17 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), MARKDOWN_MARKDOWN_LINK_CHECK (2), TYPESCRIPT_STANDARD (1)"
+    },
+    {
+     "key": "architecture",
+     "status": "missing",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 15.0,
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project"
     },
     {
      "key": "test",
@@ -251,8 +272,8 @@
      "key": "quality",
      "status": "pass",
      "share": 1.0,
-     "earned": 15.0,
-     "marks": 15.0,
+     "earned": 10.0,
+     "marks": 10.0,
      "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 1.6% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
     },
     {
@@ -462,6 +483,37 @@
       }
      ]
     },
+    "architecture": {
+     "status": "missing",
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+     "items": [
+      {
+       "detail": "architecture and data model headings found; architecture, data-model drawn",
+       "name": "architecture document",
+       "status": "pass"
+      },
+      {
+       "detail": "3 part(s) present, with code, named in the design",
+       "name": "parts match the design",
+       "status": "pass"
+      },
+      {
+       "detail": "found: entry points, logic, data",
+       "name": "layers: node (api)",
+       "status": "pass"
+      },
+      {
+       "detail": "docs/api/openapi.yaml",
+       "name": "API docs",
+       "status": "pass"
+      },
+      {
+       "detail": "not started yet; the next check run starts the project",
+       "name": "runs",
+       "status": "missing"
+      }
+     ]
+    },
     "test": {
      "status": "pass",
      "detail": "1/1 part(s) passed, 25 passed, 0 failed, 0 skipped, coverage 91.1% from 4 report(s)",
@@ -558,24 +610,26 @@
    ],
    "repo": "SeFatAhMed1848/acme-leave",
    "commit": "496593d",
+   "branch": "main",
    "passed": false,
    "needs": [
     "AI-DLC and docs",
     "Lint",
+    "Architecture and implementation",
     "Unit tests"
    ],
    "should": [],
-   "earned": 58.43,
-   "total": 90.0,
-   "percent": 64.9,
-   "band": "Fair",
+   "earned": 44.82,
+   "total": 100.0,
+   "percent": 44.8,
+   "band": "Needs work",
    "marks": [
     {
      "key": "aidlc",
      "status": "partial",
-     "share": 0.5714,
-     "earned": 11.43,
-     "marks": 20.0,
+     "share": 0.4545,
+     "earned": 6.82,
+     "marks": 15.0,
      "detail": "AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills"
     },
     {
@@ -590,9 +644,17 @@
      "key": "lint",
      "status": "partial",
      "share": 0.8,
-     "earned": 12.0,
-     "marks": 15.0,
+     "earned": 8.0,
+     "marks": 10.0,
      "detail": "12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1)"
+    },
+    {
+     "key": "architecture",
+     "status": "missing",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 15.0,
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project"
     },
     {
      "key": "test",
@@ -622,8 +684,8 @@
      "key": "quality",
      "status": "pass",
      "share": 1.0,
-     "earned": 15.0,
-     "marks": 15.0,
+     "earned": 10.0,
+     "marks": 10.0,
      "detail": "complexity: 2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous); duplication: 1.4% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 10 warning(s), 0 note(s)"
     },
     {
@@ -821,6 +883,37 @@
       }
      ]
     },
+    "architecture": {
+     "status": "missing",
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+     "items": [
+      {
+       "detail": "architecture and data model headings found; architecture, data-model drawn",
+       "name": "architecture document",
+       "status": "pass"
+      },
+      {
+       "detail": "3 part(s) present, with code, named in the design",
+       "name": "parts match the design",
+       "status": "pass"
+      },
+      {
+       "detail": "found: entry points, logic, data",
+       "name": "layers: node (api)",
+       "status": "pass"
+      },
+      {
+       "detail": "docs/api/openapi.yaml",
+       "name": "API docs",
+       "status": "pass"
+      },
+      {
+       "detail": "not started yet; the next check run starts the project",
+       "name": "runs",
+       "status": "missing"
+      }
+     ]
+    },
     "test": {
      "status": "fail",
      "detail": "0/1 part(s) passed, no coverage report",
@@ -902,25 +995,27 @@
    ],
    "repo": "TareqHaider93/FleetManagement",
    "commit": "57f7330",
+   "branch": "main",
    "passed": false,
    "needs": [
     "AI-DLC and docs",
     "Lint",
+    "Architecture and implementation",
     "Unit tests",
     "No secrets"
    ],
    "should": [],
-   "earned": 48.0,
-   "total": 95.0,
-   "percent": 50.5,
-   "band": "Fair",
+   "earned": 35.79,
+   "total": 100.0,
+   "percent": 35.8,
+   "band": "Needs work",
    "marks": [
     {
      "key": "aidlc",
      "status": "partial",
-     "share": 0.5,
-     "earned": 10.0,
-     "marks": 20.0,
+     "share": 0.3636,
+     "earned": 5.45,
+     "marks": 15.0,
      "detail": "AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; design or plan: no design, plan or stories file under inception/; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills"
     },
     {
@@ -935,9 +1030,17 @@
      "key": "lint",
      "status": "partial",
      "share": 0.8667,
-     "earned": 13.0,
-     "marks": 15.0,
+     "earned": 8.67,
+     "marks": 10.0,
      "detail": "13/15 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1), YAML_YAMLLINT (20)"
+    },
+    {
+     "key": "architecture",
+     "status": "missing",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 15.0,
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project"
     },
     {
      "key": "test",
@@ -967,8 +1070,8 @@
      "key": "quality",
      "status": "partial",
      "share": 0.6667,
-     "earned": 10.0,
-     "marks": 15.0,
+     "earned": 6.67,
+     "marks": 10.0,
      "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 21.5% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 264 warning(s), 0 note(s)"
     },
     {
@@ -1166,6 +1269,37 @@
       }
      ]
     },
+    "architecture": {
+     "status": "missing",
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+     "items": [
+      {
+       "detail": "architecture and data model headings found; architecture, data-model drawn",
+       "name": "architecture document",
+       "status": "pass"
+      },
+      {
+       "detail": "1 part(s) present, with code, named in the design",
+       "name": "parts match the design",
+       "status": "pass"
+      },
+      {
+       "detail": "found: entry points, logic, data",
+       "name": "layers: dotnet (src/api)",
+       "status": "pass"
+      },
+      {
+       "detail": "docs/api/openapi.yaml",
+       "name": "API docs",
+       "status": "pass"
+      },
+      {
+       "detail": "not started yet; the next check run starts the project",
+       "name": "runs",
+       "status": "missing"
+      }
+     ]
+    },
     "test": {
      "status": "fail",
      "detail": "0/1 part(s) passed, no coverage report",
@@ -1255,25 +1389,27 @@
    ],
    "repo": "mahmudul-bs23/RMGHRModule",
    "commit": "4322a02",
+   "branch": "main",
    "passed": false,
    "needs": [
     "AI-DLC and docs",
     "BMAD",
     "Lint",
+    "Architecture and implementation",
     "Unit tests"
    ],
    "should": [],
-   "earned": 37.92,
-   "total": 90.0,
-   "percent": 42.1,
+   "earned": 29.62,
+   "total": 100.0,
+   "percent": 29.6,
    "band": "Needs work",
    "marks": [
     {
      "key": "aidlc",
      "status": "partial",
-     "share": 0.5,
-     "earned": 10.0,
-     "marks": 20.0,
+     "share": 0.3636,
+     "earned": 5.45,
+     "marks": 15.0,
      "detail": "AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; README: starter template lines (<...>) left; ignore files: .gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills"
     },
     {
@@ -1289,8 +1425,16 @@
      "status": "fail",
      "share": 0.0,
      "earned": 0.0,
-     "marks": 15.0,
+     "marks": 10.0,
      "detail": "MegaLinter timed out after 25 minutes"
+    },
+    {
+     "key": "architecture",
+     "status": "missing",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 15.0,
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project"
     },
     {
      "key": "test",
@@ -1320,8 +1464,8 @@
      "key": "quality",
      "status": "partial",
      "share": 0.75,
-     "earned": 11.25,
-     "marks": 15.0,
+     "earned": 7.5,
+     "marks": 10.0,
      "detail": "complexity: 1 function(s) above complexity 15 (allowed 5); worst: DbSeeder::SeedFleetAsync; duplication: 16.4% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 4 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
     },
     {
@@ -1427,6 +1571,37 @@
      "status": "fail",
      "detail": "MegaLinter timed out after 25 minutes",
      "items": []
+    },
+    "architecture": {
+     "status": "missing",
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+     "items": [
+      {
+       "detail": "architecture and data model headings found; architecture, data-model drawn",
+       "name": "architecture document",
+       "status": "pass"
+      },
+      {
+       "detail": "3 part(s) present, with code, named in the design",
+       "name": "parts match the design",
+       "status": "pass"
+      },
+      {
+       "detail": "found: entry points, logic, data",
+       "name": "layers: dotnet (api)",
+       "status": "pass"
+      },
+      {
+       "detail": "docs/api/openapi.json",
+       "name": "API docs",
+       "status": "pass"
+      },
+      {
+       "detail": "not started yet; the next check run starts the project",
+       "name": "runs",
+       "status": "missing"
+      }
+     ]
     },
     "test": {
      "status": "partial",
@@ -1553,26 +1728,28 @@
    ],
    "repo": "fuadwasi/AcmeLogistics_FleetnHR",
    "commit": "980076b",
+   "branch": "main",
    "passed": false,
    "needs": [
     "AI-DLC and docs",
     "BMAD",
     "Lint",
+    "Architecture and implementation",
     "Unit tests",
     "No secrets"
    ],
    "should": [],
-   "earned": 37.81,
-   "total": 95.0,
-   "percent": 39.8,
+   "earned": 27.31,
+   "total": 100.0,
+   "percent": 27.3,
    "band": "Needs work",
    "marks": [
     {
      "key": "aidlc",
      "status": "partial",
-     "share": 0.7857,
-     "earned": 15.71,
-     "marks": 20.0,
+     "share": 0.7273,
+     "earned": 10.91,
+     "marks": 15.0,
      "detail": "AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills"
     },
     {
@@ -1587,9 +1764,17 @@
      "key": "lint",
      "status": "partial",
      "share": 0.64,
-     "earned": 9.6,
-     "marks": 15.0,
+     "earned": 6.4,
+     "marks": 10.0,
      "detail": "16/25 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), HTML_DJLINT (4), HTML_HTMLHINT (4), JAVASCRIPT_STANDARD (1), JSON_JSONLINT (1)"
+    },
+    {
+     "key": "architecture",
+     "status": "missing",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 15.0,
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project"
     },
     {
      "key": "test",
@@ -1619,8 +1804,8 @@
      "key": "quality",
      "status": "partial",
      "share": 0.5,
-     "earned": 7.5,
-     "marks": 15.0,
+     "earned": 5.0,
+     "marks": 10.0,
      "detail": "complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
     },
     {
@@ -1875,6 +2060,37 @@
        "errors": 167,
        "name": "YAML_YAMLLINT",
        "status": "fail"
+      }
+     ]
+    },
+    "architecture": {
+     "status": "missing",
+     "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+     "items": [
+      {
+       "detail": "architecture and data model headings found; architecture, data-model drawn",
+       "name": "architecture document",
+       "status": "pass"
+      },
+      {
+       "detail": "3 part(s) present, with code, named in the design",
+       "name": "parts match the design",
+       "status": "pass"
+      },
+      {
+       "detail": "found: entry points, logic, data",
+       "name": "layers: dotnet (api)",
+       "status": "pass"
+      },
+      {
+       "detail": "docs/api/openapi.yaml",
+       "name": "API docs",
+       "status": "pass"
+      },
+      {
+       "detail": "not started yet; the next check run starts the project",
+       "name": "runs",
+       "status": "missing"
       }
      ]
     },

@@ -3,12 +3,7 @@
 (() => {
   "use strict";
   const root = document.documentElement;
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  function saved() {
-    try { return localStorage.getItem("gac-theme"); } catch { return null; }
-  }
 
   function apply(theme) {
     root.dataset.theme = theme;
@@ -37,7 +32,6 @@
   }
 
   for (const button of document.querySelectorAll("[data-theme-toggle]")) button.addEventListener("click", toggle);
-  media.addEventListener("change", (event) => { if (!saved()) apply(event.matches ? "dark" : "light"); });
   apply(root.dataset.theme || "light");
 
   /* A chip control's thumb glides to the chosen chip; the first placement and a resize jump straight there. */
@@ -78,6 +72,14 @@
     window.addEventListener("scroll", edge, { passive: true });
     edge();
   }
+
+  /* No hover effects while the page scrolls: the pointer passing over cards would repaint them every frame. */
+  let still = 0;
+  window.addEventListener("scroll", () => {
+    if (!still) root.classList.add("scrolling");
+    clearTimeout(still);
+    still = setTimeout(() => { root.classList.remove("scrolling"); still = 0; }, 140);
+  }, { passive: true });
 
   /* "/" moves to the page's search field, as on most sites that have one. */
   document.addEventListener("keydown", (event) => {

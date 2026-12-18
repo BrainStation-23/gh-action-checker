@@ -17,7 +17,7 @@ import yaml
 from config import ROOT, Settings, load
 
 MODULES = ROOT / "modules"
-CHECKS = ("aidlc", "lint", "test", "security", "docker", "quality", "sonar")
+CHECKS = ("aidlc", "lint", "architecture", "test", "security", "docker", "quality", "sonar")
 REPO = re.compile(r"^(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?$")
 
 

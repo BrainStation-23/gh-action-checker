@@ -1,0 +1,9 @@
+# Gitleaks rules for this repo itself (gitleaks reads this file when it scans the root).
+# Learner repos are scanned with config/gitleaks.toml instead.
+[extend]
+useDefault = true
+
+# Brand marks for the report's stack chips: SVG path data, never a credential.
+[[allowlists]]
+description = "Stack logo path data"
+paths = ['''^scripts/web/stack-icons\.json$''']

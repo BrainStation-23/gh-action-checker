@@ -33,8 +33,9 @@ HTML_TAGS = (
 TEMPLATE_LINE = re.compile(rf"(?<![\w`])<(?!/?(?:{HTML_TAGS})\b)[A-Za-z][^<>\n:@]*>")
 MERMAID = re.compile(r"^```mermaid\s*\n\s*(?:%%.*\n\s*)*(\w[\w-]*)", re.MULTILINE)
 IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+\.(?:png|svg|jpe?g|webp))\)", re.IGNORECASE)
-STORY = re.compile(r"^\W*as an?\s", re.IGNORECASE | re.MULTILINE)
-GIVEN = re.compile(r"^\W*given\b", re.IGNORECASE | re.MULTILINE)
+# One story or criterion per line, wherever it starts: after a label (**Story 5.**, - **AC-1.1:**), in bold or in a table cell.
+STORY = re.compile(r"^[^\n]*?\bas\W+an?\b[^\n]*?\bi\W+want\b", re.IGNORECASE | re.MULTILINE)
+GIVEN = re.compile(r"^[^\n]*?\bgiven\b[^\n]*?\bwhen\b", re.IGNORECASE | re.MULTILINE)
 DIAGRAMS = {
     "architecture": (
         {"flowchart", "graph", "c4context", "c4container", "c4component", "c4deployment", "architecture-beta"},
@@ -233,9 +234,13 @@ def check_diagrams(root: Path) -> Result:
 
 
 def check_stories(root: Path) -> Result:
-    files = _markdown(root, "inception/user-stories") or [
-        path for path in _markdown(root, "inception") if "stor" in path.name.lower()
-    ]
+    # Stories kept elsewhere under the docs folder still count here; the files check already asks for the right path.
+    files = (
+        _markdown(root, "inception/user-stories")
+        or [path for path in _markdown(root, "inception") if "stor" in path.name.lower()]
+        or [path for path in _markdown(root, "") if "stor" in path.relative_to(root / DOCS).as_posix().lower()
+            and "plan" not in path.name.lower()]
+    )
     text = "\n".join(_prose(path) for path in files)
     stories, criteria = len(STORY.findall(text)), len(GIVEN.findall(text))
     detail = f"{stories} stories, {criteria} Given/When/Then criteria"

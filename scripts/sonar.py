@@ -149,14 +149,14 @@ def check_sonar(entry: Entry, work: Path, shell: Shell, steps: Steps) -> Outcome
     if not token:
         return "na", "SonarCloud off (no SONAR_TOKEN secret)"
     if not settings.get("SONAR_ORGANIZATION"):
-        return "fail", "set SONAR_ORGANIZATION (your SonarCloud organisation key) in config or Variables"
+        return "missing", "set SONAR_ORGANIZATION (your SonarCloud organisation key) in config or Variables"
     only_dotnet = bool(entry.parts) and all(part["stack"] == "dotnet" for part in entry.parts)
     builds = sonar_builds_dotnet(entry)
     if only_dotnet and not builds:
         return "na", "C# needs a build; SONAR_BUILD_DOTNET is false (CodeQL still covers C#)"
     host = settings["SONAR_HOST_URL"].rstrip("/")
     if not host.startswith("https://"):
-        return "fail", "SONAR_HOST_URL must start with https:// (the token must never travel in clear text)"
+        return "missing", "SONAR_HOST_URL must start with https:// (the token must never travel in clear text)"
     key = f"{settings['SONAR_PROJECT_PREFIX']}_{entry.id}"
     try:
         ensure_project(host, token, settings["SONAR_ORGANIZATION"], key, f"{entry.name} ({entry.project or 'checker'})")

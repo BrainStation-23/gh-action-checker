@@ -86,6 +86,7 @@ flowchart LR
     REP["report.py<br/>one report per learner"]
     AID["aidlc_check.py<br/>AI-DLC, BMAD, docs, ignore files"]
     DOC["docker_check.py"]
+    ARC["architecture_check.py<br/>design vs code, project runs"]
     COV["coverage.py"]
     SON["sonar.py"]
     SCO["scoreboard.py"]
@@ -113,6 +114,7 @@ flowchart LR
   TST --> COV
   CHK --> AID
   CHK --> DOC
+  CHK --> ARC
   CHK --> SON
   SON --> COV
 ```
@@ -134,9 +136,12 @@ flowchart LR
 | `report.py` | Writes one detailed report per learner | results | `modules/*/reports/<id>.md` |
 | `scoring.py` | Marks per item, categories, partial share, total, percent, band and passed or not | results, `config/scoring.yml`, module `scoring:` | marks and a summary per learner |
 | `site_data.py` | Writes each module's rows for the site and joins them with the scoring rules, glossary, steps and guide into one script; keeps the old time stamp when nothing changed, so a quiet run commits nothing; runs by hand too | scoreboard rows, `config/scoring.yml`, `config/guide.yml`, `config/site/`, module `guide.yml` | `modules/*/site.json`, `docs/data/site.js` |
+| `summary.py` | Writes the trainer's report and the learner pages; a broken or missing file is reported on its own line and the exit code says so | `modules/*/site.json` | `index.html` (home: every module and learner), `trainer-reports/<key>/REPORT.md`, `REPORT.html`, `learner.html`, `learners/<id>.md`, `learners/<id>.json`, `learners/index.json` |
+| `report_html.py`, `report_tools.py`, `report_learner.py`, `report_look.py` | The report page, its filters and exports, the learner page and its JSON, and the look they share. The learner page is one file for every learner: its script reads `?id=`, checks the id, fetches `learners/<id>.json`, checks its fields and draws it; the report's cards fetch the same file when opened. Learner text is only ever set as text. The pages' scripts live in `scripts/web/learner/` and are joined into each page, so the pages need no outside script | `site.json`, `scripts/web/` | the pages above |
 | `docs/` | The site (results, how it works, candidate guide): static HTML, CSS and classic scripts, no build step, no outside script; works from disk too | `docs/data/site.js` | the pages GitHub Pages serves |
 | `aidlc_check.py` | Documents: AI-DLC files, template lines, BMAD, diagrams, stories, README, ignore files, OpenAPI | `work/aidlc-docs/`, `work/README.md` | a report |
 | `docker_check.py` | Compose and Dockerfile validity, build, optional start and URL check | `work/` | a report |
+| `architecture_check.py` | Architecture and implementation, in the test job: design headings and diagrams, every part present and named in the design, backend layers, OpenAPI; then starts the project (compose, else each part's `run` on `$PORT`, or `build` for web and mobile) and calls it | `work/`, `config/stacks.yml` | items for the architecture result |
 | `coverage.py` | Finds and reads coverage reports (lcov, Cobertura, JaCoCo, Clover, OpenCover, Go) | `work/` | a percentage |
 | `sonar.py` | Optional SonarCloud project, scan and quality gate | `work/`, coverage files | a report |
 | `scoreboard.py` | Merges new and saved results; builds the scoreboards with a checks overview and results by stack | `results/`, `modules/*/results/`, `submissions.py` | `SCOREBOARD.md`, `modules/*/SCOREBOARD.md`, `scoreboard.csv`, reports, saved results |
@@ -149,6 +154,7 @@ flowchart LR
 | AI-DLC, BMAD, docs | `aidlc_check.py` | the runner (Python) |
 | Lint | MegaLinter | Docker container |
 | Unit tests | the stack's own command | the runner, with the toolchain |
+| Architecture and implementation | `architecture_check.py`: the compose stack, or each part's `run` / `build` command | the test job's runner, after the unit tests |
 | Security | Gitleaks, Trivy, Semgrep | Docker containers |
 | Docker | `docker compose`, `docker build` | the runner's Docker |
 | Code quality | CodeQL (GitHub action), lizard, jscpd | the runner |
@@ -356,7 +362,7 @@ or any checker script changes every affected fingerprint, so everyone it touches
 ```mermaid
 flowchart TB
   P["plan<br/>5 min · read-only"] -->|scan list| S["scan · one per learner<br/>45 min · read-only"]
-  P -->|test list| T["test · one per learner<br/>45 min · read-only · macOS for iOS"]
+  P -->|test list| T["test · one per learner<br/>60 min · tests, then architecture and run · macOS for iOS"]
   P -->|codeql list| Q["codeql · one per learner and language<br/>60 min · read-only"]
   P -->|sonar list| N["sonar · one per learner<br/>45 min · token only here"]
   T -->|coverage files| N
@@ -409,6 +415,8 @@ flowchart LR
   I --> J["modules/&lt;key&gt;/SCOREBOARD.md, scoreboard.csv<br/>modules/&lt;key&gt;/reports/&lt;id&gt;.md<br/>SCOREBOARD.md"]
   I --> S["modules/&lt;key&gt;/site.json<br/>docs/data/site.js"]
   S --> P["docs/index.html, how-it-works.html, guide.html, paper.html<br/>on GitHub Pages"]
+  S --> T["summary.py"]
+  T --> R["trainer-reports/&lt;key&gt;/REPORT.html, learner.html<br/>learners/&lt;id&gt;.json (not in git)"]
 ```
 
 | File | Format | Example |
@@ -419,6 +427,7 @@ flowchart LR
 | Result status | one of `pass`, `partial`, `fail`, `na` | `na` = does not apply |
 | Saved results | `modules/<key>/results/<id>.json` | `{"fingerprint": "…", "head": "<commit>", "checks": {…}}` |
 | Report | `modules/<key>/reports/<id>.md` | linked from the learner's name |
+| Learner page data | `trainer-reports/<key>/learners/<id>.json`: `id`, `name`, `rank`, `count`, `percent`, `earned`, `total`, `band`, `passed`, `needs`, `good`, `calc` (rows per item), `fix`, `checks` (with parts), `stack_list`, `repo`, `branch`, `commit`, `stopped`; `learners/index.json` lists every learner in rank order | `learner.html?id=hr--learner-one` reads `learners/hr--learner-one.json` |
 | Site rows | `modules/<key>/site.json`: module title, week, projects, `updated`, `run`, `levels`, `scoring` (the rules), and per learner `level`, `passed`, `needs`, `should`, `earned`, `total`, `percent`, `band`, `marks`, every check with its items | `{"id": "hr--learner-one", "passed": false, "needs": ["Lint"], "earned": 70, "total": 90, "percent": 77.8, "band": "Good", …}` |
 | Site data | `docs/data/site.js`: `window.GAC = {results: {generated, modules: [site rows, active first]}, scoring, glossary, steps, guide}` | read by every page's scripts |
 | Scoring rules | `config/scoring.yml` (module override: `scoring:` in `module.yml`); copied into `site.js` | read by `scripts/scoring.py`, how-it-works and the guide |
@@ -471,7 +480,7 @@ stateDiagram-v2
 | pass | ✅ | all the item's marks |
 | partial | 🟡 | the share of its parts that passed (unit tests by part, lint by linter, security by tool, quality by tool, AI-DLC by item) |
 | fail | ❌ | 0 |
-| na | n/a | left out of the total |
+| na | n/a | earns 0, never fails anyone; the total stays 100 |
 | missing | ⚠️ | 0 |
 
 `scripts/scoring.py` turns the check results the jobs already wrote into **marks**, following `config/scoring.yml`
@@ -481,7 +490,7 @@ stateDiagram-v2
   items of their own this way), and is worth its `marks`;
 - each item has a **category**; every item of a category with `required: true` (default: `must`) must be a full
   pass for the learner to pass, `should` items are listed as next to fix, `good` items only add marks;
-- **total** = marks earned ÷ marks of the items that apply, as a percent, with a **band** from `bands`.
+- **total** = marks earned out of 100 (every item's marks; an n/a item earns 0), as a percent, with a **band** from `bands`.
 
 The scoreboard, the reports, the CSV and the results site all read the same summary, and each module's
 `site.json` carries its rules, so the site draws whatever items and categories the file lists.

@@ -100,7 +100,7 @@ function renderMarks() {
   const keys = [...ORDER.filter((key) => categories[key]), ...Object.keys(categories).filter((key) => !ORDER.includes(key))];
   const needed = items.filter((item) => categories[item.category]?.required).map((item) => item.title);
   const named = needed.length > 1 ? `${needed.slice(0, -1).join(", ")} and ${needed[needed.length - 1]}` : needed[0] || "every required item";
-  document.getElementById("pass-rule").textContent = `You pass when ${named} all pass in full. Nothing else can fail you: the other items only add marks, and an item that does not apply to your project is left out of the total.`;
+  document.getElementById("pass-rule").textContent = `You pass when ${named} all pass in full. Nothing else can fail you: the other items only add marks, and the total is always 100, and an item that does not apply to your project earns 0.`;
   document.getElementById("stack").replaceChildren(...keys.map((key) => {
     const category = categories[key];
     const mine = items.filter((item) => item.category === key);
@@ -113,7 +113,7 @@ function renderMarks() {
         : el("p", { class: "empty-layer", text: "No item in this module yet." }),
       el("span", { class: "layer-total", text: total ? `${total} marks` : "-" }));
   }));
-  document.getElementById("band-line").replaceChildren(el("span", { class: "band-label", text: "Bands, by percent of the marks that apply" }),
+  document.getElementById("band-line").replaceChildren(el("span", { class: "band-label", text: "Bands, by percent of the total 100" }),
     ...(rules.bands || []).map((band) => el("span", { class: `band tone-${band.tone || "grey"}`, text: `${band.title} ${band.min}%+` })));
 }
 

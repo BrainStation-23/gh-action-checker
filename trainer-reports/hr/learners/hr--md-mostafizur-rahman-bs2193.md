@@ -4,24 +4,25 @@
 
 | Repo | Commit | Project | Level | Track | Stacks | Result | Marks |
 |---|---|---|---|---|---|---|---|
-| [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) | `6cb6984` | Leave Management (about 2 hours) | - | code | node (api), react (web), playwright (e2e) | ❌ not passed | 71.3/95 (75.1%, Good) |
+| [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) | `6cb6984` | Leave Management (about 2 hours) | - | code | node (api), react (web), playwright (e2e) | ❌ not passed | 58/100 (58%, Fair) |
 
 ## Marks
 
-Not passed yet: needs AI-DLC and docs, Lint, No secrets.
+Not passed yet: needs AI-DLC and docs, Lint, Architecture and implementation, No secrets.
 
 | Item | Category | Result | Earned | Of | Share | Detail |
 |---|---|---|---|---|---|---|
-| AI-DLC and docs | Must pass | 🟡 | 15.7 | 20 | 79% | AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; stories and acceptance criteria: 17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills |
+| AI-DLC and docs | Must pass | 🟡 | 10.9 | 15 | 73% | AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; stories and acceptance criteria: 17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills |
 | BMAD | Must pass | ✅ | 5 | 5 | 100% | installed in _bmad/, agent named in 7 business doc(s) |
-| Lint | Must pass | 🟡 | 10.6 | 15 | 71% | 12/17 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), MARKDOWN_MARKDOWN_LINK_CHECK (2), TYPESCRIPT_STANDARD (1) |
+| Lint | Must pass | 🟡 | 7.1 | 10 | 71% | 12/17 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), MARKDOWN_MARKDOWN_LINK_CHECK (2), TYPESCRIPT_STANDARD (1) |
+| Architecture and implementation | Must pass | ⚠️ | 0 | 15 | 0% | 4/5 passed; runs: not started yet; the next check run starts the project |
 | Unit tests | Must pass | ✅ | 20 | 20 | 100% | 1/1 part(s) passed, 25 passed, 0 failed, 0 skipped, coverage 91.1% from 4 report(s) |
 | No secrets | Must pass | ❌ | 0 | 5 | 0% | gitleaks: found secrets in the whole git history |
 | Dependencies and risky code | Good to have | ❌ | 0 | 10 | 0% | trivy: found fixable HIGH,CRITICAL dependency and config issues; semgrep: found risky code patterns |
-| Code quality | Good to have | ✅ | 15 | 15 | 100% | complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 1.6% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s) |
+| Code quality | Good to have | ✅ | 10 | 10 | 100% | complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 1.6% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s) |
 | Docker | Good to have | ✅ | 5 | 5 | 100% | dockerized: docker-compose.yml is valid and builds |
 | SonarCloud | Good to have | n/a | - | - | - | SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false) |
-| **Total** | - | - | **71.3** | **95** | **75.1%** | Good |
+| **Total** | - | - | **58** | **100** | **58%** | Fair |
 
 ## All checks
 
@@ -29,6 +30,7 @@ Not passed yet: needs AI-DLC and docs, Lint, No secrets.
 |---|---|---|
 | AI-DLC, BMAD and docs | ❌ | 12/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; stories and acceptance criteria: 17 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills |
 | Lint | 🟡 | 12/17 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), MARKDOWN_MARKDOWN_LINK_CHECK (2), TYPESCRIPT_STANDARD (1) |
+| Architecture and implementation | ⚠️ | 4/5 passed; runs: not started yet; the next check run starts the project |
 | Unit tests | ✅ | 1/1 part(s) passed, 25 passed, 0 failed, 0 skipped, coverage 91.1% from 4 report(s) |
 | Security | ❌ | found by gitleaks, trivy, semgrep; clean: none |
 | Docker | ✅ | dockerized: docker-compose.yml is valid and builds |
@@ -39,7 +41,7 @@ Not passed yet: needs AI-DLC and docs, Lint, No secrets.
 
 | Part | Stack | Result | Passed | Failed | Skipped | Coverage | Time | Why |
 |---|---|---|---|---|---|---|---|---|
-| node, react, playwright (Makefile) | node, react, playwright | ✅ | 25 | 0 | 0 | 91.1% | 207s | - |
+| node, react, playwright (Makefile) | node, react, playwright | ✅ | 25 | 0 | 0 | 91.1% | 194s | - |
 
 Commands run:
 
@@ -95,6 +97,16 @@ Full MegaLinter output: the `lint-report` artifact of the run.
 | construction records | ✅ | aidlc-docs/construction/plans/leave-management-code-generation-plan.md |
 | audit log | ✅ | audit.md found |
 | README | ✅ | 750 words, setup, usage and tests covered |
+| API docs | ✅ | docs/api/openapi.yaml |
+
+## Architecture and implementation, item by item
+
+| Item | Result | Detail |
+|---|---|---|
+| runs | ⚠️ | not started yet; the next check run starts the project |
+| architecture document | ✅ | architecture and data model headings found; architecture, data-model drawn |
+| parts match the design | ✅ | 3 part(s) present, with code, named in the design |
+| layers: node (api) | ✅ | found: entry points, logic, data |
 | API docs | ✅ | docs/api/openapi.yaml |
 
 ## Code quality

@@ -4,24 +4,25 @@
 
 | Repo | Commit | Project | Level | Track | Stacks | Result | Marks |
 |---|---|---|---|---|---|---|---|
-| [SeFatAhMed1848/acme-leave](https://github.com/SeFatAhMed1848/acme-leave) | `496593d` | Leave Management (about 2 hours) | - | code | node (api), react (web), playwright (e2e) | ❌ not passed | 58.4/90 (64.9%, Fair) |
+| [SeFatAhMed1848/acme-leave](https://github.com/SeFatAhMed1848/acme-leave) | `496593d` | Leave Management (about 2 hours) | - | code | node (api), react (web), playwright (e2e) | ❌ not passed | 44.8/100 (44.8%, Needs work) |
 
 ## Marks
 
-Not passed yet: needs AI-DLC and docs, Lint, Unit tests.
+Not passed yet: needs AI-DLC and docs, Lint, Architecture and implementation, Unit tests.
 
 | Item | Category | Result | Earned | Of | Share | Detail |
 |---|---|---|---|---|---|---|
-| AI-DLC and docs | Must pass | 🟡 | 11.4 | 20 | 57% | AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills |
+| AI-DLC and docs | Must pass | 🟡 | 6.8 | 15 | 45% | AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills |
 | BMAD | Must pass | ✅ | 5 | 5 | 100% | installed in _bmad/, agent named in 7 business doc(s) |
-| Lint | Must pass | 🟡 | 12 | 15 | 80% | 12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1) |
+| Lint | Must pass | 🟡 | 8 | 10 | 80% | 12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1) |
+| Architecture and implementation | Must pass | ⚠️ | 0 | 15 | 0% | 4/5 passed; runs: not started yet; the next check run starts the project |
 | Unit tests | Must pass | ❌ | 0 | 20 | 0% | 0/1 part(s) passed, no coverage report |
 | No secrets | Must pass | ✅ | 5 | 5 | 100% | no secrets in the whole git history |
 | Dependencies and risky code | Good to have | ✅ | 10 | 10 | 100% | no fixable HIGH,CRITICAL dependency and config issues; no risky code patterns |
-| Code quality | Good to have | ✅ | 15 | 15 | 100% | complexity: 2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous); duplication: 1.4% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 10 warning(s), 0 note(s) |
+| Code quality | Good to have | ✅ | 10 | 10 | 100% | complexity: 2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous); duplication: 1.4% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 10 warning(s), 0 note(s) |
 | Docker | Good to have | n/a | - | - | - | not dockerized (runs without Docker) |
 | SonarCloud | Good to have | n/a | - | - | - | SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false) |
-| **Total** | - | - | **58.4** | **90** | **64.9%** | Fair |
+| **Total** | - | - | **44.8** | **100** | **44.8%** | Needs work |
 
 ## All checks
 
@@ -29,6 +30,7 @@ Not passed yet: needs AI-DLC and docs, Lint, Unit tests.
 |---|---|---|
 | AI-DLC, BMAD and docs | ❌ | 9/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 6 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills |
 | Lint | 🟡 | 12/15 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1) |
+| Architecture and implementation | ⚠️ | 4/5 passed; runs: not started yet; the next check run starts the project |
 | Unit tests | ❌ | 0/1 part(s) passed, no coverage report |
 | Security | ✅ | clean: gitleaks, trivy, semgrep |
 | Docker | n/a | not dockerized (runs without Docker) |
@@ -89,6 +91,16 @@ Full MegaLinter output: the `lint-report` artifact of the run.
 | diagrams | ✅ | architecture, data-model drawn |
 | audit log | ✅ | audit.md found |
 | README | ✅ | 248 words, setup, usage and tests covered |
+| API docs | ✅ | docs/api/openapi.yaml |
+
+## Architecture and implementation, item by item
+
+| Item | Result | Detail |
+|---|---|---|
+| runs | ⚠️ | not started yet; the next check run starts the project |
+| architecture document | ✅ | architecture and data model headings found; architecture, data-model drawn |
+| parts match the design | ✅ | 3 part(s) present, with code, named in the design |
+| layers: node (api) | ✅ | found: entry points, logic, data |
 | API docs | ✅ | docs/api/openapi.yaml |
 
 ## Code quality

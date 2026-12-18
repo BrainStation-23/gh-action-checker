@@ -76,7 +76,7 @@ def jobs(entries: list[Entry], planned: dict[str, dict[str, str]]) -> dict[str, 
         base = {"id": entry.id, "name": f"{entry.module.key} · {entry.name}", "repo": entry.repo, "ref": ref}
         scan.append(base)
         tools = tools_of(entry, catalogue)
-        if "test" in entry.checks:
+        if {"test", "architecture"} & set(entry.checks):
             test.append({**base, "runner": runner_of(entry, catalogue), **tools})
         wants_codeql = "quality" in entry.checks and "codeql" in entry.settings.items_of("QUALITY_TOOLS")
         for language, mode in languages_of(entry, catalogue).items() if wants_codeql else ():

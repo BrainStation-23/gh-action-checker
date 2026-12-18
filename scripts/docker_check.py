@@ -64,6 +64,10 @@ def _answers(url: str, wait: float) -> bool:
     return False
 
 
+# A step stopped by the time limit says nothing about the work: no result, to be re-run.
+TIMED_OUT = 124
+
+
 def _compose(entry: Entry, path: Path, shell: Shell, timeout: float | None) -> Outcome:
     settings = entry.settings
     folder = path.parent
@@ -71,7 +75,10 @@ def _compose(entry: Entry, path: Path, shell: Shell, timeout: float | None) -> O
     base = f"docker compose -f {shlex.quote(path.name)} -p gac-check"
     if shell(f"{base} config -q", cwd=folder) != 0:
         return "fail", f"{path.name} is not valid (docker compose config)"
-    if settings.switch("DOCKER_BUILD") and shell(f"{base} build", cwd=folder, timeout=timeout) != 0:
+    code = shell(f"{base} build", cwd=folder, timeout=timeout) if settings.switch("DOCKER_BUILD") else 0
+    if code == TIMED_OUT:
+        return "missing", f"{path.name}: docker compose build stopped at the time limit; re-run it"
+    if code != 0:
         return "fail", f"{path.name}: docker compose build failed"
     if not settings.switch("DOCKER_SMOKE"):
         return "pass", f"dockerized: {path.name} is valid and builds"
@@ -94,7 +101,10 @@ def _dockerfiles(entry: Entry, root: Path, paths: list[Path], shell: Shell, time
     for number, path in enumerate(paths[:MAX_DOCKERFILES]):
         _env_files(path.parent)
         command = f"docker build -f {shlex.quote(str(path))} -t gac-check-{number} {shlex.quote(str(path.parent))}"
-        if shell(command, cwd=root, timeout=timeout) != 0:
+        code = shell(command, cwd=root, timeout=timeout)
+        if code == TIMED_OUT:
+            return "missing", f"{path.relative_to(root)}: docker build stopped at the time limit; re-run it"
+        if code != 0:
             return "fail", f"{path.relative_to(root)}: docker build failed"
         built.append(str(path.relative_to(root)))
     return "pass", f"dockerized: {', '.join(built)} build"

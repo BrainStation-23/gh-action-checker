@@ -113,6 +113,7 @@ function renderReport({ animate = false } = {}) {
     ...tool(learner, "lint", "Lint, by linter"),
     ...tool(learner, "security", "Security, by tool"),
     ...tool(learner, "aidlc", "AI-DLC, BMAD and docs"),
+    ...tool(learner, "architecture", "Architecture and implementation"),
     ...quality(learner),
     ...others(learner),
     links(learner));

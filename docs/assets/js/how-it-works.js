@@ -127,7 +127,7 @@ function showScoring(rules) {
     box.append(make("h3", "", kind.title || key), make("p", "", kind.note || ""), list);
     return box;
   }));
-  const words = { pass: "all its marks", partial: earns, fail: "0 marks", missing: "0 marks: the job did not finish", na: "not counted" };
+  const words = { pass: "all its marks", partial: earns, fail: "0 marks", missing: "0 marks: the job did not finish", na: "0 marks, never fails anyone" };
   document.getElementById("score-marks").replaceChildren(...Object.entries(rules.statuses || {}).map(([key, status]) => {
     const row = make("li");
     row.append(chip(key, status.title), make("small", "", words[key] || ""));
@@ -136,10 +136,14 @@ function showScoring(rules) {
   document.getElementById("score-bands").replaceChildren(...(rules.bands || []).map((band) => make("span", `band tone-${band.tone || "grey"}`, `${band.title} ${band.min}%+`)));
   let earned = 0;
   let total = 0;
+  const full = items.reduce((sum, item) => sum + item.marks, 0);
+  const tenth = (value) => Math.round(value * 10) / 10;
   document.getElementById("score-example").replaceChildren(...items.map((item) => {
     const found = EXAMPLE[item.key] || { status: "pass", share: 1 };
     const share = found.status === "partial" && rules.partial !== "ratio" ? (rules.partial === "half" ? 0.5 : 0) : found.share;
-    if (found.status !== "na") { earned += item.marks * share; total += item.marks; }
+    const worth = item.marks;
+    total += worth;
+    if (found.status !== "na") earned += worth * share;
     const row = make("tr");
     const kind = kinds[item.category] || {};
     const kindCell = make("td");
@@ -147,12 +151,12 @@ function showScoring(rules) {
     const resultCell = make("td");
     resultCell.append(chip(found.status, (rules.statuses?.[found.status] || {}).title || found.status));
     row.append(make("td", "", item.title), kindCell, resultCell,
-      make("td", "", found.status === "na" ? "-" : `${Math.round(item.marks * share * 10) / 10} of ${item.marks}`));
+      make("td", "", `${found.status === "na" ? 0 : tenth(worth * share)} of ${tenth(worth)}`));
     return row;
   }));
   const percent = total ? Math.round((1000 * earned) / total) / 10 : 0;
   const band = [...(rules.bands || [])].sort((one, two) => two.min - one.min).find((item) => percent >= item.min);
-  document.getElementById("score-formula").textContent = `Marks = earned ÷ the marks of the items that apply: ${Math.round(earned * 10) / 10} of ${total} = ${percent}%${band ? `, ${band.title}` : ""}. `
+  document.getElementById("score-formula").textContent = `Every total is ${full}, each item worth its listed marks; an item that does not apply earns 0. ${tenth(earned)} of ${tenth(total)} = ${percent}%${band ? `, ${band.title}` : ""}. `
     + "This learner has not passed: Lint is a must-pass item and passed only in part. A partial result earns " + earns + ".";
 }
 

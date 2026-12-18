@@ -4,24 +4,25 @@
 
 | Repo | Commit | Project | Level | Track | Stacks | Result | Marks |
 |---|---|---|---|---|---|---|---|
-| [fuadwasi/AcmeLogistics_FleetnHR](https://github.com/fuadwasi/AcmeLogistics_FleetnHR) | `980076b` | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | code | dotnet (api), angular (web), playwright (e2e) | ❌ not passed | 37.8/95 (39.8%, Needs work) |
+| [fuadwasi/AcmeLogistics_FleetnHR](https://github.com/fuadwasi/AcmeLogistics_FleetnHR) | `980076b` | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | code | dotnet (api), angular (web), playwright (e2e) | ❌ not passed | 27.3/100 (27.3%, Needs work) |
 
 ## Marks
 
-Not passed yet: needs AI-DLC and docs, BMAD, Lint, Unit tests, No secrets.
+Not passed yet: needs AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests, No secrets.
 
 | Item | Category | Result | Earned | Of | Share | Detail |
 |---|---|---|---|---|---|---|
-| AI-DLC and docs | Must pass | 🟡 | 15.7 | 20 | 79% | AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills |
+| AI-DLC and docs | Must pass | 🟡 | 10.9 | 15 | 73% | AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills |
 | BMAD | Must pass | ❌ | 0 | 5 | 0% | BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder) |
-| Lint | Must pass | 🟡 | 9.6 | 15 | 64% | 16/25 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), HTML_DJLINT (4), HTML_HTMLHINT (4), JAVASCRIPT_STANDARD (1), JSON_JSONLINT (1) |
+| Lint | Must pass | 🟡 | 6.4 | 10 | 64% | 16/25 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), HTML_DJLINT (4), HTML_HTMLHINT (4), JAVASCRIPT_STANDARD (1), JSON_JSONLINT (1) |
+| Architecture and implementation | Must pass | ⚠️ | 0 | 15 | 0% | 4/5 passed; runs: not started yet; the next check run starts the project |
 | Unit tests | Must pass | ❌ | 0 | 20 | 0% | 0/1 part(s) passed, no coverage report |
 | No secrets | Must pass | ❌ | 0 | 5 | 0% | gitleaks: found secrets in the whole git history |
 | Dependencies and risky code | Good to have | ❌ | 0 | 10 | 0% | trivy: found fixable HIGH,CRITICAL dependency and config issues; semgrep: found risky code patterns |
-| Code quality | Good to have | 🟡 | 7.5 | 15 | 50% | complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s) |
+| Code quality | Good to have | 🟡 | 5 | 10 | 50% | complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s) |
 | Docker | Good to have | ✅ | 5 | 5 | 100% | dockerized: docker-compose.yml is valid and builds |
 | SonarCloud | Good to have | n/a | - | - | - | SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false) |
-| **Total** | - | - | **37.8** | **95** | **39.8%** | Needs work |
+| **Total** | - | - | **27.3** | **100** | **27.3%** | Needs work |
 
 ## All checks
 
@@ -29,6 +30,7 @@ Not passed yet: needs AI-DLC and docs, BMAD, Lint, Unit tests, No secrets.
 |---|---|---|
 | AI-DLC, BMAD and docs | ❌ | 11/15 passed; AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills |
 | Lint | 🟡 | 16/25 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), HTML_DJLINT (4), HTML_HTMLHINT (4), JAVASCRIPT_STANDARD (1), JSON_JSONLINT (1) |
+| Architecture and implementation | ⚠️ | 4/5 passed; runs: not started yet; the next check run starts the project |
 | Unit tests | ❌ | 0/1 part(s) passed, no coverage report |
 | Security | ❌ | found by gitleaks, trivy, semgrep; clean: none |
 | Docker | ✅ | dockerized: docker-compose.yml is valid and builds |
@@ -99,6 +101,16 @@ Full MegaLinter output: the `lint-report` artifact of the run.
 | construction records | ✅ | aidlc-docs/construction/access-control/access-control-audit.md, aidlc-docs/construction/build-and-test/build-and-test-summary.md, aidlc-docs/construction/build-and-test/build-instructions.md |
 | audit log | ✅ | audit.md found |
 | README | ✅ | 953 words, setup, usage and tests covered |
+| API docs | ✅ | docs/api/openapi.yaml |
+
+## Architecture and implementation, item by item
+
+| Item | Result | Detail |
+|---|---|---|
+| runs | ⚠️ | not started yet; the next check run starts the project |
+| architecture document | ✅ | architecture and data model headings found; architecture, data-model drawn |
+| parts match the design | ✅ | 3 part(s) present, with code, named in the design |
+| layers: dotnet (api) | ✅ | found: entry points, logic, data |
 | API docs | ✅ | docs/api/openapi.yaml |
 
 ## Code quality

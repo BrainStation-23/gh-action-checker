@@ -15,6 +15,7 @@
     {"term": "zizmor", "kind": "Tool", "what": "Audits GitHub Actions workflows for security mistakes before they are pushed."},
     {"term": "SonarCloud", "aliases": ["Sonar"], "kind": "Service", "what": "A hosted code review service, free for public repos. When the trainer turns it on, its quality gate is a scored item."},
     {"term": "Coverage", "aliases": ["coverage"], "kind": "Measure", "what": "The share of code lines the unit tests run. Shown per part; a minimum can be set with MIN_COVERAGE."},
+    {"term": "Architecture and implementation", "aliases": ["Arch"], "kind": "Marked item", "what": "The design draws the architecture and data model, every part sits where the design says, backend code keeps entry points, logic and data apart, and the project starts and answers (a web or mobile part builds)."},
     {"term": "Docker", "kind": "Tool", "what": "Packs an app with everything it needs to run. If a repo has a Dockerfile or a compose file, it has to build."},
     {"term": "GitHub Actions", "kind": "Service", "what": "GitHub's own automation. Workflows run on GitHub's machines, with no minute limit for public repos."},
     {"term": "GitHub Pages", "kind": "Service", "what": "Free static hosting from a folder of a repo. This results page is served from docs/."}

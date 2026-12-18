@@ -50,6 +50,20 @@ def remote_head(entry: Entry) -> str:
     return found[0] if done.returncode == 0 and found else ""
 
 
+def branch_of(entry: Entry) -> str:
+    """The branch the checker reads: the entry's ref, else the repo's default branch, or empty when unknown."""
+    if entry.ref:
+        return entry.ref
+    try:
+        done = subprocess.run(["git", "ls-remote", "--symref", f"https://github.com/{entry.repo}.git", "HEAD"],
+                              capture_output=True, text=True, timeout=TIMEOUT, check=False,
+                              env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    except subprocess.TimeoutExpired:
+        return ""
+    found = [line.split("\t")[0] for line in done.stdout.splitlines() if line.startswith("ref: refs/heads/")]
+    return found[0].removeprefix("ref: refs/heads/") if done.returncode == 0 and found else ""
+
+
 def path_of(entry: Entry) -> Path:
     return entry.module.path / "results" / f"{entry.id}.json"
 

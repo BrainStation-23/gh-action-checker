@@ -158,6 +158,10 @@ paper:
           example: After the first start there is a manager, two employees and three leave requests.
         - text: "Start it with one command: docker compose up if you use Docker, and then the Dockerfile and compose file must build; otherwise the stack's usual commands, written in the README."
           example: "composer install, php artisan migrate --seed, php artisan serve"
+        - text: "The checker starts your project and calls it: your compose file (every service stays up and a published port answers), or each part's own start command listening on $PORT. A web or mobile part must build. An app that needs a database should ship a compose file."
+          example: "npm start answers on $PORT at / or /health; npm run build passes for the web part."
+        - text: "Keep the code in the layers your design draws: entry points (controllers or routes), logic (services) and data (repositories or models), in folders with those names, and name every part (api, web) in the design."
+          example: "src/api/Controllers, src/api/Services, src/api/Repositories; the architecture diagram shows api, web and the database."
         - text: Commit .env.example with every setting. Never commit .env, a password, a key or a token; old commits are scanned too.
         - text: "Sign-in where the brief has users: passwords stored hashed, each role allowed only its own actions, and every route checked on the server."
           example: An employee calling a manager's approve endpoint gets 403.

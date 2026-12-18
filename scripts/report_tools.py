@@ -7,6 +7,7 @@ from __future__ import annotations
 import json
 from html import escape
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any
 
 import summary
@@ -21,13 +22,13 @@ XLSX = (
 )
 
 CSS = """
-.tools{position:sticky;top:12px;z-index:5;margin-top:var(--gap);padding:10px;border-radius:999px;background:var(--chrome);
--webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);border:1px solid var(--line);box-shadow:var(--spec),var(--sh-md);
+.tools{position:sticky;top:12px;z-index:5;margin-top:var(--gap);padding:10px;border-radius:999px;
+background:color-mix(in oklch,var(--chrome-solid) 96%,transparent);border:1px solid var(--line);box-shadow:var(--sh-md);
 display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.tools input,.tools select,.tools button{font:inherit;font-size:13px;color:var(--ink);background:var(--pane-hi);border:1px solid var(--line);
+.tools .field{display:flex}.tools input,.tools select,.tools button{font:inherit;font-size:13px;color:var(--ink);background:var(--well);border:0;outline-offset:0;
 border-radius:999px;min-height:36px;padding:0 14px}.tools input{flex:1 1 200px}.tools select{max-width:210px}
-.tools button{cursor:pointer;font-weight:600;transition:transform var(--quick) var(--press),border-color var(--quick) ease}
-.tools button:hover,.tools select:hover{border-color:var(--line-2)}.tools button:active{transform:scale(.96)}
+.tools button{cursor:pointer;font-weight:600;transition:transform var(--quick) var(--press),background-color var(--quick) ease}
+.tools button:hover,.tools select:hover,.tools input:hover{background:color-mix(in oklch,var(--ink) 9%,transparent)}.tools button:active{transform:scale(.96)}
 .tools button.main{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .tools .count{color:var(--ink-3);font-size:12.5px;margin:0 8px 0 auto}
 [data-row][hidden]{display:none}
@@ -67,8 +68,8 @@ const value = (entry) => entry.status === "na" ? "n/a" : entry.earned;
 
 function excel() {
   const list = shown();
-  const ranking = [["#", "Learner", "Project", "Stacks", "Repo", "Commit", "Earned", "Total", "Percent", "Band", "On what was checked (%)", "Items not checked", "Result", "Must-pass items missing"],
-    ...list.map((one, at) => [at + 1, one.name, one.project, one.stacks, one.repo, one.commit, one.earned, one.total, one.percent, one.band,
+  const ranking = [["#", "Learner", "Project", "Stacks", "Repo", "Branch", "Commit", "Earned", "Total", "Percent", "Band", "On what was checked (%)", "Items not checked", "Result", "Must-pass items missing"],
+    ...list.map((one, at) => [at + 1, one.name, one.project, one.stacks, one.repo, one.branch, one.commit, one.earned, one.total, one.percent, one.band,
       one.checked === null ? "" : one.checked, one.stopped, one.passed ? "Passed" : "Not yet", one.needs])];
   const matrix = [["Learner", ...items.map((item) => `${item.title} (of ${item.marks})`), "Total"],
     ...list.map((one) => [one.name, ...items.map((item) => value(mark(one, item.key))), one.earned])];
@@ -98,7 +99,7 @@ function markdown() {
     "", "## Marks by item", "", row(["Learner", ...items.map((item) => `${item.short} (${item.marks})`), "Total"]), row(Array(items.length + 2).fill("---")),
     ...list.map((one) => row([one.name, ...items.map((item) => value(mark(one, item.key))), `${one.earned}/${one.total}`])), ""];
   for (const one of list) {
-    lines.push(`## ${one.name}`, "", `${one.project} · ${one.stacks} · https://github.com/${one.repo} \`${one.commit}\` · ${one.percent}%, ${one.band}`, "",
+    lines.push(`## ${one.name}`, "", `${one.project} · ${one.stacks} · https://github.com/${one.repo} \`${one.branch}\` \`${one.commit}\` · ${one.percent}%, ${one.band}`, "",
       row(["Item", "Result", "Marks", "Why"]), row(Array(4).fill("---")),
       ...items.map((item) => { const entry = mark(one, item.key);
         return row([item.title, data.statuses[entry.status] || entry.status, entry.status === "na" ? "n/a" : `${entry.earned}/${entry.marks}`, entry.detail]); }), "");
@@ -121,7 +122,7 @@ def _options(values: list[str], everyone: str) -> str:
     )
 
 
-def toolbar(data: dict[str, Any]) -> str:
+def toolbar(data: dict[str, Any], icon: Callable[[str], str]) -> str:
     learners = data.get("learners") or []
     projects = sorted(
         {summary._project(data, str(one.get("project", ""))) for one in learners}
@@ -133,14 +134,14 @@ def toolbar(data: dict[str, Any]) -> str:
     ]
     return (
         '<div class="tools" role="search">'
-        '<input id="f-search" type="search" placeholder="Search names, repos or stacks" aria-label="Search">'
+        f'<label class="field">{icon("search")}<input id="f-search" type="search" placeholder="Search names, repos or stacks" aria-label="Search"></label>'
         f'<select id="f-project" aria-label="Project">{_options(projects, "Every project")}</select>'
         f'<select id="f-band" aria-label="Band">{_options(bands, "Every band")}</select>'
         '<select id="f-result" aria-label="Result"><option value="">Every result</option><option value="passed">Passed</option>'
         '<option value="not">Not passed yet</option><option value="stopped">Not fully checked</option></select>'
-        '<button type="button" id="f-reset">Clear</button>'
-        '<button type="button" class="main" id="x-excel">Download Excel</button>'
-        '<button type="button" id="x-markdown">Download Markdown</button>'
+        f'<button type="button" id="f-reset" data-tip="Clear every filter">{icon("close")}Clear</button>'
+        f'<button type="button" class="main" id="x-excel" data-tip="The learners shown now, as an Excel file">{icon("download")}Excel</button>'
+        f'<button type="button" id="x-markdown" data-tip="The learners shown now, as a Markdown file">{icon("download")}Markdown</button>'
         '<span class="count" id="f-count" aria-live="polite"></span></div>'
     )
 
@@ -173,6 +174,7 @@ def _learner(data: dict[str, Any], one: dict[str, Any]) -> dict[str, Any]:
         "stacks": ", ".join(str(part.get("stack")) for part in one.get("stacks") or []),
         "repo": one.get("repo", ""),
         "commit": one.get("commit", ""),
+        "branch": one.get("branch", ""),
         "earned": round(float(one.get("earned") or 0), 1),
         "total": round(float(one.get("total") or 0), 1),
         "percent": one.get("percent", 0),

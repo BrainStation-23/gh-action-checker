@@ -11,6 +11,14 @@
 *token*.txt
 *.secret
 credentials*.json
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+.npmrc
+.pypirc
+.netrc
+gitleaks-report*.json
 
 # AI assistants and agent tools: personal settings, local skills, caches and logs
 .claude/
@@ -77,3 +85,8 @@ scripts/SCOREBOARD.md
 
 # Kept (written by the workflow): SCOREBOARD.md, modules/*/SCOREBOARD.md, modules/*/scoreboard.csv,
 # modules/*/reports/*.md, modules/*/results/*.json.
+
+# Learner pages: scripts/summary.py writes one JSON per learner for trainer-reports/<module>/learner.html,
+# and with --static a page per learner. Both come from site.json, so they are written again, never kept.
+/trainer-reports/*/learners/*.json
+/trainer-reports/*/learners/*.html

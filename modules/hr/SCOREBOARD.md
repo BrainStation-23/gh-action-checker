@@ -2,31 +2,32 @@
 
 Projects: [project-1](projects/project-1/brief.md) Leave Management (about 2 hours) · [project-2](projects/project-2/brief.md) Recruitment (about 3 hours) · [project-3](projects/project-3/brief.md) Fleet Management with rule-based HR letters and a mobile API (about 3 hours)
 
-Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/50167265652)). ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not counted. Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
+Built by the `check-all` workflow. ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not counted. Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
 
-**Must pass** (Needed in full to pass.): AI-DLC and docs, BMAD, Lint, Unit tests, No secrets · **Good to have** (Never needed to pass; earns marks when it passes.): Dependencies and risky code, Code quality, Docker, SonarCloud
+**Must pass** (Needed in full to pass.): AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests, No secrets · **Good to have** (Never needed to pass; earns marks when it passes.): Dependencies and risky code, Code quality, Docker, SonarCloud
 
-| Person | Project | Level | Stack | Repo | Result | AI-DLC | BMAD | Lint | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Md. Mostafizur Rahman (BS2193)](reports/hr--md-mostafizur-rahman-bs2193.md) | Leave Management (about 2 hours) | - | node, react, playwright | [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `6cb6984` | ❌ needs AI-DLC and docs, Lint, No secrets | 🟡 15.7/20 | ✅ 5 | 🟡 10.6/15 | ✅ 20 | ❌ 0/5 | ❌ 0/10 | ✅ 15 | ✅ 5 | n/a | 71.3/95 | 75.1% | Good |
-| [Md Sefat Ahmed (BS2234) acme-leave](reports/hr--md-sefat-ahmed-bs2234-acme-leave.md) | Leave Management (about 2 hours) | - | node, react, playwright | [SeFatAhMed1848/acme-leave](https://github.com/SeFatAhMed1848/acme-leave) `496593d` | ❌ needs AI-DLC and docs, Lint, Unit tests | 🟡 11.4/20 | ✅ 5 | 🟡 12/15 | ❌ 0/20 | ✅ 5 | ✅ 10 | ✅ 15 | n/a | n/a | 58.4/90 | 64.9% | Fair |
-| [Md. Tareq Haider (BS1253)](reports/hr--md-tareq-haider-bs1253.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet | [TareqHaider93/FleetManagement](https://github.com/TareqHaider93/FleetManagement) `57f7330` | ❌ needs AI-DLC and docs, Lint, Unit tests, No secrets | 🟡 10/20 | ✅ 5 | 🟡 13/15 | ❌ 0/20 | ❌ 0/5 | 🟡 5/10 | 🟡 10/15 | ✅ 5 | n/a | 48/95 | 50.5% | Fair |
-| [Mahmudul Amin (BS1323)](reports/hr--mahmudul-amin-bs1323.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet, angular, playwright | [mahmudul-bs23/RMGHRModule](https://github.com/mahmudul-bs23/RMGHRModule) `4322a02` | ❌ needs AI-DLC and docs, BMAD, Lint, Unit tests | 🟡 10/20 | ❌ 0/5 | ❌ 0/15 | 🟡 6.7/20 | ✅ 5 | 🟡 5/10 | 🟡 11.2/15 | n/a | n/a | 37.9/90 | 42.1% | Needs work |
-| [Fuad Hasan (BS0848)](reports/hr--fuad-hasan-bs0848.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet, angular, playwright | [fuadwasi/AcmeLogistics_FleetnHR](https://github.com/fuadwasi/AcmeLogistics_FleetnHR) `980076b` | ❌ needs AI-DLC and docs, BMAD, Lint, Unit tests, No secrets | 🟡 15.7/20 | ❌ 0/5 | 🟡 9.6/15 | ❌ 0/20 | ❌ 0/5 | ❌ 0/10 | 🟡 7.5/15 | ✅ 5 | n/a | 37.8/95 | 39.8% | Needs work |
+| Person | Project | Level | Stack | Repo | Result | AI-DLC | BMAD | Lint | Arch | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [Md. Mostafizur Rahman (BS2193)](reports/hr--md-mostafizur-rahman-bs2193.md) | Leave Management (about 2 hours) | - | node, react, playwright | [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `6cb6984` | ❌ needs AI-DLC and docs, Lint, Architecture and implementation, No secrets | 🟡 10.9/15 | ✅ 5 | 🟡 7.1/10 | ⚠️ 0/15 | ✅ 20 | ❌ 0/5 | ❌ 0/10 | ✅ 10 | ✅ 5 | n/a | 58/100 | 58% | Fair |
+| [Md Sefat Ahmed (BS2234) acme-leave](reports/hr--md-sefat-ahmed-bs2234-acme-leave.md) | Leave Management (about 2 hours) | - | node, react, playwright | [SeFatAhMed1848/acme-leave](https://github.com/SeFatAhMed1848/acme-leave) `496593d` | ❌ needs AI-DLC and docs, Lint, Architecture and implementation, Unit tests | 🟡 6.8/15 | ✅ 5 | 🟡 8/10 | ⚠️ 0/15 | ❌ 0/20 | ✅ 5 | ✅ 10 | ✅ 10 | n/a | n/a | 44.8/100 | 44.8% | Needs work |
+| [Md. Tareq Haider (BS1253)](reports/hr--md-tareq-haider-bs1253.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet | [TareqHaider93/FleetManagement](https://github.com/TareqHaider93/FleetManagement) `57f7330` | ❌ needs AI-DLC and docs, Lint, Architecture and implementation, Unit tests, No secrets | 🟡 5.5/15 | ✅ 5 | 🟡 8.7/10 | ⚠️ 0/15 | ❌ 0/20 | ❌ 0/5 | 🟡 5/10 | 🟡 6.7/10 | ✅ 5 | n/a | 35.8/100 | 35.8% | Needs work |
+| [Mahmudul Amin (BS1323)](reports/hr--mahmudul-amin-bs1323.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet, angular, playwright | [mahmudul-bs23/RMGHRModule](https://github.com/mahmudul-bs23/RMGHRModule) `4322a02` | ❌ needs AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests | 🟡 5.5/15 | ❌ 0/5 | ❌ 0/10 | ⚠️ 0/15 | 🟡 6.7/20 | ✅ 5 | 🟡 5/10 | 🟡 7.5/10 | n/a | n/a | 29.6/100 | 29.6% | Needs work |
+| [Fuad Hasan (BS0848)](reports/hr--fuad-hasan-bs0848.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet, angular, playwright | [fuadwasi/AcmeLogistics_FleetnHR](https://github.com/fuadwasi/AcmeLogistics_FleetnHR) `980076b` | ❌ needs AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests, No secrets | 🟡 10.9/15 | ❌ 0/5 | 🟡 6.4/10 | ⚠️ 0/15 | ❌ 0/20 | ❌ 0/5 | ❌ 0/10 | 🟡 5/10 | ✅ 5 | n/a | 27.3/100 | 27.3% | Needs work |
 
 ## Checks overview
 
-Passed every must-pass item: **0 of 5** · average **54.5%** of the marks.
+Passed every must-pass item: **0 of 5** · average **39.1%** of the marks.
 
 | Item | Category | Marks | ✅ | 🟡 | ❌ | ⚠️ | n/a | Average earned |
 |---|---|---|---|---|---|---|---|---|
-| AI-DLC and docs | Must pass | 20 | 0 | 5 | 0 | 0 | 0 | 12.6 |
+| AI-DLC and docs | Must pass | 15 | 0 | 5 | 0 | 0 | 0 | 7.9 |
 | BMAD | Must pass | 5 | 3 | 0 | 2 | 0 | 0 | 3.0 |
-| Lint | Must pass | 15 | 0 | 4 | 1 | 0 | 0 | 9.0 |
+| Lint | Must pass | 10 | 0 | 4 | 1 | 0 | 0 | 6.0 |
+| Architecture and implementation | Must pass | 15 | 0 | 0 | 0 | 5 | 0 | 0.0 |
 | Unit tests | Must pass | 20 | 1 | 1 | 3 | 0 | 0 | 5.3 |
 | No secrets | Must pass | 5 | 2 | 0 | 3 | 0 | 0 | 2.0 |
 | Dependencies and risky code | Good to have | 10 | 1 | 2 | 2 | 0 | 0 | 4.0 |
-| Code quality | Good to have | 15 | 2 | 3 | 0 | 0 | 0 | 11.8 |
+| Code quality | Good to have | 10 | 2 | 3 | 0 | 0 | 0 | 7.8 |
 | Docker | Good to have | 5 | 3 | 0 | 0 | 0 | 2 | 5.0 |
 | SonarCloud | Good to have | 5 | 0 | 0 | 0 | 0 | 5 | 0.0 |
 

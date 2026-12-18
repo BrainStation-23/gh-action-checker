@@ -27,13 +27,15 @@ Each project is a brief, the way a product owner receives it: the business, what
 2. Use any database your stack supports well, and write why in the SRS.
 3. Create the database schema with migrations, and load invented seed data, so the app can be tried at once. *For example:* After the first start there is a manager, two employees and three leave requests.
 4. Start it with one command: docker compose up if you use Docker, and then the Dockerfile and compose file must build; otherwise the stack's usual commands, written in the README. *For example:* composer install, php artisan migrate --seed, php artisan serve
-5. Commit .env.example with every setting. Never commit .env, a password, a key or a token; old commits are scanned too.
-6. Sign-in where the brief has users: passwords stored hashed, each role allowed only its own actions, and every route checked on the server. *For example:* An employee calling a manager's approve endpoint gets 403.
-7. Check every input on the server and answer a clear error: 422 naming the bad fields, 401, 403, 404 or 409. Never a crash or a stack trace. *For example:* No end date: 422, naming end_date.
-8. Lists that can grow are paged and can be sorted or filtered as the brief asks. *For example:* GET /leave-requests?page=2&status=pending
-9. Store times in UTC and show them in the company's time zone.
-10. Logs never hold passwords, tokens or personal data.
-11. Keep the starter's .gitignore; it must cover .env and every AI tool folder. Put a .dockerignore beside each Dockerfile that covers .git and .env.
+5. The checker starts your project and calls it: your compose file (every service stays up and a published port answers), or each part's own start command listening on $PORT. A web or mobile part must build. An app that needs a database should ship a compose file. *For example:* npm start answers on $PORT at / or /health; npm run build passes for the web part.
+6. Keep the code in the layers your design draws: entry points (controllers or routes), logic (services) and data (repositories or models), in folders with those names, and name every part (api, web) in the design. *For example:* src/api/Controllers, src/api/Services, src/api/Repositories; the architecture diagram shows api, web and the database.
+7. Commit .env.example with every setting. Never commit .env, a password, a key or a token; old commits are scanned too.
+8. Sign-in where the brief has users: passwords stored hashed, each role allowed only its own actions, and every route checked on the server. *For example:* An employee calling a manager's approve endpoint gets 403.
+9. Check every input on the server and answer a clear error: 422 naming the bad fields, 401, 403, 404 or 409. Never a crash or a stack trace. *For example:* No end date: 422, naming end_date.
+10. Lists that can grow are paged and can be sorted or filtered as the brief asks. *For example:* GET /leave-requests?page=2&status=pending
+11. Store times in UTC and show them in the company's time zone.
+12. Logs never hold passwords, tokens or personal data.
+13. Keep the starter's .gitignore; it must cover .env and every AI tool folder. Put a .dockerignore beside each Dockerfile that covers .git and .env.
 
 ### Every HR project
 

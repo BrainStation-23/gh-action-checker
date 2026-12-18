@@ -3,7 +3,7 @@ description: Installs the toolchains a submission needs. Each input is a version
 
 inputs:
   node: { default: "", description: "Node.js version (React, Vue, Angular, React Native, Playwright)" }
-  dotnet: { default: "", description: ".NET SDK version" }
+  dotnet: { default: "", description: ".NET SDK versions, comma-separated" }
   php: { default: "", description: "PHP version (with Composer and PCOV)" }
   go: { default: "", description: "Go version" }
   rust: { default: "", description: "Rust toolchain" }
@@ -18,10 +18,22 @@ runs:
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.node }}
+    # A comma list (8.0.x,10.0.x) installs every SDK side by side, so a project on any of them restores and tests.
+    - if: inputs.dotnet != ''
+      id: dotnet
+      shell: bash
+      env:
+        VERSIONS: ${{ inputs.dotnet }}
+      run: |
+        {
+          echo 'list<<EOF'
+          tr ',' '\n' <<<"$VERSIONS" | sed 's/^ *//; s/ *$//' | grep .
+          echo EOF
+        } >> "$GITHUB_OUTPUT"
     - if: inputs.dotnet != ''
       uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
-        dotnet-version: ${{ inputs.dotnet }}
+        dotnet-version: ${{ steps.dotnet.outputs.list }}
     - if: inputs.php != ''
       uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
       with:

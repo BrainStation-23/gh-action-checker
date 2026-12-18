@@ -114,6 +114,17 @@ def _detail(item: Item) -> str:
     return ", ".join(parts)
 
 
+TIMED_OUT = 124
+
+
+def _timed_out(item: Item, command: str, step: str, start: float, timeout: float | None) -> Item:
+    """A step stopped by the time limit says nothing about the code: no result, to be re-run, never a fail."""
+    minutes = f"{timeout / 60:.0f} minutes" if timeout else "the time limit"
+    item.update(status="missing", step=step, seconds=round(time.time() - start),
+                detail=f"`{command}` stopped after {minutes}; re-run it")
+    return item
+
+
 def run_unit(unit: Unit, work: Path, env: dict[str, str], timeout: float | None) -> Item:
     item = _base(unit, work)
     if not unit.folder.is_relative_to(work) or not unit.folder.is_dir():
@@ -121,11 +132,15 @@ def run_unit(unit: Unit, work: Path, env: dict[str, str], timeout: float | None)
         return item
     start = time.time()
     code, _ = run_logged(unit.install, unit.folder, env, timeout)
+    if code == TIMED_OUT:
+        return _timed_out(item, unit.install, "install", start, timeout)
     if code != 0:
         item.update(step="install", detail=f"install failed: `{unit.install}` (exit {code})",
                     seconds=round(time.time() - start))
         return item
     code, output = run_logged(unit.test, unit.folder, env, timeout)
+    if code == TIMED_OUT:
+        return _timed_out(item, unit.test, "test", start, timeout)
     counts = test_report.counts_of(output, unit.folder, start)
     percent, _ = coverage.line_coverage(unit.folder)
     item.update(
@@ -159,10 +174,14 @@ def check_test(entry: Entry, work: Path) -> tuple[str, str, list[Item]]:
     items = [run_unit(unit, work, env, timeout) for unit in units(entry, work)]
     if not items:
         return "fail", "nothing to test (no stack, parts or test command)", items
+    if all(item["status"] == "missing" for item in items):
+        return "missing", "; ".join(str(item.get("detail")) for item in items), items
     good = sum(1 for item in items if item["status"] == "pass")
+    stopped = sum(1 for item in items if item["status"] == "missing")
     percent, files = coverage.line_coverage(work)
     shown = "no coverage report" if percent is None else f"coverage {percent}%"
-    summary = ", ".join(text for text in (f"{good}/{len(items)} part(s) passed", _totals(items), shown) if text)
+    passed_text = f"{good}/{len(items)} part(s) passed" + (f" ({stopped} did not finish, re-run)" if stopped else "")
+    summary = ", ".join(text for text in (passed_text, _totals(items), shown) if text)
     status = "pass" if good == len(items) else ("partial" if good else "fail")
     minimum = entry.settings.number("MIN_COVERAGE")
     if status == "pass" and minimum and (percent is None or percent < minimum):

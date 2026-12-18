@@ -14,6 +14,7 @@ MARKS = {"pass": "✅", "partial": "🟡", "fail": "❌", "na": "n/a", "missing"
 TITLES = {
     "aidlc": "AI-DLC, BMAD and docs",
     "lint": "Lint",
+    "architecture": "Architecture and implementation",
     "test": "Unit tests",
     "security": "Security",
     "docker": "Docker",
@@ -119,6 +120,7 @@ def learner_report(entry: Entry, status: dict[str, str], detail: dict[str, str],
     lines += _by_tool(results, "lint", "Lint by linter", "Full MegaLinter output: the `lint-report` artifact of the run.")
     lines += _by_tool(results, "security", "Security by tool")
     lines += _by_tool(results, "aidlc", "AI-DLC, BMAD and docs, item by item")
+    lines += _by_tool(results, "architecture", "Architecture and implementation, item by item")
     lines += _quality(results)
     for check in ("docker", "sonar"):
         if check in results:

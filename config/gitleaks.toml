@@ -1,0 +1,18 @@
+# Gitleaks rules for the checker: the default rules, minus matches that are never a learner's secret.
+[extend]
+useDefault = true
+
+# BMAD and AI-DLC tool files the rules require; their manifests hold file hashes.
+[[allowlists]]
+description = "Installed tool folders"
+paths = ['''(^|/)(_bmad|\.bmad-core|\.aidlc)/''']
+
+# A shortened placeholder such as "eyJhbGciOi..." or "<token>" is never a working secret.
+[[allowlists]]
+description = "Placeholders"
+regexes = ['''\.\.\.$''', '''^<[^>]*>$''']
+
+[[allowlists]]
+description = "Idempotency keys are request ids, not credentials"
+regexTarget = "line"
+regexes = ['''(?i)idempotency[-_]?key''']

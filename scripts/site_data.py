@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 import scoring
+import state
 import yaml
 from scoring import Mark, Summary
 from submissions import CHECKS, Entry, Module
@@ -67,6 +68,7 @@ def _learner(row: SiteRow) -> dict[str, Any]:
         "stacks": [{"stack": part["stack"], "path": part["path"]} for part in entry.parts],
         "repo": entry.repo,
         "commit": row.commit,
+        "branch": state.branch_of(entry),
         "passed": summary.passed,
         "needs": summary.needs,
         "should": summary.should,
