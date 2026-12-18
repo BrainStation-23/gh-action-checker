@@ -56,13 +56,23 @@ submissions:
   #   project: project-3
   #   track: code
 
-  # - name: Mohsina Tabassum Rifa (BS1704)
-  #   project: project-2
-  #   track: code
+  - name: Mohsina Tabassum Rifa (BS1704)
+    repo: mohsina-rifa/hr-recruitment-module
+    project: project-2
+    track: code
+    parts:
+      - { path: app, stack: django }
+      - { path: web, stack: alpinejs }
+      - { path: e2e, stack: playwright }
 
-  # - name: Mahmudul Hassan Mafi (BS2180)
-  #   project: project-1
-  #   track: code
+  - name: Mahmudul Hassan Mafi (BS2180)
+    repo: mafiulululu/acme-leave-management
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: node }
+      - { path: web, stack: react }
+      - { path: e2e, stack: playwright }
 
   - name: Md. Mostafizur Rahman (BS2193)
     repo: mostafiz2025/leave-management-system
