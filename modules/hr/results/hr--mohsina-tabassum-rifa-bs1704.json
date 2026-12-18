@@ -326,13 +326,13 @@
      "command": "make test",
      "counts": "",
      "coverage": null,
-     "detail": "`make test` exit 2; test count not read, 44s",
+     "detail": "`make test` exit 2; test count not read, 37s",
      "exit": 2,
      "failed": null,
      "name": "python, static, playwright (Makefile)",
      "passed": null,
      "path": ".",
-     "seconds": 44,
+     "seconds": 37,
      "skipped": null,
      "stack": "python, static, playwright",
      "status": "fail",
@@ -343,5 +343,7 @@
   }
  },
  "fingerprint": "ef362d6ad127aaaec3597aac347d47e9238e553a76beb5793471b0481f9f7702",
- "head": "9e972e7d5763f9f173b9fcb0d4b80d64e08dafaa"
+ "head": "9e972e7d5763f9f173b9fcb0d4b80d64e08dafaa",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
+ "sources": {}
 }
