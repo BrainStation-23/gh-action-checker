@@ -173,414 +173,9 @@
    }
   ]
  },
- "updated": "2026-12-19T21:35:00Z",
- "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/50539874849",
+ "updated": "2026-12-20T21:51:17Z",
+ "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/50681849414",
  "learners": [
-  {
-   "id": "hr--md-mostafizur-rahman-bs2193",
-   "name": "Md. Mostafizur Rahman (BS2193)",
-   "project": "project-1",
-   "level": "",
-   "track": "code",
-   "stacks": [
-    {
-     "stack": "node",
-     "path": "api"
-    },
-    {
-     "stack": "react",
-     "path": "web"
-    },
-    {
-     "stack": "playwright",
-     "path": "e2e"
-    }
-   ],
-   "repo": "mostafiz2025/leave-management-system",
-   "commit": "6cb6984",
-   "branch": "main",
-   "passed": false,
-   "needs": [
-    "AI-DLC and docs",
-    "Lint",
-    "Architecture and implementation"
-   ],
-   "should": [],
-   "earned": 76.77,
-   "total": 100.0,
-   "percent": 76.8,
-   "band": "Good",
-   "marks": [
-    {
-     "key": "aidlc",
-     "status": "partial",
-     "share": 0.8182,
-     "earned": 12.27,
-     "marks": 15.0,
-     "detail": "AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills"
-    },
-    {
-     "key": "bmad",
-     "status": "pass",
-     "share": 1.0,
-     "earned": 5.0,
-     "marks": 5.0,
-     "detail": "installed in _bmad/, agent named in 7 business doc(s)"
-    },
-    {
-     "key": "lint",
-     "status": "partial",
-     "share": 0.75,
-     "earned": 7.5,
-     "marks": 10.0,
-     "detail": "12/16 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), TYPESCRIPT_STANDARD (1)"
-    },
-    {
-     "key": "architecture",
-     "status": "partial",
-     "share": 0.8,
-     "earned": 12.0,
-     "marks": 15.0,
-     "detail": "4/5 passed; runs: docker-compose.yml: docker compose up (exit 1); not running: api, web"
-    },
-    {
-     "key": "test",
-     "status": "pass",
-     "share": 1.0,
-     "earned": 20.0,
-     "marks": 20.0,
-     "detail": "1/1 part(s) passed, 25 passed, 0 failed, 0 skipped, coverage 91.1% from 4 report(s)"
-    },
-    {
-     "key": "secrets",
-     "status": "pass",
-     "share": 1.0,
-     "earned": 5.0,
-     "marks": 5.0,
-     "detail": "no secrets in the whole git history"
-    },
-    {
-     "key": "vulnerabilities",
-     "status": "fail",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 10.0,
-     "detail": "trivy: found fixable HIGH,CRITICAL dependency and config issues; semgrep: found risky code patterns"
-    },
-    {
-     "key": "quality",
-     "status": "pass",
-     "share": 1.0,
-     "earned": 10.0,
-     "marks": 10.0,
-     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.3% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
-    },
-    {
-     "key": "docker",
-     "status": "pass",
-     "share": 1.0,
-     "earned": 5.0,
-     "marks": 5.0,
-     "detail": "dockerized: docker-compose.yml is valid and builds"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
-    }
-   ],
-   "checks": {
-    "aidlc": {
-     "status": "fail",
-     "detail": "13/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
-     "items": [
-      {
-       "detail": "aidlc-docs/ found",
-       "name": "aidlc-docs folder",
-       "status": "pass"
-      },
-      {
-       "detail": "missing: construction/build-and-test/build-and-test-summary.md",
-       "name": "AI-DLC files",
-       "status": "fail"
-      },
-      {
-       "detail": "installed in _bmad/, agent named in 7 business doc(s)",
-       "name": "BMAD",
-       "status": "pass"
-      },
-      {
-       "detail": "aidlc-state.md shows progress",
-       "name": "state file",
-       "status": "pass"
-      },
-      {
-       "detail": "aidlc-docs/inception/requirements/requirement-clarification-questions.md, aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
-       "name": "requirements",
-       "status": "pass"
-      },
-      {
-       "detail": "4 question file(s), every answer filled",
-       "name": "questions answered",
-       "status": "pass"
-      },
-      {
-       "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/plans/application-design-plan.md, aidlc-docs/inception/plans/execution-plan.md",
-       "name": "design or plan",
-       "status": "pass"
-      },
-      {
-       "detail": "architecture and data model headings found",
-       "name": "design sections",
-       "status": "pass"
-      },
-      {
-       "detail": "17 stories, 82 Given/When/Then criteria",
-       "name": "stories and acceptance criteria",
-       "status": "pass"
-      },
-      {
-       "detail": "architecture, data-model drawn",
-       "name": "diagrams",
-       "status": "pass"
-      },
-      {
-       "detail": "aidlc-docs/construction/plans/leave-management-code-generation-plan.md",
-       "name": "construction records",
-       "status": "pass"
-      },
-      {
-       "detail": "audit.md found",
-       "name": "audit log",
-       "status": "pass"
-      },
-      {
-       "detail": "750 words, setup, usage and tests covered",
-       "name": "README",
-       "status": "pass"
-      },
-      {
-       "detail": ".gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
-       "name": "ignore files",
-       "status": "fail"
-      },
-      {
-       "detail": "docs/api/openapi.yaml",
-       "name": "API docs",
-       "status": "pass"
-      }
-     ]
-    },
-    "lint": {
-     "status": "partial",
-     "detail": "12/16 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1), TYPESCRIPT_STANDARD (1)",
-     "items": [
-      {
-       "detail": "1 error(s) in 2 file(s)",
-       "errors": 1,
-       "name": "API_SPECTRAL",
-       "status": "fail"
-      },
-      {
-       "detail": "2 warning(s), not blocking in 2 file(s)",
-       "errors": 0,
-       "name": "BASH_EXEC",
-       "status": "pass"
-      },
-      {
-       "detail": "0 error(s) in 2 file(s)",
-       "errors": 0,
-       "name": "BASH_SHELLCHECK",
-       "status": "pass"
-      },
-      {
-       "detail": "0 error(s) in 2 file(s)",
-       "errors": 0,
-       "name": "BASH_SHFMT",
-       "status": "pass"
-      },
-      {
-       "detail": "96 error(s) in 1 file(s)",
-       "errors": 96,
-       "name": "CSS_STYLELINT",
-       "status": "fail"
-      },
-      {
-       "detail": "1 error(s) in 3 file(s)",
-       "errors": 1,
-       "name": "DOCKERFILE_HADOLINT",
-       "status": "fail"
-      },
-      {
-       "detail": "0 error(s) in 12 file(s)",
-       "errors": 0,
-       "name": "JSON_JSONLINT",
-       "status": "pass"
-      },
-      {
-       "detail": "1 warning(s), not blocking in 12 file(s)",
-       "errors": 0,
-       "name": "JSON_PRETTIER",
-       "status": "pass"
-      },
-      {
-       "detail": "0 error(s) in 12 file(s)",
-       "errors": 0,
-       "name": "JSON_V8R",
-       "status": "pass"
-      },
-      {
-       "detail": "1 warning(s), not blocking in 1 file(s)",
-       "errors": 0,
-       "name": "MARKDOWN_MARKDOWNLINT",
-       "status": "pass"
-      },
-      {
-       "detail": "1 warning(s), not blocking in 1 file(s)",
-       "errors": 0,
-       "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
-       "status": "pass"
-      },
-      {
-       "detail": "0 error(s)",
-       "errors": 0,
-       "name": "REPOSITORY_GIT_DIFF",
-       "status": "pass"
-      },
-      {
-       "detail": "1 error(s) in 84 file(s)",
-       "errors": 1,
-       "name": "TYPESCRIPT_STANDARD",
-       "status": "fail"
-      },
-      {
-       "detail": "1 warning(s), not blocking in 3 file(s)",
-       "errors": 0,
-       "name": "YAML_PRETTIER",
-       "status": "pass"
-      },
-      {
-       "detail": "0 error(s) in 3 file(s)",
-       "errors": 0,
-       "name": "YAML_V8R",
-       "status": "pass"
-      },
-      {
-       "detail": "0 error(s) in 3 file(s)",
-       "errors": 0,
-       "name": "YAML_YAMLLINT",
-       "status": "pass"
-      }
-     ]
-    },
-    "architecture": {
-     "status": "partial",
-     "detail": "4/5 passed; runs: docker-compose.yml: docker compose up (exit 1); not running: api, web",
-     "items": [
-      {
-       "detail": "architecture and data model headings found; architecture, data-model drawn",
-       "name": "architecture document",
-       "status": "pass"
-      },
-      {
-       "detail": "3 part(s) present, with code, named in the design",
-       "name": "parts match the design",
-       "status": "pass"
-      },
-      {
-       "detail": "found: entry points, logic, data",
-       "name": "layers: node (api)",
-       "status": "pass"
-      },
-      {
-       "detail": "docs/api/openapi.yaml",
-       "name": "API docs",
-       "status": "pass"
-      },
-      {
-       "detail": "docker compose up (exit 1); not running: api, web",
-       "name": "runs: docker-compose.yml",
-       "status": "fail"
-      }
-     ]
-    },
-    "test": {
-     "status": "pass",
-     "detail": "1/1 part(s) passed, 25 passed, 0 failed, 0 skipped, coverage 91.1% from 4 report(s)",
-     "items": [
-      {
-       "command": "make test",
-       "counts": "25 passed, 0 failed, 0 skipped",
-       "coverage": 91.1,
-       "detail": "25 passed, 0 failed, 0 skipped, coverage 91.1%, 226s",
-       "exit": 0,
-       "failed": 0,
-       "name": "node, react, playwright (Makefile)",
-       "passed": 25,
-       "path": ".",
-       "seconds": 226,
-       "skipped": 0,
-       "stack": "node, react, playwright",
-       "status": "pass",
-       "step": "test"
-      }
-     ]
-    },
-    "security": {
-     "status": "partial",
-     "detail": "found by trivy, semgrep; clean: gitleaks",
-     "items": [
-      {
-       "detail": "no secrets in the whole git history",
-       "name": "gitleaks",
-       "status": "pass"
-      },
-      {
-       "detail": "found fixable HIGH,CRITICAL dependency and config issues",
-       "name": "trivy",
-       "status": "fail"
-      },
-      {
-       "detail": "found risky code patterns",
-       "name": "semgrep",
-       "status": "fail"
-      }
-     ]
-    },
-    "docker": {
-     "status": "pass",
-     "detail": "dockerized: docker-compose.yml is valid and builds",
-     "items": []
-    },
-    "quality": {
-     "status": "pass",
-     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.3% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)",
-     "items": []
-    },
-    "sonar": {
-     "status": "na",
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)",
-     "items": []
-    }
-   },
-   "quality_parts": {
-    "complexity": {
-     "status": "pass",
-     "detail": "0 function(s) above complexity 15 (allowed 5)"
-    },
-    "duplication": {
-     "status": "pass",
-     "detail": "0.3% duplicated lines (allowed 5%)"
-    },
-    "codeql-javascript-typescript": {
-     "status": "pass",
-     "detail": "0 error(s), 0 warning(s), 0 note(s)"
-    }
-   }
-  },
   {
    "id": "hr--mahmudul-hassan-mafi-bs2180",
    "name": "Mahmudul Hassan Mafi (BS2180)",
@@ -1396,6 +991,293 @@
     "codeql-javascript-typescript": {
      "status": "pass",
      "detail": "0 error(s), 10 warning(s), 0 note(s)"
+    }
+   }
+  },
+  {
+   "id": "hr--md-mostafizur-rahman-bs2193",
+   "name": "Md. Mostafizur Rahman (BS2193)",
+   "project": "project-1",
+   "level": "",
+   "track": "code",
+   "stacks": [
+    {
+     "stack": "node",
+     "path": "api"
+    },
+    {
+     "stack": "react",
+     "path": "web"
+    },
+    {
+     "stack": "playwright",
+     "path": "e2e"
+    }
+   ],
+   "repo": "mostafiz2025/leave-management-system",
+   "commit": "03003ae",
+   "branch": "main",
+   "passed": false,
+   "needs": [
+    "AI-DLC and docs",
+    "Architecture and implementation",
+    "Unit tests"
+   ],
+   "should": [],
+   "earned": 35.0,
+   "total": 100.0,
+   "percent": 35.0,
+   "band": "Needs work",
+   "marks": [
+    {
+     "key": "aidlc",
+     "status": "fail",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 15.0,
+     "detail": "aidlc-docs folder: no aidlc-docs/ at the repo root; README: no heading for: setup, usage, test; starter template lines (<...>) left; ignore files: no .gitignore at the repo root"
+    },
+    {
+     "key": "bmad",
+     "status": "na",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 5.0,
+     "detail": "BMAD not run"
+    },
+    {
+     "key": "lint",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 10.0,
+     "marks": 10.0,
+     "detail": "3/3 linter(s) clean (flavor javascript)"
+    },
+    {
+     "key": "architecture",
+     "status": "fail",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 15.0,
+     "detail": "0/7 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/); parts match the design: node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with; layers: node (api): folder missing; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml); runs: node (api): folder missing; runs: react (web): folder missing; runs: playwright (e2e): folder missing"
+    },
+    {
+     "key": "test",
+     "status": "fail",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 20.0,
+     "detail": "0/3 part(s) passed, no coverage report"
+    },
+    {
+     "key": "secrets",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "no secrets in the whole git history"
+    },
+    {
+     "key": "vulnerabilities",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 10.0,
+     "marks": 10.0,
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues; no risky code patterns"
+    },
+    {
+     "key": "quality",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 10.0,
+     "marks": 10.0,
+     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.0% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
+    },
+    {
+     "key": "docker",
+     "status": "na",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 5.0,
+     "detail": "not dockerized (runs without Docker)"
+    },
+    {
+     "key": "sonar",
+     "status": "na",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 5.0,
+     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
+    }
+   ],
+   "checks": {
+    "aidlc": {
+     "status": "fail",
+     "detail": "0/4 passed; aidlc-docs folder: no aidlc-docs/ at the repo root; README: no heading for: setup, usage, test; starter template lines (<...>) left; ignore files: no .gitignore at the repo root; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+     "items": [
+      {
+       "name": "aidlc-docs folder",
+       "status": "fail",
+       "detail": "no aidlc-docs/ at the repo root"
+      },
+      {
+       "name": "README",
+       "status": "fail",
+       "detail": "no heading for: setup, usage, test; starter template lines (<...>) left"
+      },
+      {
+       "name": "ignore files",
+       "status": "fail",
+       "detail": "no .gitignore at the repo root"
+      },
+      {
+       "name": "API docs",
+       "status": "fail",
+       "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)"
+      }
+     ]
+    },
+    "lint": {
+     "status": "pass",
+     "detail": "3/3 linter(s) clean (flavor javascript)",
+     "items": [
+      {
+       "name": "MARKDOWN_MARKDOWNLINT",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 1 file(s)"
+      },
+      {
+       "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+       "status": "pass",
+       "errors": 0,
+       "detail": "1 warning(s), not blocking in 1 file(s)"
+      },
+      {
+       "name": "REPOSITORY_GIT_DIFF",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s)"
+      }
+     ]
+    },
+    "architecture": {
+     "status": "fail",
+     "detail": "0/7 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/); parts match the design: node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with; layers: node (api): folder missing; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml); runs: node (api): folder missing; runs: react (web): folder missing; runs: playwright (e2e): folder missing",
+     "items": [
+      {
+       "name": "architecture document",
+       "status": "fail",
+       "detail": "no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/)"
+      },
+      {
+       "name": "parts match the design",
+       "status": "fail",
+       "detail": "node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with"
+      },
+      {
+       "name": "layers: node (api)",
+       "status": "fail",
+       "detail": "folder missing"
+      },
+      {
+       "name": "API docs",
+       "status": "fail",
+       "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)"
+      },
+      {
+       "name": "runs: node (api)",
+       "status": "fail",
+       "detail": "folder missing"
+      },
+      {
+       "name": "runs: react (web)",
+       "status": "fail",
+       "detail": "folder missing"
+      },
+      {
+       "name": "runs: playwright (e2e)",
+       "status": "fail",
+       "detail": "folder missing"
+      }
+     ]
+    },
+    "test": {
+     "status": "fail",
+     "detail": "0/3 part(s) passed, no coverage report",
+     "items": [
+      {
+       "name": "node (api)",
+       "stack": "node",
+       "path": "api",
+       "status": "fail",
+       "detail": "folder api not found in the repo"
+      },
+      {
+       "name": "react (web)",
+       "stack": "react",
+       "path": "web",
+       "status": "fail",
+       "detail": "folder web not found in the repo"
+      },
+      {
+       "name": "playwright (e2e)",
+       "stack": "playwright",
+       "path": "e2e",
+       "status": "fail",
+       "detail": "folder e2e not found in the repo"
+      }
+     ]
+    },
+    "security": {
+     "status": "pass",
+     "detail": "clean: gitleaks, trivy, semgrep",
+     "items": [
+      {
+       "name": "gitleaks",
+       "status": "pass",
+       "detail": "no secrets in the whole git history"
+      },
+      {
+       "name": "trivy",
+       "status": "pass",
+       "detail": "no fixable HIGH,CRITICAL dependency and config issues"
+      },
+      {
+       "name": "semgrep",
+       "status": "pass",
+       "detail": "no risky code patterns"
+      }
+     ]
+    },
+    "docker": {
+     "status": "na",
+     "detail": "not dockerized (runs without Docker)",
+     "items": []
+    },
+    "quality": {
+     "status": "pass",
+     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.0% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)",
+     "items": []
+    },
+    "sonar": {
+     "status": "na",
+     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)",
+     "items": []
+    }
+   },
+   "quality_parts": {
+    "complexity": {
+     "status": "pass",
+     "detail": "0 function(s) above complexity 15 (allowed 5)"
+    },
+    "duplication": {
+     "status": "pass",
+     "detail": "0.0% duplicated lines (allowed 5%)"
+    },
+    "codeql-javascript-typescript": {
+     "status": "pass",
+     "detail": "0 error(s), 0 warning(s), 0 note(s)"
     }
    }
   },
@@ -2445,7 +2327,7 @@
        "status": "fail",
        "step": "install",
        "detail": "install failed: `dotnet restore` (exit 1)",
-       "seconds": 7
+       "seconds": 6
       },
       {
        "name": "angular (web)",
@@ -2456,12 +2338,12 @@
        "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
        "exit": 0,
        "coverage": null,
-       "seconds": 33,
+       "seconds": 27,
        "counts": "1 passed, 0 failed, 0 skipped",
        "passed": 1,
        "failed": 0,
        "skipped": 0,
-       "detail": "1 passed, 0 failed, 0 skipped, 33s"
+       "detail": "1 passed, 0 failed, 0 skipped, 27s"
       },
       {
        "name": "playwright (e2e)",
@@ -2472,12 +2354,12 @@
        "command": "npx playwright test",
        "exit": 1,
        "coverage": null,
-       "seconds": 31,
+       "seconds": 21,
        "counts": "",
        "passed": null,
        "failed": null,
        "skipped": null,
-       "detail": "`npx playwright test` exit 1; test count not read, 31s"
+       "detail": "`npx playwright test` exit 1; test count not read, 21s"
       }
      ]
     },
