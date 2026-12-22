@@ -84,7 +84,7 @@
   },
   "architecture": {
    "commit": "57f7330",
-   "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+   "detail": "4/5 passed; runs: docker-compose.yml: docker compose up (exit 1); not running: api, db, test",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -107,12 +107,12 @@
      "status": "pass"
     },
     {
-     "detail": "not started yet; the next check run starts the project",
-     "name": "runs",
-     "status": "missing"
+     "detail": "docker compose up (exit 1); not running: api, db, test",
+     "name": "runs: docker-compose.yml",
+     "status": "fail"
     }
    ],
-   "status": "missing"
+   "status": "partial"
   },
   "codeql-csharp": {
    "commit": "57f7330",
@@ -271,5 +271,7 @@
   }
  },
  "fingerprint": "31afb02b4a03d116050fd5f6ec90ca16c308233dc49537e7f8e0535d97ead1f3",
- "head": "57f73300a078e19d389bb692f0f823d696f36c2c"
+ "head": "57f73300a078e19d389bb692f0f823d696f36c2c",
+ "recheck": "architecture",
+ "sources": {}
 }

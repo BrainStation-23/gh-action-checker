@@ -84,7 +84,7 @@
   },
   "architecture": {
    "commit": "4322a02",
-   "detail": "4/5 passed; runs: not started yet; the next check run starts the project",
+   "detail": "5/6 passed; runs: dotnet (api): install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403: [/home/runner/work/gh-action-checker/gh-actio",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -107,12 +107,17 @@
      "status": "pass"
     },
     {
-     "detail": "not started yet; the next check run starts the project",
-     "name": "runs",
-     "status": "missing"
+     "detail": "install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403:  [/home/runner/work/gh-action-checker/gh-actio",
+     "name": "runs: dotnet (api)",
+     "status": "fail"
+    },
+    {
+     "detail": "builds (`npx ng build`)",
+     "name": "runs: angular (web)",
+     "status": "pass"
     }
    ],
-   "status": "missing"
+   "status": "partial"
   },
   "codeql-csharp": {
    "commit": "4322a02",
@@ -223,5 +228,7 @@
   }
  },
  "fingerprint": "1d81c2d1637510144cfdf6a5b93ae87f6c336f9f1acef36c0431c43401acda36",
- "head": "4322a02a067242de2d699a2b4667ec1286cb80a8"
+ "head": "4322a02a067242de2d699a2b4667ec1286cb80a8",
+ "recheck": "architecture",
+ "sources": {}
 }
