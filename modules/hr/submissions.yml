@@ -63,6 +63,7 @@ submissions:
 
   - name: Kashfia Jashim (BS1315)
     repo: JKashfia/acme-fleet-hr
+    recheck: true
     project: project-3
     track: code
     stack: python
@@ -107,6 +108,7 @@ submissions:
 
   - name: Md Minhazur Rahman
     repo: minhazur-rahman250/hr-leave-project
+    recheck: true
     project: project-1
     track: code
     parts:
