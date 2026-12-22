@@ -61,9 +61,11 @@ submissions:
       - { path: web, stack: angular }
       - { path: e2e, stack: playwright }
 
-  # - name: Kashfia Jashim (BS1315)
-  #   project: project-3
-  #   track: code
+  - name: Kashfia Jashim (BS1315)
+    repo: JKashfia/acme-fleet-hr
+    project: project-3
+    track: code
+    stack: python
 
   - name: Mohsina Tabassum Rifa (BS1704)
     repo: mohsina-rifa/hr-recruitment-module
@@ -96,6 +98,15 @@ submissions:
 
   - name: Md Sefat Ahmed (BS2234) acme-leave
     repo: SeFatAhMed1848/acme-leave
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: node }
+      - { path: web, stack: react }
+      - { path: e2e, stack: playwright }
+
+  - name: Md Minhazur Rahman
+    repo: minhazur-rahman250/hr-leave-project
     project: project-1
     track: code
     parts:
