@@ -2,14 +2,15 @@
 // about one mark; it takes its colour when it passes the item that scored it. Pointing at a learner, an item or a
 // ribbon quiets the rest and tells `onFocus`, so the figures around the diagram can follow.
 (() => {
-const { avatar, average, bandTone, bands, calm, el, glyph, itemGlyph, items, markOf, number, plural, state } = window.gac;
+const { avatar, average, bandTone, bands, calm, createDots, el, glyph, itemGlyph, items, markOf, number, plural, state } = window.gac;
 const MOST_FACES = 12;
 const MOST_DOTS = 1300;
-// To stay light on the processor: at most 30 drawings a second while dots only drift, and they rest when nobody has
-// touched the page for a while.
-const DRIFT_GAP = 32;
-const REST_AFTER = 20000;
-const LAP = 15000;
+// To stay light: at most 60 frames a second on faster screens and none while the page scrolls. The dots move while the
+// figure is being looked at (it came into view, or the pointer is on it), then slow down and rest.
+const FRAME_GAP = 14;
+const SCROLL_REST = 140;
+const REST_AFTER = 10000;
+const SLOW_DOWN = 1200;
 const GAP = 10;
 const BAR = 4;
 const OUTCOMES = ["earned", "lost"];
@@ -40,22 +41,25 @@ function column(sizes, height) {
 const take = (block, value) => { const top = block.top + block.used; block.used += value * block.scale; return [top, value * block.scale]; };
 
 function build(host) {
+  const still = el("canvas", { "aria-hidden": "true" });
   const canvas = el("canvas", { "aria-hidden": "true" });
   const note = el("div", { class: "flow-tip", role: "status" });
   const nodes = el("div", { class: "flow-nodes" });
-  host.replaceChildren(canvas, nodes, note);
-  const still = document.createElement("canvas");
-  const flow = { host, canvas, note, nodes, still, pen: canvas.getContext("2d"), focus: null, level: new Map(), clock: 0, last: 0, frame: 0, seen: true, paused: false };
+  host.replaceChildren(still, canvas, nodes, note);
+  const flow = { host, canvas, note, nodes, still, dots: createDots(canvas), focus: null, level: new Map(), clock: 0, last: 0, frame: 0, seen: true, paused: false };
   new ResizeObserver(() => { if (flow.data && host.clientWidth !== flow.width) place(flow); }).observe(host);
   flow.touched = performance.now();
-  for (const kind of ["pointermove", "scroll", "keydown"]) {
-    addEventListener(kind, () => {
-      const rested = performance.now() - flow.touched >= REST_AFTER;
-      flow.touched = performance.now();
-      if (rested) wake(flow);
-    }, { passive: true });
-  }
-  new IntersectionObserver(([entry]) => { flow.seen = entry.isIntersecting; wake(flow); }).observe(host);
+  const touch = () => { flow.touched = performance.now(); wake(flow); };
+  for (const kind of ["pointermove", "focusin"]) host.addEventListener(kind, touch, { passive: true });
+  let scrolled = 0;
+  addEventListener("scroll", () => {
+    flow.scrolling = true;
+    clearTimeout(scrolled);
+    scrolled = setTimeout(() => { flow.scrolling = false; if (flow.seen) touch(); }, SCROLL_REST);
+  }, { passive: true });
+  canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); flow.gone = true; });
+  canvas.addEventListener("webglcontextrestored", () => { flow.gone = false; flow.dots.again(); colours(flow); flow.settled = false; wake(flow); });
+  new IntersectionObserver(([entry]) => { flow.seen = entry.isIntersecting; if (flow.seen) touch(); }, { threshold: 0.12 }).observe(host);
   new MutationObserver(() => { colours(flow); flow.settled = false; wake(flow); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   canvas.addEventListener("pointermove", (event) => pointAt(flow, event));
   canvas.addEventListener("pointerleave", () => focus(flow, null));
@@ -67,6 +71,7 @@ function colours(flow) {
   const css = getComputedStyle(document.documentElement);
   const read = (name) => css.getPropertyValue(name).trim();
   flow.ink = { plain: read("--flow-plain"), earned: read("--pass-fill"), lost: read("--fail-fill"), bar: read("--ink") };
+  flow.dots.colours(flow.ink);
 }
 
 function measure(learners, list) {
@@ -87,7 +92,9 @@ function place(flow) {
   const small = width < 620;
   const height = flow.height = Math.max(small ? 470 : 430, from.length * (small ? 58 : 48), list.length * 36);
   const ratio = Math.min(1.5, window.devicePixelRatio || 1);
-  for (const sheet of [flow.canvas, flow.still]) { sheet.width = width * ratio; sheet.height = height * ratio; sheet.getContext("2d").setTransform(ratio, 0, 0, ratio, 0, 0); }
+  flow.still.width = width * ratio;
+  flow.still.height = height * ratio;
+  flow.still.getContext("2d").setTransform(ratio, 0, 0, ratio, 0, 0);
   flow.host.style.setProperty("--flow-h", `${height}px`);
   const side = small ? [58, 62] : [Math.min(230, width * 0.22), 128];
   const x = flow.x = [side[0], side[0] + (width - side[0] - side[1]) * 0.46, width - side[1]];
@@ -102,17 +109,19 @@ function place(flow) {
   for (const outcome of OUTCOMES) for (const piece of pieces) if (piece.outcome === outcome) piece.b = take(middle[piece.at], piece.value);
   for (let at = 0; at < list.length; at += 1) for (const piece of pieces) if (piece.at === at) piece.c = take(right[OUTCOMES.indexOf(piece.outcome)], piece.value);
   flow.ribbons = pieces.filter((piece) => piece.value > 0);
+  for (const ribbon of flow.ribbons) Object.assign(ribbon, { early: band(x[0], x[1], ribbon.a, ribbon.b), late: band(x[1], x[2], ribbon.b, ribbon.c) });
   const density = Math.min(1, MOST_DOTS / (all.earned + all.lost || 1));
   const each = Math.round(1 / density);
   document.getElementById("flow-note").textContent = `Each dot is about ${each === 1 ? "one mark" : `${each} marks`}. Point at a learner or an item to follow it.`;
-  flow.dots = [];
+  const dots = [];
   for (const ribbon of flow.ribbons) {
     const count = Math.round(ribbon.value * density);
     for (let step = 0; step < count; step += 1) {
-      const seed = flow.dots.length + 1;
-      flow.dots.push({ ribbon, lane: (step + 0.5) / count, phase: spread(seed), pace: 0.85 + spread(seed * 7) * 0.3 });
+      const seed = dots.length + 1;
+      dots.push({ ribbon, lane: (step + 0.5) / count, phase: spread(seed), pace: 0.85 + spread(seed * 7) * 0.3 });
     }
   }
+  flow.dots.load({ dots, x, width, height, ratio });
   flow.bars = [[x[0] - BAR, left, from], [x[1] - BAR / 2, middle, list], [x[2], right, OUTCOMES]];
   labels(flow, left, middle, right, all);
   colours(flow);
@@ -164,25 +173,28 @@ function focus(flow, target, point) {
     flow.onFocus(target ? { ...target, ...near.reduce((sum, ribbon) => ({ ...sum, [ribbon.outcome]: sum[ribbon.outcome] + ribbon.value }), { earned: 0, lost: 0 }) } : null);
     wake(flow);
   }
-  tip(flow, target, point);
+  tip(flow, target, point, same);
 }
 
-function tip(flow, target, point) {
+function tip(flow, target, point, same) {
   flow.note.classList.toggle("on", Boolean(target && point));
   if (!target || !point) return;
+  if (!same || !flow.wide) fillTip(flow, target);
+  flow.note.style.transform = `translate(${Math.max(4, Math.min(flow.width - flow.wide - 4, point.x + 16))}px, ${Math.max(4, point.y - 84)}px)`;
+}
+
+function fillTip(flow, target) {
   const near = flow.ribbons.filter((ribbon) => inFocus(ribbon, { source: target.source, item: target.item }));
   const earned = near.reduce((sum, ribbon) => sum + (ribbon.outcome === "earned" ? ribbon.value : 0), 0);
   const total = near.reduce((sum, ribbon) => sum + ribbon.value, 0);
   flow.note.replaceChildren(el("span", { text: [target.source?.title, target.item?.title].filter(Boolean).join(", ") }),
     el("b", { text: `${number(earned)} of ${number(total)} marks` }), el("span", { text: total - earned > 0.05 ? `${number(total - earned)} lost` : "Nothing lost" }));
-  const wide = flow.note.offsetWidth;
-  flow.note.style.transform = `translate(${Math.max(4, Math.min(flow.width - wide - 4, point.x + 16))}px, ${Math.max(4, point.y - 84)}px)`;
+  flow.wide = flow.note.offsetWidth;
 }
 
 /* The ribbon under the pointer, or none. */
 function pointAt(flow, event) {
-  const box = flow.canvas.getBoundingClientRect();
-  const point = { x: event.clientX - box.left, y: event.clientY - box.top };
+  const point = { x: event.offsetX, y: event.offsetY };
   const [first, second, third] = flow.x;
   const early = point.x < second;
   if (point.x < first || point.x > third) { focus(flow, null); return; }
@@ -199,18 +211,18 @@ function pointAt(flow, event) {
 }
 
 function wake(flow) {
-  if (!flow.frame && flow.seen && flow.data) flow.frame = requestAnimationFrame((now) => { flow.last = now; draw(flow, now); });
+  if (!flow.frame && flow.seen && flow.data) flow.frame = requestAnimationFrame((now) => { flow.last = now - FRAME_GAP; draw(flow, now); });
 }
 
 const STEPS = 18;
-function band(pen, x0, x1, start, end) {
-  pen.beginPath();
+function band(x0, x1, start, end) {
+  const pen = new Path2D();
   for (let step = 0; step <= STEPS; step += 1) pen.lineTo(x0 + (x1 - x0) * step / STEPS, start[0] + (end[0] - start[0]) * smooth(step / STEPS));
   for (let step = STEPS; step >= 0; step -= 1) pen.lineTo(x0 + (x1 - x0) * step / STEPS, start[0] + start[1] + (end[0] + end[1] - start[0] - start[1]) * smooth(step / STEPS));
-  pen.fill();
+  return pen;
 }
 
-/* The ribbons change only while the focus fades, so they are kept on a sheet of their own. */
+/* The ribbons change only while the focus fades, so they lie on a sheet of their own under the dots. */
 function drawRibbons(flow) {
   const pen = flow.still.getContext("2d");
   pen.clearRect(0, 0, flow.width, flow.height);
@@ -222,10 +234,10 @@ function drawRibbons(flow) {
     moving ||= ribbon.light !== goal;
     pen.globalAlpha = ribbon.light * 0.09;
     pen.fillStyle = flow.ink.plain;
-    band(pen, flow.x[0], flow.x[1], ribbon.a, ribbon.b);
+    pen.fill(ribbon.early);
     pen.globalAlpha = ribbon.light * 0.12;
     pen.fillStyle = flow.ink[ribbon.outcome];
-    band(pen, flow.x[1], flow.x[2], ribbon.b, ribbon.c);
+    pen.fill(ribbon.late);
   }
   pen.globalAlpha = 1;
   flow.bars.forEach(([x, blocks], at) => blocks.forEach((block, index) => {
@@ -235,41 +247,29 @@ function drawRibbons(flow) {
     pen.fill();
   }));
   flow.settled = !moving;
+  flow.dots.light();
 }
 
 function draw(flow, now) {
   flow.frame = 0;
-  const run = !flow.paused && !calm.matches && performance.now() - flow.touched < REST_AFTER;
-  if (run && flow.settled && now - flow.last < DRIFT_GAP) {
-    flow.frame = requestAnimationFrame((next) => draw(flow, next));
-    return;
+  if (flow.gone) return;
+  const left = REST_AFTER - (performance.now() - flow.touched);
+  const run = flow.seen && flow.dots.moves && !flow.paused && !flow.scrolling && !calm.matches && left > 0;
+  if (run !== flow.live) document.documentElement.classList.toggle("flow-live", flow.live = run);
+  const early = now - flow.last < FRAME_GAP;
+  if (!early || !flow.settled) {
+    if (run) flow.clock += Math.min(50, now - flow.last) * Math.min(1, left / SLOW_DOWN);
+    flow.last = now;
+    if (!flow.settled) drawRibbons(flow);
+    flow.dots.draw(flow.clock);
   }
-  if (run) flow.clock += Math.min(50, now - flow.last);
-  flow.last = now;
-  if (!flow.settled) drawRibbons(flow);
-  const { pen, x } = flow;
-  pen.clearRect(0, 0, flow.width, flow.height);
-  pen.drawImage(flow.still, 0, 0, flow.width, flow.height);
-  const turn = (x[1] - x[0]) / (x[2] - x[0]);
-  for (const dot of flow.dots) {
-    const { a, b, c, light, outcome } = dot.ribbon;
-    const way = (dot.phase + flow.clock * dot.pace / LAP) % 1;
-    const early = way < turn;
-    const t = smooth(early ? way / turn : (way - turn) / (1 - turn));
-    const [start, end] = early ? [a, b] : [b, c];
-    const top = start[0] + (end[0] - start[0]) * t;
-    const size = start[1] + (end[1] - start[1]) * t;
-    pen.globalAlpha = Math.min(1, light * 1.7) * Math.min(1, way * 16, (1 - way) * 16);
-    pen.fillStyle = early ? flow.ink.plain : flow.ink[outcome];
-    pen.fillRect(x[0] + (x[2] - x[0]) * way - 1.5, top + size * dot.lane - 1.5, 3, 3);
-  }
-  pen.globalAlpha = 1;
   if (flow.seen && (run || !flow.settled)) flow.frame = requestAnimationFrame((next) => draw(flow, next));
 }
 
 let shared = null;
 function renderFlow(host, { onOpen, onFocus }) {
   shared ||= build(host);
+  if (!shared.dots.moves) document.getElementById("flow-pause").hidden = true;
   Object.assign(shared, { onOpen, onFocus, focus: null, data: measure(state.module.learners, items()) });
   host.classList.toggle("none", !state.module.learners.length);
   if (state.module.learners.length) place(shared);

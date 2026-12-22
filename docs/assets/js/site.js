@@ -36,7 +36,7 @@
 
   /* A chip control's thumb glides to the chosen chip; the first placement and a resize jump straight there. */
   function glide(seg, instant = false) {
-    const chosen = seg.querySelector('[aria-pressed="true"], [aria-current="page"]');
+    const chosen = seg.querySelector('[aria-pressed="true"], [aria-current]');
     let thumb = seg.querySelector(":scope > .thumb");
     if (!thumb) {
       thumb = document.createElement("span");
@@ -50,7 +50,10 @@
     if (instant) seg.classList.add("still");
     thumb.style.width = `${chosen.offsetWidth}px`;
     thumb.style.height = `${chosen.offsetHeight}px`;
-    thumb.style.transform = `translate(${chosen.offsetLeft}px, ${chosen.offsetTop - 2}px)`;
+    const place = `${chosen.offsetLeft}px ${chosen.offsetTop - 2}px`;
+    const moved = thumb.style.translate !== place;
+    thumb.style.translate = place;
+    if (moved && !instant && !calm.matches) thumb.animate({ scale: ["1 1", "1.1 0.9", "1 1"] }, { duration: 420, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
     if (instant) requestAnimationFrame(() => requestAnimationFrame(() => seg.classList.remove("still")));
   }
   const sized = new ResizeObserver((entries) => { for (const entry of entries) glide(entry.target, true); });
@@ -72,6 +75,23 @@
   }
 
   window.site = { title, glide: (seg, instant = false) => { watch(seg); glide(seg, instant); } };
+
+  /* The light on a glass bar follows the pointer (tiles.css draws it); one write a frame, only for the bar under it. */
+  if (matchMedia("(hover: hover)").matches && !calm.matches) {
+    for (const glass of document.querySelectorAll(".bar-in, .dock, .pickbar")) {
+      let spot = null;
+      glass.addEventListener("pointermove", (event) => {
+        if (!spot) requestAnimationFrame(() => {
+          const box = glass.getBoundingClientRect();
+          glass.style.setProperty("--lx", `${Math.round(spot.x - box.left)}px`);
+          glass.style.setProperty("--ly", `${Math.round(spot.y - box.top)}px`);
+          spot = null;
+        });
+        spot = { x: event.clientX, y: event.clientY };
+      }, { passive: true });
+      glass.addEventListener("pointerleave", () => { glass.style.removeProperty("--lx"); glass.style.removeProperty("--ly"); });
+    }
+  }
 
   const bar = document.querySelector(".bar");
   if (bar) {

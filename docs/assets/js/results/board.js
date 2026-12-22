@@ -1,6 +1,6 @@
 // The learner table: filters, one row per learner with every scored item, level group rows and the active filter.
 (() => {
-const { average, avatar, category, choice, el, glyph, icon, items, levels, markOf, number, projectShort, replay, share, stackText, state, visible, word } = window.gac;
+const { average, avatar, bands, category, choice, countOf, el, glyph, icon, FACETS, itemIcon, items, levels, markOf, number, projectShort, replay, share, stackLogo, stackName, state, visible, word } = window.gac;
 const phone = window.matchMedia("(max-width: 640px)");
 
 // A partial result shows the exact marks it earned; the colour still says partial.
@@ -31,9 +31,21 @@ function scoreCell(learner) {
 function repoLink(learner) {
   if (!learner.repo) return null;
   const link = el("a", { class: "repo-link", href: `https://github.com/${learner.repo}`, target: "_blank", rel: "noopener",
-    "data-testid": `results-repo-${learner.id}`, "aria-label": `${learner.repo} on GitHub (opens a new tab)` }, glyph("fork"), el("span", { text: learner.repo }));
+    "data-testid": `results-repo-${learner.id}`, title: learner.repo, "aria-label": `${learner.repo} on GitHub (opens a new tab)` }, glyph("fork"), el("span", { text: learner.repo.split("/").pop() }));
   link.addEventListener("click", (event) => event.stopPropagation());
   return link;
+}
+
+// One logo per stack (assets/stacks/<key>.svg), its folders in the tooltip; a stack without a logo gets a cube.
+function stackIcons(learner) {
+  const folders = new Map();
+  for (const { stack, path } of learner.stacks) folders.set(stack, [...(folders.get(stack) || []), ...(path && path !== "." ? [path] : [])]);
+  if (!folders.size) return null;
+  return el("ul", { class: "stack-icons", "aria-label": "Stacks" }, ...[...folders].map(([stack, paths]) => {
+    const logo = el("img", { class: "logo", src: stackLogo(stack), alt: "", width: "18", height: "18", decoding: "async" });
+    logo.addEventListener("error", () => logo.replaceWith(glyph("cube")), { once: true });
+    return el("li", { title: [stackName(stack), paths.join(", ")].filter(Boolean).join(" \u00b7 ") }, logo, el("span", { text: stackName(stack) }));
+  }));
 }
 
 // The learner's own page: every mark, the code and the commits.
@@ -61,22 +73,24 @@ function goTo(learner, event) {
   else window.location.assign(pageOf(learner));
 }
 
-// "Name (BS0001)": the staff code in brackets stays, in a quieter voice than the name.
-function nameOf(name) {
-  const [, before, code, after] = /^(.*?)(\([^)]*\))(.*)$/.exec(name) || [null, name, "", ""];
-  return el("b", {}, before, code ? el("i", { class: "code", text: code }) : null, after);
+// "Name (BS0001)": the staff code in brackets leads the quiet line under the name.
+function nameParts(name) {
+  const [, before, code, after] = /^(.*?)\(([^)]*)\)(.*)$/.exec(name) || [null, name, "", ""];
+  return { name: `${before.trim()}${after}`, code };
 }
 
 function row(learner, index, onOpen) {
+  const { name, code } = nameParts(learner.name);
   const who = el("a", { href: pageOf(learner), class: "who", "data-testid": `results-open-${learner.id}` },
-    avatar(learner.name, learner.repo), nameOf(learner.name), el("span", { text: [learner.level, projectShort(state.module, learner.project), stackText(learner)].filter(Boolean).join(" · ") }));
+    avatar(learner.name, learner.repo), el("b", { text: name }), el("span", { text: [code, learner.level, projectShort(state.module, learner.project)].filter(Boolean).join(" · ") }));
   who.addEventListener("click", (event) => event.stopPropagation());
   const result = learner.passed
     ? el("span", { class: "chip pass" }, icon("pass"), "Passed")
     : el("span", { class: "chip fail" }, icon("fail"), "Not yet");
   const band = learner.band ? el("span", { class: `band tone-${bandTone(learner.band)}` }, learner.band) : null;
   const resultCell = el("td", { class: "res" }, el("div", { class: "flags" }, result, band), learner.passed ? null : el("span", { class: "needs", text: `Needs ${learner.needs.join(", ")}` }));
-  const line = el("tr", { "data-id": learner.id, class: state.picked.has(learner.id) ? "picked" : null, "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, window.gac.rowTick(learner), who, el("div", { class: "row-links" }, el("div", { class: "row-go" }, detailsLink(learner), reportButton(learner, onOpen)), repoLink(learner))), resultCell);
+  const line = el("tr", { "data-id": learner.id, class: state.picked.has(learner.id) ? "picked" : null, "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, window.gac.rowTick(learner), who, el("div", { class: "row-links" },
+    el("div", { class: "row-meta" }, stackIcons(learner), repoLink(learner)), el("div", { class: "row-go" }, detailsLink(learner), reportButton(learner, onOpen)))), resultCell);
   if (phone.matches) line.append(el("td", { class: "tiles", style: `--n:${Math.min(5, items().length)}` }, ...items().map((item) => tile(learner, item))));
   else line.append(...items().map((item) => el("td", { class: "chk" }, tile(learner, item))));
   line.append(scoreCell(learner));
@@ -94,11 +108,14 @@ function groupRow(level, list) {
 
 function activeChip(onClear) {
   const holder = document.getElementById("active");
-  if (!state.filter) { holder.replaceChildren(); return; }
+  const clear = Object.keys(FACETS).some((name) => state[name].length)
+    ? el("button", { type: "button", class: "active", "data-testid": "results-clear-all" }, "Clear filters", icon("clear")) : null;
+  clear?.addEventListener("click", () => window.gac.clearAll());
+  if (!state.filter) { holder.replaceChildren(...(clear ? [clear] : [])); return; }
   const chip = el("button", { type: "button", class: "active", "aria-label": `Clear the filter: ${state.filter.label}`, "data-testid": "results-clear-filter" },
     state.filter.label, icon("clear"));
   chip.addEventListener("click", onClear);
-  holder.replaceChildren(chip);
+  holder.replaceChildren(chip, ...(clear ? [clear] : []));
 }
 
 const levelIcon = (level) => `level-${Math.min(3, Math.max(1, levels().indexOf(level) + 1))}`;
@@ -109,17 +126,24 @@ const SORTS = [
   { value: "name", label: "Name, A to Z", icon: "az" },
 ];
 
-/* The level, project and sort choices come from the module; onPick(name, value) updates the state. */
+/* The filter menus: name in the state, words, icon, and the values a module offers. Each value shows how many learners have it. */
+const MENUS = [
+  { name: "level", label: "Level", every: "Every level", icon: "layers", values: () => levels().map((key) => ({ value: key, label: key, icon: levelIcon(key) })) },
+  { name: "stack", label: "Stack", every: "Every stack", icon: "cube", values: () => [...new Set(state.module.learners.flatMap(FACETS.stack))].map((key) => ({ value: key, label: stackName(key), image: stackLogo(key) }))
+    .sort((one, two) => one.label.localeCompare(two.label)) },
+  { name: "project", label: "Project", every: "Every project", icon: "folder", values: () => Object.keys(state.module.projects || {}).map((key) => ({ value: key, label: projectShort(state.module, key) })) },
+  { name: "band", label: "Result", every: "Every result", icon: "medal", values: () => bands().map((band) => ({ value: band.title, label: band.title })) },
+  { name: "needs", label: "Not full yet", every: "Any open item", icon: "s-partial", values: () => items().map((item) => ({ value: item.key, label: item.short || item.title, icon: itemIcon(item.key) })) },
+];
+
+/* The choices come from the module; onPick(name, value) updates the state. */
 function renderControls(onPick) {
   const found = levels();
-  choice(document.getElementById("level"), {
-    label: "Level", menu: "layers", multiple: true, value: state.level, testid: "results-level", onPick: (value) => onPick("level", value),
-    options: found.length ? [{ value: "", label: "Every level", icon: "layers" }, ...found.map((name) => ({ value: name, label: name, icon: levelIcon(name) }))] : [],
-  });
-  choice(document.getElementById("project"), {
-    label: "Project", menu: "folder", multiple: true, value: state.project, testid: "results-project", onPick: (value) => onPick("project", value),
-    options: [{ value: "", label: "Every project" }, ...Object.keys(state.module.projects || {}).map((key) => ({ value: key, label: projectShort(state.module, key) }))],
-  });
+  for (const menu of MENUS) {
+    const values = menu.values().map((option) => ({ ...option, count: countOf(menu.name, option.value) })).filter((option) => option.count);
+    choice(document.getElementById(menu.name), { label: menu.label, menu: menu.icon, multiple: true, value: state[menu.name], testid: `results-${menu.name}`, onPick: (value) => onPick(menu.name, value),
+      options: values.length ? [{ value: "", label: menu.every, icon: menu.icon }, ...values] : [] });
+  }
   choice(document.getElementById("sort"), { label: "Sort", menu: "sort", value: state.sort, testid: "results-sort", options: SORTS, onPick: (value) => {
     document.querySelector("table.list")?.dispatchEvent(new Event("sortreset"));
     onPick("sort", value);

@@ -40,16 +40,9 @@
 
   <div class="page-top">
     <nav class="seg modules" id="modules" aria-label="Modules" data-no-gloss></nav>
-    <nav class="jump" id="jump" aria-label="On this page" data-no-gloss>
-      <a href="#learners" data-testid="jump-learners"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg>Learners</a>
-      <a href="#standing" data-testid="jump-standing"><svg class="i" aria-hidden="true"><use href="#i-trend"/></svg>Standing</a>
-      <a href="#scored" data-testid="jump-items"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Items</a>
-      <a href="#spread-card" data-testid="jump-spread"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg>Spread</a>
-      <a href="#stacks-card" data-testid="jump-tests"><svg class="i" aria-hidden="true"><use href="#i-it-test"/></svg>Tests</a>
-    </nav>
   </div>
 
-  <section class="lead-pane hero stage" aria-labelledby="lead">
+  <section class="lead-pane hero stage" id="overview" aria-labelledby="lead">
     <div class="sky">
       <div class="hero-text">
         <h1 class="lead prompt" id="lead"><span class="bones" aria-hidden="true"><span class="bone" style="width:92%;height:0.82em"></span><span class="bone" style="width:64%;height:0.82em;margin-top:0.26em"></span></span><span class="sr">Reading the latest results</span></h1>
@@ -89,14 +82,17 @@
           <button type="button" data-show="no" aria-pressed="false" data-testid="results-show-not-yet"><svg class="i" aria-hidden="true"><use href="#i-pending"/></svg><span>Not yet</span></button>
         </div>
         <button class="btn" type="button" id="group" aria-pressed="false" data-testid="results-group-level"><svg class="i" aria-hidden="true"><use href="#i-group"/></svg>Group by level</button>
+        <div id="export-shown"></div>
       </div>
       <div class="filter-line">
         <div class="choice" id="level" data-label="Level"></div>
+        <div class="choice" id="stack" data-label="Stack"></div>
         <div class="choice" id="project" data-label="Project"></div>
+        <div class="choice" id="band" data-label="Result"></div>
+        <div class="choice" id="needs" data-label="Not full yet"></div>
         <div class="choice end" id="sort" data-label="Sort"></div>
         <span class="count num" id="count" aria-live="polite"></span>
         <span id="active"></span>
-        <div id="export-shown"></div>
       </div>
       <div class="rows">
         <table class="list" data-table="learners" data-table-search="off" data-table-export="off">
@@ -140,7 +136,7 @@
     </section>
     <section class="pane card" id="bands-card" aria-labelledby="by-band">
       <header><h2 id="by-band" data-icon="medal">Learners by band</h2><p>Bands by percent of the marks. Pick one to list its learners.</p></header>
-      <div class="bands"><div class="dial big" id="band-dial"></div><div class="band-legend" id="band-legend"></div></div>
+      <div class="bands"><div class="dial wide-ring" id="band-dial"></div><div class="band-legend" id="band-legend"></div></div>
     </section>
     <section class="pane card" id="levels-card" aria-labelledby="by-level">
       <header><h2 id="by-level" data-icon="level-2">Levels</h2><p>Average share of marks and passes for each level.</p></header>
@@ -163,6 +159,14 @@
   <div id="pick-export"></div>
   <button class="step" type="button" id="pick-clear" aria-label="Clear the picked learners" data-testid="results-pick-clear"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
 </div>
+<nav class="seg dock" id="jump" aria-label="On this page" data-no-gloss>
+  <a href="#overview" data-testid="jump-overview"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>Overview</span></a>
+  <a href="#learners" data-testid="jump-learners"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg><span>Learners</span></a>
+  <a href="#standing" data-testid="jump-standing"><svg class="i" aria-hidden="true"><use href="#i-trend"/></svg><span>Standing</span></a>
+  <a href="#scored" data-testid="jump-items"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg><span>Items</span></a>
+  <a href="#spread-card" data-testid="jump-spread"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg><span>Spread</span></a>
+  <a href="#stacks-card" data-testid="jump-tests"><svg class="i" aria-hidden="true"><use href="#i-it-test"/></svg><span>Tests</span></a>
+</nav>
 <div class="toast" id="toast" role="status" data-no-gloss></div>
 
 <div class="pop" id="tip" role="tooltip"></div>
@@ -201,6 +205,7 @@
 <script src="assets/js/results/picks.js" defer></script>
 <script src="assets/js/results/board.js" defer></script>
 <script src="assets/js/results/roll.js" defer></script>
+<script src="assets/js/results/flow-dots.js" defer></script>
 <script src="assets/js/results/flow.js" defer></script>
 <script src="assets/js/results/plate.js" defer></script>
 <script src="assets/js/results/report.js" defer></script>
@@ -208,6 +213,7 @@
 <script src="assets/js/results/graphs.js" defer></script>
 <script src="assets/js/results/sheet.js" defer></script>
 <script src="assets/js/results/suggest.js" defer></script>
+<script src="assets/js/results/dock.js" defer></script>
 <script src="assets/js/results/main.js" defer></script>
 </body>
 </html>

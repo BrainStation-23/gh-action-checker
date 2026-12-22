@@ -42,7 +42,7 @@ function choice(holder, { label, options, value, onPick, testid, menu = "", mult
   holder.hidden = options.length < 2;
   if (menu || multiple || options.length >= 5) {
     const select = el("select", { class: "pick", "aria-label": label, "data-testid": testid, "data-icon": menu || null, multiple: multiple || null },
-      ...options.map((option) => el("option", { value: option.value, text: option.label, "data-icon": option.icon || null })));
+      ...options.map((option) => el("option", { value: option.value, text: option.label, "data-icon": option.icon || null, "data-image": option.image || null, "data-count": option.count ?? null })));
     const picked = multiple ? value : [value];
     for (const option of select.options) option.selected = option.value ? picked.includes(option.value) : picked.length === 0 || picked.includes("");
     select.addEventListener("change", () => onPick(multiple ? [...select.selectedOptions].map((option) => option.value).filter(Boolean) : select.value));
@@ -211,12 +211,13 @@ function decorate(root = document) {
 decorate();
 const KIND_ICONS = { must: "s-pass", should: "s-partial", good: "trend" };
 const kindGlyph = (key) => glyph(KIND_ICONS[key] || "layers");
-const itemGlyph = (key, cls = "it-tile") => el("span", { class: cls, "data-item": key, "aria-hidden": "true" }, glyph(ITEM_ICONS[key] || "file"));
+const itemIcon = (key) => ITEM_ICONS[key] || "file";
+const itemGlyph = (key, cls = "it-tile") => el("span", { class: cls, "data-item": key, "aria-hidden": "true" }, glyph(itemIcon(key)));
 /* Called once a page has put its data in place. A timer stands in when the page is hidden and draws no frames. */
 function painted() {
   const done = () => document.documentElement.classList.remove("first-paint");
   requestAnimationFrame(() => requestAnimationFrame(done));
   setTimeout(done, 400);
 }
-Object.assign(window.gac, { painted, calm, el, glyph, icon, choice, plural, when, replay, ring, avatar, reasons, itemGlyph, kindGlyph, decorate });
+Object.assign(window.gac, { painted, calm, el, glyph, icon, choice, plural, when, replay, ring, avatar, reasons, itemIcon, itemGlyph, kindGlyph, decorate });
 })();

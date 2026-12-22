@@ -13,6 +13,17 @@
   const glyphOf = (select, option) => option?.dataset.icon || select.dataset.icon || "list";
   const useIcon = (name) => `<svg class="ci" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
+  // A logo (data-image) stands in for the icon; one that cannot load leaves the icon.
+  const leadOf = (select, option) => {
+    const holder = document.createElement("span");
+    holder.innerHTML = useIcon(glyphOf(select, option));
+    const icon = holder.firstChild;
+    if (!option?.dataset.image) return icon;
+    const image = Object.assign(new Image(16, 16), { src: option.dataset.image, alt: "", className: "ci" });
+    image.addEventListener("error", () => image.replaceWith(icon), { once: true });
+    return image;
+  };
+
   function build(select) {
     if (select.closest(".combo")) return;
     const id = `combo-${++count}`;
@@ -65,8 +76,9 @@
         text = !values.length ? every : values.length === 1 ? first?.textContent || "" : `${first?.textContent || ""} +${values.length - 1}`;
       }
       const lead = many && values.length !== 1 ? null : select.selectedOptions[0];
-      button.innerHTML = `${useIcon(glyphOf(select, lead))}<span></span>${many && values.length > 1 ? `<b class="combo-count">${values.length}</b>` : ""}${CHEVRON}`;
+      button.innerHTML = `<span></span>${many && values.length > 1 ? `<b class="combo-count">${values.length}</b>` : ""}${CHEVRON}`;
       button.querySelector("span").textContent = text;
+      button.prepend(leadOf(select, lead));
       button.classList.toggle("set", many ? values.length > 0 : Boolean(select.value) && select.value !== select.options[0]?.value);
     };
     Object.defineProperty(select, "value", {
@@ -91,8 +103,14 @@
         const item = document.createElement("li");
         item.id = `${id}-${place}`;
         item.setAttribute("role", "option");
-        item.innerHTML = `${useIcon(glyphOf(select, option))}<span></span>`;
-        item.lastChild.textContent = option.textContent;
+        const name = document.createElement("span");
+        name.textContent = option.textContent;
+        item.append(leadOf(select, option), name);
+        if (option.dataset.count) {
+          const total = document.createElement("small");
+          total.textContent = option.dataset.count;
+          item.append(total);
+        }
         item.dataset.value = option.value;
         item.setAttribute("aria-selected", String(selected(option)));
         item.addEventListener("pointerdown", (event) => { event.preventDefault(); pick(option.value); });

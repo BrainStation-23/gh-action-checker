@@ -1,0 +1,2 @@
+Logos named after the stack keys of config/stacks.yml, from Gil Barbara's logos (github.com/gilbarbara/logos), CC0 1.0.
+Product names and logos are trademarks of their owners. A new stack: add <key>.svg here; without one the page shows a plain cube.

@@ -6,12 +6,12 @@
 .combo-btn svg{flex:none;width:14px;height:14px;color:var(--ink-3);transition:rotate var(--quick) ease}
 .combo-btn[aria-expanded="true"] svg{rotate:180deg}
 .combo-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:max(100%,220px);max-width:min(320px,calc(100vw - 32px));
-padding:6px;border-radius:16px;background:var(--chrome-solid);background:oklch(from var(--chrome-solid) l c h / 1);border:1px solid var(--line);box-shadow:var(--sh-md);
+padding:6px;border-radius:16px;
 transform-origin:top left;animation:combo-in .16s cubic-bezier(.16,1,.3,1) both}
 .combo-pop[hidden]{display:none}
 .combo.end .combo-pop{left:auto;right:0;transform-origin:top right}
 @keyframes combo-in{from{opacity:0;scale:.97;translate:0 -4px}}
-.combo-list{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;overscroll-behavior:contain}
+.combo-list{list-style:none;margin:0;padding:0;max-height:304px;overflow:auto;overscroll-behavior:contain}
 .combo-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--ink);cursor:pointer;line-height:1.35}
 .combo-list li[aria-selected="true"]{color:var(--accent-ink);font-weight:600}
 .combo-list li[aria-selected="true"]::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
@@ -46,3 +46,6 @@ min-height:36px;margin:0 0 6px;padding:0 12px;border:0;border-radius:10px;outlin
 /* A short list or an action menu keeps the search field for the keyboard, out of sight. */
 .combo.short .combo-pop .combo-find{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;opacity:0;pointer-events:none}
 .combo.action .combo-list li[aria-selected="true"]{background:none}
+/* How many rows an option would leave, at the end of its line. */
+.combo-list li>small{margin-left:auto;padding-left:14px;font-size:12px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.combo img.ci{object-fit:contain}

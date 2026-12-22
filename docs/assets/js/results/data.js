@@ -11,6 +11,9 @@ const state = {
   query: "",
   project: [],
   level: [],
+  stack: [],
+  band: [],
+  needs: [],
   group: false,
   sort: "result",
   filter: null,
@@ -76,6 +79,10 @@ function stackText(learner) {
   return learner.stacks.map((part) => part.stack).join(", ") || "-";
 }
 
+const STACK_NAMES = { node: "Node.js", dotnet: ".NET", php: "PHP", ios: "iOS", "react-native": "React Native", static: "HTML and CSS" };
+const stackName = (key) => STACK_NAMES[key] || key.charAt(0).toUpperCase() + key.slice(1);
+const stackLogo = (key) => `assets/stacks/${key}.svg`;
+
 function share(learner) {
   return (learner.percent || 0) / 100;
 }
@@ -118,6 +125,19 @@ function matchesFilter(learner, filter) {
   return ((learner.checks.test || {}).items || []).some((item) => item.stack === filter.stack);
 }
 
+/* The filter menus: what each one reads from a learner. A learner stays when any picked value is among them. */
+const OPEN = new Set(["partial", "fail", "missing"]);
+const FACETS = {
+  level: (learner) => [learner.level],
+  stack: (learner) => learner.stacks.map((part) => part.stack),
+  project: (learner) => [learner.project],
+  band: (learner) => [learner.band],
+  needs: (learner) => items().map((item) => item.key).filter((key) => OPEN.has(markOf(learner, key).status)),
+};
+const matchesFacet = (learner, name) => !state[name].length || FACETS[name](learner).some((value) => state[name].includes(value));
+const countOf = (name, value) => state.module.learners.filter((learner) => FACETS[name](learner).includes(value)).length;
+const noFacets = () => Object.fromEntries(Object.keys(FACETS).map((name) => [name, []]));
+
 const BY_NAME = (one, two) => one.name.localeCompare(two.name);
 const ORDER = {
   result: (one, two) => (two.passed - one.passed) || (two.percent - one.percent) || BY_NAME(one, two),
@@ -130,11 +150,10 @@ function visible() {
   const order = levels();
   return state.module.learners
     .filter((learner) => state.show === "all" || (state.show === "yes") === learner.passed)
-    .filter((learner) => !state.project.length || state.project.includes(learner.project))
-    .filter((learner) => !state.level.length || state.level.includes(learner.level))
+    .filter((learner) => Object.keys(FACETS).every((name) => matchesFacet(learner, name)))
     .filter((learner) => matchesFilter(learner, state.filter))
-    .filter((learner) => !query || [learner.name, learner.repo, stackText(learner), learner.project, learner.level].join(" ").toLowerCase().includes(query))
+    .filter((learner) => !query || [learner.name, learner.repo, stackText(learner), ...FACETS.stack(learner).map(stackName), learner.project, learner.level].join(" ").toLowerCase().includes(query))
     .sort((one, two) => (state.group ? order.indexOf(one.level) - order.indexOf(two.level) : 0) || ORDER[state.sort](one, two));
 }
-Object.assign(window.gac, { state, load, rules, items, categories, category, statuses, word, bands, bandOf, projectTitle, projectShort, levels, stackText, share, number, markOf, statusOf, coverageOf, average, BUCKETS, bucketOf, visible });
+Object.assign(window.gac, { state, load, rules, items, categories, category, statuses, word, bands, bandOf, projectTitle, projectShort, levels, FACETS, countOf, noFacets, stackText, stackName, stackLogo, share, number, markOf, statusOf, coverageOf, average, BUCKETS, bucketOf, visible });
 })();

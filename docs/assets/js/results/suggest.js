@@ -9,7 +9,7 @@ function matches(query) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   return state.module.learners.filter((learner) => {
-    const text = [learner.name, learner.repo, learner.project, ...(learner.stacks || [])].join(" ").toLowerCase();
+    const text = [learner.name, learner.repo, learner.project, ...learner.stacks.map((part) => part.stack)].join(" ").toLowerCase();
     return words.every((word) => text.includes(word));
   }).slice(0, LIMIT);
 }

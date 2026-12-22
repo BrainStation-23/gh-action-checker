@@ -60,6 +60,13 @@ function clearFilter() {
   renderCharts(setFilter);
 }
 
+function clearAll() {
+  Object.assign(state, window.gac.noFacets());
+  renderControls(pick);
+  clearFilter();
+}
+window.gac.clearAll = clearAll;
+
 function renderModules() {
   const holder = document.getElementById("modules");
   holder.classList.toggle("solo", state.data.modules.length < 2);
@@ -69,7 +76,7 @@ function renderModules() {
       glyph("layers"), el("span", {}, module.title, note ? el("small", { text: ` · ${note}` }) : null));
     button.addEventListener("click", () => {
       if (module.key === state.module.key) return;
-      Object.assign(state, { module, open: null, picked: new Set(), compare: false, project: [], level: [], filter: null });
+      Object.assign(state, { module, open: null, picked: new Set(), compare: false, filter: null }, window.gac.noFacets());
       renderAll({ enter: true });
     });
     return button;
