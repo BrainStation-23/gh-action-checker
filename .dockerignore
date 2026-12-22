@@ -1,52 +1,85 @@
 # The checker has no image of its own; this keeps any build context from this folder small and free of secrets.
+# Docker matches a bare name only at the root of the context, so a name that can sit in any folder starts with **/.
 
 # Git and CI
 .git
 .github
 
 # Secrets: never in an image
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-*.p12
-*.pfx
-*.jks
-*.keystore
-id_rsa*
-id_ed25519*
-.npmrc
-.pypirc
-.netrc
-*token*.txt
-*.secret
-credentials*.json
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.jks
+**/*.keystore
+**/id_rsa*
+**/id_ed25519*
+**/.npmrc
+**/.pypirc
+**/.netrc
+**/*token*.txt
+**/*.secret
+**/credentials*.json
 
-# AI assistants, editors, OS
-.claude/
-.cursor/
-.codex/
-.gemini/
-.idea/
-.vscode/
-.DS_Store
+# AI assistants: settings, skills, rules, plans and what their tools write
+**/.claude
+CLAUDE.md
+**/CLAUDE.local.md
+**/.cursor
+**/.windsurf
+**/.codex
+**/.gemini
+**/.kiro
+**/.continue
+**/.aider*
+**/.roo
+**/.cline
+**/.clinerules
+**/.augment
+**/.opencode
+**/.qwen
+**/.trae
+**/.junie
+**/.amazonq
+**/.agent
+**/.agents
+**/.skills
+.aidlc
+aidlc-docs
+_bmad-output
+**/.impeccable
+**/.taste-skill
+**/.diagram-design
+**/.playwright-mcp
+**/.scratch
+**/.unslop
+**/.security-audit
+**/graphify-out
+
+# Editors, OS
+**/.idea
+**/.vscode
+**/.DS_Store
 
 # Caches and what a run leaves behind
-__pycache__/
-*.py[cod]
-.venv/
-.ruff_cache/
-.mypy_cache/
-.pytest_cache/
-node_modules/
+**/__pycache__
+**/*.py[cod]
+**/.venv
+**/.ruff_cache
+**/.mypy_cache
+**/.pytest_cache
+**/node_modules
+app/web/dist
 /work/
 /results/
 /sarif/
 /jscpd-report/
 /megalinter-reports/
 /report/
-*.log
+**/*.log
 
 # Learner data written from site.json
 /trainer-reports/*/learners/*.json

@@ -39,8 +39,19 @@ CLAUDE.local.md
 .trae/
 .junie/
 .amazonq/
+.agent/
 .agents/
 .skills/
+skills-lock.json
+_bmad-output/
+.impeccable/
+.taste-skill/
+.diagram-design/
+.playwright-mcp/
+.scratch/
+.unslop/
+.security-audit/
+graphify-out/
 *.local.md
 
 # OS and editors

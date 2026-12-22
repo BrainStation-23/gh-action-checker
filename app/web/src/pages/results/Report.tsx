@@ -1,0 +1,143 @@
+// One learner's report beside the table, the useful part first: verdict, what to fix, marks by category, then every
+// check, folded. With two or more learners picked it shows them side by side.
+import { useEffect, useRef, type ReactNode } from "react";
+import { reportPaper } from "../../files/report";
+import { bandTone, categoryOf, itemIcon, lostOf, markOf, nameParts, projectTitle, reasonsOf, statusOf, statusWord, surname, toFix, toneOf } from "../../lib/results";
+import { Link } from "../../lib/router";
+import type { Learner, Module, Part } from "../../lib/types";
+import { useWords } from "../../lib/words";
+import { Avatar, Button, calm, Icon, Meter, Reasons, StatusIcon } from "../../ui/base";
+import { ExportMenu } from "../../ui/export";
+import { Gloss } from "../../ui/tip";
+
+const TOOLS = ["lint", "security", "aidlc", "architecture"] as const;
+const OTHERS = ["docker", "sonar"] as const;
+const gloss = (text: string): ReactNode => <Gloss>{text}</Gloss>;
+
+function Fold({ title, note, icon, children }: { title: string; note?: string; icon: string; children: ReactNode }) {
+  return <details className="fold"><summary><Icon name={icon} /><b>{title}</b>{note && <small>{note}</small>}<Icon name="chevron" className="caret" /></summary><div>{children}</div></details>;
+}
+function Parts({ list }: { list: Part[] }) {
+  const { t } = useWords();
+  return <ul className="parts">{list.map((part, at) => <li key={at}><StatusIcon status={part.status} /><div><b>{part.name ?? part.title}</b><Reasons detail={part.detail} draw={gloss} /></div>{part.errors ? <em>{t("errors", { n: part.errors })}</em> : null}</li>)}</ul>;
+}
+
+function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
+  const { t, num } = useWords();
+  const list = toFix(module, learner);
+  const lead = list[0];
+  if (!lead) return null;
+  const lost = list.reduce((sum, { mark }) => sum + lostOf(mark), 0);
+  const jump = (key: string) => {
+    const row = document.getElementById(`mark-${key}`);
+    row?.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "center" });
+    row?.animate([{ background: "var(--accent-soft)" }, { background: "transparent" }], { duration: 1200 });
+  };
+  return <section><h3>{t("report.fix")}<small>{t("winback", { n: lost })}</small></h3>
+    <ol className="fixes">{list.map(({ item, mark }) => <li key={item.key}><button type="button" className={mark.status} data-testid={`report-fix-${item.key}`} onClick={() => { jump(item.key); }}>
+      <span><b>{item.title}</b><small lang="en">{reasonsOf(mark.detail)[0]}</small></span><Meter share={lostOf(mark) / lostOf(lead.mark)} tone={mark.status} /><em>−{num(lostOf(mark))}</em></button></li>)}</ol></section>;
+}
+
+function Marks({ module, learner }: { module: Module; learner: Learner }) {
+  const { t, num, site } = useWords();
+  return Object.keys(module.scoring.categories).map((key) => {
+    const kind = categoryOf(module, key);
+    const mine = module.scoring.items.filter((item) => item.category === key).map((item) => ({ item, mark: markOf(module, learner, item.key) }));
+    if (!mine.length) return null;
+    return <section key={key} className={`kind ${toneOf(kind.tone)}`}>
+      <h3>{kind.title}<small>{t("of", { a: mine.reduce((sum, { mark }) => sum + mark.earned, 0), b: mine.reduce((sum, { mark }) => sum + mark.marks, 0) })}</small></h3>
+      <ul className="parts">{mine.map(({ item, mark }) => <li key={item.key} id={`mark-${item.key}`}><StatusIcon status={mark.status} />
+        <div><b><Icon name={itemIcon(site, item.key)} />{item.title}</b><Reasons detail={mark.detail} draw={gloss} /></div><em>{num(mark.earned)}/{num(mark.marks)}</em></li>)}</ul>
+    </section>;
+  });
+}
+
+function Tests({ module, learner }: { module: Module; learner: Learner }) {
+  const { t, num, digits } = useWords();
+  const check = learner.checks.test;
+  if (!check || check.status === "na") return null;
+  const count = (value: number | null | undefined) => (value === null || value === undefined ? "-" : digits(value));
+  return <Fold icon="it-test" title={t("report.tests")} note={reasonsOf(check.detail)[0] ?? ""}>
+    {check.items.length === 0 ? <Parts list={[{ name: statusWord(module, check.status), status: check.status, detail: check.detail }]} />
+      : check.items.map((part, at) => <div key={at} className="test"><p><StatusIcon status={part.status} /><b>{part.stack} · {part.path}</b>{part.seconds ? <small>{t("seconds", { n: part.seconds })}</small> : null}</p>
+        <p className="nums"><span><b>{count(part.passed)}</b> {t("test.passed")}</span><span><b>{count(part.failed)}</b> {t("test.failed")}</span><span><b>{count(part.skipped)}</b> {t("test.skipped")}</span></p>
+        {typeof part.coverage === "number" && <p className="cov"><span>{t("coverage")}</span><Meter share={part.coverage / 100} tone={part.status} /><b>{num(part.coverage)}%</b></p>}
+        {part.command && <code>{part.command}</code>}</div>)}
+  </Fold>;
+}
+
+function Checks({ module, learner }: { module: Module; learner: Learner }) {
+  const { t, site } = useWords();
+  const quality = Object.entries(learner.quality_parts).map(([name, part]) => ({ name, ...part }));
+  const others = OTHERS.filter((key) => statusOf(learner, key) !== "na");
+  return <div className="folds"><Tests module={module} learner={learner} />
+    {TOOLS.map((key) => {
+      const check = learner.checks[key];
+      if (!check || check.status === "na") return null;
+      return <Fold key={key} icon={itemIcon(site, key)} title={t(`report.${key}`)} note={reasonsOf(check.detail)[0] ?? ""}><Parts list={check.items.length ? check.items : [{ name: statusWord(module, check.status), status: check.status, detail: check.detail }]} /></Fold>;
+    })}
+    {quality.length > 0 && <Fold icon="it-quality" title={t("report.quality")} note={statusWord(module, statusOf(learner, "quality"))}><Parts list={quality} /></Fold>}
+    {others.length > 0 && <Fold icon="it-docker" title={t("report.others")}><Parts list={others.map((key) => ({ name: t(`report.${key}`), status: statusOf(learner, key), detail: learner.checks[key]?.detail ?? "" }))} /></Fold>}
+  </div>;
+}
+
+function One({ module, learner }: { module: Module; learner: Learner }) {
+  const { t, num } = useWords();
+  const { name, code } = nameParts(learner.name);
+  return <div key={learner.id} className="report-in">
+    <header><Avatar name={learner.name} repo={learner.repo} size="lg" /><div><h2>{name}</h2><p>{[code, learner.level, projectTitle(module, learner.project), learner.track].filter(Boolean).join(" · ")}</p></div></header>
+    <div className={`verdict ${bandTone(module, learner.band)}`}><p><b>{num(learner.percent)}<small>%</small></b><span>{t("marks.of", { a: learner.earned, b: learner.total })}</span></p><Meter share={learner.percent / 100} tone="" />
+      <p><span className={`chip ${learner.passed ? "pass" : "fail"}`}><Icon name={learner.passed ? "s-pass" : "s-fail"} />{t(learner.passed ? "passed" : "notyet")}</span>{learner.band && <span className="chip">{learner.band}</span>}</p>
+      <p className="line">{learner.passed ? t("report.full") : t("needs", { list: learner.needs.join(", ") })}</p></div>
+    <Link className="btn plain wide" href={`/learner/${learner.id}`} data-testid="report-full-page"><Icon name="rows" /><span>{t("report.page")}</span><Icon name="next" /></Link>
+    <FixFirst module={module} learner={learner} />
+    <Marks module={module} learner={learner} />
+    <Checks module={module} learner={learner} />
+    <nav className="report-links"><Link href={`https://github.com/${learner.repo}`}>{learner.repo}<Icon name="out" /></Link>
+      {learner.commit && <Link href={`https://github.com/${learner.repo}/commit/${learner.commit}`}>{t("commit")} <code>{learner.commit.slice(0, 7)}</code><Icon name="out" /></Link>}
+      <Link href={`/docs/report/${module.key}/${learner.id}`}>{t("report.file")}<Icon name="file" /></Link></nav>
+  </div>;
+}
+
+function Compare({ module, learners, onOpen }: { module: Module; learners: Learner[]; onOpen: (id: string) => void }) {
+  const { t, num, site } = useWords();
+  return <div className="report-in"><h2>{t("compare.title", { n: learners.length })}</h2><p>{t("compare.text")}</p>
+    <div className="scroll" tabIndex={0} role="region" aria-label={t("compare")}><table className="compare">
+      <thead><tr><th scope="col"><span className="sr">{t("item")}</span></th>{learners.map((learner) => <th key={learner.id} scope="col"><button type="button" aria-label={t("report.of", { name: learner.name })} data-tip={learner.name} data-testid={`compare-open-${learner.id}`} onClick={() => { onOpen(learner.id); }}><Avatar name={learner.name} repo={learner.repo} /><span>{surname(learner.name)}</span></button></th>)}</tr></thead>
+      <tbody>{module.scoring.items.map((item) => <tr key={item.key}><th scope="row"><span className="with-icon"><Icon name={itemIcon(site, item.key)} />{item.short ?? item.title}<small>/ {num(item.marks)}</small></span></th>
+        {learners.map((learner) => { const mark = markOf(module, learner, item.key); return <td key={learner.id}><span className={`cell ${mark.status}`} data-tip={`${learner.name}, ${item.title}: ${statusWord(module, mark.status)}`}>{num(mark.earned)}</span></td>; })}</tr>)}</tbody>
+      <tfoot><tr><th scope="row">{t("total")}</th>{learners.map((learner) => <td key={learner.id}><b>{num(learner.percent)}%</b></td>)}</tr></tfoot>
+    </table></div></div>;
+}
+
+interface ReportProps { module: Module; list: Learner[]; learner: Learner | undefined; compare: Learner[] | null; onOpen: (id: string) => void; onClose: () => void }
+export function Report({ module, list, learner, compare, onOpen, onClose }: ReportProps) {
+  const words = useWords();
+  const { t } = words;
+  const box = useRef<HTMLElement>(null);
+  const at = learner ? list.findIndex((one) => one.id === learner.id) : -1;
+  const [before, after] = [compare ? undefined : list[at - 1], compare || at < 0 ? undefined : list[at + 1]];
+  const shown = compare ? "compare" : learner?.id;
+  useEffect(() => { box.current?.focus({ preventScroll: true }); box.current?.querySelector(".report-body")?.scrollTo(0, 0); }, [shown]);
+  useEffect(() => {
+    const keys = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || (event.target instanceof Element && event.target.closest("input, select, textarea, [role=listbox]"))) return;
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowLeft" && before) onOpen(before.id);
+      if (event.key === "ArrowRight" && after) onOpen(after.id);
+    };
+    document.addEventListener("keydown", keys);
+    return () => { document.removeEventListener("keydown", keys); };
+  }, [before, after, onOpen, onClose]);
+  if (!learner && !compare) return null;
+  return <aside className="report" ref={box} tabIndex={-1} aria-label={t("report")}>
+    <div className="report-bar">
+      {!compare && <><Button look="quiet" icon="prev" aria-label={t("previous")} disabled={!before} data-testid="report-prev" onClick={() => { if (before) onOpen(before.id); }} />
+        <span>{at >= 0 && t("place", { a: at + 1, b: list.length })}</span>
+        <Button look="quiet" icon="next" aria-label={t("next")} disabled={!after} data-testid="report-next" onClick={() => { if (after) onOpen(after.id); }} /></>}
+      <div className="right"><ExportMenu label={t("export.this")} testid="report-export" paper={() => reportPaper(module, compare ?? (learner ? [learner] : []), words)} />
+        <Button look="quiet" icon="close" aria-label={t("close")} data-testid="report-close" onClick={onClose} /></div>
+    </div>
+    <div className="report-body">{compare ? <Compare module={module} learners={compare} onOpen={onOpen} /> : learner && <One module={module} learner={learner} />}</div>
+  </aside>;
+}
