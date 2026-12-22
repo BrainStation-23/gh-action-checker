@@ -173,8 +173,8 @@
    }
   ]
  },
- "updated": "2026-12-20T21:51:17Z",
- "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/50681849414",
+ "updated": "2026-12-22T00:47:32Z",
+ "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/50934036318",
  "learners": [
   {
    "id": "hr--mahmudul-hassan-mafi-bs2180",
@@ -1015,7 +1015,7 @@
     }
    ],
    "repo": "mostafiz2025/leave-management-system",
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "branch": "main",
    "passed": false,
    "needs": [
@@ -1145,7 +1145,7 @@
        "name": "MARKDOWN_MARKDOWNLINT",
        "status": "pass",
        "errors": 0,
-       "detail": "0 error(s) in 1 file(s)"
+       "detail": "1 warning(s), not blocking in 1 file(s)"
       },
       {
        "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
@@ -2338,12 +2338,12 @@
        "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
        "exit": 0,
        "coverage": null,
-       "seconds": 27,
+       "seconds": 29,
        "counts": "1 passed, 0 failed, 0 skipped",
        "passed": 1,
        "failed": 0,
        "skipped": 0,
-       "detail": "1 passed, 0 failed, 0 skipped, 27s"
+       "detail": "1 passed, 0 failed, 0 skipped, 29s"
       },
       {
        "name": "playwright (e2e)",
@@ -2354,12 +2354,12 @@
        "command": "npx playwright test",
        "exit": 1,
        "coverage": null,
-       "seconds": 21,
+       "seconds": 32,
        "counts": "",
        "passed": null,
        "failed": null,
        "skipped": null,
-       "detail": "`npx playwright test` exit 1; test count not read, 21s"
+       "detail": "`npx playwright test` exit 1; test count not read, 32s"
       }
      ]
     },

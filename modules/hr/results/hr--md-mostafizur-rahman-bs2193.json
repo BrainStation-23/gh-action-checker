@@ -1,7 +1,7 @@
 {
  "checks": {
   "aidlc": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "0/4 passed; aidlc-docs folder: no aidlc-docs/ at the repo root; README: no heading for: setup, usage, test; starter template lines (<...>) left; ignore files: no .gitignore at the repo root; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
    "items": [
     {
@@ -28,7 +28,7 @@
    "status": "fail"
   },
   "architecture": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "0/7 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/); parts match the design: node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with; layers: node (api): folder missing; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml); runs: node (api): folder missing; runs: react (web): folder missing; runs: playwright (e2e): folder missing",
    "items": [
     {
@@ -70,31 +70,31 @@
    "status": "fail"
   },
   "codeql-javascript-typescript": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "0 error(s), 0 warning(s), 0 note(s)",
    "status": "pass"
   },
   "complexity": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "0 function(s) above complexity 15 (allowed 5)",
    "status": "pass"
   },
   "docker": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "not dockerized (runs without Docker)",
    "status": "na"
   },
   "duplication": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "0.0% duplicated lines (allowed 5%)",
    "status": "pass"
   },
   "lint": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "3/3 linter(s) clean (flavor javascript)",
    "items": [
     {
-     "detail": "0 error(s) in 1 file(s)",
+     "detail": "1 warning(s), not blocking in 1 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
@@ -115,7 +115,7 @@
    "status": "pass"
   },
   "security": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "clean: gitleaks, trivy, semgrep",
    "items": [
     {
@@ -137,7 +137,7 @@
    "status": "pass"
   },
   "test": {
-   "commit": "03003ae",
+   "commit": "6e1413e",
    "detail": "0/3 part(s) passed, no coverage report",
    "items": [
     {
@@ -166,7 +166,7 @@
   }
  },
  "fingerprint": "e56491e52678b692b1ea2ec04920766356cb63e3cc2b2c989228209abaa3f233",
- "head": "03003ae83babff35eb6360de3431316569b838a5",
+ "head": "6e1413ef7659bb5e9a8dcf1129c276411ed2b7a8",
  "recheck": "",
  "sources": {}
 }

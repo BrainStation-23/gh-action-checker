@@ -1,7 +1,7 @@
 <!-- Written by scripts/summary.py from site.json: run it again, do not edit. -->
 # HR module · Week 1 · report for the trainer
 
-From the check run of 2026-12-20 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/50681849414)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
+From the check run of 2026-12-22 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/50934036318)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
 
 ## At a glance
 
@@ -142,7 +142,7 @@ Fleet Management with rule-based HR letters and a mobile API · [mahmudul-bs23/R
 
 ### Md. Mostafizur Rahman (BS2193)
 
-Leave Management · [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `main` `03003ae` · **35.0%**, Needs work · [full report](learners/hr--md-mostafizur-rahman-bs2193.md)
+Leave Management · [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `main` `6e1413e` · **35.0%**, Needs work · [full report](learners/hr--md-mostafizur-rahman-bs2193.md)
 
 - Done well: Lint, No secrets, Dependencies and risky code, Code quality
 - To fix:
