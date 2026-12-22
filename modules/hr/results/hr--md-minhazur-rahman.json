@@ -1,0 +1,227 @@
+{
+ "checks": {
+  "aidlc": {
+   "commit": "ce343a8",
+   "detail": "11/15 passed; AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; state file: aidlc-state.md marks no stage done or in progress; ignore files: .gitignore does not cover: .env, .windsurf, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .skills; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
+     "status": "fail"
+    },
+    {
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md marks no stage done or in progress",
+     "name": "state file",
+     "status": "fail"
+    },
+    {
+     "detail": "aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements-clarification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "10 question file(s), every answer filled",
+     "name": "questions answered",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/application-design/unit-of-work-story-map.md, aidlc-docs/inception/plans/application-design-plan.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "21 stories, 109 Given/When/Then criteria",
+     "name": "stories and acceptance criteria",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/construction/leave-api/functional-design/business-logic-model.md, aidlc-docs/construction/leave-api/functional-design/business-rules.md, aidlc-docs/construction/leave-api/functional-design/domain-entities.md",
+     "name": "construction records",
+     "status": "pass"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "732 words, setup, usage and tests covered",
+     "name": "README",
+     "status": "pass"
+    },
+    {
+     "detail": ".gitignore does not cover: .env, .windsurf, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .skills",
+     "name": "ignore files",
+     "status": "fail"
+    },
+    {
+     "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)",
+     "name": "API docs",
+     "status": "fail"
+    }
+   ],
+   "status": "fail"
+  },
+  "architecture": {
+   "commit": "ce343a8",
+   "detail": "1/7 passed; parts match the design: node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; layers: node (api): folder missing; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml); runs: node (api): folder missing; runs: react (web): folder missing; runs: playwright (e2e): folder missing",
+   "items": [
+    {
+     "detail": "architecture and data model headings found; architecture, data-model drawn",
+     "name": "architecture document",
+     "status": "pass"
+    },
+    {
+     "detail": "node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing",
+     "name": "parts match the design",
+     "status": "fail"
+    },
+    {
+     "detail": "folder missing",
+     "name": "layers: node (api)",
+     "status": "fail"
+    },
+    {
+     "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)",
+     "name": "API docs",
+     "status": "fail"
+    },
+    {
+     "detail": "folder missing",
+     "name": "runs: node (api)",
+     "status": "fail"
+    },
+    {
+     "detail": "folder missing",
+     "name": "runs: react (web)",
+     "status": "fail"
+    },
+    {
+     "detail": "folder missing",
+     "name": "runs: playwright (e2e)",
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "ce343a8",
+   "detail": "0 error(s), 0 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "ce343a8",
+   "detail": "0 function(s) above complexity 15 (allowed 5)",
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "ce343a8",
+   "detail": "not dockerized (runs without Docker)",
+   "status": "na"
+  },
+  "duplication": {
+   "commit": "ce343a8",
+   "detail": "0.0% duplicated lines (allowed 5%)",
+   "status": "pass"
+  },
+  "lint": {
+   "commit": "ce343a8",
+   "detail": "3/3 linter(s) clean (flavor javascript)",
+   "items": [
+    {
+     "detail": "12 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "security": {
+   "commit": "ce343a8",
+   "detail": "clean: gitleaks, trivy, semgrep",
+   "items": [
+    {
+     "detail": "no secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "pass"
+    },
+    {
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "pass"
+    },
+    {
+     "detail": "no risky code patterns",
+     "name": "semgrep",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "test": {
+   "commit": "ce343a8",
+   "detail": "0/3 part(s) passed, no coverage report",
+   "items": [
+    {
+     "detail": "folder api not found in the repo",
+     "name": "node (api)",
+     "path": "api",
+     "stack": "node",
+     "status": "fail"
+    },
+    {
+     "detail": "folder web not found in the repo",
+     "name": "react (web)",
+     "path": "web",
+     "stack": "react",
+     "status": "fail"
+    },
+    {
+     "detail": "folder e2e not found in the repo",
+     "name": "playwright (e2e)",
+     "path": "e2e",
+     "stack": "playwright",
+     "status": "fail"
+    }
+   ],
+   "status": "fail"
+  }
+ },
+ "fingerprint": "cf3d8230dbf7237efc5f224e7550fce302474b8694e20ddbee62ab7e7b52290d",
+ "head": "ce343a8fe2ed7c1ebbefc0fa6f1ae63dd55d0f6f",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
+ "sources": {}
+}
