@@ -1,0 +1,57 @@
+# How the activity page counts a repo.
+
+# Files that came with a tool or a build. They are left out of files, lines and languages.
+given: '(^|/)(_bmad|\.aidlc|\.claude|\.agents|\.cursor|node_modules|vendor|dist|build|bin|obj|coverage|\.next|wwwroot/lib)/|(^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|composer\.lock|packages\.lock\.json)$|\.min\.(js|css)$|\.Designer\.cs$|ModelSnapshot\.cs$'
+test: '(^|/)(tests?|__tests__|spec|e2e|[\w.]+\.Tests?)/|[._-](test|spec)s?\.\w+$|Tests?\.(cs|java|php|kt)$|(^|/)(test_|conftest)[^/]*$'
+
+# Longest lists shown.
+limits: { people: 12, files: 10, languages: 12 }
+
+# Commit words that mean the same as a kind.
+aliases: { feature: feat, bugfix: fix, hotfix: fix, tests: test, doc: docs, perf: refactor, style: refactor, build: chore, ci: chore, revert: chore, update: chore, init: chore }
+
+# extension: [name, kind]. A file with another ending is "other".
+languages:
+  cs: [C#, code]
+  ts: [TypeScript, code]
+  tsx: [TypeScript, code]
+  js: [JavaScript, code]
+  jsx: [JavaScript, code]
+  mjs: [JavaScript, code]
+  cjs: [JavaScript, code]
+  py: [Python, code]
+  php: [PHP, code]
+  java: [Java, code]
+  kt: [Kotlin, code]
+  go: [Go, code]
+  rb: [Ruby, code]
+  rs: [Rust, code]
+  swift: [Swift, code]
+  dart: [Dart, code]
+  vue: [Vue, code]
+  svelte: [Svelte, code]
+  razor: [Razor, code]
+  cshtml: [Razor, code]
+  sql: [SQL, code]
+  sh: [Shell, code]
+  ps1: [PowerShell, code]
+  html: [HTML, code]
+  css: [CSS, code]
+  scss: [SCSS, code]
+  md: [Markdown, docs]
+  mdx: [Markdown, docs]
+  txt: [Text, docs]
+  docx: [Word, docs]
+  pdf: [PDF, docs]
+  puml: [PlantUML, docs]
+  json: [JSON, config]
+  yaml: [YAML, config]
+  yml: [YAML, config]
+  toml: [TOML, config]
+  xml: [XML, config]
+  ini: [INI, config]
+  csproj: [MSBuild, config]
+  sln: [MSBuild, config]
+  slnx: [MSBuild, config]
+  props: [MSBuild, config]
+names: { Dockerfile: [Docker, config], Makefile: [Make, config], .gitignore: [Git, config], .gitattributes: [Git, config], .editorconfig: [EditorConfig, config] }

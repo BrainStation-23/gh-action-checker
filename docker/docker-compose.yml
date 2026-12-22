@@ -1,0 +1,48 @@
+# The results site in one container: `make up` from the repo root, or `cd docker && docker compose up -d --build`.
+# Checks run on GitHub Actions, never here, and Sync is off because the repo is mounted read-only. The one thing it
+# writes is its own copy of the learners' git history, in the `activity` volume.
+name: ${COMPOSE_PROJECT_NAME:-gh-action-checker}
+
+services:
+  site:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args: [PYTHON_IMAGE, NODE_IMAGE]
+    image: ${SITE_IMAGE:-gh-action-checker:local}
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      SYNC: "off"
+      ACTIVITY: ${ACTIVITY:-on}
+      ACTIVITY_MINUTES: ${ACTIVITY_MINUTES:-30}
+      TZ: ${TZ:-UTC}
+    # This machine's loopback only. Never "8770:8000".
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8770}:8000"
+    # Marks, briefs and settings are read live from the repo: a `git pull` shows at the next page load.
+    volumes:
+      - ../config:/app/config:ro
+      - ../modules:/app/modules:ro
+      - ../starter:/app/starter:ro
+      - activity:/data/activity
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "10001:10001"
+    init: true
+    mem_limit: ${SITE_MEM_LIMIT:-192m}
+    # Same as the memory limit, so the container never swaps.
+    memswap_limit: ${SITE_MEM_LIMIT:-192m}
+    cpus: ${SITE_CPUS:-0.5}
+    pids_limit: ${SITE_PIDS_LIMIT:-64}
+    stop_grace_period: 10s
+    logging:
+      driver: local
+      options: { max-size: 10m, max-file: "3" }
+    restart: unless-stopped
+
+volumes:
+  activity:

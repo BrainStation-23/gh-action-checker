@@ -15,6 +15,8 @@ Checks learners' public repos with GitHub Actions and publishes the marks. Overv
   again, and a push to `modules/**` or `config/**` starts a run. Warn before either.
 - Never commit or push unasked. Commit messages start with a type (`feat:`, `fix:`, `docs:`).
 - Never run learner code on this machine.
-- `docs/` is plain JavaScript with no build. `app/` is FastAPI and React; its words live in `app/lang/`, and `bn.json`
-  has the same keys as `en.json`.
+- `docs/` is plain JavaScript with no build. The app is `codes/backend/` (FastAPI) and `codes/frontend/` (React); its
+  words live in `codes/backend/resources/lang/`, and `bn.json` has the same keys as `en.json`.
+- Everything Docker lives in `docker/`: ports on 127.0.0.1, images by digest, every container with CPU, memory and
+  process limits.
 - Skills live in `.claude/skills/`, on each machine only: git and Docker ignore them.

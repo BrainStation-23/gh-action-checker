@@ -1,0 +1,139 @@
+/* The git and AI views: figures, heat grids, rings, areas and the table of proofs. */
+.activity { display: grid; gap: 20px; }
+.activity > .seg { justify-self: start; }
+.lead { padding: clamp(20px, 3vw, 38px); }
+.lead h1 { max-width: 22ch; text-wrap: balance; }
+.lead header p { margin-top: 10px; color: var(--ink-2); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(176px, 1fr)); gap: 12px; }
+.lead .facts { margin-top: 28px; }
+.fact > p { justify-content: space-between; min-height: 28px; }
+.share { display: block; height: 5px; margin-top: 10px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 9%, transparent); overflow: hidden; }
+.share i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in oklab, var(--b, var(--accent)) 60%, transparent), var(--b, var(--accent))); transform-origin: left; }
+.act-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.act-grid .panel { min-width: 0; padding: 24px 26px 26px; }
+.act-grid .panel:nth-child(n + 3) { content-visibility: auto; contain-intrinsic-size: auto 380px; }
+.act-grid .panel header { margin-bottom: 18px; }
+.act-grid .panel header p { max-width: 68ch; }
+.act-grid .panel h2 { font-size: 1.2rem; }
+.act-grid .wide, .act-grid .panel:last-child:nth-child(even) { grid-column: 1 / -1; }
+.act-grid .seg { margin-bottom: 16px; }
+.note { max-width: 110ch; color: var(--ink-3); font-size: 0.88rem; }
+.panel .note { margin-top: 18px; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 18px; color: var(--ink-2); font-size: 0.87rem; }
+.key > span { display: inline-flex; align-items: center; gap: 7px; }
+.key i { width: 10px; height: 10px; border-radius: 3px; background: var(--b); }
+.reading { display: flex; align-items: center; gap: 9px; padding: 12px 18px; border-radius: var(--round-well); background: var(--well); color: var(--ink-2); }
+.reading.busy .i { animation: turn 1.4s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+
+/* rows against columns */
+.scroll { position: relative; overflow-x: auto; margin-inline: -4px; padding-inline: 4px; scrollbar-width: thin; }
+.heat { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.heat th { color: var(--ink-3); font-size: 0.78rem; font-weight: 500; white-space: nowrap; text-align: center; }
+.heat tbody th { width: 208px; padding-right: 10px; text-align: left; }
+.heat thead td:first-child { width: 208px; }
+.heat td { padding: 0; }
+.heat td > i { display: grid; place-items: center; height: 38px; border-radius: 8px; background: color-mix(in oklab, var(--ink) 5%, transparent); color: var(--ink); font-size: 0.8rem; font-style: normal; font-variant-numeric: tabular-nums; }
+.heat [data-level="1"] { background: color-mix(in oklab, var(--chart-1) 17%, transparent); }
+.heat [data-level="2"] { background: color-mix(in oklab, var(--chart-1) 33%, transparent); }
+.heat [data-level="3"] { background: color-mix(in oklab, var(--chart-1) 52%, transparent); }
+.heat [data-level="4"] { background: color-mix(in oklab, var(--chart-1) 74%, transparent); }
+.heat [data-level="5"] { background: var(--chart-1); }
+:root:not([data-theme="dark"]) .heat [data-level="5"] { color: oklch(0.14 0.02 40); }
+[data-theme="dark"] .heat :is([data-level="4"], [data-level="5"]) { color: oklch(0.14 0.02 40); }
+.heat td > i:hover { outline: 2px solid var(--ink); outline-offset: -2px; }
+.heat .end { width: 62px; text-align: right; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.heat thead td:last-child:not(:first-child) { width: 62px; }
+.heat.small { border-spacing: 2px; }
+.heat.small :is(tbody th, thead td:first-child) { width: 44px; padding-right: 4px; }
+.heat.small td > i { height: 24px; border-radius: 5px; }
+.heat.small thead th { overflow: visible; padding: 0; }
+:is(.people-days, .matrix, .repo-bars) a { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 38px; color: var(--ink); font-size: 0.92rem; font-weight: 550; text-decoration: none; }
+:is(.people-days, .repo-bars) a span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(.people-days, .matrix, .repo-bars, .ranks, .proofs) a:hover { color: var(--accent); }
+
+/* tools and their proof */
+.matrix { width: 100%; border-collapse: collapse; }
+.matrix th { font-weight: 550; text-align: left; white-space: nowrap; }
+.matrix thead td { width: 24%; }
+.matrix thead th { padding: 0 12px 10px; font-size: 0.88rem; text-align: center; }
+.matrix thead small { display: block; color: var(--ink-3); font-weight: 400; }
+.matrix tbody tr { border-top: 1px solid var(--line); }
+.matrix tbody th { padding: 5px 14px 5px 0; }
+.matrix td { padding: 5px 12px; text-align: center; }
+.proof { --b: var(--chart-rest); position: relative; display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in oklab, var(--b) 16%, transparent); color: color-mix(in oklab, var(--b) 72%, var(--ink)); }
+.proof.signed { --b: var(--chart-1); background: var(--b); color: oklch(0.14 0.02 40); }
+.proof.setup { --b: var(--chart-5); }
+.proof.files { --b: var(--chart-2); }
+.proof.none { background: none; }
+.proof.none::after { content: ""; width: 10px; height: 2px; border-radius: 2px; background: var(--line-2); }
+:is(.proof-key, .proofs) .proof { width: 26px; height: 26px; }
+:is(.proof-key, .proofs) .proof .i { width: 15px; height: 15px; }
+.models { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; color: var(--ink-2); font-size: 0.9rem; }
+.models .chip { display: inline-flex; gap: 8px; padding: 4px 12px; border-radius: 99px; background: var(--well); color: var(--ink); font-weight: 550; }
+.models small { color: var(--ink-3); font-weight: 400; }
+.proofs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; }
+.proofs li { display: grid; align-content: start; gap: 9px; padding: 15px 17px; border-radius: var(--round-well); background: var(--well); }
+.proofs p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-width: 0; font-size: 0.92rem; }
+.proofs p:first-child { justify-content: space-between; font-size: 1rem; }
+.proofs small { color: var(--ink-3); }
+.proofs code { overflow-wrap: anywhere; font-size: 0.82rem; }
+
+/* parts of a whole */
+.stack-bar { display: flex; gap: 2px; height: 22px; border-radius: 7px; overflow: hidden; }
+.stack-bar i { flex: 0 1 0; min-width: 3px; background: var(--b); }
+.repo-bars { display: grid; gap: 6px; }
+.repo-bars li { display: grid; grid-template-columns: 208px minmax(0, 1fr) 150px; align-items: center; gap: 14px; }
+.repo-bars p { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-variant-numeric: tabular-nums; }
+.repo-bars small { color: var(--ink-3); }
+.donut { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; }
+.ring { position: relative; flex: none; width: 176px; margin: auto; }
+.ring svg { display: block; rotate: -90deg; overflow: visible; }
+.ring circle { fill: none; stroke-width: 11; }
+.ring circle:hover { stroke-width: 14; }
+.ring > p { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; }
+.ring .figure { font-size: 1.8rem; }
+.ring small { color: var(--ink-3); }
+.donut ul { flex: 1 1 220px; display: grid; }
+.donut li { display: grid; grid-template-columns: 10px 1fr auto 46px; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 0.93rem; font-variant-numeric: tabular-nums; }
+.donut li:first-child { border: 0; }
+.donut li i { width: 10px; height: 10px; border-radius: 50%; background: var(--b); }
+.donut li small { color: var(--ink-3); text-align: right; }
+.treemap { position: relative; }
+.treemap > i { position: absolute; padding: 1px; font-style: normal; }
+.treemap > i::before { content: ""; position: absolute; inset: 1.5px; border-radius: 8px; background: color-mix(in oklab, var(--b) 30%, var(--panel)); }
+.treemap > i:hover::before { background: color-mix(in oklab, var(--b) 46%, var(--panel)); }
+.treemap span { white-space: nowrap; overflow: hidden; position: relative; display: grid; padding: 10px 12px; color: var(--ink); font-size: 0.83rem; line-height: 1.35; }
+.treemap b { overflow: hidden; font-size: 0.95rem; text-overflow: ellipsis; white-space: nowrap; }
+
+/* a line with bars both ways */
+.day-bars { display: flex; gap: 3px; height: 230px; padding-bottom: 24px; }
+.day-bars li { position: relative; display: grid; flex: 1 1 0; grid-template-rows: 1.4fr 1fr; min-width: 0; }
+.day-bars i { align-self: end; min-height: 0; border-radius: 4px 4px 1px 1px; background: var(--green); }
+.day-bars .down { grid-row: 2; align-self: start; border-radius: 1px 1px 4px 4px; background: var(--red); }
+.day-bars li::after { content: ""; position: absolute; inset: 58.33% -2px auto; height: 1px; background: var(--line-2); }
+.day-bars li:hover i { filter: brightness(1.12); }
+.day-bars small { position: absolute; top: calc(100% + 5px); left: 0; color: var(--ink-3); font-size: 0.78rem; white-space: nowrap; }
+.ranks { display: grid; gap: 14px; }
+.ranks p { display: flex; justify-content: space-between; gap: 14px; font-size: 0.92rem; }
+.ranks p > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.ranks p span { flex: none; color: var(--ink-2); }
+.ranks .share { margin-top: 6px; }
+.ranks small { display: block; margin-top: 5px; color: var(--ink-3); }
+
+@media (max-width: 900px) { .act-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .act-grid .panel { padding: 20px 16px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fact { padding: 12px 13px; }
+  .fact > b { font-size: 1.55rem; }
+  .heat:not(.small) { width: max-content; table-layout: auto; }
+  .heat:not(.small) td > i { min-width: 34px; }
+  .heat:not(.small) :is(tbody th, thead td:first-child) { position: sticky; left: -4px; z-index: 1; width: auto; background: var(--panel); }
+  .people-days tbody a span:last-child { max-width: 92px; }
+  .heat.small { border-spacing: 1px; }
+  .heat.small :is(tbody th, thead td:first-child) { width: 34px; }
+  .matrix tbody th { z-index: 1; position: sticky; left: -4px; background: var(--panel); }
+  .repo-bars li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding-block: 6px; }
+  .repo-bars div { grid-row: 2; grid-column: 1 / -1; }
+}

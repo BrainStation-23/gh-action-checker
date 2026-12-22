@@ -1,0 +1,28 @@
+# AI tools and methods the activity page looks for. A new tool is one entry here.
+#   signed: matched against commit authors, co-authors and "Generated with" lines
+#   files:  matched against the paths kept in the repo
+#   setup:  the tool's name in the setup file of a method (see `setups`)
+#   ignore: matched against .gitignore; only a hint, and dropped when a file lists more than `hintLimit` tools,
+#           because installers write every tool's folder there
+hintLimit: 3
+
+# Setup files that name the tools a method was installed for, and the list's key in them.
+setups:
+  - { files: '(^|/)_bmad/_config/manifest\.yaml$', keys: [ides] }
+  - { files: '(^|/)_bmad/install-manifest\.yaml$', keys: [ides_setup] }
+
+# A model named in a co-author line.
+models: '\b((?:Claude )?(?:Opus|Sonnet|Haiku|Fable)(?: \d+(?:\.\d+)?)?|GPT-[\w.]+|Gemini \d[\w. ]*?|o[134](?:-\w+)?)(?= |$|\()'
+
+tools:
+  claude:   { name: Claude Code, kind: assistant, signed: '\bclaude\b|anthropic\.com|\b(opus|sonnet|haiku) \d', files: '(^|/)(CLAUDE\.md$|\.claude/)', setup: [claude-code], ignore: '\.claude\b|CLAUDE' }
+  codex:    { name: Codex, kind: assistant, signed: '\bcodex\b|openai\.com', files: '(^|/)\.codex/', setup: [codex], ignore: '\.codex\b' }
+  copilot:  { name: GitHub Copilot, kind: assistant, signed: '\bcopilot\b', files: '(^|/)\.github/(copilot-instructions\.md$|prompts/|chatmodes/)', setup: [github-copilot], ignore: 'copilot' }
+  cursor:   { name: Cursor, kind: assistant, signed: '\bcursor(agent)?\b', files: '(^|/)(\.cursor/|\.cursorrules$)', setup: [cursor], ignore: '\.cursor\b' }
+  gemini:   { name: Gemini CLI, kind: assistant, signed: '\bgemini\b', files: '(^|/)(GEMINI\.md$|\.gemini/)', setup: [gemini, gemini-cli], ignore: '\.gemini\b' }
+  windsurf: { name: Windsurf, kind: assistant, signed: '\bwindsurf\b', files: '(^|/)(\.windsurf/|\.windsurfrules$)', setup: [windsurf], ignore: '\.windsurf\b' }
+  kiro:     { name: Kiro, kind: assistant, signed: '\bkiro\b', files: '(^|/)\.kiro/', setup: [kiro], ignore: '\.kiro\b' }
+  aider:    { name: Aider, kind: assistant, signed: '\baider\b', files: '(^|/)\.aider', ignore: '\.aider' }
+  agents:   { name: AGENTS.md, kind: method, files: '(^|/)(AGENTS\.md$|\.agents/)' }
+  aidlc:    { name: AI-DLC, kind: method, files: '(^|/)(\.aidlc/|aidlc-docs/)' }
+  bmad:     { name: BMAD, kind: method, files: '(^|/)_bmad(-output)?/' }

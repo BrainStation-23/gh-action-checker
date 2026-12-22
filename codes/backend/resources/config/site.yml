@@ -1,0 +1,36 @@
+# The GitHub repo of this checker, for links to its files.
+repo: BrainStation-23/gh-action-checker
+
+# How the app draws the live data. The data itself is never here: marks and rules come from config/scoring.yml,
+# modules and learners from modules/, the guide and the paper from config/guide.yml, words from codes/backend/resources/lang/.
+
+# Icon of each scored item and category (names in codes/frontend/src/sprite.svg). Anything not listed gets a plain icon.
+icons:
+  items: { aidlc: it-aidlc, bmad: it-bmad, lint: it-lint, architecture: it-arch, test: it-test, secrets: it-secrets, vulnerabilities: it-vulns, security: it-vulns, quality: it-quality, docker: it-docker, sonar: it-sonar }
+  categories: { must: s-pass, should: s-partial, good: trend }
+
+# Display names of stacks; the others show their key with a capital letter.
+stacks: { node: Node.js, dotnet: .NET, php: PHP, ios: iOS, react-native: React Native, static: HTML and CSS }
+
+# Where the "How marks are spread" chart starts a new column, in percent.
+spread: [0, 50, 70, 85, 95]
+
+# The path of one run: stops of config/site/how-it-works.json, in order. A nested list runs at the same time.
+# checks: the check results each job produces, so the diagram can show the marks it decides.
+flow:
+  stages: [[learner], [trigger], [plan], [scan, test, quality, sonar], [scoreboard], [results]]
+  optional: [sonar]
+  icons: { learner: people, trigger: play, plan: list, scan: shield, test: it-test, quality: it-quality, sonar: it-sonar, scoreboard: medal, results: folder }
+  checks: { scan: [aidlc, lint, security, docker], test: [test, architecture], quality: [quality], sonar: [sonar] }
+
+# The learner page.
+learner:
+  cacheMinutes: 30
+  commitsPerPage: 30
+  compareBranches: 4
+  maxFileKb: 600
+  maxFound: 60
+  openDiffLines: 300
+
+# Documents linked in the footer (keys of the docs list in config/guide.yml).
+footer: [readme, submission-format, architecture, security]

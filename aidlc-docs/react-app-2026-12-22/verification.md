@@ -11,8 +11,6 @@ Checked on 127.0.0.1 in the built-in browser with the repo's own data, on 2026-1
 | RA-5 | Diagram seen in Bangla, light, at 1440 px | done |
 | RA-6 | Page width equals the screen at 375 px on all six pages; light and dark screenshots of most pages | done; no screen reader run |
 | RA-7 | All four formats made for one report, two reports, the paper and the instructions, in Bangla | files are made; their layout was not looked at |
-| RA-8 | `git status`: this change adds `app/`, `CLAUDE.md` and this folder, and edits the two ignore files | done |
-
-Known: picked rows show faint vertical lines in the dark theme.
+| RA-8 | `git status`: this change adds `codes/`, `CLAUDE.md` and this folder, and edits the two ignore files | done |
 
 Not checked: a real Sync, Safari, Firefox, automated tests (none written).

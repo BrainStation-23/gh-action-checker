@@ -1,0 +1,27 @@
+/* What things are made of. Chrome that content passes under is glass with a real blur; a page's lead card is glass too;
+   every other card is the same pane without the blur, because nothing moves behind it and thirty blurs halve the frame
+   rate. A box inside a card is a well. */
+
+/* The ground: a warm light at the top and a cool one low on the left, painted once and never moved. */
+html::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
+  background: radial-gradient(90% 46% at 62% -10%, var(--light-1), transparent 72%), radial-gradient(60% 60% at -6% 104%, var(--light-2), transparent 70%), radial-gradient(46% 50% at 106% 62%, var(--light-3), transparent 70%), var(--ground); }
+
+.panel, .board, .flow-card, .item, .stage, .learner-head, .sheet, .maker, .picks, .read-grid > article { border: 1px solid var(--pane-edge); border-radius: var(--round); corner-shape: squircle; background: var(--pane); box-shadow: var(--rest); }
+.stage, .learner-head { position: relative; isolation: isolate; background: none; box-shadow: var(--lift); }
+.stage::before, .learner-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--pane-lead); box-shadow: var(--lens); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+
+/* The glass is on a layer of its own, so a fixed child is still placed by the window. */
+.glass { isolation: isolate; box-shadow: var(--lift); border-radius: 999px; }
+.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--glass-edge); border-radius: inherit; corner-shape: inherit; background: var(--glass); box-shadow: var(--lens); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.menu-box { background: none; border: 0; }
+.menu-box::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--pane-edge); border-radius: inherit; background: color-mix(in oklch, var(--panel) 84%, transparent); box-shadow: var(--lens); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+
+/* A figure on a tile lit in its own colour (--b). */
+.fact { --b: var(--accent); display: grid; align-content: start; gap: 2px; min-width: 0; padding: 14px 16px 15px; border: 1px solid color-mix(in oklab, var(--b) 18%, var(--pane-edge)); border-radius: var(--round-well); corner-shape: squircle;
+  background: radial-gradient(120% 95% at 100% 0%, color-mix(in oklab, var(--b) 16%, transparent), transparent 62%), var(--well); box-shadow: var(--rest); }
+.fact > p { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 0.87rem; }
+.fact > b { margin-top: 6px; font-size: 1.95rem; }
+.fact > small { color: var(--ink-3); font-size: 0.85rem; }
+.hue { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in oklab, var(--b) 15%, transparent); color: color-mix(in oklab, var(--b) 78%, var(--ink)); }
+.figure { font-weight: 400; line-height: 1.12; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
+html:lang(bn) .figure { letter-spacing: -0.01em; }

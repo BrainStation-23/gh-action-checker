@@ -7,3 +7,8 @@ useDefault = true
 [[allowlists]]
 description = "Stack logo path data"
 paths = ['''^scripts/web/stack-icons\.json$''']
+
+# Example keys in the text of third-party skills. They stay on each machine: git and Docker ignore the folder.
+[[allowlists]]
+description = "Assistant skills, never committed"
+paths = ['''^\.claude/skills/''']

@@ -1,0 +1,26 @@
+# Only what the image needs goes into the build context.
+**
+!codes/backend/
+!codes/frontend/
+!scripts/
+!docs/assets/fonts/
+!docs/assets/stacks/
+!ARCHITECTURE.md
+!README.md
+!SECURITY.md
+!SUBMISSION-FORMAT.md
+**/node_modules/
+codes/frontend/dist/
+codes/backend/storage/
+codes/backend/tests/
+**/__pycache__/
+**/*.pyc
+**/.DS_Store
+**/*.log
+# Secrets never reach a build context, so no image can carry one.
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
