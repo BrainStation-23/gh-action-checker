@@ -96,6 +96,7 @@ function wire() {
   onPhoneChange(() => state.module && renderRows(openLearner, clearFilter));
   keyboard();
   tooltips();
+  window.gac.attachSuggest(openLearner);
 }
 
 function fail(message) {

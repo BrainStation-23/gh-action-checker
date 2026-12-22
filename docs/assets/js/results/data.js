@@ -14,7 +14,7 @@ const state = {
   filter: null,
 };
 
-const FALLBACK_STATUSES = { pass: { title: "Pass" }, partial: { title: "Partial" }, fail: { title: "Fail" }, missing: { title: "No result" }, na: { title: "Not counted" } };
+const FALLBACK_STATUSES = { pass: { title: "Pass" }, partial: { title: "Partial" }, fail: { title: "Fail" }, missing: { title: "No result" }, na: { title: "Not run" } };
 
 /* data/site.js (written by scripts/site_data.py) sets window.GAC before this script runs. */
 function load() {
@@ -79,11 +79,13 @@ function share(learner) {
 }
 
 function number(value) {
-  return String(Math.round((value || 0) * 10) / 10);
+  // toFixed rounds the stored float the way the Python scorer does, so 55.15 reads 55.1 in both.
+  return String(Number((value || 0).toFixed(1)));
 }
 
 function markOf(learner, key) {
-  return (learner.marks || []).find((mark) => mark.key === key) || { key, status: "na", share: 0, earned: 0, marks: 0, detail: "" };
+  const marks = (items().find((item) => item.key === key) || {}).marks || 0;
+  return (learner.marks || []).find((mark) => mark.key === key) || { key, status: "na", share: 0, earned: 0, marks, detail: "" };
 }
 
 function statusOf(learner, key) {

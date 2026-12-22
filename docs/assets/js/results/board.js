@@ -3,15 +3,15 @@
 const { average, avatar, category, choice, el, glyph, icon, items, levels, markOf, number, projectShort, replay, share, stackText, state, visible, word } = window.gac;
 const phone = window.matchMedia("(max-width: 640px)");
 
+// A partial result shows the exact marks it earned; the colour still says partial.
 function tileText(mark) {
-  if (mark.status === "na" || mark.status === "pass") return "";
-  return mark.share > 0 ? `${Math.round(mark.share * 100)}%` : "";
+  return mark.status === "partial" ? number(mark.earned) : "";
 }
 
 function tile(learner, item) {
   const mark = markOf(learner, item.key);
   const text = tileText(mark);
-  const earned = mark.status === "na" ? "" : ` · ${number(mark.earned)} of ${number(mark.marks)} marks`;
+  const earned = ` · ${number(mark.earned)} of ${number(mark.marks)} marks`;
   return el("div", { class: `tile ${mark.status}`, "data-label": item.short, title: `${item.title}: ${word(mark.status)}${earned}${mark.detail ? " · " + mark.detail : ""}` },
     icon(mark.status), text ? el("span", { text }) : null, el("span", { class: "sr", text: `${item.title} ${word(mark.status)}${earned}` }));
 }
@@ -27,6 +27,15 @@ function scoreCell(learner) {
     el("div", { class: `meter tone-${bandTone(learner.band)}`, "aria-hidden": "true" }, el("i", { style: `--v:${share(learner).toFixed(3)}` })));
 }
 
+// The repo opens on GitHub in a new tab; a link of its own beside the button that opens the sheet.
+function repoLink(learner) {
+  if (!learner.repo) return null;
+  const link = el("a", { class: "repo-link", href: `https://github.com/${learner.repo}`, target: "_blank", rel: "noopener",
+    "data-testid": `results-repo-${learner.id}`, "aria-label": `${learner.repo} on GitHub (opens a new tab)` }, glyph("fork"), el("span", { text: learner.repo }));
+  link.addEventListener("click", (event) => event.stopPropagation());
+  return link;
+}
+
 function row(learner, index, onOpen) {
   const who = el("button", { type: "button", class: "who", "data-testid": `results-open-${learner.id}` },
     avatar(learner.name, learner.repo), el("b", { text: learner.name }), el("span", { text: [learner.level, projectShort(state.module, learner.project), stackText(learner)].filter(Boolean).join(" · ") }));
@@ -36,7 +45,7 @@ function row(learner, index, onOpen) {
     : el("span", { class: "chip fail" }, icon("fail"), "Not yet");
   const band = learner.band ? el("span", { class: `band tone-${bandTone(learner.band)}` }, glyph("medal"), learner.band) : null;
   const resultCell = el("td", { class: "res" }, result, band, learner.passed ? null : el("span", { class: "needs", text: `Needs ${learner.needs.join(", ")}` }));
-  const line = el("tr", { "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, who), resultCell);
+  const line = el("tr", { "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, who, repoLink(learner)), resultCell);
   if (phone.matches) line.append(el("td", { class: "tiles", style: `--n:${Math.min(5, items().length)}` }, ...items().map((item) => tile(learner, item))));
   else line.append(...items().map((item) => el("td", { class: "chk" }, tile(learner, item))));
   line.append(scoreCell(learner));
@@ -47,9 +56,9 @@ function row(learner, index, onOpen) {
 function groupRow(level, list) {
   const passed = list.filter((learner) => learner.passed).length;
   const span = phone.matches ? 1 : items().length + 3;
-  return el("tr", { class: "group" }, el("th", { scope: "rowgroup", colspan: String(span) },
+  return el("tr", { class: "group" }, el("th", { scope: "rowgroup", colspan: String(span) }, el("div", { class: "glabel" },
     el("b", {}, level ? glyph(levelIcon(level)) : null, level || "No level"),
-    el("span", { text: `${list.length} learner${list.length === 1 ? "" : "s"} · ${passed} passed · average ${number(average(list, (learner) => learner.percent))}%` })));
+    el("span", { text: `${list.length} learner${list.length === 1 ? "" : "s"} · ${passed} passed · average ${number(average(list, (learner) => learner.percent))}%` }))));
 }
 
 function activeChip(onClear) {
@@ -136,5 +145,9 @@ function keyboard() {
 }
 
 const onPhoneChange = (callback) => phone.addEventListener("change", callback);
+// The learner column stays put while the marks scroll sideways; a shade marks the edge only once scrolled.
+const scroller = document.querySelector(".rows");
+scroller?.addEventListener("scroll", () => scroller.classList.toggle("scrolled", scroller.scrollLeft > 2), { passive: true });
+
 Object.assign(window.gac, { bandTone, levelIcon, renderControls, renderRows, markRows, keyboard, onPhoneChange });
 })();

@@ -419,3 +419,107 @@ table.list { border-collapse: collapse; width: 100%; min-width: 860px; font-vari
 .list th { vertical-align: middle; }
 .list th .dt-sort { align-items: center; gap: 6px; }
 .th-ico { width: 22px; height: 22px; margin: 0; }
+
+/* The repo under the learner's name: quiet mono text, the accent on hover, never underlined. */
+.repo-link { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; margin: 6px 0 0 calc(var(--ava-size, 40px) + 10px); padding: 2px 8px 2px 6px; border-radius: 999px; background: var(--well); color: var(--ink-2); font: 500 0.74rem/1.4 var(--mono, ui-monospace, monospace); text-decoration: none; transition: color var(--quick) ease, background var(--quick) ease; }
+.repo-link svg { width: 13px; height: 13px; flex: none; color: var(--ink-3); }
+.repo-link span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.repo-link:hover { color: var(--accent-ink); background: color-mix(in oklch, var(--accent) 10%, transparent); }
+.repo-link:hover svg { color: currentColor; }
+.repo-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+
+/* Exact marks on a partial tile: the tile widens to the number, never shrinks below its square. */
+.tile { width: fit-content; min-width: 40px; padding-inline: 4px; }
+.mrow em small { display: block; font-size: 0.68rem; font-style: normal; font-weight: 520; color: var(--ink-3); }
+
+/* The learner column holds still while the item columns scroll sideways. */
+:root { --stick: oklch(0.99 0.003 260); }
+:root[data-theme="dark"] { --stick: oklch(0.205 0.022 266); }
+.list th.first, .list td.first { position: sticky; left: 0; z-index: 2; background-color: var(--stick); background-image: linear-gradient(var(--tint, transparent), var(--tint, transparent)); }
+.list td.first { min-width: 260px; }
+.list tbody tr:hover { --tint: var(--well); }
+.list tbody tr[aria-current="true"] { --tint: color-mix(in oklch, var(--accent) 8%, transparent); }
+.rows.scrolled .list .first { box-shadow: 10px 0 12px -10px oklch(0.2 0.03 262 / 0.28); }
+:root[data-theme="dark"] .rows.scrolled .list .first { box-shadow: 10px 0 14px -10px oklch(0 0 0 / 0.6); }
+.list tr.group th { padding-left: 0; }
+.list .glabel { display: inline-block; position: sticky; left: 0; padding-left: var(--s5); }
+@media (max-width: 640px) {
+  .list th.first, .list td.first { position: static; background: none; box-shadow: none; min-width: 0; }
+  .list .glabel { position: static; }
+}
+
+/* Item headers stack (icon, name, marks) so ten item columns fit beside the learner without a sideways scroll. */
+.list th.chk { padding-inline: 6px; line-height: 1.2; }
+.list th.chk .dt-sort { flex-direction: column; align-items: center; gap: 4px; margin-inline: auto; }
+.list th.chk .th-ico, .list th.chk .kind { margin: 0; }
+
+/* Liquid-glass hero. The dock is a frosted shelf lit from the top; each learner sits in a ring that fills with their
+   marks in their band's colour, so the shelf reads as a score strip at a glance. The ring is the tile's one edge. */
+.hero .cells { justify-self: center; gap: 12px; padding: 12px 14px 18px; border-radius: 28px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.62), oklch(1 0 0 / 0.32)); -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.75), 0 10px 30px -14px oklch(0.25 0.03 262 / 0.28); }
+:root[data-theme="dark"] .hero .cells { background: linear-gradient(180deg, oklch(1 0 0 / 0.09), oklch(1 0 0 / 0.03)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.12), 0 14px 34px -14px oklch(0 0 0 / 0.7); }
+.hero .cell { width: 54px; height: 54px; padding: 3px; border-radius: 18px;
+  background: conic-gradient(from -90deg, var(--tone, var(--accent)) calc(var(--v) * 1turn), color-mix(in oklch, var(--ink) 9%, transparent) 0); }
+.hero .cell .ava { border-radius: 15px; box-shadow: none; }
+.hero .cell .ava::after { content: none; }
+.hero .cell[aria-current="true"] .ava { box-shadow: none; }
+.hero .cell[aria-current="true"] .meter { bottom: -11px; width: 5px; height: 5px; margin-left: -2.5px; background: var(--ink); }
+.hero .cell::before { background: var(--chrome-solid); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); border-radius: 11px; padding: 6px 11px; }
+.hero .cell.ok::after { right: -5px; top: -5px; box-shadow: 0 0 0 2px var(--stick); }
+.cell-bones .bone { width: 54px; height: 54px; border-radius: 18px; }
+.hero.enter .cells { animation: shelf-in 0.9s var(--ease) both; }
+@keyframes shelf-in { from { opacity: 0; filter: blur(10px); transform: translateY(12px) scale(0.96); } }
+.key { justify-content: center; }
+
+/* Stat cards as glass wells: frosted, lit from the top, lifting a little under the pointer. */
+.stat { border: 1px solid var(--line); background: linear-gradient(180deg, oklch(1 0 0 / 0.7), oklch(1 0 0 / 0.36)); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8), var(--sh-sm); transition: transform var(--base) var(--spring), box-shadow var(--base) ease; }
+:root[data-theme="dark"] .stat { background: linear-gradient(180deg, oklch(1 0 0 / 0.08), oklch(1 0 0 / 0.025)); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.1), var(--sh-sm); }
+@media (hover: hover) { .stat:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.8), var(--sh-lg); } }
+.hero.enter .stat { animation: shelf-in 0.8s var(--ease) both; }
+.hero.enter .stat + .stat { animation-delay: 90ms; }
+
+/* The search field: focus recolours its one edge and tints the fill; no halo. */
+.find input:focus { box-shadow: none; outline: 2px solid color-mix(in oklch, var(--accent) 70%, transparent); outline-offset: -1px; }
+
+/* Search suggestions: a frosted list in the top layer, each learner with picture, repo and a marks pill. */
+.suggest { position: fixed; inset: auto; margin: 0; max-height: min(420px, 60dvh); overflow: auto; padding: 6px; list-style: none; border: 1px solid var(--line); border-radius: 20px;
+  color: var(--ink); background: var(--chrome-solid); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.5), var(--sh-lg); scrollbar-width: thin; transform-origin: 30px 0; }
+.suggest:popover-open { animation: suggest-in 0.32s var(--spring) both; }
+@keyframes suggest-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); filter: blur(4px); } }
+.sg-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 14px; cursor: pointer;
+  animation: sg-row-in 0.36s var(--ease) both; animation-delay: calc(var(--i) * 28ms); transition: background-color var(--quick) ease; }
+@keyframes sg-row-in { from { opacity: 0; transform: translateY(4px); } }
+.sg-row[aria-selected="true"] { background: color-mix(in oklch, var(--accent) 11%, transparent); }
+.sg-ava { --size: 36px; border-radius: 12px; }
+.sg-ava:not(:has(img.on))::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, oklch(1 0 0 / 0.6) 50%, transparent 80%); background-size: 220% 100%; animation: sg-shimmer 1.2s linear infinite; }
+:root[data-theme="dark"] .sg-ava:not(:has(img.on))::before { background-image: linear-gradient(100deg, transparent 20%, oklch(1 0 0 / 0.12) 50%, transparent 80%); }
+@keyframes sg-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+.sg-text { min-width: 0; display: grid; }
+.sg-text b { font-weight: 560; font-size: 0.92rem; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-text mark { background: none; color: var(--accent-ink); font-weight: 680; }
+.sg-text small { font: 500 0.74rem/1.4 var(--mono, ui-monospace, monospace); color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-score { font: 640 0.8rem/1 var(--face); font-variant-numeric: tabular-nums; padding: 6px 9px; border-radius: 999px; color: var(--tone-ink, var(--ink)); }
+.sg-score.tone-pass { color: var(--pass); background: var(--pass-bg); }
+.sg-score.tone-part { color: var(--part); background: var(--part-bg); }
+.sg-score.tone-fail { color: var(--fail); background: var(--fail-bg); }
+@media (prefers-reduced-motion: reduce) {
+  .hero.enter .cells, .hero.enter .stat, .suggest:popover-open, .sg-row, .sg-ava::before { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hero .cells, .stat, .suggest { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--stick); }
+}
+@media (max-width: 640px) {
+  .hero .cells { justify-self: stretch; justify-content: center; }
+  .hero .cell { width: 46px; height: 46px; border-radius: 16px; }
+  .hero .cell .ava { border-radius: 13px; }
+}
+.key i.arc { border-radius: 5px; box-shadow: none; background: conic-gradient(from -90deg, var(--part-fill) 0.62turn, color-mix(in oklch, var(--ink) 12%, transparent) 0);
+  -webkit-mask: radial-gradient(circle, transparent 3.5px, #000 4px); mask: radial-gradient(circle, transparent 3.5px, #000 4px); }
+.key i.dot { width: 6px; height: 6px; border-radius: 50%; box-shadow: none; background: var(--ink); }
+.suggest { background: color-mix(in oklch, var(--stick) 90%, transparent); }
+/* Tooltips of the edge tiles may reach past the hero; clip sideways only, and drop them where nothing hovers. */
+.hero { overflow-x: clip; overflow-clip-margin: 12px; }
+@media (hover: none) { .hero .cell::before { content: none; } }

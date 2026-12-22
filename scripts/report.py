@@ -21,7 +21,7 @@ TITLES = {
     "quality": "Code quality",
     "sonar": "SonarCloud",
 }
-LEGEND = "✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not counted"
+LEGEND = "✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not run (earns 0)"
 Results = dict[str, dict[str, Any]]
 
 

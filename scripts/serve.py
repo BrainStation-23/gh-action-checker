@@ -2,8 +2,8 @@
 
     uv run --no-project --with pyyaml python3 scripts/serve.py [port]
 
-Sync pulls the latest saved results (git pull --ff-only; skipped with a note when it cannot fast-forward), then
-rebuilds the scoreboards, the trainer pages and the results site's data. It never checks out or runs learner code:
+Sync puts back the pages an earlier Sync rebuilt (they are tracked, so git would refuse the pull), pulls the latest
+version (git pull --ff-only; a pull that cannot fast-forward is reported, nothing else is touched), then rebuilds the scoreboards, the trainer pages and the results site's data. It never checks out or runs learner code:
 it only reads modules/*/results. The server listens on 127.0.0.1 only, answers only to a loopback Host (so another
 site cannot reach it through DNS), serves no dot-file or dot-folder (.git, .env), and starts a sync only on a POST
 that carries the page's own header, so a link or a form on another site cannot start one.
@@ -27,17 +27,29 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 STEP_SECONDS = 300
 HEADER = "X-Checker-Sync"
+PULL = "Pull saved results"
+# Written by the rebuild steps only, never by hand: safe to put back to the committed version before a pull.
+GENERATED = ("SCOREBOARD.md", "index.html", "docs/data/site.js", "modules/*/SCOREBOARD.md", "modules/*/scoreboard.csv",
+             "modules/*/site.json", "modules/*/reports/*.md", "modules/*/problem-statements.md", "trainer-reports/*")
 
 
 def steps(empty: str) -> list[tuple[str, list[str], dict[str, str]]]:
     python = sys.executable
     rebuild = {"FRESH": "[]", "PLAN_STATE": "{}"}
     return [
-        ("Pull saved results", ["git", "pull", "--ff-only", "--quiet"], {}),
+        (PULL, ["git", "-c", "advice.diverging=false", "pull", "--ff-only", "--quiet"], {}),
         ("Scoreboards", [python, "scripts/scoreboard.py", empty, "."], rebuild),
         ("Trainer pages", [python, "scripts/summary.py"], {}),
         ("Results site data", [python, "scripts/site_data.py", "."], {}),
     ]
+
+
+def restore_generated() -> None:
+    """Put the rebuilt pages back to the committed version; every other local change stays as it is."""
+    listed = subprocess.run(["git", "ls-files", "--modified", "-z", "--", *GENERATED], cwd=ROOT, capture_output=True, text=True, timeout=STEP_SECONDS, check=False)
+    changed = [path for path in listed.stdout.split("\0") if path]
+    if changed:
+        subprocess.run(["git", "checkout", "--quiet", "--", *changed], cwd=ROOT, capture_output=True, timeout=STEP_SECONDS, check=False)
 
 
 class Sync:
@@ -66,14 +78,16 @@ class Sync:
             for name, command, extra in steps(empty):
                 begun = time.time()
                 try:
+                    if name == PULL:
+                        restore_generated()
                     result = subprocess.run(command, cwd=ROOT, env={**os.environ, **extra}, capture_output=True, text=True, timeout=STEP_SECONDS, check=False)
                     ok, tail = result.returncode == 0, (result.stderr or result.stdout).strip().splitlines()[-3:]
                 except (OSError, subprocess.TimeoutExpired) as error:
                     ok, tail = False, [type(error).__name__]
                 done.append({"name": name, "ok": ok, "seconds": round(time.time() - begun, 1), "tail": tail})
-                if not ok and name != "Pull saved results":
+                if not ok and name != PULL:
                     break
-        rebuilt = all(step["ok"] for step in done if step["name"] != "Pull saved results") and len(done) == 4
+        rebuilt = all(step["ok"] for step in done if step["name"] != PULL) and len(done) == 4
         self.last = {"ok": rebuilt, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - started, 1), "steps": done}
         self.running = False
 

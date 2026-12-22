@@ -8,7 +8,7 @@ statuses:
   partial: { title: Partial, mark: "🟡" }
   fail: { title: Fail, mark: "❌" }
   missing: { title: No result, mark: "⚠️" }
-  na: { title: Not counted, mark: "n/a" }
+  na: { title: Not run, mark: "n/a" }
 
 # What an item's category means. `required: true` makes every item of the category needed, in full, to pass.
 # tone picks the colour on the results site: red, amber, blue, green or grey.

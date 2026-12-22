@@ -89,7 +89,7 @@ function renderPlate(onOpen, { enter = false } = {}) {
   const cells = document.getElementById("cells");
   cells.replaceChildren(...learners.map((learner, index) => {
     const cell = el("button", {
-      type: "button", role: "listitem", class: `cell${learner.passed ? " ok" : ""}`, style: `--i:${index};--v:${(learner.percent / 100).toFixed(3)}`,
+      type: "button", role: "listitem", class: `cell tone-${window.gac.bandTone(learner.band)}${learner.passed ? " ok" : ""}`, style: `--i:${index};--v:${(learner.percent / 100).toFixed(3)}`,
       "aria-current": String(learner.id === state.open), "data-name": `${learner.name} · ${number(learner.percent)}%`, "data-testid": `results-cell-${learner.id}`,
       "aria-label": `${learner.name}: ${learner.passed ? "passed" : "not passed yet"}, ${number(learner.percent)}% of the marks`,
     }, avatar(learner.name, learner.repo, "fill"), el("i", { class: "meter", "aria-hidden": "true" }));

@@ -550,8 +550,8 @@ print) that saves the rows shown, across all pages, in their current order. Ever
 tinted glass tile (one colour per item), on the results site, the trainer pages and the learner page; stacks show
 their brand mark the same way, and every dropdown, section title and band carries an icon. The top bar is frosted
 glass. Learners appear by their GitHub picture everywhere (initials when there is none): on the results site the squares are a dock of pictures that grow under the pointer, a check on each learner who passed, and the chart dots are pictures too. A learner whose run stopped early is listed under **Not fully checked** with
-the items it never reached. Served by `serve.py`, the top bar has a **Sync** button: it pulls the saved results
-(fast-forward only, skipped with a note when local changes are in the way), rebuilds the scoreboards, trainer pages
+the items it never reached. Served by `serve.py`, the top bar has a **Sync** button: it puts back the pages
+an earlier Sync rebuilt, pulls the latest version (fast-forward only; a failed pull is shown with git's reason), rebuilds the scoreboards, trainer pages
 and results site data, and reloads the page; the page shimmers while it runs. Pages open in the light theme until the reader picks dark. To share a learner's page as one file that needs no
 server, add `--static`: it writes `trainer-reports/<module>/learners/<learner>.html` with the data inside (also not
 kept in git).
@@ -596,6 +596,7 @@ its own folder. Both are in [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md), sectio
 |---|---|---|
 | Run green, but no learners checked | Every entry has `skip: true`, or the module is not `active` | Remove `skip`, or run with `module` = its key |
 | **scoreboard** job red at *Save it* | Workflow permissions are read-only | [Step 3](#step-3--allow-the-workflows-to-run-and-save): Read and write |
+| `git pull` refused: "local changes would be overwritten" by `site.js`, `site.json` or a scoreboard | An older Sync or a local rebuild rewrote those pages | `git stash`, then `git pull --ff-only`; they are rebuilt, so nothing is lost |
 | `git push` from your computer rejected | The bot committed a scoreboard since your last pull | `git pull --rebase`, then push |
 | A learner listed under *mistakes* | Unknown stack, project or setting, or a bad repo link | Fix the entry; the message names the field |
 | Every job of one learner red at the checkout step | Repo is private, renamed or deleted | Learner makes it public, or fix `repo:` |

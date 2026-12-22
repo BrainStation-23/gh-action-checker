@@ -31,12 +31,13 @@ function verdict(learner) {
 
 function markRow(learner, item) {
   const mark = markOf(learner, item.key);
-  const counted = mark.status !== "na";
+  // Every item is out of its own marks, a skipped one too: it earns 0 and still counts in the total.
+  const share = mark.marks ? mark.earned / mark.marks : 0;
   return el("li", { class: `mrow ${mark.status}` },
     icon(mark.status, `ic ${mark.status}`),
     el("div", {}, el("b", { class: "with-ico" }, window.gac.itemGlyph(item.key), item.title), reasons(mark.detail),
-      counted ? el("div", { class: "meter" }, el("i", { style: `--v:${mark.share.toFixed(3)}` })) : null),
-    el("em", { text: counted ? `${number(mark.earned)}/${number(mark.marks)}` : word("na") }));
+      el("div", { class: "meter" }, el("i", { style: `--v:${share.toFixed(3)}` }))),
+    el("em", {}, `${number(mark.earned)}/${number(mark.marks)}`, mark.status === "na" || mark.status === "missing" ? el("small", { text: word(mark.status) }) : null));
 }
 
 function marks(learner) {
@@ -44,9 +45,9 @@ function marks(learner) {
   for (const [key, kind] of Object.entries(categories())) {
     const mine = items().filter((item) => item.category === key);
     if (!mine.length) continue;
-    const counted = mine.map((item) => markOf(learner, item.key)).filter((mark) => mark.status !== "na");
-    const earned = counted.reduce((sum, mark) => sum + mark.earned, 0);
-    const total = counted.reduce((sum, mark) => sum + mark.marks, 0);
+    const all = mine.map((item) => markOf(learner, item.key));
+    const earned = all.reduce((sum, mark) => sum + mark.earned, 0);
+    const total = all.reduce((sum, mark) => sum + mark.marks, 0);
     blocks.push(el("div", { class: `kindbox tone-${kind.tone || "grey"}` },
       el("header", {}, el("b", { text: kind.title || key }), el("span", { text: total ? `${number(earned)} of ${number(total)}` : word("na") })),
       kind.note ? el("p", { class: "note", text: kind.note }) : null,

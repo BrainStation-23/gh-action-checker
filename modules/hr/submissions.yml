@@ -31,6 +31,7 @@ submissions:
 
   - name: Md. Tareq Haider (BS1253)
     repo: TareqHaider93/FleetManagement
+    recheck: [architecture]
     project: project-3
     track: code
     parts:
@@ -42,6 +43,7 @@ submissions:
 
   - name: Fuad Hasan (BS0848)
     repo: fuadwasi/AcmeLogistics_FleetnHR
+    recheck: [architecture]
     project: project-3
     track: code
     parts:
@@ -51,6 +53,7 @@ submissions:
 
   - name: Mahmudul Amin (BS1323)
     repo: mahmudul-bs23/RMGHRModule
+    recheck: [architecture]
     project: project-3
     track: code
     parts:

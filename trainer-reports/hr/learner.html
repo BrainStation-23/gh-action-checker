@@ -1808,8 +1808,11 @@ html.syncing main{opacity:.7}}
       toast("bad", `Sync stopped at ${failed.name.toLowerCase()}`, failed.tail.join(" "));
       return;
     }
-    const note = pull && !pull.ok ? "Could not pull new results (local changes?); rebuilt from what is here." : `Done in ${last.seconds}s. Loading the new data.`;
-    toast("good", "Every page is up to date", note);
+    if (pull && !pull.ok) {
+      toast("bad", "Not the latest version: git pull failed", pull.tail.join(" ") || "Run git pull in the repo folder to see why.");
+      return;
+    }
+    toast("good", "Every page is up to date", `Done in ${last.seconds}s. Loading the new data.`);
     sessionStorage.setItem("sync-scroll", String(scrollY));
     setTimeout(() => location.reload(), 900);
   }
