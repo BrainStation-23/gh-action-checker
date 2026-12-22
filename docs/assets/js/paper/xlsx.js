@@ -1,5 +1,5 @@
 // An .xlsx workbook written in the browser, no library: a few XML parts in a stored (uncompressed) zip.
-// sheets: [{ name, widths: [chars], header: true, rows: [[cell]] }]; a cell is a string, a number, or
+// sheets: [{ name, widths: [chars], header: true, filter: true, rows: [[cell]] }]; a cell is a string, a number, or
 // { value, style: "bold" | "title" | "head" }.
 window.gac = window.gac || {};
 (() => {
@@ -88,7 +88,8 @@ function sheetXml(sheet) {
   const rows = sheet.rows.map((row, index) => `<row r="${index + 1}">${row.map((value, at) => cell(value, `${column(at)}${index + 1}`, sheet.header && index === 0)).join("")}</row>`);
   const cols = (sheet.widths || []).map((width, at) => `<col min="${at + 1}" max="${at + 1}" width="${width}" customWidth="1"/>`).join("");
   const frozen = sheet.header ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : "";
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="${MAIN}" xmlns:r="${REL}"><sheetViews><sheetView workbookViewId="0">${frozen}</sheetView></sheetViews>${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${rows.join("")}</sheetData><pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>`;
+  const filter = sheet.filter ? `<autoFilter ref="A1:${column(sheet.rows[0].length - 1)}${sheet.rows.length}"/>` : "";
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="${MAIN}" xmlns:r="${REL}"><sheetViews><sheetView workbookViewId="0">${frozen}</sheetView></sheetViews>${cols ? `<cols>${cols}</cols>` : ""}<sheetData>${rows.join("")}</sheetData>${filter}<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/></worksheet>`;
 }
 
 function sheetName(name, used) {

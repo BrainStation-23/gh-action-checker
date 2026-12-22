@@ -9,10 +9,10 @@ transition:background-color .15s ease}
 .dt-bar .combo{flex:none;max-width:none}
 .dt-bar .combo-btn{appearance:none;display:flex;align-items:center;gap:8px;min-height:34px;padding:0 12px 0 14px;border:0;border-radius:999px;background:var(--well);color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .dt-bar .combo-btn:hover{background:color-mix(in oklch,var(--ink) 7%,transparent)}
-.dt-count{color:var(--ink-3);font-size:12.5px;font-variant-numeric:tabular-nums;margin-left:auto}
+.dt-count{color:var(--ink-3);font-size:12.5px;margin-left:auto}
 .dt-pager{display:flex;gap:4px}
 .dt-pager button{appearance:none;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--ink-2);font:inherit;font-size:13px;font-weight:600;
-font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .dt-pager button:hover:not(:disabled){background:var(--well);color:var(--ink)}
 .dt-pager button[aria-current="page"]{background:var(--accent-soft);color:var(--accent-ink)}
 .dt-pager button:disabled{opacity:.35;cursor:default}

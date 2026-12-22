@@ -7,7 +7,7 @@ const PAGE = { width: 595.28, height: 841.89, left: 50, right: 50, top: 52, bott
 const WIDE = PAGE.width - PAGE.left - PAGE.right;
 const INK = "0.11 0.12 0.16";
 const SOFT = "0.36 0.38 0.45";
-const ACCENT = "0.76 0.30 0.10";
+const ACCENT = "0.04 0.40 0.78";
 const LINE = "0.80 0.81 0.85";
 const FONT = { regular: "F1", bold: "F2", italic: "F3" };
 const LOOK = {
@@ -147,30 +147,38 @@ function layout(blocks) {
   return pages;
 }
 
+/* The question paper: every page with its footer line. */
 function pdf(blocks, footer) {
   const pages = layout(blocks);
-  const total = pages.length;
-  const objects = [];
-  const add = (body) => { objects.push(body); return objects.length; };
-  const catalog = add("");
-  const tree = add("");
-  const fonts = ["Courier", "Courier-Bold", "Courier-Oblique"].map((name) => add(`<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`));
-  const kids = pages.map((ops, index) => {
+  const streams = pages.map((ops, index) => {
     const foot = LOOK.meta;
-    const number = `Page ${index + 1} of ${total}`;
+    const number = `Page ${index + 1} of ${pages.length}`;
     const footY = PAGE.bottom - 36;
-    const stream = [
+    return [
       ...ops,
       `${LINE} RG 0.6 w ${PAGE.left} ${footY + 14} m ${(PAGE.width - PAGE.right).toFixed(2)} ${footY + 14} l S`,
       `BT /F1 ${foot.size} Tf ${SOFT} rg ${PAGE.left} ${footY} Td (${pdfText(footer)}) Tj ET`,
       `BT /F1 ${foot.size} Tf ${SOFT} rg ${(PAGE.width - PAGE.right - number.length * foot.size * 0.6).toFixed(2)} ${footY} Td (${number}) Tj ET`,
     ].join("\n");
+  });
+  return pdfFile(streams, { title: footer, fonts: ["Courier", "Courier-Bold", "Courier-Oblique"], width: PAGE.width, height: PAGE.height });
+}
+
+/* Drawing operators, one string per page, as a PDF file; fonts are standard ones, used in the operators as F1, F2... */
+function pdfFile(streams, { title, fonts: names, width, height }) {
+  const objects = [];
+  const add = (body) => { objects.push(body); return objects.length; };
+  const catalog = add("");
+  const tree = add("");
+  const fonts = names.map((name) => add(`<< /Type /Font /Subtype /Type1 /BaseFont /${name} /Encoding /WinAnsiEncoding >>`));
+  const faces = fonts.map((font, index) => `/F${index + 1} ${font} 0 R`).join(" ");
+  const kids = streams.map((stream) => {
     const content = add(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
-    return add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${PAGE.width} ${PAGE.height}] /Resources << /Font << /F1 ${fonts[0]} 0 R /F2 ${fonts[1]} 0 R /F3 ${fonts[2]} 0 R >> >> /Contents ${content} 0 R >>`);
+    return add(`<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 ${width} ${height}] /Resources << /Font << ${faces} >> >> /Contents ${content} 0 R >>`);
   });
   objects[catalog - 1] = `<< /Type /Catalog /Pages ${tree} 0 R >>`;
-  objects[tree - 1] = `<< /Type /Pages /Kids [${kids.map((kid) => `${kid} 0 R`).join(" ")}] /Count ${total} >>`;
-  const info = add(`<< /Title (${pdfText(footer)}) /Producer (GitHub Action Checker) >>`);
+  objects[tree - 1] = `<< /Type /Pages /Kids [${kids.map((kid) => `${kid} 0 R`).join(" ")}] /Count ${kids.length} >>`;
+  const info = add(`<< /Title (${pdfText(title)}) /Producer (GitHub Action Checker) >>`);
   let out = "%PDF-1.4\n%âãÏÓ\n";
   const offsets = objects.map((body, index) => {
     const at = out.length;
@@ -185,5 +193,5 @@ function pdf(blocks, footer) {
   return new Blob([bytes], { type: "application/pdf" });
 }
 
-Object.assign(window.gac, { pdf, wrap });
+Object.assign(window.gac, { pdf, pdfFile, pdfText, wrap });
 })();

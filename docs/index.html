@@ -1,19 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="first-paint">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Results · GitHub Action Checker</title>
 <meta name="description" content="Every learner's result from GitHub Action Checker: who passed, marks per item, percent and band, and the full report, rewritten after each run.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23d4501f'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231a1a1a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f3f4f8">
 <script src="assets/js/theme-boot.js"></script>
-<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/tiles.css">
 <link rel="stylesheet" href="assets/css/combo.css">
 <link rel="stylesheet" href="assets/css/datatable.css">
 <link rel="stylesheet" href="assets/css/results.css">
+<link rel="stylesheet" href="assets/css/figures.css">
+<link rel="stylesheet" href="assets/css/reports.css">
+<link rel="stylesheet" href="assets/css/flow.css">
 </head>
 <body>
 <header class="bar">
@@ -35,20 +38,44 @@
 
 <main class="wrap page" id="app" data-glossary>
 
-  <nav class="seg modules" id="modules" aria-label="Modules" data-no-gloss></nav>
+  <div class="page-top">
+    <nav class="seg modules" id="modules" aria-label="Modules" data-no-gloss></nav>
+    <nav class="jump" id="jump" aria-label="On this page" data-no-gloss>
+      <a href="#learners" data-testid="jump-learners"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg>Learners</a>
+      <a href="#standing" data-testid="jump-standing"><svg class="i" aria-hidden="true"><use href="#i-trend"/></svg>Standing</a>
+      <a href="#scored" data-testid="jump-items"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Items</a>
+      <a href="#spread-card" data-testid="jump-spread"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg>Spread</a>
+      <a href="#stacks-card" data-testid="jump-tests"><svg class="i" aria-hidden="true"><use href="#i-it-test"/></svg>Tests</a>
+    </nav>
+  </div>
 
-  <section class="lead-pane hero" aria-labelledby="lead">
-    <div class="hero-text">
-      <h1 class="lead prompt" id="lead"><span class="bones" aria-hidden="true"><span class="bone" style="width:92%;height:0.82em"></span><span class="bone" style="width:64%;height:0.82em;margin-top:0.26em"></span></span><span class="sr">Reading the latest results</span></h1>
-      <p class="sub" id="leadsub"><span class="bones" aria-hidden="true"><span class="bone" style="width:80%;height:1em"></span></span></p>
+  <section class="lead-pane hero stage" aria-labelledby="lead">
+    <div class="sky">
+      <div class="hero-text">
+        <h1 class="lead prompt" id="lead"><span class="bones" aria-hidden="true"><span class="bone" style="width:92%;height:0.82em"></span><span class="bone" style="width:64%;height:0.82em;margin-top:0.26em"></span></span><span class="sr">Reading the latest results</span></h1>
+        <p class="sub" id="leadsub"><span class="bones" aria-hidden="true"><span class="bone" style="width:80%;height:1em"></span></span></p>
+      </div>
+      <div class="figure" data-no-gloss>
+        <p class="big num"><span id="figure">0</span><small>%</small></p>
+        <p class="who-now" id="figure-who">Average marks</p>
+        <div id="figure-ruler"></div>
+      </div>
     </div>
-    <div class="stats" id="stats" data-no-gloss><span class="bones stat-bones" aria-hidden="true"><span class="bone"></span><span class="bone"></span></span></div>
-    <div class="cells" id="cells" role="list" aria-label="Every learner" data-no-gloss><span class="bones cell-bones" aria-hidden="true"><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span><span class="bone"></span></span></div>
-    <div class="key" aria-hidden="true" data-no-gloss><span><i class="ok"></i>Passed every must-pass item</span><span><i class="arc"></i>The ring fills with the marks, in the band's colour (hover for the marks)</span><span><i class="dot"></i>Open in the report</span></div>
+    <div class="flow-box" id="flow-box" data-no-gloss>
+      <header>
+        <h2 data-icon="route">Where every mark went</h2>
+        <p id="flow-note">Each dot is about one mark. Point at a learner or an item to follow it.</p>
+        <button class="step" type="button" id="flow-pause" aria-pressed="false" aria-label="Pause the moving dots" data-testid="flow-pause"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></button>
+      </header>
+      <div class="flow" id="flow"><span class="bone" aria-hidden="true"></span></div>
+      <dl class="tally" id="tally"></dl>
+    </div>
+    <div class="cells" id="cells" role="list" aria-label="Every learner" data-no-gloss hidden></div>
+    <div id="lead-levels"></div>
   </section>
 
   <div class="work">
-    <section class="pane board" aria-label="Learners">
+    <section class="pane board" id="learners" aria-label="Learners">
       <div class="tools">
         <div class="find">
           <label class="sr" for="q">Find a learner</label>
@@ -63,17 +90,16 @@
         </div>
         <button class="btn" type="button" id="group" aria-pressed="false" data-testid="results-group-level"><svg class="i" aria-hidden="true"><use href="#i-group"/></svg>Group by level</button>
       </div>
-      <div class="tools">
+      <div class="filter-line">
         <div class="choice" id="level" data-label="Level"></div>
         <div class="choice" id="project" data-label="Project"></div>
         <div class="choice end" id="sort" data-label="Sort"></div>
-      </div>
-      <div class="filter-line">
         <span class="count num" id="count" aria-live="polite"></span>
         <span id="active"></span>
+        <div id="export-shown"></div>
       </div>
       <div class="rows">
-        <table class="list" data-table="learners" data-table-search="off">
+        <table class="list" data-table="learners" data-table-search="off" data-table-export="off">
           <thead><tr id="head"></tr></thead>
           <tbody id="rows" data-no-gloss>
             <tr class="bones"><td><span class="bone"></span></td></tr><tr class="bones"><td><span class="bone"></span></td></tr><tr class="bones"><td><span class="bone"></span></td></tr>
@@ -87,22 +113,28 @@
     <div class="scrim" id="scrim"></div>
     <aside class="pane report" id="report" aria-label="Learner report" tabindex="-1">
       <div class="grip" id="grip" aria-hidden="true"><i></i></div>
-      <button class="close" type="button" id="close" aria-label="Close the report" data-testid="report-close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div class="report-bar">
+        <button class="step" type="button" id="report-prev" aria-label="Previous learner" data-testid="report-prev" disabled><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+        <span class="num" id="report-at" aria-live="polite"></span>
+        <button class="step" type="button" id="report-next" aria-label="Next learner" data-testid="report-next" disabled><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+        <div id="report-export"></div>
+        <button class="close" type="button" id="close" aria-label="Close the report" data-testid="report-close"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
       <div class="report-body" id="report-body"><span class="bones" aria-hidden="true"><span class="bone" style="width:60%;height:28px"></span><span class="bone" style="width:40%;height:14px;margin-top:10px"></span><span class="bone" style="height:110px;margin-top:20px;border-radius:18px"></span><span class="bone" style="height:220px;margin-top:16px;border-radius:18px"></span></span></div>
     </aside>
   </div>
 
   <div class="charts">
-    <section class="pane card wide" aria-labelledby="by-strip">
-      <header><h2 id="by-strip" data-icon="trend">Where each learner stands</h2><p>Every learner on one line of marks, over the bands. Green passed every must-pass item. Pick a dot to open the report.</p></header>
+    <section class="pane card wide" id="standing" aria-labelledby="by-strip">
+      <header><h2 id="by-strip" data-icon="trend">Where each learner stands</h2><p>Each face sits at its share of the marks. A green edge means every must-pass item passed. Pick one to open the report.</p></header>
       <div id="strip"><div class="field"><span class="zones"></span><span class="ticks" aria-hidden="true"><i>0%</i><i>25%</i><i>50%</i><i>75%</i><i>100%</i></span><span class="mean"></span></div></div>
     </section>
-    <section class="pane card wide" aria-labelledby="by-check">
+    <section class="pane card wide" id="scored" aria-labelledby="by-check">
       <header><h2 id="by-check" data-icon="list">Every scored item, across the group</h2><p>Category and marks come from the scoring rules. Pick part of a bar to list those learners.</p></header>
       <div id="checks" class="chart-rows"><p class="bones"><span class="bone" style="height:200px;border-radius:14px"></span></p></div>
       <div class="legend" id="status-legend" aria-hidden="true"></div>
     </section>
-    <section class="pane card" aria-labelledby="by-score">
+    <section class="pane card" id="spread-card" aria-labelledby="by-score">
       <header><h2 id="by-score" data-icon="results">How the marks spread</h2><p id="spread-note">Learners by share of marks, passed and not yet.</p></header>
       <div id="spread" class="spread"><p class="bones"><span class="bone"></span></p></div>
     </section>
@@ -118,19 +150,27 @@
       <header><h2 id="by-shape" data-icon="map">Group shape by item</h2><p>Average share of marks per item. <b id="shape-who"></b></p></header>
       <div id="shape" class="shape"></div>
     </section>
-    <section class="pane card" aria-labelledby="by-stack">
+    <section class="pane card" id="stacks-card" aria-labelledby="by-stack">
       <header><h2 id="by-stack" data-icon="it-test">Unit tests by stack</h2><p>Test runs that passed, with the average line coverage.</p></header>
       <div id="stacks" class="chart-rows"><p class="bones"><span class="bone" style="height:120px;border-radius:14px"></span></p></div>
     </section>
   </div>
 </main>
+<div class="pickbar" id="pickbar" role="group" aria-label="Picked learners" data-no-gloss inert>
+  <b class="num" id="pick-count" aria-live="polite"></b>
+  <button class="btn" type="button" id="pick-all" data-testid="results-pick-shown"><svg class="i" aria-hidden="true"><use href="#i-all"/></svg><span>All shown</span></button>
+  <button class="btn" type="button" id="pick-compare" data-testid="results-compare"><svg class="i" aria-hidden="true"><use href="#i-group"/></svg><span>Compare</span></button>
+  <div id="pick-export"></div>
+  <button class="step" type="button" id="pick-clear" aria-label="Clear the picked learners" data-testid="results-pick-clear"><svg class="i" aria-hidden="true"><use href="#i-close"/></svg></button>
+</div>
+<div class="toast" id="toast" role="status" data-no-gloss></div>
 
 <div class="pop" id="tip" role="tooltip"></div>
 
 <footer class="wrap pane foot">
   <div>
     <a class="brand" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>GitHub Action Checker</a>
-    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. No server, no paid tool.</p>
+    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. It needs no server and no paid tool.</p>
   </div>
   <nav aria-label="More documents">
     <a href="guide.html"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg>Candidate guide</a>
@@ -149,12 +189,19 @@
 <script src="assets/js/site.js" defer></script>
 <script src="assets/js/glossary.js" defer></script>
 <script src="assets/js/combo.js" defer></script>
+<script src="assets/js/paper/pdf.js" defer></script>
 <script src="assets/js/paper/xlsx.js" defer></script>
+<script src="assets/js/paper/model.js" defer></script>
 <script src="assets/js/datatable.js" defer></script>
 <script src="assets/js/dom.js" defer></script>
 <script src="assets/js/results/spring.js" defer></script>
 <script src="assets/js/results/data.js" defer></script>
+<script src="assets/js/results/summary.js" defer></script>
+<script src="assets/js/results/report-pdf.js" defer></script>
+<script src="assets/js/results/picks.js" defer></script>
 <script src="assets/js/results/board.js" defer></script>
+<script src="assets/js/results/roll.js" defer></script>
+<script src="assets/js/results/flow.js" defer></script>
 <script src="assets/js/results/plate.js" defer></script>
 <script src="assets/js/results/report.js" defer></script>
 <script src="assets/js/results/charts.js" defer></script>

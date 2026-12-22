@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Candidate guide · GitHub Action Checker</title>
 <meta name="description" content="What to build for a module, in any stack: the stories, the path of a submission, what must and must not be done, and how the checker marks it.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23d4501f'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231a1a1a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f3f4f8">
 <script src="assets/js/theme-boot.js"></script>
-<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/tiles.css">
 <link rel="stylesheet" href="assets/css/combo.css">
@@ -38,7 +38,7 @@
         <div class="choice" id="modules"></div>
         <span class="chip module-chip" id="module-name"></span>
       </div>
-      <h1 class="prompt" id="cover-title">Build one story, any stack</h1>
+      <h1 class="prompt" id="cover-title">Build one story, <i class="voice">any stack</i></h1>
       <p class="lede" id="cover-lede"></p>
       <p class="keys" data-no-gloss>Scroll, or press <kbd>→</kbd> for the next slide.</p>
     </div>
@@ -62,7 +62,7 @@
 
   <section class="slide rules" id="rules" data-title="Do and don't" aria-labelledby="rules-title">
     <h2 id="rules-title">Do and don't</h2>
-    <p class="sub">High level and free of any stack. Must and must not decide pass or fail; should and should not are what to fix next.</p>
+    <p class="sub">These hold for every stack. Must and must not decide pass or fail; should and should not are what to fix next.</p>
     <div class="dodont">
       <div class="pane side do"><h3><svg class="i" aria-hidden="true"><use href="#i-s-pass"/></svg>Do</h3><ul id="do-list"></ul></div>
       <div class="pane side dont"><h3><svg class="i" aria-hidden="true"><use href="#i-s-fail"/></svg>Don't</h3><ul id="dont-list"></ul></div>
@@ -88,7 +88,7 @@
 <footer class="wrap pane foot">
   <div>
     <a class="brand" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>GitHub Action Checker</a>
-    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. No server, no paid tool.</p>
+    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. It needs no server and no paid tool.</p>
   </div>
   <nav aria-label="More documents">
     <a href="index.html"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg>Results</a>

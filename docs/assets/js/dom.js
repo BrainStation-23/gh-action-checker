@@ -212,5 +212,11 @@ decorate();
 const KIND_ICONS = { must: "s-pass", should: "s-partial", good: "trend" };
 const kindGlyph = (key) => glyph(KIND_ICONS[key] || "layers");
 const itemGlyph = (key, cls = "it-tile") => el("span", { class: cls, "data-item": key, "aria-hidden": "true" }, glyph(ITEM_ICONS[key] || "file"));
-Object.assign(window.gac, { calm, el, glyph, icon, choice, plural, when, replay, ring, avatar, reasons, itemGlyph, kindGlyph, decorate });
+/* Called once a page has put its data in place. A timer stands in when the page is hidden and draws no frames. */
+function painted() {
+  const done = () => document.documentElement.classList.remove("first-paint");
+  requestAnimationFrame(() => requestAnimationFrame(done));
+  setTimeout(done, 400);
+}
+Object.assign(window.gac, { painted, calm, el, glyph, icon, choice, plural, when, replay, ring, avatar, reasons, itemGlyph, kindGlyph, decorate });
 })();

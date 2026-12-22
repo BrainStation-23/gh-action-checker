@@ -64,7 +64,14 @@
     const seg = event.target.closest?.(".seg");
     if (seg) requestAnimationFrame(() => glide(seg));
   });
-  window.site = { glide: (seg, instant = false) => { watch(seg); glide(seg, instant); } };
+  /* A page title from the data: its last two words take the accent voice (base.css). */
+  function title(node, text) {
+    const words = text.trim().split(/\s+/);
+    const tail = Object.assign(document.createElement("i"), { className: "voice", textContent: words.slice(-2).join(" ") });
+    node.replaceChildren(words.slice(0, -2).join(" "), words.length > 2 ? " " : "", tail);
+  }
+
+  window.site = { title, glide: (seg, instant = false) => { watch(seg); glide(seg, instant); } };
 
   const bar = document.querySelector(".bar");
   if (bar) {

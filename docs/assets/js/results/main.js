@@ -1,7 +1,7 @@
 // Results page: reads the results from docs/data/site.js (written by the scoreboard job) and wires every view to one state.
 // What is scored, its categories and marks come with each module (config/scoring.yml), so the page has no list of its own.
 (() => {
-const { createSheet, el, glyph, keyboard, load, markOpen, markRows, onPhoneChange, renderCharts, renderControls, renderGraphs, renderPlate, renderReport, renderRows, state, tooltips, visible, when } = window.gac;
+const { createSheet, el, glyph, keyboard, load, markOpen, markRows, onPhoneChange, renderCharts, renderControls, renderGraphs, renderPlate, renderReport, renderRows, replay, shown, state, tooltips, visible, when, wirePicks } = window.gac;
 const sheet = createSheet({
   sheet: document.getElementById("report"),
   grip: document.getElementById("grip"),
@@ -13,15 +13,37 @@ function remember() {
   history.replaceState(null, "", `#${state.module.key}${state.open ? "/" + state.open : ""}`);
 }
 
-function openLearner(id, trigger) {
-  const changed = state.open !== id;
+/* `step` moves an open report to another learner: the sheet on a narrow screen stays where it is. */
+function openLearner(id, trigger, { step = false } = {}) {
+  const changed = state.open !== id || state.compare;
   state.open = id;
+  state.compare = false;
   remember();
   markOpen();
   markRows();
   if (changed || !sheet.narrow) renderReport({ animate: changed });
   renderGraphs(openLearner);
+  document.getElementById("report").scrollTop = 0;
+  if (!step) sheet.open(trigger);
+}
+
+function stepLearner(by) {
+  const list = shown();
+  const next = list[list.findIndex((learner) => learner.id === state.open) + by];
+  if (next && !state.compare) openLearner(next.id, null, { step: true });
+}
+
+function openCompare(trigger) {
+  state.compare = true;
+  renderReport({ animate: true });
+  document.getElementById("report").scrollTop = 0;
+  if (!sheet.narrow) document.querySelector(".work").scrollIntoView({ behavior: "smooth", block: "start" });
   sheet.open(trigger);
+}
+
+function closeCompare() {
+  state.compare = false;
+  renderReport({ animate: true });
 }
 
 function setFilter(filter) {
@@ -47,7 +69,7 @@ function renderModules() {
       glyph("layers"), el("span", {}, module.title, note ? el("small", { text: ` · ${note}` }) : null));
     button.addEventListener("click", () => {
       if (module.key === state.module.key) return;
-      Object.assign(state, { module, open: null, project: [], level: [], filter: null });
+      Object.assign(state, { module, open: null, picked: new Set(), compare: false, project: [], level: [], filter: null });
       renderAll({ enter: true });
     });
     return button;
@@ -97,6 +119,23 @@ function wire() {
   keyboard();
   tooltips();
   window.gac.attachSuggest(openLearner);
+  wirePicks({ onCompare: openCompare });
+  document.getElementById("report-prev").addEventListener("click", () => stepLearner(-1));
+  document.getElementById("report-next").addEventListener("click", () => stepLearner(1));
+  document.getElementById("report").addEventListener("keydown", (event) => {
+    if ((event.key !== "ArrowLeft" && event.key !== "ArrowRight") || event.target.closest("input, select, .combo, .cmp-scroll")) return;
+    event.preventDefault();
+    stepLearner(event.key === "ArrowRight" ? 1 : -1);
+  });
+  // The page's address names the open learner, so a section link scrolls without changing it.
+  document.getElementById("jump").addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    const target = link && document.querySelector(link.getAttribute("href"));
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: window.gac.calm.matches ? "auto" : "smooth", block: "start" });
+    replay(target, "found");
+  });
 }
 
 function fail(message) {
@@ -104,6 +143,13 @@ function fail(message) {
   document.getElementById("updated").textContent = "";
   document.getElementById("lead").textContent = message;
   document.getElementById("leadsub").textContent = "Results appear here after the check-all workflow finishes a run.";
+}
+
+// The learner page's own files, fetched once this page is idle, so a click on a row opens it from the cache.
+const LEARNER_FILES = ["css/learner.css", ...["icons", "defaults", "options", "marks", "main"].map((name) => `js/learner/${name}.js`)];
+function warmLearnerPage() {
+  if (!location.protocol.startsWith("http") || navigator.connection?.saveData) return;
+  document.head.append(el("link", { rel: "prefetch", href: "learner.html" }), ...LEARNER_FILES.map((name) => el("link", { rel: "prefetch", href: `assets/${name}` })));
 }
 
 function start() {
@@ -116,10 +162,14 @@ function start() {
   state.module = data.modules.find((module) => module.key === key) || data.modules[0];
   const named = state.module.learners.some((learner) => learner.id === id);
   state.open = named ? id : sheet.narrow ? null : (visible()[0] || {}).id || null;
-  renderAll({ enter: true });
+  // Everything stands in its final place on the first paint; motion is for what changes afterwards.
+  renderAll();
   if (named && sheet.narrow) sheet.open();
+  (window.requestIdleCallback || setTimeout)(warmLearnerPage);
 }
 
+Object.assign(window.gac, { openLearner, closeCompare });
 wire();
 start();
+window.gac.painted();
 })();

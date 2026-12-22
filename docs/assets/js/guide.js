@@ -179,7 +179,7 @@ function start() {
     document.getElementById("cover-lede").textContent = "No module has a guide yet.";
     return;
   }
-  if (guide.title) document.getElementById("cover-title").textContent = guide.title;
+  if (guide.title) window.site.title(document.getElementById("cover-title"), guide.title);
   document.getElementById("cover-lede").textContent = guide.lede || "";
   const path = guide.path || [];
   const focal = path.find((item) => item.focal);

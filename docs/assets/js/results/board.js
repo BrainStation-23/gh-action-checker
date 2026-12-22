@@ -36,20 +36,51 @@ function repoLink(learner) {
   return link;
 }
 
+// The learner's own page: every mark, the code and the commits.
+const pageOf = (learner) => `learner.html#id=${learner.id}`;
+
+function detailsLink(learner) {
+  const link = el("a", { class: "details-link", href: pageOf(learner), "data-testid": `results-details-${learner.id}`, "aria-label": `Details of ${learner.name}` },
+    glyph("rows"), "Details", glyph("next"));
+  link.addEventListener("click", (event) => event.stopPropagation());
+  return link;
+}
+
+// The short report beside the list, for a look without leaving the page.
+function reportButton(learner, onOpen) {
+  const button = el("button", { type: "button", class: "details-link quiet", "data-testid": `results-report-${learner.id}`, "aria-label": `Short report of ${learner.name}` },
+    glyph("results"), "Report");
+  button.addEventListener("click", (event) => { event.stopPropagation(); onOpen(learner.id, button); });
+  return button;
+}
+
+// A click anywhere on the row goes to the learner's page; with Cmd or Ctrl it opens in a new tab, like any link.
+function goTo(learner, event) {
+  if (String(window.getSelection())) return;
+  if (event.metaKey || event.ctrlKey) window.open(pageOf(learner), "_blank", "noopener");
+  else window.location.assign(pageOf(learner));
+}
+
+// "Name (BS0001)": the staff code in brackets stays, in a quieter voice than the name.
+function nameOf(name) {
+  const [, before, code, after] = /^(.*?)(\([^)]*\))(.*)$/.exec(name) || [null, name, "", ""];
+  return el("b", {}, before, code ? el("i", { class: "code", text: code }) : null, after);
+}
+
 function row(learner, index, onOpen) {
-  const who = el("button", { type: "button", class: "who", "data-testid": `results-open-${learner.id}` },
-    avatar(learner.name, learner.repo), el("b", { text: learner.name }), el("span", { text: [learner.level, projectShort(state.module, learner.project), stackText(learner)].filter(Boolean).join(" · ") }));
-  who.addEventListener("click", (event) => { event.stopPropagation(); onOpen(learner.id, who); });
+  const who = el("a", { href: pageOf(learner), class: "who", "data-testid": `results-open-${learner.id}` },
+    avatar(learner.name, learner.repo), nameOf(learner.name), el("span", { text: [learner.level, projectShort(state.module, learner.project), stackText(learner)].filter(Boolean).join(" · ") }));
+  who.addEventListener("click", (event) => event.stopPropagation());
   const result = learner.passed
     ? el("span", { class: "chip pass" }, icon("pass"), "Passed")
     : el("span", { class: "chip fail" }, icon("fail"), "Not yet");
-  const band = learner.band ? el("span", { class: `band tone-${bandTone(learner.band)}` }, glyph("medal"), learner.band) : null;
-  const resultCell = el("td", { class: "res" }, result, band, learner.passed ? null : el("span", { class: "needs", text: `Needs ${learner.needs.join(", ")}` }));
-  const line = el("tr", { "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, who, repoLink(learner)), resultCell);
+  const band = learner.band ? el("span", { class: `band tone-${bandTone(learner.band)}` }, learner.band) : null;
+  const resultCell = el("td", { class: "res" }, el("div", { class: "flags" }, result, band), learner.passed ? null : el("span", { class: "needs", text: `Needs ${learner.needs.join(", ")}` }));
+  const line = el("tr", { "data-id": learner.id, class: state.picked.has(learner.id) ? "picked" : null, "aria-current": String(learner.id === state.open), style: `--i:${Math.min(index, 20)}` }, el("td", { class: "first" }, window.gac.rowTick(learner), who, el("div", { class: "row-links" }, el("div", { class: "row-go" }, detailsLink(learner), reportButton(learner, onOpen)), repoLink(learner))), resultCell);
   if (phone.matches) line.append(el("td", { class: "tiles", style: `--n:${Math.min(5, items().length)}` }, ...items().map((item) => tile(learner, item))));
   else line.append(...items().map((item) => el("td", { class: "chk" }, tile(learner, item))));
   line.append(scoreCell(learner));
-  line.addEventListener("click", () => onOpen(learner.id, who));
+  line.addEventListener("click", (event) => goTo(learner, event));
   return line;
 }
 
@@ -97,7 +128,7 @@ function renderControls(onPick) {
   group.hidden = found.length === 0;
   group.setAttribute("aria-pressed", String(state.group));
   document.getElementById("head").replaceChildren(
-    el("th", { class: "first", scope: "col", text: "Learner" }), el("th", { scope: "col", text: "Result" }),
+    el("th", { class: "first", scope: "col" }, window.gac.headTick(), "Learner"), el("th", { scope: "col", text: "Result" }),
     ...items().map((item) => {
       const kind = category(item.category);
       return el("th", { class: "chk", scope: "col" },
@@ -122,13 +153,12 @@ function renderRows(onOpen, onClear, { animate = false } = {}) {
   const body = document.getElementById("rows");
   body.replaceChildren(...lines);
   if (animate) replay(body, "swap");
+  window.gac.paintPicks();
+  window.gac.paintPlace();
 }
 
 function markRows() {
-  for (const line of document.querySelectorAll("#rows tr:not(.group)")) {
-    const id = line.querySelector(".who")?.dataset.testid?.replace("results-open-", "");
-    line.setAttribute("aria-current", String(id === state.open));
-  }
+  for (const line of document.querySelectorAll("#rows tr[data-id]")) line.setAttribute("aria-current", String(line.dataset.id === state.open));
 }
 
 /* Up and down arrows move between learners in the table. */
@@ -145,6 +175,8 @@ function keyboard() {
 }
 
 const onPhoneChange = (callback) => phone.addEventListener("change", callback);
+const tableBar = document.querySelector(".board .dt-bar");
+if (tableBar) document.getElementById("export-shown").before(tableBar);
 // The learner column stays put while the marks scroll sideways; a shade marks the edge only once scrolled.
 const scroller = document.querySelector(".rows");
 scroller?.addEventListener("scroll", () => scroller.classList.toggle("scrolled", scroller.scrollLeft > 2), { passive: true });

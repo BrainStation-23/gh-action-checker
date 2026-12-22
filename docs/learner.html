@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" class="learner-page first-paint">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Learner · GitHub Action Checker</title>
+<meta name="description" content="One learner's marks point by point, with the code, commits and branches behind them.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231a1a1a'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f3f4f8">
+<script src="assets/js/theme-boot.js"></script>
+<link rel="preload" href="assets/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/tiles.css">
+<link rel="stylesheet" href="assets/css/combo.css">
+<link rel="stylesheet" href="assets/css/figures.css">
+<link rel="stylesheet" href="assets/css/learner.css">
+</head>
+<body>
+<header class="bar">
+  <nav class="wrap bar-in" aria-label="Site">
+    <a class="brand" href="index.html" data-testid="nav-home"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg><span><span class="long">GitHub </span>Action Checker</span></a>
+    <div class="seg">
+      <a href="index.html" aria-current="page" data-testid="nav-results"><svg class="i" aria-hidden="true"><use href="#i-results"/></svg><span>Results</span></a>
+      <a href="how-it-works.html" data-testid="nav-how-it-works"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg><span>How it works</span></a>
+      <a href="guide.html" data-testid="nav-guide"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg><span>Guide</span></a>
+      <a href="paper.html" data-testid="nav-paper"><svg class="i" aria-hidden="true"><use href="#i-paper"/></svg><span>Paper</span></a>
+    </div>
+    <button class="theme" type="button" data-theme-toggle aria-pressed="false" aria-label="Use the dark theme" data-testid="nav-theme-toggle">
+      <svg class="sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="wrap" id="page">
+  <nav class="trail" aria-label="Where you are">
+    <a href="index.html" data-testid="learner-back"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg><span id="crumb-module">Results</span></a>
+    <div class="hop">
+      <div id="switch"></div>
+      <button class="step" type="button" id="prev" aria-label="Previous learner" data-testid="learner-prev"><svg class="i" aria-hidden="true"><use href="#i-prev"/></svg></button>
+      <button class="step" type="button" id="next" aria-label="Next learner" data-testid="learner-next"><svg class="i" aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+  </nav>
+  <section class="stage" aria-labelledby="name">
+    <div class="who-card verdict" id="who">
+      <div class="face" id="face"><span class="bone"></span></div>
+      <div class="id"><h1 id="name"><span class="bone" style="width:300px;height:0.8em"></span></h1><p id="project"><span class="bone" style="width:200px;height:0.8em"></span></p><div class="seals" id="facts"></div></div>
+      <div class="score"><p class="big num"><span id="total"></span><small>%</small></p><p id="earned">&nbsp;</p></div>
+    </div>
+    <div class="strip-box">
+      <header><h2 data-icon="medal">Every mark, part by part</h2><p>Each block is one part of the check. Filled blocks earned their marks.</p></header>
+      <div id="strip"><span class="bone"></span></div>
+      <div class="try-line" id="try-line" inert><svg class="i" aria-hidden="true"><use href="#i-trend"/></svg><p id="try-text" aria-live="polite"></p><button class="btn" type="button" id="try-clear" data-testid="learner-try-clear"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg>Clear</button></div>
+    </div>
+  </section>
+  <div class="tab-row" id="tab-row">
+    <nav class="seg tabs" id="tabs" aria-label="Learner views"></nav>
+    <div class="opts"><button class="btn" type="button" id="options" aria-expanded="false" aria-controls="options-box" data-testid="learner-options"><svg class="i" aria-hidden="true"><use href="#i-sliders"/></svg><span>Options</span></button>
+      <div class="options-box" id="options-box" role="group" aria-label="Page options" inert></div></div>
+  </div>
+  <div id="panel" class="panel"><span class="bone"></span></div>
+</main>
+<main class="wrap nobody" id="nobody" hidden>
+  <h1>Pick a learner</h1><p>This link names nobody in the results. Everyone checked so far is here.</p><ul id="nobody-list"></ul>
+</main>
+<div class="pop" id="tip" role="tooltip"></div>
+
+<footer class="wrap pane foot">
+  <div>
+    <a class="brand" href="index.html"><svg class="i" aria-hidden="true"><use href="#i-mark"/></svg>GitHub Action Checker</a>
+    <p>Checks every learner's public repo the same way, with GitHub Actions, and writes the results back into git. It needs no server and no paid tool.</p>
+  </div>
+  <nav aria-label="More documents">
+    <a href="guide.html"><svg class="i" aria-hidden="true"><use href="#i-sign"/></svg>Candidate guide</a>
+    <a href="how-it-works.html"><svg class="i" aria-hidden="true"><use href="#i-route"/></svg>How it works</a>
+    <a href="read.html?doc=readme"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg>Setup guide</a>
+    <a href="read.html?doc=submission-format"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg>Submission format</a>
+    <a href="read.html?doc=architecture"><svg class="i" aria-hidden="true"><use href="#i-cube"/></svg>Architecture</a>
+    <a href="read.html?doc=security"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg>Security</a>
+  </nav>
+  <div class="fine"><span>Rewritten by the check-all workflow after every run.</span><button type="button" class="plain" id="to-top">Back to top</button></div>
+</footer>
+
+<script src="data/site.js" defer></script>
+<script src="assets/js/sync.js" defer></script>
+<script src="assets/js/icons.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/combo.js" defer></script>
+<script src="assets/js/dom.js" defer></script>
+<script src="assets/js/results/data.js" defer></script>
+<script src="assets/js/results/roll.js" defer></script>
+<script src="assets/js/learner/icons.js" defer></script>
+<script src="assets/js/learner/defaults.js" defer></script>
+<script src="assets/js/learner/options.js" defer></script>
+<script src="assets/js/learner/marks.js" defer></script>
+<script src="assets/js/learner/main.js" defer></script>
+</body>
+</html>

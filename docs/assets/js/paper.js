@@ -160,7 +160,7 @@ function start() {
     document.getElementById("paper-lede").textContent = "No module has stories yet.";
     return;
   }
-  if (guide.paper?.title) document.getElementById("paper-title").textContent = guide.paper.title;
+  if (guide.paper?.title) window.site.title(document.getElementById("paper-title"), guide.paper.title);
   document.getElementById("paper-lede").textContent = guide.paper?.lede || "";
   document.querySelectorAll("[data-format]").forEach((button) => button.addEventListener("click", () => download(button.dataset.format, button.dataset.what)));
   choice(document.getElementById("modules"), {

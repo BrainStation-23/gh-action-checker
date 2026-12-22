@@ -5,6 +5,8 @@ const state = {
   data: null,
   module: null,
   open: null,
+  picked: new Set(),
+  compare: false,
   show: "all",
   query: "",
   project: [],

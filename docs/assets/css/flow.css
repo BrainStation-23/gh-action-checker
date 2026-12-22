@@ -1,0 +1,126 @@
+/* The hero's sky and figure, the flow of marks, and the report's score card, losses and step line. */
+
+
+.hero.stage { display: block; padding: 0; overflow: hidden; background: var(--stick); }
+.sky { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: var(--s6) var(--s7); align-items: end; padding: clamp(24px, 3.2vw, 48px); border-bottom: 1px solid var(--line); }
+.sky .lead { font-size: clamp(1.75rem, 2.9vw, 2.6rem); color: inherit; }
+.sky .lead em { color: inherit; font-weight: inherit; }
+.sky .lead .voice { color: var(--ink-3); }
+.sky .sub { color: var(--on-sky-2); font-size: var(--t-base); }
+.sky .sub b { color: inherit; font-weight: 600; }
+.sky .bone { background: var(--well); }
+/* Room kept for what the script fills in, so nothing below jumps while the page loads. */
+#figure-ruler { min-height: 22px; }
+.hero-text { min-height: 127px; }
+.figure .big { min-height: 1.1em; font-size: clamp(3.5rem, 6vw, 5.5rem); }
+.who-now { margin: var(--s3) 0 var(--s4); font-size: var(--t-base); font-weight: 500; color: var(--on-sky-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* A digit column slides to its value; the still parts (point, slash, percent) stay. */
+
+
+/* The flow */
+.flow-box { padding: clamp(20px, 2.4vw, 34px) clamp(16px, 3.2vw, 48px) clamp(18px, 2vw, 28px); }
+.flow-box > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4); align-items: center; margin-bottom: var(--s5); }
+.flow-box h2 { display: flex; align-items: center; margin: 0; font-size: var(--t-xl); font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.flow-box header p { margin: var(--s1) 0 0; color: var(--ink-2); font-size: var(--t-ui); grid-row: 2; }
+.flow-box header .step { grid-column: 2; grid-row: 1 / span 2; }
+.flow-box .step[hidden] { display: none; }
+.flow { position: relative; height: var(--flow-h, 430px); }
+.flow > .bone { display: block; height: 100%; border-radius: var(--r-well); }
+.flow.none { display: none; }
+.flow canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; }
+.fl { position: absolute; transform: translateY(-50%); transition: opacity var(--base) ease; }
+.fl.dim { opacity: 0.25; }
+/* An item's label covers its bar, so it stays solid and only its content fades. */
+.fl.item.dim { opacity: 1; }
+.fl.item > * { transition: opacity var(--base) ease; }
+.fl.item.dim > * { opacity: 0.3; }
+.fl b { font-weight: 600; font-size: var(--t-ui); letter-spacing: -0.012em; }
+.fl small { color: var(--ink-3); font-size: var(--t-sm); }
+.fl:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.fl.from { appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; left: 0; display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 3px 8px 3px 5px; border-radius: 14px; text-align: left; }
+.fl.from:hover { background: var(--well); }
+.fl.from[aria-current="true"] { background: var(--accent-soft); }
+.fl.from .ava { --size: 36px; flex: none; font-size: var(--t-xs); }
+.fl.from > span:last-child { min-width: 0; display: grid; line-height: 1.25; }
+.fl.from b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dotband { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--tone-ink); background: color-mix(in oklch, var(--tone) 20%, transparent); }
+.fl.item { transform: translate(-50%, -50%); display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px 0 4px; border-radius: 999px; background: var(--stick); border: 1px solid var(--line-2); cursor: default; white-space: nowrap; }
+.fl.item b { font-size: var(--t-sm); }
+.fl.item .item-ico { --size: 20px; }
+.fl.to { display: grid; line-height: 1.25; cursor: default; border-radius: 8px; }
+.fl.to b { font-size: var(--t-base); }
+.fl.to.earned b { color: var(--pass); } .fl.to.lost b { color: var(--fail); }
+.flow-tip { position: absolute; left: 0; top: 0; z-index: 4; display: grid; gap: 1px; padding: 10px 14px; border-radius: 14px; pointer-events: none; white-space: nowrap; background: var(--stick); border: 1px solid var(--line); box-shadow: var(--sh-md);
+  opacity: 0; transition: opacity 0.14s ease; font-size: var(--t-sm); color: var(--ink-2); }
+.flow-tip.on { opacity: 1; }
+.flow-tip b { font-size: var(--t-base); font-weight: 600; color: var(--ink); letter-spacing: -0.015em; }
+
+.tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: var(--s5) 0 0; border-top: 1px solid var(--line); }
+@media (min-width: 641px) { .tally { min-height: 72px; } }
+.tally > div { padding: var(--s4) var(--s4) 0; border-left: 1px solid var(--line); }
+.tally > div:first-child { border-left: 0; padding-left: 0; }
+.tally dt { color: var(--ink-3); font-size: var(--t-sm); }
+.tally dd { margin: 4px 0 0; font-size: 1.6rem; font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; }
+.tally .earned dd { color: var(--pass); } .tally .lost dd { color: var(--fail); }
+.stage > .cells { margin: 0 clamp(16px, 3.2vw, 48px) var(--s5); }
+.stage > .cells[hidden] { display: none; }
+#lead-levels:not(:empty) { padding: 0 clamp(16px, 3.2vw, 48px) var(--s5); }
+
+/* The report's score card */
+.verdict .big { font-size: 3.6rem; }
+.verdict .says { gap: 3px; color: var(--on-sky-2); font-size: var(--t-sm); line-height: 1.4; }
+.verdict .says strong { color: var(--on-sky); }
+.verdict .says :is(abbr, .gl, [data-term]) { color: inherit; }
+.verdict :is(.ruler, .seals) { grid-column: 1 / -1; }
+
+/* What each item took away: bars grow left from one zero line. */
+.fixes { gap: 0; }
+.fixes button { grid-template-columns: minmax(0, 1fr) 96px 48px; gap: 0 12px; padding: 0 10px; }
+.what { display: grid; padding: 9px 0; min-width: 0; line-height: 1.35; }
+.what small { color: var(--ink-3); font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fixes b { font-weight: 600; }
+.fixes em { text-align: right; }
+.loss { grid-column: auto; height: auto; align-self: stretch; display: flex; align-items: center; justify-content: flex-end; border-right: 1px solid var(--line-2); }
+.loss i { height: 14px; border-radius: 7px 2px 2px 7px; min-width: 5px; transform-origin: right; }
+.report-body.swap .loss i { animation-delay: calc(var(--i) * 60ms); }
+.behind { display: flex; gap: 12px; align-items: center; margin: var(--s3) 0 0; padding: 14px; border-radius: 16px; background: var(--well); font-size: var(--t-sm); color: var(--ink-2); line-height: 1.4; }
+.behind b { display: block; color: var(--ink); font-size: var(--t-ui); font-weight: 600; }
+.behind .item-ico { flex: none; }
+
+/* The marks as steps on one line, each stop in its result's colour. */
+.kindbox { background: none; padding: 0; margin: var(--s4) 0 var(--s5); }
+.kindbox header b::before { box-shadow: none; }
+.kindbox .mrow { position: relative; border-top: 0; padding: 9px 0 13px; grid-template-columns: 22px minmax(0, 1fr) auto; }
+.kindbox .mrow > .ic { width: 22px; height: 22px; margin: 0; position: relative; z-index: 1; background: var(--stick); border-radius: 50%; }
+.kindbox .mrow :is(.why, .meter, p) { grid-column: 2 / -1; }
+.kindbox .mrow:not(:last-child)::before { content: ""; position: absolute; left: 10px; top: 24px; bottom: -14px; width: 2px; background: var(--line-2); transform-origin: top; }
+.kindbox .mrow.pass::before { background: var(--pass-fill) !important; }
+.kindbox .mrow.partial::before { background: var(--part-fill) !important; }
+.report-body.swap .kindbox .mrow::before { animation: draw-line 0.5s var(--ease) both; }
+@keyframes draw-line { from { transform: scaleY(0); } }
+
+@media (max-width: 900px) {
+  .sky { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+}
+@media (max-width: 640px) {
+  .figure .big { font-size: 5.6rem; }
+  .sky .sub { font-size: var(--t-base); }
+  .tally { grid-template-columns: 1fr 1fr; }
+  .tally > div { padding: var(--s3) 0 var(--s3) var(--s4); }
+  .tally > div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .tally > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .tally dd { font-size: 1.7rem; }
+  .fl.from { display: grid; justify-items: center; gap: 1px; padding: 2px 0; text-align: center; }
+  .fl.from .ava, .dotband { --size: 30px; width: 30px; height: 30px; }
+  .fl.from > span:last-child { max-width: 100%; }
+  .fl.from b, .fl.from small { font-size: var(--t-xs); line-height: 1.15; }
+  .fl.item { height: 26px; padding-right: 9px; }
+  .fl.item b, .fl.to small { font-size: var(--t-xs); }
+  .fl.to { margin-left: -6px; }
+  .fl.to b { font-size: var(--t-ui); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll.live i > span, .ruler i, .ruler b, .fl { transition: none; }
+  .report-body.swap .kindbox .mrow::before { animation: none; }
+}

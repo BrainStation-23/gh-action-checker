@@ -19,9 +19,9 @@ transform:translateX(-100%);animation:sync-sweep 1.4s ease-in-out infinite}
 @keyframes sync-spin{to{rotate:360deg}}
 @keyframes sync-sweep{to{transform:translateX(100%)}}
 .sync-line{position:fixed;left:0;right:0;top:0;height:3px;z-index:90;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .2s ease}
-.sync-line::before{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);
-animation:sync-run 1.3s cubic-bezier(.4,0,.2,1) infinite}
+.sync-line::before{content:"";position:absolute;top:0;bottom:0;width:40%;border-radius:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent)}
 html.syncing .sync-line{opacity:1}
+html.syncing .sync-line::before{animation:sync-run 1.3s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes sync-run{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 html.syncing main{pointer-events:none}
 html.syncing main :is(.card,.pane,.lead-pane,.scroll,details.learner,.person,table){position:relative;isolation:isolate}
@@ -38,7 +38,7 @@ translate:-50% 12px;opacity:0;transition:translate .25s cubic-bezier(.2,.8,.2,1)
 .navbar .sync .k{display:none}.navbar .sync{width:42px;height:42px;padding:0;justify-content:center}
 @media (max-width:1180px){.sync .k{display:none}.sync{width:40px;padding:0;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.sync[aria-busy="true"] svg,.sync[aria-busy="true"]::after,.sync-line::before,
-html.syncing main :is(.card,.pane,.lead-pane,.scroll,details.learner,.person)::after{animation:none}
+html.syncing main :is(.card,.pane,.lead-pane,.scroll,details.learner,.person)::after{animation:none!important}
 html.syncing main{opacity:.7}}
 @media print{.sync,.sync-line,.sync-toast{display:none}}`;
   const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg>';

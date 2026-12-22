@@ -2,14 +2,10 @@
    the footer, chips, popovers and the glossary terms. Live blur only on chrome that content scrolls under (the bar, the
    sheet, popovers); every in-flow pane is frosted glass without a blur, so scrolling stays smooth. */
 
-/* Geist for text and Geist Mono for code, numbers in data and ids, both self-hosted variable fonts (SIL OFL 1.1,
-   assets/fonts/OFL.txt); the system stacks stay as the fallbacks. */
-@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
-  src: url("../fonts/geist-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
-  src: url("../fonts/geist-latin-ext.woff2") format("woff2");
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+/* Schibsted Grotesk for text, titles and figures; Geist Mono for code. Both are self-hosted variable fonts (SIL OFL 1.1:
+   fonts/OFL-schibsted-grotesk.txt, fonts/OFL.txt). */
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("../fonts/schibsted-grotesk-latin.woff2") format("woff2"); }
 @font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 100 900; font-display: swap;
   src: url("../fonts/geist-mono-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -20,53 +16,56 @@
   src: url("../fonts/geist-mono-latin-italic.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
+
 :root {
   color-scheme: light;
-  --ground: oklch(0.972 0.007 260);
-  --ink: oklch(0.2 0.02 262);
-  --ink-2: oklch(0.42 0.02 262);
-  --ink-3: oklch(0.5 0.018 262);
-  --line: oklch(0.2 0.02 262 / 0.09);
-  --line-2: oklch(0.2 0.02 262 / 0.15);
-  /* accent: vermilion, white on it 4.9:1, as text on the ground 4.6:1 */
-  --accent: oklch(0.565 0.19 37);
-  --accent-ink: oklch(0.53 0.19 37);
-  --accent-soft: oklch(0.565 0.19 37 / 0.12);
+  --ground: oklch(0.974 0 0);
+  --ink: oklch(0.2 0 0);
+  --ink-2: oklch(0.44 0 0);
+  --ink-3: oklch(0.53 0 0);
+  --line: oklch(0 0 0 / 0.075);
+  --line-2: oklch(0 0 0 / 0.14);
+  /* one azure, for links, the chosen thing and data; surfaces stay neutral */
+  --accent: oklch(0.56 0.17 253);
+  --accent-ink: oklch(0.5 0.16 254);
+  --accent-soft: oklch(0.56 0.17 253 / 0.09);
   --on-accent: oklch(0.99 0 0);
-  /* signals: Apple's system colours as fills, deeper twins for words */
-  --pass-fill: #34c759; --pass: #1f7a37; --pass-bg: rgb(52 199 89 / 0.15);
-  --part-fill: #ffcc00; --part: #8a5200; --part-bg: rgb(255 204 0 / 0.22); --on-part: #3d2600;
-  --fail-fill: #ff3b30; --fail: #c4000f; --fail-bg: rgb(255 59 48 / 0.12);
-  --miss-fill: #ff9500; --miss: #9a4a00; --miss-bg: rgb(255 149 0 / 0.16);
-  --na-fill: oklch(0.85 0.01 262); --na: oklch(0.48 0.015 262); --na-bg: oklch(0.2 0.02 262 / 0.06);
-  --info-fill: #007aff; --info: #0058c4; --info-bg: rgb(0 122 255 / 0.12);
+  /* results: a fill for marks and bars, a deeper twin for words */
+  --pass-fill: oklch(0.69 0.15 152); --pass: oklch(0.46 0.11 152); --pass-bg: oklch(0.69 0.15 152 / 0.13);
+  --part-fill: oklch(0.79 0.15 72); --part: oklch(0.49 0.1 62); --part-bg: oklch(0.79 0.15 72 / 0.16); --on-part: #3d2600;
+  --fail-fill: oklch(0.63 0.2 25); --fail: oklch(0.52 0.18 26); --fail-bg: oklch(0.63 0.2 25 / 0.1);
+  --miss-fill: oklch(0.72 0.16 50); --miss: oklch(0.5 0.12 48); --miss-bg: oklch(0.72 0.16 50 / 0.13);
+  --na-fill: oklch(0.86 0 0); --na: oklch(0.5 0 0); --na-bg: oklch(0 0 0 / 0.045);
+  --info-fill: oklch(0.62 0.15 250); --info: oklch(0.48 0.13 252); --info-bg: oklch(0.62 0.15 250 / 0.1);
   /* panes: frosted glass without a blur, lit from the top */
-  --pane: linear-gradient(180deg, oklch(1 0 0 / 0.84), oklch(1 0 0 / 0.6));
-  --pane-hi: linear-gradient(180deg, oklch(1 0 0 / 0.94), oklch(1 0 0 / 0.74));
-  --well: oklch(0.2 0.02 262 / 0.04);
-  --rim: oklch(1 0 0 / 0.8);
+  --pane: oklch(1 0 0);
+  --pane-hi: oklch(1 0 0);
+  --well: oklch(0 0 0 / 0.045);
+  --rim: oklch(0 0 0 / 0.07);
   --spec: 0 0 0 transparent;
   /* chrome: thin glass with a real blur, for what floats over content */
-  --chrome: oklch(0.985 0.004 260 / 0.62);
-  --chrome-solid: oklch(0.99 0.003 260 / 0.94);
+  --chrome: oklch(1 0 0 / 0.72);
+  --chrome-solid: oklch(1 0 0 / 0.97);
   --frost: blur(14px) saturate(1.6);
-  --sh-sm: 0 1px 2px oklch(0.25 0.03 262 / 0.05), 0 2px 8px -2px oklch(0.25 0.03 262 / 0.06);
-  --sh-md: 0 2px 6px -1px oklch(0.25 0.03 262 / 0.06), 0 12px 28px -10px oklch(0.25 0.03 262 / 0.12);
-  --sh-lg: 0 4px 12px -2px oklch(0.25 0.03 262 / 0.07), 0 26px 52px -14px oklch(0.25 0.03 262 / 0.18);
-  /* the ground's light: one warm wash of the accent at the top, one cool light low on the left */
-  --wash: oklch(0.86 0.09 45 / 0.42);
-  --cool: oklch(0.86 0.06 250 / 0.5);
-  --glow: oklch(0.9 0.07 330 / 0.32);
+  --sh-sm: 0 1px 2px oklch(0 0 0 / 0.04);
+  --sh-md: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -12px oklch(0 0 0 / 0.1);
+  --sh-lg: 0 1px 2px oklch(0 0 0 / 0.04), 0 16px 40px -20px oklch(0 0 0 / 0.16);
+  /* the ground is flat */
+  --wash: transparent;
+  --cool: transparent;
+  --glow: transparent;
   /* category and band tones (the data names them) */
-  --tone-red: var(--fail-fill); --tone-amber: #f5b300; --tone-blue: var(--info-fill); --tone-green: var(--pass-fill); --tone-grey: oklch(0.7 0.015 262);
+  --tone-red: var(--fail-fill); --tone-amber: var(--part-fill); --tone-blue: var(--info-fill); --tone-green: var(--pass-fill); --tone-grey: oklch(0.7 0 0);
   --tone-red-ink: var(--fail); --tone-amber-ink: var(--part); --tone-blue-ink: var(--info); --tone-green-ink: var(--pass); --tone-grey-ink: var(--na);
-  /* type: one console voice. The platform's own monospace (SF Mono, Cascadia, Menlo...), so it loads nothing and
-     works from file://; Bangla falls back to the system's Bengali face. */
+  /* type: one family, and a monospace for code; Bangla falls back to the system face */
   --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sans: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --face: var(--sans);
+  --voice: var(--sans);
+  /* sizes: seven steps for interface text; display sizes are set where they are used. Weights: 400, 500, 600. */
+  --t-xs: 0.75rem; --t-sm: 0.8125rem; --t-ui: 0.875rem; --t-md: 0.9375rem; --t-base: 1rem; --t-lg: 1.125rem; --t-xl: 1.4rem;
   /* terminal: code blocks read as a shell in both themes */
-  --term: oklch(0.21 0.02 262); --term-ink: oklch(0.93 0.008 260); --term-dim: oklch(0.72 0.016 260); --term-line: oklch(1 0 0 / 0.1);
+  --term: oklch(0.2 0 0); --term-ink: oklch(0.93 0 0); --term-dim: oklch(0.72 0 0); --term-line: oklch(1 0 0 / 0.1);
   /* space: one scale; --gap between blocks of a page, --section between sections, --pad inside a pane */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
   --gap: clamp(14px, 1.6vw, 20px);
@@ -83,43 +82,43 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: oklch(0.16 0.024 266);
-  --ink: oklch(0.95 0.006 260);
-  --ink-2: oklch(0.8 0.014 260);
-  --ink-3: oklch(0.7 0.016 260);
-  --line: oklch(1 0 0 / 0.09);
-  --line-2: oklch(1 0 0 / 0.15);
-  --accent: oklch(0.72 0.16 46);
-  --accent-ink: oklch(0.78 0.14 50);
-  --accent-soft: oklch(0.72 0.16 46 / 0.18);
-  --on-accent: oklch(0.18 0.03 266);
-  --pass-fill: #30d158; --pass: #4ee07a; --pass-bg: rgb(48 209 88 / 0.18);
-  --part-fill: #ffd60a; --part: #ffd84a; --part-bg: rgb(255 214 10 / 0.16);
-  --fail-fill: #ff453a; --fail: #ff7a72; --fail-bg: rgb(255 69 58 / 0.18);
-  --miss-fill: #ff9f0a; --miss: #ffb44d; --miss-bg: rgb(255 159 10 / 0.17);
-  --na-fill: oklch(0.42 0.015 262); --na: oklch(0.72 0.014 262); --na-bg: oklch(1 0 0 / 0.06);
-  --info-fill: #0a84ff; --info: #6cb4ff; --info-bg: rgb(10 132 255 / 0.18);
-  --pane: linear-gradient(180deg, oklch(1 0 0 / 0.075), oklch(1 0 0 / 0.035));
-  --pane-hi: linear-gradient(180deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.05));
+  --ground: oklch(0.17 0 0);
+  --ink: oklch(0.95 0 0);
+  --ink-2: oklch(0.76 0 0);
+  --ink-3: oklch(0.66 0 0);
+  --line: oklch(1 0 0 / 0.075);
+  --line-2: oklch(1 0 0 / 0.14);
+  --accent: oklch(0.7 0.14 250);
+  --accent-ink: oklch(0.79 0.11 248);
+  --accent-soft: oklch(0.7 0.14 250 / 0.14);
+  --on-accent: oklch(0.16 0.02 255);
+  --pass-fill: oklch(0.74 0.15 152); --pass: oklch(0.81 0.13 152); --pass-bg: oklch(0.74 0.15 152 / 0.13);
+  --part-fill: oklch(0.81 0.14 74); --part: oklch(0.85 0.11 78); --part-bg: oklch(0.81 0.14 74 / 0.13);
+  --fail-fill: oklch(0.66 0.19 24); --fail: oklch(0.77 0.13 22); --fail-bg: oklch(0.66 0.19 24 / 0.14);
+  --miss-fill: oklch(0.75 0.15 52); --miss: oklch(0.83 0.11 56); --miss-bg: oklch(0.75 0.15 52 / 0.13);
+  --na-fill: oklch(0.4 0 0); --na: oklch(0.7 0 0); --na-bg: oklch(1 0 0 / 0.06);
+  --info-fill: oklch(0.7 0.13 248); --info: oklch(0.8 0.1 246); --info-bg: oklch(0.7 0.13 248 / 0.14);
+  --pane: oklch(0.212 0 0);
+  --pane-hi: oklch(0.225 0 0);
   --well: oklch(1 0 0 / 0.05);
-  --rim: oklch(1 0 0 / 0.1);
+  --rim: oklch(1 0 0 / 0.08);
   --spec: 0 0 0 transparent;
-  --chrome: oklch(0.22 0.024 266 / 0.62);
-  --chrome-solid: oklch(0.21 0.024 266 / 0.96);
+  --chrome: oklch(0.225 0 0 / 0.76);
+  --chrome-solid: oklch(0.235 0 0 / 0.98);
   --frost: blur(14px) saturate(1.5);
-  --sh-sm: 0 1px 2px oklch(0 0 0 / 0.3), 0 2px 8px -2px oklch(0 0 0 / 0.3);
-  --sh-md: 0 2px 6px -1px oklch(0 0 0 / 0.3), 0 14px 30px -10px oklch(0 0 0 / 0.5);
-  --sh-lg: 0 4px 12px -2px oklch(0 0 0 / 0.35), 0 28px 56px -14px oklch(0 0 0 / 0.6);
-  --wash: oklch(0.45 0.09 45 / 0.28);
-  --cool: oklch(0.38 0.08 255 / 0.5);
-  --glow: oklch(0.42 0.1 320 / 0.22);
-  --tone-amber: #ffd60a; --tone-grey: oklch(0.5 0.015 262);
-  --term: oklch(0.11 0.02 266);
+  --sh-sm: 0 1px 2px oklch(0 0 0 / 0.25);
+  --sh-md: 0 1px 2px oklch(0 0 0 / 0.25), 0 12px 28px -14px oklch(0 0 0 / 0.5);
+  --sh-lg: 0 1px 2px oklch(0 0 0 / 0.3), 0 20px 44px -20px oklch(0 0 0 / 0.6);
+  --wash: transparent;
+  --cool: transparent;
+  --glow: transparent;
+  --tone-amber: var(--part-fill); --tone-grey: oklch(0.55 0 0);
+  --term: oklch(0.13 0 0);
 }
 
 * { box-sizing: border-box; }
 html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; scrollbar-color: var(--line-2) transparent; scroll-padding-top: 96px; }
-body { margin: 0; font: 400 1rem/1.6 var(--face); letter-spacing: 0; font-optical-sizing: auto; font-synthesis: none; font-kerning: normal;
+body { margin: 0; font: 400 var(--t-base)/1.6 var(--face); letter-spacing: 0; font-optical-sizing: auto; font-synthesis: none; font-kerning: normal;
   -webkit-font-smoothing: antialiased; position: relative; isolation: isolate; min-height: 100dvh; display: flex; flex-direction: column; }
 body > main { flex: 1 0 auto; }
 html.scrolling main { pointer-events: none; }
@@ -128,32 +127,34 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
   background: radial-gradient(90% 42% at 50% -10%, var(--wash), transparent 72%), radial-gradient(60% 55% at -8% 104%, var(--cool), transparent 70%),
     radial-gradient(48% 40% at 108% 48%, var(--glow), transparent 72%), var(--ground); }
 
-h1, h2, h3 { text-wrap: balance; font-weight: 620; letter-spacing: -0.024em; color: var(--ink); }
-h1 { letter-spacing: -0.032em; line-height: 1.08; }
+h1, h2, h3 { text-wrap: balance; font-weight: 600; letter-spacing: -0.024em; color: var(--ink); }
+h1 { letter-spacing: -0.03em; line-height: 1.08; font-weight: 500; }
+.voice { font-style: normal; color: var(--ink-3); }
 /* Tracking follows size: tight on display, neutral on body, a touch open on small labels. */
 h2 { letter-spacing: -0.02em; line-height: 1.2; }
 h3 { letter-spacing: -0.012em; line-height: 1.3; font-weight: 600; }
-/* Names and labels read as medium, not black: Geist at 700+ looks heavy on screen. */
-b, strong { font-weight: 580; }
+/* Names and labels read as medium, not black: heavier weights are for titles and figures. */
+b, strong { font-weight: 600; }
 small, .note, .line, .status, kbd { letter-spacing: 0.006em; }
 body { font-feature-settings: "kern", "calt"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 p { text-wrap: pretty; }
 ::selection { background: color-mix(in oklch, var(--accent) 24%, transparent); color: var(--ink); }
-a { color: var(--accent-ink); text-decoration: none; font-weight: 560; border-radius: 6px; transition: color var(--quick) ease, background-color var(--quick) ease; }
+a { color: var(--accent-ink); text-decoration: none; font-weight: 500; border-radius: 6px; transition: color var(--quick) ease, background-color var(--quick) ease; }
 a:hover { color: var(--ink); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 input, select, textarea { caret-color: var(--accent); accent-color: var(--accent); }
 code { font: 500 0.92em/1.4 var(--mono); padding: 1px 6px; border-radius: 6px; background: var(--well); color: var(--ink); }
-kbd { font: 600 0.72rem/1 var(--face); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--ink-3); background: var(--pane-hi); }
+kbd { font: 600 var(--t-xs)/1 var(--face); padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--ink-3); background: var(--pane-hi); }
 button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 svg.i { width: 18px; height: 18px; flex: none; display: block; }
 .wrap { width: min(1680px, 100% - 2 * clamp(12px, 2.2vw, 28px)); margin-inline: auto; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.num, table, .chip, time { font-variant-numeric: tabular-nums; }
 p, li, dd { text-wrap: pretty; }
 @supports (corner-shape: squircle) {
   /* Only big surfaces: a pill and the pill inside it must share one curve. */
   .pane, .lead-pane, .pop, .pane::before, .lead-pane::before { corner-shape: squircle; }
+  /* A squircle of the same radius looks tighter than a circle's corner, so the big panes ask for more. */
+  :root { --r-card: 36px; --r-lead: 44px; }
 }
 
 /* Panes: frosted, lit from the top, one hairline edge. A lead pane adds the lens rim: bright where light lands. */
@@ -174,7 +175,7 @@ p, li, dd { text-wrap: pretty; }
 
 /* Buttons and the segmented chip control: a glass track, a lit thumb that glides to the choice. */
 .btn { appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 40px; padding: 0 var(--s4); border-radius: 999px;
-  border: 1px solid var(--line); background: var(--pane-hi); box-shadow: var(--spec), var(--sh-sm); color: var(--ink); font-weight: 600; font-size: 0.88rem; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--line); background: var(--pane-hi); box-shadow: var(--spec), var(--sh-sm); color: var(--ink); font-weight: 600; font-size: var(--t-ui); cursor: pointer; white-space: nowrap;
   transition: transform var(--quick) var(--press), background-color var(--quick) ease, border-color var(--quick) ease, color var(--quick) ease; }
 .btn { background: linear-gradient(180deg, oklch(1 0 0 / 0.5), transparent 70%), var(--pane-hi); }
 :root[data-theme="dark"] .btn { background: linear-gradient(180deg, oklch(1 0 0 / 0.08), transparent 70%), var(--pane-hi); }
@@ -185,7 +186,7 @@ p, li, dd { text-wrap: pretty; }
 .btn:disabled { opacity: 0.45; cursor: default; transform: none; }
 .seg { position: relative; isolation: isolate; display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--well); border: 1px solid var(--line); max-width: 100%; }
 .seg button { appearance: none; border: 0; background: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 14px 0 11px; border-radius: 999px;
-  cursor: pointer; font-weight: 600; font-size: 0.86rem; color: var(--ink-2); white-space: nowrap; min-width: 0; transition: color var(--quick) ease, transform var(--base) var(--spring); }
+  cursor: pointer; font-weight: 600; font-size: var(--t-ui); color: var(--ink-2); white-space: nowrap; min-width: 0; transition: color var(--quick) ease, transform var(--base) var(--spring); }
 .seg button span { overflow: hidden; text-overflow: ellipsis; max-width: 20ch; }
 .seg button svg.i { width: 17px; height: 17px; opacity: 0.8; transition: color var(--quick) ease, opacity var(--quick) ease; }
 .seg button:hover { color: var(--ink); }
@@ -194,13 +195,13 @@ p, li, dd { text-wrap: pretty; }
 .seg button[aria-pressed="true"] svg.i { color: var(--accent); opacity: 1; }
 .seg .thumb { position: absolute; z-index: -1; top: 2px; bottom: 2px; left: 0; width: 0; border-radius: 999px; pointer-events: none;
   background: var(--chrome-solid);
-  box-shadow: 0 2px 6px -2px oklch(0.25 0.03 262 / 0.22);
+  box-shadow: 0 2px 6px -2px oklch(0.25 0 0 / 0.22);
   transition: transform var(--page) var(--spring), width var(--page) var(--spring); }
-:root[data-theme="dark"] .seg .thumb { background: oklch(0.33 0.024 266); box-shadow: 0 2px 6px -2px oklch(0 0 0 / 0.5); }
+:root[data-theme="dark"] .seg .thumb { background: oklch(0.33 0 0); box-shadow: 0 2px 6px -2px oklch(0 0 0 / 0.5); }
 .seg.still .thumb { transition: none; }
 /* A menu: icon, its name, then the chosen value in a native select; the pill is the one edge. */
 .menu { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding-left: 13px; border-radius: 999px; border: 1px solid var(--line);
-  background: var(--well); font-size: 0.86rem; cursor: pointer; max-width: 100%; transition: border-color var(--quick) ease, background-color var(--quick) ease; }
+  background: var(--well); font-size: var(--t-ui); cursor: pointer; max-width: 100%; transition: border-color var(--quick) ease, background-color var(--quick) ease; }
 .menu:hover { border-color: var(--line-2); background: var(--pane-hi); }
 .menu:active { transform: scale(0.98); }
 .menu:has(select:focus-visible) { outline: 2px solid var(--accent); outline-offset: -1px; }
@@ -213,7 +214,7 @@ p, li, dd { text-wrap: pretty; }
 .menu select.pick option { color: var(--ink); background: var(--chrome-solid); }
 
 /* Status chips and bands */
-.chip { display: inline-flex; align-items: center; gap: 5px; font: 620 0.8rem/1.2 var(--face); padding: 4px 10px 4px 7px; border-radius: 999px; white-space: nowrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font: 600 var(--t-sm)/1.2 var(--face); padding: 4px 10px 4px 7px; border-radius: 999px; white-space: nowrap; }
 .chip svg { width: 15px; height: 15px; flex: none; }
 .chip.pass { color: var(--pass); background: var(--pass-bg); }
 .chip.part, .chip.partial { color: var(--part); background: var(--part-bg); }
@@ -223,15 +224,17 @@ p, li, dd { text-wrap: pretty; }
 .tone-red { --tone: var(--tone-red); --tone-ink: var(--tone-red-ink); } .tone-amber { --tone: var(--tone-amber); --tone-ink: var(--tone-amber-ink); }
 .tone-blue { --tone: var(--tone-blue); --tone-ink: var(--tone-blue-ink); } .tone-green { --tone: var(--tone-green); --tone-ink: var(--tone-green-ink); }
 .tone-grey { --tone: var(--tone-grey); --tone-ink: var(--tone-grey-ink); }
-.band { display: inline-flex; align-items: center; gap: 6px; font-size: 0.74rem; font-weight: 600; padding: 3px 9px 3px 7px; border-radius: 999px; color: var(--tone-ink); background: color-mix(in oklch, var(--tone) 15%, transparent); white-space: nowrap; }
+.band { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); font-weight: 600; padding: 3px 9px 3px 7px; border-radius: 999px; color: var(--tone-ink); background: color-mix(in oklch, var(--tone) 15%, transparent); white-space: nowrap; }
 .band::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
 
 /* Placeholders: bones with a light that passes over them while the data loads. */
 .bone { display: block; border-radius: 8px; background: color-mix(in oklch, var(--ink) 7%, transparent); position: relative; overflow: hidden; }
-.bone::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.55), transparent); animation: bone 1.6s var(--ease) infinite; }
-:root[data-theme="dark"] .bone::after { background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.07), transparent); }
-@keyframes bone { to { transform: translateX(100%); } }
+.bone::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(100deg, transparent 18%, var(--bone-light, oklch(1 0 0 / 0.8)) 50%, transparent 82%); animation: bone 1.9s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+:root[data-theme="dark"] { --bone-light: oklch(1 0 0 / 0.09); }
+@keyframes bone { 72%, 100% { transform: translateX(100%); } }
 .ready .bones { display: none; }
+/* Until the first frame is drawn nothing slides or fades into place; dom.js takes the class away. */
+.first-paint *, .first-paint *::before, .first-paint *::after { transition: none !important; }
 
 /* The top bar: a floating glass capsule the page scrolls under. */
 .bar { position: sticky; top: 0; z-index: 30; padding: var(--s3) 0 0; pointer-events: none; }
@@ -243,16 +246,16 @@ p, li, dd { text-wrap: pretty; }
 :root[data-theme="dark"] .bar-in { background: linear-gradient(180deg, oklch(1 0 0 / 0.07), transparent 55%), var(--chrome); box-shadow: var(--spec), var(--sh-md); }
 :root[data-theme="dark"] .bar-in { border-color: var(--line-2); }
 .bar.scrolled .bar-in { box-shadow: var(--spec), var(--sh-lg); }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; font-size: 1.02rem; padding-right: 4px; }
-.brand svg { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 3px 6px color-mix(in oklch, var(--accent) 35%, transparent)); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; font-size: var(--t-base); padding-right: 4px; }
+.brand svg { width: 32px; height: 32px; flex: none; }
 .brand:hover { color: var(--ink); }
-.brand small { color: var(--ink-3); font-weight: 500; font-size: 0.82rem; letter-spacing: 0; }
+.brand small { color: var(--ink-3); font-weight: 500; font-size: var(--t-sm); letter-spacing: 0; }
 .bar .seg { margin-left: auto; }
-.bar .seg a { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 15px 0 12px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; transition: color var(--quick) ease; }
+.bar .seg a { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 15px 0 12px; border-radius: 999px; font-size: var(--t-ui); font-weight: 600; color: var(--ink-2); white-space: nowrap; transition: color var(--quick) ease; }
 .bar .seg a:hover { color: var(--ink); }
 .bar .seg a[aria-current="page"] { color: var(--ink); }
 .bar .seg a[aria-current="page"] svg.i { color: var(--accent); }
-.status { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 0.82rem; font-weight: 520; white-space: nowrap; padding: 0 var(--s2); }
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: var(--t-sm); font-weight: 500; white-space: nowrap; padding: 0 var(--s2); }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--pass-fill); box-shadow: 0 0 0 3px var(--pass-bg); }
 .status:empty { display: none; }
 .status a { display: inline-flex; align-items: center; gap: 2px; font-weight: 600; }
@@ -269,16 +272,16 @@ p, li, dd { text-wrap: pretty; }
 
 /* The footer: one frosted pane, the brand and every document with its icon. */
 .foot { margin-top: var(--section); margin-bottom: var(--s5); padding: var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s5) var(--s7); align-items: start; }
-.foot p { margin: var(--s3) 0 0; color: var(--ink-2); font-size: 0.9rem; max-width: 46ch; }
+.foot p { margin: var(--s3) 0 0; color: var(--ink-2); font-size: var(--t-ui); max-width: 46ch; }
 .foot nav { display: grid; grid-template-columns: repeat(2, max-content); gap: 2px var(--s6); }
-.foot nav a { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-2); font-weight: 560; font-size: 0.9rem; padding: 8px 10px; margin: 0 -10px; border-radius: 10px; }
+.foot nav a { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-2); font-weight: 500; font-size: var(--t-ui); padding: 8px 10px; margin: 0 -10px; border-radius: 10px; }
 .foot nav a svg.i { color: var(--ink-3); transition: color var(--quick) ease, transform var(--base) var(--spring); }
 .foot nav a:hover { color: var(--ink); background: var(--well); }
 .foot nav a:hover svg.i { color: var(--accent); transform: translateY(-1px); }
-.foot .fine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s5); border-top: 1px solid var(--line); padding-top: var(--s4); color: var(--ink-3); font-size: 0.8rem; }
+.foot .fine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s5); border-top: 1px solid var(--line); padding-top: var(--s4); color: var(--ink-3); font-size: var(--t-sm); }
 
 /* Popovers: the chart tip and the glossary card share one glass. */
-.pop { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; max-width: min(300px, calc(100vw - 24px)); padding: 10px 12px; border-radius: 14px; font-size: 0.84rem; line-height: 1.4; color: var(--ink);
+.pop { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; max-width: min(300px, calc(100vw - 24px)); padding: 10px 12px; border-radius: 14px; font-size: var(--t-sm); line-height: 1.4; color: var(--ink);
   background: var(--chrome-solid); border: 1px solid var(--line-2); box-shadow: var(--spec), var(--sh-lg); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost);
   opacity: 0; filter: blur(6px); transform: translate(-50%, calc(-100% - 6px)) scale(0.94); transform-origin: 50% 100%;
   transition: opacity var(--quick) ease, filter var(--base) var(--ease-out), transform var(--base) var(--spring); }
@@ -286,7 +289,7 @@ p, li, dd { text-wrap: pretty; }
 .pop.below { transform-origin: 50% 0; transform: translate(-50%, 6px) scale(0.94); }
 .pop.below.on { transform: translate(-50%, 12px); }
 .pop b { display: block; font-weight: 600; letter-spacing: 0; }
-.pop small { display: block; color: var(--accent-ink); font-size: 0.72rem; font-weight: 650; margin: 1px 0 4px; }
+.pop small { display: block; color: var(--accent-ink); font-size: var(--t-xs); font-weight: 600; margin: 1px 0 4px; }
 .pop p { margin: 0; color: var(--ink-2); }
 /* A glossary word: a quiet dotted rule under it, no fill, so it never reads as a chip or a selected state. */
 .term { cursor: default; text-decoration: underline dotted color-mix(in oklch, var(--ink-3) 70%, transparent); text-decoration-thickness: 1.5px; text-underline-offset: 0.22em;
@@ -320,7 +323,7 @@ p, li, dd { text-wrap: pretty; }
 }
 
 /* Learner avatar: the GitHub picture over initials on a tinted disc */
-.ava{--size:36px;position:relative;flex:none;display:inline-grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;overflow:hidden;background:oklch(0.93 0.045 var(--hue,250));color:oklch(0.42 0.11 var(--hue,250));font:650 calc(var(--size) * .36)/1 var(--face,inherit);letter-spacing:-.01em;font-variant-numeric:tabular-nums;user-select:none}
+.ava{--size:36px;position:relative;flex:none;display:inline-grid;place-items:center;width:var(--size);height:var(--size);border-radius:50%;overflow:hidden;background:oklch(0.93 0.045 var(--hue,250));color:oklch(0.42 0.11 var(--hue,250));font:600 calc(var(--size) * .36)/1 var(--face,inherit);letter-spacing:-.01em;user-select:none}
 :root[data-theme=dark] .ava{background:oklch(0.34 0.06 var(--hue,250));color:oklch(0.88 0.07 var(--hue,250))}
 .ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease}
 .ava img.on{opacity:1}
@@ -328,4 +331,4 @@ p, li, dd { text-wrap: pretty; }
 .ava.lg{--size:56px}
 
 /* An avatar that fills its holder (a dock tile, a chart dot): the holder sets size and shape. */
-.ava.fill{--size:100%;border-radius:inherit;font-size:.78rem;letter-spacing:.02em}
+.ava.fill{--size:100%;border-radius:inherit;font-size:var(--t-xs);letter-spacing:.02em}

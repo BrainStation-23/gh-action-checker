@@ -1,6 +1,7 @@
-// The hero: how many passed, what holds the rest back, the group's average marks and one square per learner.
+// The hero: how many passed, what holds the rest back, the group's average marks and the flow of every mark. A group
+// too large for the flow's faces also gets a tray of pictures.
 (() => {
-const { average, avatar, calm, el, glyph, levelIcon, levels, number, plural, replay, ring, state } = window.gac;
+const { average, avatar, calm, el, glyph, levelIcon, levels, MOST_FACES, number, pauseFlow, plural, renderFlow, replay, ring, roll, ruler, setRuler, state } = window.gac;
 function countUp(node, target, digits = 0) {
   const show = (value) => { node.textContent = digits ? value.toFixed(digits) : String(Math.round(value)); };
   if (calm.matches || target === 0) { show(target); return; }
@@ -22,15 +23,21 @@ function initials(name) {
   return ([...words[0]][0] + (/^\d+$/.test(second) ? second : [...second].slice(0, 1).join(""))).toUpperCase();
 }
 
-function stat(value, total, title, note, tone, enter) {
-  const share = total ? value / total : 0;
-  const figure = el("span", { text: enter ? "0" : number(value) });
-  const box = el("div", { class: `stat tone-${tone}` },
-    el("div", { class: "dial" }, ring(share, { size: 96, stroke: 9, label: `${title}: ${number(value)} of ${number(total)}` }),
-      el("b", {}, figure, el("small", { text: total === 100 ? "%" : `/${total}` }))),
-    el("div", {}, el("strong", { text: title }), el("span", { text: note })));
-  if (enter) countUp(figure, value, total === 100 && value % 1 ? 1 : 0);
-  return box;
+/* The figures round the flow. They show the group, or whatever the reader points at. */
+const TALLY = [["earned", "Marks earned"], ["lost", "Marks lost"], ["share", "Share earned"], ["count", "Learners passed"]];
+let group = null;
+
+function follow(target) {
+  const now = target || group;
+  const total = now.earned + now.lost;
+  const share = total ? now.earned / total : 0;
+  const names = [now.source?.title, now.item?.title].filter(Boolean).join(", ");
+  roll(document.getElementById("figure"), number(share * 100));
+  document.getElementById("figure-who").textContent = names || (now.outcome ? `Marks ${now.outcome}` : `Average marks of ${plural(state.module.learners.length, "learner")}`);
+  setRuler(document.querySelector("#figure-ruler .ruler"), share);
+  const inside = now.source ? now.source.learners : state.module.learners;
+  const values = { earned: number(now.earned), lost: number(now.lost), share: `${number(share * 100)}%`, count: `${inside.filter((learner) => learner.passed).length}/${inside.length}` };
+  for (const [key] of TALLY) roll(document.querySelector(`#tally [data-key="${key}"]`), values[key]);
 }
 
 function levelLine(learners) {
@@ -44,7 +51,10 @@ function levelLine(learners) {
   }));
 }
 
-/* The dock: tiles near the pointer grow and rise, the nearest most, like the macOS Dock. One listener on the shelf,
+/* "Rahim Uddin (BS0001) acme-leave" shows as "Rahim Uddin" on the tray; the full name stays in the title and the label. */
+const shortName = (name) => name.replace(/\s*\(.*$/, "").trim() || name;
+
+/* The dock: pictures near the pointer grow and rise, the nearest most, like the macOS Dock. One listener on the shelf,
    one frame per pointer move, transform only; off for touch and for reduced motion. */
 const reach = 110;
 function dock(shelf) {
@@ -74,25 +84,28 @@ function renderPlate(onOpen, { enter = false } = {}) {
   const top = Object.entries(blockers).sort((one, two) => two[1] - one[1])[0];
 
   const lead = el("span", { text: enter ? "0" : String(passed) });
-  document.getElementById("lead").replaceChildren(el("em", {}, lead, ` of ${learners.length}`), ` passed every must-pass item in ${state.module.title}.`);
+  document.getElementById("lead").replaceChildren(el("em", {}, lead, ` of ${learners.length}`), " passed every ", el("span", { class: "keep", text: "must-pass" }), " item in ", el("i", { class: "voice", text: state.module.title }), ".");
   if (enter) countUp(lead, passed);
   document.getElementById("leadsub").replaceChildren(...(top
-    ? ["Most of the rest still need ", el("b", { text: top[0] }), `: ${plural(top[1], "learner")}. Pick a square to open a report.`]
-    : [learners.length ? "Pick a square to open that learner's report." : "No learner has been checked in this module yet."]));
+    ? [`${plural(top[1], "learner")} still ${top[1] === 1 ? "needs" : "need"} `, el("b", { text: top[0] }), ". Pick a learner to open the report."]
+    : [learners.length ? "Pick a learner to open the report." : "No learner has been checked in this module yet."]));
 
-  const mean = average(learners, (learner) => learner.percent);
-  document.getElementById("stats").replaceChildren(
-    stat(mean, 100, "Average marks", `of 100, across ${plural(learners.length, "learner")}`, "blue", enter),
-    stat(passed, learners.length, "Passed", "every must-pass item in full", "green", enter),
-    levelLine(learners) || "");
+  group = learners.flatMap((learner) => learner.marks || []).reduce((sum, mark) => ({ earned: sum.earned + mark.earned, lost: sum.lost + Math.max(0, mark.marks - mark.earned) }), { earned: 0, lost: 0 });
+  document.getElementById("figure-ruler").replaceChildren(ruler(0));
+  document.getElementById("tally").replaceChildren(...TALLY.map(([key, title]) => el("div", { class: key }, el("dt", { text: title }), el("dd", { class: "num", "data-key": key }))));
+  requestAnimationFrame(() => follow(null));
+  renderFlow(document.getElementById("flow"), { onOpen, onFocus: follow });
+  document.getElementById("lead-levels").replaceChildren(levelLine(learners) || "");
 
   const cells = document.getElementById("cells");
-  cells.replaceChildren(...learners.map((learner, index) => {
+  cells.hidden = learners.length <= MOST_FACES;
+  cells.replaceChildren(...(cells.hidden ? [] : learners).map((learner, index) => {
     const cell = el("button", {
-      type: "button", role: "listitem", class: `cell tone-${window.gac.bandTone(learner.band)}${learner.passed ? " ok" : ""}`, style: `--i:${index};--v:${(learner.percent / 100).toFixed(3)}`,
-      "aria-current": String(learner.id === state.open), "data-name": `${learner.name} · ${number(learner.percent)}%`, "data-testid": `results-cell-${learner.id}`,
+      type: "button", role: "listitem", "data-id": learner.id, class: `cell tone-${window.gac.bandTone(learner.band)}${learner.passed ? " ok" : ""}`, style: `--i:${index};--v:${(learner.percent / 100).toFixed(3)}`,
+      "aria-current": String(learner.id === state.open), title: learner.name, "data-testid": `results-cell-${learner.id}`,
       "aria-label": `${learner.name}: ${learner.passed ? "passed" : "not passed yet"}, ${number(learner.percent)}% of the marks`,
-    }, avatar(learner.name, learner.repo, "fill"), el("i", { class: "meter", "aria-hidden": "true" }));
+    }, el("span", { class: "face" }, ring(learner.percent / 100, { size: 60, stroke: 3.5, label: "" }), avatar(learner.name, learner.repo)),
+      el("b", { text: shortName(learner.name) }), el("small", { text: `${number(learner.percent)}%` }));
     cell.addEventListener("click", () => onOpen(learner.id, cell));
     return cell;
   }));
@@ -103,8 +116,17 @@ function renderPlate(onOpen, { enter = false } = {}) {
 }
 
 function markOpen() {
-  const learners = state.module.learners;
-  document.querySelectorAll("#cells .cell").forEach((cell, index) => cell.setAttribute("aria-current", String(learners[index]?.id === state.open)));
+  for (const node of document.querySelectorAll("#cells .cell, #flow .fl[data-id]")) node.setAttribute("aria-current", String(node.dataset.id !== "" && node.dataset.id === state.open));
 }
+
+const pause = document.getElementById("flow-pause");
+pause.hidden = calm.matches;
+pause.addEventListener("click", () => {
+  const on = pause.getAttribute("aria-pressed") !== "true";
+  pause.setAttribute("aria-pressed", String(on));
+  pause.setAttribute("aria-label", on ? "Play the moving dots" : "Pause the moving dots");
+  pause.querySelector("use").setAttribute("href", on ? "#i-play" : "#i-pause");
+  pauseFlow(on);
+});
 Object.assign(window.gac, { renderPlate, markOpen, initials });
 })();

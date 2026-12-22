@@ -130,14 +130,16 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#555}tr{br
       exporter.value = "";
       exporter.dispatchEvent(new Event("refresh"));
     });
-    bar.append(...(searchable ? [find] : []), size, count, pager, exporter);
+    // A page with an export of its own turns this one off (data-table-export="off").
+    const exports = table.dataset.tableExport !== "off";
+    bar.append(...(searchable ? [find] : []), size, count, pager, ...(exports ? [exporter] : []));
     // Bar and table share one wrapper, so a grid or flex layout around the table still sees one item.
     const frame = document.createElement("div");
     frame.className = "dt";
     holder.replaceWith(frame);
     frame.append(bar, holder);
     window.combo?.(size);
-    window.combo?.(exporter);
+    if (exports) window.combo?.(exporter);
 
     let sortColumn = -1;
     let ascending = true;
@@ -154,7 +156,8 @@ th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#555}tr{br
         const button = document.createElement("button");
         button.type = "button";
         button.className = "dt-sort";
-        button.append(...cell.childNodes);
+        // A control of the page's own (data-keep) stays beside the sort button, never inside it.
+        button.append(...[...cell.childNodes].filter((node) => !node.dataset || !("keep" in node.dataset)));
         button.insertAdjacentHTML("beforeend", ICON);
         cell.append(button);
         cell.setAttribute("aria-sort", "none");

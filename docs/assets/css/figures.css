@@ -1,0 +1,37 @@
+/* Shared by the results and learner pages: figures whose digits roll, the tick ruler, the band-coloured card, the
+   reasons under a mark, and the learner's face that travels from one page to the other. */
+
+/* An opaque twin of a pane, for what covers moving content. */
+:root { --stick: oklch(1 0 0); }
+:root[data-theme="dark"] { --stick: oklch(0.212 0 0); }
+.roll { display: inline-flex; }
+.roll i { font-style: normal; display: block; height: 1em; overflow: hidden; line-height: 1; }
+.roll i:not(.still) { display: grid; justify-content: center; align-content: start; width: calc(var(--w, 1) * 1ch); }
+.roll i > span { display: block; width: min-content; white-space: normal; text-align: center; transform: translateY(calc(var(--to) * -1em)); }
+:root { --flow-plain: var(--accent); --on-sky: var(--ink); --on-sky-2: var(--ink-2); }
+.big { margin: 0; display: flex; align-items: baseline; font-weight: 500; line-height: 0.9; letter-spacing: -0.04em; }
+.big small { font-size: 0.34em; font-weight: 500; letter-spacing: 0; margin-left: 0.12em; opacity: 0.8; }
+.roll.live i > span { transition: transform 0.75s var(--ease); transition-delay: calc(var(--i) * 28ms); }
+.roll i { height: 1.1em; line-height: 1.1; }
+.roll i > span { line-height: 1.1; transform: translateY(calc(var(--to) * -1.1em)); }
+@keyframes roll { from { transform: translateY(calc(var(--from) * -1.1em)); } }
+.ruler { position: relative; display: flex; justify-content: space-between; align-items: center; height: 22px; }
+.ruler i { width: 2px; height: 9px; border-radius: 2px; background: var(--line-2); transition: height 0.4s var(--ease), background-color 0.4s ease; transition-delay: calc(var(--i) * 7ms); }
+.ruler i:nth-child(10n + 1) { height: 15px; }
+/* The ticks run from red through amber to green, so the last lit one says how far the mark got. */
+.ruler i.on { background: oklch(0.7 0.17 calc(24 + var(--i) * 2.5)); height: 15px; }
+.ruler b { box-shadow: none; position: absolute; left: calc(var(--v) * 100%); top: -1px; bottom: -1px; width: 3px; margin-left: -1px; border-radius: 4px; background: var(--ink); transition: left 0.8s var(--ease); }
+.verdict { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); align-items: center; padding: 22px 20px 18px; border-radius: 22px; overflow: hidden; }
+.seals { display: flex; flex-wrap: wrap; gap: 6px; }
+.seal { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px; border-radius: 999px; background: var(--well); font-size: var(--t-sm); font-weight: 600; }
+.seal svg { width: 15px; height: 15px; }
+.why { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.5; }
+.why li { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 8px; overflow-wrap: anywhere; }
+.why li::before { content: ""; width: 5px; height: 5px; margin-top: 0.6em; border-radius: 50%; background: var(--line-2); }
+.why b { color: var(--ink); font-weight: 600; }
+.toks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.toks code { font: 500 var(--t-xs)/1.5 var(--mono, ui-monospace, monospace); padding: 1px 7px; border-radius: 6px; background: var(--well); color: var(--ink-2); white-space: normal; overflow-wrap: anywhere; }
+
+
+.big small { color: var(--ink-3); opacity: 1; }
+.seal[class*="tone-"]::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--tone); }
