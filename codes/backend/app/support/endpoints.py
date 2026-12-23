@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Any, Final
 
 from app.contracts import Json
+from app.enums import HttpMethod, ParamPlace
 from app.settings import Settings
 from app.support.codehost import CodeHost
 
 SAID: Final = "api.op."
-METHODS: Final = ("get", "post")
 SHOWN: Final[tuple[tuple[str, str], ...]] = (
     ("ALLOWED_HOSTS", "allowed_hosts"),
     ("AUTO_SYNC", "auto_sync"),
@@ -21,6 +21,7 @@ SHOWN: Final[tuple[tuple[str, str], ...]] = (
     ("SYNC_SECONDS", "sync_seconds"),
     ("SYNC_MINUTES", "sync_minutes"),
     ("ACTIVITY", "activity"),
+    ("ACTIVITY_DIR", "activity_dir"),
     ("ACTIVITY_MINUTES", "activity_minutes"),
     ("REPO_CACHE_MB", "repo_cache_bytes"),
     ("GIT_SECONDS", "git_seconds"),
@@ -96,7 +97,7 @@ def endpoints(schema: Json, words: Mapping[str, str]) -> list[Json]:
         _endpoint(method, path, about, words)
         for path, methods in schema["paths"].items()
         for method, about in methods.items()
-        if method in METHODS
+        if method.upper() in HttpMethod
     ]
 
 
@@ -123,7 +124,7 @@ def _param(one: Json, words: Mapping[str, str]) -> Json:
     shape = one.get("schema", {})
     return {
         "name": one["name"],
-        "place": one["in"],
+        "place": ParamPlace(one["in"]).value,
         "needed": one.get("required", False),
         "text": words[f"api.in.{one['name']}"],
         "usual": shape.get("default"),

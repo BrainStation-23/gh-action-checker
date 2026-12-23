@@ -8,7 +8,7 @@ import { useWords } from '@/lib/words'
 import { choose, FIELDS, useChoices } from '@/modules/learner/components/kit'
 
 export function Options() {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => {
     setOpen(false)
@@ -26,24 +26,24 @@ export function Options() {
           setOpen(!open)
         }}
       >
-        {t('options')}
+        {translate('options')}
       </Button>
       {open && (
         <div ref={standOver} className="menu-box options">
           {FIELDS.map(field => (
             <div key={field.key}>
-              <span>{t(`option.${field.key}`)}</span>
+              <span>{translate(`option.${field.key}`)}</span>
               <Segments<string>
-                label={t(`option.${field.key}`)}
+                label={translate(`option.${field.key}`)}
                 testid={`learner-option-${field.key}`}
                 value={all[field.key]}
                 onPick={value => {
                   choose({ ...own, [field.key]: value })
                 }}
-                options={field.values.map((value, at) => ({
+                options={field.values.map((value, index) => ({
                   value,
-                  icon: field.icons[at] ?? 'setting',
-                  label: field.key === 'tab' ? t(`tab.${value}`) : t(`option.${field.key}.${value}`),
+                  icon: field.icons[index] ?? 'setting',
+                  label: field.key === 'tab' ? translate(`tab.${value}`) : translate(`option.${field.key}.${value}`),
                 }))}
               />
             </div>
@@ -57,7 +57,7 @@ export function Options() {
               choose({})
             }}
           >
-            {t('options.reset')}
+            {translate('options.reset')}
           </Button>
         </div>
       )}

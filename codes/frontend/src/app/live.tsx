@@ -2,28 +2,36 @@
 import { useCallback, useState } from 'react'
 import { LiveMenu, useLeft } from '@/app/live-menu'
 import { useSync } from '@/app/sync'
-import { Icon } from '@/components/ui/icon'
+import { Sweep, Turning } from '@/components/ui/doing'
 import { useDismiss } from '@/lib/dom'
 import { useTurn, type Turn } from '@/lib/pace'
 import { useWords } from '@/lib/words'
 
-function Ring({ turn }: { turn: Turn }) {
+/** The sign never changes place: the ring round it runs down while the page syncs by itself, and is bare when it does not. */
+function Sign({ turn, busy }: { turn: Turn; busy: boolean }) {
   const left = useLeft(turn)
+  const share = turn.on && !busy ? Math.min(1, left / turn.pace) : 0
   return (
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="10" cy="10" r="8" pathLength="1" />
-      <circle cx="10" cy="10" r="8" pathLength="1" className="left" strokeDashoffset={1 - Math.min(1, left / turn.pace)} />
-    </svg>
+    <span className="live-sign" aria-hidden="true">
+      <svg viewBox="0 0 28 28">
+        <circle cx="14" cy="14" r="12.5" pathLength="1" />
+        <circle
+          cx="14"
+          cy="14"
+          r="12.5"
+          pathLength="1"
+          className="left"
+          strokeDashoffset={1 - share}
+          data-none={share === 0 || undefined}
+        />
+      </svg>
+      <Turning busy={busy} />
+    </span>
   )
 }
 
-function Sign({ turn, busy }: { turn: Turn; busy: boolean }) {
-  if (busy) return <Icon name="sync" className="turns" />
-  return turn.on ? <Ring turn={turn} /> : <Icon name="sync" />
-}
-
 export function Live() {
-  const { t } = useWords()
+  const { translate } = useWords()
   const turn = useTurn()
   const sync = useSync()
   const [open, setOpen] = useState(false)
@@ -31,7 +39,7 @@ export function Live() {
     setOpen(false)
   }, [])
   const box = useDismiss<HTMLDivElement>(open, close)
-  const state = t(turn.on ? 'sync.on' : 'sync.off')
+  const state = translate(turn.on ? 'sync.on' : 'sync.off')
   return (
     <div className="live-box" ref={box}>
       <button
@@ -40,16 +48,19 @@ export function Live() {
         data-moving={turn.on || undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${t('look.what')}: ${state}`}
+        aria-label={`${translate('look.what')}: ${state}`}
         data-testid="nav-live"
         onClick={() => {
           setOpen(!open)
         }}
       >
         <Sign turn={turn} busy={turn.reading || sync.state === 'busy'} />
-        <span>{state}</span>
+        <span className="live-word">
+          <span data-shown={turn.on || undefined}>{translate('sync.on')}</span>
+          <span data-shown={!turn.on || undefined}>{translate('sync.off')}</span>
+        </span>
       </button>
-      {sync.state === 'busy' && <div className="sync-line" aria-hidden="true" />}
+      {sync.state === 'busy' && <Sweep className="sync-line" />}
       {open && <LiveMenu turn={turn} sync={sync} />}
     </div>
   )

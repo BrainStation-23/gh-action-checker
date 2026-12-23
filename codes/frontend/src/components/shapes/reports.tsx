@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import { Bars, Choose, Facts, Named, PageHead, Title, Track } from '@/components/shapes/parts'
 import { Bone, Ink, Say, times, uneven, type Size } from '@/components/ui/bones'
+import { measured } from '@/lib/measured'
 
 const FEW = 4
 const Split = ({ count }: { count: number }) => (
@@ -10,13 +11,13 @@ const Split = ({ count }: { count: number }) => (
       <Named size={5} />
     </h2>
     <ul>
-      {times(count, at => (
-        <li key={at}>
+      {times(count, index => (
+        <li key={index}>
           <button type="button">
             <span className="split-name">
-              <Named size={uneven(at, 4, 11)} />
+              <Named size={uneven(index, 4, 11)} />
             </span>
-            <i data-bone style={{ '--v': uneven(at, 2, 9) / 10 }} />
+            <i data-bone {...measured({ v: uneven(index, 2, 9) / 10 })} />
             <Say as="b" size={2} />
           </button>
         </li>
@@ -51,15 +52,15 @@ const BANDS = [
 const GroupSheet = () => (
   <div className="sheet-scale">
     {BANDS.map(([from, wide]) => (
-      <Bone key={from} style={{ inset: `0 auto 0 ${from}%`, width: `calc(${wide}% - 3px)`, margin: 0, borderRadius: '14px 14px 0 0' }} />
+      <Bone key={from} className="band-bone" sizes={{ left: from, breadth: wide }} />
     ))}
   </div>
 )
 const StudentSheet = () => (
   <ol className="sheet-stairs">
-    {times(10, at => (
-      <li key={at}>
-        <Bone style={{ position: 'absolute', inset: `0 auto 0 ${at * 10}%`, width: '10%', borderRadius: 99 }} />
+    {times(10, index => (
+      <li key={index}>
+        <Bone className="step-bone" sizes={{ left: index * 10 }} />
       </li>
     ))}
   </ol>
@@ -83,10 +84,10 @@ const Table = () => (
     <table className="report-table">
       <thead>
         <tr>
-          {times(COLUMNS, at => (
-            <th key={at}>
+          {times(COLUMNS, index => (
+            <th key={index}>
               <button type="button">
-                <Named size={uneven(at, 5, 10)} />
+                <Named size={uneven(index, 5, 10)} />
               </button>
             </th>
           ))}
@@ -95,9 +96,9 @@ const Table = () => (
       <tbody>
         {times(8, row => (
           <tr key={row}>
-            {times(COLUMNS, at => (
-              <td key={at}>
-                <Say size={at ? uneven(row + at, 3, 11) : uneven(row, 12, 20)} />
+            {times(COLUMNS, index => (
+              <td key={index}>
+                <Say size={index ? uneven(row + index, 3, 11) : uneven(row, 12, 20)} />
               </td>
             ))}
           </tr>
@@ -118,7 +119,7 @@ const Asked = () => (
         [6, 11],
       ]}
     />
-    <div className="glance" style={{ '--n': 3 }}>
+    <div className="glance" {...measured({ n: 3 })}>
       <section className="split over-days">
         <h2 className="with-icon">
           <Named size={[35, 29]} />
@@ -139,8 +140,8 @@ const Asked = () => (
       </div>
       <div className="report-filters">
         <Bone className="field report-find" height={38} />
-        {times(5, at => (
-          <Choose key={at} size={uneven(at, 5, 10)} />
+        {times(5, index => (
+          <Choose key={index} size={uneven(index, 5, 10)} />
         ))}
       </div>
       <Table />

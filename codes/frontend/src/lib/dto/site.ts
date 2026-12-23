@@ -1,4 +1,4 @@
-import type { TechKind } from '@/lib/enums.generated'
+import type { HostKind, HostLink, TechKind } from '@/lib/enums.generated'
 
 export interface Term {
   /** for a word a page explains by its key: a technology, a tool, an idea */
@@ -42,14 +42,14 @@ export interface HostLook {
   key: string
   name: string
   runs: string
-  speaks: 'github' | 'gitlab'
+  speaks: HostKind
   icon: string
   runsIcon: string
   web: string
   api: string
   raw: string
   avatar: string
-  links: Record<'repo' | 'commit' | 'file' | 'folder' | 'pull' | 'run', string>
+  links: Record<HostLink, string>
 }
 /** A file of the repo that is broken now: its path, or its folder when it is called after a learner, and what is wrong. */
 export interface FileFault {
@@ -78,7 +78,7 @@ export interface Site {
   icons: {
     items: Record<string, string>
     categories: Record<string, string>
-    kinds: Record<TechKind, string>
+    kinds: Record<TechKind, string> & Record<string, string>
     parts: [word: string, icon: string][]
   }
   /** the technologies the repos are built with */

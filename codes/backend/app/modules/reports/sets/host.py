@@ -8,6 +8,7 @@ from typing import Final
 from app.enums import ColumnKind, ColumnTotal, RunResult
 from app.modules.reports.columns import Column, Facts, Report, Row, choice, number, percent, text
 from app.modules.reports.sets.base import REPO, WHO, learners, named, share, who, who_cells
+from app.support.say import here
 
 
 def _minutes(seconds: int | None) -> float | None:
@@ -33,7 +34,7 @@ def _repo_rows(facts: Facts) -> Iterator[Row]:
             "stars": about["stars"],
             "forks": about["forks"],
             "license": about["license"],
-            "last": about["pushed"],
+            "last": here(about["pushed"] or "") or None,
         }
 
 
@@ -48,7 +49,7 @@ def _run_rows(facts: Facts) -> Iterator[Row]:
         for run in facts.runs.get(owner, []):
             yield {
                 "id": run["id"],
-                "at": run["at"],
+                "at": here(run["at"]),
                 **cells,
                 "workflow": run["name"],
                 "result": run["result"],

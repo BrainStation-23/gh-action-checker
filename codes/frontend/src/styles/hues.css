@@ -1,0 +1,173 @@
+/* What a part is coloured with: a class names a colour of tokens.css, and what stands in the part wears it as --b.
+   `:root` in front lets the class win over the colour a part has by itself. */
+:root .hue-chart-1 {
+  --b: var(--chart-1);
+}
+:root .hue-chart-2 {
+  --b: var(--chart-2);
+}
+:root .hue-chart-3 {
+  --b: var(--chart-3);
+}
+:root .hue-chart-4 {
+  --b: var(--chart-4);
+}
+:root .hue-chart-5 {
+  --b: var(--chart-5);
+}
+:root .hue-chart-6 {
+  --b: var(--chart-6);
+}
+:root .hue-chart-rest {
+  --b: var(--chart-rest);
+}
+:root .hue-tile-sky {
+  --b: var(--tile-sky);
+}
+:root .hue-tile-violet {
+  --b: var(--tile-violet);
+}
+:root .hue-tile-pink {
+  --b: var(--tile-pink);
+}
+:root .hue-tile-peach {
+  --b: var(--tile-peach);
+}
+:root .hue-green {
+  --b: var(--green);
+}
+:root .hue-red {
+  --b: var(--red);
+}
+:root .hue-blue {
+  --b: var(--blue);
+}
+:root .hue-amber {
+  --b: var(--amber);
+}
+:root .hue-grey {
+  --b: var(--grey);
+}
+:root .hue-dawn {
+  --b: var(--dawn);
+}
+:root .hue-tone {
+  --b: var(--tone);
+}
+:root .hue-fill {
+  --b: var(--fill);
+}
+/* a share from a cool sky to a dawn, in steps of five degrees: lib/warmth.ts */
+:root .hue-warm-0 {
+  --b: oklch(var(--warm) 236deg);
+}
+:root .hue-warm-1 {
+  --b: oklch(var(--warm) 241deg);
+}
+:root .hue-warm-2 {
+  --b: oklch(var(--warm) 246deg);
+}
+:root .hue-warm-3 {
+  --b: oklch(var(--warm) 251deg);
+}
+:root .hue-warm-4 {
+  --b: oklch(var(--warm) 256deg);
+}
+:root .hue-warm-5 {
+  --b: oklch(var(--warm) 261deg);
+}
+:root .hue-warm-6 {
+  --b: oklch(var(--warm) 266deg);
+}
+:root .hue-warm-7 {
+  --b: oklch(var(--warm) 271deg);
+}
+:root .hue-warm-8 {
+  --b: oklch(var(--warm) 276deg);
+}
+:root .hue-warm-9 {
+  --b: oklch(var(--warm) 281deg);
+}
+:root .hue-warm-10 {
+  --b: oklch(var(--warm) 286deg);
+}
+:root .hue-warm-11 {
+  --b: oklch(var(--warm) 291deg);
+}
+:root .hue-warm-12 {
+  --b: oklch(var(--warm) 296deg);
+}
+:root .hue-warm-13 {
+  --b: oklch(var(--warm) 301deg);
+}
+:root .hue-warm-14 {
+  --b: oklch(var(--warm) 306deg);
+}
+:root .hue-warm-15 {
+  --b: oklch(var(--warm) 311deg);
+}
+:root .hue-warm-16 {
+  --b: oklch(var(--warm) 316deg);
+}
+:root .hue-warm-17 {
+  --b: oklch(var(--warm) 321deg);
+}
+:root .hue-warm-18 {
+  --b: oklch(var(--warm) 326deg);
+}
+:root .hue-warm-19 {
+  --b: oklch(var(--warm) 331deg);
+}
+:root .hue-warm-20 {
+  --b: oklch(var(--warm) 336deg);
+}
+:root .hue-warm-21 {
+  --b: oklch(var(--warm) 341deg);
+}
+:root .hue-warm-22 {
+  --b: oklch(var(--warm) 346deg);
+}
+:root .hue-warm-23 {
+  --b: oklch(var(--warm) 351deg);
+}
+:root .hue-warm-24 {
+  --b: oklch(var(--warm) 356deg);
+}
+:root .hue-warm-25 {
+  --b: oklch(var(--warm) 361deg);
+}
+:root .hue-warm-26 {
+  --b: oklch(var(--warm) 366deg);
+}
+:root .hue-warm-27 {
+  --b: oklch(var(--warm) 371deg);
+}
+:root .hue-warm-28 {
+  --b: oklch(var(--warm) 376deg);
+}
+:root .hue-warm-29 {
+  --b: oklch(var(--warm) 381deg);
+}
+:root .hue-warm-30 {
+  --b: oklch(var(--warm) 386deg);
+}
+:root .hue-warm-31 {
+  --b: oklch(var(--warm) 391deg);
+}
+:root .hue-warm-32 {
+  --b: oklch(var(--warm) 396deg);
+}
+:root .hue-warm-33 {
+  --b: oklch(var(--warm) 401deg);
+}
+/* the colour itself: in a gradient, in a shape, in what is drawn from the text's colour */
+stop.hued,
+stop[class*='hue-'] {
+  stop-color: var(--b);
+}
+.filled {
+  fill: var(--b);
+}
+.inked-by {
+  color: var(--b);
+}

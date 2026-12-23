@@ -9,11 +9,12 @@ from typing import Final
 from fastapi import FastAPI, HTTPException, Request, Response
 
 from app.api_docs import add_docs
+from app.api_documents import add_documents
 from app.api_repos import add_repos, add_runs
-from app.api_upkeep import FRESH, add_upkeep
-from app.contracts import BadQuestion, File, IndexSource, PageSource, Refresh, RepoSource, ReportSource, RunSource
+from app.api_upkeep import add_upkeep
+from app.contracts import BadQuestion, DocumentSource, IndexSource, PageSource, Refresh, ReportSource, RepoSource, RunSource
 from app.enums import ApiPart, DigestName, ExportFormat, Lang, PageName, ReportName
-from app.routes import Routes, reply
+from app.routes import Routes, reply, saved_as
 from app.settings import Settings
 from app.support.answers import Texts
 from app.support.health import Probe
@@ -28,14 +29,11 @@ class Sources:
 
     pages: PageSource
     reports: ReportSource
+    documents: DocumentSource
     index: IndexSource
     repos: RepoSource | None = None
     runs: RunSource | None = None
     refresh: Refresh | None = None
-
-
-def _saved_as(made: File) -> Response:
-    return Response(made.body, media_type=made.media, headers={**FRESH, "Content-Disposition": f'attachment; filename="{made.name}"'})
 
 
 def _add_reports(routes: Routes, reports: ReportSource) -> None:
@@ -45,7 +43,7 @@ def _add_reports(routes: Routes, reports: ReportSource) -> None:
 
     @routes.get("/api/reports/{name}/file.{form}", "report_file", ApiPart.REPORTS, 422, also=NARROW)
     def report_file(request: Request, name: ReportName, form: ExportFormat, lang: Lang = Lang.EN) -> Response:
-        return _saved_as(reports.file(name, lang, request.query_params.multi_items(), form))
+        return saved_as(reports.file(name, lang, request.query_params.multi_items(), form))
 
 
 def _add_digests(routes: Routes, reports: ReportSource) -> None:
@@ -58,7 +56,7 @@ def _add_digests(routes: Routes, reports: ReportSource) -> None:
         file = reports.digest_file(name, lang, of, form)
         if not file:
             raise HTTPException(404)
-        return _saved_as(file)
+        return saved_as(file)
 
 
 def _add_bundle(routes: Routes, reports: ReportSource) -> None:
@@ -72,7 +70,7 @@ def _add_bundle(routes: Routes, reports: ReportSource) -> None:
         found = [name for name in wanted if name]
         if len(found) < len(wanted):
             raise BadQuestion("report")
-        return _saved_as(reports.bundle(found, lang, asked, form))
+        return saved_as(reports.bundle(found, lang, asked, form))
 
 
 def _add_pages(routes: Routes, source: PageSource) -> None:
@@ -98,6 +96,7 @@ def add_api(app: FastAPI, settings: Settings, sources: Sources, probes: Sequence
     _add_reports(routes, sources.reports)
     _add_digests(routes, sources.reports)
     _add_bundle(routes, sources.reports)
+    add_documents(routes, sources.documents)
     _add_search(routes, sources.index)
     if sources.repos:
         add_repos(routes, sources.repos)

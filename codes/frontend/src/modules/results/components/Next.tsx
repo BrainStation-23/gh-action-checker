@@ -19,7 +19,7 @@ interface NextProps {
 }
 
 function Stops({ module, onFilter }: NextProps) {
-  const { t, digits, site } = useWords()
+  const { translate, digits, site } = useWords()
   const stops = stopsOf(module).slice(0, MOST)
   const box = useShuffle<HTMLOListElement>(stops.map(({ item }) => item.key).join())
   if (!stops.length) return null
@@ -27,7 +27,7 @@ function Stops({ module, onFilter }: NextProps) {
     <section>
       <h2>
         <Icon name="flag" />
-        {t('next.stops')}
+        {translate('next.stops')}
       </h2>
       <ol ref={box}>
         {stops.map(({ item, people }) => (
@@ -56,7 +56,7 @@ function Stops({ module, onFilter }: NextProps) {
 }
 
 function Nearest({ module, leftOf, onOpen }: NextProps) {
-  const { t, num, list } = useWords()
+  const { translate, num, list } = useWords()
   const near = module.learners
     .filter(learner => !learner.passed)
     .map(learner => ({ learner, left: leftOf(learner) }))
@@ -68,7 +68,7 @@ function Nearest({ module, leftOf, onOpen }: NextProps) {
     <section>
       <h2>
         <Icon name="target" />
-        {t('next.near')}
+        {translate('next.near')}
       </h2>
       <ol ref={box}>
         {near.map(({ learner, left }) => {
@@ -82,7 +82,7 @@ function Nearest({ module, leftOf, onOpen }: NextProps) {
                   title: name,
                   value: `${num(learner.percent)}%`,
                   share: learner.percent / 100,
-                  note: t('needs', { list: list(learner.needs) }),
+                  note: translate('needs', { list: list(learner.needs) }),
                 })}
                 onClick={() => {
                   onOpen(learner.id)
@@ -92,7 +92,7 @@ function Nearest({ module, leftOf, onOpen }: NextProps) {
                 <b>{name}</b>
                 <span className="chip">
                   <Icon name="flag" />
-                  <Rolling text={t('next.left', { n: left })} />
+                  <Rolling text={translate('next.left', { n: left })} />
                 </span>
                 <small>
                   <Rolling text={`${num(learner.percent)}%`} />

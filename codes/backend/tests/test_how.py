@@ -7,7 +7,6 @@ import unittest
 from typing import Final
 
 import config
-
 from app.contracts import Json
 from app.enums import Status
 from app.modules.site.how import stops_with_parts

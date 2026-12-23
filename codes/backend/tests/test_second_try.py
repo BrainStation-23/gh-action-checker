@@ -242,7 +242,7 @@ class CauseTest(unittest.TestCase):
 
             entry = entry_of({"name": "learner-1", "repo": "acme/one", "stack": "node"}, Module("s", "S", "", True, {}, {}, root), {"node": "node"}, set())
             self.assertEqual(docker_check.check_docker(entry, root, shell)[0], "missing")
-            said["code"] = "#9 2.1 npm error Missing script: \"build\"\n#9 ERROR: exit code: 1"
+            said["code"] = '#9 2.1 npm error Missing script: "build"\n#9 ERROR: exit code: 1'
             status, detail = docker_check.check_docker(entry, root, shell)
             self.assertEqual(status, "fail")
             self.assertIn("package.json has no such script", detail)

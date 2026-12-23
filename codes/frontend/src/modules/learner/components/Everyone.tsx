@@ -3,6 +3,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Icon, StatusIcon } from '@/components/ui/icon'
 import { guarded } from '@/components/ui/safe'
 import type { Item, Learner, Module, Status } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { markOf, nameParts, statusWord } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
@@ -19,8 +20,10 @@ interface Props {
   linkTo: (learner: string) => string
 }
 function EveryoneCard({ module, learner, item, linkTo }: Props) {
-  const { t, num, digits } = useWords()
-  const people = module.learners.map(one => ({ one, mark: markOf(module, one, item.key) })).sort((a, b) => b.mark.earned - a.mark.earned)
+  const { translate, num, digits } = useWords()
+  const people = module.learners
+    .map(one => ({ one, mark: markOf(module, one, item.key) }))
+    .sort((first, second) => second.mark.earned - first.mark.earned)
   const tiles = ORDER.map(status => ({ status, found: people.filter(({ mark }) => mark.status === status) })).filter(
     tile => tile.found.length,
   )
@@ -30,15 +33,15 @@ function EveryoneCard({ module, learner, item, linkTo }: Props) {
       <header>
         <h2 id="everyone" className="with-icon">
           <Icon name="people" />
-          <Hint title={t('item.everyone')} note={t('hint.everyone')}>
-            {t('item.everyone')}
+          <Hint title={translate('item.everyone')} note={translate('hint.everyone')}>
+            {translate('item.everyone')}
           </Hint>
         </h2>
-        <p>{t('item.everyone.text')}</p>
+        <p>{translate('item.everyone.text')}</p>
       </header>
       <ul className="by-result">
         {tiles.map(({ status, found }) => (
-          <li key={status} className={status} style={{ '--n': found.length }}>
+          <li key={status} className={status} {...measured({ n: found.length })}>
             <p>
               <StatusIcon status={status} />
               {statusWord(module, status)}
@@ -54,7 +57,7 @@ function EveryoneCard({ module, learner, item, linkTo }: Props) {
                   </Link>
                 </li>
               ))}
-              {found.length > MOST && <li className="more">{t('item.everyone.more', { n: found.length - MOST })}</li>}
+              {found.length > MOST && <li className="more">{translate('item.everyone.more', { n: found.length - MOST })}</li>}
             </ul>
           </li>
         ))}

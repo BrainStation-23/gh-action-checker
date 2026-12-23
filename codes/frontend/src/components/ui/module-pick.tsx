@@ -1,4 +1,5 @@
 // The choice of a module: side by side while there are a few, a menu with a search once there are more.
+import { Joined } from '@/components/ui/joined'
 import { Icon } from '@/components/ui/icon'
 import { Segments } from '@/components/ui/segments'
 import { Select } from '@/components/ui/select'
@@ -14,7 +15,7 @@ interface ModulePickProps {
   testid: string
 }
 export function ModulePick({ modules, value, onPick, testid }: ModulePickProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const options = modules.map(one => ({
     value: one.key,
     label: one.title,
@@ -22,10 +23,10 @@ export function ModulePick({ modules, value, onPick, testid }: ModulePickProps) 
     ...(one.learners && { count: one.learners.length }),
   }))
   if (options.length <= SIDE_BY_SIDE)
-    return <Segments label={t('modules')} testid={testid} value={value} onPick={onPick} options={options} />
+    return <Segments label={translate('modules')} testid={testid} value={value} onPick={onPick} options={options} />
   return (
     <Select
-      label={t('modules')}
+      label={translate('modules')}
       icon="folder"
       testid={testid}
       value={[value]}
@@ -40,7 +41,12 @@ export function ModulePick({ modules, value, onPick, testid }: ModulePickProps) 
 
 /** The pick, or the name of the only module there is. */
 export function ModuleName({ module, ...rest }: Omit<ModulePickProps, 'value'> & { module: { key: string; title: string; week: string } }) {
-  if (rest.modules.length > 1) return <ModulePick value={module.key} {...rest} />
+  if (rest.modules.length > 1)
+    return (
+      <Joined>
+        <ModulePick value={module.key} {...rest} />
+      </Joined>
+    )
   return (
     <p className="with-icon which">
       <Icon name="layers" />

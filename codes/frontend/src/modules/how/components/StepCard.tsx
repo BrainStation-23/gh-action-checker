@@ -13,17 +13,17 @@ import { useWords } from '@/lib/words'
 const FEW = 2
 
 function Handover({ stop, marks }: { stop: How['stops'][string]; marks: number }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [icon, who] = stop.who
   return (
     <dl className="handover">
       <div>
-        <dt>{t('how.gets')}</dt>
+        <dt>{translate('how.gets')}</dt>
         <dd>{stop.gets}</dd>
       </div>
       <Icon name="next" />
       <div className="who">
-        <dt>{t('how.who')}</dt>
+        <dt>{translate('how.who')}</dt>
         <dd>
           <Icon name={icon} />
           {who}
@@ -31,8 +31,8 @@ function Handover({ stop, marks }: { stop: How['stops'][string]; marks: number }
       </div>
       <Icon name="next" />
       <div>
-        <dt>{t('how.gives')}</dt>
-        <dd>{marks ? t('marks.n', { n: marks }) : stop.gives}</dd>
+        <dt>{translate('how.gives')}</dt>
+        <dd>{marks ? translate('marks.n', { n: marks }) : stop.gives}</dd>
       </div>
     </dl>
   )
@@ -41,25 +41,25 @@ function Handover({ stop, marks }: { stop: How['stops'][string]; marks: number }
 interface PartProps {
   part: StopPart
   statuses: Rules['statuses']
-  at: number
+  index: number
   open: boolean
   done: boolean
   /** other parts have a share in the same marks */
   shared: boolean
   onOpen: () => void
 }
-function Part({ part, statuses, open, done, shared, at, onOpen }: PartProps) {
-  const { t, say, num } = useWords()
+function Part({ part, statuses, open, done, shared, index, onOpen }: PartProps) {
+  const { translate, say, num } = useWords()
   const marks = marksIn(part)
   return (
     <li className={open ? 'tell open' : done ? 'tell done' : 'tell'}>
-      <button type="button" aria-expanded={open} onClick={onOpen} data-testid={`how-part-${at + 1}`}>
+      <button type="button" aria-expanded={open} onClick={onOpen} data-testid={`how-part-${index + 1}`}>
         <span className="well">
           <Icon name={part.icon} />
         </span>
         <span className="name">{part.name}</span>
         {marks > 0 && (
-          <b className="gives" data-tip={shared ? t('how.shared') : undefined}>
+          <b className="gives" data-tip={shared ? translate('how.shared') : undefined}>
             {shared && <i>≤</i>}
             {num(marks)}
           </b>
@@ -86,7 +86,7 @@ function Part({ part, statuses, open, done, shared, at, onOpen }: PartProps) {
           )}
           {part.href && (
             <Link className="see" href={part.href}>
-              {t('how.see')}
+              {translate('how.see')}
               <Icon name="next" />
             </Link>
           )}
@@ -97,9 +97,9 @@ function Part({ part, statuses, open, done, shared, at, onOpen }: PartProps) {
 }
 
 export function StepCard({ how, tour, marks }: { how: How; tour: Tour; marks: number }) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const list = useRef<HTMLOListElement>(null)
-  const { open, part, at, order } = tour
+  const { open, part, index, order } = tour
   const stop = how.stops[open]
   useEffect(() => {
     const [box, row] = [list.current, list.current?.children[part] as HTMLElement | undefined]
@@ -115,11 +115,11 @@ export function StepCard({ how, tour, marks }: { how: How; tour: Tour; marks: nu
         </span>
         <h2 id="step-title">{stop.title}</h2>
         <small>
-          {t('how.step', { at: num(at + 1), all: num(order.length) })}
+          {translate('how.step', { at: num(index + 1), all: num(order.length) })}
           {stop.minutes && (
             <span>
               <Icon name="timer" />
-              {t('how.minutes', { n: stop.minutes })}
+              {translate('how.minutes', { n: stop.minutes })}
             </span>
           )}
         </small>
@@ -131,7 +131,7 @@ export function StepCard({ how, tour, marks }: { how: How; tour: Tour; marks: nu
             key={one.name}
             part={one}
             statuses={how.scoring.statuses}
-            at={place}
+            index={place}
             open={place === part}
             done={place < part}
             shared={isShared(one)}

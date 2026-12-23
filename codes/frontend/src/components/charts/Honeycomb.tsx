@@ -1,5 +1,6 @@
 // Many things at once, one soft-cornered cell each: its colour says what it is, how deep the colour is says how big.
 import { callout, type Callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { useWidth } from '@/lib/width'
 import { Link } from '@/lib/router'
 
@@ -20,8 +21,8 @@ const [PALEST, DEEPEST] = [24, 92]
 
 const RADIUS = ACROSS / Math.sqrt(3)
 /** The corners of every cell round its middle. */
-const CELL = Array.from({ length: 6 }, (_, at) => {
-  const [angle, reach] = [((60 * at - 30) * Math.PI) / 180, (ACROSS - GAP - SOFT) / Math.sqrt(3)]
+const CELL = Array.from({ length: 6 }, (_, index) => {
+  const [angle, reach] = [((60 * index - 30) * Math.PI) / 180, (ACROSS - GAP - SOFT) / Math.sqrt(3)]
   return `${(reach * Math.cos(angle)).toFixed(1)},${(reach * Math.sin(angle)).toFixed(1)}`
 }).join(' ')
 
@@ -33,9 +34,9 @@ export function Honeycomb({ cells, label }: { cells: readonly Cell[]; label: str
     <div ref={watch} className="comb">
       {width > 0 && (
         <svg width={columns * ACROSS + ACROSS / 2} height={height} role="group" aria-label={label}>
-          {cells.map((cell, at) => {
-            const row = Math.floor(at / columns)
-            const x = ACROSS / 2 + (at % columns) * ACROSS + (row % 2 ? ACROSS / 2 : 0)
+          {cells.map((cell, index) => {
+            const row = Math.floor(index / columns)
+            const x = ACROSS / 2 + (index % columns) * ACROSS + (row % 2 ? ACROSS / 2 : 0)
             const y = RADIUS + row * RADIUS * 1.5
             const share = Math.round(PALEST + (DEEPEST - PALEST) * cell.depth)
             return (
@@ -43,10 +44,11 @@ export function Honeycomb({ cells, label }: { cells: readonly Cell[]; label: str
                 key={cell.key}
                 href={cell.href}
                 aria-label={cell.says}
-                style={{ translate: `${x}px ${y}px` }}
+                className="px-at"
+                {...measured({ x, y })}
                 {...callout({ hue: cell.hue, ...cell.card })}
               >
-                <polygon points={CELL} strokeWidth={SOFT} style={{ '--b': `color-mix(in oklab, ${cell.hue} ${share}%, var(--panel))` }} />
+                <polygon points={CELL} strokeWidth={SOFT} className={cell.hue} {...measured({ depth: share })} />
               </Link>
             )
           })}

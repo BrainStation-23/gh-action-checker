@@ -1,6 +1,7 @@
 // One bar per run, in the colour of how it came out, over lines that say how long it took. Each opens its run.
 import { callout, type Callout } from '@/lib/callout'
 import { Icon } from '@/components/ui/icon'
+import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { useWidth } from '@/lib/width'
 
@@ -23,8 +24,8 @@ interface RunBarsProps {
 }
 /** The lengths a line may stand for, in seconds. */
 const LINES = [10, 30, 60, 300, 900, 1800, 3600, 7200, 21_600]
-/** What a bar and its sign need: on a small screen the oldest runs are left out. */
-const ROOM = 17
+/** What a finger needs for one bar, with the gap: on a small screen the oldest runs are left out. */
+const ROOM = 26
 const FEWEST = 6
 /** how many lines at most, and how far apart they stand at least, as a part of the height */
 const [MOST_LINES, APART] = [3, 0.2]
@@ -51,17 +52,21 @@ export function RunBars({ runs: all, label, length }: RunBarsProps) {
     <div className="run-chart">
       <div className="run-lines" aria-hidden="true">
         {linesOf(most).map(seconds => (
-          <span key={seconds} style={{ bottom: `${heightOf(seconds, most) * 100}%` }}>
+          <span key={seconds} className="pc-low" {...measured({ foot: heightOf(seconds, most) * 100 })}>
             {length(seconds)}
           </span>
         ))}
       </div>
       <ul ref={watch} className="run-bars" aria-label={label}>
-        {runs.map((run, at) => (
+        {runs.map((run, index) => (
           <li key={run.key}>
             <Link href={run.href} aria-label={run.says} data-testid={`activity-run-${run.key}`} {...callout(run.card)}>
-              <i data-point style={{ height: `${Math.max(8, heightOf(run.value, most) * 100)}%`, '--b': run.hue, '--i': at }} />
-              <span style={{ '--b': run.hue }}>
+              <i
+                data-point
+                className={`pc-tall ${run.hue}`}
+                {...measured({ tall: Math.max(8, heightOf(run.value, most) * 100), i: index })}
+              />
+              <span className={run.hue}>
                 <Icon name={run.icon} />
               </span>
             </Link>

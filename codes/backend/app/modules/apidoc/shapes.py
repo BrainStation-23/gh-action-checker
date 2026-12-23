@@ -23,7 +23,9 @@ def _shape(values: Sequence[Any]) -> Json:
     lists = [value for value in values if isinstance(value, list)]
     plain = sorted({NAMES[type(value)] for value in values if type(value) in NAMES})
     kinds = [*(["object"] if dicts else []), *(["array"] if lists else []), *plain, *(["null"] if None in values else [])]
-    found: Json = {"type": kinds[0] if len(kinds) == 1 else kinds} if kinds else {}
+    found: Json = {}
+    if kinds:
+        found["type"] = kinds[0] if len(kinds) == 1 else kinds
     if dicts:
         found.update(_object(dicts))
     if lists:

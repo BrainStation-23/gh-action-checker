@@ -46,8 +46,8 @@ export function locate(files: Tree['files'], wanted: string): string | null {
 /* Letters in order, best when they sit together in the file's name. */
 function rankOf(path: string, query: string): number {
   const text = path.toLowerCase()
-  const at = text.lastIndexOf(query)
-  if (at >= 0) return 1000 - (text.length - at - query.length) - text.length / 100
+  const start = text.lastIndexOf(query)
+  if (start >= 0) return 1000 - (text.length - start - query.length) - text.length / 100
   let from = 0
   for (const char of query) {
     from = text.indexOf(char, from) + 1
@@ -123,7 +123,7 @@ interface SideProps {
   more: (find: string) => ReactNode
 }
 export function Side({ files, dirs, current, to, more }: SideProps) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const [text, setText] = useState('')
   const query = useDeferredValue(text.trim().toLowerCase().replace(/\s+/g, ''))
   const found = useMemo(
@@ -152,15 +152,15 @@ export function Side({ files, dirs, current, to, more }: SideProps) {
     }
   }, [current])
   return (
-    <aside aria-label={t('code.files')}>
+    <aside aria-label={translate('code.files')}>
       <label className="field">
         <Icon name="search" />
         <input
           type="search"
           data-find
           data-testid="learner-find-file"
-          placeholder={t('code.find')}
-          aria-label={t('code.find')}
+          placeholder={translate('code.find')}
+          aria-label={translate('code.find')}
           autoComplete="off"
           spellCheck={false}
           value={text}
@@ -189,7 +189,7 @@ export function Side({ files, dirs, current, to, more }: SideProps) {
               ))}
             </ul>
           ) : (
-            <p className="note">{t('code.none')}</p>
+            <p className="note">{translate('code.none')}</p>
           )
         ) : (
           <Folder dirs={dirs} parent="" current={current} to={to} />

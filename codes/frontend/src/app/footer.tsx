@@ -2,52 +2,49 @@
 // slide away while one reads (lib/scrolled.ts).
 import { Button } from '@/components/ui/button'
 import { Icon, Mark } from '@/components/ui/icon'
+import { Strip } from '@/components/ui/strip'
 import { useMinute } from '@/lib/clock'
 import { FINDER_KEYS, openFinder, warmsFinder } from '@/lib/finder'
-import { Link } from '@/lib/router'
+import { useAsked } from '@/lib/router'
 import { useWords } from '@/lib/words'
 
 function Checked() {
-  const { t, ago, site } = useWords()
+  const { translate, ago, site } = useWords()
   useMinute()
   if (!site.updated) return null
   return (
     <span className="foot-checked">
       <Icon name="timer" />
-      {t('foot.checked', { ago: ago(site.updated) })}
+      {translate('foot.checked', { ago: ago(site.updated) })}
     </span>
   )
 }
 
 export function Footer() {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
+  const path = useAsked()
+  const stops = site.footer.map(key => ({
+    key: `/docs/${key}`,
+    href: `/docs/${key}`,
+    icon: 'file',
+    text: translate(`doc.${key}`),
+    testid: `foot-${key}`,
+  }))
+  if (site.api) stops.push({ key: '/endpoints', href: '/endpoints', icon: 'api', text: translate('nav.api'), testid: 'foot-api' })
   return (
     <footer className="foot glass">
       <i className="rim" aria-hidden="true" />
-      <p data-tip={t('foot.what')}>
+      <p data-tip={translate('foot.what')}>
         <Mark />
-        <b>{t('app')}</b>
+        <b>{translate('app')}</b>
         <Checked />
       </p>
-      <nav aria-label={t('foot.docs')}>
-        {site.footer.map(key => (
-          <Link key={key} href={`/docs/${key}`} data-testid={`foot-${key}`}>
-            <Icon name="file" />
-            {t(`doc.${key}`)}
-          </Link>
-        ))}
-        {site.api && (
-          <Link href="/endpoints" data-testid="foot-api">
-            <Icon name="api" />
-            {t('nav.api')}
-          </Link>
-        )}
-      </nav>
+      <Strip className="foot-goes" label={translate('foot.docs')} stops={stops} here={path} follows />
       <Button
         look="quiet"
         icon="search"
         className="foot-find"
-        aria-label={t('seek.open')}
+        aria-label={translate('seek.open')}
         data-testid="foot-search"
         {...warmsFinder}
         onClick={openFinder}

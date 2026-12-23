@@ -260,7 +260,7 @@ class ClientTest(unittest.TestCase):
                 raise found
             return found
 
-        setattr(api, "_open", answer)
+        api._open = answer
         return api, slept, sent
 
     def test_waits_longer_before_each_new_try(self) -> None:

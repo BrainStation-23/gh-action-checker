@@ -2,12 +2,14 @@
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
 COMPOSE := cd docker && docker compose
+# COMPOSE_PROJECT_NAME of docker/.env would beat the name in the file, and the two stacks would replace each other.
+DEV := cd docker && . ./.env && docker compose -p "$${COMPOSE_PROJECT_NAME:-gh-action-checker}-dev" -f docker-compose.dev.yml
 PORT ?= 8771
 
 PYTHON := uv run -q --no-project --with-requirements codes/backend/requirements.txt
 CODE := MYPYPATH=codes/backend:scripts PYTHONPATH=codes/backend:scripts PYTHONDONTWRITEBYTECODE=1
 
-.PHONY: help env up down logs web api index enums enums-check api-examples types lint test secrets
+.PHONY: help env up down logs dev dev-down web api index enums enums-check api-examples types lint test secrets
 
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "%-12s %s\n", $$1, $$2 }'
@@ -15,7 +17,7 @@ help: ## Show the commands
 env: ## Copy docker/.env.example to docker/.env, once
 	@test -f docker/.env || cp docker/.env.example docker/.env
 
-up: env ## Build and start the container on http://127.0.0.1:8770
+up: env ## Production: build and start the container on http://127.0.0.1:8770
 	$(COMPOSE) up -d --build
 
 down: ## Stop the container
@@ -23,6 +25,12 @@ down: ## Stop the container
 
 logs: ## Follow the container's log
 	$(COMPOSE) logs -f --tail 100
+
+dev: env ## Development: every change to the code shows at once on http://127.0.0.1:8772
+	$(DEV) up --build --watch
+
+dev-down: env ## Stop what `make dev` started
+	$(DEV) down
 
 web: ## Build the pages for `make api`
 	cd codes/frontend && npm ci --ignore-scripts && npm run build
@@ -45,11 +53,16 @@ api-examples: ## Ask the API again for the examples on its page, over invented d
 types: enums-check ## Strict types on both sides
 	$(CODE) $(PYTHON) --with mypy==2.5.0 --with types-PyYAML mypy --strict --no-incremental --follow-imports=silent codes/backend/app codes/backend/main.py
 	cd codes/frontend && npx tsc --noEmit
+	$(CODE) $(PYTHON) python codes/backend/tests/answer_types.py
+	cd codes/frontend && npx tsc --noEmit --project ../../tools/answers
 
 test: ## Test the backend; it needs git and no network
 	$(CODE) $(PYTHON) python -m unittest discover -s codes/backend/tests
 
-lint: ## Lint the pages and list code nothing uses
+RUFF := uvx -q ruff@0.17.8 check --config tools/lint/ruff.toml --no-cache
+
+lint: ## Lint both sides with the rules of SonarLint and Ruff, and list code nothing uses
+	$(RUFF) codes/backend/app codes/backend/main.py codes/backend/tests
 	cd tools/lint && { [ -d node_modules ] || npm ci --no-audit --no-fund; } && npm run -s lint && npm run -s unused
 
 secrets: ## Look for secrets in the whole git history and in the files as they are now

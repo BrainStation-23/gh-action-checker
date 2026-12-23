@@ -21,12 +21,12 @@ const COUNTED: readonly Tab[] = ['activity', 'ai']
 
 function ProjectPick({ learner, tab }: { learner: Learner; tab: Tab }) {
   const words = useWords()
-  const { t, lang } = words
+  const { translate, lang } = words
   const turns = elsewhere(use(ask('results', lang)).modules, learner)
   if (turns.length < 2) return null
   return (
     <Select
-      label={t('facet.project')}
+      label={translate('facet.project')}
       icon="folder"
       value={[learner.id]}
       options={turns.map(({ module, learner: one }) => ({
@@ -67,7 +67,7 @@ interface ScopeProps extends Pick<TabProps, 'learner' | 'host'> {
   onBranch: (name: string) => void
 }
 function BranchPick({ learner, host, tab, branch, onBranch }: ScopeProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const found = useBranches({ learner, host })
   const isOfOne = OF_ONE.includes(tab)
   const names = [...new Set([learner.branch, ...(found ?? []).map(one => one.name), branch])].filter(Boolean)
@@ -77,12 +77,12 @@ function BranchPick({ learner, host, tab, branch, onBranch }: ScopeProps) {
     label: name,
     short: branchParts(name)[1],
     icon: name === learner.branch ? 'medal' : 'branch',
-    group: t(name === learner.branch ? 'branch.checked' : 'branch.others'),
+    group: translate(name === learner.branch ? 'branch.checked' : 'branch.others'),
   }))
-  const every: Option = { value: '', label: t('branch.all'), icon: 'merged', group: t('branch.together') }
+  const every: Option = { value: '', label: translate('branch.all'), icon: 'merged', group: translate('branch.together') }
   return (
     <Select
-      label={t('facet.branch')}
+      label={translate('facet.branch')}
       icon="branch"
       value={[branch || (isOfOne ? learner.branch : '')]}
       options={isOfOne ? options : [every, ...options]}
@@ -96,7 +96,7 @@ function BranchPick({ learner, host, tab, branch, onBranch }: ScopeProps) {
 
 /** The marks are of one branch only: another one that is picked says so, and where it was marked, if anywhere. */
 export function OtherBranch({ learner, branch, back }: { learner: Learner; branch: string; back: string }) {
-  const { t, num, lang } = useWords()
+  const { translate, num, lang } = useWords()
   const marked = elsewhere(use(ask('results', lang)).modules, learner).filter(
     ({ learner: one }) => one.id !== learner.id && one.repo === learner.repo && one.branch === branch,
   )
@@ -105,7 +105,7 @@ export function OtherBranch({ learner, branch, back }: { learner: Learner; branc
     <p className="notice" role="status">
       <Icon name="info" />
       <span>
-        {t(marked.length ? 'marks.other.marked' : 'marks.other', {
+        {translate(marked.length ? 'marks.other.marked' : 'marks.other', {
           branch: branchParts(branch)[1],
           checked: branchParts(learner.branch)[1],
         })}
@@ -116,21 +116,21 @@ export function OtherBranch({ learner, branch, back }: { learner: Learner; branc
         </Link>
       ))}
       <Link href={back} data-testid="learner-branch-back">
-        {t('marks.other.back')}
+        {translate('marks.other.back')}
       </Link>
     </p>
   )
 }
 
 export function Scope(props: ScopeProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
-    <div className="page-scope" role="group" aria-label={t('scope')}>
+    <div className="page-scope" role="group" aria-label={translate('scope')}>
       <ProjectPick learner={props.learner} tab={props.tab} />
       <BranchPick {...props} />
       {props.branch && COUNTED.includes(props.tab) && (
         <p className="count" role="status">
-          {t('branch.only', { branch: branchParts(props.branch)[1] })}
+          {translate('branch.only', { branch: branchParts(props.branch)[1] })}
         </p>
       )}
     </div>

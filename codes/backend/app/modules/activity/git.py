@@ -87,7 +87,7 @@ class GitCopy:
     def branches(self) -> dict[str, str]:
         """Every branch of the repo with its last commit."""
         lines = self.run("for-each-ref", "--format=%(refname:lstrip=2)%00%(objectname)", "refs/heads").splitlines()
-        return dict(line.split("\0", 1) for line in lines)
+        return {name: commit for name, _, commit in (line.partition("\0") for line in lines)}
 
     def heads(self) -> dict[str, str]:
         """The branches that are counted. A later module has its own branch; the first one has all the others."""

@@ -7,12 +7,13 @@ import type { DeepLook, GraphCommit } from '@/lib/host'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Ago, isMarked, Loaded, MarkedFlag, useAsked, type TabProps } from '@/modules/learner/components/kit'
+import { measured } from '@/lib/measured'
 
 const ROW = 46
 const LANE = 18
 const LEFT = 14
 const HUES = 6
-const hueOf = (lane: number) => `var(--chart-${(lane % HUES) + 1})`
+const hueOf = (lane: number) => `hue-chart-${(lane % HUES) + 1}`
 
 interface Placed {
   commit: GraphCommit
@@ -35,15 +36,15 @@ function layOut(commits: readonly GraphCommit[]): { placed: Placed[]; edges: Edg
   for (const commit of commits) {
     const expected = waiting.indexOf(commit.sha)
     const lane = expected < 0 ? free() : expected
-    waiting.forEach((sha, at) => {
-      if (sha === commit.sha) waiting[at] = null
+    waiting.forEach((sha, index) => {
+      if (sha === commit.sha) waiting[index] = null
     })
     placed.push({ commit, lane })
     const [first, ...others] = commit.parents
     waiting[lane] = first && !waiting.includes(first) ? first : (waiting[lane] ?? null)
     for (const parent of others) if (!waiting.includes(parent)) waiting[free()] = parent
   }
-  const rowOf = new Map(placed.map(({ commit }, at) => [commit.sha, at]))
+  const rowOf = new Map(placed.map(({ commit }, index) => [commit.sha, index]))
   const x = (lane: number) => LEFT + lane * LANE
   const y = (row: number) => row * ROW + ROW / 2
   const edges = placed.flatMap(({ commit, lane }, row) =>
@@ -65,23 +66,23 @@ function layOut(commits: readonly GraphCommit[]): { placed: Placed[]; edges: Edg
 const refIcon = (ref: string) => (ref.startsWith('tag:') ? 'tag' : 'branch')
 
 export function Graph({ learner, href, deep }: Pick<TabProps, 'learner' | 'href'> & { deep: DeepLook }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const asked = useAsked('graph', deep.graph)
   const drawing = useMemo(() => layOut(asked.data?.commits ?? []), [asked.data])
   return (
     <Loaded asked={asked} repo={learner.repo} wait={<CommitsShape />}>
       {({ commits, cut }) => {
-        if (!commits.length) return <Empty icon="commit" title={t('commit.none')} />
+        if (!commits.length) return <Empty icon="commit" title={translate('commit.none')} />
         const { placed, edges, lanes } = drawing
         const width = LEFT * 2 + (lanes - 1) * LANE
         return (
-          <section className="graph" aria-label={t('graph')}>
-            <p className="says">{t('graph.says')}</p>
-            <div className="graph-box" style={{ '--lanes': `${Math.min(width, 260)}px` }}>
+          <section className="graph" aria-label={translate('graph')}>
+            <p className="says">{translate('graph.says')}</p>
+            <div className="graph-box" {...measured({ lanes: Math.min(width, 260) })}>
               <div className="graph-lines">
                 <svg width={width} height={commits.length * ROW} aria-hidden="true">
                   {edges.map(edge => (
-                    <path key={edge.key} d={edge.path} style={{ '--b': hueOf(edge.lane) }} />
+                    <path key={edge.key} d={edge.path} className={hueOf(edge.lane)} />
                   ))}
                   {placed.map(({ commit, lane }, row) => (
                     <circle
@@ -90,14 +91,14 @@ export function Graph({ learner, href, deep }: Pick<TabProps, 'learner' | 'href'
                       cy={row * ROW + ROW / 2}
                       r={commit.parents.length > 1 ? 4 : 5.5}
                       data-merge={commit.parents.length > 1 || undefined}
-                      style={{ '--b': hueOf(lane) }}
+                      className={hueOf(lane)}
                     />
                   ))}
                 </svg>
               </div>
               <ol>
                 {placed.map(({ commit, lane }) => (
-                  <li key={commit.sha} style={{ '--b': hueOf(lane) }}>
+                  <li key={commit.sha} className={hueOf(lane)}>
                     <Link href={href({ tab: 'commits', commit: commit.sha })}>{commit.title}</Link>
                     {commit.refs.map(ref => (
                       <span key={ref} className="chip">
@@ -107,14 +108,14 @@ export function Graph({ learner, href, deep }: Pick<TabProps, 'learner' | 'href'
                     ))}
                     {isMarked(learner, commit.sha) && <MarkedFlag />}
                     <small>
-                      {commit.name}, <Ago at={commit.at} />
+                      {commit.name}, <Ago time={commit.at} />
                     </small>
                     <code>{commit.sha.slice(0, 7)}</code>
                   </li>
                 ))}
               </ol>
             </div>
-            {cut && <p className="note">{t('graph.cut', { n: commits.length })}</p>}
+            {cut && <p className="note">{translate('graph.cut', { n: commits.length })}</p>}
           </section>
         )
       }}

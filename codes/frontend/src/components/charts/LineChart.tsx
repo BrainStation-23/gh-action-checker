@@ -2,6 +2,7 @@
 // kept. Each moment has a full-height strip, so the pointer never has to hit a line.
 import { useId, useState } from 'react'
 import { Counted } from '@/components/charts/Counted'
+import type { Axis } from '@/components/charts/types'
 import { DrawnLine } from '@/components/charts/DrawnLine'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
@@ -9,6 +10,7 @@ import { Segments } from '@/components/ui/segments'
 import { callout } from '@/lib/callout'
 import { curvePieces, roundTop, stepPieces, type Point } from '@/lib/curve'
 import { recall, remember } from '@/lib/dom'
+import { measured } from '@/lib/measured'
 import { useWidth } from '@/lib/width'
 import { useWords } from '@/lib/words'
 
@@ -19,12 +21,8 @@ export interface Series {
   icon?: string
   values: readonly number[]
 }
-export interface Moment {
-  key: string
-  /** on the axis */
+export interface Moment extends Axis {
   label: string
-  /** in the callout */
-  says: string
 }
 interface LineChartProps {
   label: string
@@ -46,7 +44,7 @@ const LABEL_WIDTH = 74
 const TICKS = 4
 
 function Amounts({ series, format }: Pick<LineChartProps, 'series' | 'format'>) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <div className="scroll">
       <table className="amounts">
@@ -55,7 +53,7 @@ function Amounts({ series, format }: Pick<LineChartProps, 'series' | 'format'>) 
             <td />
             {['low', 'mean', 'peak', 'sum'].map(key => (
               <th key={key} scope="col">
-                {t(`chart.${key}`)}
+                {translate(`chart.${key}`)}
               </th>
             ))}
           </tr>
@@ -66,7 +64,7 @@ function Amounts({ series, format }: Pick<LineChartProps, 'series' | 'format'>) 
             return (
               <tr key={one.key}>
                 <th scope="row">
-                  <i style={{ '--b': one.hue }} />
+                  <i className={one.hue} />
                   {one.label}
                 </th>
                 {Object.entries({
@@ -88,20 +86,20 @@ function Amounts({ series, format }: Pick<LineChartProps, 'series' | 'format'>) 
   )
 }
 
-function Plot({ label, series, moments, format, style, width }: LineChartProps & { style: Style; width: number }) {
+function Plot({ label, series, moments, format, look, width }: LineChartProps & { look: Style; width: number }) {
   const id = useId()
   const top = roundTop(Math.max(1, ...series.flatMap(one => one.values)), TICKS)
   const [inner, tall] = [Math.max(1, width - EDGE.left - EDGE.right), HEIGHT - EDGE.top - EDGE.bottom]
   const base = EDGE.top + tall
   const slot = inner / Math.max(1, moments.length)
-  const x = (at: number) => EDGE.left + slot * (at + 0.5)
+  const x = (index: number) => EDGE.left + slot * (index + 0.5)
   const y = (value: number) => base - (value / top) * tall
   const every = Math.max(1, Math.ceil(LABEL_WIDTH / slot))
   const bar = Math.min(16, Math.max(2, (slot * 0.72) / Math.max(1, series.length)))
   return (
     <svg width={width} height={HEIGHT} role="img" aria-label={label}>
-      {Array.from({ length: TICKS + 1 }, (_, at) => (top / TICKS) * at).map((value, at) => (
-        <g key={at}>
+      {Array.from({ length: TICKS + 1 }, (_, index) => (top / TICKS) * index).map((value, index) => (
+        <g key={index}>
           <line
             className="grid-line"
             data-base={value === 0 || undefined}
@@ -117,14 +115,14 @@ function Plot({ label, series, moments, format, style, width }: LineChartProps &
       ))}
       <g>
         {series.map((one, place) => {
-          const points = one.values.map((value, at): Point => [x(at), y(value)])
-          const drawn = `${style}:${one.key}`
-          if (style === 'bars')
+          const points = one.values.map((value, index): Point => [x(index), y(value)])
+          const drawn = `${look}:${one.key}`
+          if (look === 'bars')
             return (
-              <g key={drawn} className="drawn" style={{ '--b': one.hue }}>
-                {points.map(([middle, high], at) => (
+              <g key={drawn} className={`drawn ${one.hue}`}>
+                {points.map(([middle, high], index) => (
                   <rect
-                    key={moments[at]?.key ?? at}
+                    key={moments[index]?.key ?? index}
                     className="bar"
                     x={middle - (bar * series.length) / 2 + bar * place + 0.5}
                     y={high}
@@ -137,17 +135,17 @@ function Plot({ label, series, moments, format, style, width }: LineChartProps &
             )
           const last = points.at(-1)
           return (
-            <g key={drawn} className="drawn" style={{ '--b': one.hue }}>
+            <g key={drawn} className={`drawn ${one.hue}`}>
               <linearGradient id={`${id}${one.key}`} x1="0" x2="0" y1="0" y2="1">
-                <stop offset="0" stopColor={one.hue} stopOpacity={UNDER[style]} />
-                <stop offset="1" stopColor={one.hue} stopOpacity="0" />
+                <stop offset="0" className="hued" stopOpacity={UNDER[look]} />
+                <stop offset="1" className="hued" stopOpacity="0" />
               </linearGradient>
               <DrawnLine
                 keys={moments.map(moment => moment.key)}
                 points={points}
                 base={base}
                 width={width}
-                pieces={style === 'steps' ? stepPieces : curvePieces}
+                pieces={look === 'steps' ? stepPieces : curvePieces}
                 under={{ fill: `url(#${id}${one.key})` }}
               />
               {last && <circle className="last" cx={last[0]} cy={last[1]} r="4" />}
@@ -155,25 +153,25 @@ function Plot({ label, series, moments, format, style, width }: LineChartProps &
           )
         })}
       </g>
-      {moments.map((moment, at) => (
+      {moments.map((moment, index) => (
         <g
           key={moment.key}
           className="point"
           {...callout({
             title: moment.says,
-            rows: series.map(one => ({ label: one.label, value: format(one.values[at] ?? 0), hue: one.hue })),
+            rows: series.map(one => ({ label: one.label, value: format(one.values[index] ?? 0), hue: one.hue })),
           })}
         >
-          {at % every === 0 && (
-            <text x={x(at)} y={HEIGHT - 6} textAnchor="middle">
+          {index % every === 0 && (
+            <text x={x(index)} y={HEIGHT - 6} textAnchor="middle">
               {moment.label}
             </text>
           )}
-          <line className="cross" x1={x(at)} x2={x(at)} y1={EDGE.top} y2={base} />
-          {style !== 'bars' &&
-            series.map(one => <circle key={one.key} style={{ '--b': one.hue }} cx={x(at)} cy={y(one.values[at] ?? 0)} r="4.5" />)}
-          <rect x={x(at) - slot / 2} y={EDGE.top} width={slot} height={tall} />
-          <rect x={x(at) - 1} y={EDGE.top} width="2" height="2" data-point />
+          <line className="cross" x1={x(index)} x2={x(index)} y1={EDGE.top} y2={base} />
+          {look !== 'bars' &&
+            series.map(one => <circle key={one.key} className={one.hue} cx={x(index)} cy={y(one.values[index] ?? 0)} r="4.5" />)}
+          <rect x={x(index) - slot / 2} y={EDGE.top} width={slot} height={tall} />
+          <rect x={x(index) - 1} y={EDGE.top} width="2" height="2" data-point />
         </g>
       ))}
     </svg>
@@ -182,7 +180,7 @@ function Plot({ label, series, moments, format, style, width }: LineChartProps &
 
 export function LineChart(props: LineChartProps) {
   const { series, testid } = props
-  const { t } = useWords()
+  const { translate } = useWords()
   const [watch, width] = useWidth<HTMLDivElement>()
   const [style, setStyle] = useState<Style>(() => STYLES.find(one => one === recall(KEY)) ?? 'curve')
   const [off, setOff] = useState<ReadonlySet<string>>(new Set())
@@ -197,13 +195,13 @@ export function LineChart(props: LineChartProps) {
   return (
     <div className="line-chart">
       <div className="line-tools">
-        <ul className="switches" aria-label={t('chart.series')}>
+        <ul className="switches" aria-label={translate('chart.series')}>
           {series.map(one => (
             <li key={one.key}>
               <button
                 type="button"
                 aria-pressed={!off.has(one.key)}
-                style={{ '--b': one.hue }}
+                className={one.hue}
                 data-testid={`${testid}-series-${one.key}`}
                 onClick={() => {
                   flip(one.key)
@@ -216,7 +214,7 @@ export function LineChart(props: LineChartProps) {
           ))}
         </ul>
         <Segments
-          label={t('chart.style')}
+          label={translate('chart.style')}
           testid={`${testid}-style`}
           value={style}
           bare
@@ -224,11 +222,11 @@ export function LineChart(props: LineChartProps) {
             remember(KEY, next)
             setStyle(next)
           }}
-          options={STYLES.map(value => ({ value, label: t(`chart.style.${value}`), icon: STYLE_ICON[value] }))}
+          options={STYLES.map(value => ({ value, label: translate(`chart.style.${value}`), icon: STYLE_ICON[value] }))}
         />
       </div>
-      <div ref={watch} className="plot" style={{ height: HEIGHT }}>
-        {width > 0 && <Plot {...props} series={shown} style={style} width={width} />}
+      <div ref={watch} className="plot px-tall" {...measured({ tall: HEIGHT })}>
+        {width > 0 && <Plot {...props} series={shown} look={style} width={width} />}
       </div>
       <Amounts series={shown} format={props.format} />
     </div>

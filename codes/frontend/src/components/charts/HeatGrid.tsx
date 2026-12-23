@@ -54,8 +54,8 @@ export function HeatGrid<Row extends string | number, Column extends string | nu
         <thead>
           <Line columns={across} moves={moves} name="head">
             <td className="stays" />
-            {columns.map((column, at) => (
-              <th key={column.key} scope="col" className={at % every ? 'unsaid' : ''} data-row={column.key}>
+            {columns.map((column, index) => (
+              <th key={column.key} scope="col" className={index % every ? 'unsaid' : ''} data-row={column.key}>
                 {column.label}
               </th>
             ))}
@@ -87,8 +87,8 @@ export function HeatGrid<Row extends string | number, Column extends string | nu
         <p key={rows.length} className="heat-scale" aria-hidden="true">
           {says(1)}
           <span>
-            {Array.from({ length: LEVELS }, (_, at) => (
-              <i key={at} data-level={at + 1} />
+            {Array.from({ length: LEVELS }, (_, index) => (
+              <i key={index} data-level={index + 1} />
             ))}
           </span>
           {says(most)}

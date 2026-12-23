@@ -1,6 +1,7 @@
 // A share as three quarters of a ring: the arc deepens towards its end, where a dot stands. Drawn by CSS alone.
 import { Rolling } from '@/components/ui/rolling'
 import { callout, type Callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 
 interface DialProps {
   /** 0 to 1 */
@@ -15,7 +16,7 @@ interface DialProps {
 }
 export function Dial({ share, figure, label, note, hue, card, term }: DialProps) {
   return (
-    <div className="ring-dial" style={{ '--b': hue, '--v': Math.min(1, Math.max(0, share)) }} {...callout({ hue, ...card, share })}>
+    <div className={`ring-dial ${hue}`} {...measured({ v: Math.min(1, Math.max(0, share)) })} {...callout({ hue, ...card, share })}>
       <div className="ring-face" aria-hidden="true">
         <i className="ring-arc" />
         <i className="ring-end" />

@@ -42,7 +42,7 @@ class Job:
     id: int
     name: str
     result: RunResult
-    at: str | None
+    started: str | None
     seconds: int | None
     machine: str
     steps: tuple[Step, ...] = ()
@@ -52,7 +52,7 @@ class Job:
             "id": self.id,
             "name": self.name,
             "result": self.result.value,
-            "at": self.at,
+            "at": self.started,
             "seconds": self.seconds,
             "machine": self.machine,
             "steps": [[step.name, step.result.value, step.seconds] for step in self.steps],
@@ -89,8 +89,8 @@ class RunPaths:
     read_notes: Callable[[Any], list[Note]] | None = None
 
 
-def _seconds(start: datetime | None, at: str) -> int | None:
-    return round((datetime.fromisoformat(at) - start).total_seconds()) if start else None
+def _seconds(start: datetime | None, end: str) -> int | None:
+    return round((datetime.fromisoformat(end) - start).total_seconds()) if start else None
 
 
 def _marked(text: str) -> tuple[LogMark, str]:

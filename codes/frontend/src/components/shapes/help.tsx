@@ -10,19 +10,13 @@ export const Missing = () => (
       <Say as="b" size={[12, 19]} />
       <Say as="p" size={[42, 40]} />
       <div className="places">
-        {times(5, at => (
-          <Pill key={at} className="btn plain" size={uneven(at, 5, 8)} />
+        {times(5, index => (
+          <Pill key={index} className="btn plain" size={uneven(index, 5, 8)} />
         ))}
       </div>
     </div>
   </main>
 )
-
-/** The two parts of the course, as every page that shows one of them offers them. */
-const COURSE: readonly Size[] = [
-  [9, 11],
-  [10, 12],
-]
 
 const PICKS: readonly (readonly [name: Size, who: Size])[] = [
   [
@@ -43,15 +37,14 @@ export const Guide = () => (
   <main className="wrap guide">
     <section className="slide cover">
       <div>
-        <Track sizes={COURSE} />
         <Sign />
         <Say as="h1" size={[26, 34]} />
         <Say as="p" className="lede" size={[196, 156]} />
         <Say as="p" className="note" size={[50, 47]} />
       </div>
       <nav className="picks">
-        {PICKS.map(([name, who], at) => (
-          <a key={at}>
+        {PICKS.map(([name, who], index) => (
+          <a key={index}>
             <b className="with-icon">
               <Named size={name} />
             </b>
@@ -67,8 +60,8 @@ export const Guide = () => (
       </h2>
       <Say as="p" className="lede" size={[93, 71]} />
       <ol className="path">
-        {STEPS.map((size, at) => (
-          <li key={at}>
+        {STEPS.map((size, index) => (
+          <li key={index}>
             <Bone className="disc" />
             <Say as="b" size={14} />
             <Say as="p" size={size} />
@@ -91,23 +84,21 @@ const Downloads = ({ title, note }: { title: Size; note?: Size }) => (
     </h3>
     {note && <Say as="p" className="note" size={note} />}
     <div className="downloads">
-      {times(4, at => (
-        <Pill key={at} className="btn plain" size={5} />
+      {times(4, index => (
+        <Pill key={index} className="btn plain" size={5} />
       ))}
     </div>
   </>
 )
 export const Paper = () => (
   <main className="wrap">
-    <PageHead title={[22, 21]} lede={[172, 138]}>
-      <Track sizes={COURSE} />
-    </PageHead>
+    <PageHead title={[22, 21]} lede={[172, 138]} />
     <div className="paper-grid">
       <div className="sheet">
         <section>
           <Say as="h2" size={[12, 9]} />
-          {QUESTIONS.map((group, at) => (
-            <div key={at}>
+          {QUESTIONS.map((group, index) => (
+            <div key={index}>
               <Say as="h3" size={[16, 14]} />
               <ol className="lines">
                 {group.map((size, line) => (
@@ -128,8 +119,8 @@ export const Paper = () => (
           <legend>
             <Named size={8} />
           </legend>
-          {([18, [13, 8], 14] as const).map((size, at) => (
-            <label key={at}>
+          {([18, [13, 8], 14] as const).map((size, index) => (
+            <label key={index}>
               <Bone width={20} height={20} />
               <Bone className="i" />
               <Say size={size} />
@@ -154,11 +145,11 @@ export const Paper = () => (
 
 /** The parts of the server on the API's page. */
 export const PartShapes = () =>
-  SITE_PART.map((part, at) => (
+  SITE_PART.map((part, index) => (
     <li key={part}>
       <Bone className="disc" />
-      <Say as="b" size={uneven(at, 6, 12)} />
-      <Say as="small" size={uneven(at, 5, 9)} />
+      <Say as="b" size={uneven(index, 6, 12)} />
+      <Say as="small" size={uneven(index, 5, 9)} />
       <Bone className="i state" />
       <Say className="ms" size={6} />
       <Bone className="pace" />
@@ -189,12 +180,12 @@ const EdgeShapes = () => (
       <Named size={[10, 9]} />
     </h3>
     <ul className="edges">
-      {times(5, at => (
-        <li key={at}>
+      {times(5, index => (
+        <li key={index}>
           <button type="button">
             <Bone className="disc" />
-            <Say as="b" size={uneven(at, 10, 22)} />
-            <Say as="small" size={uneven(at, 30, 58)} />
+            <Say as="b" size={uneven(index, 10, 22)} />
+            <Say as="small" size={uneven(index, 30, 58)} />
             <Pill className="chip" size={3} signs={0} />
           </button>
         </li>
@@ -229,11 +220,11 @@ export const Endpoints = () => (
               <h2>
                 <Named size={8} />
               </h2>
-              {times(count, at => (
-                <a key={at}>
+              {times(count, index => (
+                <a key={index}>
                   <Bone className="method" width={44} height={23} />
-                  <Say as="code" className="address-path" size={uneven(at + part, 11, 26)} />
-                  <Say as="small" size={uneven(at + part, 16, 30)} />
+                  <Say as="code" className="address-path" size={uneven(index + part, 11, 26)} />
+                  <Say as="small" size={uneven(index + part, 16, 30)} />
                 </a>
               ))}
             </section>
@@ -278,8 +269,8 @@ export const Endpoints = () => (
                 <Bone className="btn" width={34} />
               </div>
               <dl className="why-so">
-                {WHY.map(([name, text], at) => (
-                  <div key={at}>
+                {WHY.map(([name, text], index) => (
+                  <div key={index}>
                     <dt>
                       <Named size={name} />
                     </dt>
@@ -297,8 +288,8 @@ export const Endpoints = () => (
                 <Say as="p" size={[24, 22]} />
               </header>
               <dl className="heads">
-                {HEADS.map(([name, value], at) => (
-                  <div key={at}>
+                {HEADS.map(([name, value], index) => (
+                  <div key={index}>
                     <dt>
                       <Say size={name} />
                     </dt>
@@ -346,9 +337,9 @@ export const Docs = () => (
         <h2>
           <Named size={[12, 11]} />
         </h2>
-        {times(16, at => (
-          <a key={at}>
-            <Say size={uneven(at, 8, 24)} />
+        {times(16, index => (
+          <a key={index}>
+            <Say size={uneven(index, 8, 24)} />
           </a>
         ))}
       </nav>

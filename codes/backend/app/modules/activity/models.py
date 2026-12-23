@@ -61,12 +61,12 @@ type Seen = dict[tuple[str, str, ModelSource], Counter[str]]
 
 def _in_files(lines: Sequence[Line], log: Log, rules: ModelRules) -> Iterator[tuple[tuple[str, str, ModelSource], str, int]]:
     """A log that a tool writes by itself is left out: its bills are read apart."""
-    for path, at, line in lines:
+    for path, line_number, line in lines:
         if rules.templates.search(path) or path in log.machine:
             continue
         source = ModelSource.SETUP if rules.setup.search(path) else ModelSource.MENTION
         for maker, model in rules.named(line):
-            yield (maker, model, source), path, at
+            yield (maker, model, source), path, line_number
 
 
 def find_models(commits: Sequence[Commit], lines: Sequence[Line], log: Log, rules: ModelRules) -> list[Json]:
@@ -78,8 +78,8 @@ def find_models(commits: Sequence[Commit], lines: Sequence[Line], log: Log, rule
         for maker, model in rules.named(bill.amounts.get("models", "")):
             seen[maker, model, ModelSource.LOG][f"{bill.path}:{bill.line}"] += 1
     first: dict[tuple[object, str], int] = {}
-    for key, path, at in _in_files(lines, log, rules):
-        seen[key][f"{path}:{first.setdefault((key, path), at)}"] += 1
+    for key, path, line_number in _in_files(lines, log, rules):
+        seen[key][f"{path}:{first.setdefault((key, path), line_number)}"] += 1
     order = list(ModelSource)
     ranked = sorted(seen.items(), key=lambda pair: (order.index(pair[0][2]), -pair[1].total(), pair[0][1]))
     return [

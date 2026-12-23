@@ -64,14 +64,14 @@
     scale 150ms var(--ease-out);
 }
 .bundle-forms button:hover {
-  border-color: var(--ink-3);
+  border-color: var(--edge-near);
 }
 .bundle-forms button:active {
   scale: 0.97;
 }
 .bundle-forms [aria-checked='true'],
 .bundle-forms [aria-checked='true']:hover {
-  border-color: var(--accent);
+  border-color: var(--edge-on);
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: var(--weight-label);

@@ -9,11 +9,11 @@ import re
 import unittest
 import zipfile
 from collections.abc import Sequence
+from itertools import pairwise
 from typing import Final
 from xml.etree import ElementTree
 
 import yaml
-
 from app.contracts import Json, RepoRef
 from app.enums import DigestName, ExportFormat, Lang
 from app.modules.reports.digests.read import MOST_DAYS, work_of
@@ -139,7 +139,7 @@ class GroupTest(unittest.TestCase):
         stairs = part(self.digest, "items")["marks"]
         self.assertEqual(stairs[0]["start"], 1)
         self.assertAlmostEqual(stairs[-1]["value"], self.digest["score"]["value"])
-        self.assertTrue(all(one["value"] == two["start"] for one, two in zip(stairs, stairs[1:], strict=False)))
+        self.assertTrue(all(one["value"] == two["start"] for one, two in pairwise(stairs)))
 
     def test_an_item_nobody_ran_comes_last_and_is_nothing_to_do(self) -> None:
         self.assertEqual((part(self.digest, "items")["marks"][-1]["key"], part(self.digest, "items")["marks"][-1]["hue"]), ("cloud", "chart-rest"))

@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { PART_ICON } from '@/lib/enums'
-import { askHealth, type Check, type Health } from '@/lib/outage'
+import { measured } from '@/lib/measured'
+import type { HealthCheck } from '@/lib/dto'
+import { askHealth, type Health } from '@/lib/outage'
 import { useWords } from '@/lib/words'
 import bn from '@words/outage.bn.json'
 import en from '@words/outage.en.json'
@@ -15,22 +17,22 @@ const NAMES = { en, bn } as const
 /** The shortest time that is told as it is. */
 const LEAST_MS = 0.1
 
-function Part({ check, most }: { check: Check; most: number }) {
-  const { t, num, lang } = useWords()
+function Part({ check, most }: { check: HealthCheck; most: number }) {
+  const { translate, num, lang } = useWords()
   const { part, ms, said } = check
-  const state = check.up ? t('api.now.up') : t('api.now.lost')
+  const state = check.up ? translate('api.now.up') : translate('api.now.lost')
   return (
     <li className={check.up ? 'tone-green' : check.needed ? 'tone-red' : 'tone-amber'} data-testid={`api-now-${part}`}>
       <span className="disc">
         <Icon name={PART_ICON[part]} />
       </span>
       <b>{NAMES[lang][part]}</b>
-      <small>{said || (check.needed || check.up ? state : t('api.now.spare'))}</small>
+      <small>{said || (check.needed || check.up ? state : translate('api.now.spare'))}</small>
       <span className="ms">
         <Rolling text={ms < LEAST_MS ? `< ${num(LEAST_MS)}` : num(ms)} /> ms
       </span>
       <span className="pace" aria-hidden="true">
-        <i style={{ '--v': Math.max(0.03, ms / most) }} />
+        <i {...measured({ v: Math.max(0.03, ms / most) })} />
       </span>
       <Icon name={check.up ? 's-pass' : 's-fail'} className="state" />
     </li>
@@ -38,7 +40,7 @@ function Part({ check, most }: { check: Check; most: number }) {
 }
 
 export function Now() {
-  const { t, list, lang } = useWords()
+  const { translate, list, lang } = useWords()
   const [health, setHealth] = useState<Health | null>(null)
   const [busy, setBusy] = useState(true)
   const look = useCallback(() => {
@@ -56,9 +58,9 @@ export function Now() {
   const checks = health?.checks ?? []
   const lost = checks.filter(check => !check.up).map(check => NAMES[lang][check.part])
   const says = () => {
-    if (!health) return t('api.now.asking')
-    if (!health.answered) return t('api.now.none')
-    return lost.length ? t('api.now.down', { parts: list(lost) }) : t('api.now.ok')
+    if (!health) return translate('api.now.asking')
+    if (!health.answered) return translate('api.now.none')
+    return lost.length ? translate('api.now.down', { parts: list(lost) }) : translate('api.now.ok')
   }
   const tone = !health ? 'tone-grey' : !health.ok ? 'tone-red' : lost.length ? 'tone-amber' : 'tone-green'
   const most = Math.max(1, ...checks.map(check => check.ms))
@@ -80,7 +82,7 @@ export function Now() {
             look()
           }}
         >
-          {t('api.now.again')}
+          {translate('api.now.again')}
         </Button>
       </header>
       {health ? (

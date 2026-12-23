@@ -4,6 +4,7 @@ import { MarksShape } from '@/components/shapes/marks'
 import { Bars, Choose, Facts, Lines, Named, Title, Track } from '@/components/shapes/parts'
 import { RunRowsShape } from '@/components/shapes/work'
 import { Bone, Ink, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
+import { measured } from '@/lib/measured'
 
 /** Shapes that stand by themselves, with what is loading said to a screen reader. */
 export const Waits = ({ says, className = '', children }: { says: string; className?: string; children: ReactNode }) => (
@@ -24,7 +25,7 @@ const PanelShape = ({ title, note, height, wide = false }: { title: Size; note: 
     <Bars count={wide ? 26 : 12} height={height} />
   </section>
 )
-const factsOf = (count: number) => Array.from({ length: count }, (_, at) => [uneven(at, 7, 13), uneven(at, 14, 24)] as const)
+const factsOf = (count: number) => Array.from({ length: count }, (_, index) => [uneven(index, 7, 13), uneven(index, 14, 24)] as const)
 /** The numbers and graphs of the activity. */
 const GraphsShape = ({ facts, first, pair }: { facts: number; first: number; pair: number }) => (
   <div className="activity">
@@ -48,8 +49,8 @@ const WaysShape = () => (
           <Say as="p" size={[62, 60]} />
         </header>
         <p className="verdict">
-          {times(4, at => (
-            <Named key={at} size={uneven(at, 5, 11)} />
+          {times(4, index => (
+            <Named key={index} size={uneven(index, 5, 11)} />
           ))}
         </p>
         <div className="way-groups">
@@ -62,9 +63,9 @@ const WaysShape = () => (
                 </small>
               </h3>
               <div>
-                {times([6, 10, 4][group] ?? 0, at => (
-                  <p key={at} className="way-row">
-                    <Named sign="mark" size={uneven(at, 6, 19)} />
+                {times([6, 10, 4][group] ?? 0, index => (
+                  <p key={index} className="way-row">
+                    <Named sign="mark" size={uneven(index, 6, 19)} />
                   </p>
                 ))}
               </div>
@@ -82,8 +83,8 @@ export const AboutShape = ({ alone = false }: { alone?: boolean }) => (
     <Say as="p" size={53} />
     <Bone className="langs" width="100%" />
     <ul>
-      {times(4, at => (
-        <li key={at}>
+      {times(4, index => (
+        <li key={index}>
           <Named size={13} />
         </li>
       ))}
@@ -110,10 +111,10 @@ const DeskShape = () => (
       </div>
       <div className="tree">
         <ul>
-          {times(14, at => (
-            <li key={at}>
+          {times(14, index => (
+            <li key={index}>
               <a>
-                <Named size={uneven(at, 5, 19)} />
+                <Named size={uneven(index, 5, 19)} />
               </a>
             </li>
           ))}
@@ -129,13 +130,13 @@ const DeskShape = () => (
           <Say size={7} />
           <Say size={4} />
         </p>
-        {times(10, at => (
-          <div key={at} className="entry">
+        {times(10, index => (
+          <div key={index} className="entry">
             <a>
-              <Named size={uneven(at, 5, 18)} />
+              <Named size={uneven(index, 5, 18)} />
             </a>
             <span className="last">
-              <Say size={uneven(at, 20, 46)} />
+              <Say size={uneven(index, 20, 46)} />
             </span>
             <Say as="small" size={11} />
             <Say as="small" size={6} />
@@ -149,12 +150,12 @@ const DeskShape = () => (
 /** Commits, branches or pull requests, one a row, with what stands at the end of each. */
 const RowsShape = ({ count, face, children }: { count: number; face: string; children: ReactNode }) => (
   <ul className="rows">
-    {times(count, at => (
-      <li key={at}>
+    {times(count, index => (
+      <li key={index}>
         <Bone className={face} />
         <div>
-          <Say as="b" size={uneven(at, 18, 52)} />
-          <Say as="small" size={uneven(at, 16, 30)} />
+          <Say as="b" size={uneven(index, 18, 52)} />
+          <Say as="small" size={uneven(index, 16, 30)} />
         </div>
         {children}
       </li>
@@ -172,8 +173,8 @@ export const CommitsShape = () => (
       <Say as="h3" size={25} />
       <RowsShape count={9} face="ava sm">
         <Say as="code" size={7} />
-        {times(2, at => (
-          <span key={at} className="btn quiet square">
+        {times(2, index => (
+          <span key={index} className="btn quiet square">
             <Bone className="i" />
           </span>
         ))}
@@ -238,9 +239,9 @@ export function TabShape({ tab }: { tab: string }) {
 /** Lines of a file, set in as code is. */
 export const CodeShape = ({ count }: { count: number }) => (
   <div className="bit-code">
-    {times(count, at => (
-      <p key={at} style={{ paddingLeft: `${uneven(at, 0, 3) * 2}ch` }}>
-        <Say size={uneven(at, 9, 58)} />
+    {times(count, index => (
+      <p key={index} {...measured({ deep: uneven(index, 0, 3) * 2 })}>
+        <Say size={uneven(index, 9, 58)} />
       </p>
     ))}
   </div>
@@ -254,12 +255,12 @@ export const PushesShape = () => (
       <Lines sizes={[[44, 40]]} />
     </header>
     <ol className="pushes">
-      {times(6, at => (
-        <li key={at}>
+      {times(6, index => (
+        <li key={index}>
           <a>
             <Bone className="ava" />
             <span>
-              <Say as="b" size={uneven(at, 10, 20)} />
+              <Say as="b" size={uneven(index, 10, 20)} />
               <small>
                 <Pill className="chip" size={7} />
                 <Say size={8} />

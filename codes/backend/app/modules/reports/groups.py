@@ -30,8 +30,8 @@ PERIODS: Final[dict[str, Callable[[str], str]]] = {Period.DAY: lambda day: day, 
 
 def _keys(table: Table, name: str) -> KeyOf:
     if name in PERIODS and table.when:
-        key, of = table.when.key, PERIODS[name]
-        return lambda row: [of(str(row[key])[:10])] if row.get(key) else []
+        key, period_of = table.when.key, PERIODS[name]
+        return lambda row: [period_of(str(row[key])[:10])] if row.get(key) else []
     return lambda row: values_of(row.get(name))
 
 
@@ -43,7 +43,7 @@ def _by_column(table: Table, name: str) -> Column:
 def _ordered(table: Table, name: str, found: Counter[str]) -> list[str]:
     if name in PERIODS:
         return sorted(found)
-    order = {value: at for at, value in enumerate(table.labels.get(name, {}))}
+    order = {value: index for index, value in enumerate(table.labels.get(name, {}))}
     return sorted(found, key=lambda value: (-found[value], order.get(value, len(order)), value))
 
 

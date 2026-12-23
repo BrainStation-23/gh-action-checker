@@ -1,5 +1,6 @@
 // Brings a text of the page that was just opened into view and lights it up for a moment.
 import { calm } from '@/lib/dom'
+import { isTravelling } from '@/lib/router'
 
 const PLACES = 'main :is(h1, h2, h3, h4, li, p, dt, dd, td, b)'
 const TRIES = 60
@@ -16,7 +17,7 @@ function placeOf(text: string): HTMLElement | undefined {
 /** Waits for the page to be drawn; gives up quietly when the text is not on it. */
 export function reveal(text: string, tries = TRIES): void {
   requestAnimationFrame(() => {
-    const place = document.documentElement.dataset.travelling === undefined ? placeOf(text) : undefined
+    const place = isTravelling() ? undefined : placeOf(text)
     if (!place) {
       if (tries > 0) reveal(text, tries - 1)
       return

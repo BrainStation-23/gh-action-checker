@@ -157,7 +157,7 @@
   stroke: var(--accent);
   stroke-linecap: round;
   stroke-dasharray: 100 100;
-  animation: drain linear forwards;
+  animation: drain calc(var(--total) * 1s) linear forwards;
 }
 @keyframes drain {
   to {

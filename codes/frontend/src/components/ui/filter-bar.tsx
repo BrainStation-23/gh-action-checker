@@ -16,18 +16,18 @@ interface FilterBarProps {
   children: ReactNode
 }
 export function FilterBar({ count, narrowed, from, onClear, children }: FilterBarProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const bar = useStuck<HTMLDivElement>()
   return (
     <>
       <i className="filter-top" aria-hidden="true" />
-      <div className="filter-bar glass" ref={bar} role="group" aria-label={t('filters')}>
+      <div className="filter-bar glass" ref={bar} role="group" aria-label={translate('filters')}>
         <i className="rim" aria-hidden="true" />
         <div className="filters">
           {children}
           {narrowed && (
             <Button look="quiet" icon="undo" data-testid={`${from}-clear`} onClick={onClear}>
-              {t('clear')}
+              {translate('clear')}
             </Button>
           )}
           <span className="count" role="status">

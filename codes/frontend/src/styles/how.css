@@ -156,7 +156,7 @@
   transition: translate 720ms var(--spring);
 }
 .rise[data-down] {
-  translate: 0 var(--by);
+  translate: 0 calc(var(--by) * 1px);
 }
 .laid {
   color: var(--ink);
@@ -181,7 +181,7 @@
 .dial .hand {
   stroke-width: 3;
   opacity: 1;
-  rotate: var(--turn);
+  rotate: calc(var(--turn) * 1deg);
 }
 .dial .quick {
   stroke-width: 2;
@@ -197,7 +197,7 @@
 }
 @keyframes wind {
   from {
-    rotate: calc(var(--turn) - 540deg);
+    rotate: calc(var(--turn) * 1deg - 540deg);
   }
 }
 

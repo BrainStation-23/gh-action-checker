@@ -51,8 +51,8 @@ export const GrowthStage = () => (
         <Say as="small" size={5} />
       </p>
       <ul>
-        {KINDS.map((size, at) => (
-          <li key={at}>
+        {KINDS.map((size, index) => (
+          <li key={index}>
             <button type="button">
               <Bone className="dot" />
               <Say size={size} />
@@ -66,8 +66,8 @@ export const GrowthStage = () => (
     <div className="grow-picture">
       <div className="tank">
         <div className="bit-bars bit-rise">
-          {times(18, at => (
-            <Bone key={at} height={`${14 + at * 3.2 + uneven(at, 0, 9)}%`} />
+          {times(18, index => (
+            <Bone key={index} height={`${14 + index * 3.2 + uneven(index, 0, 9)}%`} />
           ))}
         </div>
       </div>
@@ -95,25 +95,25 @@ export const GrowthStage = () => (
         </p>
       </header>
       <ul className="now-facts">
-        {FACTS.map((size, at) => (
-          <li key={at}>
-            <Named sign={at ? 'i' : 'ava sm'} size={size} />
+        {FACTS.map((size, index) => (
+          <li key={index}>
+            <Named sign={index ? 'i' : 'ava sm'} size={size} />
           </li>
         ))}
       </ul>
       <ul className="now-files">
-        {times(3, at => (
-          <li key={at}>
+        {times(3, index => (
+          <li key={index}>
             <Bone height={8} />
-            <Say size={uneven(at, 14, 34)} />
+            <Say size={uneven(index, 14, 34)} />
             <Say as="small" size={3} />
           </li>
         ))}
       </ul>
     </article>
     <ul className="now-firsts">
-      {FIRSTS.map((size, at) => (
-        <li key={at}>
+      {FIRSTS.map((size, index) => (
+        <li key={index}>
           <button type="button">
             <Bone className="hue" />
             <Say size={size} />
@@ -135,8 +135,8 @@ export const Growth = () => (
         <Say as="p" size={[62, 60]} />
       </header>
       <ul>
-        {CHECKS.map(([name, text], at) => (
-          <li key={at}>
+        {CHECKS.map(([name, text], index) => (
+          <li key={index}>
             <section className="panel">
               <header>
                 <Title size={name} />
@@ -158,11 +158,11 @@ export const Growth = () => (
         </div>
       </header>
       <ul>
-        {times(10, at => (
-          <li key={at}>
+        {times(10, index => (
+          <li key={index}>
             <span className="small-card">
               <span className="small-who">
-                <Named sign="ava sm" size={uneven(at, 10, 20)} />
+                <Named sign="ava sm" size={uneven(index, 10, 20)} />
               </span>
               <Bone className="small-picture" />
               <span className="small-says">

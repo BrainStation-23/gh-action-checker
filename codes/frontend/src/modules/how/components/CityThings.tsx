@@ -1,10 +1,12 @@
 // The places of the city that are not a job, each with a thing on it that says what happens there.
+import type { Position } from '@/lib/geometry'
 import type { ReactNode } from 'react'
 import { Solid } from '@/components/charts/Solid'
 import { Laid, Rising } from '@/modules/how/components/CityParts'
 import type { Built } from '@/modules/how/components/City'
 import type { Tour } from '@/modules/how/tour'
-import { layOn, PAD_HIGH, padOf, RISE, shapeOf, standOn, type Place, type Slab } from '@/lib/city'
+import { layOn, PAD_HIGH, padOf, RISE, shapeOf, standOn, type Slab } from '@/lib/city'
+import { measured } from '@/lib/measured'
 import type { View } from '@/lib/solids'
 import { warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
@@ -13,7 +15,7 @@ interface ThingProps {
   id: string
   /** the top of the place it stands on */
   view: View
-  place: Place
+  place: Position
   tour: Tour
   built: readonly Built[]
 }
@@ -31,7 +33,7 @@ interface BoxProps {
 function Box({ id, name, view, slab, lift, hue, className = '' }: BoxProps) {
   const { outline, walls } = shapeOf(slab)
   return (
-    <g className={hue === undefined ? className : `tint ${className}`} style={hue === undefined ? undefined : { '--hue': `${hue}deg` }}>
+    <g className={hue === undefined ? className : `tint ${className}`} {...measured({ hue })}>
       <Solid light={id} name={name} view={view} outline={outline} walls={walls} lift={lift} />
     </g>
   )
@@ -40,17 +42,17 @@ function Box({ id, name, view, slab, lift, hue, className = '' }: BoxProps) {
 const COMMITS = [0.05, 0.25, 0.45, 1]
 /** Commits on one another, the newest on top. */
 function Commits({ id, view, place }: ThingProps) {
-  return COMMITS.map((share, at) => (
-    <g key={at} className={at === COMMITS.length - 1 ? 'newest' : undefined}>
+  return COMMITS.map((share, index) => (
+    <g key={index} className={index === COMMITS.length - 1 ? 'newest' : undefined}>
       <Box
         id={id}
-        name={`commit${at}`}
-        view={raised(view, at * 9)}
+        name={`commit${index}`}
+        view={raised(view, index * 9)}
         slab={{ ...place, wide: 40, deep: 40, round: 14 }}
         lift={7}
         hue={warmHue(share)}
       />
-      {at === COMMITS.length - 1 && <Laid view={view} place={place} high={at * 9 + 7} icon="b-git" />}
+      {index === COMMITS.length - 1 && <Laid view={view} place={place} high={index * 9 + 7} icon="b-git" />}
     </g>
   ))
 }
@@ -73,8 +75,8 @@ function Clock({ id, view, place, cron }: ThingProps & { cron: string }) {
         {HOURS.map(turn => (
           <path key={turn} d="M0 -27V-24" transform={`rotate(${turn})`} />
         ))}
-        <path className="hand" d="M0 3V-14" style={{ '--turn': `${(hour % 12) * 30 + minute / 2}deg` }} />
-        <path className="hand quick" d="M0 3V-21" style={{ '--turn': `${minute * 6}deg` }} />
+        <path className="hand" d="M0 3V-14" {...measured({ turn: (hour % 12) * 30 + minute / 2 })} />
+        <path className="hand quick" d="M0 3V-21" {...measured({ turn: minute * 6 })} />
         <circle r="2.4" />
       </g>
     </>
@@ -89,9 +91,9 @@ function People({ id, view, place, tour }: ThingProps) {
   const across = Math.ceil(Math.sqrt(count))
   const step = 48 / across
   const stop = tour.order.indexOf('plan')
-  const waits = tour.begun && (tour.at < stop || (tour.at === stop && tour.part < 2))
-  return Array.from({ length: count }, (_, at) => {
-    const [column, row] = [at % across, Math.floor(at / across)]
+  const waits = tour.begun && (tour.index < stop || (tour.index === stop && tour.part < 2))
+  return Array.from({ length: count }, (_, index) => {
+    const [column, row] = [index % across, Math.floor(index / across)]
     const slab = {
       x: place.x + (column - (across - 1) / 2) * step,
       y: place.y + (row - (across - 1) / 2) * step,
@@ -99,12 +101,12 @@ function People({ id, view, place, tour }: ThingProps) {
       deep: step - 3,
       round: (step - 3) * 0.3,
     }
-    const changed = at % 3 !== 1
+    const changed = index % 3 !== 1
     const lift = changed ? 20 : 5
     return (
-      <g key={at} className={changed ? 'person' : 'person same'} style={{ '--n': at }}>
-        <Rising id={`${id}-person${at}`} view={view} walls={shapeOf(slab).walls} lift={lift} down={changed && waits}>
-          <Box id={id} name={`person${at}`} view={view} slab={slab} lift={lift} hue={changed ? warmHue(0.75) : warmHue(0)} />
+      <g key={index} className={changed ? 'person' : 'person same'} {...measured({ n: index })}>
+        <Rising id={`${id}-person${index}`} view={view} walls={shapeOf(slab).walls} lift={lift} down={changed && waits}>
+          <Box id={id} name={`person${index}`} view={view} slab={slab} lift={lift} hue={changed ? warmHue(0.75) : warmHue(0)} />
         </Rising>
       </g>
     )
@@ -115,14 +117,14 @@ const TOWER = { wide: 44, deep: 44, round: 15 }
 function Tower({ id, view, place, tour, built }: ThingProps) {
   const { num } = useWords()
   const stop = tour.order.indexOf('scoreboard')
-  const waits = tour.begun && (tour.at < stop || (tour.at === stop && tour.part < 1))
+  const waits = tour.begun && (tour.index < stop || (tour.index === stop && tour.part < 1))
   const total = built.reduce((sum, one) => sum + one.marks, 0)
   return (
     <g className="tower" data-waits={waits || undefined}>
-      {built.map((one, at) => {
-        const under = built.slice(0, at).reduce((sum, below) => sum + below.marks, 0)
+      {built.map((one, index) => {
+        const under = built.slice(0, index).reduce((sum, below) => sum + below.marks, 0)
         return (
-          <g key={one.key} className="layer" style={{ '--n': at }}>
+          <g key={one.key} className="layer" {...measured({ n: index })}>
             <Box
               id={id}
               name={`layer-${one.key}`}
@@ -134,7 +136,7 @@ function Tower({ id, view, place, tour, built }: ThingProps) {
           </g>
         )
       })}
-      <g className="layer total" style={{ '--n': built.length }} transform={layOn(view, place, total * RISE)}>
+      <g className="layer total" {...measured({ n: built.length })} transform={layOn(view, place, total * RISE)}>
         <text>{num(total)}</text>
       </g>
     </g>
@@ -145,22 +147,22 @@ const ROWS = [-9, 0, 9]
 function Papers({ id, view, place }: ThingProps) {
   return (
     <>
-      {[0, 1, 2].map(at => (
+      {[0, 1, 2].map(index => (
         <Box
-          key={at}
+          key={index}
           id={id}
-          name={`paper${at}`}
-          view={raised(view, at * 7)}
-          slab={{ x: place.x + (1 - at) * 2.5, y: place.y + (at % 2) * 3 - 1, wide: 46, deep: 38, round: 7 }}
+          name={`paper${index}`}
+          view={raised(view, index * 7)}
+          slab={{ x: place.x + (1 - index) * 2.5, y: place.y + (index % 2) * 3 - 1, wide: 46, deep: 38, round: 7 }}
           lift={4}
           className="leaf"
         />
       ))}
       <g className="written" transform={layOn(view, place, 18, 0.5)}>
-        {ROWS.map((row, at) => (
+        {ROWS.map((row, index) => (
           <g key={row}>
-            <circle cx={-17} cy={row} r="3" style={{ '--hue': `${warmHue(at / 2)}deg` }} />
-            <path d={`M-9 ${row}h${[26, 18, 22][at] ?? 20}`} />
+            <circle cx={-17} cy={row} r="3" {...measured({ hue: warmHue(index / 2) })} />
+            <path d={`M-9 ${row}h${[26, 18, 22][index] ?? 20}`} />
           </g>
         ))}
       </g>
@@ -175,21 +177,21 @@ function Screen({ id, view, place }: ThingProps) {
     <>
       <Box id={id} name="foot" view={view} slab={{ ...place, wide: 34, deep: 16, round: 7 }} lift={4} className="leaf" />
       <g className="screen" transform={standOn(view, place, 7)}>
-        {THICK.map(by => (
-          <rect key={by} className="side" x={-30 + by} y={-46 - by} width="60" height="46" rx="8" />
+        {THICK.map(depth => (
+          <rect key={depth} className="side" x={-30 + depth} y={-46 - depth} width="60" height="46" rx="8" />
         ))}
         <rect className="glass-face" x="-30" y="-46" width="60" height="46" rx="8" />
         <path className="bar-top" d="M-22 -38h10" />
-        {BARS.map((tall, at) => (
+        {BARS.map((tall, index) => (
           <rect
-            key={at}
+            key={index}
             className="column tint"
-            x={-22 + at * 12}
+            x={-22 + index * 12}
             y={-8 - tall}
             width="8"
             height={tall}
             rx="3"
-            style={{ '--hue': `${warmHue(at / 3)}deg` }}
+            {...measured({ hue: warmHue(index / 3) })}
           />
         ))}
       </g>

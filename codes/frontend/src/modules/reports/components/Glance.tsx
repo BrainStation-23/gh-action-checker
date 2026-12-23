@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import type { ReportColumn, ReportPage } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { nameParts } from '@/lib/results'
 import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
@@ -17,7 +18,7 @@ const BARS = 7
 const FEW = 4
 
 function Split({ column, data, view }: { column: ReportColumn; data: ReportPage; view: View }) {
-  const { t, full, site } = useWords()
+  const { translate, full, site } = useWords()
   const picked = view.picked(column.key)
   const counts = [...(data.facets[column.key] ?? [])]
   const top = counts.length > BARS ? counts.toSorted((one, two) => two[1] - one[1]).slice(0, BARS) : counts
@@ -28,10 +29,10 @@ function Split({ column, data, view }: { column: ReportColumn; data: ReportPage;
     <section className="split" data-few={top.length <= FEW || undefined}>
       <h2 className="with-icon">
         <Icon name={columnIcon(column.key)} />
-        {t(`rep.col.${column.key}`)}
+        {translate(`rep.col.${column.key}`)}
       </h2>
       <ul ref={box}>
-        {top.map(([value, count], at) => {
+        {top.map(([value, count], index) => {
           const chosen = picked.includes(value)
           return (
             <li key={value} data-row={value} className={toneClass(column, value)}>
@@ -40,7 +41,8 @@ function Split({ column, data, view }: { column: ReportColumn; data: ReportPage;
                 aria-pressed={chosen}
                 data-off={(picked.length > 0 && !chosen) || undefined}
                 data-testid={`reports-split-${column.key}-${value}`}
-                style={{ '--b': same ? 'var(--chart-1)' : hueOf(column, value), '--v': count / most, '--i': at }}
+                className={same ? 'hue-chart-1' : hueOf(column, value)}
+                {...measured({ v: count / most, i: index })}
                 onClick={() => {
                   view.set({ [`is.${column.key}`]: chosen ? picked.filter(one => one !== value) : [...picked, value] })
                 }}
@@ -62,13 +64,13 @@ function Split({ column, data, view }: { column: ReportColumn; data: ReportPage;
           )
         })}
       </ul>
-      {counts.length > top.length && <p className="split-more">{t('rep.split.more', { n: counts.length - top.length })}</p>}
+      {counts.length > top.length && <p className="split-more">{translate('rep.split.more', { n: counts.length - top.length })}</p>}
     </section>
   )
 }
 
 export function Glance({ data, view }: { data: ReportPage; view: View }) {
-  const { t, full, num, short } = useWords()
+  const { translate, full, num, short } = useWords()
   const sums = [...data.columns, ...(data.grouped ?? []).filter(column => column.key === 'total')]
     .filter(column => column.key in data.totals)
     .slice(0, FACTS)
@@ -80,13 +82,13 @@ export function Glance({ data, view }: { data: ReportPage; view: View }) {
       <ul className="facts">
         <Fact
           icon="rows"
-          label={t('rep.rows')}
+          label={translate('rep.rows')}
           value={full(data.found)}
-          note={t('rep.of', { n: data.all })}
-          hue="var(--chart-1)"
+          note={translate('rep.of', { n: data.all })}
+          hue="hue-chart-1"
           {...(data.found < data.all ? { share: data.found / data.all } : {})}
         />
-        {sums.map((column, at) => {
+        {sums.map((column, index) => {
           const total = data.totals[column.key] ?? 0
           const mean = column.total === 'mean'
           const isShare = mean && column.kind === 'percent'
@@ -94,28 +96,28 @@ export function Glance({ data, view }: { data: ReportPage; view: View }) {
             <Fact
               key={column.key}
               icon={columnIcon(column.key)}
-              label={t(`rep.col.${column.key}`)}
+              label={translate(`rep.col.${column.key}`)}
               value={isShare ? `${num(total)}%` : total < 10_000 ? full(total) : short(total)}
-              note={t(mean ? 'rep.mean.note' : 'rep.sum.note')}
-              hue={`var(--chart-${at + 2})`}
+              note={translate(mean ? 'rep.mean.note' : 'rep.sum.note')}
+              hue={`hue-chart-${index + 2}`}
               {...(isShare ? { share: total / 100 } : {})}
             />
           )
         })}
       </ul>
-      <div className="glance" style={{ '--n': splits.length }}>
+      <div className="glance" {...measured({ n: splits.length })}>
         {data.when && data.days.length > 1 && (
           <section className="split over-days">
             <h2 className="with-icon">
               <Icon name="calendar" />
-              {t('rep.days.title')}
-              <small>{t('rep.days.hint')}</small>
+              {translate('rep.days.title')}
+              <small>{translate('rep.days.hint')}</small>
             </h2>
             <DayBrush
               days={data.days}
               from={view.query.get('from') ?? ''}
               to={view.query.get('to') ?? ''}
-              label={t('rep.days.title')}
+              label={translate('rep.days.title')}
               onPick={(first, last) => {
                 view.set({ from: `${first}T00:00`, to: `${last}T23:59` })
               }}

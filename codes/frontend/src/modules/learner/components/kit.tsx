@@ -1,4 +1,6 @@
 // Shared by the learner page's tabs: the visitor's own choices, asking the code host, and the small pieces they all draw.
+import { measured } from '@/lib/measured'
+import { announcer } from '@/lib/store'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { isCommit } from '@/lib/branch'
 import { allowance, HostError, linkTo, type Branch, type CodeHost, type Trouble } from '@/lib/host'
@@ -27,7 +29,7 @@ export type Choices = Record<(typeof FIELDS)[number]['key'], string>
 /** The first value of each field is its default. */
 const DEFAULTS = Object.fromEntries(FIELDS.map(field => [field.key, field.values[0]])) as Choices
 const KEY = 'gac-learner'
-const watchers = new Set<() => void>()
+const changes = announcer()
 let mine: Partial<Choices> = {}
 try {
   mine = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Choices>
@@ -41,16 +43,10 @@ export function choose(next: Partial<Choices>): void {
   } catch {
     /* private mode: this page only */
   }
-  for (const tell of watchers) tell()
+  changes.tell()
 }
 export function useChoices(): { all: Choices; own: Partial<Choices> } {
-  const own = useSyncExternalStore(
-    tell => {
-      watchers.add(tell)
-      return () => watchers.delete(tell)
-    },
-    () => mine,
-  )
+  const own = useSyncExternalStore(changes.watch, () => mine)
   return useMemo(() => ({ own, all: { ...DEFAULTS, ...own } }), [own])
 }
 
@@ -58,7 +54,7 @@ export function useChoices(): { all: Choices; own: Partial<Choices> } {
 export interface TabProps {
   learner: Learner
   host: CodeHost
-  at: (name: string) => string
+  param: (name: string) => string
   href: (changes: Record<string, string>) => string
   go: (changes: Record<string, string>, replace?: boolean) => void
 }
@@ -103,12 +99,12 @@ export function useAsked<Data>(key: string, ask: () => Promise<Data>): Asked<Dat
 
 /** What is coming, in its own shape. */
 export function Wait({ children }: { children: ReactNode }) {
-  const { t } = useWords()
-  return <Waits says={t('gh.loading')}>{children}</Waits>
+  const { translate } = useWords()
+  return <Waits says={translate('gh.loading')}>{children}</Waits>
 }
 function Refused({ asked, repo }: { asked: Asked<unknown>; repo: string }) {
   const error = asked.error || 'failed'
-  const { t, digits, lang, site } = useWords()
+  const { translate, digits, lang, site } = useWords()
   const time = new Date(asked.resetAt).toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
     hour: '2-digit',
     minute: '2-digit',
@@ -118,8 +114,8 @@ function Refused({ asked, repo }: { asked: Asked<unknown>; repo: string }) {
     <section className="panel troubled">
       <Refusal
         says={error}
-        title={t(`gh.${error}`)}
-        why={t(`gh.${error}.text`, { time: digits(time) })}
+        title={translate(`gh.${error}`)}
+        why={translate(`gh.${error}.text`, { time: digits(time) })}
         page={linkTo(site.host, 'repo', repo)}
         testid="learner-retry"
         onAgain={asked.again}
@@ -143,11 +139,11 @@ export function Loaded<Data>({
   return asked.data === undefined ? <Wait>{wait}</Wait> : <>{children(asked.data)}</>
 }
 
-export function Ago({ at }: { at: string }) {
+export function Ago({ time }: { time: string }) {
   const { ago, when } = useWords()
   return (
-    <time dateTime={at} title={when(at)}>
-      {ago(at)}
+    <time dateTime={time} title={when(time)}>
+      {ago(time)}
     </time>
   )
 }
@@ -157,7 +153,7 @@ export const Face = ({ person }: { person: { name: string; login: string } }) =>
 export const FileIcon = ({ path }: { path: string }) => {
   const kind = kindOf(path)
   return (
-    <span className="file-ico" style={{ '--hue': kind.hue }}>
+    <span className="file-ico" {...measured({ hue: kind.hue })}>
       <Icon name={kind.icon} />
     </span>
   )
@@ -185,19 +181,19 @@ export function OutLink({ href, label, note }: { href: string; label: string; no
 export const isMarked = (learner: Learner, sha: string) => Boolean(learner.commit) && sha.startsWith(learner.commit)
 export const short = (ref: string) => (isCommit(ref) ? ref.slice(0, 7) : ref)
 export function MarkedFlag() {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <span className="chip tone-blue">
       <Icon name="medal" />
-      {t('gh.marked')}
+      {translate('gh.marked')}
     </span>
   )
 }
 export function Allowance({ host }: { host: CodeHost }) {
-  const { t } = useWords()
-  if (host.deep) return <p className="note">{t('gh.own')}</p>
+  const { translate } = useWords()
+  if (host.deep) return <p className="note">{translate('gh.own')}</p>
   const left = allowance()
-  return <p className="note">{left ? t('gh.left', { a: left.rest, b: left.of }) : t('gh.live')}</p>
+  return <p className="note">{left ? translate('gh.left', { a: left.rest, b: left.limit }) : translate('gh.live')}</p>
 }
 /** The marked version first, then every branch. */
 export function RefMenu({
@@ -211,13 +207,13 @@ export function RefMenu({
   value: string
   onPick: (ref: string) => void
 }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const options = branches.map(branch => ({ value: branch.name, label: branch.name, icon: 'branch' }))
-  options.unshift({ value: learner.commit, label: `${t('gh.version')}, ${learner.commit.slice(0, 7)}`, icon: 'medal' })
+  options.unshift({ value: learner.commit, label: `${translate('gh.version')}, ${learner.commit.slice(0, 7)}`, icon: 'medal' })
   if (!options.some(one => one.value === value)) options.push({ value, label: short(value), icon: 'commit' })
   return (
     <Select
-      label={t('gh.at')}
+      label={translate('gh.at')}
       icon="branch"
       options={options}
       value={[value]}

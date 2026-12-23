@@ -46,17 +46,17 @@ const openUp = (node: HTMLDialogElement | null) => {
 }
 /** The panel broke, or its code did not come: said where it would be. */
 function NoSearch({ onClose, ...trouble }: TroubleProps & { onClose: () => void }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
-    <dialog ref={openUp} className="trouble-box glass" aria-label={t('seek.open')} onClose={onClose}>
-      <TroubleNote {...trouble} of={t('seek.open')} />
-      <Button look="quiet" icon="close" aria-label={t('close')} data-testid="search-trouble-close" onClick={onClose} />
+    <dialog ref={openUp} className="trouble-box glass" aria-label={translate('seek.open')} onClose={onClose}>
+      <TroubleNote {...trouble} subject={translate('seek.open')} />
+      <Button look="quiet" icon="close" aria-label={translate('close')} data-testid="search-trouble-close" onClick={onClose} />
     </dialog>
   )
 }
 
 export function Finder({ onAct }: { onAct: (action: Action, from: Element | null) => void }) {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const [state, setState] = useState<'unused' | 'open' | 'shut'>('unused')
   const button = useRef<HTMLButtonElement>(null)
   const toggle = useCallback(() => {
@@ -79,10 +79,10 @@ export function Finder({ onAct }: { onAct: (action: Action, from: Element | null
         ref={button}
         type="button"
         className="btn quiet find-all"
-        aria-label={t('seek.open')}
+        aria-label={translate('seek.open')}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        data-tip={t('seek.open')}
+        data-tip={translate('seek.open')}
         data-testid="nav-search"
         onPointerEnter={warmUp}
         onFocus={warmUp}

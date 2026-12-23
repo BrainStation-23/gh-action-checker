@@ -13,7 +13,7 @@ const FEW = 6
 
 function Tokens({ list, draw }: { list: string[]; draw: (text: string) => ReactNode }) {
   const [all, setAll] = useState(list.length < FEW + 3)
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <span className="toks">
       {(all ? list : list.slice(0, FEW)).map((token, index) => (
@@ -26,7 +26,7 @@ function Tokens({ list, draw }: { list: string[]; draw: (text: string) => ReactN
             setAll(true)
           }}
         >
-          {t('more', { count: list.length - FEW })}
+          {translate('more', { count: list.length - FEW })}
         </button>
       )}
     </span>

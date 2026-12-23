@@ -12,8 +12,8 @@ import { useWords } from '@/lib/words'
 const SURE = 'signed'
 
 function useSourceText(): (model: ModelFound) => string {
-  const { t } = useWords()
-  return ({ source, count }) => t(`ai.source.${source}.n`, { n: count })
+  const { translate } = useWords()
+  return ({ source, count }) => translate(`ai.source.${source}.n`, { n: count })
 }
 
 export function Models({
@@ -25,10 +25,10 @@ export function Models({
   models: readonly ModelFound[]
   samples?: (model: ModelFound) => ReactNode
 }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const said = useSourceText()
   const box = useShuffle<HTMLUListElement>(models.map(model => `${model.model}${model.source}`).join())
-  if (!models.length) return <p className="note">{t('ai.models.none')}</p>
+  if (!models.length) return <p className="note">{translate('ai.models.none')}</p>
   return (
     <ul className="models" ref={box}>
       {models.map(model => {
@@ -43,7 +43,7 @@ export function Models({
               value: maker?.name ?? '',
               note: said(model),
               icon: SOURCE_ICON[model.source],
-              hue: model.source === SURE ? 'var(--chart-1)' : 'var(--chart-rest)',
+              hue: model.source === SURE ? 'hue-chart-1' : 'hue-chart-rest',
             })}
           >
             <Icon name={maker?.icon ?? 'chip'} className="tool" />

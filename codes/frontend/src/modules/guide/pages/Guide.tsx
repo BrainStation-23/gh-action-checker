@@ -2,10 +2,12 @@
 import '@/styles/guide.css'
 import { use, useEffect, useMemo } from 'react'
 import { ask } from '@/lib/api'
-import { lineOf, marking } from '@/lib/files/paper'
+import { measured } from '@/lib/measured'
+import { lineOf, marking } from '@/lib/paper'
 import { projectAt, toneOf } from '@/lib/results'
 import { Link } from '@/lib/router'
-import type { Guide as GuideData, GuideLink, GuideModule, Line, PathStep, RuleKey, Story } from '@/lib/dto'
+import type { Guide as GuideData, GuideLink, GuideModule, Line, PathStep, Story } from '@/lib/dto'
+import type { RuleKey } from '@/lib/enums.generated'
 import { projectIcon } from '@/lib/signs'
 import { useWords } from '@/lib/words'
 import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
@@ -47,13 +49,13 @@ function PathCard({ steps }: { steps: PathStep[] }) {
   const { digits } = useWords()
   return (
     <ol className="path">
-      {steps.map((step, at) => (
+      {steps.map((step, index) => (
         <li key={step.title} className={step.focal ? 'focal' : ''}>
           <span className="disc">
             <Icon name={step.icon ?? 's-pass'} />
           </span>
           <b>
-            {digits(at + 1)}. {step.title}
+            {digits(index + 1)}. {step.title}
           </b>
           <p>{step.text}</p>
         </li>
@@ -63,17 +65,17 @@ function PathCard({ steps }: { steps: PathStep[] }) {
 }
 const Path = guarded({ id: 'path-steps', icon: 'route', title: 'guide.path', look: 'line' }, PathCard)
 
-function StorySlide({ story, at, module }: { story: Story; at: number; module: string }) {
+function StorySlide({ story, index, module }: { story: Story; index: number; module: string }) {
   const words = useWords()
-  const { t } = words
+  const { translate } = words
   const done = (story.needs ?? story.done ?? []).map(lineOf)
   const decide = (story.decide ?? []).map(lineOf)
   return (
-    <section className="slide story" id={`story-${at + 1}`} aria-labelledby={`story-${at + 1}-title`}>
+    <section className="slide story" id={`story-${index + 1}`} aria-labelledby={`story-${index + 1}-title`}>
       <div>
-        <h2 id={`story-${at + 1}-title`}>
-          <Icon name={projectIcon(at)} />
-          {projectAt(words, at, story.title)}
+        <h2 id={`story-${index + 1}-title`}>
+          <Icon name={projectIcon(index)} />
+          {projectAt(words, index, story.title)}
         </h2>
         {story.who && (
           <p className="with-icon who">
@@ -84,15 +86,15 @@ function StorySlide({ story, at, module }: { story: Story; at: number; module: s
         {story.problem && <p className="problem">{story.problem}</p>}
         <p className="row">
           {story.brief && (
-            <Link className="btn solid" href={`/docs/${story.brief}?from=guide`} data-testid={`guide-brief-${at + 1}`}>
+            <Link className="btn solid" href={`/docs/${story.brief}?from=guide`} data-testid={`guide-brief-${index + 1}`}>
               <Icon name="file" />
-              <span>{t('spec.read')}</span>
+              <span>{translate('spec.read')}</span>
             </Link>
           )}
           {story.needs && (
-            <Link className="btn plain" href={`/paper?module=${module}`} data-testid={`guide-paper-${at + 1}`}>
+            <Link className="btn plain" href={`/paper?module=${module}`} data-testid={`guide-paper-${index + 1}`}>
               <Icon name="paper" />
-              <span>{t('guide.paper')}</span>
+              <span>{translate('guide.paper')}</span>
             </Link>
           )}
         </p>
@@ -102,7 +104,7 @@ function StorySlide({ story, at, module }: { story: Story; at: number; module: s
           <>
             <h3>
               <Icon name="passed" />
-              {t('guide.done')}
+              {translate('guide.done')}
             </h3>
             <ul className="ticks">
               {done.map(line => (
@@ -121,7 +123,7 @@ function StorySlide({ story, at, module }: { story: Story; at: number; module: s
         <div className="yours">
           <h3>
             <Icon name="bulb" />
-            {t('guide.yours')}
+            {translate('guide.yours')}
           </h3>
           <ul className="ticks">
             {decide.map(line => (
@@ -139,16 +141,16 @@ function StorySlide({ story, at, module }: { story: Story; at: number; module: s
 
 function MarkLayersCard({ module }: { module: GuideModule }) {
   const words = useWords()
-  const { t, num } = words
+  const { translate, num } = words
   const { rule, kinds } = marking(module.scoring, words)
   return (
     <section className="slide" id="marks">
       <h2>
         <Icon name="medal" />
-        {t('guide.marks')}
+        {translate('guide.marks')}
       </h2>
       <p className="lede">
-        {rule} {t('guide.marks.text')}
+        {rule} {translate('guide.marks.text')}
       </p>
       <div className="layers">
         {kinds.map(({ key, category, items }) => {
@@ -162,22 +164,27 @@ function MarkLayersCard({ module }: { module: GuideModule }) {
               {items.length ? (
                 <div className="layer">
                   {items.map(item => (
-                    <span key={item.key} style={{ flexGrow: item.marks }} data-tip={`${item.title}: ${t('marks.n', { n: item.marks })}`}>
+                    <span
+                      key={item.key}
+                      className="grows"
+                      {...measured({ grow: item.marks })}
+                      data-tip={`${item.title}: ${translate('marks.n', { n: item.marks })}`}
+                    >
                       <b>{item.title}</b>
                       <small>{num(item.marks)}</small>
                     </span>
                   ))}
                 </div>
               ) : (
-                <p className="note">{t('guide.marks.none')}</p>
+                <p className="note">{translate('guide.marks.none')}</p>
               )}
-              <strong>{total ? t('marks.n', { n: total }) : '–'}</strong>
+              <strong>{total ? translate('marks.n', { n: total }) : '–'}</strong>
             </div>
           )
         })}
       </div>
       <p className="band-line">
-        {t('guide.bands')}{' '}
+        {translate('guide.bands')}{' '}
         {module.scoring.bands.map(band => (
           <Band key={band.title} tone={band.tone}>
             {band.title} {num(band.min)}%+
@@ -190,13 +197,13 @@ function MarkLayersCard({ module }: { module: GuideModule }) {
 const MarkLayers = guarded({ id: 'marks', icon: 'medal', title: 'guide.marks', look: 'part' }, MarkLayersCard)
 
 function RuleListCard({ guide, module, parts }: { guide: GuideData; module: GuideModule; parts: [RuleKey, string][] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <ul className="rules">
       {parts.flatMap(([key, tone]) =>
         [...(guide.rules[key] ?? []), ...(module.rules[key] ?? [])].map(lineOf).map(line => (
           <li key={key + line.text}>
-            {tone && <em className={`chip ${tone}`}>{t(`rule.${key}`)}</em>}
+            {tone && <em className={`chip ${tone}`}>{translate(`rule.${key}`)}</em>}
             <Rule line={line} />
           </li>
         )),
@@ -219,12 +226,15 @@ function useKeys(parts: readonly PagePart[]): void {
     const move = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return
       if (event.target instanceof Element && event.target.closest(BUSY)) return
-      const by = Number(ONWARD.includes(event.key)) - Number(BACK.includes(event.key))
-      if (!by) return
+      const shift = Number(ONWARD.includes(event.key)) - Number(BACK.includes(event.key))
+      if (!shift) return
       event.preventDefault()
       const nodes = parts.flatMap(([id]) => document.getElementById(id) ?? [])
-      const at = nodes.findIndex(node => node.getBoundingClientRect().bottom > TOP)
-      nodes[Math.min(nodes.length - 1, Math.max(0, at + by))]?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' })
+      const index = nodes.findIndex(node => node.getBoundingClientRect().bottom > TOP)
+      nodes[Math.min(nodes.length - 1, Math.max(0, index + shift))]?.scrollIntoView({
+        behavior: calm() ? 'auto' : 'smooth',
+        block: 'start',
+      })
     }
     document.addEventListener('keydown', move)
     return () => {
@@ -235,7 +245,7 @@ function useKeys(parts: readonly PagePart[]): void {
 
 export default function Guide() {
   const words = useWords()
-  const { t, lang } = words
+  const { translate, lang } = words
   const guide = use(ask('guide', lang))
   const [module, onModule] = useModule(guide.modules, { replace: true })
   const parts = useMemo(
@@ -244,7 +254,11 @@ export default function Guide() {
         ? [
             ['start', 'sign'],
             ['path', 'route'],
-            ...module.stories.map(({ title }, at): PagePart => [`story-${at + 1}`, projectIcon(at), projectAt(words, at, title)]),
+            ...module.stories.map(({ title }, index): PagePart => [
+              `story-${index + 1}`,
+              projectIcon(index),
+              projectAt(words, index, title),
+            ]),
             ['marks', 'medal'],
             ['rules', 'shield'],
             ['yours', 'bulb'],
@@ -254,7 +268,7 @@ export default function Guide() {
   )
   usePageParts('guide', parts)
   useKeys(parts)
-  useTitle(`${t('nav.sign')} · ${t('app')}`)
+  useTitle(`${translate('nav.sign')} · ${translate('app')}`)
   if (!module)
     return (
       <main className="wrap" id="page">
@@ -271,15 +285,15 @@ export default function Guide() {
           <h1>{guide.title}</h1>
           <p className="lede">{guide.lede}</p>
           <p className="note">
-            {t('guide.keys')} <kbd>→</kbd>
+            {translate('guide.keys')} <kbd>→</kbd>
           </p>
         </div>
-        <nav className="picks" aria-label={t('guide.stories')}>
-          {module.stories.map((story, at) => (
-            <a key={story.project} href={`#story-${at + 1}`} data-testid={`guide-story-${at + 1}`}>
+        <nav className="picks" aria-label={translate('guide.stories')}>
+          {module.stories.map((story, index) => (
+            <a key={story.project} href={`#story-${index + 1}`} data-testid={`guide-story-${index + 1}`}>
               <b className="with-icon">
-                <Icon name={projectIcon(at)} />
-                {projectAt(words, at, story.title)}
+                <Icon name={projectIcon(index)} />
+                {projectAt(words, index, story.title)}
               </b>
               {story.who && <span>{story.who}</span>}
               <Icon name="next" />
@@ -290,30 +304,30 @@ export default function Guide() {
       <section className="slide" id="path">
         <h2>
           <Icon name="route" />
-          {t('guide.path')}
+          {translate('guide.path')}
         </h2>
         <p className="lede">
-          {t('guide.path.text', { n: guide.path.length })} {focal && t('guide.path.focal', { step: focal.title })}
+          {translate('guide.path.text', { n: guide.path.length })} {focal && translate('guide.path.focal', { step: focal.title })}
         </p>
         <Path steps={guide.path} />
       </section>
-      {module.stories.map((story, at) => (
-        <Safe key={story.project} id={`story-${at + 1}`} icon="paper" title={projectAt(words, at, story.title)} look="part">
-          <StorySlide story={story} at={at} module={module.key} />
+      {module.stories.map((story, index) => (
+        <Safe key={story.project} id={`story-${index + 1}`} icon="paper" title={projectAt(words, index, story.title)} look="part">
+          <StorySlide story={story} index={index} module={module.key} />
         </Safe>
       ))}
       <MarkLayers module={module} />
       <section className="slide" id="rules">
         <h2>
           <Icon name="shield" />
-          {t('guide.rules')}
+          {translate('guide.rules')}
         </h2>
-        <p className="lede">{t('guide.rules.text')}</p>
+        <p className="lede">{translate('guide.rules.text')}</p>
         <div className="two">
           <div>
             <h3>
               <Icon name="s-pass" className="st pass" />
-              {t('rule.do')}
+              {translate('rule.do')}
             </h3>
             <RuleList
               guide={guide}
@@ -327,7 +341,7 @@ export default function Guide() {
           <div>
             <h3>
               <Icon name="s-fail" className="st fail" />
-              {t('rule.dont')}
+              {translate('rule.dont')}
             </h3>
             <RuleList
               guide={guide}
@@ -341,7 +355,7 @@ export default function Guide() {
         </div>
         <h3>
           <Icon name="medal" />
-          {t('rule.good')}
+          {translate('rule.good')}
         </h3>
         <RuleList guide={guide} module={module} parts={[['good', '']]} />
       </section>
@@ -350,15 +364,15 @@ export default function Guide() {
           <div>
             <h2>
               <Icon name="bulb" />
-              {t('guide.yours')}
+              {translate('guide.yours')}
             </h2>
-            <p className="lede">{t('guide.yours.text')}</p>
+            <p className="lede">{translate('guide.yours.text')}</p>
             <RuleList guide={guide} module={module} parts={[['yours', '']]} />
           </div>
-          <nav className="reads" aria-label={t('guide.next')}>
+          <nav className="reads" aria-label={translate('guide.next')}>
             <h3>
               <Icon name="next" />
-              {t('guide.next')}
+              {translate('guide.next')}
             </h3>
             {guide.links.map(link => (
               <Link key={link.title} href={hrefOf(link)}>

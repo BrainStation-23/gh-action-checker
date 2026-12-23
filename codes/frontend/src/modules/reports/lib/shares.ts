@@ -1,5 +1,4 @@
 // How large each number of an added-up table is beside the largest it is compared with, so the table reads as a chart.
-import type { CSSProperties } from 'react'
 import type { ReportColumn, ReportRow } from '@/lib/dto'
 
 const isCrossed = (column: ReportColumn) => column.key.includes(':')
@@ -17,6 +16,6 @@ export function sharesOf(rows: readonly ReportRow[], columns: readonly ReportCol
   if (!crossed.length && !columns.some(column => column.key === 'rows')) return null
   const together = mostOf(rows, crossed)
   const alone = new Map(columns.filter(isSum).map(column => [column.key, mostOf(rows, [column])]))
-  return (row: ReportRow, column: ReportColumn): CSSProperties | undefined =>
-    isSum(column) ? { '--v': ofRow(row, column) / (isCrossed(column) ? together : (alone.get(column.key) ?? 1)) } : undefined
+  return (row: ReportRow, column: ReportColumn): number | undefined =>
+    isSum(column) ? ofRow(row, column) / (isCrossed(column) ? together : (alone.get(column.key) ?? 1)) : undefined
 }

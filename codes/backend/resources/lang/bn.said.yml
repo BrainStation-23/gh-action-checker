@@ -60,6 +60,27 @@ names:
   MEDIUM: মাঝারি
   LOW: কম
 
+  # why something failed: config/rules.yml has the English
+  why: কারণ
+  the checker's disk was full: চেকারের ডিস্ক ভরা ছিল
+  an image or package server refused more downloads: ইমেজ বা প্যাকেজ সার্ভার আর ডাউনলোড দেয়নি
+  a package or image server did not answer: প্যাকেজ বা ইমেজ সার্ভার সাড়া দেয়নি
+  Docker was not running on the checker: চেকারে ডকার চালু ছিল না
+  the test browser is not installed: টেস্টের ব্রাউজার ইনস্টল করা নেই
+  package-lock.json does not fit package.json: package-lock.json আর package.json মেলে না
+  no package.json in that folder: ওই ফোল্ডারে package.json নেই
+  package.json has no such script: package.json-এ এমন স্ক্রিপ্ট নেই
+  the coverage package is not installed: কভারেজের প্যাকেজ ইনস্টল করা নেই
+  the test script does not take --coverage: টেস্ট স্ক্রিপ্ট --coverage নেয় না
+  the project asks for another .NET SDK: প্রজেক্ট অন্য .NET SDK চায়
+  the Dockerfile copies a file that is not in the build folder: Dockerfile এমন ফাইল কপি করে যা বিল্ড ফোল্ডারে নেই
+  a setting or .env file the compose file asks for is not given: compose ফাইল যে সেটিং বা .env চায় তা দেওয়া নেই
+  a base image is private or does not exist: বেস ইমেজটি প্রাইভেট, বা নেই
+  the code does not compile: কোড কম্পাইল হয় না
+  no test was found: কোনো টেস্ট পাওয়া যায়নি
+  a package or a generated file is missing: কোনো প্যাকেজ বা তৈরি হওয়া ফাইল নেই
+  the database or another service was not reachable: ডেটাবেস বা অন্য কোনো সার্ভিসে পৌঁছানো যায়নি
+
 lines:
   # every check
   re-run it: আবার চালান
@@ -151,12 +172,15 @@ lines:
   the next check run starts the project: পরের যাচাইয়ে চালু করে দেখা হবে
 
   # the tests
+  'install did not finish, {list}': 'ইনস্টল শেষ হয়নি, {list}'
+  '{file}: {command} did not finish, {list}': '{file}: {command} শেষ হয়নি, {list}'
   'folder {folder} not found in the repo': 'রিপোতে {folder} ফোল্ডার নেই'
   'install failed: `{command}` (exit {n})': 'ইনস্টল হয়নি: `{command}` (কোড {n})'
   '`{command}` stopped after {n} minutes': '`{command}` {n} মিনিট পর থেমে গেছে'
   '`{command}` stopped after the time limit': '`{command}` সময় শেষে থেমে গেছে'
   '`{command}` exit {n}': '`{command}` থেমেছে কোড {n} দিয়ে'
   test count not read: কতটি টেস্ট তা পড়া যায়নি
+  no test was counted: কোনো টেস্ট গোনা যায়নি
   with the project's .env and services: প্রজেক্টের .env আর সার্ভিস চালু করে
   nothing to test (no stack, parts or test command): টেস্ট করার কিছু নেই (স্ট্যাক, অংশ বা টেস্ট কমান্ড নেই)
   '{n}/{m} part(s) passed ({k} did not finish, re-run)': '{m}টির মধ্যে {n}টি অংশ পাস ({k}টি শেষ হয়নি, আবার চালান)'
@@ -188,6 +212,8 @@ lines:
   # secrets, packages and risky code
   no secrets in the whole git history: পুরো গিট ইতিহাসে কোনো সিক্রেট নেই
   found secrets in the whole git history: গিট ইতিহাসে সিক্রেট পাওয়া গেছে
+  no secrets in the history of the checked branch: যাচাই করা ব্রাঞ্চের ইতিহাসে কোনো সিক্রেট নেই
+  found secrets in the history of the checked branch: যাচাই করা ব্রাঞ্চের ইতিহাসে সিক্রেট পাওয়া গেছে
   'no fixable {list} dependency and config issues': '{list} মাত্রার ঠিক করার মতো প্যাকেজ বা সেটিংয়ের সমস্যা নেই'
   'found fixable {list} dependency and config issues': '{list} মাত্রার ঠিক করার মতো প্যাকেজ বা সেটিংয়ের সমস্যা আছে'
   no risky code patterns: ঝুঁকির কোনো কোড নেই

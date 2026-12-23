@@ -14,42 +14,42 @@ import { modelsOf, proofsOf, surest, toolsSeen, type Row } from '@/modules/activ
 
 /** A proof as a sentence: "4 commits signed". */
 export function useProofText(): (proof: Proof) => string {
-  const { t } = useWords()
-  return proof => t(`act.proof.${proof.kind}.n`, { n: proof.count })
+  const { translate } = useWords()
+  return proof => translate(`act.proof.${proof.kind}.n`, { n: proof.count })
 }
 
 /** The surest proof of a tool in a repo: what shows it and how often. The other proofs are in the callout. */
 function ProofMark({ tool, repo }: { tool: Tool; repo: RepoActivity }) {
-  const { t, full } = useWords()
+  const { translate, full } = useWords()
   const text = useProofText()
   const [use, best] = [repo.tools.find(one => one.key === tool.key), surest(proofsOf(repo, tool.key))]
-  if (!use || !best) return <span className="proof-none">{t('act.none')}</span>
+  if (!use || !best) return <span className="proof-none">{translate('act.none')}</span>
   return (
     <span
       className="way"
       data-strength={use.strength}
       {...callout({
         title: tool.name,
-        value: t(`ai.strength.${use.strength}`),
+        value: translate(`ai.strength.${use.strength}`),
         note: use.proofs.map(text).join(', '),
         icon: PROOF_ICON[best.kind],
         hue: STRENGTH_HUE[use.strength],
       })}
     >
       <Icon name={PROOF_ICON[best.kind]} />
-      <span>{t(`act.proof.${best.kind}.short`)}</span>
+      <span>{translate(`act.proof.${best.kind}.short`)}</span>
       <b>{full(best.count)}</b>
     </span>
   )
 }
 
 export function AiMatrix({ activity, rows }: { activity: Activity; rows: readonly Row[] }) {
-  const { t, list } = useWords()
+  const { translate, list } = useWords()
   const box = useShuffle<HTMLTableSectionElement>(rows.map(row => row.learner.id).join())
   const repos = rows.map(row => row.repo)
   const { seen, unseen } = toolsSeen(activity, repos)
   return (
-    <Panel id="ai-tools" wide icon="spark" title={t('act.ai')} note={t('act.ai.text')}>
+    <Panel id="ai-tools" wide icon="spark" title={translate('act.ai')} note={translate('act.ai.text')}>
       <div className="scroll">
         <table className="matrix">
           <thead>
@@ -61,7 +61,7 @@ export function AiMatrix({ activity, rows }: { activity: Activity; rows: readonl
                   <span className="term" data-term={tool.key} tabIndex={0}>
                     {tool.name}
                   </span>
-                  <small>{t(`act.tool.${tool.kind}`)}</small>
+                  <small>{translate(`act.tool.${tool.kind}`)}</small>
                 </th>
               ))}
             </tr>
@@ -87,8 +87,8 @@ export function AiMatrix({ activity, rows }: { activity: Activity; rows: readonl
       </div>
       <Models activity={activity} models={modelsOf(repos)} />
       <p className="note">
-        {unseen.length > 0 && `${t('act.unseen', { tools: list(unseen.map(tool => tool.name)) })} `}
-        {t('act.ai.limit')}
+        {unseen.length > 0 && `${translate('act.unseen', { tools: list(unseen.map(tool => tool.name)) })} `}
+        {translate('act.ai.limit')}
       </p>
     </Panel>
   )

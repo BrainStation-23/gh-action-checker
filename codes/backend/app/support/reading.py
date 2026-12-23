@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
@@ -56,7 +57,7 @@ class Fault:
     path: Path
     kind: FaultKind
     #: the line or the entry, from 1; 0 when there is none to name
-    at: int
+    position: int
     instead: Instead
     stamp: Stamp
 
@@ -68,10 +69,10 @@ class Fault:
 
 
 class Broken(ValueError):
-    def __init__(self, kind: FaultKind, at: int = 0) -> None:
-        super().__init__(f"{kind} {at or ''}".strip())
+    def __init__(self, kind: FaultKind, position: int = 0) -> None:
+        super().__init__(f"{kind} {position or ''}".strip())
         self.kind = kind
-        self.at = at
+        self.position = position
 
 
 def _stamp(path: Path) -> Stamp:
@@ -94,7 +95,7 @@ def _from_yaml(text: str) -> Any:
     if not text.strip():
         raise Broken(FaultKind.LINE, 1)
     try:
-        return yaml.load(text, Loader=LOADER) or {}
+        return yaml.load(text, Loader=LOADER) or {}  # noqa: S506 - LOADER is one of the two safe ones
     except yaml.MarkedYAMLError as error:
         raise (Broken(FaultKind.LINE, error.problem_mark.line + 1) if error.problem_mark else Broken(FaultKind.SHAPE)) from error
 
@@ -121,8 +122,13 @@ def parsed(text: str) -> Json:
         return {}
 
 
-def _line(raw: bytes, at: int) -> int:
-    return raw.count(b"\n", 0, at) + 1
+def matcher(text: str | None) -> re.Pattern[str] | None:
+    """A pattern from a settings file, for letters of any size. None where the file has none."""
+    return re.compile(text, re.IGNORECASE) if text else None
+
+
+def _line(raw: bytes, position: int) -> int:
+    return raw.count(b"\n", 0, position) + 1
 
 
 class Reader:
@@ -161,24 +167,24 @@ class Reader:
     def each[Found](self, path: Path, entries: object, make: Callable[[Any], Found], last: Callable[[Any], Found | None] = lambda _: None) -> list[Found]:
         """What is made of the entries of a file. In place of one that does not fit stands its last good version, or nothing."""
         found: list[Found] = []
-        for at, entry in enumerate(entries if isinstance(entries, list) else [], 1):
+        for index, entry in enumerate(entries if isinstance(entries, list) else [], 1):
             try:
                 found.append(make(entry))
             except Exception as error:
                 good = last(entry)
-                self.blame(path, FaultKind.ENTRY, at, error=error, instead=Instead.LEFT if good is None else Instead.LAST)
+                self.blame(path, FaultKind.ENTRY, index, error=error, instead=Instead.LEFT if good is None else Instead.LAST)
                 found += [] if good is None else [good]
         return found
 
-    def blame(self, path: Path, kind: FaultKind, at: int = 0, *, error: BaseException, instead: Instead = Instead.LEFT) -> None:
+    def blame(self, path: Path, kind: FaultKind, position: int = 0, *, error: BaseException, instead: Instead = Instead.LEFT) -> None:
         """Names a file that does not hold what it should. The log hears of it once."""
-        fault = Fault(path, kind, at, instead, self._seen.get(path) or _stamp(path))
-        if self._faults.get((path, kind, at)) == fault:
+        fault = Fault(path, kind, position, instead, self._seen.get(path) or _stamp(path))
+        if self._faults.get((path, kind, position)) == fault:
             return
         self._drop_older(path)
-        self._faults[path, kind, at] = fault
+        self._faults[path, kind, position] = fault
         self.revision += 1
-        log.warn("a file is broken", error, file=fault.place, at=at or "", instead=instead.value)
+        log.warn("a file is broken", error, file=fault.place, at=position or "", instead=instead.value)
 
     def faults(self) -> list[Fault]:
         """Every file that is broken as it is now. One that changed since is read again before it is named again."""
@@ -196,14 +202,14 @@ class Reader:
         except OSError as error:
             return self._last(path, parse, FaultKind.OPEN, 0, error)
         except Broken as error:
-            return self._last(path, parse, error.kind, error.at, error.__cause__ or error)
+            return self._last(path, parse, error.kind, error.position, error.__cause__ or error)
         self._good[path] = raw
         self._heal(path)
         return data
 
-    def _last(self, path: Path, parse: Parse, kind: FaultKind, at: int, error: BaseException) -> Json:
+    def _last(self, path: Path, parse: Parse, kind: FaultKind, position: int, error: BaseException) -> Json:
         good = self._good.get(path)
-        self.blame(path, kind, at, error=error, instead=Instead.LEFT if good is None else Instead.LAST)
+        self.blame(path, kind, position, error=error, instead=Instead.LEFT if good is None else Instead.LAST)
         return _mapping(good, parse) if good is not None else {}
 
     def _heal(self, path: Path) -> None:

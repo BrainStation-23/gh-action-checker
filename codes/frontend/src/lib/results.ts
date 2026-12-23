@@ -24,20 +24,20 @@ export const statusOf = (learner: Learner, check: string): Status => learner.che
 /** The name of a project alone: without its level before it, and without a bracket, "with" or comma after it. */
 const shortTitle = (title: string) => title.replace(/^[^:]+:\s*/, '').split(/ \(| with |, /, 1)[0] ?? title
 export const projectShort = (module: Module, key: string) => shortTitle(module.projects[key] ?? key)
-type Counting = Pick<Words, 't' | 'num'>
+type Counting = Pick<Words, 'translate' | 'num'>
 /** "Project 1", by its place in the module. Nothing for one the module does not list. */
-export function projectNumber({ t, num }: Counting, module: Pick<Module, 'projects'>, key: string): string {
-  const at = Object.keys(module.projects).indexOf(key)
-  return at < 0 ? '' : t('project.number', { n: num(at + 1) })
+export function projectNumber({ translate, num }: Counting, module: Pick<Module, 'projects'>, key: string): string {
+  const index = Object.keys(module.projects).indexOf(key)
+  return index < 0 ? '' : translate('project.number', { n: num(index + 1) })
 }
 /** "Project 1 (Leads and Pipeline)", from its place, counted from 0, and its title. */
-export const projectAt = ({ t, num }: Counting, at: number, title: string): string =>
-  t('project.n', { n: num(at + 1), name: shortTitle(title) })
+export const projectAt = ({ translate, num }: Counting, index: number, title: string): string =>
+  translate('project.n', { n: num(index + 1), name: shortTitle(title) })
 /** How people are shown a project everywhere. */
 export function projectName(words: Counting, module: Pick<Module, 'projects'>, key: string): string {
-  const at = Object.keys(module.projects).indexOf(key)
+  const index = Object.keys(module.projects).indexOf(key)
   const title = module.projects[key] ?? key
-  return at < 0 ? shortTitle(title) : projectAt(words, at, title)
+  return index < 0 ? shortTitle(title) : projectAt(words, index, title)
 }
 export const levelsOf = (module: Module) =>
   [...new Set([...Object.values(module.levels), ...module.learners.map(learner => learner.level)])].filter(Boolean)
@@ -78,7 +78,7 @@ export function nameParts(name: string): { name: string; code: string } {
 export function shortName(name: string, among: readonly { name: string }[]): string {
   const words = nameParts(name).name.split(/\s+/)
   const others = among.filter(one => one.name !== name).map(one => ` ${nameParts(one.name).name}`)
-  const from = words.findLastIndex((_, at) => !others.some(other => other.endsWith(` ${words.slice(at).join(' ')}`)))
+  const from = words.findLastIndex((_, index) => !others.some(other => other.endsWith(` ${words.slice(index).join(' ')}`)))
   return words.slice(Math.max(0, from)).join(' ')
 }
 
@@ -129,10 +129,13 @@ export const partId = (item: Item, part: Worth) => `${item.key}/${keyOf(part)}`
 export const isEnough = (rules: Rules, percent: number) => percent + 0.05 >= rules.pass
 
 /** What passing takes, in one sentence. */
-export function passRule(rules: Rules, { t, list }: Pick<Words, 't' | 'list'>): string {
+export function passRule(rules: Rules, { translate, list }: Pick<Words, 'translate' | 'list'>): string {
   const needed = rules.items.filter(item => rules.categories[item.category]?.required).map(item => item.title)
-  const what = [rules.pass ? t('pass.marks', { n: rules.pass }) : '', needed.length ? t('pass.items', { list: list(needed) }) : '']
-  return t('pass.rule', { what: list(what.filter(Boolean)) })
+  const what = [
+    rules.pass ? translate('pass.marks', { n: rules.pass }) : '',
+    needed.length ? translate('pass.items', { list: list(needed) }) : '',
+  ]
+  return translate('pass.rule', { what: list(what.filter(Boolean)) })
 }
 
 export function projected(module: Module, learner: Learner, fixed: ReadonlySet<string>) {
@@ -171,10 +174,11 @@ const leftInFull = (module: Module, learner: Learner | undefined): number =>
       return mark.status === 'na' ? 0 : lostOf(mark)
     })
     .reduce((sum, marks) => sum + marks, 0)
+export const itemsWithMarks = (module: Module, learner: Learner): { item: Item; mark: Mark }[] =>
+  module.scoring.items.map(item => ({ item, mark: markOf(module, learner, item.key) }))
 /** What to fix, the most marks first. An item that was not run is left out: the learner cannot win it back. */
 export const toFix = (module: Module, learner: Learner) =>
-  module.scoring.items
-    .map(item => ({ item, mark: markOf(module, learner, item.key) }))
+  itemsWithMarks(module, learner)
     .filter(({ mark }) => mark.status !== 'na' && lostOf(mark) >= 0.05)
     .sort((one, two) => lostOf(two.mark) - lostOf(one.mark))
 /** The items where people who have not passed still lose marks: the one that holds back the most people first, then the dearest. */
@@ -198,3 +202,10 @@ export const reasonsOf = (detail: string | undefined) =>
     .split('; ')
     .map(part => part.trim())
     .filter(Boolean)
+
+/** Everyone of a module as the choices of a menu. */
+export const learnerChoices = (module: Module, linkTo: (id: string) => string) =>
+  module.learners.map(({ id, name, repo }) => ({ value: linkTo(id), label: name, face: { name, repo } }))
+
+export const countOrDash = ({ digits }: Pick<Words, 'digits'>, count: number | null | undefined): string =>
+  count === null || count === undefined ? '-' : digits(count)

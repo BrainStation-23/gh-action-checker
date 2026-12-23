@@ -1,4 +1,5 @@
 // One learner: every mark part by part, and the repo itself read live from the code host. The address says what is open.
+import { flipped } from '@/lib/numbers'
 import '@/styles/learner.css'
 import '@/styles/read.css'
 import { use, useMemo, useState } from 'react'
@@ -25,10 +26,10 @@ import { Code, History, iconOfTab, LearnerActivity, LearnerAi, LOADS, Runs, tabs
 import { PageHead } from '@/components/ui/page-head'
 
 function Nobody({ modules }: { modules: Module[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <main className="wrap" id="page">
-      <PageHead icon="user" title={t('nobody')} lede={t('nobody.text')} />
+      <PageHead icon="user" title={translate('nobody')} lede={translate('nobody.text')} />
       <ul className="people">
         {modules.flatMap(module =>
           module.learners.map(one => (
@@ -52,11 +53,7 @@ function Nobody({ modules }: { modules: Module[] }) {
 function useTried() {
   const [fixed, setFixed] = useState<ReadonlySet<string>>(new Set())
   const flip = (id: string) => {
-    setFixed(now => {
-      const next = new Set(now)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
+    setFixed(now => flipped(now, id))
   }
   const clear = () => {
     setFixed(new Set())
@@ -65,28 +62,28 @@ function useTried() {
 }
 
 function Page({ module, learner }: { module: Module; learner: One }) {
-  const { t, has, site } = useWords()
+  const { translate, has, site } = useWords()
   const { query } = useRoute()
   const { all } = useChoices()
   const { fixed, flip, clear } = useTried()
-  useTitle(`${nameParts(learner.name).name} · ${t('app')}`)
+  useTitle(`${nameParts(learner.name).name} · ${translate('app')}`)
   const host = useMemo(() => {
     const outer = hostOf(site.host, learner.repo, site.learner)
     return site.activity ? ownCopy(learner.id, outer, site.learner) : outer
   }, [site.host, site.activity, site.learner, learner.id, learner.repo])
-  const at = (name: string) => query.get(name) ?? ''
+  const param = (name: string) => query.get(name) ?? ''
   /* one version of the files is no branch, so only the code shows it */
-  const branch = isCommit(at('ref')) ? '' : at('ref')
+  const branch = isCommit(param('ref')) ? '' : param('ref')
   const href = (changes: Record<string, string>) => withQuery(`/learner/${learner.id}`, new URLSearchParams(), { ref: branch, ...changes })
   const within = (changes: Record<string, string>) =>
     href(changes.path === undefined ? changes : { ...changes, path: pathIn(learner, changes.path) })
   const move = (changes: Record<string, string>, replace = false) => {
     go(href(changes), { replace })
   }
-  const wanted = at('tab') || (at('item') ? 'marks' : all.tab)
+  const wanted = param('tab') || (param('item') ? 'marks' : all.tab)
   const tab = tabsOf(site).find(([key]) => key === wanted)?.[0] ?? 'marks'
-  const item = module.scoring.items.some(one => one.key === at('item')) ? at('item') : firstItem(module, learner)
-  const tools: TabProps = { learner, host, at, href, go: move }
+  const item = module.scoring.items.some(one => one.key === param('item')) ? param('item') : firstItem(module, learner)
+  const tools: TabProps = { learner, host, param, href, go: move }
   const warm = (key: Tab) => {
     LOADS[key]()
     if (key === 'code') host.branches().catch(() => undefined)
@@ -130,12 +127,12 @@ function Page({ module, learner }: { module: Module; learner: One }) {
         />
         {tab === 'marks' && <OtherBranch learner={learner} branch={branch} back={href({ tab: 'marks', item, ref: '' })} />}
       </Quiet>
-      {has(`tab.${tab}.says`) && <p className="tab-says">{t(`tab.${tab}.says`)}</p>}
+      {has(`tab.${tab}.says`) && <p className="tab-says">{translate(`tab.${tab}.says`)}</p>}
       <div className="tab-body" key={tab}>
         <Safe
           id={`tab-${tab}`}
           icon={iconOfTab(tab)}
-          title={t(`tab.${tab}`)}
+          title={translate(`tab.${tab}`)}
           shape={
             <Wait>
               <TabShape tab={tab} />
@@ -171,7 +168,7 @@ function Page({ module, learner }: { module: Module; learner: One }) {
           scrollTo('root')
         }}
       >
-        {t('top')}
+        {translate('top')}
       </Button>
     </main>
   )

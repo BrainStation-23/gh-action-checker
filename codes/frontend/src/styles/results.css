@@ -586,7 +586,7 @@ mark {
   white-space: nowrap;
 }
 .through button:hover {
-  border-color: var(--ink-3);
+  border-color: var(--edge-near);
 }
 .through button.off {
   opacity: 1;

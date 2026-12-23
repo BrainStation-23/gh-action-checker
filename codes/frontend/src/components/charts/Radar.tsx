@@ -16,7 +16,7 @@ export interface RadarSeries {
   /** 0 to 1 for each spoke, in the order of the spokes */
   shares: readonly number[]
   /** a share as text, for the spoke at a place */
-  text: (share: number, at: number) => string
+  text: (share: number, index: number) => string
 }
 /** The widest reach of a spoke, the room its name needs at the side and above, and how far from its end the name stands. */
 const [REACH, WINGS, BROW, APART] = [122, 96, 58, 12]
@@ -30,14 +30,15 @@ export function Radar({ axes, series, label }: { axes: readonly Axis[]; series: 
   const radius = Math.max(56, width / 2 - WINGS)
   const [across, down] = [width / 2, radius + BROW]
   const [alone, ...others] = series.filter(one => !one.quiet)
-  const place = (at: number, reach: number) => {
-    const angle = (2 * Math.PI * at) / axes.length - Math.PI / 2
+  const place = (index: number, reach: number) => {
+    const angle = (2 * Math.PI * index) / axes.length - Math.PI / 2
     return [across + reach * Math.cos(angle), down + reach * Math.sin(angle)] as const
   }
   const shares = useGlide(
-    Object.fromEntries(series.flatMap(one => axes.map((axis, at) => [`${one.key}/${axis.key}`, one.shares[at] ?? 0]))),
+    Object.fromEntries(series.flatMap(one => axes.map((axis, index) => [`${one.key}/${axis.key}`, one.shares[index] ?? 0]))),
   )
-  const corner = (one: RadarSeries, axis: Axis, at: number) => place(at, radius * Math.max(ROOT, shares[`${one.key}/${axis.key}`] ?? 0))
+  const corner = (one: RadarSeries, axis: Axis, index: number) =>
+    place(index, radius * Math.max(ROOT, shares[`${one.key}/${axis.key}`] ?? 0))
   const isUpright = (x: number) => Math.abs(x - across) < radius * SIDE
   const anchor = (x: number) => (isUpright(x) ? 'middle' : x > across ? 'start' : 'end')
   const side = (x: number, y: number) => (!isUpright(x) ? 'beside' : y < down ? 'above' : 'below')
@@ -50,27 +51,26 @@ export function Radar({ axes, series, label }: { axes: readonly Axis[]; series: 
         {series.map(one => (
           <path
             key={one.key}
-            className="shape"
+            className={`shape ${one.hue}`}
             data-quiet={one.quiet || undefined}
-            d={loopOf(axes.map((axis, at) => corner(one, axis, at)))}
-            style={{ '--b': one.hue }}
+            d={loopOf(axes.map((axis, index) => corner(one, axis, index)))}
           />
         ))}
-        {axes.map((axis, at) => {
-          const [x, y] = place(at, radius)
-          const [textX, textY] = place(at, radius + APART)
-          const rows = series.map(one => ({ label: one.label, value: one.text(one.shares[at] ?? 0, at), hue: one.hue }))
+        {axes.map((axis, index) => {
+          const [x, y] = place(index, radius)
+          const [textX, textY] = place(index, radius + APART)
+          const rows = series.map(one => ({ label: one.label, value: one.text(one.shares[index] ?? 0, index), hue: one.hue }))
           return (
             <g key={axis.key} className="spoke" {...callout({ title: axis.says, rows })}>
               <line x1={across} y1={down} x2={x} y2={y} />
               <line className="reach" x1={across} y1={down} x2={x} y2={y} />
               {series.map(one => {
-                const [dotX, dotY] = corner(one, axis, at)
-                return <circle key={one.key} cx={dotX} cy={dotY} r="4" style={{ '--b': one.hue }} />
+                const [dotX, dotY] = corner(one, axis, index)
+                return <circle key={one.key} cx={dotX} cy={dotY} r="4" className={one.hue} />
               })}
               <AxisName
                 text={axis.says}
-                value={others.length || !alone ? '' : alone.text(shares[`${alone.key}/${axis.key}`] ?? 0, at)}
+                value={others.length || !alone ? '' : alone.text(shares[`${alone.key}/${axis.key}`] ?? 0, index)}
                 x={textX}
                 y={textY}
                 anchor={anchor(textX)}

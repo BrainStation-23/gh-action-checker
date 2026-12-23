@@ -57,7 +57,7 @@ export interface News {
 }
 
 /** What came back when a run was looked into (codes/backend/app/modules/host/runs.py). */
-interface Told {
+export interface Told {
   says: HostSays
   /** seconds until it makes sense to ask again */
   again: number

@@ -43,12 +43,12 @@ function dotsOf(lanes: Lane[]): Dot[] {
   const all = lanes.reduce((sum, lane) => sum + lane.value, 0)
   const density = Math.min(1, MOST / (all || 1))
   let seed = 0
-  return lanes.flatMap((lane, at) => {
+  return lanes.flatMap((lane, index) => {
     const count = Math.round(lane.value * density)
     return Array.from({ length: count }, (_, step) => {
       seed += 1
       return {
-        lane: at,
+        lane: index,
         across: (step + 0.5) / count,
         phase: spread(seed),
         pace: 0.85 + spread(seed * 7) * 0.3,
@@ -63,7 +63,7 @@ function dotOf(canvas: HTMLCanvasElement, hue: string, ratio: number): HTMLCanva
   dot.width = dot.height = Math.ceil((SIZE + SIZE_MORE) * ratio)
   const pen = dot.getContext('2d')
   if (!pen) return dot
-  canvas.style.color = hue
+  canvas.className = `inked-by ${hue}`
   pen.fillStyle = getComputedStyle(canvas).color
   pen.arc(dot.width / 2, dot.width / 2, dot.width / 2, 0, Math.PI * 2)
   pen.fill()
@@ -76,8 +76,8 @@ function draw(pen: CanvasRenderingContext2D, { lanes, x, width, height }: Scene,
   const [left, middle, right] = x
   const turn = (middle - left) / (right - left)
   pen.clearRect(0, 0, width, height)
-  for (const { lane: at, across, phase, pace, size } of dots) {
-    const lane = lanes[at]
+  for (const { lane: laneIndex, across, phase, pace, size } of dots) {
+    const lane = lanes[laneIndex]
     if (!lane) continue
     const way = (phase + (clock * pace) / LAP_MS) % 1
     const early = way < turn

@@ -8,6 +8,7 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+      target: prod
       args: [PYTHON_IMAGE, NODE_IMAGE]
     image: ${SITE_IMAGE:-gh-action-checker:local}
     environment:
@@ -71,6 +72,9 @@ services:
     memswap_limit: ${SITE_MEM_LIMIT:-192m}
     cpus: ${SITE_CPUS:-0.5}
     pids_limit: ${SITE_PIDS_LIMIT:-64}
+    ulimits:
+      nofile: 4096
+      core: 0
     stop_grace_period: 10s
     logging:
       driver: local
@@ -81,17 +85,26 @@ services:
   redis:
     profiles: [redis]
     image: ${REDIS_IMAGE:-redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2}
-    command: [redis-server, --save, "60 1", --appendonly, "no", --maxmemory, 48mb, --maxmemory-policy, allkeys-lru]
+    command: [redis-server, --save, "60 1", --appendonly, "no", --maxmemory, "${REDIS_DATA_MB:-48}mb", --maxmemory-policy, allkeys-lru]
     volumes:
       - redis:/data
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     user: "999:1000"
-    mem_limit: 96m
-    memswap_limit: 96m
-    cpus: 0.25
+    mem_limit: ${REDIS_MEM_LIMIT:-96m}
+    memswap_limit: ${REDIS_MEM_LIMIT:-96m}
+    cpus: ${REDIS_CPUS:-0.25}
     pids_limit: 32
+    ulimits:
+      nofile: 4096
+      core: 0
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    stop_grace_period: 10s
     logging:
       driver: local
       options: { max-size: 10m, max-file: "3" }

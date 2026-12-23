@@ -1,7 +1,7 @@
 // The small figures the first page shows of each part of the site.
+import { sumOf } from '@/lib/numbers'
 import type { Item, Learner, Module, News, Run } from '@/lib/dto'
 import { lostOf, markOf } from '@/lib/results'
-import { sumOf } from '@/modules/activity/lib/activity'
 
 /** With fewer learners than this an average gives away the marks of one of them. */
 export const LEAST_GROUP = 3

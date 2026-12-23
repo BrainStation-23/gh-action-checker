@@ -7,13 +7,13 @@ const coverOf = (texts: readonly string[], slot: number, size: number) =>
 
 /** The places whose number is written, in a row where each bar has `slot` px and the numbers are `size` rem. */
 export function peaksOf(values: readonly number[], texts: readonly string[], slot: number, size: number): ReadonlySet<number> {
-  const shown = values.flatMap((value, at) => (value > 0 ? [at] : [])).toSorted((one, two) => (values[two] ?? 0) - (values[one] ?? 0))
+  const shown = values.flatMap((value, index) => (value > 0 ? [index] : [])).toSorted((one, two) => (values[two] ?? 0) - (values[one] ?? 0))
   const cover = coverOf(
-    shown.map(at => texts[at] ?? ''),
+    shown.map(index => texts[index] ?? ''),
     slot,
     size,
   )
   const taken = new Set<number>()
-  for (const at of shown) if (![...taken].some(other => Math.abs(other - at) <= cover)) taken.add(at)
+  for (const index of shown) if (![...taken].some(other => Math.abs(other - index) <= cover)) taken.add(index)
   return taken
 }

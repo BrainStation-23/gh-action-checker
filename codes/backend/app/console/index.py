@@ -21,7 +21,7 @@ def main() -> int:
     source.warm()
     if activity:
         activity.read_kept()
-    index = Index(open_store(settings), source, Texts(settings))
+    index = Index(open_store(settings), source, Texts(settings), settings)
     for lang in Lang:
         lines = json.loads(index.answer(lang).body)["lines"]
         print(f"{lang.value}: {len(lines)} lines")

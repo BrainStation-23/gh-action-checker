@@ -18,12 +18,12 @@ const besideItem = (part: Part, item: Item) => {
 
 type Row = readonly [key: string, says: ReactNode]
 function Rows({ rows }: { rows: readonly Row[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <dl className="cause">
       {rows.map(([key, says]) => (
         <div key={key}>
-          <dt>{t(key)}</dt>
+          <dt>{translate(key)}</dt>
           <dd>{says}</dd>
         </div>
       ))}
@@ -33,7 +33,7 @@ function Rows({ rows }: { rows: readonly Row[] }) {
 
 /** The whole item: said once, so its parts only have to say what they found. */
 export function ItemCause({ item, parts, found }: { item: Item; parts: readonly Worth[]; found: string }) {
-  const { t, has } = useWords()
+  const { translate, has } = useWords()
   const [run, todo] = [`cause.${item.key}.run`, `cause.${item.key}.do`]
   if (!has(run)) return <p className="says">{found}</p>
   /* a part with a tool of its own says itself what to do, and a fault of the checker is nobody's work */
@@ -41,9 +41,9 @@ export function ItemCause({ item, parts, found }: { item: Item; parts: readonly 
   return (
     <Rows
       rows={[
-        ['cause.run', <Gloss key="run">{t(run)}</Gloss>],
+        ['cause.run', <Gloss key="run">{translate(run)}</Gloss>],
         ['cause.found', found],
-        ...(isOpen && has(todo) ? [['cause.do', <Gloss key="do">{t(todo)}</Gloss>] as const] : []),
+        ...(isOpen && has(todo) ? [['cause.do', <Gloss key="do">{translate(todo)}</Gloss>] as const] : []),
       ]}
     />
   )
@@ -58,7 +58,7 @@ interface PartCauseProps {
   children: ReactNode
 }
 export function PartCause({ item, part, log, children }: PartCauseProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const tool = besideItem(part, item)
   const failed = part.status !== 'pass' && part.status !== 'na'
   const isSilent = failed && !part.detail
@@ -67,17 +67,17 @@ export function PartCause({ item, part, log, children }: PartCauseProps) {
   const found = (
     <>
       {children}
-      {isSilent && <p>{t('cause.none')}</p>}
+      {isSilent && <p>{translate('cause.none')}</p>}
       {stopped && (
         <p className="with-icon cause-note">
           <Icon name="info" />
-          {t('cause.checker')}
+          {translate('cause.checker')}
         </p>
       )}
       {failed && (isSilent || stopped) && log.startsWith('https://') && (
         <Link className="with-icon open-code" href={log}>
           <Icon name="terminal" />
-          {t('cause.log')}
+          {translate('cause.log')}
         </Link>
       )}
     </>
@@ -86,9 +86,9 @@ export function PartCause({ item, part, log, children }: PartCauseProps) {
   return (
     <Rows
       rows={[
-        ['cause.run', t(`cause.${tool}.run`)],
+        ['cause.run', translate(`cause.${tool}.run`)],
         ['cause.found', found],
-        ...(failed && !stopped ? [['cause.do', t(`cause.${tool}.do`)] as const] : []),
+        ...(failed && !stopped ? [['cause.do', translate(`cause.${tool}.do`)] as const] : []),
       ]}
     />
   )

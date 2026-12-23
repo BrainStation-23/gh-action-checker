@@ -1,7 +1,7 @@
 /** The folders of a branch's name, as in `feature/`, and the part that tells it apart. */
 export function branchParts(name: string): [folders: string, own: string] {
-  const at = name.lastIndexOf('/') + 1
-  return [name.slice(0, at), name.slice(at)]
+  const start = name.lastIndexOf('/') + 1
+  return [name.slice(0, start), name.slice(start)]
 }
 /** A comma parts the values in the address. Git allows one in a branch's name, but never a space. */
 export const branchKey = (name: string): string => name.replaceAll(',', ' ')

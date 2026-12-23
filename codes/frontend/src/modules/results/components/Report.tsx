@@ -1,15 +1,16 @@
 // One learner's report beside the table.
 import { useEffect, useRef, type ReactNode } from 'react'
-import { reportPaper } from '@/lib/files/report'
+import { useResultFile } from '@/lib/documents'
 import { homeOf, linkTo } from '@/lib/host'
 import { isJoined } from '@/lib/joined'
 import {
   bandTone,
   categoryOf,
+  countOrDash,
+  itemsWithMarks,
   isWeighed,
   itemIcon,
   lostOf,
-  markOf,
   moduleKeyOf,
   nameParts,
   qualityOf,
@@ -58,11 +59,11 @@ function Fold({ title, note, icon, children }: { title: string; note?: string; i
 }
 
 function Parts({ list }: { list: Part[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <ul className="parts">
-      {list.map((part, at) => (
-        <li key={at}>
+      {list.map((part, index) => (
+        <li key={index}>
           <StatusIcon status={part.status} />
           <div>
             <b>
@@ -71,7 +72,7 @@ function Parts({ list }: { list: Part[] }) {
             </b>
             <Reasons detail={part.detail} draw={gloss} />
           </div>
-          {part.errors ? <em>{t('errors', { n: part.errors })}</em> : null}
+          {part.errors ? <em>{translate('errors', { n: part.errors })}</em> : null}
         </li>
       ))}
     </ul>
@@ -79,7 +80,7 @@ function Parts({ list }: { list: Part[] }) {
 }
 
 function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const list = toFix(module, learner)
   const lead = list[0]
   if (!lead) return null
@@ -94,9 +95,9 @@ function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
       <h3>
         <span className="with-icon">
           <Icon name="target" />
-          {t('report.fix')}
+          {translate('report.fix')}
         </span>
-        <small>{t('winback', { n: lost })}</small>
+        <small>{translate('winback', { n: lost })}</small>
       </h3>
       <ol className="fixes">
         {list.map(({ item, mark }) => (
@@ -127,10 +128,10 @@ function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
 }
 
 function Marks({ module, learner }: { module: Module; learner: Learner }) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   return Object.keys(module.scoring.categories).map(key => {
     const kind = categoryOf(module, key)
-    const mine = module.scoring.items.filter(item => item.category === key).map(item => ({ item, mark: markOf(module, learner, item.key) }))
+    const mine = itemsWithMarks(module, learner).filter(({ item }) => item.category === key)
     if (!mine.length) return null
     return (
       <section key={key} className={`kind ${toneOf(kind.tone)}`}>
@@ -140,7 +141,10 @@ function Marks({ module, learner }: { module: Module; learner: Learner }) {
             {kind.title}
           </span>
           <small>
-            {t('of', { a: mine.reduce((sum, { mark }) => sum + mark.earned, 0), b: mine.reduce((sum, { mark }) => sum + mark.marks, 0) })}
+            {translate('of', {
+              a: mine.reduce((sum, { mark }) => sum + mark.earned, 0),
+              b: mine.reduce((sum, { mark }) => sum + mark.marks, 0),
+            })}
           </small>
         </h3>
         <ul className="parts">
@@ -170,39 +174,39 @@ function Marks({ module, learner }: { module: Module; learner: Learner }) {
 }
 
 function Tests({ module, learner }: { module: Module; learner: Learner }) {
-  const { t, num, digits } = useWords()
+  const { translate, num, digits } = useWords()
   const check = learner.checks.test
   if (!check || check.status === 'na') return null
-  const count = (value: number | null | undefined) => (value === null || value === undefined ? '-' : digits(value))
+  const count = (value: number | null | undefined) => countOrDash({ digits }, value)
   return (
-    <Fold icon="it-test" title={t('report.tests')} note={reasonsOf(check.detail)[0] ?? ''}>
+    <Fold icon="it-test" title={translate('report.tests')} note={reasonsOf(check.detail)[0] ?? ''}>
       {check.items.length === 0 ? (
         <Parts list={[{ name: statusWord(module, check.status), status: check.status, detail: check.detail }]} />
       ) : (
-        check.items.map((part, at) => (
-          <div key={at} className="test">
+        check.items.map((part, index) => (
+          <div key={index} className="test">
             <p>
               <StatusIcon status={part.status} />
               <b>
                 <PartIcon part={part} />
                 {part.name}
               </b>
-              {part.seconds ? <small>{t('seconds', { n: part.seconds })}</small> : null}
+              {part.seconds ? <small>{translate('seconds', { n: part.seconds })}</small> : null}
             </p>
             <p className="nums">
               <span>
-                <b>{count(part.passed)}</b> {t('test.passed')}
+                <b>{count(part.passed)}</b> {translate('test.passed')}
               </span>
               <span>
-                <b>{count(part.failed)}</b> {t('test.failed')}
+                <b>{count(part.failed)}</b> {translate('test.failed')}
               </span>
               <span>
-                <b>{count(part.skipped)}</b> {t('test.skipped')}
+                <b>{count(part.skipped)}</b> {translate('test.skipped')}
               </span>
             </p>
             {typeof part.coverage === 'number' && (
               <p className="cov">
-                <span>{t('coverage')}</span>
+                <span>{translate('coverage')}</span>
                 <Meter share={part.coverage / 100} tone={part.status} />
                 <b>{num(part.coverage)}%</b>
               </p>
@@ -216,7 +220,7 @@ function Tests({ module, learner }: { module: Module; learner: Learner }) {
 }
 
 function Checks({ module, learner }: { module: Module; learner: Learner }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const quality = qualityOf(learner)
   const others = OTHERS.filter(key => statusOf(learner, key) !== 'na')
   return (
@@ -226,7 +230,7 @@ function Checks({ module, learner }: { module: Module; learner: Learner }) {
         const check = learner.checks[key]
         if (!check || check.status === 'na') return null
         return (
-          <Fold key={key} icon={itemIcon(site, key)} title={t(`report.${key}`)} note={reasonsOf(check.detail)[0] ?? ''}>
+          <Fold key={key} icon={itemIcon(site, key)} title={translate(`report.${key}`)} note={reasonsOf(check.detail)[0] ?? ''}>
             <Parts
               list={
                 check.items.length ? check.items : [{ name: statusWord(module, check.status), status: check.status, detail: check.detail }]
@@ -236,15 +240,15 @@ function Checks({ module, learner }: { module: Module; learner: Learner }) {
         )
       })}
       {quality.length > 0 && (
-        <Fold icon="it-quality" title={t('report.quality')} note={statusWord(module, statusOf(learner, 'quality'))}>
+        <Fold icon="it-quality" title={translate('report.quality')} note={statusWord(module, statusOf(learner, 'quality'))}>
           <Parts list={quality} />
         </Fold>
       )}
       {others.length > 0 && (
-        <Fold icon="it-docker" title={t('report.others')}>
+        <Fold icon="it-docker" title={translate('report.others')}>
           <Parts
             list={others.map(key => ({
-              name: t(`report.${key}`),
+              name: translate(`report.${key}`),
               status: statusOf(learner, key),
               detail: learner.checks[key]?.detail ?? '',
             }))}
@@ -256,7 +260,7 @@ function Checks({ module, learner }: { module: Module; learner: Learner }) {
 }
 
 function One({ module, learner }: { module: Module; learner: Learner }) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const { name, code } = nameParts(learner.name)
   return (
     <div key={learner.id} className="report-in">
@@ -274,21 +278,21 @@ function One({ module, learner }: { module: Module; learner: Learner }) {
             {num(learner.percent)}
             <small>%</small>
           </b>
-          <span>{t('marks.of', { a: learner.earned, b: learner.total })}</span>
+          <span>{translate('marks.of', { a: learner.earned, b: learner.total })}</span>
         </p>
         <Meter share={learner.percent / 100} />
         <p>
           <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
             <Icon name={learner.passed ? 's-pass' : 's-fail'} />
-            {t(learner.passed ? 'passed' : 'notyet')}
+            {translate(learner.passed ? 'passed' : 'notyet')}
           </span>
           {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
         </p>
-        <p className="line">{learner.passed ? t('report.full') : t('needs', { list: learner.needs.join(', ') })}</p>
+        <p className="line">{learner.passed ? translate('report.full') : translate('needs', { list: learner.needs.join(', ') })}</p>
       </div>
       <Link className="btn plain wide" href={`/learner/${learner.id}`} data-testid="report-full-page">
         <Icon name="rows" />
-        <span>{t('report.page')}</span>
+        <span>{translate('report.page')}</span>
         <Icon name="next" />
       </Link>
       <FixFirst module={module} learner={learner} />
@@ -301,12 +305,12 @@ function One({ module, learner }: { module: Module; learner: Learner }) {
         </Link>
         {learner.commit && (
           <Link href={linkTo(site.host, 'commit', learner.repo, learner.commit)}>
-            {t('commit')} <code>{learner.commit.slice(0, 7)}</code>
+            {translate('commit')} <code>{learner.commit.slice(0, 7)}</code>
             <Icon name="out" />
           </Link>
         )}
         <Link href={`/docs/report/${moduleKeyOf(learner.id)}/${learner.id}`}>
-          {t('report.file')}
+          {translate('report.file')}
           <Icon name="file" />
         </Link>
       </nav>
@@ -325,10 +329,11 @@ interface ReportProps {
 
 export function Report({ module, list, learner, compare, onOpen, onClose }: ReportProps) {
   const words = useWords()
-  const { t } = words
+  const file = useResultFile(module, compare ?? (learner ? [learner] : []))
+  const { translate } = words
   const box = useRef<HTMLElement>(null)
-  const at = learner ? list.findIndex(one => one.id === learner.id) : -1
-  const [before, after] = [compare ? undefined : list[at - 1], compare || at < 0 ? undefined : list[at + 1]]
+  const index = learner ? list.findIndex(one => one.id === learner.id) : -1
+  const [before, after] = [compare ? undefined : list[index - 1], compare || index < 0 ? undefined : list[index + 1]]
   const shown = compare ? 'compare' : learner?.id
   useEffect(() => {
     box.current?.focus({ preventScroll: true })
@@ -350,25 +355,25 @@ export function Report({ module, list, learner, compare, onOpen, onClose }: Repo
   useBeside('report', !!learner || !!compare)
   if (!learner && !compare) return null
   return (
-    <aside className="report" ref={box} tabIndex={-1} aria-label={t('report')}>
+    <aside className="report" ref={box} tabIndex={-1} aria-label={translate('report')}>
       <div className="report-bar">
         {!compare && (
           <>
             <Button
               look="quiet"
               icon="prev"
-              aria-label={t('previous')}
+              aria-label={translate('previous')}
               disabled={!before}
               data-testid="report-prev"
               onClick={() => {
                 if (before) onOpen(before.id)
               }}
             />
-            <span>{at >= 0 && t('place', { a: at + 1, b: list.length })}</span>
+            <span>{index >= 0 && translate('place', { a: index + 1, b: list.length })}</span>
             <Button
               look="quiet"
               icon="next"
-              aria-label={t('next')}
+              aria-label={translate('next')}
               disabled={!after}
               data-testid="report-next"
               onClick={() => {
@@ -378,16 +383,12 @@ export function Report({ module, list, learner, compare, onOpen, onClose }: Repo
           </>
         )}
         <div className="right">
-          <ExportMenu
-            label={t('export.this')}
-            testid="report-export"
-            paper={() => reportPaper(module, compare ?? (learner ? [learner] : []), words)}
-          />
-          <Button look="quiet" icon="close" aria-label={t('close')} data-testid="report-close" onClick={onClose} />
+          <ExportMenu label={translate('export.this')} testid="report-export" file={file} />
+          <Button look="quiet" icon="close" aria-label={translate('close')} data-testid="report-close" onClick={onClose} />
         </div>
       </div>
       <div className="report-body">
-        <Safe key={shown} id="report" icon="file" title={learner?.name ?? t('compare')} look="part">
+        <Safe key={shown} id="report" icon="file" title={learner?.name ?? translate('compare')} look="part">
           {compare ? <Compare module={module} learners={compare} onOpen={onOpen} /> : learner && <One module={module} learner={learner} />}
         </Safe>
       </div>

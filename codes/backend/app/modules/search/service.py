@@ -11,7 +11,10 @@ from typing import Final
 from app.contracts import Answer, Json, LibrarySource
 from app.enums import Lang
 from app.modules.search.lines import Say, lines_of
+from app.settings import Settings
 from app.support.answers import Texts, numerals, pack
+from app.support.endpoints import SHOWN
+from app.support.examples import ANYWHERE, examples
 from app.support.journal import Journal
 from app.support.stores import Store
 
@@ -30,10 +33,11 @@ def _say(words: dict[str, str], lang: Lang) -> Say:
 
 
 class Index:
-    def __init__(self, store: Store, source: LibrarySource, texts: Texts) -> None:
+    def __init__(self, store: Store, source: LibrarySource, texts: Texts, settings: Settings) -> None:
         self._store = store
         self._source = source
         self._texts = texts
+        self._api = _api(settings)
         self._lock = threading.Lock()
         self._ready: dict[Lang, tuple[str, Answer]] = {}
 
@@ -49,7 +53,7 @@ class Index:
                     raise
                 log.fault("the index could not be made again, the last one is given", error)
                 return kept[1]
-            answer = pack({"lines": self._lines(lang, data)})
+            answer = pack({"lines": self._lines(lang, {**data, "api": self._api})})
             self._ready[lang] = (version, answer)
             return answer
 
@@ -63,6 +67,18 @@ class Index:
         made = lines_of(data, _say(words, lang))
         self._store.put(GROUP, lang.value, {"mark": mark, "lines": made})
         return made
+
+
+def _api(settings: Settings) -> Json:
+    """The addresses this server answers, each as an example asks it, and its settings. Nothing where their page is off."""
+    if not settings.api_docs:
+        return {"addresses": [], "settings": []}
+    absent = {ANYWHERE, *(("sync_off",) if settings.sync else ("sync_state", "sync_start"))}
+    asked = {key: cases[0]["asked"] for key, cases in examples().items() if key not in absent}
+    return {
+        "addresses": [{"key": key, "method": one["method"], "path": one["path"]} for key, one in asked.items()],
+        "settings": [name for name, _ in SHOWN],
+    }
 
 
 def _mark(data: Json, words: dict[str, str]) -> str:

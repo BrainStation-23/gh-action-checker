@@ -100,8 +100,8 @@ class HostRuns:
 
     def _asked(self, key: Key, ask: Callable[[], Json]) -> Json:
         with self._locks[hash(key) % AT_ONCE]:
-            at, data = self._held.get(key) or (0.0, {})
-            if data and time.time() - at < self.seconds:
+            asked_at, data = self._held.get(key) or (0.0, {})
+            if data and time.time() - asked_at < self.seconds:
                 return self._told(data)
             if time.time() < self._rests_until:
                 return self._told(data, HostSays.SILENT)

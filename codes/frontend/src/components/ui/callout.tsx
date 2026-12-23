@@ -1,8 +1,9 @@
 // A liquid-glass bubble whose tail touches what it names.
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 import { Icon } from '@/components/ui/icon'
 import { bubblePath, standOf, tailPath, type Edges } from '@/lib/bubble'
 import type { Callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { raise } from '@/lib/over'
 
 /* Glass and shadow are the box's own; only the thin tail is drawn. Nothing is a picture that has to load first. */
@@ -64,9 +65,8 @@ export function Bubble({ mark, open, glides, placer, children }: BubbleProps) {
 
 export function CalloutBody({ card, hue }: { card: Callout; hue: string }) {
   const { title, value, note, icon, tone = '', share, rows = [], lines = [] } = card
-  const style: CSSProperties = hue ? { '--b': hue } : {}
   return (
-    <div className={tone} style={style}>
+    <div className={`${tone} ${hue}`}>
       <p className="callout-head">
         {icon ? <Icon name={icon} className={tone ? 'st' : ''} now /> : hue && <i />}
         <b>{title}</b>
@@ -80,14 +80,14 @@ export function CalloutBody({ card, hue }: { card: Callout; hue: string }) {
       ))}
       {share !== undefined && (
         <span className="meter" aria-hidden="true">
-          <i style={{ '--v': Math.min(1, share) }} />
+          <i {...measured({ v: Math.min(1, share) })} />
         </span>
       )}
       {rows.length > 0 && (
         <ul>
           {rows.map(row => (
             <li key={row.label}>
-              {row.hue && <i style={{ '--b': row.hue }} />}
+              {row.hue && <i className={row.hue} />}
               <span>{row.label}</span>
               <b>{row.value}</b>
             </li>

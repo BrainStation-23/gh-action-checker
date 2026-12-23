@@ -2,6 +2,7 @@
 import '@/styles/growth.css'
 import { use, useCallback, useDeferredValue, useMemo } from 'react'
 import { GrowthStage } from '@/components/shapes/growth'
+import { Joined } from '@/components/ui/joined'
 import { Ink } from '@/components/ui/bones'
 import { Empty } from '@/components/ui/feedback'
 import { Safe } from '@/components/ui/safe'
@@ -37,12 +38,12 @@ const NOTHING = Promise.resolve(null)
 
 /** A repo without a picture, and why. */
 function Without({ learner, state }: { learner: Learner; state: 'waiting' | 'failed' | 'empty' }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <section className="stage grow-stage" id="growth">
       <StageHead learner={learner} />
-      <Empty icon={{ waiting: 'sync', failed: 's-missing', empty: 'box' }[state]} title={t(`grow.${state}`)}>
-        <p>{t(`grow.${state}.text`)}</p>
+      <Empty icon={{ waiting: 'sync', failed: 's-missing', empty: 'box' }[state]} title={translate(`grow.${state}`)}>
+        <p>{translate(`grow.${state}.text`)}</p>
       </Empty>
     </section>
   )
@@ -59,7 +60,7 @@ interface RepoProps {
 }
 /** One repo: its picture, and what can be measured about it. */
 function Repo({ module, learner, held, why, linkTo, onBranch }: RepoProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const { query } = useRoute()
   const grown = use(held.has ? askGrown(held.learner.id, held.branch) : NOTHING)
   return (
@@ -74,7 +75,7 @@ function Repo({ module, learner, held, why, linkTo, onBranch }: RepoProps) {
             sha={query.get('at')}
             onBranch={onBranch}
           />
-          <Safe id="checks" icon="passed" title={t('grow.checks')} wide>
+          <Safe id="checks" icon="passed" title={translate('grow.checks')} wide>
             <Checks grown={grown} />
           </Safe>
         </>
@@ -93,7 +94,7 @@ const COMING = (
 )
 
 function Shown() {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const { query } = useRoute()
   const [{ modules }, growth, { tools }] = [use(ask('results', lang)), use(ask('growth', lang)), use(ask('activity', lang))]
   const [module, onModule] = useModule(modules, { without: OF_MODULE, glide: true })
@@ -119,8 +120,12 @@ function Shown() {
   if (!module || !learner || !held.learner)
     return (
       <main className="wrap growth" id="page">
-        <PageHead icon="trend" title={t('nav.trend')} lede={t('grow.lede')} />
-        {module && <ModulePick modules={modules} value={module.key} onPick={onModule} testid="grow-module" />}
+        <PageHead icon="trend" title={translate('nav.trend')} lede={translate('grow.lede')} />
+        {module && (
+          <Joined>
+            <ModulePick modules={modules} value={module.key} onPick={onModule} testid="grow-module" />
+          </Joined>
+        )}
         <NoLearners icon="trend" />
       </main>
     )
@@ -131,13 +136,15 @@ function Shown() {
   const why = row?.state === 'waiting' || row?.state === 'failed' ? row.state : 'empty'
   return (
     <main className="wrap growth" id="page" aria-busy={held !== wanted || undefined}>
-      <PageHead icon="trend" title={t('nav.trend')} lede={t('grow.lede')} />
-      <ModulePick modules={modules} value={module.key} onPick={onModule} testid="grow-module" />
+      <PageHead icon="trend" title={translate('nav.trend')} lede={translate('grow.lede')} />
+      <Joined>
+        <ModulePick modules={modules} value={module.key} onPick={onModule} testid="grow-module" />
+      </Joined>
       <i className="grow-top" aria-hidden="true" />
       <Safe id="growth" icon="trend" title={nameParts(learner.name).name} wide shape={COMING}>
         <Repo module={module} learner={learner} held={{ ...held, learner: held.learner }} why={why} linkTo={linkTo} onBranch={toBranch} />
       </Safe>
-      <Safe id="everyone" icon="people" title={t('grow.everyone')} wide>
+      <Safe id="everyone" icon="people" title={translate('grow.everyone')} wide>
         <Everyone
           learners={module.learners.filter(one => isAsked(one, asked))}
           filters={
@@ -165,12 +172,12 @@ function Shown() {
 }
 
 export default function Growth() {
-  const { t, site } = useWords()
-  useTitle(`${t('nav.trend')} · ${t('app')}`)
+  const { translate, site } = useWords()
+  useTitle(`${translate('nav.trend')} · ${translate('app')}`)
   if (site.activity) return <Shown />
   return (
     <main className="wrap" id="page">
-      <Empty icon="trend" title={t('act.off')} />
+      <Empty icon="trend" title={translate('act.off')} />
     </main>
   )
 }

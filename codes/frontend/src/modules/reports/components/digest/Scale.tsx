@@ -1,15 +1,15 @@
 // People along the marks, each with a name and a number, over the bands they fall in.
-import type { CSSProperties } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { callout } from '@/lib/callout'
 import type { DigestMark, DigestPart } from '@/lib/dto'
 import type { Lang } from '@/lib/enums.generated'
+import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { useWidth } from '@/lib/width'
 import { useWords } from '@/lib/words'
-import { at, markHue } from '@/modules/reports/lib/digest'
+import { percentOf, markHue } from '@/modules/reports/lib/digest'
 import { lanesOf } from '@/modules/reports/lib/lanes'
 
 /** What a pill takes besides its name, what a letter of the name takes, the most it is wide, and half a face: the pill
@@ -59,7 +59,6 @@ function placed(marks: readonly DigestMark[], width: number, { plain, letter, mo
 const rowsOf = (people: readonly Placed[]) => Math.max(0, ...people.map(one => one.row)) + 1
 
 function Person({ one: { mark, row, wide, back }, named }: { one: Placed; named: boolean }) {
-  const style: CSSProperties = { left: at(mark.value), width: wide, '--row': row, '--b': markHue(mark) }
   const card = callout({ title: mark.name, value: mark.text ?? '', note: mark.note ?? '', hue: markHue(mark), share: mark.value ?? 0 })
   const inside = (
     <>
@@ -71,7 +70,12 @@ function Person({ one: { mark, row, wide, back }, named }: { one: Placed; named:
       {mark.icon && <Icon name={mark.icon} />}
     </>
   )
-  const shared = { className: 'stands', style, 'data-back': back || undefined, ...card }
+  const shared = {
+    className: `stands pc-left px-wide ${markHue(mark)}`,
+    ...measured({ left: percentOf(mark.value), breadth: wide, row }),
+    'data-back': back || undefined,
+    ...card,
+  }
   return mark.href ? (
     <Link href={mark.href} data-testid="digest-person" {...shared}>
       {inside}
@@ -85,8 +89,8 @@ function Bands({ bands }: { bands: readonly DigestMark[] }) {
   return bands.map((band, place) => (
     <span
       key={band.key}
-      className={`stand-zone tone-${band.hue ?? 'grey'}`}
-      style={{ left: at(band.value), width: at((bands[place + 1]?.value ?? 1) - (band.value ?? 0)) }}
+      className={`stand-zone tone-${band.hue ?? 'grey'} pc-left pc-wide`}
+      {...measured({ left: percentOf(band.value), breadth: percentOf((bands[place + 1]?.value ?? 1) - (band.value ?? 0)) })}
     >
       <small>
         <b>{band.name}</b>
@@ -109,16 +113,16 @@ export function Scale({ part, mean }: { part: DigestPart; mean?: DigestMark | un
     <div className="stand-scale">
       <p className="key stand-names">
         {bands.map(band => (
-          <span key={band.key} style={{ '--b': `var(--${band.hue ?? 'grey'})` }}>
+          <span key={band.key} className={`hue-${band.hue ?? 'grey'}`}>
             <i />
             <b>{band.name}</b> {band.text}
           </span>
         ))}
       </p>
-      <div className="stand-field" ref={field} style={{ '--rows': rowsOf(people), '--rows-printed': rowsOf(printed) }}>
+      <div className="stand-field" ref={field} {...measured({ rows: rowsOf(people), 'rows-printed': rowsOf(printed) })}>
         <Bands bands={bands} />
         {mean && !only && (
-          <span className="stand-mean" style={{ left: at(mean.value), '--at': mean.value ?? 0 }}>
+          <span className="stand-mean pc-left" {...measured({ left: percentOf(mean.value), at: mean.value ?? 0 })}>
             <small>
               {mean.name}{' '}
               <b>
@@ -129,8 +133,8 @@ export function Scale({ part, mean }: { part: DigestPart; mean?: DigestMark | un
         )}
         {next && (
           <span
-            className="stand-way"
-            style={{ left: at(only.value), width: at((next.value ?? 0) - (only.value ?? 0)), '--b': `var(--${next.hue ?? 'grey'})` }}
+            className={`stand-way pc-left pc-wide hue-${next.hue ?? 'grey'}`}
+            {...measured({ left: percentOf(only.value), breadth: percentOf((next.value ?? 0) - (only.value ?? 0)) })}
           />
         )}
         <div className="on-screen">{width > 0 && people.map(one => <Person key={one.mark.key} one={one} named={named} />)}</div>

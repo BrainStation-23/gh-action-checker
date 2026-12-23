@@ -9,6 +9,7 @@ import sys
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
+from typing import Final
 
 import uvicorn
 
@@ -16,7 +17,6 @@ BACKEND = Path(__file__).resolve().parent
 sys.path[:0] = [str(BACKEND), str(BACKEND.parent.parent / "scripts")]
 
 import serve
-
 from app.api import Sources
 from app.enums import SitePart
 from app.modules.activity.git import git_version
@@ -25,6 +25,7 @@ from app.modules.host.client import HostApi
 from app.modules.host.dialects import DIALECTS
 from app.modules.host.runs import HostRuns
 from app.modules.host.service import HostNews
+from app.modules.reports.documents.service import Documents
 from app.modules.reports.service import Reports
 from app.modules.search.service import Index
 from app.modules.site.source import Source
@@ -39,6 +40,8 @@ from app.support.stores import Store, open_store
 from app.web import create_app, pages_built
 
 log = Journal("site")
+MOST_AT_ONCE: Final = 200
+"""Connections open at a time; one more gets 503, so a crowd cannot fill the memory."""
 
 
 def _logged(channels: Channels) -> Found:
@@ -101,7 +104,7 @@ def main() -> None:
     for name in misread():
         log.warn("a setting was not understood", "it is none of its choices, so the usual one is used", setting=name)
     for fault in READER.faults():
-        log.warn("a file was broken at the start", fault.kind.value, file=fault.place, at=fault.at or "", instead=fault.instead.value)
+        log.warn("a file was broken at the start", fault.kind.value, file=fault.place, at=fault.position or "", instead=fault.instead.value)
     activity = Activity(settings) if settings.activity else None
     news, runs = host_of(settings, store)
     source = Source(settings, activity, news)
@@ -115,7 +118,8 @@ def main() -> None:
     sources = Sources(
         pages=source,
         reports=reports,
-        index=Index(store, source, texts),
+        documents=Documents(texts, source),
+        index=Index(store, source, texts, settings),
         repos=activity,
         runs=runs,
         refresh=Again(settings.refresh_seconds, followed) if followed else None,
@@ -123,7 +127,16 @@ def main() -> None:
     app = create_app(settings, sources, probes(settings, source, followed, store, channels))
     where = f"{settings.host}:{settings.port}"
     log.note("the site starts", "it was asked to", where=where, repos="read" if activity else "off", host="asked" if news else "off")
-    uvicorn.run(app, host=settings.host, port=settings.port, log_config=None, log_level="warning", access_log=False, server_header=False)
+    uvicorn.run(
+        app,
+        host=settings.host,
+        port=settings.port,
+        limit_concurrency=MOST_AT_ONCE,
+        log_config=None,
+        log_level="warning",
+        access_log=False,
+        server_header=False,
+    )
     log.note("the site stops", "it was told to", where=where)
 
 

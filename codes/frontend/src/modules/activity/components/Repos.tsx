@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Rolling } from '@/components/ui/rolling'
 import { guarded } from '@/components/ui/safe'
 import { WorkTags } from '@/components/ui/work-tags'
+import { measured } from '@/lib/measured'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useOnlyWith } from '@/lib/scope'
@@ -14,15 +15,15 @@ import { useShare } from '@/modules/activity/components/Panels'
 import { fileKinds, type Row } from '@/modules/activity/lib/activity'
 
 function ReposCard({ rows }: { rows: readonly Row[] }) {
-  const { t, short, full } = useWords()
+  const { translate, short, full } = useWords()
   const share = useShare()
   const list = rows.toSorted((one, two) => two.repo.lines - one.repo.lines)
   const box = useShuffle<HTMLUListElement>(list.map(row => row.learner.id).join())
   const most = Math.max(1, ...rows.map(({ repo }) => repo.lines))
-  const kinds = fileKinds([], kind => t(`act.file.${kind}`))
+  const kinds = fileKinds([], kind => translate(`act.file.${kind}`))
   const onlyWith = useOnlyWith()
   return (
-    <Panel id="repos" wide icon="layers" title={t('act.repos')} note={t('act.repos.text')}>
+    <Panel id="repos" wide icon="layers" title={translate('act.repos')} note={translate('act.repos.text')}>
       <ul className="repo-bars" ref={box}>
         {list.map(({ learner, repo }) => (
           <li key={learner.id} data-row={learner.id}>
@@ -35,17 +36,19 @@ function ReposCard({ rows }: { rows: readonly Row[] }) {
                 <WorkTags learner={learner} linkTo={onlyWith} from="activity-size" repo />
               </div>
             </div>
-            <div className="lines" style={{ width: `${Math.max(1, (repo.lines / most) * 100)}%` }}>
+            <div className="lines pc-wide" {...measured({ breadth: Math.max(1, (repo.lines / most) * 100) })}>
               <StackBar
-                parts={fileKinds([repo], kind => t(`act.file.${kind}`))}
-                says={(part, size) => `${part.label}: ${t('act.lines.n', { n: part.value, count: full(part.value) })}, ${share(size)}`}
+                parts={fileKinds([repo], kind => translate(`act.file.${kind}`))}
+                says={(part, size) =>
+                  `${part.label}: ${translate('act.lines.n', { n: part.value, count: full(part.value) })}, ${share(size)}`
+                }
               />
             </div>
             <p>
               <b>
                 <Rolling text={short(repo.lines)} />
               </b>
-              <small>{t('act.files.n', { n: repo.files })}</small>
+              <small>{translate('act.files.n', { n: repo.files })}</small>
             </p>
           </li>
         ))}

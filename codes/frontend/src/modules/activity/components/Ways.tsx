@@ -19,28 +19,32 @@ import { waysOf } from '@/modules/activity/lib/ai'
 const HINT = 'hint'
 
 export function StrengthMark({ strength }: { strength: Strength }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <span
       className="strength"
       data-strength={strength}
-      {...callout({ title: t(`ai.strength.${strength}`), note: t(`ai.strength.${strength}.text`), hue: STRENGTH_HUE[strength] })}
+      {...callout({
+        title: translate(`ai.strength.${strength}`),
+        note: translate(`ai.strength.${strength}.text`),
+        hue: STRENGTH_HUE[strength],
+      })}
     >
-      {t(`ai.strength.${strength}`)}
+      {translate(`ai.strength.${strength}`)}
     </span>
   )
 }
 
 function StrengthKey() {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <ul className="strengths">
       {STRENGTHS.values.map(strength => (
         <li key={strength}>
           <span className="strength" data-strength={strength}>
-            {t(`ai.strength.${strength}`)}
+            {translate(`ai.strength.${strength}`)}
           </span>
-          {t(`ai.strength.${strength}.text`)}
+          {translate(`ai.strength.${strength}.text`)}
         </li>
       ))}
     </ul>
@@ -48,8 +52,8 @@ function StrengthKey() {
 }
 
 export function WayMark({ way, count }: { way: Way; count?: number }) {
-  const { t, full } = useWords()
-  const [name, amount] = [t(`ai.way.${way.key}`), count === undefined ? '' : full(count)]
+  const { translate, full } = useWords()
+  const [name, amount] = [translate(`ai.way.${way.key}`), count === undefined ? '' : full(count)]
   return (
     <li
       className="way"
@@ -57,10 +61,10 @@ export function WayMark({ way, count }: { way: Way; count?: number }) {
       {...callout({
         title: name,
         ...(amount && { value: amount }),
-        note: t(`ai.way.${way.key}.text`),
+        note: translate(`ai.way.${way.key}.text`),
         icon: way.icon,
         hue: STRENGTH_HUE[way.strength],
-        rows: [{ label: t('ai.sureness'), value: t(`ai.strength.${way.strength}`) }],
+        rows: [{ label: translate('ai.sureness'), value: translate(`ai.strength.${way.strength}`) }],
       })}
     >
       <Icon name={way.icon} />
@@ -72,7 +76,7 @@ export function WayMark({ way, count }: { way: Way; count?: number }) {
 
 /** What a repo is worked on with, in a line: the tools and models that are more than a hint, and how sure that is. */
 export function Conclusion({ activity, repo }: { activity: Activity; repo: RepoActivity }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const more = <Found extends { strength: Strength }>(found: readonly Found[]) => {
     const sure = found.filter(one => one.strength !== HINT)
     return sure.length ? sure : found
@@ -94,17 +98,17 @@ export function Conclusion({ activity, repo }: { activity: Activity; repo: RepoA
           {model.model}
         </span>
       ))}
-      {!models.length && <small>{t('ai.models.unnamed')}</small>}
+      {!models.length && <small>{translate('ai.models.unnamed')}</small>}
     </div>
   )
 }
 
 export function AiWays({ activity, rows }: { activity: Activity; rows: readonly Row[] }) {
-  const { t, full } = useWords()
+  const { translate, full } = useWords()
   const onlyWith = useOnlyWith()
   const box = useShuffle<HTMLUListElement>(rows.map(row => row.learner.id).join())
   return (
-    <Panel id="ai-ways" wide icon="search" title={t('ai.ways')} note={t('ai.ways.text', { n: activity.ways.length })}>
+    <Panel id="ai-ways" wide icon="search" title={translate('ai.ways')} note={translate('ai.ways.text', { n: activity.ways.length })}>
       <StrengthKey />
       <ul className="way-rows" ref={box}>
         {rows.map(({ learner, repo }) => {
@@ -122,7 +126,7 @@ export function AiWays({ activity, rows }: { activity: Activity; rows: readonly 
                 <p>
                   {repo.surest && <StrengthMark strength={repo.surest} />}
                   <small>
-                    <Rolling text={t('ai.ways.n', { a: full(found.length), b: full(activity.ways.length) })} />
+                    <Rolling text={translate('ai.ways.n', { a: full(found.length), b: full(activity.ways.length) })} />
                   </small>
                 </p>
               </div>

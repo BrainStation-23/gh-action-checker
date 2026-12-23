@@ -9,6 +9,7 @@ import { ProjectTag } from '@/components/ui/work-tags'
 import { ask } from '@/lib/api'
 import type { Learner, Module } from '@/lib/dto'
 import { COMMIT_HUE, COMMIT_ICON } from '@/lib/enums'
+import { measured } from '@/lib/measured'
 import { itemIcon, nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useShuffle } from '@/lib/shuffle'
@@ -20,12 +21,12 @@ import { lostBy } from '@/modules/home/lib/tiles'
 const [LOST, ROWS] = [7, 6]
 
 function BlockersCard({ module }: { module: Module }) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const list = lostBy(module, LOST)
   const box = useShuffle<HTMLOListElement>(list.map(({ item }) => item.key).join())
   if (!list.length) return null
   return (
-    <Panel icon="flag" title={t('home.blockers')} note={t('home.blockers.text')}>
+    <Panel icon="flag" title={translate('home.blockers')} note={translate('home.blockers.text')}>
       <ol className="blockers" ref={box}>
         {list.map(({ item, share }) => (
           <li key={item.key} data-row={item.key}>
@@ -35,7 +36,7 @@ function BlockersCard({ module }: { module: Module }) {
               <span>
                 <Rolling text={`${num(share * 100)}%`} />
               </span>
-              <i className="thin" style={{ '--v': share }} />
+              <i className="thin" {...measured({ v: share })} />
             </Link>
           </li>
         ))}
@@ -46,7 +47,7 @@ function BlockersCard({ module }: { module: Module }) {
 export const Blockers = guarded({ id: 'blockers', icon: 'flag', title: 'home.blockers' }, BlockersCard)
 
 export function Pushes({ learners }: { learners: readonly Learner[] }) {
-  const { t, lang, ago, full } = useWords()
+  const { translate, lang, ago, full } = useWords()
   const activity = use(ask('activity', lang))
   const list = learners
     .flatMap(learner => {
@@ -59,9 +60,9 @@ export function Pushes({ learners }: { learners: readonly Learner[] }) {
   const box = useShuffle<HTMLOListElement>(list.map(({ learner, commit }) => `${learner.id}${commit[0]}`).join())
   if (!list.length) return null
   return (
-    <Panel icon="commit" title={t('home.pushes')} note={t('home.pushes.text')}>
+    <Panel icon="commit" title={translate('home.pushes')} note={translate('home.pushes.text')}>
       <ol className="pushes" ref={box}>
-        {list.map(({ learner, commit: [sha, at, kind, , added, removed, files] }) => (
+        {list.map(({ learner, commit: [sha, time, kind, , added, removed, files] }) => (
           <li key={`${learner.id}${sha}`} data-row={`${learner.id}${sha}`}>
             <Link href={`/learner/${learner.id}?tab=commits&commit=${sha}`} data-testid={`home-push-${sha}`}>
               <Avatar name={learner.name} repo={learner.repo} />
@@ -69,23 +70,23 @@ export function Pushes({ learners }: { learners: readonly Learner[] }) {
                 <b>{nameParts(learner.name).name}</b>
                 <small>
                   <ProjectTag learner={learner} />
-                  <span className="chip" style={{ '--b': COMMIT_HUE[kind] }}>
+                  <span className={`chip ${COMMIT_HUE[kind]}`}>
                     <Icon name={COMMIT_ICON[kind]} />
-                    {t(`act.kind.${kind}`)}
+                    {translate(`act.kind.${kind}`)}
                   </span>
                   <span className="with-icon">
                     <Icon name="files" />
-                    {t('files.n', { n: files })}
+                    {translate('files.n', { n: files })}
                   </span>
                 </small>
               </span>
               <span className="lines">
-                <b aria-label={t('act.updown', { up: added, down: removed })}>
+                <b aria-label={translate('act.updown', { up: added, down: removed })}>
                   <i>+{full(added)}</i> <i>−{full(removed)}</i>
                 </b>
-                <time className="with-icon" dateTime={at}>
+                <time className="with-icon" dateTime={time}>
                   <Icon name="clock" />
-                  {ago(at)}
+                  {ago(time)}
                 </time>
               </span>
             </Link>

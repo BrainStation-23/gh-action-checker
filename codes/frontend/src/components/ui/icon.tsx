@@ -5,6 +5,7 @@ import type { Status } from '@/lib/dto'
 import type { Part } from '@/lib/dto'
 import { keyOf, partIcon } from '@/lib/results'
 import { useWords } from '@/lib/words'
+import { measured } from '@/lib/measured'
 
 const INKED = '/logos/mono/'
 
@@ -16,7 +17,8 @@ interface IconProps {
 }
 /** A line of the sprite, or a picture when the name is a path. A logo of one colour wears the text's own. */
 export function Icon({ name, className = '', now = false }: IconProps) {
-  if (name.startsWith(INKED)) return <span className={`i inked ${className}`} style={{ '--logo': `url("${name}")` }} aria-hidden="true" />
+  if (name.startsWith(INKED))
+    return <span className={`i inked ${className}`} {...measured({ logo: `url("${name}")` })} aria-hidden="true" />
   if (name.startsWith('/')) return <Picture src={name} className={className} now={now} />
   return (
     <svg className={`i ${className}`} data-i={name} aria-hidden="true">

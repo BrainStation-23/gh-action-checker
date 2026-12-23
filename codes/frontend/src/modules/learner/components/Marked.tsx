@@ -12,14 +12,14 @@ import type { TabProps } from '@/modules/learner/components/kit'
 const SHORT = 7
 
 export function Marked({ learner, href }: Pick<TabProps, 'learner' | 'href'>) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const { branch, folder, commit } = learner
   const sameProject = { module: moduleKeyOf(learner.id), project: projectKey(learner) }
   return (
     <div className="work-tags large marks-for">
       <span className="with-icon">
         <Icon name="medal" />
-        {t('marked.for')}
+        {translate('marked.for')}
       </span>
       <ProjectTag learner={learner} href={withQuery('/results', new URLSearchParams(), sameProject)} testid="learner-project" />
       <GitRef>
@@ -27,7 +27,7 @@ export function Marked({ learner, href }: Pick<TabProps, 'learner' | 'href'>) {
         {folder && (
           <Tag
             icon="folder"
-            title={t('place.folder')}
+            title={translate('place.folder')}
             name={folder}
             href={href({ tab: 'code', path: '.', ref: '' })}
             testid="learner-folder"
@@ -38,7 +38,7 @@ export function Marked({ learner, href }: Pick<TabProps, 'learner' | 'href'>) {
         {commit && (
           <Tag
             icon="commit"
-            title={t('place.commit')}
+            title={translate('place.commit')}
             name={commit}
             href={href({ tab: 'commits', commit, ref: '' })}
             testid="learner-commit"

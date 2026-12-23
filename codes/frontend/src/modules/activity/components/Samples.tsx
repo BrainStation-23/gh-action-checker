@@ -1,10 +1,9 @@
 // Where something was found, as links into the repo: a commit, a branch, or a file at the commit that was read.
+import type { Href } from '@/modules/activity/lib/props'
 import { Link } from '@/lib/router'
 import type { RepoActivity } from '@/lib/dto'
 import type { SampleKind } from '@/lib/enums.generated'
 import { endsOf } from '@/modules/activity/lib/ai'
-
-export type Href = (changes: Record<string, string>) => string
 
 const SHORT = 7
 const AT_LINE = /^(.*):(\d+)$/
@@ -25,7 +24,7 @@ export function Samples({
   href: Href
 }) {
   const names = endsOf(samples)
-  return samples.map((sample, at) => {
+  return samples.map((sample, index) => {
     if (gives === 'commit')
       return (
         <Link key={sample} href={href({ tab: 'commits', commit: sample })}>
@@ -41,7 +40,7 @@ export function Samples({
     const [, path = sample, line = ''] = AT_LINE.exec(sample) ?? []
     return (
       <Link key={sample} href={href(fileAt(repo, path, line))} data-tip={sample}>
-        <code>{names[at]}</code>
+        <code>{names[index]}</code>
       </Link>
     )
   })

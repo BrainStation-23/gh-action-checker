@@ -19,13 +19,13 @@ import { SettingsList } from '@/modules/api/components/SettingsList'
 const PHONE = '(max-width: 860px)'
 
 function Listed() {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const { query } = useRoute()
   const { endpoints, settings, headers, collections } = use(askApi(lang))
   const [find, setFind] = useState('')
   const wanted = useDeferredValue(find.trim())
-  const at = query.get('at') ?? ''
-  const open = endpoints.find(one => one.key === at) ?? endpoints.find(one => one.tag === API_PART[0])
+  const chosen = query.get('at') ?? ''
+  const open = endpoints.find(one => one.key === chosen) ?? endpoints.find(one => one.tag === API_PART[0])
   const found = endpoints.filter(one =>
     hasAll(
       wanted,
@@ -40,20 +40,20 @@ function Listed() {
   const set = settings.filter(one => hasAll(wanted, one.name, one.text))
   /* on a phone the chosen address takes the place of the list */
   useEffect(() => {
-    if (at && matchMedia(PHONE).matches) window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [at])
+    if (chosen && matchMedia(PHONE).matches) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [chosen])
   return (
-    <main className="wrap api" id="page" data-open={at ? '' : undefined}>
-      <PageHead icon="api" title={t('api.title')} lede={t('api.lede')}>
+    <main className="wrap api" id="page" data-open={chosen ? '' : undefined}>
+      <PageHead icon="api" title={translate('api.title')} lede={translate('api.lede')}>
         <Quiet id="api-take">
           <Downloads collections={collections} />
         </Quiet>
       </PageHead>
-      <Safe id="api-now" icon="pulse" title={t('api.now')} look="line">
+      <Safe id="api-now" icon="pulse" title={translate('api.now')} look="line">
         <Now />
       </Safe>
       <div className="api-grid">
-        <Safe id="api-list" icon="list" title={t('api.all')}>
+        <Safe id="api-list" icon="list" title={translate('api.all')}>
           <Addresses found={found} settings={set.length} open={open?.key ?? ''} find={find} onFind={setFind} />
         </Safe>
         {open && (
@@ -63,7 +63,7 @@ function Listed() {
         )}
       </div>
       {set.length > 0 && (
-        <Safe id="api-settings" icon="sliders" title={t('api.settings')}>
+        <Safe id="api-settings" icon="sliders" title={translate('api.settings')}>
           <SettingsList list={set} />
         </Safe>
       )}
@@ -72,12 +72,12 @@ function Listed() {
 }
 
 export default function Api() {
-  const { t, site } = useWords()
-  useTitle(`${t('nav.api')} · ${t('app')}`)
+  const { translate, site } = useWords()
+  useTitle(`${translate('nav.api')} · ${translate('app')}`)
   if (site.api) return <Listed />
   return (
     <main className="wrap" id="page">
-      <Empty icon="api" title={t('api.off.page')} />
+      <Empty icon="api" title={translate('api.off.page')} />
     </main>
   )
 }

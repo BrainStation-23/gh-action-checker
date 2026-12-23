@@ -14,7 +14,7 @@ from app.modules.activity.logs import DAY, pattern
 
 BOX: Final = re.compile(r"^(\s*)[-*+]\s+\[(.)\]\s+(.*)$")
 BOX_WORDS: Final = r"[-*+] \[.\]"
-NAME_ENDS: Final = re.compile(r"\s+[—–-]\s+|\s*\(|\s*:\s*$")
+NAME_ENDS: Final = re.compile(r"(?:\s[—–-]\s|\(|:\s*$)")
 MARKUP: Final = re.compile(r"[*`_]{1,3}")
 PHASE_FIRST: Final = re.compile(r"^(\w+)\s*[—–:-]\s*(\S.*)$")
 MOST_STAGES: Final = 60
@@ -90,8 +90,8 @@ def _boxed(text: str, rules: StageRules) -> Iterator[Stage]:
         said = found.group(3)
         marked = rules.marks.get(found.group(2).lower(), StageState.OPEN)
         state = rules.state(said, marked)
-        if marked is StageState.DONE or state is StageState.DONE:
-            state = StageState.SKIPPED if state is StageState.SKIPPED else marked
+        if StageState.DONE in (marked, state) and state is not StageState.SKIPPED:
+            state = marked
         day = DAY.search(said) if state is StageState.DONE else None
         yield Stage(_name(said), state, phase, day.group() if day else "")
 
@@ -112,8 +112,8 @@ def _in_table(text: str, rules: StageRules) -> Iterator[Stage]:
 
 
 def _head(cells: Sequence[str], rules: StageRules) -> tuple[int, int] | None:
-    stage = next((at for at, cell in enumerate(cells) if rules.stage.search(cell)), None)
-    status = next((at for at, cell in enumerate(cells) if rules.status.search(cell)), None)
+    stage = next((index for index, cell in enumerate(cells) if rules.stage.search(cell)), None)
+    status = next((index for index, cell in enumerate(cells) if rules.status.search(cell)), None)
     return None if stage is None or status is None or stage == status else (stage, status)
 
 

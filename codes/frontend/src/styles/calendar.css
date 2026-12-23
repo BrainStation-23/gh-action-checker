@@ -203,7 +203,7 @@
   transition: border-color 160ms;
 }
 .day-end[data-next] {
-  border-color: var(--accent);
+  border-color: var(--edge-on);
 }
 .day-end p {
   color: var(--ink-3);

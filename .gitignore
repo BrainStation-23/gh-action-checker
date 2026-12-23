@@ -94,6 +94,7 @@ npm-debug.log*
 .vite/
 .eslintcache
 *.tsbuildinfo
+/tools/answers/answers.generated.ts
 playwright-report/
 test-results/
 .lighthouseci/

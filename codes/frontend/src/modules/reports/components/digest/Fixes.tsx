@@ -3,14 +3,15 @@ import { Coded } from '@/components/ui/coded'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import type { DigestPart } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
-import { at, markHue } from '@/modules/reports/lib/digest'
+import { percentOf, markHue } from '@/modules/reports/lib/digest'
 
 export function Fixes({ part }: { part: DigestPart }) {
   return (
     <ol className="fixes">
       {part.marks.map((mark, place) => (
-        <li key={mark.key} style={{ '--b': markHue(mark), '--i': place }}>
+        <li key={mark.key} className={markHue(mark)} {...measured({ i: place })}>
           <header>
             <span className="hue">
               <Icon name={mark.icon ?? 'tag'} />
@@ -20,7 +21,7 @@ export function Fixes({ part }: { part: DigestPart }) {
               <Rolling text={mark.note ?? ''} />
             </b>
             <span className="fix-track">
-              <i style={{ width: at(mark.value) }} data-point />
+              <i className="pc-wide" {...measured({ breadth: percentOf(mark.value) })} data-point />
             </span>
             <small>{mark.text}</small>
           </header>

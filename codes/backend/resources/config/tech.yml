@@ -17,16 +17,16 @@ manifests:
   npm: { files: '(^|/)package\.json$', lists: [dependencies, devDependencies, peerDependencies, optionalDependencies] }
   composer: { files: '(^|/)composer\.json$', lists: [require, require-dev] }
   deno: { files: '(^|/)(deno|import_map)\.jsonc?$', names: '"(?:npm|jsr):/?(@?[\w.-]+(?:/[\w.-]+)?)' }
-  python: { files: '(^|/)(requirements[\w.-]*\.txt|requirements/[\w.-]+\.txt|pyproject\.toml|Pipfile|setup\.(py|cfg)|environment\.ya?ml)$', names: '(?:^\s*(?:-\s+)?["'']?|[\[,(]\s*["''])([A-Za-z][\w.-]*)(?:\[[\w,\s-]*\])?\s*(?:[=<>~!^;"'',@]|$)' }
+  python: { files: '(^|/)(requirements[\w.-]*\.txt|requirements/[\w.-]+\.txt|pyproject\.toml|Pipfile|setup\.(py|cfg)|environment\.ya?ml)$', names: '(?:^[^\S\n]*(?:-[^\S\n]+)?["'']?|[\[,(]\s*["''])([A-Za-z][\w.-]*)(?:\[[\w,\s-]*\])?\s*(?:[=<>~!^;"'',@]|$)' }
   nuget: { files: '\.(cs|fs|vb)proj$|(^|/)(Directory\.Packages\.props|packages\.config)$', names: '<Package(?:Reference|Version)\s[^>]*?Include="([^"]+)"|<package\s[^>]*?id="([^"]+)"' }
   jvm: { files: '(^|/)(pom\.xml|build\.gradle(\.kts)?|libs\.versions\.toml)$', names: '<artifactId>\s*([\w.-]+)|["''][\w.-]+:([\w.-]+)(?::[^"'']*)?["'']|\bname\s*=\s*"([\w.-]+)"' }
   sbt: { files: '\.sbt$', names: '%{1,3}\s*"([\w.-]+)"\s*%' }
-  ruby: { files: '(^|/)Gemfile$|\.gemspec$', names: '^\s*(?:gem|\w+\.add_(?:\w+_)?dependency)\s*\(?\s*["'']([\w.-]+)["'']' }
-  go: { files: '(^|/)go\.mod$', names: '^\s*(?:require\s+)?([\w.-]+\.\w+/[\w./-]+?)(?:/v\d+)?\s+v\d' }
-  rust: { files: '(^|/)Cargo\.toml$', names: '^\s*([A-Za-z][\w-]*)(?:\.workspace)?\s*=|^\s*\[(?:[\w.-]+\.)?dependencies\.([\w-]+)\]' }
-  dart: { files: '(^|/)pubspec\.yaml$', names: '^\s{2,}([a-z_]\w*)\s*:' }
+  ruby: { files: '(^|/)Gemfile$|\.gemspec$', names: '^[^\S\n]*(?:gem|\w+\.add_(?:\w+_)?dependency)\s*\(?\s*["'']([\w.-]+)["'']' }
+  go: { files: '(^|/)go\.mod$', names: '^[^\S\n]*(?:require\s+)?([\w.-]+\.\w+/[\w./-]+?)(?:/v\d+)?\s+v\d' }
+  rust: { files: '(^|/)Cargo\.toml$', names: '^[^\S\n]*([A-Za-z][\w-]*)(?:\.workspace)?\s*=|^[^\S\n]*\[(?:[\w.-]+\.)?dependencies\.([\w-]+)\]' }
+  dart: { files: '(^|/)pubspec\.yaml$', names: '^[^\S\n]{2,}([a-z_]\w*)\s*:' }
   elixir: { files: '(^|/)mix\.exs$', names: '\{\s*:(\w+)\s*,' }
-  swift: { files: '(^|/)(Package\.swift|Podfile)$', names: '\.package\s*\([^)]*?url:\s*"[^"]*?/([\w.-]+?)(?:\.git)?"|^\s*pod\s+["'']([\w.+-]+)' }
+  swift: { files: '(^|/)(Package\.swift|Podfile)$', names: '\.package\s*\([^)]{0,200}?url:\s*"[^"\n]{0,300}?/([\w.-]+?)(?:\.git)?"|^[^\S\n]*pod\s+["'']([\w.+-]+)' }
 # Files only a tool writes; they are not counted as the repo's own, and still show the tool.
 locks: '^(?!(.*/)?(node_modules|vendor)/)(.*/)?(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|uv\.lock|poetry\.lock|composer\.lock)$'
 # Files read for container images.
@@ -42,7 +42,7 @@ tech:
   node: { name: Node.js, bn: নোড জেএস, kind: framework, files: '(^|/)package\.json$', images: 'node' }
   static: { name: HTML and CSS, bn: এইচটিএমএল ও সিএসএস, kind: framework }  # no proof of its own: the learner names it as a stack
   react: { name: React, bn: রিঅ্যাক্ট, kind: framework, packages: 'react' }
-  react-native: { name: React Native, bn: রিঅ্যাক্ট নেটিভ, kind: framework, packages: 'react-native' }
+  react-native: { name: React Native, bn: রিঅ্যাক্ট নেটিভ, kind: framework, mono: true, packages: 'react-native' }
   expo: { name: Expo, bn: এক্সপো, kind: framework, mono: true, packages: 'expo' }
   nextjs: { name: Next.js, bn: নেক্সট জেএস, kind: framework, mono: true, packages: 'next' }
   angular: { name: Angular, bn: অ্যাঙ্গুলার, kind: framework, packages: '@angular/core' }
@@ -136,10 +136,10 @@ tech:
   ktor: { name: Ktor, bn: কেটর, kind: framework, packages: 'ktor-.*' }
   vertx: { name: Vert.x, bn: ভার্ট এক্স, kind: framework, packages: 'vertx-.*' }
   gin: { name: Gin, bn: জিন, kind: framework, packages: 'github\.com/gin-gonic/gin' }
-  fiber: { name: Fiber, bn: ফাইবার, kind: framework, icon: /logos/go.svg, packages: 'github\.com/gofiber/fiber' }
-  echo: { name: Echo, bn: ইকো, kind: framework, icon: /logos/go.svg, packages: 'github\.com/labstack/echo' }
+  fiber: { name: Fiber, bn: ফাইবার, kind: framework, mono: true, packages: 'github\.com/gofiber/fiber' }
+  echo: { name: Echo, bn: ইকো, kind: framework, mono: true, packages: 'github\.com/labstack/echo' }
   actix: { name: Actix, bn: অ্যাকটিক্স, kind: framework, mono: true, packages: 'actix-web' }
-  axum: { name: Axum, bn: অ্যাক্সাম, kind: framework, icon: /logos/mono/rust.svg, packages: 'axum' }
+  axum: { name: Axum, bn: অ্যাক্সাম, kind: framework, mono: true, packages: 'axum' }
   rocket: { name: Rocket, bn: রকেট, kind: framework, packages: 'rocket' }
   tokio: { name: Tokio, bn: টোকিও, kind: framework, mono: true, packages: 'tokio' }
   hugo: { name: Hugo, bn: হিউগো, kind: framework, files: '(^|/)hugo\.(toml|ya?ml)$' }
@@ -173,7 +173,7 @@ tech:
   styledcomponents: { name: styled-components, bn: স্টাইলড কম্পোনেন্টস, kind: library, packages: 'styled-components' }
   motion: { name: Motion, bn: মোশন, kind: library, packages: 'framer-motion|motion' }
   redux: { name: Redux, bn: রিডাক্স, kind: library, packages: 'redux|@reduxjs/toolkit|react-redux' }
-  zustand: { name: Zustand, bn: জুস্টান্ড, kind: library, icon: database, packages: 'zustand' }
+  zustand: { name: Zustand, bn: জুস্টান্ড, kind: library, mono: true, packages: 'zustand' }
   mobx: { name: MobX, bn: মবএক্স, kind: library, packages: 'mobx(-.*)?' }
   ngrx: { name: NgRx, bn: এনজিআরএক্স, kind: library, packages: '@ngrx/.*' }
   rxjs: { name: RxJS, bn: আরএক্স জেএস, kind: library, packages: 'rxjs' }
@@ -191,7 +191,7 @@ tech:
   trpc: { name: tRPC, bn: টিআরপিসি, kind: library, packages: '@trpc/.*' }
   grpc: { name: gRPC, bn: জিআরপিসি, kind: library, mono: true, packages: '@grpc/.*|grpcio(-tools)?|grpc\..*|google\.golang\.org/grpc|tonic', files: '\.proto$' }
   socketio: { name: Socket.IO, bn: সকেট আইও, kind: library, mono: true, packages: 'socket\.io(-client)?|@nestjs/platform-socket\.io|python-socketio|flask-socketio' }
-  signalr: { name: SignalR, bn: সিগন্যালআর, kind: library, icon: activity, packages: '@microsoft/signalr|microsoft\.aspnetcore\.signalr.*' }
+  signalr: { name: SignalR, bn: সিগন্যালআর, kind: library, mono: true, packages: '@microsoft/signalr|microsoft\.aspnetcore\.signalr.*' }
   threejs: { name: Three.js, bn: থ্রি জেএস, kind: library, mono: true, packages: 'three|@react-three/.*' }
   d3: { name: D3, bn: ডি থ্রি, kind: library, packages: 'd3(-.*)?' }
   chartjs: { name: Chart.js, bn: চার্ট জেএস, kind: library, packages: 'chart\.js|react-chartjs-2|ng2-charts|vue-chartjs' }
@@ -202,7 +202,7 @@ tech:
   filament: { name: Filament, bn: ফিলামেন্ট, kind: library, packages: 'filament/filament' }
   hotwire: { name: Hotwire, bn: হটওয়্যার, kind: library, mono: true, packages: 'turbo-rails|stimulus-rails|@hotwired/.*' }
   thymeleaf: { name: Thymeleaf, bn: থাইমলিফ, kind: library, packages: '(spring-boot-starter-)?thymeleaf.*' }
-  drf: { name: Django REST Framework, bn: জ্যাঙ্গো রেস্ট ফ্রেমওয়ার্ক, kind: library, icon: /logos/django.svg, packages: 'djangorestframework(-.*)?' }
+  drf: { name: Django REST Framework, bn: জ্যাঙ্গো রেস্ট ফ্রেমওয়ার্ক, kind: library, mono: true, packages: 'djangorestframework(-.*)?' }
   auth0: { name: Auth0, bn: অথ জিরো, kind: library, packages: 'auth0(-.*)?|@auth0/.*' }
   keycloak: { name: Keycloak, bn: কিক্লোক, kind: library, mono: true, packages: 'keycloak-.*', images: '(.*/)?keycloak' }
   stripe: { name: Stripe, bn: স্ট্রাইপ, kind: library, packages: 'stripe(\.net)?|@stripe/.*|stripe/stripe-php' }
@@ -211,14 +211,14 @@ tech:
   postgresql: { name: PostgreSQL, bn: পোস্টগ্রেএসকিউএল, kind: data, packages: 'pg|psycopg(2|2-binary|-binary)?|asyncpg|npgsql(\..*)?|postgresql', images: '(.*/)?(postgres|postgis)', said: 'postgres(ql)?(\+\w+)?://|provider\s*=\s*"postgresql"|django\.db\.backends\.postgresql|jdbc:postgresql' }
   mysql: { name: MySQL, bn: মাইএসকিউএল, kind: data, mono: true, packages: 'mysql2?|mysqlclient|pymysql|pomelo\.entityframeworkcore\.mysql|mysql-connector-.*', images: '(.*/)?mysql', said: 'mysql(\+\w+)?://|provider\s*=\s*"mysql"|django\.db\.backends\.mysql|jdbc:mysql|DB_CONNECTION=mysql' }
   mariadb: { name: MariaDB, bn: মারিয়াডিবি, kind: data, mono: true, packages: 'mariadb', images: '(.*/)?mariadb' }
-  sqlserver: { name: SQL Server, bn: এসকিউএল সার্ভার, kind: data, icon: database, packages: 'microsoft\.entityframeworkcore\.sqlserver|microsoft\.data\.sqlclient|mssql|tedious|pyodbc', images: 'mcr\.microsoft\.com/mssql/.*' }
+  sqlserver: { name: SQL Server, bn: এসকিউএল সার্ভার, kind: data, packages: 'microsoft\.entityframeworkcore\.sqlserver|microsoft\.data\.sqlclient|mssql|tedious|pyodbc', images: 'mcr\.microsoft\.com/mssql/.*' }
   sqlite: { name: SQLite, bn: এসকিউলাইট, kind: data, mono: true, packages: 'better-sqlite3|sqlite3?|microsoft\.entityframeworkcore\.sqlite', said: 'sqlite(\+\w+)?://|provider\s*=\s*"sqlite"|django\.db\.backends\.sqlite3|DB_CONNECTION=sqlite' }
   mongodb: { name: MongoDB, bn: মঙ্গোডিবি, kind: data, packages: 'mongodb|mongoose|pymongo|mongodb\.driver', images: '(.*/)?mongo', said: 'mongodb(\+srv)?://' }
   redis: { name: Redis, bn: রেডিস, kind: data, packages: 'ioredis|redis|stackexchange\.redis|predis/predis', images: '(.*/)?(redis|valkey)([-/].*)?', said: 'rediss?://' }
   prisma: { name: Prisma, bn: প্রিজমা, kind: data, mono: true, packages: 'prisma|@prisma/client', files: '(^|/)schema\.prisma$' }
   typeorm: { name: TypeORM, bn: টাইপওআরএম, kind: data, packages: 'typeorm' }
   sequelize: { name: Sequelize, bn: সিকুয়েলাইজ, kind: data, packages: 'sequelize' }
-  efcore: { name: EF Core, bn: ইএফ কোর, kind: data, icon: database, packages: 'microsoft\.entityframeworkcore(\..*)?' }
+  efcore: { name: EF Core, bn: ইএফ কোর, kind: data, packages: 'microsoft\.entityframeworkcore(\..*)?' }
   hibernate: { name: Hibernate, bn: হাইবারনেট, kind: data, packages: 'hibernate-.*|spring-boot-starter-data-jpa' }
   oracle: { name: Oracle Database, bn: ওরাকল ডেটাবেস, kind: data, packages: 'oracledb|cx[-_]oracle|oracle\.(manageddataaccess|entityframeworkcore).*|ojdbc\d*', images: '(.*/)?oracle(-xe|-free)?(/.*)?|gvenzl/oracle-.*', said: 'jdbc:oracle|django\.db\.backends\.oracle' }
   cockroachdb: { name: CockroachDB, bn: ককরোচডিবি, kind: data, images: 'cockroachdb/.*' }
@@ -257,8 +257,8 @@ tech:
   knex: { name: Knex, bn: নেক্স, kind: data, packages: 'knex|objection' }
   sqlalchemy: { name: SQLAlchemy, bn: এসকিউএল অ্যালকেমি, kind: data, packages: '(flask-)?sqlalchemy|sqlmodel|alembic' }
   doctrine: { name: Doctrine, bn: ডকট্রিন, kind: data, packages: 'doctrine/(orm|dbal|doctrine-bundle)' }
-  gorm: { name: GORM, bn: জিওআরএম, kind: data, icon: /logos/go.svg, packages: 'gorm\.io/gorm' }
-  dapper: { name: Dapper, bn: ড্যাপার, kind: data, icon: /logos/dotnet.svg, packages: 'dapper(\..*)?' }
+  gorm: { name: GORM, bn: জিওআরএম, kind: data, mono: true, packages: 'gorm\.io/gorm' }
+  dapper: { name: Dapper, bn: ড্যাপার, kind: data, mono: true, packages: 'dapper(\..*)?' }
   hasura: { name: Hasura, bn: হাসুরা, kind: data, images: 'hasura/graphql-engine.*' }
   flyway: { name: Flyway, bn: ফ্লাইওয়ে, kind: data, packages: 'flyway-.*', files: '(^|/)db/migration/V[\d_.]+__.*\.sql$' }
   liquibase: { name: Liquibase, bn: লিকুইবেস, kind: data, packages: 'liquibase-.*' }
@@ -299,7 +299,7 @@ tech:
   github-actions: { name: GitHub Actions, bn: গিটহাব অ্যাকশনস, kind: delivery, files: '^\.github/workflows/[^/]+\.ya?ml$' }
   gitlab: { name: GitLab CI, bn: গিটল্যাব সিআই, kind: delivery, files: '^\.gitlab-ci\.yml$' }
   bash: { name: Shell scripts, bn: শেল স্ক্রিপ্ট, kind: delivery, mono: true, files: '\.(sh|bash|zsh)$' }
-  make: { name: Make, bn: মেক, kind: delivery, icon: b-make, files: '(^|/)Makefile[\w.-]*$' }
+  make: { name: Make, bn: মেক, kind: delivery, mono: true, files: '(^|/)Makefile[\w.-]*$' }
   vite: { name: Vite, bn: ভিট, kind: delivery, packages: 'vite' }
   helm: { name: Helm, bn: হেলম, kind: delivery, files: '(^|/)(Chart|helmfile)\.yaml$' }
   podman: { name: Podman, bn: পডম্যান, kind: delivery, files: '(^|/)Containerfile$', images: 'quay\.io/podman/.*' }
@@ -332,17 +332,17 @@ tech:
   traefik: { name: Traefik, bn: ট্রেফিক, kind: delivery, images: '(.*/)?traefik', files: '(^|/)traefik[\w.-]*\.(ya?ml|toml)$' }
   caddy: { name: Caddy, bn: ক্যাডি, kind: delivery, images: '(.*/)?caddy', files: '(^|/)Caddyfile$' }
   apache: { name: Apache, bn: অ্যাপাচি, kind: delivery, images: '(.*/)?httpd', files: '(^|/)(\.htaccess|httpd\.conf)$' }
-  haproxy: { name: HAProxy, bn: এইচএ প্রক্সি, kind: delivery, icon: server, images: '(.*/)?haproxy', files: '(^|/)haproxy\.cfg$' }
+  haproxy: { name: HAProxy, bn: এইচএ প্রক্সি, kind: delivery, mono: true, images: '(.*/)?haproxy', files: '(^|/)haproxy\.cfg$' }
   envoy: { name: Envoy, bn: এনভয়, kind: delivery, images: 'envoyproxy/.*' }
   tomcat: { name: Tomcat, bn: টমক্যাট, kind: delivery, mono: true, images: '(.*/)?tomcat' }
-  uvicorn: { name: Uvicorn, bn: ইউভিকর্ন, kind: delivery, icon: rocket, packages: 'uvicorn' }
+  uvicorn: { name: Uvicorn, bn: ইউভিকর্ন, kind: delivery, mono: true, packages: 'uvicorn' }
   pm2: { name: PM2, bn: পিএম২, kind: delivery, packages: 'pm2', files: '(^|/)ecosystem\.config\.[cm]?js$' }
   nodemon: { name: nodemon, bn: নোডমন, kind: delivery, packages: 'nodemon' }
   nats: { name: NATS, bn: ন্যাটস, kind: delivery, packages: 'nats(-py|\.net|\.client)?|@nats-io/.*|github\.com/nats-io/nats\.go', images: 'nats' }
   pulsar: { name: Apache Pulsar, bn: অ্যাপাচি পালসার, kind: delivery, packages: 'pulsar-client', images: 'apachepulsar/.*' }
   mqtt: { name: MQTT, bn: এমকিউটিটি, kind: delivery, packages: 'mqtt|paho-mqtt|mqttnet|asyncio-mqtt', images: '(eclipse-mosquitto|emqx(/.*)?)' }
-  bullmq: { name: BullMQ, bn: বুলএমকিউ, kind: delivery, icon: rows, packages: 'bull(mq)?|@nestjs/bull(mq)?' }
-  hangfire: { name: Hangfire, bn: হ্যাংফায়ার, kind: delivery, icon: timer, packages: 'hangfire(\..*)?' }
+  bullmq: { name: BullMQ, bn: বুলএমকিউ, kind: delivery, mono: true, packages: 'bull(mq)?|@nestjs/bull(mq)?' }
+  hangfire: { name: Hangfire, bn: হ্যাংফায়ার, kind: delivery, mono: true, packages: 'hangfire(\..*)?' }
   sidekiq: { name: Sidekiq, bn: সাইডকিক, kind: delivery, packages: 'sidekiq' }
   temporal: { name: Temporal, bn: টেম্পোরাল, kind: delivery, mono: true, packages: '@temporalio/.*|temporalio', images: 'temporalio/.*' }
   prometheus: { name: Prometheus, bn: প্রমিথিউস, kind: delivery, packages: 'prom-client|prometheus[-_]client|prometheus-net(\..*)?|micrometer-registry-prometheus', images: 'prom/.*', files: '(^|/)prometheus\.ya?ml$' }
@@ -362,7 +362,7 @@ tech:
   npm: { name: npm, bn: এনপিএম, kind: delivery, files: '(^|/)(package-lock\.json|npm-shrinkwrap\.json|\.npmrc)$' }
   yarn: { name: Yarn, bn: ইয়ার্ন, kind: delivery, files: '(^|/)(yarn\.lock|\.yarnrc(\.yml)?)$' }
   pnpm: { name: pnpm, bn: পিএনপিএম, kind: delivery, files: '(^|/)pnpm-(lock|workspace)\.yaml$' }
-  composer: { name: Composer, bn: কম্পোজার, kind: delivery, icon: /logos/php.svg, files: '(^|/)composer\.lock$', images: 'composer' }
+  composer: { name: Composer, bn: কম্পোজার, kind: delivery, mono: true, files: '(^|/)composer\.lock$', images: 'composer' }
   poetry: { name: Poetry, bn: পোয়েট্রি, kind: delivery, files: '(^|/)poetry\.lock$', packages: 'poetry(-core)?' }
   uv: { name: uv, bn: ইউভি, kind: delivery, files: '(^|/)uv\.(lock|toml)$', images: '(.*/)?astral-sh/uv' }
   nuget: { name: NuGet, bn: নুগেট, kind: delivery, files: '(^|/)(nuget\.config|packages\.config|Directory\.Packages\.props)$' }
@@ -385,7 +385,7 @@ tech:
   karma: { name: Karma, bn: কারমা, kind: tests, packages: 'karma' }
   jasmine: { name: Jasmine, bn: জ্যাসমিন, kind: tests, packages: 'jasmine-core' }
   pytest: { name: pytest, bn: পাইটেস্ট, kind: tests, packages: 'pytest' }
-  xunit: { name: xUnit, bn: এক্সইউনিট, kind: tests, icon: it-test, packages: 'xunit(\.v3)?' }
+  xunit: { name: xUnit, bn: এক্সইউনিট, kind: tests, mono: true, packages: 'xunit(\.v3)?' }
   junit: { name: JUnit, bn: জেইউনিট, kind: tests, packages: 'junit.*|spring-boot-starter-test' }
   mocha: { name: Mocha, bn: মোকা, kind: tests, packages: 'mocha' }
   chai: { name: Chai, bn: চাই, kind: tests, packages: 'chai' }
@@ -398,13 +398,13 @@ tech:
   appium: { name: Appium, bn: অ্যাপিয়াম, kind: tests, packages: 'appium(-.*)?' }
   cucumber: { name: Cucumber, bn: কিউকাম্বার, kind: tests, packages: '@cucumber/cucumber|cucumber(-.*)?|behave|specflow.*|reqnroll.*', files: '\.feature$' }
   robotframework: { name: Robot Framework, bn: রোবট ফ্রেমওয়ার্ক, kind: tests, mono: true, packages: 'robotframework(-.*)?', files: '\.robot$' }
-  phpunit: { name: PHPUnit, bn: পিএইচপিইউনিট, kind: tests, icon: /logos/php.svg, packages: 'phpunit/phpunit' }
-  pest: { name: Pest, bn: পেস্ট, kind: tests, icon: it-test, packages: 'pestphp/pest(-.*)?' }
+  phpunit: { name: PHPUnit, bn: পিএইচপিইউনিট, kind: tests, mono: true, packages: 'phpunit/phpunit' }
+  pest: { name: Pest, bn: পেস্ট, kind: tests, mono: true, packages: 'pestphp/pest(-.*)?' }
   rspec: { name: RSpec, bn: আরস্পেক, kind: tests, packages: 'rspec(-.*)?' }
-  nunit: { name: NUnit, bn: এনইউনিট, kind: tests, icon: /logos/dotnet.svg, packages: 'nunit(\..*|3testadapter)?' }
-  mstest: { name: MSTest, bn: এমএসটেস্ট, kind: tests, icon: /logos/dotnet.svg, packages: 'mstest(\..*)?' }
-  mockito: { name: Mockito, bn: মকিটো, kind: tests, icon: /logos/java.svg, packages: 'mockito-.*|mockk(-.*)?' }
-  testcontainers: { name: Testcontainers, bn: টেস্টকন্টেইনারস, kind: tests, icon: /logos/mono/docker.svg, packages: 'testcontainers(\..*)?|@testcontainers/.*' }
+  nunit: { name: NUnit, bn: এনইউনিট, kind: tests, mono: true, packages: 'nunit(\..*|3testadapter)?' }
+  mstest: { name: MSTest, bn: এমএসটেস্ট, kind: tests, mono: true, packages: 'mstest(\..*)?' }
+  mockito: { name: Mockito, bn: মকিটো, kind: tests, mono: true, packages: 'mockito-.*|mockk(-.*)?' }
+  testcontainers: { name: Testcontainers, bn: টেস্টকন্টেইনারস, kind: tests, mono: true, packages: 'testcontainers(\..*)?|@testcontainers/.*' }
   msw: { name: Mock Service Worker, bn: মক সার্ভিস ওয়ার্কার, kind: tests, packages: 'msw' }
   k6: { name: k6, bn: কে৬, kind: tests, images: '(grafana|loadimpact)/k6', files: '(^|/)k6/.*\.[jt]s$' }
   locust: { name: Locust, bn: লোকাস্ট, kind: tests, mono: true, packages: 'locust', files: '(^|/)locustfile\.py$' }
@@ -422,22 +422,22 @@ tech:
   openapi: { name: OpenAPI, bn: ওপেন এপিআই, kind: quality, files: '(^|/)openapi[\w.-]*\.(ya?ml|json)$', packages: 'swashbuckle\.aspnetcore|drf-spectacular|@nestjs/swagger' }
   biome: { name: Biome, bn: বায়োম, kind: quality, packages: '@biomejs/biome', files: '(^|/)biome\.jsonc?$' }
   black: { name: Black, bn: ব্ল্যাক, kind: quality, mono: true, packages: 'black' }
-  flake8: { name: Flake8, bn: ফ্লেক৮, kind: quality, icon: it-lint, packages: 'flake8(-.*)?', files: '(^|/)\.flake8$' }
-  pylint: { name: Pylint, bn: পাইলিন্ট, kind: quality, icon: it-lint, packages: 'pylint(-.*)?', files: '(^|/)\.?pylintrc$' }
-  mypy: { name: mypy, bn: মাইপাই, kind: quality, icon: it-lint, packages: 'mypy', files: '(^|/)\.?mypy\.ini$' }
+  flake8: { name: Flake8, bn: ফ্লেক৮, kind: quality, mono: true, packages: 'flake8(-.*)?', files: '(^|/)\.flake8$' }
+  pylint: { name: Pylint, bn: পাইলিন্ট, kind: quality, mono: true, packages: 'pylint(-.*)?', files: '(^|/)\.?pylintrc$' }
+  mypy: { name: mypy, bn: মাইপাই, kind: quality, mono: true, packages: 'mypy', files: '(^|/)\.?mypy\.ini$' }
   rubocop: { name: RuboCop, bn: রুবোকপ, kind: quality, mono: true, packages: 'rubocop(-.*)?', files: '(^|/)\.rubocop\.yml$' }
-  phpstan: { name: PHPStan, bn: পিএইচপিস্ট্যান, kind: quality, icon: /logos/php.svg, packages: 'phpstan/phpstan(-.*)?|(larastan|nunomaduro)/larastan', files: '(^|/)phpstan\.neon(\.dist)?$' }
-  golangci: { name: golangci-lint, bn: গোল্যাং সিআই লিন্ট, kind: quality, icon: /logos/go.svg, files: '(^|/)\.golangci\.(ya?ml|toml)$', images: 'golangci/.*' }
-  sonar: { name: SonarQube, bn: সোনারকিউব, kind: quality, icon: it-sonar, files: '(^|/)(sonar-project\.properties|\.sonarcloud\.properties)$', packages: 'sonarqube-scanner|sonar-scanner', images: 'sonarqube' }
+  phpstan: { name: PHPStan, bn: পিএইচপিস্ট্যান, kind: quality, mono: true, packages: 'phpstan/phpstan(-.*)?|(larastan|nunomaduro)/larastan', files: '(^|/)phpstan\.neon(\.dist)?$' }
+  golangci: { name: golangci-lint, bn: গোল্যাং সিআই লিন্ট, kind: quality, mono: true, files: '(^|/)\.golangci\.(ya?ml|toml)$', images: 'golangci/.*' }
+  sonar: { name: SonarQube, bn: সোনারকিউব, kind: quality, files: '(^|/)(sonar-project\.properties|\.sonarcloud\.properties)$', packages: 'sonarqube-scanner|sonar-scanner', images: 'sonarqube' }
   storybook: { name: Storybook, bn: স্টোরিবুক, kind: quality, packages: 'storybook|@storybook/.*' }
   editorconfig: { name: EditorConfig, bn: এডিটরকনফিগ, kind: quality, mono: true, files: '(^|/)\.editorconfig$' }
   precommit: { name: pre-commit, bn: প্রি কমিট, kind: quality, files: '(^|/)\.pre-commit-config\.ya?ml$', packages: 'pre-commit' }
-  husky: { name: Husky, bn: হাস্কি, kind: quality, icon: commit, packages: 'husky', files: '(^|/)\.husky/' }
+  husky: { name: Husky, bn: হাস্কি, kind: quality, mono: true, packages: 'husky', files: '(^|/)\.husky/' }
   commitlint: { name: commitlint, bn: কমিটলিন্ট, kind: quality, mono: true, packages: '@commitlint/.*' }
   semanticrelease: { name: semantic-release, bn: সেমান্টিক রিলিজ, kind: quality, mono: true, packages: 'semantic-release|@semantic-release/.*|python-semantic-release' }
   dependabot: { name: Dependabot, bn: ডিপেন্ডাবট, kind: quality, files: '^\.github/dependabot\.ya?ml$' }
   renovate: { name: Renovate, bn: রেনোভেট, kind: quality, files: '(^|/)(renovate\.json5?|\.renovaterc(\.json)?)$' }
   snyk: { name: Snyk, bn: স্নিক, kind: quality, packages: 'snyk', files: '(^|/)\.snyk$' }
   trivy: { name: Trivy, bn: ট্রিভি, kind: quality, files: '(^|/)(trivy[\w.-]*\.ya?ml|\.trivyignore)$', images: 'aquasec/trivy' }
-  gitleaks: { name: Gitleaks, bn: গিটলিকস, kind: quality, icon: it-secrets, files: '(^|/)(\.?gitleaks\.toml|\.gitleaksignore)$', images: '.*gitleaks/.*' }
-  semgrep: { name: Semgrep, bn: সেমগ্রেপ, kind: quality, icon: bug, files: '(^|/)\.semgrep(\.ya?ml|/)', packages: 'semgrep', images: '.*semgrep' }
+  gitleaks: { name: Gitleaks, bn: গিটলিকস, kind: quality, mono: true, files: '(^|/)(\.?gitleaks\.toml|\.gitleaksignore)$', images: '.*gitleaks/.*' }
+  semgrep: { name: Semgrep, bn: সেমগ্রেপ, kind: quality, mono: true, files: '(^|/)\.semgrep(\.ya?ml|/)', packages: 'semgrep', images: '.*semgrep' }

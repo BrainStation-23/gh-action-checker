@@ -7,8 +7,8 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request, Response
 
-from app.contracts import Answer, Json
-from app.enums import ApiPart
+from app.contracts import Answer, File, Json
+from app.enums import ApiPart, HttpMethod, ParamPlace
 from app.support.endpoints import SAID
 
 type Route = Callable[[Callable[..., Any]], Callable[..., Any]]
@@ -22,16 +22,16 @@ class Routes:
         self._words = said
 
     def get(self, path: str, key: str, part: ApiPart, *codes: int, status: int = 200, also: Sequence[str] = ()) -> Route:
-        return self._add("GET", path, key, part, codes, status, also)
+        return self._add(HttpMethod.GET, path, key, part, codes, status, also)
 
     def post(self, path: str, key: str, part: ApiPart, *codes: int, status: int = 200) -> Route:
-        return self._add("POST", path, key, part, codes, status)
+        return self._add(HttpMethod.POST, path, key, part, codes, status)
 
-    def _add(self, method: str, path: str, key: str, part: ApiPart, codes: Sequence[int], status: int, also: Sequence[str] = ()) -> Route:
+    def _add(self, method: HttpMethod, path: str, key: str, part: ApiPart, codes: Sequence[int], status: int, also: Sequence[str] = ()) -> Route:
         said = self._words
         return self._app.api_route(
             path,
-            methods=[method],
+            methods=[method.value],
             operation_id=key,
             tags=[part],
             summary=said[f"{SAID}{key}"],
@@ -42,7 +42,7 @@ class Routes:
         )
 
     def _param(self, name: str) -> Json:
-        return {"name": name, "in": "query", "required": False, "description": self._words[f"api.in.{name}"], "schema": {"type": "string"}}
+        return {"name": name, "in": ParamPlace.QUERY.value, "required": False, "description": self._words[f"api.in.{name}"], "schema": {"type": "string"}}
 
 
 def reply(request: Request, answer: Answer | None) -> Response:
@@ -54,3 +54,8 @@ def reply(request: Request, answer: Answer | None) -> Response:
     if "gzip" not in request.headers.get("accept-encoding", ""):
         return Response(answer.body, media_type="application/json", headers=shared)
     return Response(answer.packed, media_type="application/json", headers={**shared, "Content-Encoding": "gzip"})
+
+
+def saved_as(made: File) -> Response:
+    """A file to keep. It is made anew each time, so nobody holds on to an old one."""
+    return Response(made.body, media_type=made.media, headers={"Cache-Control": "no-store", "Content-Disposition": f'attachment; filename="{made.name}"'})

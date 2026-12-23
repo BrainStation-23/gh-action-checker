@@ -20,7 +20,7 @@ function PageTrouble(trouble: TroubleProps) {
   return (
     <main className="wrap" id="page">
       <section className="panel troubled whole">
-        <h1>{outageWords().t('broken')}</h1>
+        <h1>{outageWords().translate('broken')}</h1>
         <TroubleNote {...trouble} />
       </section>
     </main>

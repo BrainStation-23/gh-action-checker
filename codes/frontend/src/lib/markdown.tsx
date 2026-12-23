@@ -93,16 +93,16 @@ function Table({ rows, resolve }: { rows: string[]; resolve: Resolve }) {
       <table>
         <thead>
           <tr>
-            {cells(head).map((cell, at) => (
-              <th key={at}>{inline(cell, resolve)}</th>
+            {cells(head).map((cell, column) => (
+              <th key={column}>{inline(cell, resolve)}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {grid.map((row, index) => (
             <tr key={index}>
-              {row.map((cell, at) => (
-                <td key={at} className={tight(at) ? 'tight' : ''}>
+              {row.map((cell, column) => (
+                <td key={column} className={tight(column) ? 'tight' : ''}>
                   {inline(cell, resolve)}
                 </td>
               ))}
@@ -129,13 +129,13 @@ const CODE_ICON: Readonly<Record<string, string>> = {
   dockerfile: 'it-docker',
 }
 function CodeBlock({ code, lang }: { code: string; lang: string }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <figure className="md-code">
       <figcaption>
         <Icon name={CODE_ICON[lang] ?? 'code'} />
         {lang || 'text'}
-        <CopyButton text={code} label={t('copy.code')} />
+        <CopyButton text={code} label={translate('copy.code')} />
       </figcaption>
       <pre tabIndex={0}>
         <code>{code}</code>
@@ -144,45 +144,62 @@ function CodeBlock({ code, lang }: { code: string; lang: string }) {
   )
 }
 
+/* Whether a list goes on after an empty line. */
+const goesOn = (rest: string[], indent: number) => {
+  const next = rest.find(line => line.trim())
+  if (!next || depthOf(next) < indent) return false
+  return depthOf(next) > indent || ITEM.test(next)
+}
+interface Item {
+  text: string
+  children: string[]
+}
+/* A line under an item is nested in it, or goes on with its text. */
+function addLine(item: Item, line: string, indent: number, isBlock: boolean) {
+  const depth = depthOf(line)
+  if (depth > indent && (item.children.length || isBlock)) item.children.push(line.slice(Math.min(depth, indent + 2)))
+  else item.text += ` ${line.trim()}`
+}
+/* The items of a list, and the line after it. */
+function itemsOf(lines: string[], start: number, indent: number, ordered: boolean): [Item[], number] {
+  const items: Item[] = []
+  for (let index = start; index < lines.length; index += 1) {
+    const line = lines[index] ?? ''
+    const depth = depthOf(line)
+    if (!line.trim()) {
+      if (goesOn(lines.slice(index + 1), indent)) continue
+      return [items, index]
+    }
+    const match = ITEM.exec(line)
+    if (match && depth <= indent) {
+      if (depth < indent || /\d/.test(match[2] ?? '') !== ordered) return [items, index]
+      items.push({ text: match[3] ?? '', children: [] })
+      continue
+    }
+    const item = items[items.length - 1]
+    const isBlock = startsBlock(line)
+    if (!item || (depth <= indent && isBlock)) return [items, index]
+    addLine(item, line, indent, isBlock)
+  }
+  return [items, lines.length]
+}
 /* A list and everything nested in it, and the next line to read. */
 function list(lines: string[], start: number, resolve: Resolve): [ReactNode, number] {
   const first = ITEM.exec(lines[start] ?? '')
   const indent = first?.[1]?.length ?? 0
   const ordered = /\d/.test(first?.[2] ?? '')
-  const items: { text: string; children: string[] }[] = []
-  let index = start
-  for (; index < lines.length; index += 1) {
-    const line = lines[index] ?? ''
-    const match = ITEM.exec(line)
-    const depth = depthOf(line)
-    if (!line.trim()) {
-      const next = lines.slice(index + 1).find(later => later.trim())
-      if (!next || depthOf(next) < indent || (depthOf(next) === indent && !ITEM.test(next))) break
-      continue
-    }
-    if (match && depth < indent) break
-    if (match && depth === indent) {
-      if (/\d/.test(match[2] ?? '') !== ordered) break
-      items.push({ text: match[3] ?? '', children: [] })
-      continue
-    }
-    if (depth <= indent && startsBlock(line)) break
-    const item = items[items.length - 1]
-    if (!item) break
-    if (depth > indent && (item.children.length || startsBlock(line))) item.children.push(line.slice(Math.min(depth, indent + 2)))
-    else item.text += ` ${line.trim()}`
-  }
-  const rows = items.map((item, at) => (
-    <li key={at}>
+  const [items, end] = itemsOf(lines, start, indent, ordered)
+  const rows = items.map((item, place) => (
+    <li key={place}>
       {inline(item.text, resolve)}
       {blocks(item.children, resolve)}
     </li>
   ))
-  return [ordered ? <ol>{rows}</ol> : <ul>{rows}</ul>, Math.max(index, start + 1)]
+  return [ordered ? <ol>{rows}</ol> : <ul>{rows}</ul>, Math.max(end, start + 1)]
 }
 const startsBlock = (line: string) => FENCE.test(line) || HEADING.test(line) || ITEM.test(line) || RULE.test(line) || /^\s*[>|]/.test(line)
 const endOf = (lines: string[], start: number, test: (line: string) => boolean) => {
-  const end = lines.findIndex((line, at) => at > start && !test(line))
+  const end = lines.findIndex((line, index) => index > start && !test(line))
   return end < 0 ? lines.length : end
 }
 

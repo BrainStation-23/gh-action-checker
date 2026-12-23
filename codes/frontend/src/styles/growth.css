@@ -270,6 +270,7 @@
 }
 
 .tank-stem {
+  scale: 1 var(--v);
   position: absolute;
   top: 0;
   left: -0.5px;

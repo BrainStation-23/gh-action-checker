@@ -13,7 +13,6 @@ from unittest import mock
 
 import config
 import submissions
-
 from app.contracts import Json
 from app.enums import CacheStore, Lang, PageName
 from app.modules.search.service import Index
@@ -257,7 +256,7 @@ class LockTest(Site):
 
 class AnyFileTest(Site):
     def every_answer(self, source: Source) -> list[Any]:
-        index = Index(Store(CacheStore.MEMORY, Memory), source, Texts(Settings.read({})))
+        index = Index(Store(CacheStore.MEMORY, Memory), source, Texts(Settings.read({})), Settings.read({}))
         pages = [self.read(source, page, lang) for page in ANSWERED for lang in Lang]
         self.assertTrue(all(pages))
         return [*pages, *(json.loads(index.answer(lang).body)["lines"] for lang in Lang)]
@@ -350,7 +349,7 @@ class SourceTest(Site):
             raise KeyError("facts")
 
         pages: dict[str, Callable[[Lang], Json | None]] = {**source._pages, PageName.HOW: breaks}
-        setattr(source, "_pages", pages)
+        source._pages = pages
         self.write("README.md", "# New\n")
         with self.assertLogs("site", "ERROR"):
             self.assertEqual(self.read(source, PageName.HOW), before)

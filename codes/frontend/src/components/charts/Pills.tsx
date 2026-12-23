@@ -1,6 +1,7 @@
 // A whole split into ordered steps: a rounded bar each, on a track.
 import { Rolling } from '@/components/ui/rolling'
 import { callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 
 export interface Pill {
   key: string
@@ -17,8 +18,8 @@ export function Pills({ pills, share, hue }: { pills: readonly Pill[]; share: (p
   )
   const most = Math.max(1, ...pills.map(pill => pill.value))
   return (
-    <ul className="pills" style={{ '--b': hue }}>
-      {pills.map((pill, at) => (
+    <ul className={`pills ${hue}`}>
+      {pills.map((pill, index) => (
         <li
           key={pill.key}
           {...callout({
@@ -33,7 +34,9 @@ export function Pills({ pills, share, hue }: { pills: readonly Pill[]; share: (p
             {pill.label}
             <small>{pill.note}</small>
           </p>
-          <span className="track">{pill.value > 0 && <i style={{ width: `${(pill.value / most) * 100}%`, '--i': at }} />}</span>
+          <span className="track">
+            {pill.value > 0 && <i className="pc-wide" {...measured({ breadth: (pill.value / most) * 100, i: index })} />}
+          </span>
           <b>
             <Rolling text={pill.text} />
           </b>

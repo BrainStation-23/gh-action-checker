@@ -7,17 +7,18 @@ import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import { callout } from '@/lib/callout'
 import { linkTo, type Branch, type Tag } from '@/lib/host'
+import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Ago, Allowance, Loaded, MarkedFlag, OutLink, useAsked, type TabProps } from '@/modules/learner/components/kit'
 
 function Tags({ tags, href }: { tags: readonly Tag[]; href: TabProps['href'] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <section>
       <h3>
         <Icon name="tag" />
-        {t('tags.n', { n: tags.length })}
+        {translate('tags.n', { n: tags.length })}
       </h3>
       <ul className="rows">
         {tags.map(tag => (
@@ -26,7 +27,7 @@ function Tags({ tags, href }: { tags: readonly Tag[]; href: TabProps['href'] }) 
             <div>
               <Link href={href({ tab: 'code', ref: tag.name })}>{tag.name}</Link>
               <small>
-                <Ago at={tag.at} />
+                <Ago time={tag.at} />
               </small>
             </div>
             <Link href={href({ tab: 'commits', commit: tag.sha })}>
@@ -42,7 +43,7 @@ function Tags({ tags, href }: { tags: readonly Tag[]; href: TabProps['href'] }) 
 const known = ({ ahead, behind }: Branch) => (ahead === undefined || behind === undefined ? null : { ahead, behind })
 
 function Gap({ host, main, branch, now }: { host: TabProps['host']; main: string; branch: Branch; now: boolean }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const said = known(branch)
   const [wanted, setWanted] = useState(now || said !== null)
   const asked = useAsked(`${branch.name}:${String(wanted)}`, () =>
@@ -57,21 +58,21 @@ function Gap({ host, main, branch, now }: { host: TabProps['host']; main: string
           setWanted(true)
         }}
       >
-        {t('compare')}
+        {translate('compare')}
       </Button>
     )
-  if (asked.error) return <small>{t('gh.offline')}</small>
+  if (asked.error) return <small>{translate('gh.offline')}</small>
   if (!asked.data) return <LoneBone width={160} />
   const most = Math.max(asked.data.ahead, asked.data.behind, 1)
   return (
-    <span className="gap" tabIndex={0} {...callout({ title: branch.name, note: t('hint.gap'), icon: 'branch' })}>
+    <span className="gap" tabIndex={0} {...callout({ title: branch.name, note: translate('hint.gap'), icon: 'branch' })}>
       <span>
-        <small>{t('branch.behind', { n: asked.data.behind })}</small>
-        <i style={{ scale: `${asked.data.behind / most} 1` }} />
+        <small>{translate('branch.behind', { n: asked.data.behind })}</small>
+        <i className="as-wide" {...measured({ v: asked.data.behind / most })} />
       </span>
       <span>
-        <small>{t('branch.ahead', { n: asked.data.ahead })}</small>
-        <i style={{ scale: `${asked.data.ahead / most} 1` }} />
+        <small>{translate('branch.ahead', { n: asked.data.ahead })}</small>
+        <i className="as-wide" {...measured({ v: asked.data.ahead / most })} />
       </span>
     </span>
   )
@@ -79,7 +80,7 @@ function Gap({ host, main, branch, now }: { host: TabProps['host']; main: string
 /** So many branches are found by looking. */
 const FIND_FROM = 6
 export function Branches({ learner, host, href }: TabProps) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const [find, setFind] = useState('')
   const asked = useAsked('branches', () => Promise.all([host.branches(), host.main(), host.deep?.tags() ?? []]))
   return (
@@ -92,15 +93,15 @@ export function Branches({ learner, host, href }: TabProps) {
         return (
           <div className="history">
             <div className="gh-bar">
-              <p className="says">{t('branch.lead', { n: branches.length, main })}</p>
+              <p className="says">{translate('branch.lead', { n: branches.length, main })}</p>
               {branches.length > FIND_FROM && (
                 <label className="field">
                   <Icon name="search" />
                   <input
                     type="search"
                     data-testid="learner-branch-find"
-                    aria-label={t('branch.find')}
-                    placeholder={t('branch.find')}
+                    aria-label={translate('branch.find')}
+                    placeholder={translate('branch.find')}
                     value={find}
                     onChange={event => {
                       setFind(event.target.value)
@@ -109,7 +110,7 @@ export function Branches({ learner, host, href }: TabProps) {
                 </label>
               )}
             </div>
-            {!list.length && <Empty icon="search" title={t('select.none')} />}
+            {!list.length && <Empty icon="search" title={translate('select.none')} />}
             <ul className="rows">
               {list.map(branch => (
                 <li key={branch.name}>
@@ -118,27 +119,31 @@ export function Branches({ learner, host, href }: TabProps) {
                     <Link href={href({ tab: 'code', ref: branch.name })}>{branch.name}</Link>
                     {branch.name === learner.branch && <MarkedFlag />}
                     <small>
-                      {t('branch.latest')}{' '}
+                      {translate('branch.latest')}{' '}
                       <Link href={href({ tab: 'commits', commit: branch.sha })}>
                         <code>{branch.sha.slice(0, 7)}</code>
                       </Link>
                       {branch.at && (
                         <>
-                          , {branch.by}, <Ago at={branch.at} />
+                          , {branch.by}, <Ago time={branch.at} />
                         </>
                       )}
                     </small>
                   </div>
                   {branch.name === main ? (
-                    <small>{t('branch.default')}</small>
+                    <small>{translate('branch.default')}</small>
                   ) : (
                     <Gap host={host} main={main} branch={branch} now={others.indexOf(branch) < site.learner.compareBranches} />
                   )}
                   <Link className="btn plain" href={href({ tab: 'commits', ref: branch.name })}>
                     <Icon name="commit" />
-                    <span>{t('tab.commits')}</span>
+                    <span>{translate('tab.commits')}</span>
                   </Link>
-                  <OutLink href={linkTo(site.host, 'folder', learner.repo, branch.name)} label={t('gh.open.branch')} note={branch.name} />
+                  <OutLink
+                    href={linkTo(site.host, 'folder', learner.repo, branch.name)}
+                    label={translate('gh.open.branch')}
+                    note={branch.name}
+                  />
                 </li>
               ))}
             </ul>

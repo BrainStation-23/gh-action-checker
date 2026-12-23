@@ -208,8 +208,8 @@ def _signs(branch: Branch, rules: GrowthRules) -> Json:
     """Each sign as a part and its whole; None where there is nothing to measure."""
     steps = branch.counted
     added = sum(step.added for step in steps)
-    days = {step.commit.at.date() for step in steps}
-    code = next((at for at, step in enumerate(steps) if Milestone.CODE in step.firsts), None)
+    days = {step.commit.written.date() for step in steps}
+    code = next((index for index, step in enumerate(steps) if Milestone.CODE in step.firsts), None)
     docs = [step.fresh[FileKind.DOCS] for step in steps]
     coded = [step for step in steps if FileKind.CODE in step.fresh]
     found: dict[GrowthSign, tuple[int, int]] = {
@@ -225,10 +225,10 @@ def _signs(branch: Branch, rules: GrowthRules) -> Json:
 
 def _points(steps: Sequence[Step]) -> list[list[int]]:
     """Time and lines by kind, the last step of each stretch. A commit dated before the one it is built on stands with it."""
-    times = list(accumulate((int(step.commit.at.timestamp()) for step in steps), max))
+    times = list(accumulate((int(step.commit.written.timestamp()) for step in steps), max))
     stretch = max(1.0, (times[-1] - times[0]) / POINTS)
-    last = {int((moment - times[0]) / stretch): at for at, moment in enumerate(times)}
-    return [[times[at], *steps[at].sizes] for at in last.values()]
+    last = {int((moment - times[0]) / stretch): index for index, moment in enumerate(times)}
+    return [[times[index], *steps[index].sizes] for index in last.values()]
 
 
 def _short(branch: Branch, mark: Mark, rules: GrowthRules) -> Json:
@@ -236,8 +236,8 @@ def _short(branch: Branch, mark: Mark, rules: GrowthRules) -> Json:
     return {
         "branch": branch.name,
         "commits": len(steps),
-        "first": steps[0].commit.at.isoformat(),
-        "last": steps[-1].commit.at.isoformat(),
+        "first": steps[0].commit.written.isoformat(),
+        "last": steps[-1].commit.written.isoformat(),
         "sizes": list(steps[-1].sizes),
         "points": _points(steps),
         "signs": _signs(branch, rules),
@@ -255,7 +255,7 @@ def _row(step: Step, people: dict[str, int], signed: frozenset[str]) -> Json:
     title = commit.title
     return {
         "sha": commit.sha[:SHA],
-        "at": commit.at.isoformat(),
+        "at": commit.written.isoformat(),
         "who": people.setdefault(commit.author, len(people)),
         "title": title if len(title) <= TITLE else f"{title[: TITLE - 1]}…",
         "kind": step.kind.value,
@@ -284,8 +284,8 @@ def _whole(branch: Branch, beside: Sequence[Branch], own: str, signed: frozenset
     steps = [_row(step, people, signed) for step in branch.steps[skipped:]]
     marked = _marked(beside, own)
 
-    def place(at: int | None) -> int | None:
-        return None if at is None else max(0, at - skipped)
+    def place(index: int | None) -> int | None:
+        return None if index is None else max(0, index - skipped)
 
     return {
         "branch": branch.name,

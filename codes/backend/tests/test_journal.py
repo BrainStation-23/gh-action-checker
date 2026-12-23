@@ -12,15 +12,14 @@ import unittest
 from contextlib import redirect_stderr
 from pathlib import Path
 
-from asking import ask
-from fastapi import FastAPI
-
 from app.contracts import Json
 from app.enums import LogChannel
 from app.settings import Settings, misread
 from app.support.channels import CHANNELS, Channels, Daily, Stream, address
 from app.support.journal import ASKED, MASK, Journal, open_journal
 from app.watch import Watch
+from asking import ask
+from fastapi import FastAPI
 
 
 class JournalCase(unittest.TestCase):
@@ -91,6 +90,11 @@ class LinesTest(JournalCase):
         Journal("page").warn("a card broke", "first\nERROR who=nobody", build="7")
         self.assertEqual(len(self.text().splitlines()), 1)
         self.assertIn('why="first\\nERROR who=nobody" build=7', self.text())
+
+    def test_a_text_line_gives_a_terminal_no_orders(self) -> None:
+        self.open(LOG_FORM="text")
+        Journal("page").warn("a card broke", "\x1b[2J", build="\x9b2J\x7f")
+        self.assertNotRegex(self.text(), r"[\x00-\x09\x0b-\x1f\x7f-\x9f]")
 
 
 class ChannelsTest(JournalCase):

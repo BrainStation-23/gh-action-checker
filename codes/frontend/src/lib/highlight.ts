@@ -138,3 +138,6 @@ export function paintText(text: string, grammar: string): Piece[][] {
   put('', text.slice(last))
   return lines
 }
+
+/** A whole file: every kind of line break counts, and the last one starts no line. */
+export const paintFile = (text: string, grammar: string): Piece[][] => paintText(text.replace(/\r\n?/g, '\n').replace(/\n$/, ''), grammar)

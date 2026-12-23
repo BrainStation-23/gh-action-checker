@@ -12,7 +12,7 @@ export interface Callout {
   title: string
   value?: string
   note?: string
-  /** a CSS colour; the mark's own when it wears one */
+  /** a colour class of styles/hues.css; the mark's own when it wears one */
   hue?: string
   icon?: string
   /** the class of a status or a band, which colours the icon and the bar */
@@ -24,13 +24,16 @@ export interface Callout {
   lines?: readonly CalloutLine[]
 }
 
+/** The colour class a mark wears. */
+export const hueOf = (mark: Element): string => [...mark.classList].find(name => name.startsWith('hue-')) ?? ''
+
 export const callout = (card: Callout) => ({ 'data-card': JSON.stringify(card) })
 
 const SPLIT = ': '
 /** A plain line, "Label: detail", as a card of two lines. */
 export function plainCallout(text: string): Callout {
-  const at = text.indexOf(SPLIT)
-  return at < 0 ? { title: text } : { title: text.slice(0, at), note: text.slice(at + SPLIT.length) }
+  const start = text.indexOf(SPLIT)
+  return start < 0 ? { title: text } : { title: text.slice(0, start), note: text.slice(start + SPLIT.length) }
 }
 
 export function calloutOf(mark: HTMLElement): Callout | null {

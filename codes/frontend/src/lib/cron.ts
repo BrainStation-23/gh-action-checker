@@ -16,7 +16,7 @@ const valuesOf = (field: string, [low, high]: Span): number[] =>
   field.split(',').flatMap(part => {
     const [range = '*', step = ''] = part.split('/')
     const [from = low, to = step ? high : from] = range === '*' ? [low, high] : range.split('-').map(Number)
-    return Array.from({ length: high - low + 1 }, (_, at) => low + at).filter(
+    return Array.from({ length: high - low + 1 }, (_, index) => low + index).filter(
       value => value >= from && value <= to && (value - from) % Number(step || 1) === 0,
     )
   })
@@ -24,7 +24,7 @@ const valuesOf = (field: string, [low, high]: Span): number[] =>
 export function nextOf(cron: string, now: number): number | null {
   const fields = cron.trim().split(/\s+/)
   if (fields.length !== SPANS.length) return null
-  const [minutes = [], hours = [], days = [], months = [], weekdays = []] = SPANS.map((span, at) => valuesOf(fields[at] ?? '', span))
+  const [minutes = [], hours = [], days = [], months = [], weekdays = []] = SPANS.map((span, index) => valuesOf(fields[index] ?? '', span))
   const [, , anyDay, , anyWeekday] = fields.map(field => field === '*')
   const isDay = (day: Date) => {
     const [byDate, byWeekday] = [days.includes(day.getUTCDate()), weekdays.includes(day.getUTCDay())]

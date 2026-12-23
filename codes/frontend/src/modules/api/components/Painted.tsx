@@ -9,8 +9,8 @@ export function Painted({ text, grammar, label }: { text: string; grammar: strin
     <div className="painted">
       <pre tabIndex={0}>
         <code>
-          {lines.map((line, at) => (
-            <span key={at} className="row">
+          {lines.map((line, index) => (
+            <span key={index} className="row">
               {line.map(([kind, piece], part) => (
                 <span key={part} className={kind && `x-${kind}`}>
                   {piece}

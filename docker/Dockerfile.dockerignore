@@ -32,4 +32,11 @@ codes/backend/tests/
 **/.pypirc
 **/.netrc
 **/credentials*.json
+**/.envrc
+**/*.kdbx
+**/*.secret
+**/*token*.txt
+**/id_rsa*
+**/id_ed25519*
+**/secrets/
 **/service-account*.json

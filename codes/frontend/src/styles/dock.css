@@ -59,36 +59,9 @@
   border-left: 1px solid var(--line-2);
   color: var(--ink-3);
 }
-.foot nav {
-  display: flex;
-  gap: 2px;
+.foot-goes {
+  flex: 0 1 auto;
   min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.foot nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 999px;
-  color: var(--ink-2);
-  font-weight: var(--weight-label);
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 150ms,
-    color 150ms,
-    scale 100ms ease-out;
-}
-.foot nav a:hover {
-  background: color-mix(in oklab, var(--ink) 7%, transparent);
-  color: var(--ink);
-}
-.foot nav a:active {
-  scale: 0.97;
 }
 .foot-find kbd {
   border: 0;
@@ -103,6 +76,8 @@
   left: 50%;
   display: flex;
   align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 48px);
   padding: 5px;
   translate: -50% calc(100% + 24px);
   visibility: hidden;
@@ -192,6 +167,31 @@
 .dock-parts button {
   min-height: 36px;
   padding: 0 12px;
+}
+/* long names are cut where the window has no room; the callout holds the whole name */
+.dock .dock-parts {
+  min-width: 0;
+}
+.dock .dock-parts button {
+  flex: 0 1 auto;
+  min-width: 44px;
+}
+.dock .dock-parts button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 1500px) {
+  .dock .dock-parts button span {
+    max-width: 15ch;
+  }
+}
+@media (max-width: 1380px) {
+  .dock .dock-parts button span {
+    max-width: 8.5ch;
+  }
+}
+.dock :is(.dock-facts, .dock-tools) {
+  flex: none;
 }
 .dock :is(.dock-facts, .dock-tools) {
   position: relative;

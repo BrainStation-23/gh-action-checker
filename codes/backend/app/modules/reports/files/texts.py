@@ -29,7 +29,7 @@ def escaped(text: str) -> str:
     return SPECIAL.sub(r"\\\1", " ".join(text.split()))
 
 
-def _line(cells: list[str]) -> str:
+def table_line(cells: Sequence[str]) -> str:
     return f"| {' | '.join(cells)} |"
 
 
@@ -41,10 +41,10 @@ def _page(sheet: Sheet) -> str:
     marks = ["---:" if column.kind in NUMBERS else "---" for column in sheet.table.columns]
     lines = [f"# {sheet.title}", "", sheet.about, ""]
     lines += [f"- {name}: {escaped(value)}" for name, value in sheet.filters()]
-    lines += ["", _line(sheet.heads), _line(marks)]
-    lines += [_line([escaped(cell) for cell in sheet.cells(row)]) for row in sheet.rows]
+    lines += ["", table_line(sheet.heads), table_line(marks)]
+    lines += [table_line([escaped(cell) for cell in sheet.cells(row)]) for row in sheet.rows]
     if any(sheet.totals):
-        lines.append(_line([f"**{cell}**" if cell else "" for cell in sheet.total_cells()]))
+        lines.append(table_line([f"**{cell}**" if cell else "" for cell in sheet.total_cells()]))
     return "\n".join(lines) + "\n"
 
 
@@ -75,7 +75,9 @@ def _cells(sheet: Sheet, between: str) -> bytes:
         out.writerow(
             [
                 row.get(column.key)
-                if column.kind in NUMBERS or column.kind in TIMES
+                if column.kind in NUMBERS
+                else str(row.get(column.key) or "")[:16].replace("T", " ")
+                if column.kind in TIMES
                 else safe("" if row.get(column.key) is None else sheet.text(column, row[column.key]))
                 for column in sheet.table.columns
             ]

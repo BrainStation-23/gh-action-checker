@@ -1,6 +1,27 @@
 // One value that lives outside the components and that any of them can follow.
 import { useSyncExternalStore } from 'react'
 
+export interface Announcer {
+  /** has a listener told of every change, until the answer is called */
+  watch: (listener: () => void) => () => void
+  tell: () => void
+}
+
+export function announcer(): Announcer {
+  const listeners = new Set<() => void>()
+  return {
+    watch(listener) {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    tell() {
+      for (const listener of listeners) listener()
+    },
+  }
+}
+
 export interface Store<Value> {
   read: () => Value
   write: (next: Value) => void
@@ -8,22 +29,16 @@ export interface Store<Value> {
 }
 
 export function storeOf<Value>(first: Value): Store<Value> {
-  const watchers = new Set<() => void>()
+  const changes = announcer()
   let now = first
   const read = () => now
-  const watch = (tell: () => void) => {
-    watchers.add(tell)
-    return () => {
-      watchers.delete(tell)
-    }
-  }
   return {
     read,
     write(next) {
       if (Object.is(next, now)) return
       now = next
-      for (const tell of watchers) tell()
+      changes.tell()
     },
-    useValue: () => useSyncExternalStore(watch, read),
+    useValue: () => useSyncExternalStore(changes.watch, read),
   }
 }

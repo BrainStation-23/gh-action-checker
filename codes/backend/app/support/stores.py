@@ -132,7 +132,7 @@ class Redis:
         self._client = client
 
     @classmethod
-    def at(cls, address: str) -> Redis:
+    def connected(cls, address: str) -> Redis:
         """The package is needed only by whoever chooses this driver. One more try, for a connection the server closed."""
         redis = importlib.import_module("redis")
         again = importlib.import_module("redis.retry").Retry(importlib.import_module("redis.backoff").NoBackoff(), 1)
@@ -174,7 +174,7 @@ class Memory:
 DRIVERS: Final[Mapping[CacheStore, Callable[[Settings], Driver]]] = {
     CacheStore.FILE: lambda settings: Files(settings.cache_dir),
     CacheStore.SQLITE: lambda settings: Sqlite(settings.cache_dir / "kept.sqlite"),
-    CacheStore.REDIS: lambda settings: Redis.at(settings.redis_url),
+    CacheStore.REDIS: lambda settings: Redis.connected(settings.redis_url),
     CacheStore.MEMORY: lambda _: Memory(),
 }
 

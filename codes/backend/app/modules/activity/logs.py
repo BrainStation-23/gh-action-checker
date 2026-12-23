@@ -13,7 +13,7 @@ from app.enums import LogEvent
 
 LABEL: Final = re.compile(r"^[-*\s]*\*\*([A-Za-z][^*\n]{0,60}?):?\*\*:?\s*(.*)$")
 DAY: Final = re.compile(r"\d{4}-\d\d-\d\d")
-DATED: Final = re.compile(r"^[-*\s]*[\[(*]*(\d{4}-\d\d-\d\d)")
+DATED: Final = re.compile(r"^[-*\s]*(?:[\[(][\[(*]*)?(\d{4}-\d\d-\d\d)")
 
 
 def pattern(text: str) -> re.Pattern[str]:
@@ -134,13 +134,13 @@ class _Columns:
 
     @classmethod
     def of(cls, cells: Sequence[str], rules: Mapping[str, re.Pattern[str]]) -> Self | None:
-        def at(name: str) -> int | None:
-            return next((at for at, cell in enumerate(cells) if rules[name].search(cell.strip("* `"))), None)
+        def column_of(name: str) -> int | None:
+            return next((index for index, cell in enumerate(cells) if rules[name].search(cell.strip("* `"))), None)
 
-        time, action, actor = at("time"), at("action"), at("actor")
+        time, action, actor = column_of("time"), column_of("action"), column_of("actor")
         if time is None or (action is None and actor is None):
             return None
-        return cls(time, action, actor, at("gate"))
+        return cls(time, action, actor, column_of("gate"))
 
 
 class _Reading:
@@ -158,12 +158,12 @@ class _Reading:
         self._columns: _Columns | None = None
 
     def read(self, text: str) -> Self:
-        for at, line in enumerate(text.splitlines(), 1):
+        for index, line in enumerate(text.splitlines(), 1):
             if line.lstrip().startswith("|"):
-                self._row(line, at)
+                self._row(line, index)
             elif line.strip():
                 self._in_table = False
-                self._line(line, at)
+                self._line(line, index)
         self._close()
         return self
 
@@ -171,35 +171,35 @@ class _Reading:
     def machine(self) -> bool:
         return any(entry.kind is LogEvent.CHECK for entry in self.entries) or bool(self.moves)
 
-    def _line(self, line: str, at: int) -> None:
+    def _line(self, line: str, line_number: int) -> None:
         if line.startswith("#"):
-            self._heading(line, at)
+            self._heading(line, line_number)
             return
         found = LABEL.match(line) if "**" in line else None
         if found:
-            self._label(found.group(1).strip().lower(), found.group(2).strip(), at)
+            self._label(found.group(1).strip().lower(), found.group(2).strip(), line_number)
             return
         if self._block and self._block.waits:
             self._said(self._block, line)
             return
         day = DATED.match(line)
         if day:
-            self.dated.append(Entry(LogEvent.OTHER, day.group(1), self._path, at))
+            self.dated.append(Entry(LogEvent.OTHER, day.group(1), self._path, line_number))
 
-    def _heading(self, line: str, at: int) -> None:
+    def _heading(self, line: str, line_number: int) -> None:
         if not line.startswith("###"):
             self._close()
         for kind, words in self._rules.headings:
             if words.match(line):
-                self.entries.append(Entry(kind, self._day, self._path, at, kind is LogEvent.ANSWER))
+                self.entries.append(Entry(kind, self._day, self._path, line_number, kind is LogEvent.ANSWER))
 
-    def _label(self, label: str, value: str, at: int) -> None:
+    def _label(self, label: str, value: str, line_number: int) -> None:
         labels, block = self._rules.labels, self._block
         if labels["time"].match(label):
-            self._time(label, value, at)
+            self._time(label, value, line_number)
             return
         if labels["tool"].match(label):
-            self.moves.append(Move(value, self._path, at))
+            self.moves.append(Move(value, self._path, line_number))
         if block is None:
             return
         block.waits = False
@@ -217,14 +217,14 @@ class _Reading:
         elif label in self._rules.bill:
             block.amounts[self._rules.bill[label]] = value
 
-    def _time(self, label: str, value: str, at: int) -> None:
+    def _time(self, label: str, value: str, line_number: int) -> None:
         day = DAY.search(value)
         if not day:
             return
         self._day = day.group()
         if self._block is None or label in self._block.times:
             self._close()
-            self._block = _Block(self._day, at)
+            self._block = _Block(self._day, line_number)
         self._block.times.add(label)
 
     def _said(self, block: _Block, words: str) -> None:
@@ -241,7 +241,7 @@ class _Reading:
         if block.event == self._rules.billed and block.amounts:
             self.bills.append(Bill(block.amounts, self._path, block.line))
 
-    def _row(self, line: str, at: int) -> None:
+    def _row(self, line: str, line_number: int) -> None:
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
         if not self._in_table:
             self._in_table, self._columns = True, _Columns.of(cells, self._rules.table)
@@ -249,11 +249,11 @@ class _Reading:
         columns = self._columns
         day = DAY.search(cells[columns.time]) if columns and columns.time < len(cells) else None
         if columns and day:
-            self.entries.append(Entry(self._did(cells, columns), day.group(), self._path, at))
+            self.entries.append(Entry(self._did(cells, columns), day.group(), self._path, line_number))
 
     def _did(self, cells: Sequence[str], columns: _Columns) -> LogEvent:
-        def cell(at: int | None) -> str:
-            return cells[at] if at is not None and at < len(cells) else ""
+        def cell(column: int | None) -> str:
+            return cells[column] if column is not None and column < len(cells) else ""
 
         rules = self._rules.table
         actor, action = cell(columns.actor), cell(columns.action)

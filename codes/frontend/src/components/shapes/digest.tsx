@@ -1,5 +1,6 @@
 import { Facts, Named, PageHead, Sign, Title } from '@/components/shapes/parts'
 import { Bone, Ink, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
+import { measured } from '@/lib/measured'
 
 const FACTS: readonly (readonly [Size, Size])[] = [
   [
@@ -20,11 +21,6 @@ const FACTS: readonly (readonly [Size, Size])[] = [
   ],
 ]
 
-/** The names of the two reports. */
-const KINDS: readonly Size[] = [
-  [17, 18],
-  [14, 17],
-]
 /** Where the bands of the marks usually begin, and how wide they are. */
 const BANDS = [
   [0, 50],
@@ -38,11 +34,11 @@ const isStudent = () => location.pathname.startsWith('/reports/student')
 
 const Well = () => (
   <ul className="digest-tiles">
-    {times(4, at => (
-      <li key={at}>
+    {times(4, index => (
+      <li key={index}>
         <Bone className="hue" />
         <p>
-          <Say size={uneven(at, 9, 20)} />
+          <Say size={uneven(index, 9, 20)} />
           <Say as="small" size={[10, 9]} />
         </p>
         <Say as="b" size={2} />
@@ -52,11 +48,11 @@ const Well = () => (
 )
 const Next = () => (
   <ol className="next-steps">
-    {times(3, at => (
-      <li key={at}>
+    {times(3, index => (
+      <li key={index}>
         <Bone className="hue" />
         <p>
-          <Say size={uneven(at, 10, 24)} />
+          <Say size={uneven(index, 10, 24)} />
           <Say as="small" size={[15, 12]} />
         </p>
         <Bone className="next-track" />
@@ -101,14 +97,14 @@ const Lead = () => (
           <Say key={from} size={[15, 14]} />
         ))}
       </p>
-      <div className="stand-field" style={{ '--rows': isStudent() ? 1 : 3 }}>
+      <div className="stand-field" {...measured({ rows: isStudent() ? 1 : 3 })}>
         {BANDS.map(([from, wide]) => (
-          <Bone key={from} style={{ position: 'absolute', inset: `0 auto 0 ${from}%`, width: `calc(${wide}% - 3px)`, borderRadius: 16 }} />
+          <Bone key={from} className="band-bone" sizes={{ left: from, breadth: wide }} />
         ))}
       </div>
       <p className="stand-axis">
-        {times(5, at => (
-          <Say key={at} size={at ? 2 : 1} />
+        {times(5, index => (
+          <Say key={index} size={index ? 2 : 1} />
         ))}
       </p>
     </div>
@@ -124,13 +120,13 @@ const Steps = () => (
     </header>
     <div className="stairs">
       <ol>
-        {times(9, at => (
-          <li key={at}>
+        {times(9, index => (
+          <li key={index}>
             <p>
-              <Named sign="hue" size={uneven(at, 9, 26)} />
+              <Named sign="hue" size={uneven(index, 9, 26)} />
             </p>
             <span className="stair-track">
-              <Bone className="stair-bone" style={{ left: `${70 - at * 8}%`, width: `${uneven(at, 8, 18)}%` }} />
+              <Bone className="stair-bone pc-left" width={`${uneven(index, 8, 18)}%`} sizes={{ left: 70 - index * 8 }} />
             </span>
             <Say as="b" size={4} />
           </li>
@@ -147,31 +143,20 @@ export const DigestShape = () => (
     <div className="digest-parts">
       <Steps />
     </div>
-    <Ink of="digest" />
+    <Ink name="digest" />
   </div>
 )
 
-const Bar = ({ picked }: { picked: boolean }) => (
+const Bar = () => (
   <div className="digest-bar glass">
     <i className="rim" />
-    <nav className="seg">
-      {KINDS.map((size, at) => (
-        <a key={at} aria-current={(at === 1) === isStudent() ? 'page' : undefined}>
-          <Named size={size} />
-        </a>
-      ))}
-    </nav>
-    {picked && (
-      <>
-        <div className="digest-who">
-          <Pill className="btn quiet" size={[15, 14]} signs={2} />
-        </div>
-        <div className="digest-do">
-          <Pill className="btn plain" size={[4, 9]} signs={2} />
-          <Pill className="btn plain" size={5} />
-        </div>
-      </>
-    )}
+    <div className="digest-who">
+      <Pill className="btn quiet" size={[15, 14]} signs={2} />
+    </div>
+    <div className="digest-do">
+      <Pill className="btn plain" size={[4, 9]} signs={2} />
+      <Pill className="btn plain" size={5} />
+    </div>
   </div>
 )
 
@@ -184,13 +169,13 @@ const People = () => (
         <Say size={14} />
       </h2>
       <ul className="digest-people">
-        {times(12, at => (
-          <li key={at}>
+        {times(12, index => (
+          <li key={index}>
             <a>
               <Bone className="ava" />
               <span>
-                <Say size={uneven(at, 9, 18)} />
-                <Say as="small" size={uneven(at, 8, 14)} />
+                <Say size={uneven(index, 9, 18)} />
+                <Say as="small" size={uneven(index, 8, 14)} />
               </span>
             </a>
           </li>
@@ -204,7 +189,7 @@ export const Digest = () => {
   const picked = !isStudent() || new URLSearchParams(location.search).has('learner')
   return (
     <main className="wrap digest">
-      <Bar picked={picked} />
+      {picked && <Bar />}
       {picked ? (
         <>
           <Lead />

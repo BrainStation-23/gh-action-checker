@@ -1,7 +1,7 @@
 // The words of the page in the chosen language (codes/backend/resources/lang/<lang>.json) with numbers and dates written its way.
 import { createContext, use, useMemo, type ReactNode } from 'react'
 import { ask, useRound, type Lang } from '@/lib/api'
-import { today } from '@/lib/calendar'
+import { today, DAY_MS } from '@/lib/calendar'
 import type { Site } from '@/lib/dto'
 
 type Values = Record<string, string | number>
@@ -9,7 +9,7 @@ export interface Words {
   lang: Lang
   setLang: (lang: Lang) => void
   /** A text by its key. "one|many" picks by `n`; numbers in the values are written in the language's digits. */
-  t: (key: string, values?: Values) => string
+  translate: (key: string, values?: Values) => string
   /** a text that came from the server, with its values */
   say: (text: string, values?: Values) => string
   has: (key: string) => boolean
@@ -18,15 +18,15 @@ export interface Words {
   full: (value: number) => string
   short: (value: number) => string
   /** A plain date (2026-03-02), with no time zone to move it. */
-  date: (day: string, style: 'short' | 'full') => string
+  date: (day: string, style: 'short' | 'dated' | 'full') => string
   /** a length of time in its largest whole unit */
-  span: (seconds: number) => string
+  span: (seconds: number, style?: 'long' | 'short') => string
   /** `2026-12` in words */
   month: (month: string) => string
   digits: (text: string | number) => string
   when: (stamp: string) => string
   /** A moment by the clock of whoever wrote it, not the reader's. */
-  clock: (stamp: string) => string
+  clock: (stamp: string, style?: 'dated') => string
   day: (stamp: string, style: 'long' | 'medium') => string
   ago: (stamp: string) => string
   /** How many days from today a day is, in words. */
@@ -55,7 +55,6 @@ const spoken = (key: string) => {
 }
 /* A number or a date that damaged data leaves without sense is a dash, never "NaN" or "Invalid Date". */
 const NONE = '–'
-const DAY_MS = 86_400_000
 const ifNumber = (write: (value: number) => string) => (value: number) => (Number.isFinite(value) ? write(value) : NONE)
 const utcOf = (stamp: string | null) => `${stamp?.slice(0, 16) ?? ''}Z`
 function ifMoment(stamp: string | null, write: (moment: Date) => string): string {
@@ -66,18 +65,44 @@ function ifMoment(stamp: string | null, write: (moment: Date) => string): string
 /* an exact quarter is a tie, which the scorer rounds to the even digit */
 const tenth = (value: number) => String(Number((value % 1 === 0.25 ? value - 0.05 : value).toFixed(1)))
 
+const DATES = {
+  month: { timeZone: 'UTC', month: 'long', year: 'numeric' },
+  date: { timeZone: 'UTC', day: 'numeric', month: 'short' },
+  dated: { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' },
+  fullDate: { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+  when: { day: 'numeric', month: 'short', ...HOURS },
+  clock: { timeZone: 'UTC', day: 'numeric', month: 'short', ...HOURS },
+  datedClock: { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric', ...HOURS },
+  longDay: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+  day: { day: 'numeric', month: 'short', year: 'numeric' },
+} as const satisfies Record<string, Intl.DateTimeFormatOptions>
+const DAY_STYLES = { short: 'date', dated: 'dated', full: 'fullDate' } as const
+/** Each way to write a date is made once, when it is first wanted: making one costs more than a hundred dates written. */
+function datesIn(locale: string) {
+  const made = new Map<keyof typeof DATES, Intl.DateTimeFormat>()
+  return (name: keyof typeof DATES) => (moment: Date) => {
+    const found = made.get(name) ?? new Intl.DateTimeFormat(locale, DATES[name])
+    made.set(name, found)
+    return found.format(moment)
+  }
+}
+
 function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLang: (lang: Lang) => void): Words {
   const locale = LOCALE[lang]
+  const write = datesIn(locale)
   const numerals = [...new Intl.NumberFormat(locale, { useGrouping: false }).format(1234567890)]
-  const figures = Object.fromEntries('1234567890'.split('').map((digit, at) => [digit, numerals[at] ?? digit]))
+  const figures = Object.fromEntries('1234567890'.split('').map((digit, index) => [digit, numerals[index] ?? digit]))
   const digits = (text: string | number) => String(text).replace(/\d/g, digit => figures[digit] ?? digit)
   const num = ifNumber(value => digits(tenth(value)))
   const list = new Intl.ListFormat(locale, { type: 'conjunction' })
   const near = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
-  const [second, minute] = (['second', 'minute'] as const).map(
-    unit => new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }),
-  ) as [Intl.NumberFormat, Intl.NumberFormat]
+  const lengthIn = (unit: 'second' | 'minute', unitDisplay: 'long' | 'short') =>
+    new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay })
+  const lengths = {
+    long: { second: lengthIn('second', 'long'), minute: lengthIn('minute', 'long') },
+    short: { second: lengthIn('second', 'short'), minute: lengthIn('minute', 'short') },
+  }
   /* Bangla has no short form people know: 34,400 is "৩৪.৪ হাজার", never "৩৪.৪ হা". */
   const compact = new Intl.NumberFormat(locale, {
     notation: 'compact',
@@ -94,18 +119,12 @@ function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLan
   return {
     full: ifNumber(value => whole.format(value)),
     short: ifNumber(value => compact.format(value)),
-    span: ifNumber(seconds => (seconds < 60 ? second.format(seconds) : minute.format(Math.round(seconds / 60)))),
-    month: month =>
-      ifMoment(`${month}-01T00:00:00Z`, first => first.toLocaleDateString(locale, { timeZone: 'UTC', month: 'long', year: 'numeric' })),
-    date: (day, style) =>
-      ifMoment(`${day}T00:00:00Z`, date =>
-        date.toLocaleDateString(
-          locale,
-          style === 'short'
-            ? { timeZone: 'UTC', day: 'numeric', month: 'short' }
-            : { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
-        ),
+    span: (seconds, style = 'long') =>
+      ifNumber(length => (length < 60 ? lengths[style].second.format(length) : lengths[style].minute.format(Math.round(length / 60))))(
+        seconds,
       ),
+    month: month => ifMoment(`${month}-01T00:00:00Z`, write('month')),
+    date: (day, style) => ifMoment(`${day}T00:00:00Z`, write(DAY_STYLES[style])),
     lang,
     setLang,
     digits,
@@ -113,23 +132,14 @@ function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLan
     site,
     say,
     has: key => key in texts,
-    t(key, values = {}) {
+    translate(key, values = {}) {
       const [one = key, many = one] = (texts[key] ?? spoken(key)).split('|')
       const text = values.n === 1 ? one : many
       return say(text, values)
     },
-    when: stamp => ifMoment(stamp, moment => moment.toLocaleString(locale, { day: 'numeric', month: 'short', ...HOURS })),
-    clock: stamp =>
-      ifMoment(utcOf(stamp), moment => moment.toLocaleString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', ...HOURS })),
-    day: (stamp, style) =>
-      ifMoment(stamp, moment =>
-        moment.toLocaleDateString(
-          locale,
-          style === 'long'
-            ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
-            : { day: 'numeric', month: 'short', year: 'numeric' },
-        ),
-      ),
+    when: stamp => ifMoment(stamp, write('when')),
+    clock: (stamp, style) => ifMoment(utcOf(stamp), write(style ? 'datedClock' : 'clock')),
+    day: (stamp, style) => ifMoment(stamp, write(style === 'long' ? 'longDay' : 'day')),
     ago: stamp =>
       ifMoment(stamp, moment => {
         const seconds = (moment.getTime() - Date.now()) / 1000

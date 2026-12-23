@@ -28,14 +28,14 @@ const placesOf = (box: HTMLElement): Places => new Map(rowsOf(box).map(row => [n
 export function useShuffle<Box extends HTMLElement>(order: string, moves = true): RefCallback<Box> {
   const list = useRef<List>(undefined)
   useLayoutEffect(() => {
-    const on = list.current
-    if (!on?.stood.size) return
-    const [before, now] = [on.stood, placesOf(on.box)]
-    on.stood = now
+    const shown = list.current
+    if (!shown?.stood.size) return
+    const [before, now] = [shown.stood, placesOf(shown.box)]
+    shown.stood = now
     if (!moves || calm()) return
-    const shift = on.box.getBoundingClientRect().top
+    const shift = shown.box.getBoundingClientRect().top
     const isSeen = (top: number) => top + shift > -200 && top + shift < window.innerHeight + 200
-    for (const row of rowsOf(on.box)) {
+    for (const row of rowsOf(shown.box)) {
       const was = before.get(nameOf(row))
       const [middle, top] = now.get(nameOf(row)) ?? [0, 0]
       if (!isSeen(top) && !(was && isSeen(was[1]))) continue
@@ -46,10 +46,10 @@ export function useShuffle<Box extends HTMLElement>(order: string, moves = true)
   }, [order, moves])
   return useCallback((box: Box | null) => {
     if (!box) return undefined
-    const on: List = { box, stood: new Map() }
-    list.current = on
+    const shown: List = { box, stood: new Map() }
+    list.current = shown
     const sizes = new ResizeObserver(() => {
-      on.stood = placesOf(box)
+      shown.stood = placesOf(box)
     })
     sizes.observe(box)
     return () => {

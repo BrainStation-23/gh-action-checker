@@ -16,7 +16,7 @@ export function Bones({ first = false }: { first?: boolean }) {
       {first && <StepsShape page={page} />}
       <div className="page-css bones" data-css={cssOf(path)} inert>
         <Shape />
-        <Ink of="page" />
+        <Ink name="page" />
       </div>
       {first && <PhoneBarShape page={page} />}
     </>

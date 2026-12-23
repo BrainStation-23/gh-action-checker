@@ -16,12 +16,11 @@ import codeql_report
 import report
 import rules
 import site_data
+from app.enums import Lang
+from app.support.said import said
 from config import Settings
 from scoring import Summary
 from submissions import CHECKS, Entry, stacks
-
-from app.enums import Lang
-from app.support.said import said
 
 SQL = {"id": "js/sql-injection", "shortDescription": {"text": "Database query"}, "defaultConfiguration": {"level": "error"}}
 UNUSED = {"id": "js/unused", "shortDescription": {"text": "Unused variable"}, "defaultConfiguration": {"level": "note"}}

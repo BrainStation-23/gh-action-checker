@@ -27,7 +27,7 @@ class Channel(logging.Handler):
             with suppress(OSError, ValueError):
                 sys.stderr.write(f"{type(self).__name__}: a line of the log was not written: {self.lost}\n")
 
-    def handleError(self, record: logging.LogRecord) -> None:
+    def handleError(self, record: logging.LogRecord) -> None:  # noqa: ARG002, N802 - named by the logging module
         """Without the line itself: it was not looked through for names yet."""
         self.lost = type(sys.exception()).__name__
 

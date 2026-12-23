@@ -23,7 +23,7 @@ export interface SyncTurn {
 }
 /** `none` where the server does not offer it. */
 export function useSync(): SyncTurn {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [state, setState] = useState<SyncTurn['state']>('none')
 
   const finish = useCallback(
@@ -33,13 +33,13 @@ export function useSync(): SyncTurn {
       const pull = last.steps.find(step => step.name === PULL)
       const failed = last.steps.find(step => !step.ok && step !== pull)
       if (failed) {
-        say(`${t('sync.stopped', { step: failed.name })} ${failed.tail.join(' ')}`)
+        say(`${translate('sync.stopped', { step: failed.name })} ${failed.tail.join(' ')}`)
         return
       }
       await refresh()
-      say(pull?.ok === false ? `${t('sync.old')} ${pull.tail.join(' ')}` : t('sync.done'))
+      say(pull?.ok === false ? `${translate('sync.old')} ${pull.tail.join(' ')}` : translate('sync.done'))
     },
-    [t],
+    [translate],
   )
 
   const follow = useCallback(async () => {
@@ -53,9 +53,9 @@ export function useSync(): SyncTurn {
       await finish(now.last)
     } catch {
       setState('idle')
-      say(t('sync.lost'))
+      say(translate('sync.lost'))
     }
-  }, [finish, t])
+  }, [finish, translate])
 
   useEffect(() => {
     read().then(
@@ -77,7 +77,7 @@ export function useSync(): SyncTurn {
       return
     }
     setState('idle')
-    say(t('sync.refused'))
+    say(translate('sync.refused'))
   }
   return { state, start }
 }

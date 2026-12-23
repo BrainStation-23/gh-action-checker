@@ -45,6 +45,12 @@ h4 {
   letter-spacing: var(--track-title);
   text-wrap: balance;
 }
+/* the large sizes wear the face that is drawn for them, with its corners all round */
+:where(h1, h2, .figure, .fact > b, .ring-face b, .score b) {
+  font-family: var(--display);
+  font-variation-settings: 'ROND' 100;
+  word-spacing: 0.06em;
+}
 h1 {
   font-size: var(--text-8);
   font-weight: var(--weight-title);
@@ -80,11 +86,16 @@ a {
   text-decoration-thickness: 1px;
 }
 code {
-  font: var(--text-less)/var(--lead-text) var(--mono);
+  font: var(--text-code)/var(--lead-text) var(--mono);
   overflow-wrap: anywhere;
 }
 :where(pre, samp) {
   font-family: var(--mono);
+}
+/* every sign stands in its own cell */
+:where(pre, samp, code, kbd, .code, .log) {
+  letter-spacing: 0;
+  word-spacing: 0;
 }
 button,
 input,
@@ -349,7 +360,7 @@ body::before {
 :is(.nav > a, .nav-help > button, .seg a, .seg button, .dock-parts button):active {
   scale: 0.97;
 }
-:is(.nav, .nav-help, .seg, .dock-parts) > :is([aria-current], [aria-pressed='true'], [aria-selected='true']) {
+:is(.nav, .nav-help, .seg, .dock-parts) > :is([aria-current], [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
   background: var(--chosen);
   box-shadow: var(--thumb);
   color: var(--ink);
@@ -381,7 +392,7 @@ body::before {
   .dock-parts {
     anchor-scope: --on;
   }
-  :is(.nav, .nav-help, .seg, .dock-parts) > :is([aria-current], [aria-pressed='true'], [aria-selected='true']) {
+  :is(.nav, .nav-help, .seg, .dock-parts) > :is([aria-current], [aria-pressed='true'], [aria-checked='true'], [aria-selected='true']) {
     anchor-name: --on;
     background: none;
     box-shadow: none;
@@ -406,6 +417,29 @@ body::before {
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+}
+/* liquid glass in place of the thumb, once it is there (lib/glass.ts): it grows past the track while it moves */
+:is(.nav, .seg, .tabbar)[data-glass-host] {
+  isolation: isolate;
+  overflow: visible;
+  mask: none;
+}
+:is(.nav, .seg)[data-glass-host]::after {
+  content: none;
+}
+[data-glass-highlight] {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lens);
+  box-shadow: var(--thumb);
+}
+[data-glass-moving] [data-glass-highlight] {
+  opacity: 0;
+}
+[data-glass-traveling] :is([aria-checked='true'], [aria-current]) {
+  color: var(--ink-2);
 }
 .seg button > small {
   color: var(--ink-3);
@@ -518,64 +552,106 @@ body::before {
 .live-mark {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 0 14px 0 10px;
-  border: 1px solid var(--line-2);
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px 0 6px;
+  border: 0;
   border-radius: 99px;
-  background: var(--well);
+  background: transparent;
   color: var(--ink-2);
-  font-size: var(--text-2);
+  font-size: var(--text-3);
   font-weight: var(--weight-label);
   cursor: pointer;
   transition:
-    border-color 160ms,
+    color 160ms,
     background-color 160ms,
     scale 100ms ease-out;
 }
-.live-mark:hover {
-  border-color: var(--ink-3);
+.live-mark:is(:hover, [aria-expanded='true']) {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
   color: var(--ink);
 }
 .live-mark:active {
   scale: 0.97;
 }
-.live-mark[data-moving] {
-  border-color: color-mix(in oklab, var(--green) 45%, transparent);
-  background: color-mix(in oklab, var(--green) 10%, transparent);
+.live-mark[data-moving] .live-sign {
   color: var(--green-ink);
 }
-.live-mark svg {
+.live-sign {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.live-sign > * {
+  grid-area: 1 / 1;
+}
+.live-sign > svg {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+}
+/* Off, it is one quiet sign among the others; on, it draws in and the ring closes round it. */
+.live-sign .turning {
+  transition: scale 260ms var(--ease-out);
+}
+.live-sign .i {
   width: 18px;
   height: 18px;
 }
-.live-mark svg:not(.i) {
-  rotate: -90deg;
+.live-sign > svg {
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity 160ms,
+    scale 260ms var(--ease-out);
 }
-.live-mark svg:not(.i) circle {
+.live-mark[data-moving] .live-sign > svg {
+  opacity: 1;
+  scale: 1;
+}
+.live-mark[data-moving] .turning {
+  scale: 0.75;
+}
+.live-sign circle {
   fill: none;
-  stroke: color-mix(in oklab, currentColor 22%, transparent);
-  stroke-width: 2.4;
+  stroke: color-mix(in oklab, currentColor 20%, transparent);
+  stroke-width: 1.75;
 }
-.live-mark svg:not(.i) .left {
+.live-sign .left {
   stroke: currentColor;
   stroke-linecap: round;
   stroke-dasharray: 1 1;
 }
-.live-mark .turns {
-  animation: turn 1s linear infinite;
+.live-sign .runs-down {
+  animation: ring-down calc(var(--total) * 1s) linear infinite;
+}
+@keyframes ring-down {
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+.live-sign .left[data-none] {
+  opacity: 0;
+}
+/* Both words take the room, so the bar stands still when one gives way to the other. */
+.live-word {
+  display: grid;
+  text-align: start;
+  white-space: nowrap;
+}
+.live-word > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 160ms;
+}
+.live-word > [data-shown] {
+  opacity: 1;
 }
 .live-box {
+  display: flex;
   position: relative;
-}
-.sync-line {
-  position: fixed;
-  inset: 0 0 auto;
-  height: 2px;
-  z-index: 40;
-  background: var(--accent);
-  transform-origin: left;
-  animation: fill 12s var(--ease) forwards;
 }
 @keyframes turn {
   to {
@@ -627,7 +703,7 @@ body::before {
   border-color: var(--line-2);
 }
 .btn.plain:hover:not(:disabled) {
-  border-color: var(--ink-3);
+  border-color: var(--edge-near);
 }
 .btn.quiet {
   color: var(--ink-2);
@@ -659,7 +735,7 @@ body::before {
 .btn.set,
 .btn[aria-pressed='true'] {
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: var(--edge-on);
   color: var(--accent);
 }
 .field {
@@ -677,10 +753,10 @@ body::before {
     background-color 150ms;
 }
 .field:hover {
-  border-color: var(--ink-3);
+  border-color: var(--edge-near);
 }
 .field:focus-within {
-  border-color: var(--accent);
+  border-color: var(--edge-on);
 }
 .field:focus-within > .i:first-child {
   color: var(--accent);
@@ -854,6 +930,16 @@ main > .select {
 }
 .menu-box.long {
   min-width: max(var(--wide, 0px), min(320px, 90vw));
+}
+.menu-box:is([data-stands='page'], [data-stands='beside']) {
+  position: absolute;
+}
+/* a browser without a top layer: over the page, held by what it opens from */
+.menu-box[data-stands='beside'] {
+  z-index: 40;
+}
+[data-holds] {
+  position: relative;
 }
 .menu-box[data-gone] {
   opacity: 0;
@@ -1154,7 +1240,7 @@ table.plain {
     justify-content: center;
     padding: 0;
   }
-  .tools .live-mark > span {
+  .tools .live-word {
     display: none;
   }
 }
@@ -1207,6 +1293,18 @@ table.plain {
   .tools {
     margin-left: auto;
   }
+  /* the menu is in the bar at the foot, so its room here goes to the two switches */
+  .top .menu-open {
+    display: none;
+  }
+  .top .tools > .switch {
+    display: inline-flex;
+    width: 44px;
+    padding: 0;
+  }
+  .top .tools > .switch > span:not(.i) {
+    display: none;
+  }
   .tabbar {
     position: fixed;
     z-index: 30;
@@ -1217,6 +1315,8 @@ table.plain {
     border-radius: 26px;
   }
   .tabbar :is(a, button) {
+    position: relative;
+    z-index: 1;
     display: grid;
     align-content: start;
     justify-items: center;
@@ -1241,6 +1341,9 @@ table.plain {
   .tabbar [aria-current] {
     background: color-mix(in oklab, var(--ink) 7%, transparent);
     color: var(--ink);
+  }
+  .tabbar[data-glass-host] [aria-current] {
+    background: none;
   }
   .tabbar [aria-current] .i {
     color: var(--accent);
@@ -1292,6 +1395,12 @@ table.plain {
     padding: 0 !important;
   }
 }
+/* no room for the name and four buttons: the theme is in the menu */
+@media (max-width: 370px) {
+  .top .tools > .theme {
+    display: none;
+  }
+}
 @media (max-width: 480px) {
   .top .brand b {
     overflow: hidden;
@@ -1302,13 +1411,6 @@ table.plain {
   }
   .top .tools {
     gap: 2px;
-  }
-  .top .menu-open span {
-    display: none;
-  }
-  .top .menu-open {
-    width: 44px;
-    padding: 0;
   }
 }
 html:lang(bn) main ol.lines {
@@ -1344,5 +1446,26 @@ html:lang(bn) main ol.lines {
 @media print {
   .hint {
     display: none;
+  }
+}
+/* laid out for a moment, so the page knows its height (components/charts/panel.tsx) */
+.panel.panel.panel[data-measured] {
+  content-visibility: visible;
+}
+/* A drawn report on paper. These rules stand above any page, so they are not in the page's own file. */
+@media print {
+  /* everything on paper is measured from this size of text; what is not the report's own is put away */
+  html:root[data-paper] {
+    font: 11.6px/1.55 var(--sans);
+    background: none;
+  }
+  html:root:lang(bn)[data-paper] {
+    font: 12px/1.6 var(--sans);
+  }
+  :root[data-paper]::before,
+  :root[data-paper] body::before,
+  :root[data-paper] .skip {
+    content: none !important;
+    display: none !important;
   }
 }

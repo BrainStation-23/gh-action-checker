@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Final
 
-WITH_ID: Final = re.compile(r"(?P<named>.*?\([^)]+\))\s*(?P<rest>\S.*)")
+WITH_ID: Final = re.compile(r"(?P<named>[^(]*\([^)]+\))\s*(?P<rest>\S.*)")
 LETTERS: Final = re.compile(r"[\W_]+")
 """What a repo is called and a person is not: "shop-app"."""
 SLUG: Final = re.compile(r"[a-z0-9]+(?:[-_./][a-z0-9]+)+")

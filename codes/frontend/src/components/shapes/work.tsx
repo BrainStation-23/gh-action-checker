@@ -45,9 +45,9 @@ export const ActivityCards = () => (
           ]}
         />
         <div className="bit-rows">
-          {times(10, at => (
-            <p key={at}>
-              <Named sign="ava sm" size={uneven(at, 10, 20)} />
+          {times(10, index => (
+            <p key={index}>
+              <Named sign="ava sm" size={uneven(index, 10, 20)} />
               <Bone height={36} />
             </p>
           ))}
@@ -69,16 +69,16 @@ export const Activity = () => (
 
 export const RunRowsShape = ({ count }: { count: number }) => (
   <ul className="run-rows">
-    {times(count, at => (
-      <li key={at}>
+    {times(count, index => (
+      <li key={index}>
         <a>
           <Bone className="run-mark" />
           <span className="run-what">
-            <Say as="b" size={uneven(at, 9, 22)} />
+            <Say as="b" size={uneven(index, 9, 22)} />
             <Say as="small" size={22} />
           </span>
           <span className="run-who">
-            <Named sign="ava sm" size={uneven(at, 10, 18)} />
+            <Named sign="ava sm" size={uneven(index, 10, 18)} />
           </span>
           <Say className="run-cause" size={7} />
           <span className="run-took">
@@ -106,13 +106,13 @@ export const RunShape = () => (
         <Pill className="btn plain" size={[14, 13]} />
       </div>
       <dl>
-        {times(5, at => (
-          <div key={at}>
+        {times(5, index => (
+          <div key={index}>
             <dt>
-              <Named size={uneven(at, 5, 9)} />
+              <Named size={uneven(index, 5, 9)} />
             </dt>
             <dd>
-              <Say size={uneven(at, 6, 14)} />
+              <Say size={uneven(index, 6, 14)} />
             </dd>
           </div>
         ))}
@@ -124,11 +124,11 @@ export const RunShape = () => (
           <Named size={6} />
         </h3>
         <ol className="jobs">
-          {times(6, at => (
-            <li key={at}>
+          {times(6, index => (
+            <li key={index}>
               <a>
                 <Bone className="run-mark" />
-                <Say as="b" size={uneven(at, 5, 22)} />
+                <Say as="b" size={uneven(index, 5, 22)} />
                 <Bone className="lane" />
                 <Say className="took" size={9} />
               </a>
@@ -141,10 +141,10 @@ export const RunShape = () => (
           <Named size={16} />
         </h3>
         <ol className="steps">
-          {times(12, at => (
-            <li key={at}>
+          {times(12, index => (
+            <li key={index}>
               <Bone className="i" />
-              <Say size={uneven(at, 10, 32)} />
+              <Say size={uneven(index, 10, 32)} />
               <Bone className="thin" />
               <Say as="small" size={9} />
             </li>
@@ -203,8 +203,8 @@ export const Runs = () => (
       <div className="line-chart">
         <div className="line-tools">
           <ul className="switches">
-            {([[6, 3], 6, 6, 5] as const).map((size, at) => (
-              <li key={at}>
+            {([[6, 3], 6, 6, 5] as const).map((size, index) => (
+              <li key={index}>
                 <button type="button" data-bone>
                   <i />
                   <Say size={size} />
@@ -216,8 +216,8 @@ export const Runs = () => (
         </div>
         <Bars count={14} height={262} />
         <div className="bit-lines">
-          {times(4, at => (
-            <p key={at}>
+          {times(4, index => (
+            <p key={index}>
               <Say size={6} />
               <Say size={4} />
               <Say size={5} />

@@ -16,7 +16,7 @@ export interface View {
 }
 /** How much light there is at one place along a wall, both from 0 to 1. */
 export interface Glow {
-  at: number
+  share: number
   light: number
 }
 export interface Wall {
@@ -35,12 +35,14 @@ const lightAt = (spot: Spot) => 0.5 + 0.5 * (spot.lookX * LIGHT.x + spot.lookY *
 function glowsOf(spots: readonly Spot[]): Glow[] {
   const across = spots.map(spot => spot.x)
   const [start, end] = [Math.min(...across), Math.max(...across)]
-  const all = spots.map(spot => ({ at: (spot.x - start) / (end - start || 1), light: lightAt(spot) })).sort((one, two) => one.at - two.at)
+  const all = spots
+    .map(spot => ({ share: (spot.x - start) / (end - start || 1), light: lightAt(spot) }))
+    .sort((one, two) => one.share - two.share)
   return all.filter((glow, place) => {
     if (place === 0 || place === all.length - 1) return true
     const before = all
       .slice(0, place)
-      .findLast((one, at) => at === 0 || Math.abs(one.light - glow.light) >= LIGHTER || glow.at - one.at >= FURTHER)
+      .findLast((one, index) => index === 0 || Math.abs(one.light - glow.light) >= LIGHTER || glow.share - one.share >= FURTHER)
     return before === all[place - 1]
   })
 }

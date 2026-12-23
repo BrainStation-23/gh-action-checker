@@ -24,7 +24,7 @@ export function WorkFilters({ modules, learners, tools, asked, kinds = WORK, fro
       <Select
         key={kind}
         multiple
-        label={words.t(`facet.${kind}`)}
+        label={words.translate(`facet.${kind}`)}
         icon={WORK_ICON[kind]}
         value={[...asked[kind]]}
         options={options}

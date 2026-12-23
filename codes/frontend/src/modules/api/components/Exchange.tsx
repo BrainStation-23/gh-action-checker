@@ -11,28 +11,28 @@ import { CASE_ICON, idOf, sizeOf, statusIcon, toneOf } from '@/modules/api/lib/c
 import { codeOf, TONGUES, type Tongue } from '@/modules/api/lib/code'
 
 function Question({ answer }: { answer: ApiAnswer }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [tongue, setTongue] = useState<Tongue>('curl')
   const grammar = TONGUES.find(one => one.value === tongue)?.grammar ?? ''
   return (
     <section>
       <header>
-        <h3>{t('api.question')}</h3>
-        <Segments label={t('api.question')} options={[...TONGUES]} value={tongue} onPick={setTongue} testid="api-code" />
+        <h3>{translate('api.question')}</h3>
+        <Segments label={translate('api.question')} options={[...TONGUES]} value={tongue} onPick={setTongue} testid="api-code" />
       </header>
-      <Painted text={codeOf(tongue, answer.asked)} grammar={grammar} label={t('api.copy.code')} />
+      <Painted text={codeOf(tongue, answer.asked)} grammar={grammar} label={translate('api.copy.code')} />
       <dl className="why-so">
         <div>
           <dt>
             <Icon name={CASE_ICON[answer.case]} />
-            {t('api.when')}
+            {translate('api.when')}
           </dt>
           <dd>{answer.when}</dd>
         </div>
         <div>
           <dt>
             <Icon name="route" />
-            {t('api.do')}
+            {translate('api.do')}
           </dt>
           <dd>{answer.do}</dd>
         </div>
@@ -42,13 +42,13 @@ function Question({ answer }: { answer: ApiAnswer }) {
 }
 
 function Answered({ answer, means, heads }: { answer: ApiAnswer; means: string; heads: Readonly<Record<string, string>> }) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const size = sizeOf(answer.bytes, num)
   const isJson = answer.headers['Content-Type']?.startsWith('application/json')
   return (
     <section className={`answered ${toneOf(answer.status)}`}>
       <header>
-        <h3>{t('api.answer')}</h3>
+        <h3>{translate('api.answer')}</h3>
         <span className="chip">{answer.status}</span>
         <p>{means}</p>
       </header>
@@ -63,14 +63,14 @@ function Answered({ answer, means, heads }: { answer: ApiAnswer; means: string; 
         ))}
       </dl>
       {answer.body ? (
-        <Painted text={answer.body.trimEnd()} grammar={isJson ? 'json' : ''} label={t('api.copy.answer')} />
+        <Painted text={answer.body.trimEnd()} grammar={isJson ? 'json' : ''} label={translate('api.copy.answer')} />
       ) : (
         <p className="no-body">
           <Icon name={answer.bytes ? 'file' : 's-na'} />
-          {answer.bytes ? t('api.file.is', { size }) : t('api.nobody')}
+          {answer.bytes ? translate('api.file.is', { size }) : translate('api.nobody')}
         </p>
       )}
-      {answer.cut && <small className="short">{t('api.short', { size })}</small>}
+      {answer.cut && <small className="short">{translate('api.short', { size })}</small>}
     </section>
   )
 }
@@ -129,7 +129,7 @@ interface Props {
   children: ReactNode
 }
 export function Exchange({ endpoint, answer, heads, onPick, children }: Props) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const track = useMiddle<HTMLDivElement>(String(answer.status))
   const statuses = [...new Set(endpoint.cases.map(one => one.status))]
   const same = endpoint.cases.filter(one => one.status === answer.status)
@@ -141,7 +141,7 @@ export function Exchange({ endpoint, answer, heads, onPick, children }: Props) {
   return (
     <div className="exchange" id="api-exchange">
       <div className="answers-bar">
-        <div className="seg statuses" role="group" aria-label={t('api.codes')} ref={track}>
+        <div className="seg statuses" role="group" aria-label={translate('api.codes')} ref={track}>
           {statuses.map(status => (
             <button
               key={status}
@@ -187,6 +187,6 @@ export function Exchange({ endpoint, answer, heads, onPick, children }: Props) {
 }
 
 export const CopyAddress = ({ path }: { path: string }) => {
-  const { t } = useWords()
-  return <CopyButton text={location.origin + path} label={t('api.copy')} />
+  const { translate } = useWords()
+  return <CopyButton text={location.origin + path} label={translate('api.copy')} />
 }

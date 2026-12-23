@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from math import cos, radians, sin
 from typing import Any, Final
 
-from app.modules.reports.draw.paint import Color, color, hexed, soft
 from app.modules.reports.draw import FONTS
+from app.modules.reports.draw.paint import Color, color, hexed, soft
 
 HIGH: Final = 297.0
 SIDE: Final = 14.0
@@ -16,6 +17,12 @@ FULL: Final = 210.0 - 2 * SIDE
 TOP: Final = 21.0
 END: Final = HIGH - 17.0
 POINT: Final = 0.3528
+TEXT, TITLE, SPARES = "allo", "title", ("spare", "bangla")
+"""The faces of the site. A sign the first two do not have comes from the spares."""
+LARGE: Final = 11.5
+"""From this size on a text wears the face that is drawn for titles."""
+LOOSE: Final = 0.018
+"""The room between the thin letters of that face, for each point of size: its figures stand close."""
 LEADING: Final = 1.34
 WHITE: Final[Color] = (255, 255, 255)
 OPEN: Final = 135
@@ -68,26 +75,26 @@ def paper_of(margins: Margins, title: str, lang: str, size: Size = TALL) -> Any:
     class Paper(FPDF):
         def header(self) -> None:
             self.set_text_color(*color("ink"))
-            self.set_font("latin", "B", 8.2)
+            self.set_font(TEXT, "B", 8.2)
             self.set_xy(SIDE, 9)
             self.cell(size.full * 0.64, 4, margins.left)
             self.set_text_color(*color("ink-3"))
-            self.set_font("latin", size=8.2)
+            self.set_font(TEXT, size=8.2)
             self.set_xy(SIDE + size.full * 0.66, 9)
             self.cell(size.full * 0.34, 4, margins.right, align="R")
 
         def footer(self) -> None:
             self.set_text_color(*color("ink-3"))
-            self.set_font("latin", size=8.2)
+            self.set_font(TEXT, size=8.2)
             self.set_xy(SIDE, size.high - 12)
             self.cell(size.full / 2, 4, margins.foot)
             self.cell(size.full / 2, 4, margins.page(self.page_no()), align="R")
 
     paper = Paper(orientation="L" if size.wide > size.high else "P", format="A4")
-    for family in ("latin", "bangla"):
+    for family in (TEXT, TITLE, *SPARES):
         paper.add_font(family, "", FONTS / f"{family}-400.ttf")
         paper.add_font(family, "B", FONTS / f"{family}-600.ttf")
-    paper.set_fallback_fonts(["bangla"], exact_match=False)
+    paper.set_fallback_fonts([*SPARES], exact_match=False)
     paper.set_text_shaping(True)
     paper.set_auto_page_break(False)
     paper.set_margins(SIDE, 0)
@@ -101,22 +108,33 @@ def paper_of(margins: Margins, title: str, lang: str, size: Size = TALL) -> Any:
 
 def placed(blocks: Sequence[Block], end: float = END, page: int = 1) -> list[tuple[int, float]]:
     """The page of each block, from the given one on, and how far down it stands there."""
-    at, found = TOP, []
+    top, found = TOP, []
     for block in blocks:
-        if at > TOP and at + block.height > end:
-            page, at = page + 1, TOP + (block.head.height if block.head else 0)
-        found.append((page, at))
-        at += block.height
+        if top > TOP and top + block.height > end:
+            page, top = page + 1, TOP + (block.head.height if block.head else 0)
+        found.append((page, top))
+        top += block.height
     return found
 
 
+def joined(blocks: Sequence[Block]) -> Block:
+    """Blocks that stay on one page."""
+
+    def draw(y: float) -> None:
+        for block in blocks:
+            block.draw(y)
+            y += block.height
+
+    return Block(sum(block.height for block in blocks), draw)
+
+
 def drawn(paper: Any, blocks: Sequence[Block], places: Sequence[tuple[int, float]]) -> None:
-    for block, (page, at) in zip(blocks, places, strict=True):
+    for block, (page, top) in zip(blocks, places, strict=True):
         if page > paper.page_no():
             paper.add_page()
-            if block.head and at > TOP:
+            if block.head and top > TOP:
                 block.head.draw(TOP)
-        block.draw(at)
+        block.draw(top)
 
 
 class Canvas:
@@ -124,7 +142,8 @@ class Canvas:
         self.paper = paper
 
     def _font(self, size: float, bold: bool) -> None:
-        self.paper.set_font("latin", "B" if bold else "", size)
+        self.paper.set_font(TITLE if size >= LARGE else TEXT, "B" if bold else "", size)
+        self.paper.set_char_spacing(size * LOOSE if size >= LARGE and not bold else 0)
         # a line in both scripts leaves the wrong font behind, so each text names its own again
         self.paper.current_font_is_set_on_page = False
 
@@ -145,6 +164,15 @@ class Canvas:
         self.paper.set_text_color(*color(ink))
         self.paper.set_xy(x, y)
         self.paper.cell(width, size * POINT * LEADING, shown, align=align)
+
+    @contextmanager
+    def even(self) -> Iterator[None]:
+        """Digits of one width, so the numbers of a column stand under each other."""
+        self.paper.set_text_shaping(True, features={"tnum": True})
+        try:
+            yield
+        finally:
+            self.paper.set_text_shaping(True)
 
     def lines(self, text: str, width: float, size: float, *, bold: bool = False, most: int = 99) -> list[str]:
         if not text:

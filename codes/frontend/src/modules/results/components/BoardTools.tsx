@@ -1,6 +1,6 @@
 // The search, the filters and the export above the table.
 import { useEffect, useId, useState, type KeyboardEvent } from 'react'
-import { reportPaper } from '@/lib/files/report'
+import { useResultFile } from '@/lib/documents'
 import { showRow, standOver } from '@/lib/over'
 import { isOpen, OPEN, type Bounds } from '@/lib/range'
 import { BAND_ICON, bandsOf, itemIcon, levelsOf, toneOf } from '@/lib/results'
@@ -45,13 +45,13 @@ function Marked({ text, find }: { text: string; find: string }) {
     .filter(Boolean)
     .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   if (!words.length) return text
-  return text.split(new RegExp(`(${words.join('|')})`, 'ig')).map((part, at) => (at % 2 ? <mark key={at}>{part}</mark> : part))
+  return text.split(new RegExp(`(${words.join('|')})`, 'ig')).map((part, index) => (index % 2 ? <mark key={index}>{part}</mark> : part))
 }
 
 /* As the trainer types: the table narrows, and the first matches show under the field with their marks. */
 function Find({ module, view, onOpen }: { module: Module; view: View; onOpen: (id: string) => void }) {
   const words = useWords()
-  const { t, num } = words
+  const { translate, num } = words
   const [text, setText] = useState(view.find)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -108,8 +108,8 @@ function Find({ module, view, onOpen }: { module: Module; view: View; onOpen: (i
           aria-controls={id}
           aria-autocomplete="list"
           aria-activedescendant={active >= 0 ? `${id}-${active}` : undefined}
-          aria-label={t('find')}
-          placeholder={t('find')}
+          aria-label={translate('find')}
+          placeholder={translate('find')}
           value={text}
           onFocus={() => {
             setOpen(true)
@@ -125,17 +125,17 @@ function Find({ module, view, onOpen }: { module: Module; view: View; onOpen: (i
         <kbd aria-hidden="true">/</kbd>
       </label>
       {shown && (
-        <ul ref={standOver} className="menu-box suggest" role="listbox" id={id} aria-label={t('find.matches')}>
-          {found.map((learner, at) => (
+        <ul ref={standOver} className="menu-box suggest" role="listbox" id={id} aria-label={translate('find.matches')}>
+          {found.map((learner, index) => (
             <li
               key={learner.id}
-              id={`${id}-${at}`}
+              id={`${id}-${index}`}
               role="option"
-              aria-selected={at === active}
-              data-active={at === active || undefined}
+              aria-selected={index === active}
+              data-active={index === active || undefined}
               data-testid={`results-suggest-${learner.id}`}
               onPointerMove={() => {
-                if (active !== at) setActive(at)
+                if (active !== index) setActive(index)
               }}
               onPointerDown={event => {
                 event.preventDefault()
@@ -162,7 +162,7 @@ function Find({ module, view, onOpen }: { module: Module; view: View; onOpen: (i
 
 /** The marks as a range, with the bands to pick at once. */
 function Marks({ module, view }: { module: Module; view: View }) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   const { marks } = view
   const bands = bandsOf(module)
   const pick = (bounds: Bounds) => {
@@ -170,17 +170,17 @@ function Marks({ module, view }: { module: Module; view: View }) {
   }
   return (
     <Popover
-      label={t('marks')}
+      label={translate('marks')}
       icon="percent"
       testid="results-marks"
       set={!isOpen(marks)}
       className="knob-box"
-      {...(isOpen(marks) ? {} : { text: `${t('marks')} ${digits(marks.low ?? 0)}–${digits(marks.high ?? 100)}%` })}
+      {...(isOpen(marks) ? {} : { text: `${translate('marks')} ${digits(marks.low ?? 0)}–${digits(marks.high ?? 100)}%` })}
     >
       {() => (
         <>
           <Range
-            label={t('marks')}
+            label={translate('marks')}
             icon="percent"
             steps={markSteps(module)}
             parts={PARTS}
@@ -190,8 +190,8 @@ function Marks({ module, view }: { module: Module; view: View }) {
             testid="results-range"
           />
           <div className="range-picks">
-            {bands.map(({ title, min, tone }, at) => {
-              const above = bands[at - 1]?.min
+            {bands.map(({ title, min, tone }, index) => {
+              const above = bands[index - 1]?.min
               const bounds = { low: min || null, high: above ? Number((above - TENTH).toFixed(1)) : null }
               const isPicked = !isOpen(bounds) && marksAs(bounds) === marksAs(marks)
               return (
@@ -199,7 +199,7 @@ function Marks({ module, view }: { module: Module; view: View }) {
                   key={title}
                   type="button"
                   aria-pressed={isPicked}
-                  data-testid={`results-marks-band-${at}`}
+                  data-testid={`results-marks-band-${index}`}
                   onClick={() => {
                     pick(isPicked ? OPEN : bounds)
                   }}
@@ -219,7 +219,8 @@ function Marks({ module, view }: { module: Module; view: View }) {
 
 export function Tools({ module, view, list, onOpen }: { module: Module; view: View; list: Learner[]; onOpen: (id: string) => void }) {
   const words = useWords()
-  const { t, digits } = words
+  const file = useResultFile(module, list)
+  const { translate, digits } = words
   const chart = chartFilter(module, view, words)
   const facets = FACETS.filter(facet => isOffered(module, facet))
   const filtered = Boolean(
@@ -229,28 +230,29 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
     <div className="board-tools">
       <Find module={module} view={view} onOpen={onOpen} />
       <Segments
-        label={t('show')}
+        label={translate('show')}
         testid="results-show"
         value={view.show}
         onPick={show => {
           view.set({ show: show === 'all' ? null : show })
         }}
         options={[
-          { value: 'all', label: t('show.all'), icon: 'people' },
-          { value: 'yes', label: t('passed'), icon: 's-pass' },
-          { value: 'no', label: t('notyet'), icon: 'clock' },
+          { value: 'all', label: translate('show.all'), icon: 'people' },
+          { value: 'yes', label: translate('passed'), icon: 's-pass' },
+          { value: 'no', label: translate('notyet'), icon: 'clock' },
         ]}
       />
       <div className="right">
         <span className="count" role="status">
-          <Rolling text={t('count.of', { a: list.length, b: module.learners.length })} />
+          <Rolling text={translate('count.of', { a: list.length, b: module.learners.length })} />
         </span>
-        <CopyButton icon="link" text={window.location.href} label={t('share')} />
-        <ExportMenu
-          label={t('export.shown')}
-          testid="results-export-shown"
-          paper={() => (list.length ? reportPaper(module, list, words) : null)}
+        <CopyButton
+          icon="link"
+          text={window.location.href}
+          label={translate('share')}
+          says={[translate('share.do'), translate('share.done')]}
         />
+        <ExportMenu label={translate('export.shown')} testid="results-export-shown" file={file} />
       </div>
       <div className="filters">
         {facets.map(facet => {
@@ -260,7 +262,7 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
               <Select
                 key={facet}
                 multiple
-                label={t(`facet.${facet}`)}
+                label={translate(`facet.${facet}`)}
                 icon={FACET_ICON[facet]}
                 options={options}
                 value={view.facets[facet]}
@@ -282,11 +284,11 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
               view.set({ group: view.group ? null : '1' })
             }}
           >
-            {t('group.level')}
+            {translate('group.level')}
           </Button>
         )}
         <Select
-          label={t('sort')}
+          label={translate('sort')}
           icon="sort"
           value={[view.sort]}
           testid="results-sort"
@@ -294,9 +296,9 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
             view.set({ sort: sort === 'result' ? null : (sort ?? null) })
           }}
           options={[
-            { value: 'result', label: t('sort.result'), icon: 'passed' },
-            { value: 'score', label: t('sort.score'), icon: 'trend' },
-            { value: 'name', label: t('sort.name'), icon: 'az' },
+            { value: 'result', label: translate('sort.result'), icon: 'passed' },
+            { value: 'score', label: translate('sort.score'), icon: 'trend' },
+            { value: 'name', label: translate('sort.name'), icon: 'az' },
             ...module.scoring.items.map(item => ({ value: item.key, label: item.title, icon: itemIcon(words.site, item.key) })),
           ]}
         />
@@ -322,7 +324,7 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
               view.set(CLEAR)
             }}
           >
-            {t('clear')}
+            {translate('clear')}
           </Button>
         )}
       </div>

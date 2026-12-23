@@ -3,21 +3,22 @@ import { useSyncExternalStore, type KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import type { Grown } from '@/lib/dto'
 import { useAtFoot } from '@/lib/dock'
+import { measured } from '@/lib/measured'
 import { useWords } from '@/lib/words'
 import type { Film } from '@/modules/growth/lib/film'
 
 interface PlayerProps {
   grown: Grown
   film: Film
-  at: number
+  stepIndex: number
 }
 
-export function Player({ grown, film, at }: PlayerProps) {
-  const { t, clock, digits } = useWords()
+export function Player({ grown, film, stepIndex }: PlayerProps) {
+  const { translate, clock, digits } = useWords()
   const atFoot = useAtFoot<HTMLDivElement>()
   const plays = useSyncExternalStore(film.watch, film.isPlaying)
   const last = film.count - 1
-  const step = grown.steps[at]
+  const step = grown.steps[stepIndex]
   const flip = () => {
     if (plays) film.pause()
     else film.play()
@@ -27,40 +28,40 @@ export function Player({ grown, film, at }: PlayerProps) {
     event.preventDefault()
     flip()
   }
-  const share = last ? at / last : 1
+  const share = last ? stepIndex / last : 1
   return (
     <div ref={atFoot} className="player glass">
       <i className="rim" aria-hidden="true" />
       <Button
         look="quiet"
         icon="prev"
-        aria-label={t('previous')}
-        data-tip={t('previous')}
+        aria-label={translate('previous')}
+        data-tip={translate('previous')}
         data-testid="grow-back"
-        disabled={at === 0}
+        disabled={stepIndex === 0}
         onClick={() => {
-          film.to(at - 1)
+          film.to(stepIndex - 1)
         }}
       />
       <Button
         look="solid"
         icon={plays ? 'pause' : 'start'}
-        aria-label={t(plays ? 'grow.pause' : 'grow.play')}
+        aria-label={translate(plays ? 'grow.pause' : 'grow.play')}
         data-testid="grow-play"
         onClick={flip}
       />
       <Button
         look="quiet"
         icon="next"
-        aria-label={t('next')}
-        data-tip={t('next')}
+        aria-label={translate('next')}
+        data-tip={translate('next')}
         data-testid="grow-on"
-        disabled={at === last}
+        disabled={stepIndex === last}
         onClick={() => {
-          film.to(at + 1)
+          film.to(stepIndex + 1)
         }}
       />
-      <label className="tube" style={{ '--v': share }}>
+      <label className="tube" {...measured({ v: share })}>
         <span className="tube-water" aria-hidden="true">
           <i />
         </span>
@@ -72,10 +73,12 @@ export function Player({ grown, film, at }: PlayerProps) {
           min={0}
           max={Math.max(last, 1)}
           step={1}
-          value={last ? at : 1}
+          value={last ? stepIndex : 1}
           disabled={!last}
-          aria-label={t('grow.way')}
-          aria-valuetext={step ? `${t('grow.at', { a: at + 1, b: film.count })}, ${clock(step.at)}. ${step.title}` : undefined}
+          aria-label={translate('grow.way')}
+          aria-valuetext={
+            step ? `${translate('grow.at', { a: stepIndex + 1, b: film.count })}, ${clock(step.at)}. ${step.title}` : undefined
+          }
           data-testid="grow-way"
           onKeyDown={keys}
           onChange={event => {
@@ -84,7 +87,7 @@ export function Player({ grown, film, at }: PlayerProps) {
         />
       </label>
       <output className="player-at" aria-hidden="true">
-        <b>{digits(at + 1)}</b> / {digits(film.count)}
+        <b>{digits(stepIndex + 1)}</b> / {digits(film.count)}
       </output>
     </div>
   )

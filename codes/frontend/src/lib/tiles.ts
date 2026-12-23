@@ -1,6 +1,8 @@
 // Which way each tile of a treemap can hold its words. Tiles that cannot hold them in any way are gathered into one last tile.
 import { textWidth } from '@/lib/measure'
-import { squarify, type Rect } from '@/lib/squarify'
+import type { Rect } from '@/lib/geometry'
+import { sum } from '@/lib/numbers'
+import { squarify } from '@/lib/squarify'
 
 /** Beside its sign, under it, under it in small type, in one line, or without a sign. */
 export type Look = 'wide' | 'tall' | 'slim' | 'flat' | 'bare'
@@ -45,8 +47,6 @@ const lookOf = (rect: Rect, text: TileText): Look | null =>
     return rect.width >= width && rect.height >= height
   }) ?? null
 
-const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0)
-
 /**
  * The tiles of `values` (from large to small) in `box`: the first ones each with its words, then one for all the others.
  * `rest` writes the words of that last tile.
@@ -55,8 +55,8 @@ export function tilesOf(values: readonly number[], texts: readonly TileText[], b
   const total = sum(values)
   const cut = (own: number, floor = 0): Tile[] => {
     const some = own < values.length ? [...values.slice(0, own), Math.max(total * floor, sum(values.slice(own)))] : values
-    return squarify(some, box).map((rect, at) => {
-      const text = at < own ? texts[at] : rest(own)
+    return squarify(some, box).map((rect, index) => {
+      const text = index < own ? texts[index] : rest(own)
       return { rect, look: text ? lookOf(rect, text) : null }
     })
   }

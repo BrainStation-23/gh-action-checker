@@ -1,27 +1,29 @@
 // Whether what is shown still moves, with the time until it is asked for again drawn as a ring.
 import { Icon } from '@/components/ui/icon'
+import { measured } from '@/lib/measured'
 import { useWords } from '@/lib/words'
 
 export function LiveMark({ moving, seconds, onAgain }: { moving: boolean; seconds: number; onAgain: () => void }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <button
       type="button"
       className="live-mark"
       data-moving={moving || undefined}
-      data-tip={moving ? t('live.every', { n: seconds }) : t('live.ended')}
+      data-tip={moving ? translate('live.every', { n: seconds }) : translate('live.ended')}
       data-testid="run-live"
       onClick={onAgain}
     >
-      {moving ? (
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="8" pathLength="1" />
-          <circle cx="10" cy="10" r="8" pathLength="1" className="left" style={{ animationDuration: `${seconds}s` }} />
+      <span className="live-sign" aria-hidden="true">
+        <svg viewBox="0 0 28 28">
+          <circle cx="14" cy="14" r="12.5" pathLength="1" />
+          <circle cx="14" cy="14" r="12.5" pathLength="1" className="left runs-down" {...measured({ total: seconds })} />
         </svg>
-      ) : (
-        <Icon name="sync" />
-      )}
-      <span>{t(moving ? 'live' : 'live.look')}</span>
+        <span className="turning">
+          <Icon name="sync" />
+        </span>
+      </span>
+      <span>{translate(moving ? 'live' : 'live.look')}</span>
     </button>
   )
 }

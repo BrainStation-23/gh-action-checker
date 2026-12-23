@@ -11,7 +11,7 @@ import { isWaiting } from '@/modules/activity/lib/activity'
 const AGAIN_MS = 3000
 
 export function Waiting({ activity, learners }: { activity: Activity; learners: readonly Learner[] }) {
-  const { t, list } = useWords()
+  const { translate, list } = useWords()
   const names = (wanted: (learner: Learner) => boolean) => learners.filter(wanted).map(learner => nameParts(learner.name).name)
   const waiting = names(learner => isWaiting(activity.learners[learner.id]))
   const failed = names(learner => activity.learners[learner.id]?.state === 'failed')
@@ -25,7 +25,7 @@ export function Waiting({ activity, learners }: { activity: Activity; learners: 
   return (
     <p className={`reading ${busy ? 'busy' : ''}`} role="status">
       <Icon name={busy ? 'sync' : 's-missing'} />
-      {busy ? <Rolling text={t('act.waiting', { n: waiting.length })} /> : t('act.failed', { names: list(failed) })}
+      {busy ? <Rolling text={translate('act.waiting', { n: waiting.length })} /> : translate('act.failed', { names: list(failed) })}
     </p>
   )
 }

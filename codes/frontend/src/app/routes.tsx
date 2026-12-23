@@ -2,6 +2,7 @@
 import { ViewTransition, type ComponentType } from 'react'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
+import type { Place } from '@/lib/pages'
 import { ask, askApi, askDigest, askDoc, askGrown, askRows } from '@/lib/api'
 import type { Site } from '@/lib/dto'
 import { closed } from '@/lib/enums'
@@ -32,7 +33,7 @@ const PAGES: Readonly<Record<string, ReturnType<typeof page>>> = {
   learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs calendar', 'results', 'tech'),
   activity: page(() => import('@/modules/activity/pages/Activity'), 'activity graphs ai', 'results', 'activity', 'host', 'tech'),
   runs: page(() => import('@/modules/runs/pages/Runs'), 'runs graphs calendar', 'results', 'host', 'tech'),
-  growth: page(() => import('@/modules/growth/pages/Growth'), 'growth', 'results', 'growth'),
+  growth: page(() => import('@/modules/growth/pages/Growth'), 'growth', 'results', 'growth', 'activity'),
   reports: page(() => import('@/modules/reports/pages/Reports'), 'activity reports calendar graphs digests range', 'results'),
   how: page(() => import('@/modules/how/pages/How'), 'how how-rules rule-book solids graphs', 'how'),
   guide: page(() => import('@/modules/guide/pages/Guide'), 'guide', 'guide'),
@@ -55,7 +56,7 @@ async function warmGrowth(lang: Lang, query: URLSearchParams): Promise<unknown> 
 
 /** The drawn reports are a page each; every other name under /reports is a table. */
 function askReport(name: string, lang: Lang, query: URLSearchParams): Promise<unknown> {
-  if (DIGESTS.is(name)) return askDigest(name, digestOf(name, query), lang)
+  if (DIGESTS.isValue(name)) return askDigest(name, digestOf(name, query), lang)
   return askRows(closed(REPORT_NAME).or(name, 'learners'), lang, forServer(query))
 }
 /** What a page reads that hangs on its address, not only on its name. */
@@ -66,10 +67,13 @@ const OWN_READS: Readonly<Record<string, (rest: string, lang: Lang, search: stri
   growth: (_, lang, search) => warmGrowth(lang, new URLSearchParams(search)),
 }
 
+/** The code and the styles of the page at an address. */
+export const codeOf = async (path: string): Promise<unknown> => pageOf(path)?.load()
+
 type Address = Pick<Location, 'pathname' | 'search'>
 /** Fetches a page's code and data before it is asked for. */
-export function warm(at: Address, lang: Lang): void {
-  void ready(at, lang)
+export function warm(address: Address, lang: Lang): void {
+  void ready(address, lang)
 }
 /** Settles once a page can be shown in a language without a wait, or never will be. */
 export async function ready({ pathname, search }: Address, lang: Lang): Promise<void> {
@@ -84,11 +88,6 @@ export async function ready({ pathname, search }: Address, lang: Lang): Promise<
   ])
 }
 
-export interface Place {
-  href: string
-  /** also the key of its name: nav.<icon> */
-  icon: string
-}
 /** The pages with a tab of their own, then the ones that explain the site. */
 const MAIN: readonly Place[] = [
   { href: '/', icon: 'home' },
@@ -120,17 +119,17 @@ export const isHere = (href: string, path: string): boolean =>
   href === '/' ? path === '/' : isUnder(path, href) || (href === '/results' && isUnder(path, '/learner'))
 
 export function Missing() {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const wayTo = useWayTo()
   return (
     <main className="wrap" id="page">
-      <Empty icon="map" title={t('missing.title')}>
-        <p>{t('missing.text')}</p>
-        <nav className="places" aria-label={t('missing.text')}>
+      <Empty icon="map" title={translate('missing.title')}>
+        <p>{translate('missing.text')}</p>
+        <nav className="places" aria-label={translate('missing.text')}>
           {tabsOf(site).map(({ href, icon }) => (
             <Link key={href} className="btn plain" href={wayTo(href)} data-testid={`missing-${icon}`}>
               <Icon name={icon} />
-              <span>{t(`nav.${icon}`)}</span>
+              <span>{translate(`nav.${icon}`)}</span>
             </Link>
           ))}
         </nav>
@@ -148,7 +147,7 @@ export function Routed() {
   const Page = found?.Page ?? Missing
   return (
     <div className="page-css" data-css={found?.css}>
-      <ViewTransition key={name === 'reports' && !DIGESTS.is(id) ? name : `${name}/${id}`} enter={TRAVEL} exit={TRAVEL} default="none">
+      <ViewTransition key={name === 'reports' && !DIGESTS.isValue(id) ? name : `${name}/${id}`} enter={TRAVEL} exit={TRAVEL} default="none">
         <Page id={id} />
       </ViewTransition>
     </div>

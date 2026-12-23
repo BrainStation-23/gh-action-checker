@@ -38,6 +38,7 @@
 }
 /* The glass is on a layer of its own, so a fixed child is still placed by the window. */
 .glass {
+  --glass-surface: var(--glass-solid);
   isolation: isolate;
   border-radius: 999px;
   box-shadow: var(--float);
@@ -90,6 +91,13 @@
     linear-gradient(#000 0 0);
 }
 
+/* The liquid glass takes its colour from this one, which it needs whole. */
+:is(.nav, .seg, .tabbar) {
+  --lens: oklch(0.995 0.001 258);
+}
+[data-theme='dark'] :is(.nav, .seg, .tabbar) {
+  --lens: color-mix(in oklab, var(--ink) 19%, var(--ground));
+}
 /* The pill that is chosen in a track of glass: a drop of clearer glass. */
 .glass :is(.nav, .tabbar),
 .dock-parts,

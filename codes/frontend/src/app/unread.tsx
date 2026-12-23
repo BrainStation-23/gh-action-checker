@@ -7,7 +7,7 @@ import { TROUBLE_HUE } from '@/lib/trouble'
 import { useWords } from '@/lib/words'
 
 export function Unread() {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const [busy, setBusy] = useState(false)
   const faults = Array.isArray(site.faults) ? site.faults : []
   if (!faults.length) return null
@@ -21,15 +21,15 @@ export function Unread() {
     })
   }
   return (
-    <aside className="unread wrap" aria-label={t('unread.n', { n: faults.length })}>
+    <aside className="unread wrap" aria-label={translate('unread.n', { n: faults.length })}>
       <details className="panel">
         <summary>
-          <span className="hue" style={{ '--b': TROUBLE_HUE.garbled }}>
+          <span className={`hue ${TROUBLE_HUE.garbled}`}>
             <Icon name="t-garbled" />
           </span>
           <span className="unread-says">
-            <b>{t('unread.n', { n: faults.length })}</b>
-            <small>{t('unread.text')}</small>
+            <b>{translate('unread.n', { n: faults.length })}</b>
+            <small>{translate('unread.text')}</small>
           </span>
           <Icon name="chevron" className="caret" />
         </summary>
@@ -42,7 +42,7 @@ export function Unread() {
             </li>
           ))}
         </ul>
-        <Again busy={busy} testid="unread-again" label={t('unread.again')} onAgain={again} />
+        <Again busy={busy} testid="unread-again" label={translate('unread.again')} onAgain={again} />
       </details>
     </aside>
   )

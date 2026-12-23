@@ -34,7 +34,7 @@ const whole = (from: string, to: string): Range => ({ from: from && from + DAWN,
 const ordered = ({ from, to }: Range): Range => (from && to && from > to ? { from: to, to: from } : { from, to })
 
 function Pane({ range, counts, onPick, testid, close }: Props & { close: () => void }) {
-  const { t, date } = useWords()
+  const { translate, date } = useWords()
   const [draft, setDraft] = useState(range)
   const [ends, setEnds] = useState(false)
   const newest = [...counts.keys()].at(-1) ?? today()
@@ -62,7 +62,7 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
               }}
             >
               <Icon name={icon} />
-              {unbroken(count === 1 ? t('cal.today') : t('cal.last', { n: count }))}
+              {unbroken(count === 1 ? translate('cal.today') : translate('cal.last', { n: count }))}
             </button>
           </li>
         ))}
@@ -76,7 +76,7 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
             }}
           >
             <Icon name="infinity" />
-            {unbroken(t('cal.all'))}
+            {unbroken(translate('cal.all'))}
           </button>
         </li>
       </ul>
@@ -85,11 +85,11 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
           {(['from', 'to'] as const).map(end => (
             <div key={end} className="day-end" data-next={(end === 'to') === ends || undefined}>
               <p>
-                {t(`cal.${end}`)}
+                {translate(`cal.${end}`)}
                 <b>{draft[end] ? date(dayOf(draft[end]), 'short') : '–'}</b>
               </p>
               <Clock
-                label={t(`cal.${end}`)}
+                label={translate(`cal.${end}`)}
                 time={timeOf(draft[end])}
                 disabled={!draft[end]}
                 testid={`${testid}-${end}`}
@@ -104,7 +104,7 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
           <Button
             look="quiet"
             icon="prev"
-            aria-label={t('cal.prev')}
+            aria-label={translate('cal.prev')}
             onClick={() => {
               setMonth(addMonths(month, -1))
             }}
@@ -126,7 +126,7 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
           <Button
             look="quiet"
             icon="next"
-            aria-label={t('cal.next')}
+            aria-label={translate('cal.next')}
             onClick={() => {
               setMonth(addMonths(month, 1))
             }}
@@ -134,7 +134,7 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
         </div>
         <footer>
           <Icon name="info" />
-          <p>{t(ends ? 'cal.pick.end' : 'cal.pick.start')}</p>
+          <p>{translate(ends ? 'cal.pick.end' : 'cal.pick.start')}</p>
           <Button
             look="solid"
             icon="s-pass"
@@ -144,7 +144,7 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
               choose(draft)
             }}
           >
-            {t('cal.apply')}
+            {translate('cal.apply')}
           </Button>
         </footer>
       </div>
@@ -153,13 +153,13 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
 }
 
 export function DateRange(props: Props) {
-  const { t, date } = useWords()
+  const { translate, date } = useWords()
   const { from, to } = props.range
   const [first, last] = [dayOf(from), dayOf(to)]
   const said = [first, last === first ? '' : last].filter(Boolean).map(day => date(day, 'short'))
   return (
     <Popover
-      label={t('rep.range')}
+      label={translate('rep.range')}
       icon="calendar"
       testid={props.testid}
       set={said.length > 0}

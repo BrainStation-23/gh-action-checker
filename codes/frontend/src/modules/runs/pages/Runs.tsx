@@ -42,7 +42,7 @@ const PARTS: readonly PagePart[] = [
 ]
 
 function Facts({ items }: { items: readonly RunItem[] }) {
-  const { t, full, num } = useWords()
+  const { translate, full, num } = useWords()
   const length = useLength()
   const [passed, failed, running] = [countBy(items, 'passed'), countBy(items, 'failed'), countBy(items, 'running')]
   const ended = passed + failed
@@ -51,49 +51,55 @@ function Facts({ items }: { items: readonly RunItem[] }) {
     <ul className="facts" id="runs-facts">
       <Fact
         icon="play"
-        hue="var(--blue)"
-        label={t('run.now')}
+        hue="hue-blue"
+        label={translate('run.now')}
         value={full(running)}
-        note={t('run.now.note')}
+        note={translate('run.now.note')}
         share={items.length ? running / items.length : 0}
       />
       <Fact
         icon="passed"
-        hue="var(--green)"
-        label={t('news.green')}
+        hue="hue-green"
+        label={translate('news.green')}
         value={ended ? `${num(share * 100)}%` : '–'}
-        note={t('news.green.note', { a: passed, b: ended })}
+        note={translate('news.green.note', { a: passed, b: ended })}
         share={share}
       />
       <Fact
         icon="s-fail"
-        hue="var(--red)"
-        label={t('gh.result.failed')}
+        hue="hue-red"
+        label={translate('gh.result.failed')}
         value={full(failed)}
-        note={t('run.of', { n: items.length })}
+        note={translate('run.of', { n: items.length })}
         share={items.length ? failed / items.length : 0}
       />
-      <Fact icon="timer" hue="var(--chart-3)" label={t('news.time')} value={length(middleOf(items))} note={t('news.time.note')} />
+      <Fact
+        icon="timer"
+        hue="hue-chart-3"
+        label={translate('news.time')}
+        value={length(middleOf(items))}
+        note={translate('news.time.note')}
+      />
     </ul>
   )
 }
 
 function DaysCard({ items }: { items: readonly RunItem[] }) {
-  const { t, num, date } = useWords()
+  const { translate, num, date } = useWords()
   const days = daysOf(items)
   if (days.length < 2) return null
   return (
-    <Panel icon="graph" title={t('news.days')} note={t('run.days.text')}>
+    <Panel icon="graph" title={translate('news.days')} note={translate('run.days.text')}>
       <LineChart
         testid="runs-days"
-        label={t('news.days')}
+        label={translate('news.days')}
         format={num}
         moments={days.map(({ day }) => ({ key: day, label: date(day, 'short'), says: date(day, 'full') }))}
         series={RUN_RESULTS.values
           .filter(result => days.some(({ counts }) => counts[result]))
           .map(result => ({
             key: result,
-            label: t(`gh.result.${result}`),
+            label: translate(`gh.result.${result}`),
             hue: RUN_HUE[result],
             icon: RUN_ICON[result],
             values: days.map(({ counts }) => counts[result]),
@@ -106,7 +112,7 @@ const Days = guarded({ id: 'runs-days', icon: 'graph', title: 'news.days' }, Day
 
 function Everything() {
   const words = useWords()
-  const { t, digits, lang, site } = words
+  const { translate, digits, lang, site } = words
   const [shown, setShown] = useState(SHOWN)
   const { query } = useRoute()
   const [results, news, tech] = [use(ask('results', lang)), useMaybe('host', lang), useMaybe('tech', lang)]
@@ -123,25 +129,25 @@ function Everything() {
   usePageParts('runs', list.length ? PARTS : NO_PARTS)
   return (
     <main className="wrap runs" id="page">
-      <PageHead icon="play" title={t('run.title')} lede={t('run.lead', { n: items.length })}>
+      <PageHead icon="play" title={translate('run.title')} lede={translate('run.lead', { n: items.length })}>
         <LiveMark moving={live.moving} seconds={live.data?.again ?? 0} onAgain={live.again} />
       </PageHead>
       {!news && (
-        <Safe id="runs-saved" icon="play" title={t('run.title')} look="line">
+        <Safe id="runs-saved" icon="play" title={translate('run.title')} look="line">
           <With answer="host">{null}</With>
         </Safe>
       )}
       <FilterBar
         from="runs"
         narrowed={rows.length < items.length}
-        count={t('run.count', { a: list.length, b: items.length })}
+        count={translate('run.count', { a: list.length, b: items.length })}
         onClear={() => {
           set(ANY_RUN)
         }}
       >
         <RunFilters items={items} modules={modules} tools={tech?.tools ?? []} wanted={wanted} filters={FILTERS} from="runs" onSet={set} />
       </FilterBar>
-      <Safe id="runs-facts" icon="play" title={t('run.title')} look="line">
+      <Safe id="runs-facts" icon="play" title={translate('run.title')} look="line">
         <Facts items={list} />
       </Safe>
       <Days items={list} />
@@ -151,12 +157,12 @@ function Everything() {
             <span className="well">
               <Icon name="list" />
             </span>
-            {t('jump.runs-list')}
+            {translate('jump.runs-list')}
           </h2>
           <Results items={list} value={wanted.result} from="runs" onSet={set} />
         </header>
         {rows.length ? (
-          <Safe id="runs-rows" icon="list" title={t('run.title')} look="line">
+          <Safe id="runs-rows" icon="list" title={translate('run.title')} look="line">
             <RunRows items={rows.slice(0, shown)} hrefOf={item => `/runs/${item.id}/${item.run.id}`} />
             {rows.length > shown && (
               <Button
@@ -166,12 +172,12 @@ function Everything() {
                   setShown(shown + SHOWN)
                 }}
               >
-                {t('more', { count: digits(Math.min(SHOWN, rows.length - shown)) })}
+                {translate('more', { count: digits(Math.min(SHOWN, rows.length - shown)) })}
               </Button>
             )}
           </Safe>
         ) : (
-          items.length > 0 && <Empty icon="play" title={t('run.none.missing')} />
+          items.length > 0 && <Empty icon="play" title={translate('run.none.missing')} />
         )}
       </section>
     </main>
@@ -225,13 +231,13 @@ function Opened({ id, run }: { id: string; run: string }) {
 }
 
 export default function Runs({ id }: { id: string }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const [repo = '', run = ''] = id.split('/')
-  useTitle(`${t('nav.play')} · ${t('app')}`)
+  useTitle(`${translate('nav.play')} · ${translate('app')}`)
   if (!site.news)
     return (
       <main className="wrap" id="page">
-        <Empty icon="play" title={t('run.off')} />
+        <Empty icon="play" title={translate('run.off')} />
       </main>
     )
   return repo && run ? <Opened id={repo} run={run} /> : <Everything />

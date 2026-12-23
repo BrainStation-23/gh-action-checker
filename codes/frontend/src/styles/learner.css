@@ -755,7 +755,7 @@
   translate: 0 -1px;
 }
 .by-result a:is([aria-current], :focus-visible) {
-  border-color: var(--accent);
+  border-color: var(--edge-on);
 }
 .by-result a > span:not(.ava) {
   overflow: hidden;
@@ -920,12 +920,12 @@ summary > .i:first-child {
 .code {
   overflow-x: auto;
   padding-block: 10px;
-  font: var(--text-less)/var(--lead-text) var(--mono);
+  font: var(--text-code)/var(--lead-code) var(--mono);
   tab-size: 2;
 }
 .chunk {
   content-visibility: auto;
-  contain-intrinsic-height: auto calc(var(--rows) * var(--lead-text) * 1em);
+  contain-intrinsic-height: auto calc(var(--rows) * var(--lead-code) * 1em);
   width: max-content;
   min-width: 100%;
 }
@@ -946,13 +946,22 @@ summary > .i:first-child {
   margin-right: 8px;
   padding-right: 8px;
   background: inherit;
-  color: var(--ink-3);
+  color: color-mix(in oklab, var(--ink-3) 82%, transparent);
   text-align: right;
   user-select: none;
   cursor: pointer;
 }
+@media (hover: hover) {
+  .code:not(.diff) .ln:hover::before {
+    color: var(--ink);
+  }
+}
 .ln.here {
   background: var(--accent-soft);
+}
+.ln.here::before {
+  color: var(--accent);
+  font-weight: var(--weight-title);
 }
 [data-numbers='off'] .code:not(.diff) .ln::before {
   content: '';
@@ -1012,7 +1021,10 @@ summary > .i:first-child {
   color: var(--green-ink);
 }
 .x-k {
-  color: oklch(0.5 0.17 300);
+  color: oklch(0.49 0.16 300);
+}
+.x-a {
+  font-style: italic;
 }
 .x-n,
 .x-a {
@@ -1348,7 +1360,7 @@ summary > .i:first-child {
 .graph-box {
   position: relative;
   display: grid;
-  grid-template-columns: var(--lanes) minmax(0, 1fr);
+  grid-template-columns: calc(var(--lanes) * 1px) minmax(0, 1fr);
   border: 1px solid var(--line);
   border-radius: var(--round-box);
   background: var(--well);

@@ -4,10 +4,9 @@ import { Select, type Option } from '@/components/ui/select'
 import type { Module, Tool } from '@/lib/dto'
 import { groupBy } from '@/lib/group'
 import { nameParts, projectName } from '@/lib/results'
-import { CHECKER } from '@/lib/runs'
+import { CHECKER, useEventName } from '@/lib/runs'
 import { branchOption, countedIn, workChoices } from '@/lib/uses'
 import { useWords, type Words } from '@/lib/words'
-import { useEventName } from '@/modules/runs/components/RunRows'
 import {
   daysOf,
   FILTER_ICON,
@@ -33,7 +32,7 @@ interface RunFiltersProps {
 }
 
 /** The branches that ran, the busiest first, each with the people whose repos have it. */
-const branchesOf = ({ t }: Words, pool: readonly RunItem[], modules: readonly Module[]): Option[] =>
+const branchesOf = ({ translate }: Words, pool: readonly RunItem[], modules: readonly Module[]): Option[] =>
   [...groupBy(pool, ({ run }) => run.branch)]
     .filter(([name]) => name)
     .toSorted(([, one], [, two]) => two.length - one.length)
@@ -41,7 +40,9 @@ const branchesOf = ({ t }: Words, pool: readonly RunItem[], modules: readonly Mo
       const whose = [...new Set(items.flatMap(({ learner }) => learner ?? []))]
       const option = branchOption(name, whose, { modules, learners: modules.flatMap(({ learners }) => learners) })
       /* the checker runs on its own branch, which can have the name of somebody's */
-      return items.some(({ learner }) => !learner) ? { ...option, note: [option.note, t('run.own')].filter(Boolean).join(', ') } : option
+      return items.some(({ learner }) => !learner)
+        ? { ...option, note: [option.note, translate('run.own')].filter(Boolean).join(', ') }
+        : option
     })
 
 function choicesOf(
@@ -52,7 +53,7 @@ function choicesOf(
   eventName: (event: string) => string,
 ): Option[] {
   const { modules, tools } = props
-  const own: Option = { value: CHECKER, label: words.t('run.own'), icon: words.site.host.runsIcon }
+  const own: Option = { value: CHECKER, label: words.translate('run.own'), icon: words.site.host.runsIcon }
   switch (filter) {
     case 'module':
       return modules.length > 1 ? [own, ...modules.map(({ key, title }) => ({ value: key, label: title, icon: signOf(key, filter) }))] : []
@@ -99,7 +100,7 @@ export function RunFilters(props: RunFiltersProps) {
           <Select
             key={filter}
             multiple
-            label={words.t(`run.${filter}`)}
+            label={words.translate(`run.${filter}`)}
             icon={FILTER_ICON[filter]}
             options={options}
             value={[...wanted.picked[filter]]}

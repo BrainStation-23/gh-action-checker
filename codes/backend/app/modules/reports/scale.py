@@ -54,7 +54,7 @@ def _even(low: float, high: float) -> list[float]:
     size = 10 ** math.floor(math.log10(least))
     step = next(size * by for by in (*ROUND, 10) if size * by >= least)
     first, last = math.floor(low / step), math.ceil(high / step)
-    return [_plain(at * step) for at in range(first, last + 1)]
+    return [_plain(index * step) for index in range(first, last + 1)]
 
 
 def _growing(low: float, high: float, whole: bool) -> list[float]:
@@ -66,7 +66,7 @@ def _growing(low: float, high: float, whole: bool) -> list[float]:
         if edges[-1] >= high:
             break
     start = bisect_right(edges, low) - 1
-    end = next(at for at, edge in enumerate(edges) if edge >= high)
+    end = next(index for index, edge in enumerate(edges) if edge >= high)
     return edges[start : end + 1]
 
 

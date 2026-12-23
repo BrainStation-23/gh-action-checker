@@ -25,24 +25,24 @@ const toTop = () => {
 
 /** The page by the name and the icon the menu gives it. */
 function Here() {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const { path } = useRoute()
   const place = [...tabsOf(site), ...helpOf(site)].find(({ href }) => isHere(href, path))
   return (
     <p className="dock-here">
       <Icon name={place?.icon ?? 'file'} />
-      <span>{t(place ? `nav.${place.icon}` : 'foot.docs')}</span>
+      <span>{translate(place ? `nav.${place.icon}` : 'foot.docs')}</span>
     </p>
   )
 }
 
 function Parts({ parts, onGo }: { parts: PageParts; onGo?: () => void }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const ids = useMemo(() => parts.list.map(([id]) => id), [parts])
   const here = useReached(ids)
   return (
-    <nav className="dock-parts" aria-label={t('onpage')}>
-      {parts.list.map(([id, icon, name = t(`jump.${id}`)]) => (
+    <nav className="dock-parts" aria-label={translate('onpage')}>
+      {parts.list.map(([id, icon, name = translate(`jump.${id}`)]) => (
         <button
           key={id}
           type="button"
@@ -86,7 +86,7 @@ const Tool = ({ icon, label, testid, named = false, ...does }: ToolProps) => (
 
 /** The round button in the corner and the pane that opens from it. */
 function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; folded: boolean }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => {
     setOpen(false)
@@ -99,7 +99,7 @@ function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; fold
         className="pocket-mark glass"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t(open ? 'close' : 'dock.open')}
+        aria-label={translate(open ? 'close' : 'dock.open')}
         data-testid="dock-pocket"
         onClick={() => {
           setOpen(!open)
@@ -112,7 +112,7 @@ function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; fold
         <Icon name={open ? 'close' : 'gauge'} />
       </button>
       {open && (
-        <div ref={standOver} className="menu-box pocket-pane" role="dialog" aria-label={t('dock')}>
+        <div ref={standOver} className="menu-box pocket-pane" role="dialog" aria-label={translate('dock')}>
           <header>
             <Here />
             <Choose from="pocket" />
@@ -123,7 +123,7 @@ function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; fold
             <Tool
               named
               icon="up"
-              label={t('top')}
+              label={translate('top')}
               testid="pocket-top"
               onClick={() => {
                 close()
@@ -133,7 +133,7 @@ function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; fold
             <Tool
               named
               icon="search"
-              label={t('seek.open')}
+              label={translate('seek.open')}
               testid="pocket-search"
               {...warmsFinder}
               onClick={() => {
@@ -145,7 +145,7 @@ function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; fold
               <Tool
                 named
                 icon="unfold"
-                label={t('dock.unfold')}
+                label={translate('dock.unfold')}
                 testid="pocket-unfold"
                 onClick={() => {
                   close()
@@ -161,7 +161,7 @@ function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; fold
 }
 
 export function Dock() {
-  const { t } = useWords()
+  const { translate } = useWords()
   const parts = usePartsOfPage()
   const folded = useFolded()
   const frame = useRef<HTMLDivElement>(null)
@@ -181,7 +181,7 @@ export function Dock() {
   const live = useScrolled(read) || parts.list.length > 0
   return (
     <div ref={frame} className="docks">
-      <div className="dock glass" role="group" aria-label={t('dock')} data-live={live || undefined}>
+      <div className="dock glass" role="group" aria-label={translate('dock')} data-live={live || undefined}>
         <i className="rim" aria-hidden="true" />
         <span className="dock-read" aria-hidden="true">
           <i>
@@ -191,12 +191,12 @@ export function Dock() {
         {parts.list.length > 0 ? <Parts parts={parts} /> : <Here />}
         {live && <Figures />}
         <div className="dock-tools">
-          <Tool icon="up" label={t('top')} testid="dock-top" onClick={toTop} />
-          <Tool icon="search" label={t('seek.open')} testid="dock-search" {...warmsFinder} onClick={openFinder} />
+          <Tool icon="up" label={translate('top')} testid="dock-top" onClick={toTop} />
+          <Tool icon="search" label={translate('seek.open')} testid="dock-search" {...warmsFinder} onClick={openFinder} />
           <Choose from="dock" />
           <Tool
             icon="fold"
-            label={t('dock.fold')}
+            label={translate('dock.fold')}
             testid="dock-fold"
             onClick={() => {
               fold(true)

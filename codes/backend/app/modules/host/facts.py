@@ -48,7 +48,7 @@ class Run:
     event: str
     result: RunResult
     seconds: int | None
-    at: str
+    started: str
     branch: str = ""
     sha: str = ""
     number: int = 0
@@ -87,7 +87,7 @@ def runs_told(found: Sequence[Run], total: int) -> Json:
     days: dict[str, Counter[str]] = defaultdict(Counter)
     flows: dict[str, list[Run]] = defaultdict(list)
     for run in found:
-        days[run.at[:10]][run.result] += 1
+        days[run.started[:10]][run.result] += 1
         flows[run.name].append(run)
     busiest = sorted(flows.items(), key=lambda flow: (-len(flow[1]), flow[0]))[:WORKFLOWS]
     results = Counter(run.result for run in found)
@@ -105,7 +105,7 @@ def runs_told(found: Sequence[Run], total: int) -> Json:
 
 
 def run_told(run: Run) -> Json:
-    return {"result": run.result.value, "seconds": run.seconds, "at": run.at, "name": run.name, "event": run.event, "id": run.id, "branch": run.branch, "sha": run.sha[:SHA], "number": run.number}
+    return {"result": run.result.value, "seconds": run.seconds, "at": run.started, "name": run.name, "event": run.event, "id": run.id, "branch": run.branch, "sha": run.sha[:SHA], "number": run.number}
 
 
 def runs_of(told: Json, share: Share, usual: str) -> Json:
@@ -118,7 +118,13 @@ def runs_of(told: Json, share: Share, usual: str) -> Json:
     kept = [run for run in held if (run.get("branch") == own if share.before else run.get("branch") not in share.others)]
     # Only the newest runs are held. The older ones are taken to be the first project's.
     total = len(kept) if share.before else max(len(kept), told.get("total", 0) - (len(held) - len(kept)))
-    return runs_told([Run(**{**run, "result": RunResult(run["result"])}) for run in kept], total)
+    return runs_told([_run_of(run) for run in kept], total)
+
+
+def _run_of(saved: Json) -> Run:
+    """A run as it was kept, where its start is called `at`."""
+    rest = {key: value for key, value in saved.items() if key != "at"}
+    return Run(**{**rest, "started": saved["at"], "result": RunResult(saved["result"])})
 
 
 def _workflow(name: str, ran: Sequence[Run]) -> Json:

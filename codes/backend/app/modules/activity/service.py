@@ -11,7 +11,7 @@ from pathlib import PurePosixPath
 from typing import Final
 
 from app.contracts import Answer, Asking, BadQuestion, File, Json, NoAnswer, RepoRef, Share
-from app.enums import ModelSource, RepoPart, RepoState, Strength, ToolKind
+from app.enums import ModelSource, RepoPart, RepoState, Strength, ToolKind, UseKind
 from app.modules.activity.browse import PARTS, picture
 from app.modules.activity.git import GitCopy, GitError
 from app.modules.activity.reader import RepoReader
@@ -40,10 +40,10 @@ AT_ONCE: Final = 3
 def _uses(found: Json, kinds: dict[str, str]) -> dict[str, list[str]]:
     tools = [tool["key"] for tool in found.get("tools", []) if tool["strength"] != Strength.HINT]
     return {
-        "assistant": [key for key in tools if kinds[key] == ToolKind.ASSISTANT],
-        "method": [key for key in tools if kinds[key] == ToolKind.METHOD],
-        "model": list(dict.fromkeys(one["model"] for one in found.get("models", []) if one["source"] != ModelSource.MENTION)),
-        "language": [one["name"] for one in found.get("languages", []) if one["code"]],
+        UseKind.ASSISTANT: [key for key in tools if kinds[key] == ToolKind.ASSISTANT],
+        UseKind.METHOD: [key for key in tools if kinds[key] == ToolKind.METHOD],
+        UseKind.MODEL: list(dict.fromkeys(one["model"] for one in found.get("models", []) if one["source"] != ModelSource.MENTION)),
+        UseKind.LANGUAGE: [one["name"] for one in found.get("languages", []) if one["code"]],
     }
 
 
@@ -247,8 +247,8 @@ class Activity:
         """A repo that holds the work of two modules is fetched once and read for each."""
         repos, fetched = self._repos, set[str]()
         reached = []
-        for at, ref in enumerate(repos, 1):
-            reached.append(self._read(ref, f"{at} of {len(repos)}", fetch=ref.repo not in fetched and wanted(ref)))
+        for index, ref in enumerate(repos, 1):
+            reached.append(self._read(ref, f"{index} of {len(repos)}", fetch=ref.repo not in fetched and wanted(ref)))
             if reached[-1]:
                 fetched.add(ref.repo)
         return reached

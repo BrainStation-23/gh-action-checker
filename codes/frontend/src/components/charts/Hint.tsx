@@ -7,16 +7,16 @@ const PARTS = ['what', 'read', 'do'] as const
 
 /** Its words are `hint.<name>.what`, `.read` and `.do`. A chart that has none gets no sign. */
 export function Hint({ name, title }: { name: string | undefined; title: string }) {
-  const { t, has } = useWords()
+  const { translate, has } = useWords()
   if (!name || !has(`hint.${name}.what`)) return null
-  const lines = PARTS.map(part => ({ label: t(`hint.${part}`), text: t(`hint.${name}.${part}`) }))
+  const lines = PARTS.map(part => ({ label: translate(`hint.${part}`), text: translate(`hint.${name}.${part}`) }))
   return (
     <button
       type="button"
       className="hint"
       data-stays
       data-testid={`hint-${name}`}
-      aria-label={t('hint.about', { title })}
+      aria-label={translate('hint.about', { title })}
       aria-describedby="tip"
       {...callout({ title, icon: 'help', lines })}
     >

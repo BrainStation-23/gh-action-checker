@@ -15,7 +15,7 @@ export function isSharedIn(how: How) {
 /** Where a scored item is decided; one that several stops decide stands at the last of them. */
 export function placeOf(how: How, order: readonly string[], item: string) {
   const places = order.flatMap((key, stop) =>
-    (how.stops[key]?.parts ?? []).flatMap((part, at) => (item in part.items ? [{ stop, part: at }] : [])),
+    (how.stops[key]?.parts ?? []).flatMap((part, index) => (item in part.items ? [{ stop, part: index }] : [])),
   )
   return places.at(-1)
 }

@@ -3,8 +3,9 @@
 import type { ReactNode } from 'react'
 import { Named, PageHead, Title, Track } from '@/components/shapes/parts'
 import { Bone, Pill, Say, times, type Size } from '@/components/ui/bones'
+import { measured } from '@/lib/measured'
 
-const GROUND = { '--wide': 983, '--high': 486 }
+const GROUND = { wide: 983, high: 486 }
 /** Where the names stand over the city, in percent of its ground, and how long each of them is. */
 const NAMES: readonly (readonly [left: number, top: number, size: Size, under?: boolean])[] = [
   [7.5, 8.4, [14, 15]],
@@ -30,9 +31,9 @@ const PADS: readonly (readonly [number, number])[] = [
 const pad = ([x, y]: readonly [number, number]) => `M${x - 38} ${y}L${x} ${y - 19}L${x + 38} ${y}L${x} ${y + 19}Z`
 
 const City = () => (
-  <div className="window" style={{ '--fx': 0.08 }}>
-    <div className="ground" style={GROUND}>
-      <svg className="bit-city" viewBox={`0 0 ${GROUND['--wide']} ${GROUND['--high']}`}>
+  <div className="window" {...measured({ fx: 0.08 })}>
+    <div className="ground" {...measured(GROUND)}>
+      <svg className="bit-city" viewBox={`0 0 ${GROUND.wide} ${GROUND.high}`}>
         <path d="M372 223L500 159L795 306L666 370Z" />
         {PADS.map(place => (
           <path key={place[0]} d={pad(place)} />
@@ -40,7 +41,7 @@ const City = () => (
       </svg>
       <div className="tags">
         {NAMES.map(([left, top, size, under]) => (
-          <span key={left} className={under ? 'tag below' : 'tag'} style={{ left: `${left}%`, top: `${top}%` }}>
+          <span key={left} className={`${under ? 'tag below' : 'tag'} pc-left pc-top`} {...measured({ left, top })}>
             <Named size={size} />
           </span>
         ))}
@@ -54,8 +55,8 @@ const Player = () => (
     <Pill className="btn solid" size={[4, 5]} />
     <Pill className="btn quiet" size={0} />
     <ol className="track-line">
-      {times(10, at => (
-        <li key={at}>
+      {times(10, index => (
+        <li key={index}>
           <Bone width="100%" height={5} />
         </li>
       ))}
@@ -97,9 +98,9 @@ const Card = () => (
       <Say as="small" size={[7, 11]} />
     </header>
     <dl className="handover">
-      {HANDS.flatMap(([what, name], at) => [
-        at > 0 && <i key={`next${at}`} className="i" />,
-        <div key={at}>
+      {HANDS.flatMap(([what, name], index) => [
+        index > 0 && <i key={`next${index}`} className="i" />,
+        <div key={index}>
           <Say as="small" size={what} />
           <dd>
             <Say size={name} />
@@ -108,8 +109,8 @@ const Card = () => (
       ])}
     </dl>
     <ol className="tells few">
-      {TOLD.map(([name, text], at) => (
-        <li key={at} className="tell">
+      {TOLD.map(([name, text], index) => (
+        <li key={index} className="tell">
           <button type="button">
             <Bone className="well" />
             <Say size={name} />
@@ -137,8 +138,8 @@ const Panel = ({ title, note, wide = false, children }: { title: Size; note: Siz
 )
 const Chips = ({ sizes }: { sizes: readonly Size[] }) => (
   <p className="chips">
-    {sizes.map((size, at) => (
-      <Pill key={at} className="chip" size={size} />
+    {sizes.map((size, index) => (
+      <Pill key={index} className="chip" size={size} />
     ))}
   </p>
 )
@@ -160,8 +161,8 @@ export const How = () => (
               <Say size={[22, 20]} />
             </p>
             <ul className="tries">
-              {times(10, at => (
-                <li key={at}>
+              {times(10, index => (
+                <li key={index}>
                   <Bone className="try" />
                 </li>
               ))}
@@ -194,10 +195,10 @@ export const How = () => (
       </Panel>
       <Panel title={[18, 14]} note={[69, 60]}>
         <ol className="sheets">
-          {times(4, at => (
-            <li key={at}>
+          {times(4, index => (
+            <li key={index}>
               <button type="button">
-                <Bone width="76%" height={44} style={{ justifySelf: 'center' }} />
+                <Bone width="76%" height={44} className="in-middle" />
                 <span className="says">
                   <Say as="b" size={[16, 14]} />
                   <Say as="small" size={[16, 15]} />
@@ -217,8 +218,8 @@ export const How = () => (
           <Say size={[29, 29]} />
         </p>
         <ol className="spans">
-          {times(6, at => (
-            <li key={at}>
+          {times(6, index => (
+            <li key={index}>
               <span className="who">
                 <Named size={[9, 9]} />
               </span>
@@ -236,13 +237,13 @@ export const How = () => (
       </Panel>
       <Panel title={[18, 17]} note={[36, 41]}>
         <ol className="rooms">
-          {times(3, at => (
-            <li key={at}>
+          {times(3, index => (
+            <li key={index}>
               <Bone className="door" />
               <Say as="b" size={[17, 14]} />
               <Say as="small" size={[23, 21]} />
               <ul>
-                {times(at ? 1 : 3, job => (
+                {times(index ? 1 : 3, job => (
                   <li key={job}>
                     <Named size={[9, 9]} />
                   </li>

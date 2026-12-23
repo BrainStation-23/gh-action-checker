@@ -37,11 +37,11 @@ export const TROUBLE_ICON: Readonly<Record<CardTrouble, string>> = {
   drawing: 't-drawing',
 }
 export const TROUBLE_HUE: Readonly<Record<CardTrouble, string>> = {
-  offline: 'var(--tile-sky)',
-  silent: 'var(--chart-3)',
-  server: 'var(--tile-pink)',
-  absent: 'var(--chart-4)',
-  garbled: 'var(--tile-peach)',
-  code: 'var(--chart-2)',
-  drawing: 'var(--tile-violet)',
+  offline: 'hue-tile-sky',
+  silent: 'hue-chart-3',
+  server: 'hue-tile-pink',
+  absent: 'hue-chart-4',
+  garbled: 'hue-tile-peach',
+  code: 'hue-chart-2',
+  drawing: 'hue-tile-violet',
 }

@@ -9,7 +9,7 @@ const reload = () => {
 }
 
 export function Fresh() {
-  const { t } = useWords()
+  const { translate } = useWords()
   const old = useOld()
   useEffect(() => {
     if (!old) return
@@ -23,9 +23,9 @@ export function Fresh() {
   return (
     <div className="fresh glass" role="status">
       <i className="rim" aria-hidden="true" />
-      <p>{t('fresh')}</p>
+      <p>{translate('fresh')}</p>
       <Button look="solid" icon="sync" data-testid="fresh-reload" onClick={reload}>
-        {t('fresh.do')}
+        {translate('fresh.do')}
       </Button>
     </div>
   )

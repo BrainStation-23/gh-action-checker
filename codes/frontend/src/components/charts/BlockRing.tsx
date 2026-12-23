@@ -7,6 +7,7 @@ import { Light, Solid } from '@/components/charts/Solid'
 import { FLOOR, layOf, liftOf, RING, RING_VIEW, ringOf } from '@/lib/blocks'
 import { calm } from '@/lib/dom'
 import { useGlide } from '@/lib/glide'
+import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { warmHue } from '@/lib/warmth'
 
@@ -28,7 +29,7 @@ const [ICON, ASIDE] = [15, 10]
 const settle = (time: number) => 1 - (1 - Math.min(1, Math.max(0, time))) ** 4
 
 /** How much of the block at a place has grown by now, from 0 to 1. */
-function useGrown(count: number): (at: number) => number {
+function useGrown(count: number): (index: number) => number {
   const next = Math.min(NEXT_MS, ALL_NEXT_MS / Math.max(1, count))
   const whole = GROW_MS + next * count
   const [first] = useState(whole)
@@ -46,7 +47,7 @@ function useGrown(count: number): (at: number) => number {
       cancelAnimationFrame(frame)
     }
   }, [first])
-  return at => settle((went * whole - at * next) / GROW_MS)
+  return index => settle((went * whole - index * next) / GROW_MS)
 }
 
 /** The shade under the ring. */
@@ -63,10 +64,10 @@ const Shade = ({ id }: { id: string }) => (
 
 /** What lies on a top: an icon, and the figure beside it where there is room. */
 function Face({ icon, figure }: { icon: string; figure: string }) {
-  const at = { x: (figure ? -ASIDE : 0) - ICON / 2, y: -ICON / 2, width: ICON, height: ICON }
+  const box = { x: (figure ? -ASIDE : 0) - ICON / 2, y: -ICON / 2, width: ICON, height: ICON }
   return (
     <>
-      {icon.startsWith('/') ? <image href={icon} {...at} /> : <use href={`${spriteUrl}#${icon}`} {...at} />}
+      {icon.startsWith('/') ? <image href={icon} {...box} /> : <use href={`${spriteUrl}#${icon}`} {...box} />}
       {figure && <text x={ASIDE}>{figure}</text>}
     </>
   )
@@ -85,22 +86,22 @@ export function BlockRing({ blocks, label, children }: { blocks: readonly RingBl
         <Shade id={id} />
         <ellipse {...FLOOR} fill={`url(#${id}-floor)`} />
         {plan.map(place => {
-          const block = blocks[place.at]
+          const block = blocks[place.index]
           if (!block) return null
           const share = shares[block.key] ?? block.share
-          const lift = liftOf(share, grown(place.at))
+          const lift = liftOf(share, grown(place.index))
           return (
             <Link
               key={block.key}
               href={block.href}
               className="tint"
               aria-label={block.label}
-              style={{ '--hue': `${warmHue(share)}deg` }}
+              {...measured({ hue: warmHue(share) })}
               data-testid={`ring-${block.key}`}
               data-follow
               {...callout(block.card)}
             >
-              <Solid light={id} name={place.at} view={RING_VIEW} outline={place.outline} walls={place.walls} lift={lift} />
+              <Solid light={id} name={place.index} view={RING_VIEW} outline={place.outline} walls={place.walls} lift={lift} />
               <g transform={layOf(place, lift)} aria-hidden="true">
                 <Face icon={block.icon} figure={figures ? block.figure : ''} />
               </g>

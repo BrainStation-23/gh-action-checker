@@ -5,29 +5,30 @@ import { Select } from '@/components/ui/select'
 import { say } from '@/components/ui/toast'
 import type { ReportColumn, ReportPage } from '@/lib/dto'
 import { EXPORT_FORMAT } from '@/lib/enums.generated'
+import { FORMAT_ICON } from '@/lib/documents'
 import { useWords } from '@/lib/words'
 import { Adding } from '@/modules/reports/components/Adding'
-import { columnIcon, FORMAT_ICON, SPLITS } from '@/modules/reports/lib/looks'
+import { columnIcon, SPLITS } from '@/modules/reports/lib/looks'
 import { forFile } from '@/modules/reports/lib/query'
-import { useSave } from '@/modules/reports/lib/save'
+import { useSave } from '@/lib/save'
 import type { View } from '@/modules/reports/lib/view'
 
 function Save({ data, view }: { data: ReportPage; view: View }) {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const { busy, save } = useSave()
   return (
     <div className={`save ${busy ? 'busy' : ''}`}>
       <Select
-        label={t('rep.save')}
-        text={t('export')}
+        label={translate('rep.save')}
+        text={translate('export')}
         icon={busy ? 'sync' : 'download'}
         value={[]}
         testid="reports-export"
-        options={EXPORT_FORMAT.map(format => ({ value: format, label: t(`format.${format}`), icon: FORMAT_ICON[format] }))}
+        options={EXPORT_FORMAT.map(format => ({ value: format, label: translate(`format.${format}`), icon: FORMAT_ICON[format] }))}
         onPick={([format]) => {
           if (!format) return
           if (data.total) save(`/api/reports/${view.name}/file.${format}?${forFile(view.query, lang)}`)
-          else say(t('export.none'))
+          else say(translate('export.none'))
         }}
       />
     </div>
@@ -35,7 +36,7 @@ function Save({ data, view }: { data: ReportPage; view: View }) {
 }
 
 export function Bar({ data, columns, view }: { data: ReportPage; columns: readonly ReportColumn[]; view: View }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const board = view.query.get('board')
   const choices = data.columns.filter(column => data.facets[column.key])
   return (
@@ -44,15 +45,15 @@ export function Bar({ data, columns, view }: { data: ReportPage; columns: readon
         <span className="well">
           <Icon name={board ? 'board' : 'table'} />
         </span>
-        {t(`rep.${view.name}`)}
+        {translate(`rep.${view.name}`)}
       </h2>
       <Segments
-        label={t('rep.view')}
+        label={translate('rep.view')}
         testid="reports-view"
         value={board ? 'board' : 'table'}
         options={[
-          { value: 'table', label: t('rep.table'), icon: 'table' },
-          { value: 'board', label: t('rep.board'), icon: 'board' },
+          { value: 'table', label: translate('rep.table'), icon: 'table' },
+          { value: 'board', label: translate('rep.board'), icon: 'board' },
         ]}
         onPick={next => {
           view.set({ board: next === 'board' ? (SPLITS[view.name][0] ?? null) : null, group: null, split: null, measure: null })
@@ -60,11 +61,11 @@ export function Bar({ data, columns, view }: { data: ReportPage; columns: readon
       />
       {board && (
         <Select
-          label={t('rep.lanes')}
+          label={translate('rep.lanes')}
           icon="group"
           value={[board]}
           testid="reports-board"
-          options={choices.map(column => ({ value: column.key, label: t(`rep.col.${column.key}`), icon: columnIcon(column.key) }))}
+          options={choices.map(column => ({ value: column.key, label: translate(`rep.col.${column.key}`), icon: columnIcon(column.key) }))}
           onPick={([next]) => {
             view.set({ board: next ?? null })
           }}
@@ -74,12 +75,16 @@ export function Bar({ data, columns, view }: { data: ReportPage; columns: readon
       {!data.grouped && (
         <Select
           multiple
-          label={t('rep.columns')}
-          text={t('rep.columns')}
+          label={translate('rep.columns')}
+          text={translate('rep.columns')}
           icon="columns"
           value={columns.map(column => column.key)}
           testid="reports-columns"
-          options={data.columns.map(column => ({ value: column.key, label: t(`rep.col.${column.key}`), icon: columnIcon(column.key) }))}
+          options={data.columns.map(column => ({
+            value: column.key,
+            label: translate(`rep.col.${column.key}`),
+            icon: columnIcon(column.key),
+          }))}
           onPick={keys => {
             view.set({ cols: keys.join(','), page: view.query.get('page') })
           }}

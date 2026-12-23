@@ -17,14 +17,14 @@ const WIDE = '(min-width: 861px)'
 
 /** What each result is worth. */
 function Worth({ rules }: { rules: Rules }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <ul className="worth">
       {RESULTS.map(status => (
         <li key={status}>
           <StatusIcon status={status} />
           <b>{rules.statuses[status].title}</b>
-          {t(`how.worth.${status === 'partial' ? rules.partial : status}`)}
+          {translate(`how.worth.${status === 'partial' ? rules.partial : status}`)}
         </li>
       ))}
     </ul>
@@ -39,7 +39,7 @@ interface CheckProps {
   most: number
 }
 function Check({ part, statuses, shared, most }: CheckProps) {
-  const { t, say, num } = useWords()
+  const { translate, say, num } = useWords()
   const marks = marksIn(part)
   return (
     <li className="check">
@@ -55,7 +55,11 @@ function Check({ part, statuses, shared, most }: CheckProps) {
       </p>
       <RuleLines part={part} statuses={statuses} />
       {marks > 0 && (
-        <b className="worth-of" style={{ '--b': warm(marks / most) }} data-tip={shared ? t('how.shared') : t('marks.n', { n: marks })}>
+        <b
+          className={`worth-of ${warm(marks / most)}`}
+
+          data-tip={shared ? translate('how.shared') : translate('marks.n', { n: marks })}
+        >
           {shared && <i>≤</i>}
           {num(marks)}
         </b>
@@ -81,7 +85,7 @@ const textsOf = (part: StopPart, say: Words['say']) => {
 }
 
 export function RuleBook({ how }: { how: How }) {
-  const { t, say, site } = useWords()
+  const { translate, say, site } = useWords()
   const [find, setFind] = useState('')
   const wanted = useDeferredValue(find.trim())
   const { stages, icons } = site.flow
@@ -96,24 +100,24 @@ export function RuleBook({ how }: { how: How }) {
     setOpen(all => (all.has(key) ? new Set([...all].filter(one => one !== key)) : new Set([...all, key])))
   }
   /* a stop that is found by its own name keeps all its checks */
-  const book = order.flatMap((key, at) => {
+  const book = order.flatMap((key, index) => {
     const stop = how.stops[key]
     if (!stop) return []
     const parts = hasAll(wanted, stop.title) ? stop.parts : stop.parts.filter(part => hasAll(wanted, ...textsOf(part, say)))
-    return parts.length ? [{ key, at, stop, parts }] : []
+    return parts.length ? [{ key, index, stop, parts }] : []
   })
   const sizeOf = (list: readonly { parts: readonly StopPart[] }[]) => list.reduce((sum, { parts }) => sum + parts.length, 0)
   const all = sizeOf(order.flatMap(key => how.stops[key] ?? []))
   return (
-    <Panel id="rules" icon="rule" title={t('how.rules')} note={t('how.rules.text')} wide>
+    <Panel id="rules" icon="rule" title={translate('how.rules')} note={translate('how.rules.text')} wide>
       <div className="book-tools">
         <label className="field">
           <Icon name="search" />
           <input
             type="search"
             data-testid="how-rules-find"
-            aria-label={t('how.find')}
-            placeholder={t('how.find')}
+            aria-label={translate('how.find')}
+            placeholder={translate('how.find')}
             value={find}
             onChange={event => {
               setFind(event.target.value)
@@ -121,16 +125,16 @@ export function RuleBook({ how }: { how: How }) {
           />
         </label>
         <span className="count" role="status">
-          <Rolling text={t('how.found', { a: sizeOf(book), b: all })} />
+          <Rolling text={translate('how.found', { a: sizeOf(book), b: all })} />
         </span>
       </div>
       <Worth rules={how.scoring} />
-      {!book.length && <Empty icon="search" title={t('select.none')} />}
+      {!book.length && <Empty icon="search" title={translate('select.none')} />}
       <ol className="book">
-        {book.map(({ key, at, stop, parts }) => {
+        {book.map(({ key, index, stop, parts }) => {
           const isOpen = wanted !== '' || open.has(key)
           return (
-            <li key={key} className={isOpen ? 'open' : undefined} style={{ '--b': warm(at / Math.max(1, order.length - 1)) }}>
+            <li key={key} className={`${isOpen ? 'open' : ''} ${warm(index / Math.max(1, order.length - 1))}`}>
               <h3>
                 <button
                   type="button"
@@ -147,8 +151,8 @@ export function RuleBook({ how }: { how: How }) {
                   <span className="called">
                     {stop.title}
                     <small>
-                      <span>{marks[key] ? t('marks.n', { n: marks[key] }) : t('how.steps', { n: stop.parts.length })}</span>
-                      {stop.minutes !== null && <span>{t('how.minutes', { n: stop.minutes })}</span>}
+                      <span>{marks[key] ? translate('marks.n', { n: marks[key] }) : translate('how.steps', { n: stop.parts.length })}</span>
+                      {stop.minutes !== null && <span>{translate('how.minutes', { n: stop.minutes })}</span>}
                     </small>
                   </span>
                   <Icon name="chevron" />

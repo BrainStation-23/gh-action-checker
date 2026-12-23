@@ -20,12 +20,11 @@ import scan_tools
 import scoreboard
 import state
 import submissions
-from submissions import Entry, find_entry, lock_of, read_entries
-
 from app.modules.activity.git import GitCopy
 from app.modules.activity.reader import RepoReader
 from app.modules.site.saved import lend_reader
 from app.support.locks import Locks
+from submissions import Entry, find_entry, lock_of, read_entries
 
 READS = submissions._yaml  # the checker's own reader: the app lends it another one
 ZONE = "+06:00"

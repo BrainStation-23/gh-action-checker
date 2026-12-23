@@ -10,13 +10,13 @@ import { Try } from '@/modules/api/components/Try'
 import { CASE_ICON, edgesOf, idOf, toneOf } from '@/modules/api/lib/cases'
 
 function Param({ param }: { param: EndpointParam }) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   return (
     <li>
       <p>
         <code>{param.name}</code>
-        {param.needed && <span className="chip tone-blue">{t('api.needed')}</span>}
-        <small>{t(`api.at.${param.place}`)}</small>
+        {param.needed && <span className="chip tone-blue">{translate('api.needed')}</span>}
+        <small>{translate(`api.at.${param.place}`)}</small>
       </p>
       <div>
         {param.text}
@@ -32,7 +32,7 @@ function Param({ param }: { param: EndpointParam }) {
       </div>
       {param.usual !== null && !param.values.length && (
         <span className="usual">
-          {t('api.usual')} <code>{digits(param.usual)}</code>
+          {translate('api.usual')} <code>{digits(String(param.usual))}</code>
         </span>
       )}
     </li>
@@ -40,12 +40,12 @@ function Param({ param }: { param: EndpointParam }) {
 }
 
 function Edges({ edges, open, onPick }: { edges: ApiAnswer[]; open: string; onPick: (answer: ApiAnswer) => void }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <section className="edge-cases">
       <h3>
         <Icon name="flag" />
-        {t('api.edges')}
+        {translate('api.edges')}
       </h3>
       <ul className="edges">
         {edges.map(one => (
@@ -80,7 +80,7 @@ interface Props {
   heads: Readonly<Record<string, string>>
 }
 export function One({ endpoint, says, heads }: Props) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const answer = endpoint.cases.find(one => idOf(one) === says) ?? endpoint.cases[0]
   const pick = (next: ApiAnswer) => {
     go(`/endpoints?at=${endpoint.key}&says=${idOf(next)}`, { replace: true })
@@ -89,7 +89,7 @@ export function One({ endpoint, says, heads }: Props) {
     <article className="one-address" key={endpoint.key}>
       <Link className="btn plain to-all" href="/endpoints" data-testid="api-all">
         <Icon name="prev" />
-        <span>{t('api.all')}</span>
+        <span>{translate('api.all')}</span>
       </Link>
       <header>
         <p>
@@ -110,7 +110,7 @@ export function One({ endpoint, says, heads }: Props) {
         <section>
           <h3>
             <Icon name="sliders" />
-            {t('api.params')}
+            {translate('api.params')}
           </h3>
           <ul className="takes-list">
             {endpoint.params.map(param => (

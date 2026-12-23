@@ -1,11 +1,12 @@
 // Every read from the app's own API. A page suspends until its data is here; a new version of the files on the
 // server drops what was kept, so an open page follows the repo without a reload. A read that failed is kept too, until
 // its card, another page or a server that answers again asks anew.
+import { announcer } from '@/lib/store'
 import { use, useSyncExternalStore } from 'react'
 import { noteBuild } from '@/lib/build'
 import { LANGS } from '@/lib/enums'
 import { suspect } from '@/lib/outage'
-import type { Answers, ApiList, Digest, Doc, Grown, Lang, RepoActivity, ReportPage, Site } from '@/lib/dto'
+import type { Answers, ApiList, Digest, Doc, Grown, Lang, RepoAnswers, ReportPage, Site } from '@/lib/dto'
 import type { DigestName, ReportName } from '@/lib/enums.generated'
 import { keepFew } from '@/lib/few'
 import { became, held } from '@/lib/held'
@@ -20,7 +21,7 @@ interface Kept {
   get: Get
 }
 const kept = new Map<string, Kept>()
-const watchers = new Set<() => void>()
+const changes = announcer()
 let round = 0
 let version = ''
 
@@ -55,7 +56,7 @@ async function numberOf(answer: Response): Promise<string> {
   return typeof number === 'string' ? number : ''
 }
 /** The answer's data. One cut short, or that is no data at all, is a trouble of its own. */
-async function dataOf(answer: Response, again: Again): Promise<unknown> {
+async function dataOf(answer: Response, again: Again): Promise<object> {
   const data: unknown = await answer.json().catch((error: unknown) => {
     if (error instanceof SyntaxError) return null
     throw noAnswer(again)
@@ -63,6 +64,10 @@ async function dataOf(answer: Response, again: Again): Promise<unknown> {
   if (typeof data === 'object' && data !== null) return data
   throw new Trouble('garbled', again)
 }
+
+/** The mark the server gave an answer (its ETag): the same mark is the same answer. */
+const marks = new WeakMap<object, string>()
+const markOf = (data: unknown) => (typeof data === 'object' && data !== null ? marks.get(data) : undefined)
 
 /** Reads an address once. What goes wrong is a `Trouble`; `again` is what its card does when it is told to. */
 export async function once<Data>(url: string, again: Again = () => refresh([url])): Promise<Data> {
@@ -77,7 +82,10 @@ export async function once<Data>(url: string, again: Again = () => refresh([url]
     throw new Trouble(kind, again, kind === 'server' ? await numberOf(answer) : '')
   }
   noteBuild(answer.headers.get('X-Pages'))
-  return (await dataOf(answer, again)) as Data
+  const data = await dataOf(answer, again)
+  const mark = answer.headers.get('ETag')
+  if (mark) marks.set(data, mark)
+  return data as Data
 }
 
 /** Tries again when no whole answer came; each wait is twice as long. */
@@ -153,14 +161,16 @@ export const askGrown = (learner: string, branch = ''): Promise<Grown | null> =>
   })
 
 /** One branch of a repo counted by itself, as the whole repo is. Null when there is no such branch. */
-export const askWork = (learner: string, branch: string): Promise<RepoActivity | null> =>
-  keepRecent<RepoActivity | null>(`/api/repos/${encodeURIComponent(learner)}/work?ref=${encodeURIComponent(branch)}`, url =>
-    read<RepoActivity>(url).catch(absent),
+export const askWork = (learner: string, branch: string): Promise<RepoAnswers['work'] | null> =>
+  keepRecent<RepoAnswers['work'] | null>(`/api/repos/${encodeURIComponent(learner)}/work?ref=${encodeURIComponent(branch)}`, url =>
+    read<RepoAnswers['work']>(url).catch(absent),
   )
 
 /** A drawn report of a group or a person; the current group without one. Null when there is no such one. */
-export function askDigest(name: DigestName, of: string, lang: Lang): Promise<Digest | null> {
-  return keepRecent<Digest | null>(`/api/digests/${name}?of=${encodeURIComponent(of)}&lang=${lang}`, url => read<Digest>(url).catch(absent))
+export function askDigest(name: DigestName, subject: string, lang: Lang): Promise<Digest | null> {
+  return keepRecent<Digest | null>(`/api/digests/${name}?of=${encodeURIComponent(subject)}&lang=${lang}`, url =>
+    read<Digest>(url).catch(absent),
+  )
 }
 
 /** One page of a report, or null when its filters make no sense. */
@@ -170,6 +180,11 @@ export function askRows(name: ReportName, lang: Lang, query: string): Promise<Re
   )
 }
 
+/** An answer that came back the same stays the very same object: nothing that is drawn from it is drawn again. */
+const isSame = (one: Promise<unknown> | undefined, other: Promise<unknown>): boolean => {
+  const mark = markOf(became(one).value)
+  return mark !== undefined && mark === markOf(became(other).value)
+}
 /** Loads the new answers first and shows them together, so nothing on the page blinks. What was good before stays. */
 export async function refresh(urls: readonly string[] = [...kept.keys()]): Promise<void> {
   const fresh = urls.map(url => {
@@ -178,21 +193,15 @@ export async function refresh(urls: readonly string[] = [...kept.keys()]): Promi
     return { url, get, asked: held(get(url)), isGone: () => before !== undefined && !kept.has(url) }
   })
   await Promise.allSettled(fresh.map(({ asked }) => asked))
-  for (const { url, get, asked } of fresh.filter(({ isGone }) => !isGone()))
+  const changed = fresh.filter(({ url, asked, isGone }) => !isGone() && !isSame(kept.get(url)?.asked, asked))
+  for (const { url, get, asked } of changed)
     if (became(asked).status === 'fulfilled' || became(kept.get(url)?.asked).status !== 'fulfilled') void hold(url, asked, get)
-  if (!fresh.some(({ asked }) => became(asked).status === 'fulfilled')) return
+  if (!changed.some(({ asked }) => became(asked).status === 'fulfilled')) return
   round += 1
-  for (const tell of watchers) tell()
+  changes.tell()
 }
 
-export const useRound = (): number =>
-  useSyncExternalStore(
-    tell => {
-      watchers.add(tell)
-      return () => watchers.delete(tell)
-    },
-    () => round,
-  )
+export const useRound = (): number => useSyncExternalStore(changes.watch, () => round)
 
 /** Reads the pages again when the files on the server are newer, and gives what the site says of itself. */
 export async function checkNow(): Promise<Site> {

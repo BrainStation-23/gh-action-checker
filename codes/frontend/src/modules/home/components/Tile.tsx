@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { callout, type Callout } from '@/lib/callout'
 import { curveOf, underOf, type Point } from '@/lib/curve'
+import { measured } from '@/lib/measured'
 import { pageHue } from '@/lib/pages'
 import { Link } from '@/lib/router'
 import { warm } from '@/lib/warmth'
@@ -20,15 +21,15 @@ interface TileProps {
 }
 
 export function Tile({ href, icon, size, figure, unit, children }: TileProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
-    <li className={`tile ${size}`} style={{ '--b': pageHue(icon) }}>
+    <li className={`tile ${size} ${pageHue(icon)}`}>
       <Link href={href} data-testid={`home-${icon}`}>
         <span className="tile-name">
           <span className="hue">
             <Icon name={icon} />
           </span>
-          <b>{t(`nav.${icon}`)}</b>
+          <b>{translate(`nav.${icon}`)}</b>
           <Icon name="next" className="goes-to" />
         </span>
         {figure !== undefined && (
@@ -40,7 +41,7 @@ export function Tile({ href, icon, size, figure, unit, children }: TileProps) {
           </span>
         )}
         {children && <span className="tile-art">{children}</span>}
-        <span className="tile-says">{t(`seek.page.${icon}`)}</span>
+        <span className="tile-says">{translate(`seek.page.${icon}`)}</span>
       </Link>
     </li>
   )
@@ -55,7 +56,7 @@ interface Bar {
   icon?: string
   card?: Callout
 }
-const Ends = ({ of: [first, last] }: { of: readonly [string, string] }) => (
+const Ends = ({ ends: [first, last] }: { ends: readonly [string, string] }) => (
   <span className="mini-ends">
     <span>{first}</span>
     <span>{last}</span>
@@ -76,11 +77,11 @@ export function MiniBars({ bars, ends }: MiniBarsProps) {
   return (
     <span className="mini-chart" aria-hidden="true">
       <span className="mini-bars" data-said={said || undefined}>
-        {bars.map(({ key, share, hue, text, card }, at) => {
+        {bars.map(({ key, share, hue, text, card }, index) => {
           const colour = hue ?? warm(share)
           return (
             <span key={key} {...(card && callout({ hue: colour, ...card }))}>
-              <i data-point style={{ height: `${Math.max(6, share * 100)}%`, '--b': colour, '--i': at }}>
+              <i data-point className={`pc-tall ${colour}`} {...measured({ tall: Math.max(6, share * 100), i: index })}>
                 {said && text && <b>{text}</b>}
               </i>
             </span>
@@ -94,7 +95,7 @@ export function MiniBars({ bars, ends }: MiniBarsProps) {
           ))}
         </span>
       )}
-      {ends && <Ends of={ends} />}
+      {ends && <Ends ends={ends} />}
     </span>
   )
 }
@@ -105,19 +106,19 @@ export function MiniLine({ values, ends }: { values: readonly number[]; ends: re
   const id = useId()
   const most = Math.max(1, ...values)
   const step = WIDE / Math.max(1, values.length - 1)
-  const points = values.map((value, at): Point => [at * step, HIGH - 3 - (value / most) * (HIGH - 8)])
+  const points = values.map((value, index): Point => [index * step, HIGH - 3 - (value / most) * (HIGH - 8)])
   const line = curveOf(points)
   return (
     <span className="mini-chart" aria-hidden="true">
       <svg className="mini-line" viewBox={`0 0 ${WIDE} ${HIGH}`} preserveAspectRatio="none">
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="var(--b)" stopOpacity="0.32" />
-          <stop offset="1" stopColor="var(--b)" stopOpacity="0" />
+          <stop offset="0" className="hued" stopOpacity="0.32" />
+          <stop offset="1" className="hued" stopOpacity="0" />
         </linearGradient>
         <path fill={`url(#${id})`} d={underOf(line, points, HIGH)} />
         <path className="line" d={line} vectorEffect="non-scaling-stroke" />
       </svg>
-      <Ends of={ends} />
+      <Ends ends={ends} />
     </span>
   )
 }

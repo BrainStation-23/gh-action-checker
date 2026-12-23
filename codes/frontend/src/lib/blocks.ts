@@ -17,7 +17,7 @@ const SQUARE = Math.PI / 2
 
 export interface Block {
   /** its place in the list it was made from */
-  at: number
+  index: number
   /** where its middle stands on the ring */
   angle: number
   outline: readonly Spot[]
@@ -64,16 +64,16 @@ function outlineOf(from: number, to: number): Spot[] {
 }
 
 /** The first stands at the back and the rest go down both sides, so the front stays low and nothing hides the middle. */
-const placeOf = (at: number) => (at % 2 ? 1 : -1) * Math.ceil(at / 2)
+const placeOf = (index: number) => (index % 2 ? 1 : -1) * Math.ceil(index / 2)
 
 /** The floor plan of a ring of so many blocks, the furthest first. */
 export function ringOf(count: number): Block[] {
   const slot = (2 * Math.PI) / Math.max(1, count)
   const half = (slot - Math.min(slot * 0.2, ROOM / INNER)) / 2
-  return Array.from({ length: count }, (_, at) => {
-    const angle = -SQUARE + placeOf(at) * slot
+  return Array.from({ length: count }, (_, index) => {
+    const angle = -SQUARE + placeOf(index) * slot
     const outline = outlineOf(angle - half, angle + half)
-    return { at, angle, outline, walls: wallsOf(outline) }
+    return { index, angle, outline, walls: wallsOf(outline) }
   }).sort((one, two) => Math.sin(one.angle) - Math.sin(two.angle))
 }
 

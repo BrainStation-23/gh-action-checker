@@ -4,6 +4,7 @@ import { callout } from '@/lib/callout'
 import { daysBetween } from '@/lib/calendar'
 import { useWidth } from '@/lib/width'
 import { useWords } from '@/lib/words'
+import { measured } from '@/lib/measured'
 
 interface Props {
   days: readonly (readonly [day: string, count: number])[]
@@ -15,7 +16,7 @@ interface Props {
 const LABEL_WIDTH = 64
 
 export function DayBrush({ days, from, to, label, onPick }: Props) {
-  const { date, t } = useWords()
+  const { date, translate } = useWords()
   const [watch, width] = useWidth<HTMLUListElement>()
   const [drag, setDrag] = useState<readonly [string, string] | null>(null)
   const counts = new Map(days)
@@ -55,18 +56,23 @@ export function DayBrush({ days, from, to, label, onPick }: Props) {
         setDrag(null)
       }}
     >
-      {all.map((day, at) => {
+      {all.map((day, index) => {
         const count = counts.get(day) ?? 0
         return (
           <li
             key={day}
             data-day={day}
             data-off={!chosen(day) || undefined}
-            {...callout({ title: date(day, 'full'), value: t('rep.n', { n: count }), hue: 'var(--chart-1)' })}
+            {...callout({ title: date(day, 'full'), value: translate('rep.n', { n: count }), hue: 'hue-chart-1' })}
           >
-            <span className="sr">{`${date(day, 'full')}: ${t('rep.n', { n: count })}`}</span>
-            <i data-point style={{ height: count ? `${Math.max(3, (count / most) * 100)}%` : '0', '--i': at }} aria-hidden="true" />
-            <small aria-hidden="true">{at % every === 0 ? date(day, 'short') : ''}</small>
+            <span className="sr">{`${date(day, 'full')}: ${translate('rep.n', { n: count })}`}</span>
+            <i
+              data-point
+              className="pc-tall"
+              {...measured({ tall: count ? Math.max(3, (count / most) * 100) : 0, i: index })}
+              aria-hidden="true"
+            />
+            <small aria-hidden="true">{index % every === 0 ? date(day, 'short') : ''}</small>
           </li>
         )
       })}

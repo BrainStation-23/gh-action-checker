@@ -68,7 +68,7 @@ const nameOf = (face: Face) => nameParts(face.name).name
 
 /** An option with its people: the ones that were typed for first, all of them in its callout. */
 function useWhose() {
-  const { t } = useWords()
+  const { translate } = useWords()
   return ({ label, icon, note, people }: Option, query: string) => {
     if (!people?.length) return { line: note ?? '', card: {} }
     const typed = query.trim()
@@ -79,7 +79,7 @@ function useWhose() {
       line: [some, note].filter(Boolean).join(' · '),
       card: callout({
         title: label,
-        value: t('learners.n', { n: names.length }),
+        value: translate('learners.n', { n: names.length }),
         note: [names.join(', '), note].filter(Boolean).join(' · '),
         ...(icon && { icon }),
       }),
@@ -134,6 +134,12 @@ function Row({ id, option, query, picked, active, testid, onReach, onPick }: Row
   )
 }
 
+const kindsOf = (options: Option[]) => [
+  options.some(option => option.face) && 'faces',
+  options.some(option => LONG.test(option.label)) && 'long',
+  options.some(option => option.people) && 'peopled',
+]
+
 export function Select({
   label,
   icon,
@@ -146,7 +152,7 @@ export function Select({
   look = 'field',
   searchFrom = SEARCH_FROM,
 }: Props) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
@@ -161,11 +167,7 @@ export function Select({
   const found = options.filter(option => isFound(option, query))
   const chosen = options.filter(option => value.includes(option.value))
   const first = chosen[0]
-  const kinds = [
-    options.some(option => option.face) && 'faces',
-    options.some(option => LONG.test(option.label)) && 'long',
-    isWhose && 'peopled',
-  ]
+  const kinds = kindsOf(options)
 
   const field = useRef<HTMLInputElement>(null)
   const clear = useRef<HTMLButtonElement>(null)
@@ -252,7 +254,7 @@ export function Select({
         <button
           type="button"
           className="unset"
-          aria-label={t('select.unset', { name: label })}
+          aria-label={translate('select.unset', { name: label })}
           data-testid={`${testid}-unset`}
           onClick={() => {
             onPick([])
@@ -275,8 +277,8 @@ export function Select({
                 aria-expanded="true"
                 aria-controls={id}
                 aria-activedescendant={`${id}-${active}`}
-                aria-label={t('select.search')}
-                placeholder={t('select.search')}
+                aria-label={translate('select.search')}
+                placeholder={translate('select.search')}
                 value={query}
                 onChange={event => {
                   setQuery(event.target.value)
@@ -309,7 +311,7 @@ export function Select({
                 />
               </Fragment>
             ))}
-            {!found.length && <li className="none">{t('select.none')}</li>}
+            {!found.length && <li className="none">{translate('select.none')}</li>}
           </ul>
           {multiple && value.length > 0 && (
             <button
@@ -323,7 +325,7 @@ export function Select({
               }}
             >
               <Icon name="undo" />
-              {t('select.clear')}
+              {translate('select.clear')}
             </button>
           )}
         </div>

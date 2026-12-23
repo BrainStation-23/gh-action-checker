@@ -8,13 +8,9 @@ import type { Grown, GrowthStep, Tally } from '@/lib/dto'
 import { GROWTH_LOOK } from '@/lib/enums'
 import { GROWTH_SIGN, type GrowthSign } from '@/lib/enums.generated'
 import { useWords } from '@/lib/words'
-import { DaysArt, KeptArt, PapersArt, SizesArt, StepsArt, TestsArt } from '@/modules/growth/components/CheckArt'
+import { DaysArt, KeptArt, PapersArt, SizesArt, StepsArt, TestsArt, type ArtProps } from '@/modules/growth/components/CheckArt'
 import { countedOf, shareOf } from '@/modules/growth/lib/checks'
 
-interface ArtProps {
-  steps: readonly GrowthStep[]
-  tally: Tally
-}
 const ARTS: Readonly<Record<GrowthSign, (props: ArtProps) => ReactNode>> = {
   steps: StepsArt,
   small: SizesArt,
@@ -31,22 +27,22 @@ interface CheckProps {
   few: number
 }
 function Check({ sign, steps, tally, few }: CheckProps) {
-  const { t, full, num } = useWords()
+  const { translate, full, num } = useWords()
   const [icon, hue] = GROWTH_LOOK[sign]
   const Art = ARTS[sign]
   const [part, whole] = tally ?? [0, 0]
   return (
-    <li style={{ '--b': hue }}>
+    <li className={hue}>
       <Panel
         hint={`sign-${sign}`}
         icon={icon}
-        title={t(`grow.sign.${sign}`)}
-        note={tally ? t(`grow.sign.${sign}.text`, { a: full(part), b: full(whole), n: whole, few }) : t('grow.nocode')}
+        title={translate(`grow.sign.${sign}`)}
+        note={tally ? translate(`grow.sign.${sign}.text`, { a: full(part), b: full(whole), n: whole, few }) : translate('grow.nocode')}
       >
         {tally ? (
           <>
             <b className="figure check-figure" data-testid={`grow-check-${sign}`}>
-              <Rolling text={sign === 'days' ? t('turn', { a: part, b: whole }) : `${num(Math.round(shareOf(tally) * 100))}%`} />
+              <Rolling text={sign === 'days' ? translate('turn', { a: part, b: whole }) : `${num(Math.round(shareOf(tally) * 100))}%`} />
             </b>
             <Art steps={steps} tally={tally} />
           </>
@@ -61,7 +57,7 @@ function Check({ sign, steps, tally, few }: CheckProps) {
 }
 
 export function Checks({ grown }: { grown: Grown }) {
-  const { t, full, day } = useWords()
+  const { translate, full, day } = useWords()
   const steps = countedOf(grown)
   const large = grown.off > Math.max(20, (steps.at(-1)?.sizes.reduce((sum, lines) => sum + lines, 0) ?? 0) * 0.01)
   return (
@@ -71,12 +67,12 @@ export function Checks({ grown }: { grown: Grown }) {
           <span className="well">
             <Icon name="passed" />
           </span>
-          {t('grow.checks')}
-          <Hint name="checks" title={t('grow.checks')} />
+          {translate('grow.checks')}
+          <Hint name="checks" title={translate('grow.checks')} />
         </h2>
         <p>
-          {t('grow.checks.text')}
-          {grown.until && ` ${t(grown.locked === null ? 'grow.until.open' : 'grow.until', { when: day(grown.until, 'medium') })}`}
+          {translate('grow.checks.text')}
+          {grown.until && ` ${translate(grown.locked === null ? 'grow.until.open' : 'grow.until', { when: day(grown.until, 'medium') })}`}
         </p>
       </header>
       {steps.length > 0 && (
@@ -89,10 +85,10 @@ export function Checks({ grown }: { grown: Grown }) {
       {!steps.length && (
         <p className="reading">
           <Icon name="f-lock" />
-          {t('grow.alllate')}
+          {translate('grow.alllate')}
         </p>
       )}
-      {large && <p className="note">{t('grow.off', { count: full(grown.off) })}</p>}
+      {large && <p className="note">{translate('grow.off', { count: full(grown.off) })}</p>}
     </section>
   )
 }

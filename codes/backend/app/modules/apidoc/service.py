@@ -9,7 +9,7 @@ from typing import Final
 
 import yaml
 
-from app.contracts import File, Json
+from app.contracts import Addresses, File, Json
 from app.enums import CollectionName, Lang
 from app.modules.apidoc.book import Book, Place, folders_of, text_of
 from app.modules.apidoc.makers import MAKERS
@@ -24,21 +24,21 @@ SAID_OF: Final = ("title", "when", "do")
 
 
 class ApiDocs:
-    """`schema` gives FastAPI's own description of the routes. An `at` is the two addresses of the site: here, and on a server."""
+    """`schema` gives FastAPI's own description of the routes. `addresses` are the two addresses of the site: here, and on a server."""
 
     def __init__(self, settings: Settings, texts: Texts, schema: Callable[[], Json]) -> None:
         self._settings = settings
         self._texts = texts
         self._schema = schema
 
-    def openapi(self, lang: Lang, at: tuple[str, str]) -> Json:
+    def openapi(self, lang: Lang, addresses: Addresses) -> Json:
         said = self._texts(lang)
-        return spec(self._schema(), said, tuple(zip((said["api.place.here"], said["api.place.server"]), at, strict=True)))
+        return spec(self._schema(), said, tuple(zip((said["api.place.here"], said["api.place.server"]), addresses, strict=True)))
 
-    def listed(self, lang: Lang, at: tuple[str, str]) -> Json:
+    def listed(self, lang: Lang, addresses: Addresses) -> Json:
         """What the API page is drawn from."""
         said = self._texts(lang)
-        doc = self.openapi(lang, at)
+        doc = self.openapi(lang, addresses)
         shared = doc["components"]["responses"]
         abouts = {about["operationId"]: about for methods in doc["paths"].values() for about in methods.values()}
         found = endpoints(doc, said)
@@ -51,18 +51,18 @@ class ApiDocs:
             "collections": [{"name": name.value, "title": said[f"api.file.{name}"], "text": said[f"api.file.{name}.text"]} for name in CollectionName],
         }
 
-    def file(self, name: CollectionName, lang: Lang, at: tuple[str, str]) -> File:
-        doc = self.openapi(lang, at)
+    def file(self, name: CollectionName, lang: Lang, addresses: Addresses) -> File:
+        doc = self.openapi(lang, addresses)
         if name is CollectionName.OPENAPI_JSON:
             return File("openapi.json", "application/json", (json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode())
         if name is CollectionName.OPENAPI_YAML:
             return File("openapi.yaml", "application/yaml", yaml.safe_dump(doc, allow_unicode=True, sort_keys=False, width=120).encode())
-        return MAKERS[name](self._book(doc, lang, at))
+        return MAKERS[name](self._book(doc, lang, addresses))
 
-    def _book(self, doc: Json, lang: Lang, at: tuple[str, str]) -> Book:
+    def _book(self, doc: Json, lang: Lang, addresses: Addresses) -> Book:
         said = self._texts(lang)
         name = said["api.file.name"]
-        places = [Place(said[key], {"base": base, "lang": lang.value, **SAMPLE}) for key, base in zip(("api.place.here", "api.place.server"), at, strict=True)]
+        places = [Place(said[key], {"base": base, "lang": lang.value, **SAMPLE}) for key, base in zip(("api.place.here", "api.place.server"), addresses, strict=True)]
         slug = re.sub(r"[^a-z0-9]+", "-", self._texts.names(Lang.EN)["app"].lower()).strip("-") or "api"
         return Book(slug, name, doc["info"]["description"], said["api.also"], folders_of(doc, said), *places)
 

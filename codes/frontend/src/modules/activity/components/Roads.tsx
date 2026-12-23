@@ -4,6 +4,7 @@ import { Panel } from '@/components/charts/panel'
 import { Avatar } from '@/components/ui/avatar'
 import { WorkTags } from '@/components/ui/work-tags'
 import { callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useOnlyWith } from '@/lib/scope'
@@ -13,19 +14,28 @@ import type { Row } from '@/modules/activity/lib/activity'
 import { phasesOf, type PhasePart } from '@/modules/activity/lib/ai'
 import { warmOnRoad } from '@/lib/warmth'
 
-const BOXES = 'var(--tile-violet)'
+const BOXES = 'hue-tile-violet'
 
 /** One part of the method: a stop for each stage, its name and how many are done. */
 function Phase({ part, from, all }: { part: PhasePart; from: number; all: number }) {
-  const { t, full } = useWords()
+  const { translate, full } = useWords()
   const { phase, done, stages } = part
-  const [name, count] = [t(`ai.phase.${phase}`), t('of', { a: full(done), b: full(stages.length) })]
-  const card = { title: name, value: count, rows: stages.map(([stage, state]) => ({ label: stage, value: t(`ai.state.${state}`) })) }
+  const [name, count] = [translate(`ai.phase.${phase}`), translate('of', { a: full(done), b: full(stages.length) })]
+  const card = {
+    title: name,
+    value: count,
+    rows: stages.map(([stage, state]) => ({ label: stage, value: translate(`ai.state.${state}`) })),
+  }
   return (
-    <li style={{ flexGrow: stages.length }} {...callout(card)}>
+    <li className="grows" {...measured({ grow: stages.length })} {...callout(card)}>
       <span className="stops" aria-hidden="true">
-        {stages.map(([stage, state], at) => (
-          <i key={`${stage}${at}`} data-state={state} style={{ '--b': warmOnRoad((from + at) / Math.max(1, all - 1)), '--i': from + at }} />
+        {stages.map(([stage, state], index) => (
+          <i
+            key={`${stage}${index}`}
+            data-state={state}
+            className={warmOnRoad((from + index) / Math.max(1, all - 1))}
+            {...measured({ i: from + index })}
+          />
         ))}
       </span>
       <span>
@@ -36,17 +46,17 @@ function Phase({ part, from, all }: { part: PhasePart; from: number; all: number
 }
 
 export function Roads({ rows }: { rows: readonly Row[] }) {
-  const { t, full } = useWords()
+  const { translate, full } = useWords()
   const onlyWith = useOnlyWith()
   const box = useShuffle<HTMLUListElement>(rows.map(row => row.learner.id).join())
   if (!rows.some(({ repo }) => repo.stages.length || repo.boxes.of)) return null
   return (
-    <Panel id="ai-roads" wide icon="route" title={t('ai.road')} note={t('ai.road.text')}>
+    <Panel id="ai-roads" wide icon="route" title={translate('ai.road')} note={translate('ai.road.text')}>
       <ul className="roads" ref={box}>
         {rows.map(({ learner, repo: { stages, boxes } }) => {
           const [road] = stages
           const parts = road ? phasesOf(road) : []
-          const before = (at: number) => parts.slice(0, at).reduce((sum, part) => sum + part.stages.length, 0)
+          const before = (index: number) => parts.slice(0, index).reduce((sum, part) => sum + part.stages.length, 0)
           return (
             <li key={learner.id} data-row={learner.id}>
               <div>
@@ -60,22 +70,22 @@ export function Roads({ rows }: { rows: readonly Row[] }) {
               </div>
               {road ? (
                 <ol className="phases">
-                  {parts.map((part, at) => (
-                    <Phase key={part.phase} part={part} from={before(at)} all={road.of} />
+                  {parts.map((part, index) => (
+                    <Phase key={part.phase} part={part} from={before(index)} all={road.of} />
                   ))}
                 </ol>
               ) : (
-                <small>{t('ai.road.none')}</small>
+                <small>{translate('ai.road.none')}</small>
               )}
-              {road && <b>{t('ai.road.n', { a: full(road.done), b: full(road.of) })}</b>}
+              {road && <b>{translate('ai.road.n', { a: full(road.done), b: full(road.of) })}</b>}
               <p>
                 {boxes.of ? (
                   <>
                     <DotMeter share={boxes.done / boxes.of} hue={BOXES} />
-                    {t('ai.boxes.n', { a: full(boxes.done), b: full(boxes.of) })}
+                    {translate('ai.boxes.n', { a: full(boxes.done), b: full(boxes.of) })}
                   </>
                 ) : (
-                  t('ai.boxes.none')
+                  translate('ai.boxes.none')
                 )}
               </p>
             </li>

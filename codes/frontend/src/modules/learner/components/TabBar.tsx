@@ -1,12 +1,13 @@
 // The tabs on one bar of glass that stays while the page passes under it. Once it stays it also says whose page this is,
 // and another learner is one press away.
-import { Icon } from '@/components/ui/icon'
+import { learnerChoices } from '@/lib/results'
 import { Select } from '@/components/ui/select'
+import { Strip } from '@/components/ui/strip'
 import { Turn, turnTo } from '@/components/ui/turn'
-import { useMiddle, useStuck } from '@/lib/dom'
+import { useStuck } from '@/lib/dom'
 import type { Learner, Module } from '@/lib/dto'
 import { nameParts } from '@/lib/results'
-import { Link, withQuery } from '@/lib/router'
+import { withQuery } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Options } from '@/modules/learner/components/Options'
 import type { TabProps } from '@/modules/learner/components/kit'
@@ -23,12 +24,11 @@ interface TabBarProps {
 }
 
 export function TabBar({ module, learner, tab, href, onNear }: TabBarProps) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const bar = useStuck<HTMLDivElement>('.tabs')
-  const track = useMiddle<HTMLElement>(tab)
   useKeptPlace(bar)
   const linkTo = (id: string) => withQuery(`/learner/${id}`, new URLSearchParams(), { tab })
-  const places = module.learners.map(one => ({ value: linkTo(one.id), label: one.name, face: { name: one.name, repo: one.repo } }))
+  const places = learnerChoices(module, linkTo)
   const here = linkTo(learner.id)
   const { name } = nameParts(learner.name)
   const onGo = () => {
@@ -40,7 +40,7 @@ export function TabBar({ module, learner, tab, href, onNear }: TabBarProps) {
       <div className="tab-who">
         <Select
           look="here"
-          label={t('trail.change', { name })}
+          label={translate('trail.change', { name })}
           text={name}
           icon="user"
           options={places}
@@ -52,22 +52,21 @@ export function TabBar({ module, learner, tab, href, onNear }: TabBarProps) {
         />
         <Turn places={places} here={here} testid="bar-turn" onGo={onGo} keepScroll />
       </div>
-      <nav className="seg tabs" aria-label={t('tabs')} ref={track}>
-        {tabsOf(site).map(([key, icon]) => (
-          <Link
-            key={key}
-            href={href({ tab: key })}
-            aria-current={key === tab ? 'page' : undefined}
-            data-testid={`learner-tab-${key}`}
-            onPointerEnter={() => {
-              onNear(key)
-            }}
-          >
-            <Icon name={icon} />
-            <span>{t(`tab.${key}`)}</span>
-          </Link>
-        ))}
-      </nav>
+      <Strip
+        className="tabs"
+        label={translate('tabs')}
+        here={tab}
+        stops={tabsOf(site).map(([key, icon]) => ({
+          key,
+          icon,
+          href: href({ tab: key }),
+          text: <span>{translate(`tab.${key}`)}</span>,
+          testid: `learner-tab-${key}`,
+          onNear: () => {
+            onNear(key)
+          },
+        }))}
+      />
       <Options />
     </div>
   )

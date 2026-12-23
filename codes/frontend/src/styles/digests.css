@@ -7,9 +7,12 @@
   align-content: start;
   gap: 20px;
 }
+/* the line that tells when the bar is stuck takes a row of its own: with its gap that is the room above the bar */
+.digest {
+  padding-top: 3px;
+}
 .digest-top {
   height: 1px;
-  margin-bottom: -21px;
 }
 
 .digest-bar {
@@ -32,31 +35,11 @@
 .digest-bar[data-stuck]::after {
   opacity: 1;
 }
-.digest-bar > .seg {
-  flex: none;
-  padding: 0;
-  overflow: visible;
-  background: none;
-}
-.digest-bar > .seg a {
-  min-height: 40px;
-}
-.digest-bar > .seg [aria-current] .i {
-  color: var(--accent);
-}
 .digest-who {
   display: flex;
   align-items: center;
   gap: 2px;
   min-width: 0;
-}
-.digest-who::before {
-  content: '';
-  flex: none;
-  width: 1px;
-  height: 20px;
-  margin-inline: 6px 8px;
-  background: var(--line-2);
 }
 .digest-who .select {
   min-width: 0;
@@ -405,7 +388,7 @@ a.stands:focus-visible {
   border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in oklab, var(--b), var(--lighter)), var(--b));
   transform-origin: left;
-  animation: grow 700ms var(--ease) calc(var(--i) * 160ms + 200ms) backwards;
+  animation: grow 420ms var(--ease) calc(var(--i) * 80ms + 200ms) backwards;
 }
 .next-track .had {
   background: color-mix(in oklab, var(--ink) 15%, transparent);
@@ -633,7 +616,7 @@ a.stands:focus-visible {
   position: relative;
   grid-area: 1 / 2;
   border-left: 1.5px dashed color-mix(in oklab, var(--fill) 70%, transparent);
-  margin-left: var(--at);
+  margin-left: calc(var(--at) * 1%);
 }
 .stair-bands small {
   position: absolute;
@@ -762,7 +745,7 @@ a.stands:focus-visible {
   border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in oklab, var(--green), var(--lighter)), var(--green));
   transform-origin: left;
-  animation: grow 700ms var(--ease) calc(var(--i) * 60ms) backwards;
+  animation: grow 420ms var(--ease) calc(var(--i) * 35ms) backwards;
 }
 .fixes ul {
   display: grid;
@@ -833,6 +816,7 @@ a.stands:focus-visible {
   gap: 16px;
 }
 .digest-choice {
+  --light: var(--b);
   display: grid;
   grid-template: minmax(0, 1fr) / minmax(0, 0.8fr) minmax(0, 1.4fr);
   gap: 26px;
@@ -1040,7 +1024,6 @@ a.stands:focus-visible {
   .digest-bar {
     min-height: 0;
   }
-  .digest-bar > .seg a:not([aria-current]) > span:not(.i),
   .digest-do .btn > span {
     position: absolute;
     width: 1px;
@@ -1048,22 +1031,11 @@ a.stands:focus-visible {
     overflow: hidden;
     clip-path: inset(50%);
   }
-  .digest-bar > .seg a {
-    padding-inline: 11px;
-  }
   .digest-who {
     flex: 1;
   }
-  .digest-who .turn,
-  .digest-who::before {
+  .digest-who .turn {
     display: none;
-  }
-  .digest-bar:has(.digest-who) > .seg a > span:not(.i) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .digest-do .btn {
     min-width: 40px;
@@ -1150,7 +1122,7 @@ a.stands:focus-visible {
   .stair-bands > span {
     position: absolute;
     inset-block: 0;
-    left: var(--at);
+    left: calc(var(--at) * 1%);
     margin: 0;
     border-left-color: color-mix(in oklab, var(--fill) 45%, transparent);
   }
@@ -1193,28 +1165,28 @@ a.stands:focus-visible {
   @top-left {
     color: oklch(0.2 0.015 265);
     font:
-      500 8.4pt/1 'Geist',
+      500 8.4pt/1 'Allo',
       'Potro Sans Bangla',
       sans-serif;
   }
   @top-right {
     color: oklch(0.46 0.01 265);
     font:
-      400 8.4pt/1 'Geist',
+      400 8.4pt/1 'Allo',
       'Potro Sans Bangla',
       sans-serif;
   }
   @bottom-left {
     color: oklch(0.46 0.01 265);
     font:
-      400 8.4pt/1 'Geist',
+      400 8.4pt/1 'Allo',
       'Potro Sans Bangla',
       sans-serif;
   }
   @bottom-right {
     color: oklch(0.46 0.01 265);
     font:
-      400 8.4pt/1 'Geist',
+      400 8.4pt/1 'Allo',
       'Potro Sans Bangla',
       sans-serif;
   }

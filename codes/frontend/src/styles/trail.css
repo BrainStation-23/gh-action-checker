@@ -12,23 +12,63 @@
 .trail {
   min-width: 0;
 }
-.trail ol {
+/* One bar holds the way to the page and what the page lets you choose first. The corner is half of one row, so a second row
+   under it (a phone) stays inside the same shape. */
+.trail-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  min-width: 0;
   max-width: 100%;
   padding: 4px;
   border: 1px solid var(--pane-edge);
-  border-radius: 999px;
+  border-radius: 22px;
   background: var(--pane-lead);
   box-shadow:
     var(--lens),
     0 10px 24px -18px oklch(0.3 0.03 265 / 0.5);
 }
+.trail ol {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+.trail-join {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.joined {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.joined::before {
+  content: '';
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin-inline: 8px;
+  background: var(--line-2);
+}
+.joined > .seg {
+  padding: 0;
+  background: none;
+}
+/* one raised choice in the bar: the last step is plain once a choice stands beside it */
+.trail:has(+ .trail-join > .joined) .trail-here {
+  background: none;
+  box-shadow: none;
+}
+.trail:has(+ .trail-join > .instead) li:last-child > :not(.trail-gap),
+.trail:has(+ .trail-join > .instead) + .trail-join > .instead::before {
+  display: none;
+}
 .trail li {
   display: flex;
   align-items: center;
   min-width: 0;
-  animation: step-in 360ms var(--spring) backwards;
+  animation: step-in 220ms var(--spring) backwards;
 }
 .trail li:not(:last-child) {
   flex: none;
@@ -164,6 +204,9 @@
   opacity: 0.35;
 }
 @media (pointer: coarse) {
+  .trail-bar {
+    border-radius: 26px;
+  }
   .trail :is(a, .trail-group),
   .trail-here {
     min-height: 40px;
@@ -174,6 +217,13 @@
   }
 }
 @media (max-width: 760px) {
+  .joined::before {
+    display: none;
+  }
+  /* the choices that stand for the last step are on the row below: no arrow points to them */
+  .trail:has(+ .trail-join > .instead) li:last-child {
+    display: none;
+  }
   .trail-row {
     margin-block: 14px -6px;
   }

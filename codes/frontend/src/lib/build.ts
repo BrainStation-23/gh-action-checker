@@ -1,9 +1,10 @@
 // Which build of the pages the server holds. An open page that is older loads the new one at its next link.
+import { announcer } from '@/lib/store'
 import { useSyncExternalStore } from 'react'
 
 const RELOADED = 'gac-reloaded'
 const APART_MS = 20_000
-const watchers = new Set<() => void>()
+const changes = announcer()
 let mine = ''
 let old = false
 let leaving = false
@@ -17,14 +18,10 @@ export function noteBuild(mark: string | null): void {
   mine ||= mark
   if (old || mark === mine) return
   old = true
-  for (const tell of watchers) tell()
+  changes.tell()
 }
 
-export const useOld = (): boolean =>
-  useSyncExternalStore(tell => {
-    watchers.add(tell)
-    return () => watchers.delete(tell)
-  }, isOld)
+export const useOld = (): boolean => useSyncExternalStore(changes.watch, isOld)
 
 /** A part of an old build is gone from the server. One reload brings the new one; a second in a row would not help.
     True when the page is on its way out. */

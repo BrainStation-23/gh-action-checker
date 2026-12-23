@@ -6,9 +6,11 @@ import { Button, CopyButton } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { LANGS, PART_ICON } from '@/lib/enums'
 import { useNow } from '@/lib/clock'
-import { askHealth, useOutage, type Check, type Outage } from '@/lib/outage'
+import type { HealthCheck } from '@/lib/dto'
+import { askHealth, useOutage, type Outage } from '@/lib/outage'
 import bn from '@words/outage.bn.json'
 import en from '@words/outage.en.json'
+import { measured } from '@/lib/measured'
 
 type Word = keyof typeof en
 const TEXTS: Readonly<Record<'en' | 'bn', Readonly<Record<Word, string>>>> = { en, bn }
@@ -17,7 +19,7 @@ const LOCALE = { en: 'en-GB', bn: 'bn-BD' } as const
 export function outageWords() {
   const lang = LANGS.or(document.documentElement.lang, 'en')
   return {
-    t: (key: Word, values: Readonly<Record<string, string>> = {}) =>
+    translate: (key: Word, values: Readonly<Record<string, string>> = {}) =>
       TEXTS[lang][key].replace(/\{(\w+)\}/g, (whole, name: string) => values[name] ?? whole),
     count: (value: number) => new Intl.NumberFormat(LOCALE[lang], { useGrouping: false }).format(value),
     pair: (value: number) => new Intl.NumberFormat(LOCALE[lang], { minimumIntegerDigits: 2 }).format(value),
@@ -51,7 +53,7 @@ interface RowProps {
   quiet?: boolean
 }
 function Row({ icon, label, state, part = '', quiet = false }: RowProps) {
-  const { t } = outageWords()
+  const { translate } = outageWords()
   return (
     <li data-state={state}>
       <span className="well">
@@ -59,7 +61,7 @@ function Row({ icon, label, state, part = '', quiet = false }: RowProps) {
       </span>
       <p>
         {label}
-        <small className={quiet && state === 'up' ? 'sr' : undefined}>{t(stateWord(part, state))}</small>
+        <small className={quiet && state === 'up' ? 'sr' : undefined}>{translate(stateWord(part, state))}</small>
       </p>
       <Icon name={STATE_ICON[state]} className="state" />
     </li>
@@ -117,7 +119,7 @@ function Countdown({ total }: { total: number }) {
     <span className="countdown" aria-hidden="true">
       <svg viewBox="0 0 52 52">
         <circle cx="26" cy="26" r="23" />
-        <circle className="left" cx="26" cy="26" r="23" pathLength="100" style={{ animationDuration: `${total}ms` }} />
+        <circle className="left" cx="26" cy="26" r="23" pathLength="100" {...measured({ total: total / 1000 })} />
       </svg>
       <b className="figure">{count(left)}</b>
     </span>
@@ -131,33 +133,40 @@ function Lasted({ since }: { since: number }) {
 }
 
 /** Behind a silent server: only what no page can do without. */
-const UNKNOWN: readonly Check[] = (['pages', 'files'] as const).map(part => ({ part, needed: true, up: false, ms: 0, said: '' }))
+const UNKNOWN: readonly HealthCheck[] = (['pages', 'files'] as const).map(part => ({ part, needed: true, up: false, ms: 0, said: '' }))
 
 /** The way from this page to the results, and under it what the pages can do without for a while. */
 function Parts({ health, asking, host }: { health: Outage['health']; asking: boolean; host: string }) {
-  const { t } = outageWords()
+  const { translate } = outageWords()
   const stateOf = (up: boolean): State => {
     if (up) return 'up'
     return asking ? 'asking' : 'down'
   }
   const checks = health.answered ? health.checks : UNKNOWN
   const others = checks.filter(check => !check.needed)
-  const rowOf = ({ part, needed, up }: Check) => (
-    <Row key={part} part={part} icon={PART_ICON[part]} label={t(part)} state={health.answered ? stateOf(up) : 'unknown'} quiet={!needed} />
+  const rowOf = ({ part, needed, up }: HealthCheck) => (
+    <Row
+      key={part}
+      part={part}
+      icon={PART_ICON[part]}
+      label={translate(part)}
+      state={health.answered ? stateOf(up) : 'unknown'}
+      quiet={!needed}
+    />
   )
   return (
     <>
-      <ul className="parts" aria-label={t('path')}>
-        <Row icon="eye" label={t('page')} state="up" />
-        <Row icon="repeat" label={t('net')} state={stateOf(!health.offline)} />
-        <Row icon="cube" label={t('host', { host })} state={health.offline ? 'unknown' : stateOf(health.answered)} />
+      <ul className="parts" aria-label={translate('path')}>
+        <Row icon="eye" label={translate('page')} state="up" />
+        <Row icon="repeat" label={translate('net')} state={stateOf(!health.offline)} />
+        <Row icon="cube" label={translate('host', { host })} state={health.offline ? 'unknown' : stateOf(health.answered)} />
         {checks.filter(check => check.needed).map(rowOf)}
       </ul>
       {others.length > 0 && (
         <section className="others">
           <h2>
             <Icon name="layers" />
-            {t('others')}
+            {translate('others')}
           </h2>
           <ul className="parts">{others.map(rowOf)}</ul>
         </section>
@@ -173,11 +182,12 @@ interface Said {
   icon: string
 }
 function saidOf(health: Outage['health'], host: string): Said {
-  const { t, list } = outageWords()
-  if (health.offline) return { title: t('offline'), why: t('offline.why'), by: t('by.net'), icon: 'close' }
-  if (!health.answered) return { title: t('server'), why: t('server.why', { host }), by: t('by.none'), icon: 'server' }
-  const lost = health.checks.filter(check => check.needed && !check.up).map(check => t(check.part))
-  return { title: t('part', { parts: list(lost) }), why: t('part.why'), by: t('by.server'), icon: 's-missing' }
+  const { translate, list } = outageWords()
+  if (health.offline) return { title: translate('offline'), why: translate('offline.why'), by: translate('by.net'), icon: 'close' }
+  if (!health.answered)
+    return { title: translate('server'), why: translate('server.why', { host }), by: translate('by.none'), icon: 'server' }
+  const lost = health.checks.filter(check => check.needed && !check.up).map(check => translate(check.part))
+  return { title: translate('part', { parts: list(lost) }), why: translate('part.why'), by: translate('by.server'), icon: 's-missing' }
 }
 
 /** What to send to whoever keeps the server running. */
@@ -190,7 +200,7 @@ const detailsOf = (said: Said, outage: Outage, health: Outage['health']) =>
   ].join('\n')
 
 function Card({ outage }: { outage: Outage }) {
-  const { t, count } = outageWords()
+  const { translate, count } = outageWords()
   const { health, asking, tries, wait, ask } = useAsking(outage)
   const { host } = location
   const said = saidOf(health, host)
@@ -218,7 +228,7 @@ function Card({ outage }: { outage: Outage }) {
           <div>
             <dt>
               <Icon name="clock" />
-              {t('lasted')}
+              {translate('lasted')}
             </dt>
             <dd className="figure">
               <Lasted since={outage.since} />
@@ -227,7 +237,7 @@ function Card({ outage }: { outage: Outage }) {
           <div>
             <dt>
               <Icon name="repeat" />
-              {t('tries')}
+              {translate('tries')}
             </dt>
             <dd className="figure">{count(tries)}</dd>
           </div>
@@ -241,29 +251,29 @@ function Card({ outage }: { outage: Outage }) {
             void ask()
           }}
         >
-          {t(asking ? 'checking' : 'again')}
+          {translate(asking ? 'checking' : 'again')}
         </Button>
       </div>
       {!health.answered && !health.offline && (
         <section className="start">
           <h2>
             <Icon name="terminal" />
-            {t('start')}
+            {translate('start')}
           </h2>
           <ul>
             {COMMANDS.map(([label, command]) => (
               <li key={command}>
-                <small>{t(label)}</small>
+                <small>{translate(label)}</small>
                 <code>{command}</code>
-                <CopyButton text={command} label={t('copy')} />
+                <CopyButton text={command} label={translate('copy')} />
               </li>
             ))}
           </ul>
         </section>
       )}
       <div className="end">
-        <p className="opens">{t('opens')}</p>
-        <CopyButton text={detailsOf(said, outage, health)} label={t('details')} />
+        <p className="opens">{translate('opens')}</p>
+        <CopyButton text={detailsOf(said, outage, health)} label={translate('details')} />
       </div>
     </main>
   )
@@ -273,7 +283,7 @@ export function OutagePage() {
   const outage = useOutage()
   useEffect(() => {
     if (!outage) return
-    document.title = outageWords().t('title')
+    document.title = outageWords().translate('title')
     document.getElementById('site')?.setAttribute('inert', '')
   }, [outage])
   if (!outage) return null

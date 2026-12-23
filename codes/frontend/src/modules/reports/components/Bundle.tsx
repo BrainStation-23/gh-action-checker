@@ -6,13 +6,13 @@ import { Popover } from '@/components/ui/popover'
 import { REPORT_ICON } from '@/lib/enums'
 import { EXPORT_FORMAT, type ExportFormat, type ReportName } from '@/lib/enums.generated'
 import { useRoute } from '@/lib/router'
+import { FORMAT_ICON } from '@/lib/documents'
 import { useWords } from '@/lib/words'
-import { FORMAT_ICON } from '@/modules/reports/lib/looks'
 import { forBundle } from '@/modules/reports/lib/query'
-import { useSave } from '@/modules/reports/lib/save'
+import { useSave } from '@/lib/save'
 
 export function Bundle({ names, now }: { names: readonly ReportName[]; now: ReportName }) {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const { query } = useRoute()
   const { busy, save } = useSave()
   const [picked, setPicked] = useState<readonly ReportName[]>([now])
@@ -20,10 +20,10 @@ export function Bundle({ names, now }: { names: readonly ReportName[]; now: Repo
   const wanted = names.filter(name => picked.includes(name))
   const all = wanted.length === names.length
   return (
-    <Popover label={t('rep.bundle')} icon="files" testid="reports-bundle" set={false} className="bundle-box">
+    <Popover label={translate('rep.bundle')} icon="files" testid="reports-bundle" set={false} className="bundle-box">
       {close => (
         <>
-          <p className="bundle-says">{t('rep.bundle.text')}</p>
+          <p className="bundle-says">{translate('rep.bundle.text')}</p>
           <ul className="bundle-names">
             {names.map(name => (
               <li key={name}>
@@ -37,12 +37,12 @@ export function Bundle({ names, now }: { names: readonly ReportName[]; now: Repo
                     }}
                   />
                   <Icon name={REPORT_ICON[name]} />
-                  <span>{t(`rep.${name}`)}</span>
+                  <span>{translate(`rep.${name}`)}</span>
                 </label>
               </li>
             ))}
           </ul>
-          <div className="bundle-forms" role="radiogroup" aria-label={t('rep.format')}>
+          <div className="bundle-forms" role="radiogroup" aria-label={translate('rep.format')}>
             {EXPORT_FORMAT.map(one => (
               <button
                 key={one}
@@ -55,7 +55,7 @@ export function Bundle({ names, now }: { names: readonly ReportName[]; now: Repo
                 }}
               >
                 <Icon name={FORMAT_ICON[one]} />
-                {t(`format.${one}`)}
+                {translate(`format.${one}`)}
               </button>
             ))}
           </div>
@@ -68,7 +68,7 @@ export function Bundle({ names, now }: { names: readonly ReportName[]; now: Repo
                 setPicked(all ? [now] : names)
               }}
             >
-              {t(all ? 'clear' : 'rep.bundle.all')}
+              {translate(all ? 'clear' : 'rep.bundle.all')}
             </Button>
             <Button
               look="solid"
@@ -80,7 +80,7 @@ export function Bundle({ names, now }: { names: readonly ReportName[]; now: Repo
                 close()
               }}
             >
-              {t('rep.bundle.save', { n: wanted.length })}
+              {translate('rep.bundle.save', { n: wanted.length })}
             </Button>
           </div>
         </>

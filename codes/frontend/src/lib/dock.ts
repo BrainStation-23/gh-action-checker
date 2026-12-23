@@ -67,7 +67,7 @@ export function useAtFoot<Element extends HTMLElement>(): RefObject<Element | nu
 }
 
 const inOrder = (wanted: readonly string[]) => DOCK_FIGURE.filter(figure => wanted.includes(figure))
-const kept = inOrder(recall(FIGURES).split(',').filter(closed(DOCK_FIGURE).is))
+const kept = inOrder(recall(FIGURES).split(',').filter(closed(DOCK_FIGURE).isValue))
 const figures = storeOf<readonly DockFigure[]>(kept.length ? kept : DOCK_FIGURE)
 export const useFigures = figures.useValue
 

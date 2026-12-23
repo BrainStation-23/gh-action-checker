@@ -14,9 +14,9 @@ from typing import Final
 from serve import HEADER
 
 from app.contracts import Json
-from app.enums import ApiPart
-from app.modules.apidoc.examples import ANYWHERE, examples
+from app.enums import ApiPart, HttpMethod
 from app.modules.apidoc.shapes import shape_of
+from app.support.examples import ANYWHERE, examples
 
 type Said = Mapping[str, str]
 
@@ -24,7 +24,6 @@ ASKS_HEADER: Final = "If-None-Match"
 MEDIA: Final = "Content-Type"
 WHOLE: Final = frozenset({"Retry-After"})
 """Headers that hold a number."""
-METHODS: Final = ("get", "post")
 
 
 def spec(schema: Json, said: Said, servers: Sequence[tuple[str, str]]) -> Json:
@@ -37,7 +36,7 @@ def spec(schema: Json, said: Said, servers: Sequence[tuple[str, str]]) -> Json:
     shared = _by_status(known.get(ANYWHERE, []))
     doc["components"]["headers"] = _headers(known, said)
     doc["components"]["responses"] = {f"Any{status}": _response(status, cases, said) for status, cases in shared.items()}
-    for about in (about for methods in doc["paths"].values() for method, about in methods.items() if method in METHODS):
+    for about in (about for methods in doc["paths"].values() for method, about in methods.items() if method.upper() in HttpMethod):
         _describe(about, _by_status(known.get(about["operationId"], [])), doc["components"], said)
         about["responses"].update({str(status): {"$ref": f"#/components/responses/Any{status}"} for status in shared})
         about["responses"] = dict(sorted(about["responses"].items()))
@@ -129,4 +128,4 @@ def _response(status: int, cases: Sequence[Json], said: Said) -> Json:
 
 
 def _once(shapes: Sequence[Json]) -> list[Json]:
-    return [shape for at, shape in enumerate(shapes) if shape not in shapes[:at]]
+    return [shape for index, shape in enumerate(shapes) if shape not in shapes[:index]]

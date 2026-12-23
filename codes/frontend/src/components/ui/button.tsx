@@ -12,7 +12,14 @@ export function Button({ icon, look = 'plain', children, className = '', ...rest
   )
 }
 
-export function CopyButton({ text, label, icon = 'copy' }: { text: string; label: string; icon?: string }) {
+interface CopyProps {
+  text: string
+  label: string
+  icon?: string
+  /** said on the button itself, before and after it is pressed */
+  says?: readonly [before: string, after: string]
+}
+export function CopyButton({ text, label, icon = 'copy', says }: CopyProps) {
   const [done, setDone] = useState(false)
   useEffect(() => {
     if (!done) return
@@ -27,7 +34,8 @@ export function CopyButton({ text, label, icon = 'copy' }: { text: string; label
     <Button
       look="quiet"
       icon={done ? 's-pass' : icon}
-      aria-label={label}
+      data-done={done || undefined}
+      aria-label={says ? undefined : label}
       title={label}
       data-testid="copy"
       onClick={() => {
@@ -38,6 +46,8 @@ export function CopyButton({ text, label, icon = 'copy' }: { text: string; label
           () => undefined,
         )
       }}
-    />
+    >
+      {says?.[done ? 1 : 0]}
+    </Button>
   )
 }

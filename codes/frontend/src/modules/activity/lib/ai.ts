@@ -1,9 +1,10 @@
 // What a repo shows of the work with AI beside its commits: the instructions it kept, and the tokens it may have taken.
+import { sumOf } from '@/lib/numbers'
 import type { Amount } from '@/components/charts/types'
 import type { Activity, Learner, LogKinds, Part, RepoActivity, Road, Stage, Tokens, Way, WayFound } from '@/lib/dto'
 import { EVENT_HUE } from '@/lib/enums'
 import type { LogEvent, StagePhase } from '@/lib/enums.generated'
-import { bucketsBetween, sumOf, type Bucket } from '@/modules/activity/lib/activity'
+import { bucketsBetween, type Bucket } from '@/modules/activity/lib/activity'
 
 export interface Rule {
   check: string
@@ -28,20 +29,20 @@ export const rangeOf = (say: (value: number) => string, { least, most }: Pick<To
   say(least) === say(most) ? say(most) : `${say(least)} – ${say(most)}`
 
 const PARTS = ['documents', 'code', 'asked', 'helpers'] as const
-const PART_HUE = { documents: 'var(--dawn)', code: 'var(--chart-3)', asked: 'var(--chart-4)', helpers: 'var(--chart-6)' } as const
+const PART_HUE = { documents: 'hue-dawn', code: 'hue-chart-3', asked: 'hue-chart-4', helpers: 'hue-chart-6' } as const
 /** What the guess is made of; the first two are the low end, all four the high one. */
 export const tokenParts = (tokens: Tokens, name: (part: (typeof PARTS)[number]) => string): Amount[] =>
   PARTS.map(part => ({ key: part, label: name(part), value: tokens[part], hue: PART_HUE[part] }))
 
 /** The ways that found something in a repo, in the order of the catalogue, and the ones that did not. */
 export function waysOf({ ways }: Pick<Activity, 'ways'>, repo: RepoActivity): { found: (Way & WayFound)[]; missed: Way[] } {
-  const by = new Map(repo.ways.map(one => [one.key, one]))
+  const wayByKey = new Map(repo.ways.map(one => [one.key, one]))
   return {
     found: ways.flatMap(way => {
-      const one = by.get(way.key)
+      const one = wayByKey.get(way.key)
       return one ? [{ ...way, ...one }] : []
     }),
-    missed: ways.filter(way => !by.has(way.key)),
+    missed: ways.filter(way => !wayByKey.has(way.key)),
   }
 }
 
@@ -63,10 +64,10 @@ export function talkBuckets(logs: readonly RepoActivity['log'][]): { bucket: Buc
 /** The end of each path, with the first folder it takes to tell the paths apart. */
 export function endsOf(paths: readonly string[]): string[] {
   const split = paths.map(path => path.split('/'))
-  return split.map((mine, at) => {
+  return split.map((mine, index) => {
     const end = (parts: readonly string[], size: number) => parts.slice(-size).join('/')
     let size = 1
-    while (size < mine.length && split.some((other, place) => place !== at && end(other, size) === end(mine, size))) size++
+    while (size < mine.length && split.some((other, place) => place !== index && end(other, size) === end(mine, size))) size++
     const file = mine.at(-1) ?? ''
     return size > 2 ? `${mine.at(-size)}/…/${file}` : end(mine, size)
   })
@@ -82,7 +83,7 @@ export interface PhasePart {
 export function phasesOf(road: Road): PhasePart[] {
   const count = road.list.filter(([, state]) => state !== 'skipped')
   return [...new Set(count.map(([, , phase]) => phase))].map(phase => {
-    const stages = count.filter(([, , of]) => of === phase)
+    const stages = count.filter(([, , stage]) => stage === phase)
     return { phase, stages, done: stages.filter(([, state]) => state === 'done').length }
   })
 }

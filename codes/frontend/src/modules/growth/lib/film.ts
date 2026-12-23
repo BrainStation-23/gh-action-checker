@@ -1,5 +1,7 @@
 // The film of a repo: where the reader stands between its first commit and its last. The picture moves it frame by frame,
 // the page follows step by step.
+import { within } from '@/lib/numbers'
+import { announcer } from '@/lib/store'
 export interface Film {
   count: number
   watch: (tell: () => void) => () => void
@@ -20,7 +22,6 @@ export interface Film {
   advance: (seconds: number, now: number, still: boolean) => boolean
 }
 
-const within = (value: number, least: number, most: number) => Math.min(most, Math.max(least, value))
 /** Seconds: the shortest film, the longest, and what one commit gets in between. */
 const [SHORTEST, LONGEST, EACH] = [3.5, 22, 0.42]
 /** The page is told this often at most while the film runs. */
@@ -34,23 +35,18 @@ const openingSeconds = (count: number) => within(count * 0.16, 1.4, 3.2)
 /** `start` null: from nothing to the last commit by itself, as soon as somebody looks. */
 export function makeFilm(count: number, start: number | null): Film {
   const last = count - 1
-  const watchers = new Set<() => void>()
+  const changes = announcer()
   const stepOf = (place: number) => within(Math.ceil(place - 0.01), 0, last)
   let [place, goal, pace, toldAt] = [start ?? -1, start ?? -1, 0, 0]
   let shown = stepOf(place)
   let opening: 'waits' | 'runs' | 'over' = start === null ? 'waits' : 'over'
   const tell = () => {
     shown = pace ? stepOf(place) : goal
-    for (const one of watchers) one()
+    changes.tell()
   }
   return {
     count,
-    watch(one) {
-      watchers.add(one)
-      return () => {
-        watchers.delete(one)
-      }
-    },
+    watch: changes.watch,
     step: () => shown,
     isPlaying: () => pace > 0,
     place: () => place,

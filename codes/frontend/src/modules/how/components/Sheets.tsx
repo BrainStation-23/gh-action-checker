@@ -5,13 +5,13 @@ import { Panel } from '@/components/charts/panel'
 import { Icon } from '@/components/ui/icon'
 import { layOn, shapeOf } from '@/lib/city'
 import type { How } from '@/lib/dto'
+import { SETTING_LAYER, type SettingLayer } from '@/lib/enums.generated'
 import { callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
 
-const LAYERS = ['learner', 'module', 'repo', 'conf'] as const
-type Layer = (typeof LAYERS)[number]
-const SIGN: Readonly<Record<Layer, string>> = { learner: 'user', module: 'layers', repo: 'sliders', conf: 'files' }
+const SIGN: Readonly<Record<SettingLayer, string>> = { learner: 'user', module: 'layers', repo: 'sliders', conf: 'files' }
 const NOTES = [
   ['1', 'cube'],
   ['2', 'flag'],
@@ -24,11 +24,11 @@ const SHAPE = shapeOf(SHEET)
 const DAWN = warmHue(1)
 
 export function Sheets({ layers }: { layers: How['layers'] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const id = useId()
-  const [away, setAway] = useState<ReadonlySet<Layer>>(new Set<Layer>())
-  const wins = LAYERS.find(layer => !away.has(layer)) ?? 'conf'
-  const flip = (layer: Layer) => {
+  const [away, setAway] = useState<ReadonlySet<SettingLayer>>(new Set<SettingLayer>())
+  const wins = SETTING_LAYER.find(layer => !away.has(layer)) ?? 'conf'
+  const flip = (layer: SettingLayer) => {
     setAway(now => {
       const next = new Set(now)
       if (!next.delete(layer)) next.add(layer)
@@ -36,12 +36,12 @@ export function Sheets({ layers }: { layers: How['layers'] }) {
     })
   }
   return (
-    <Panel id="settings" icon="setting" title={t('how.settings')} note={t('how.settings.text')}>
+    <Panel id="settings" icon="setting" title={translate('how.settings')} note={translate('how.settings.text')}>
       <ol className="sheets">
-        {LAYERS.map((layer, at) => {
+        {SETTING_LAYER.map((layer, index) => {
           const gone = away.has(layer)
           return (
-            <li key={layer} className={gone ? 'gone' : layer === wins ? 'wins' : undefined} style={{ '--at': at }}>
+            <li key={layer} className={gone ? 'gone' : layer === wins ? 'wins' : undefined} {...measured({ at: index })}>
               <button
                 type="button"
                 aria-pressed={!gone}
@@ -53,7 +53,7 @@ export function Sheets({ layers }: { layers: How['layers'] }) {
               >
                 <svg viewBox="0 0 240 134" className="solids" aria-hidden="true">
                   <Light id={`${id}${layer}`} />
-                  <g className={layer === wins ? 'slab tint' : 'slab'} style={{ '--hue': `${DAWN}deg` }}>
+                  <g className={layer === wins ? 'slab tint' : 'slab'} {...measured({ hue: DAWN })}>
                     <Solid light={`${id}${layer}`} name="sheet" view={VIEW} {...SHAPE} lift={THICK} />
                     <text transform={layOn(VIEW, { x: 0, y: 0 }, THICK)}>{layers.says[layer]}</text>
                   </g>
@@ -61,9 +61,9 @@ export function Sheets({ layers }: { layers: How['layers'] }) {
                 <span className="says">
                   <b>
                     <Icon name={SIGN[layer]} />
-                    {t(`how.layer.${layer}`)}
+                    {translate(`how.layer.${layer}`)}
                   </b>
-                  <small>{t(`how.layer.${layer}.text`)}</small>
+                  <small>{translate(`how.layer.${layer}.text`)}</small>
                 </span>
               </button>
             </li>
@@ -79,10 +79,10 @@ export function Sheets({ layers }: { layers: How['layers'] }) {
             key={note}
             className="chip"
             tabIndex={0}
-            {...callout({ title: t(`how.settings.${note}`), note: t(`how.settings.${note}.text`), icon })}
+            {...callout({ title: translate(`how.settings.${note}`), note: translate(`how.settings.${note}.text`), icon })}
           >
             <Icon name={icon} />
-            {t(`how.settings.${note}`)}
+            {translate(`how.settings.${note}`)}
           </span>
         ))}
       </p>

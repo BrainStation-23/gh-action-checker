@@ -10,11 +10,11 @@ from typing import Final
 
 from app.enums import Picture
 from app.modules.reports.digests.files import images
-from app.modules.reports.draw.canvas import FULL
-from app.modules.reports.digests.files.office import Package, cell, field, paragraph, row, run, table
-from app.modules.reports.draw.paint import color, color_of, hexed, soft
 from app.modules.reports.digests.files.pictures import WASH
 from app.modules.reports.digests.model import Digest, Mark, Part
+from app.modules.reports.draw.canvas import FULL
+from app.modules.reports.draw.office import Package, cell, pages, paragraph, row, run, table
+from app.modules.reports.draw.paint import color, color_of, hexed, soft
 from app.support.say import Say
 
 RING: Final = 40.0
@@ -35,10 +35,7 @@ def write(digest: Digest, say: Say, made: datetime) -> bytes:
     desk = Desk(say, digest, Package())
     kind = say(f"dig.{digest.name}")
     head = paragraph(run(f"{kind} · {digest.title}", 8.5, bold=True), "<w:r><w:tab/></w:r>", run(digest.checked, 8.5, ink="ink-3"), tab=FULL)
-    before, _, after = say.words["dig.page"].partition("{n}")
-    between, _, end = after.partition("{all}")
-    page = (run(before, 8.5, ink="ink-3"), field("PAGE", 8.5, "ink-3"), run(between, 8.5, ink="ink-3"), field("NUMPAGES", 8.5, "ink-3"), run(end, 8.5, ink="ink-3"))
-    foot = paragraph(run(say("app"), 8.5, ink="ink-3"), "<w:r><w:tab/></w:r>", *page, tab=FULL)
+    foot = paragraph(run(say("app"), 8.5, ink="ink-3"), "<w:r><w:tab/></w:r>", *pages(say.words["dig.page"]), tab=FULL)
     return desk.held.pack("".join(_body(desk)), head, foot, f"{digest.title} · {kind}", say.lang)
 
 
@@ -203,7 +200,7 @@ def _columns(desk: Desk, part: Part) -> Iterator[str]:
     told = ", ".join(f"{day.name}: {day.text}" for day in part.marks if day.value)
     drawn = images.days(FULL, 36, part.marks, desk.say.lang)
     every = -(-len(part.marks) // MOST_LABELS)
-    named = [part.marks[at : at + every] for at in range(0, len(part.marks), every)]
+    named = [part.marks[index : index + every] for index in range(0, len(part.marks), every)]
     step = FULL / len(part.marks)
     widths = [step * len(held) for held in named]
     chart = row([cell(FULL, paragraph(desk.held.picture(drawn, FULL, 36, told), keep=True), span=len(named))])
@@ -217,7 +214,7 @@ def _holders(desk: Desk, part: Part) -> Iterator[str]:
     def line(ring: Mark) -> str:
         people = sorted(ring.parts, key=lambda one: -(one.value or 0))
         fill, step = color_of(ring), 1 / max(1, len(people))
-        pieces = [(at * step, (at + 1) * step - step * 0.1, fill if one.value else soft(fill, 0.16)) for at, one in enumerate(people)]
+        pieces = [(index * step, (index + 1) * step - step * 0.1, fill if one.value else soft(fill, 0.16)) for index, one in enumerate(people)]
         bar = desk.held.picture(images.strip(123, 3, pieces), 123, 3, f"{ring.name}: {ring.text}")
         names = ", ".join(one.name for one in people if one.value)
         return row((cell(widths[0], *_named(ring)), cell(widths[1], paragraph(bar), paragraph(run(names, 7.5, ink="ink-3"))), cell(widths[2], _figure(ring.text))))

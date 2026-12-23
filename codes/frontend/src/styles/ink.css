@@ -1,5 +1,9 @@
 /* What is still on its way: the page's own cards, and one layer of grey shapes over them (lib/ink.ts), so a single light
    crosses them all. */
+:root {
+  --skullet-highlight: var(--bone-light);
+  --skullet-speed: fast;
+}
 [data-bone][data-bone],
 [data-lines][data-lines] {
   visibility: hidden;
@@ -16,35 +20,12 @@
   z-index: 5;
   inset: 0;
   clip-path: inset(50%);
-  background: var(--bone);
+  background-color: var(--bone);
   overflow: hidden;
   pointer-events: none;
 }
 body > .ink {
   z-index: 20;
-}
-.ink::after,
-.bone::after {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: min(34rem, 70vw);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--bone-light) 30%, transparent) 28%,
-    var(--bone-light) 50%,
-    color-mix(in oklab, var(--bone-light) 30%, transparent) 72%,
-    transparent
-  );
-  translate: calc(-100% - var(--x, 0px)) 0;
-  animation: shimmer 1900ms var(--ago, 0ms) cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-@keyframes shimmer {
-  82%,
-  to {
-    translate: calc(100vw - var(--x, 0px)) 0;
-  }
 }
 /* One bar by itself, where a word of a row is missing. */
 .bone {
@@ -52,7 +33,7 @@ body > .ink {
   display: block;
   height: 12px;
   border-radius: 7px;
-  background: var(--bone);
+  background-color: var(--bone);
   overflow: hidden;
 }
 
@@ -87,8 +68,8 @@ body > .ink {
   width: 77px;
 }
 :where(.bones .tools) .live-mark {
-  width: 104px;
-  min-height: 36px;
+  width: 100px;
+  min-height: 40px;
 }
 
 /* Shapes of things the page draws itself. */
@@ -193,17 +174,36 @@ body > .ink {
 }
 /* Without movement the shapes breathe instead: no light crosses them. Marked, because base.css stops every animation. */
 @media (prefers-reduced-motion: reduce) {
-  .ink::after,
-  .bone::after {
-    content: none;
-  }
   .ink,
   .bone {
-    animation: breathe 1900ms var(--ago, 0ms) ease-in-out infinite !important;
+    animation: breathe 1900ms ease-in-out infinite !important;
   }
 }
 @keyframes breathe {
   50% {
     opacity: 0.55;
   }
+}
+.bit-code p {
+  padding-left: calc(var(--deep) * 1ch);
+}
+/* the bands behind the marks, a hair apart, and one step of the stairs over them */
+.bit:is(.band-bone, .step-bone) {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--left) * 1%);
+}
+.bit.band-bone {
+  width: calc(var(--breadth) * 1% - 3px);
+  margin: 0;
+  border-radius: 16px;
+}
+.sheet-scale > .bit.band-bone {
+  border-radius: 14px 14px 0 0;
+}
+.bit.step-bone {
+  width: 10%;
+  border-radius: 99px;
+}
+.bit.in-middle {
+  justify-self: center;
 }

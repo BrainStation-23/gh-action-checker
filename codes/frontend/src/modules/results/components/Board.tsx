@@ -2,6 +2,7 @@
 import { Fragment, ViewTransition, use, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { ask } from '@/lib/api'
 import { elsewhere, isJoined } from '@/lib/joined'
+import { measured } from '@/lib/measured'
 import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectName, toneOf, toneOfBand, levelsOf } from '@/lib/results'
 import { callout } from '@/lib/callout'
 import { PAGE_ICON } from '@/lib/enums'
@@ -30,13 +31,13 @@ const FEW = 4
 /** Where all modules are one, a tile is a whole result: the project and the branch it is for. */
 function useWork(module: Module, learner: Learner, key: string) {
   const words = useWords()
-  const { t, lang } = words
+  const { translate, lang } = words
   const { modules } = use(ask('results', lang))
   const turn = isJoined(module) ? elsewhere(modules, learner).find(one => one.module.key === key) : undefined
   if (!turn) return []
   return [
-    { label: t('place.project'), value: projectName(words, turn.module, turn.learner.project) },
-    { label: t('place.branch'), value: turn.learner.branch },
+    { label: translate('place.project'), value: projectName(words, turn.module, turn.learner.project) },
+    { label: translate('place.branch'), value: turn.learner.branch },
   ].filter(row => row.value)
 }
 
@@ -49,7 +50,7 @@ function Tile({ module, learner, item }: { module: Module; learner: Learner; ite
     <span className={`tile ${mark.status}`} {...callout(card)}>
       <Icon name={`s-${mark.status}`} />
       {mark.earned > 0 && mark.earned < mark.marks && <b aria-hidden="true">{words.num(mark.earned)}</b>}
-      {mark.status !== 'na' && <i className="level" style={{ '--v': mark.marks ? mark.earned / mark.marks : 0 }} />}
+      {mark.status !== 'na' && <i className="level" {...measured({ v: mark.marks ? mark.earned / mark.marks : 0 })} />}
       <small aria-hidden="true">{item.title.replace(/([a-z])(?=[A-Z])/g, '$1\u200b')}</small>
       <span className="sr">{says}</span>
     </span>
@@ -68,7 +69,7 @@ interface RowProps {
 }
 
 function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowProps) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const { name, code } = nameParts(learner.name)
   const visit = (event: MouseEvent) => {
     if ((event.target instanceof Element && event.target.closest('a, button, label, input')) || String(getSelection())) return
@@ -82,7 +83,7 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
           <input
             type="checkbox"
             checked={picked}
-            aria-label={t('pick.one', { name })}
+            aria-label={translate('pick.one', { name })}
             data-testid={`results-pick-${learner.id}`}
             onChange={event => {
               onPick([learner.id], event.target.checked)
@@ -116,12 +117,12 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
       <td className="res">
         <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
           <Icon name={learner.passed ? 's-pass' : 's-fail'} />
-          {t(learner.passed ? 'passed' : 'notyet')}
+          {translate(learner.passed ? 'passed' : 'notyet')}
         </span>
         {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
         {!learner.passed && (
-          <small data-tip={t('needs', { list: learner.needs.join(', ') })}>
-            {t(isJoined(module) ? 'needs.modules' : 'needs.n', { n: learner.needs.length })}
+          <small data-tip={translate('needs', { list: learner.needs.join(', ') })}>
+            {translate(isJoined(module) ? 'needs.modules' : 'needs.n', { n: learner.needs.length })}
             <span className="sr">{learner.needs.join(', ')}</span>
           </small>
         )}
@@ -142,8 +143,8 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
         <Button
           look="quiet"
           icon="results"
-          aria-label={t('report.of', { name })}
-          data-tip={t('report')}
+          aria-label={translate('report.of', { name })}
+          data-tip={translate('report')}
           data-testid={`results-report-${learner.id}`}
           onClick={() => {
             onOpen(learner.id)
@@ -155,13 +156,15 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
 }
 
 function GroupRow({ level, list, span }: { level: string; list: Learner[]; span: number }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <tr className="group">
       <th scope="rowgroup" colSpan={span}>
         <Icon name="layers" />
-        <b>{level || t('level.none')}</b>
-        <Rolling text={t('group.line', { n: list.length, passed: list.filter(learner => learner.passed).length, mean: meanOf(list) })} />
+        <b>{level || translate('level.none')}</b>
+        <Rolling
+          text={translate('group.line', { n: list.length, passed: list.filter(learner => learner.passed).length, mean: meanOf(list) })}
+        />
       </th>
     </tr>
   )
@@ -177,14 +180,14 @@ interface BoardProps {
 }
 
 export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps) {
-  const { t, num, digits, site } = useWords()
+  const { translate, num, digits, site } = useWords()
   const [size, setSize] = useState('25')
   const [page, setPage] = useState(0)
   const body = useRef<HTMLTableSectionElement>(null)
   const each = size === 'all' ? Math.max(1, list.length) : Number(size)
   const pages = Math.ceil(list.length / each)
-  const at = Math.min(page, Math.max(0, pages - 1))
-  const rows = list.slice(at * each, (at + 1) * each)
+  const index = Math.min(page, Math.max(0, pages - 1))
+  const rows = list.slice(index * each, (index + 1) * each)
   const all = list.length > 0 && list.every(learner => picks.has(learner.id))
   const { items } = module.scoring
   const keys = (event: KeyboardEvent) => {
@@ -196,10 +199,10 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
     next.focus()
   }
   return (
-    <section className="board" id="learners" aria-label={t('learners')}>
+    <section className="board" id="learners" aria-label={translate('learners')}>
       <Tools module={module} view={view} list={list} onOpen={onOpen} />
       {list.length === 0 ? (
-        <Empty icon="search" title={t(module.learners.length ? 'empty.filter' : 'empty.module')} />
+        <Empty icon="search" title={translate(module.learners.length ? 'empty.filter' : 'empty.module')} />
       ) : (
         <div className="board-scroll">
           <table data-few={items.length <= FEW || undefined}>
@@ -213,7 +216,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                       ref={box => {
                         if (box) box.indeterminate = !all && list.some(learner => picks.has(learner.id))
                       }}
-                      aria-label={t('pick.all')}
+                      aria-label={translate('pick.all')}
                       data-testid="results-pick-all"
                       onChange={event => {
                         onPick(
@@ -226,11 +229,11 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                 </th>
                 <th scope="col">
                   <Icon name="people" />
-                  {t('learner')}
+                  {translate('learner')}
                 </th>
                 <th scope="col">
                   <Icon name="passed" />
-                  {t('result')}
+                  {translate('result')}
                 </th>
                 {items.map(item => {
                   const kind = categoryOf(module, item.category)
@@ -239,7 +242,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                       <button
                         type="button"
                         className={toneOf(kind.tone)}
-                        data-tip={`${item.title}: ${kind.title}, ${t('marks.n', { n: item.marks })}`}
+                        data-tip={`${item.title}: ${kind.title}, ${translate('marks.n', { n: item.marks })}`}
                         data-testid={`results-sort-${item.key}`}
                         onClick={() => {
                           view.set({ sort: view.sort === item.key ? null : item.key })
@@ -254,10 +257,10 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                 })}
                 <th scope="col" className="score">
                   <Icon name="star" />
-                  {t('marks')}
+                  {translate('marks')}
                 </th>
                 <th className="acts">
-                  <span className="sr">{t('report')}</span>
+                  <span className="sr">{translate('report')}</span>
                 </th>
               </tr>
             </thead>
@@ -287,7 +290,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
       {list.length > Number(PAGES[0]) && (
         <footer className="pager">
           <Segments
-            label={t('page.size')}
+            label={translate('page.size')}
             testid="results-size"
             value={size}
             onPick={next => {
@@ -296,7 +299,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
             }}
             options={PAGES.map(value => ({
               value,
-              label: value === 'all' ? t('show.all') : digits(value),
+              label: value === 'all' ? translate('show.all') : digits(value),
               icon: value === 'all' ? 'all' : PAGE_ICON[value],
             }))}
           />
@@ -304,23 +307,23 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
             <>
               <Button
                 icon="prev"
-                aria-label={t('previous')}
-                disabled={at === 0}
+                aria-label={translate('previous')}
+                disabled={index === 0}
                 data-testid="results-page-previous"
                 onClick={() => {
-                  setPage(at - 1)
+                  setPage(index - 1)
                 }}
               />
               <span>
-                <Rolling text={t('page.of', { page: at + 1, of: pages })} />
+                <Rolling text={translate('page.of', { page: index + 1, of: pages })} />
               </span>
               <Button
                 icon="next"
-                aria-label={t('next')}
-                disabled={at === pages - 1}
+                aria-label={translate('next')}
+                disabled={index === pages - 1}
                 data-testid="results-page-next"
                 onClick={() => {
-                  setPage(at + 1)
+                  setPage(index + 1)
                 }}
               />
             </>

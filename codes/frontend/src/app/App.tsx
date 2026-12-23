@@ -31,7 +31,7 @@ export function App({ first }: { first: Lang }) {
     Promise.all([ask('site', next), ask('lang', next)]).then(
       () => void crossfade(ready(location, next), () => speak(next)),
       (error: unknown) => {
-        say(outageWords().t('lang.lost'))
+        say(outageWords().translate('lang.lost'))
         if (error instanceof Trouble) void error.again()
       },
     )

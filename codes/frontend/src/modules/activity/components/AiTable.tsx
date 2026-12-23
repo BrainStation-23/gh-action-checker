@@ -3,6 +3,7 @@ import { Panel } from '@/components/charts/panel'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { WorkTags } from '@/components/ui/work-tags'
+import { measured } from '@/lib/measured'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
 import type { Activity } from '@/lib/dto'
@@ -34,23 +35,23 @@ const None = ({ children }: { children: string }) => <small className="cell-none
 
 /** A part of a whole in a cell: the two numbers and a thin bar. */
 function PartOf({ some, all, hue, none }: { some: number; all: number; hue: string; none: string }) {
-  const { t, full } = useWords()
+  const { translate, full } = useWords()
   if (!all)
     return (
       <td>
-        <None>{t(none)}</None>
+        <None>{translate(none)}</None>
       </td>
     )
   return (
     <td>
-      {t('of', { a: full(some), b: full(all) })}
-      <i className="thin cell-meter" style={{ '--v': some / all, '--b': hue }} />
+      {translate('of', { a: full(some), b: full(all) })}
+      <i className={`thin cell-meter ${hue}`} {...measured({ v: some / all })} />
     </td>
   )
 }
 
 function Line({ activity, row: { learner, repo }, most }: { activity: Activity; row: Row; most: number }) {
-  const { t, full, short, site } = useWords()
+  const { translate, full, short, site } = useWords()
   const [share, price] = [useShare(), usePrice()]
   const onlyWith = useOnlyWith()
   const { claims, tokens, log, boxes, spent, surest } = repo
@@ -77,25 +78,27 @@ function Line({ activity, row: { learner, repo }, most }: { activity: Activity; 
               use && (
                 <span key={tool.key} data-term={tool.key} data-strength={use.strength} tabIndex={0}>
                   <Icon name={tool.icon} className="tool" />
-                  {use.strength === 'hint' ? `${tool.name}, ${t('ai.table.hint')}` : tool.name}
+                  {use.strength === 'hint' ? `${tool.name}, ${translate('ai.table.hint')}` : tool.name}
                 </span>
               )
             )
           })}
         </span>
       </td>
-      <td>{models.length ? [...new Set(models)].map(model => <p key={model}>{model}</p>) : <None>{t('ai.models.unnamed')}</None>}</td>
-      <td>{surest ? <StrengthMark strength={surest} /> : <None>{t('act.none')}</None>}</td>
+      <td>
+        {models.length ? [...new Set(models)].map(model => <p key={model}>{model}</p>) : <None>{translate('ai.models.unnamed')}</None>}
+      </td>
+      <td>{surest ? <StrengthMark strength={surest} /> : <None>{translate('act.none')}</None>}</td>
       <td>
         {share(signed)}
-        <i className="thin cell-meter" style={{ '--v': signed, '--b': 'var(--dawn)' }} />
+        <i className="thin cell-meter hue-dawn" {...measured({ v: signed })} />
       </td>
-      <td>{log.entries ? full(log.asked) : <None>{t('ai.table.unlogged')}</None>}</td>
-      <PartOf some={road?.done ?? 0} all={road?.of ?? 0} hue="var(--tile-sky)" none="ai.road.none" />
-      <PartOf some={boxes.done} all={boxes.of} hue="var(--tile-violet)" none="ai.boxes.none" />
+      <td>{log.entries ? full(log.asked) : <None>{translate('ai.table.unlogged')}</None>}</td>
+      <PartOf some={road?.done ?? 0} all={road?.of ?? 0} hue="hue-tile-sky" none="ai.road.none" />
+      <PartOf some={boxes.done} all={boxes.of} hue="hue-tile-violet" none="ai.boxes.none" />
       <td>
         {rangeOf(short, tokens)}
-        <i className="thin cell-meter" style={{ '--v': tokens.most / most, '--b': 'var(--chart-4)' }} />
+        <i className="thin cell-meter hue-chart-4" {...measured({ v: tokens.most / most })} />
       </td>
       <td>
         {spent.stages ? (
@@ -104,34 +107,34 @@ function Line({ activity, row: { learner, repo }, most }: { activity: Activity; 
             <p>{price(spent.cost)}</p>
           </>
         ) : (
-          <None>{t('ai.spent.none')}</None>
+          <None>{translate('ai.spent.none')}</None>
         )}
       </td>
-      <PartOf some={keptOf(rules)} all={rules.length} hue="var(--green)" none="ai.table.unchecked" />
-      <PartOf some={claims.wrong} all={claims.checked} hue="var(--red)" none="ai.table.unclaimed" />
+      <PartOf some={keptOf(rules)} all={rules.length} hue="hue-green" none="ai.table.unchecked" />
+      <PartOf some={claims.wrong} all={claims.checked} hue="hue-red" none="ai.table.unclaimed" />
     </tr>
   )
 }
 
 export function AiTable({ activity, rows }: { activity: Activity; rows: readonly Row[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const box = useShuffle<HTMLTableSectionElement>(rows.map(row => row.learner.id).join())
   const most = Math.max(1, ...rows.map(({ repo }) => repo.tokens.most))
   return (
-    <Panel id="ai-table" wide icon="table" title={t('ai.table')} note={t('ai.table.text')}>
+    <Panel id="ai-table" wide icon="table" title={translate('ai.table')} note={translate('ai.table.text')}>
       <div className="scroll">
         <table className="matrix ai-table">
           <thead>
             <tr>
               <th scope="col">
                 <Icon name="people" />
-                {t('learner')}
+                {translate('learner')}
               </th>
               {HEADS.map(({ key, icon, term }) => (
                 <th key={key} scope="col">
                   <Icon name={icon} />
                   <span className={term && 'term'} data-term={term || undefined} tabIndex={term ? 0 : undefined}>
-                    {t(key)}
+                    {translate(key)}
                   </span>
                 </th>
               ))}

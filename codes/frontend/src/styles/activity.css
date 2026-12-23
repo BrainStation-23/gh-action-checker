@@ -1,6 +1,8 @@
 /* The git and AI views: figures, heat grids, rings, areas and the table of proofs. */
 .activity {
   display: grid;
+  /* the line that tells when the bar is stuck takes a row of its own: with its gap that is the room above the bar */
+  padding-top: 4px;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
@@ -53,10 +55,13 @@
   min-width: 0;
   padding: 24px 26px 26px;
 }
+/* Not on a phone: there a panel is far taller than the guess, and what is not drawn yet would lie over the next one. */
 @supports (overflow-anchor: auto) {
-  .act-grid .panel:nth-child(n + 3) {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 380px;
+  @media (min-width: 641px) {
+    .act-grid .panel:nth-child(n + 3) {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 380px;
+    }
   }
 }
 .act-grid .panel header {
@@ -76,6 +81,8 @@
   grid-column: 1 / -1;
 }
 .act-grid .seg {
+  justify-self: start;
+  width: fit-content;
   margin-bottom: 16px;
 }
 .activity .note {

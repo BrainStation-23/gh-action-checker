@@ -1,3 +1,5 @@
+import type { Lock } from '@/lib/dto/results'
+import type { Look } from '@/lib/dto/site'
 import type {
   ClaimKind,
   CommitKind,
@@ -42,10 +44,7 @@ export interface ModelFound {
   samples: string[]
   strength: Strength
 }
-export interface Maker {
-  name: string
-  icon: string
-}
+export type Maker = Look
 /** A way of looking for the work with AI. Its name and what it means are ai.way.<key>. */
 export interface Way {
   key: string
@@ -115,7 +114,13 @@ export type Day = [day: string, commits: number, added: number, removed: number,
 /** What a repo's git history says (codes/backend/app/modules/activity). */
 export interface RepoActivity {
   state: 'ready'
-  at: string
+  /** when it was read; a branch counted on request has none */
+  at?: string
+  /** the folder the project lives in; empty: the whole repo */
+  folder?: string
+  /** commits after the lock date */
+  later?: number
+  lock?: Lock
   commits: number
   merges: number
   added: number
@@ -183,7 +188,8 @@ export type LatestCommit = [
   files: number,
   signed: boolean,
 ]
-export type ActivityEntry = RepoActivity | { state: Exclude<RepoState, 'ready'> } | { state: 'ready'; at: string; commits: 0; days?: never }
+export type ActivityEntry =
+  RepoActivity | { state: Exclude<RepoState, 'ready'>; lock?: Lock } | { state: 'ready'; at: string; commits: 0; days?: never }
 export interface Activity {
   tools: Tool[]
   makers: Record<string, Maker>

@@ -19,7 +19,7 @@ const ORIGINS: Record<string, [string, string]> = {
 }
 
 function Contents({ heads }: { heads: { id: string; text: string }[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [now, setNow] = useState(heads[0]?.id)
   useEffect(() => {
     /* the band reaches from far above the window to its upper third: a jump past a heading counts too */
@@ -43,10 +43,10 @@ function Contents({ heads }: { heads: { id: string; text: string }[] }) {
     }
   }, [heads])
   return (
-    <nav className="toc" aria-label={t('onpage')}>
+    <nav className="toc" aria-label={translate('onpage')}>
       <h2>
         <Icon name="list" />
-        {t('onpage')}
+        {translate('onpage')}
       </h2>
       {heads.map(head => (
         <a key={head.id} href={`#${head.id}`} aria-current={head.id === now ? 'true' : undefined} data-testid="read-toc-link">
@@ -58,7 +58,7 @@ function Contents({ heads }: { heads: { id: string; text: string }[] }) {
 }
 
 export default function Read({ id: name = '' }: { id?: string }) {
-  const { t, lang, site } = useWords()
+  const { translate, lang, site } = useWords()
   const repo = `${linkTo(site.host, 'file', site.repo, 'main')}/`
   const { query } = useRoute()
   const doc = use(askDoc(name, lang))
@@ -67,7 +67,7 @@ export default function Read({ id: name = '' }: { id?: string }) {
   const from = query.get('from') ?? ''
   const [back, label] = ORIGINS[from] ?? ['/results', 'read.results']
   const title = titleOf(doc?.text ?? '', name)
-  useTitle(title.includes(t('app')) ? title : `${title} · ${t('app')}`)
+  useTitle(title.includes(translate('app')) ? title : `${title} · ${translate('app')}`)
   /* before the first picture, so the list never pushes the text down */
   useLayoutEffect(() => {
     setHeads([...(article.current?.querySelectorAll('h2') ?? [])].map(head => ({ id: head.id, text: head.textContent })))
@@ -96,7 +96,7 @@ export default function Read({ id: name = '' }: { id?: string }) {
       <div className="read-bar">
         <Link className="btn plain" href={back} data-testid="read-back">
           <Icon name="prev" />
-          <span>{t(label)}</span>
+          <span>{translate(label)}</span>
         </Link>
         <Link className="with-icon" href={repo + doc.path} data-testid="read-source">
           <Icon name="file" />

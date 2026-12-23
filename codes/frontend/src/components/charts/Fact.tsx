@@ -18,7 +18,7 @@ export interface FactProps {
 }
 
 export const Fact = ({ icon, label, value, note, hue, share, term, card }: FactProps) => (
-  <li className="fact" data-full={share !== undefined || undefined} style={{ '--b': hue }} {...(card && callout({ hue, ...card }))}>
+  <li className={`fact ${hue}`} data-full={share !== undefined || undefined} {...(card && callout({ hue, ...card }))}>
     {share !== undefined && <Water share={share} />}
     <p>
       <span className={term && 'term'} data-term={term} tabIndex={term ? 0 : undefined}>

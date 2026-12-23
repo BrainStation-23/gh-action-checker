@@ -9,11 +9,10 @@ from pathlib import Path
 from typing import Any, Final, Self
 from urllib.parse import urlsplit
 
-from app.enums import FaultKind, Lang
+from app.enums import FaultKind, HostKind, HostLink, Lang
 
 FILE: Final = Path(__file__).resolve().parents[2] / "resources" / "config" / "hosts.yml"
-USUAL: Final = "github"
-LINKS: Final = ("repo", "commit", "file", "folder", "pull", "run")
+USUAL: Final = HostKind.GITHUB
 ADDRESS: Final = re.compile(r"https?://[A-Za-z0-9.-]+(:\d+)?(/[\w./-]*)?")
 
 
@@ -55,13 +54,13 @@ class CodeHost:
     @classmethod
     def silent(cls, key: str) -> Self:
         """A host without an address: the pages stand, and nothing is asked."""
-        return cls(key, key, key, {}, USUAL, "cube", "cube", "", "", "", "", dict.fromkeys(LINKS, ""))
+        return cls(key, key, key, {}, USUAL, "cube", "cube", "", "", "", "", dict.fromkeys(HostLink, ""))
 
     @classmethod
     def _of(cls, found: str, told: Mapping[str, Any]) -> Self:
         entry = {("runs_icon" if name == "runsIcon" else name): value for name, value in told.items()}
         host = cls(key=found, **{"bn": {}, **entry})
-        if not host.web or not host.api or not set(LINKS) <= set(host.links):
+        if not host.web or not host.api or not set(HostLink) <= set(host.links):
             raise ValueError(f"hosts.yml: {found} lacks an address")
         for address in filter(None, (host.web, host.api, host.raw)):
             if not ADDRESS.fullmatch(address):
@@ -87,5 +86,6 @@ class CodeHost:
         """What the pages are told of it."""
         told = asdict(self)
         told.pop("bn")
+        told["runsIcon"] = told.pop("runs_icon")
         name, runs = self.named(lang)
-        return {**told, "name": name, "runs": runs, "runsIcon": told.pop("runs_icon"), "links": dict(self.links)}
+        return {**told, "name": name, "runs": runs, "links": dict(self.links)}

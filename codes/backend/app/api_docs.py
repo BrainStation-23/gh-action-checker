@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from app.api_upkeep import FRESH, LOOPBACK
+from app.contracts import Addresses
 from app.enums import ApiPart, CollectionName, Lang
 from app.modules.apidoc.service import ApiDocs
 from app.routes import Routes, reply
@@ -18,7 +19,7 @@ SERVER: Final = "checker.example.com"
 """Stands for a server until ALLOWED_HOSTS names one."""
 
 
-def _bases(request: Request, settings: Settings) -> tuple[str, str]:
+def _bases(request: Request, settings: Settings) -> Addresses:
     """This machine and a server. The one that was asked is known; the other is what the settings say."""
     host = request.headers.get("host", "")
     name = host.rpartition(":")[0] if host.rpartition(":")[2].isdigit() else host

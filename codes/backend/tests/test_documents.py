@@ -1,235 +1,172 @@
-"""A document is judged by what it says: it counts wherever it lies in the docs folders and under any of its usual names."""
+"""The results and the question paper as files: every kind opens, in both languages, and says only what was asked."""
 
 from __future__ import annotations
 
-import os
-import subprocess
-import tempfile
+import io
+import re
 import unittest
-from pathlib import Path
-from typing import Any
-from unittest import mock
+import zipfile
+from datetime import UTC, datetime
+from typing import Any, ClassVar
 
-import aidlc_check
-import architecture_check
-import config
-import one_folder
-import rules
-from documents import plain
-from submissions import Entry, Module, entry_of
+from api_examples import send
+from app.api_documents import _moment
+from app.contracts import BadQuestion, Json
+from app.enums import DocumentFormat, DocumentName, Lang, Missing
+from app.modules.reports.documents.calendar import LONGEST, calendar
+from app.modules.reports.documents.everyone import joined
+from app.modules.reports.documents.files import WRITES
+from app.modules.reports.documents.model import Document, Grid, Item, Split, Tab, Text
+from app.settings import Settings
+from app.support.answers import Texts
+from app.support.say import Say
+from little_site import little_site
 
-WORDS = "word " * 90
-AGENT = "BMAD agent: PM\n"
-STORY = "As a clerk I want a list so that I see it.\nGiven a list, when I open it, then I see it.\n"
-WHO = {f"GIT_{role}_{part}": "learner-1" for role in ("AUTHOR", "COMMITTER") for part in ("NAME", "EMAIL")}
+STARTS: dict[DocumentFormat, bytes] = {
+    DocumentFormat.PDF: b"%PDF-",
+    DocumentFormat.DOCX: b"PK",
+    DocumentFormat.XLSX: b"PK",
+    DocumentFormat.HTML: b"<!doctype html>",
+    DocumentFormat.MD: b"# ",
+    DocumentFormat.TXT: b"\xef\xbb\xbf",
+}
+BANGLA = re.compile("[\u0985-\u09b9]")
+TEXTS = Texts(Settings.read({}))
+ENGLISH, OTHER = Say(TEXTS(Lang.EN), Lang.EN), Say(TEXTS(Lang.BN), Lang.BN)
+MADE = datetime(2026, 12, 24, 9, tzinfo=UTC)
 
 
-class TreeTest(unittest.TestCase):
+def told(form: DocumentFormat, body: bytes) -> str:
+    """What a file says, where that can be read without the program it is for."""
+    if form in {DocumentFormat.DOCX, DocumentFormat.XLSX}:
+        packed = zipfile.ZipFile(io.BytesIO(body))
+        return "".join(packed.read(name).decode() for name in packed.namelist() if name.endswith(".xml"))
+    return "" if form == DocumentFormat.PDF else body.decode("utf-8-sig")
+
+
+class AskedTest(unittest.TestCase):
+    site: ClassVar[Any]
+    app: ClassVar[Any]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.site = cls.enterClassContext(little_site())
+        cls.app = cls.site.app("")
+
+    def ask(self, path: str) -> Any:
+        return send(self.app, "get", f"/api/documents/{path}", {})
+
+    def test_every_file_opens_in_both_languages(self) -> None:
+        for name in DocumentName:
+            for form in DocumentFormat:
+                for lang in Lang:
+                    with self.subTest(name=name, form=form, lang=lang):
+                        reply = self.ask(f"{name}/file.{form}?lang={lang}")
+                        self.assertEqual(reply.status, 200)
+                        self.assertTrue(reply.body.startswith(STARTS[form]), reply.body[:20])
+                        text = told(form, reply.body)
+                        self.assertNotIn("\ufffd", text)
+                        self.assertEqual(bool(BANGLA.search(text)), lang == Lang.BN and form != DocumentFormat.PDF)
+
+    def test_only_those_who_were_asked_for_are_in_it_and_in_that_order(self) -> None:
+        both = self.ask("results/file.md?of=learner-2,learner-1,learner-2").body.decode()
+        self.assertLess(both.index("acme/two"), both.index("acme/one"))
+        self.assertEqual(both.count("acme/two"), 1)
+        self.assertNotIn("acme/two", self.ask("results/file.md?of=learner-1").body.decode())
+
+    def test_what_is_not_there_is_refused(self) -> None:
+        asked = {"results/file.md?of=nobody": 404, "results/file.md?module=gone": 404, "questions/file.md?of=gone": 404, "results/file.exe": 422, "gone/file.md": 422}
+        asked |= {"questions/file.md?until=soon": 422, "deadline.ics?until=": 422, "deadline.ics": 422, "deadline.ics?until=2027-01-10&module=gone": 404}
+        for path, status in asked.items():
+            with self.subTest(path):
+                self.assertEqual(self.ask(path).status, status)
+
+    def test_the_deadline_is_a_calendar_file(self) -> None:
+        reply = self.ask("deadline.ics?until=2027-01-10T18:00:00Z&lang=bn")
+        self.assertIn("DTSTART:20270110T180000Z\r\n", reply.body.decode())
+        self.assertTrue(reply.body.endswith(b"END:VCALENDAR\r\n"))
+
+
+class CalendarTest(unittest.TestCase):
+    def test_a_line_is_cut_by_bytes_and_never_inside_a_letter(self) -> None:
+        title = "ছুটির আবেদন, ক্যালেন্ডার; সহ " * 8
+        body = calendar(title, MADE, ["এক", "দুই\\"])
+        lines = body.split(b"\r\n")
+        self.assertLessEqual(max(map(len, lines)), LONGEST + 1)
+        for line in lines:
+            line.decode()
+        whole = body.decode().replace("\r\n ", "")
+        self.assertIn(f"SUMMARY:{title.replace(',', '\\,').replace(';', '\\;')}\r\n", whole)
+        self.assertIn("DESCRIPTION:এক\\nদুই\\\\\r\n", whole)
+
+    def test_a_moment_that_is_none_is_refused(self) -> None:
+        self.assertEqual(_moment(""), "")
+        for wrong in ("soon", "2027-13-01", "0001-01-01T00:00+14:00", "2027-01-10T18:00 06:00"):
+            with self.subTest(wrong), self.assertRaises(BadQuestion):
+                _moment(wrong)
+
+
+class WritersTest(unittest.TestCase):
+    """Text from a learner's repo stays text in every kind of file."""
+
+    RAW = '=HYPERLINK("x") <script>alert(1)</script> | *a* & ক্ষুদ্র'
+
+    def write(self, form: DocumentFormat) -> str:
+        blocks = [Text("meta", self.RAW), Text("h1", self.RAW), Text("code", f"  {self.RAW}\n\nend"), Item("1.", self.RAW, self.RAW), Split()]
+        grid = Grid(["a", "b"], [[self.RAW, self.RAW]] * 60)
+        page = Document("one", self.RAW, [*blocks, Text("h3", "h"), grid], [Tab("a/b:c", ["a", "b"], [[self.RAW, 1.5], ["", None]], (10, 10))])
+        return told(form, WRITES[form](page, OTHER, MADE))
+
+    def test_each_kind_keeps_it_as_text(self) -> None:
+        self.assertNotIn("<script>", self.write(DocumentFormat.HTML))
+        self.assertNotIn("<script>", self.write(DocumentFormat.DOCX))
+        self.assertNotIn("<f>", self.write(DocumentFormat.XLSX), "no formula is made of it")
+        self.assertIn(r"\<script\>alert(1)\</script\> \| \*a\*", self.write(DocumentFormat.MD))
+        self.assertIn("ক্ষুদ্র", self.write(DocumentFormat.TXT))
+        self.write(DocumentFormat.PDF)
+
+
+def learner(module: str, name: str, percent: float, *, passed: bool) -> Json:
+    return {
+        "id": f"{module}--{name}",
+        "name": name,
+        "project": "p",
+        "stacks": [],
+        "passed": passed,
+        "needs": [] if passed else ["Tests"],
+        "earned": percent,
+        "total": 100,
+        "percent": percent,
+        "band": "",
+        "marks": [],
+        "checks": {"test": {"items": [{"name": "api", "status": "pass"}]}},
+    }
+
+
+def module(key: str, week: str, *learners: Json) -> Json:
+    scoring = {"statuses": {"na": {"title": "n"}}, "bands": [{"min": 80, "title": "High"}, {"min": 0, "title": "Low"}], "categories": {}, "items": []}
+    return {"key": key, "title": key.upper(), "week": week, "projects": {}, "updated": "2026-12-01T00:00:00Z", "learners": list(learners), "scoring": scoring}
+
+
+class EveryoneTest(unittest.TestCase):
     def setUp(self) -> None:
-        box = tempfile.TemporaryDirectory()
-        self.addCleanup(box.cleanup)
-        self.root = Path(box.name) / "work"
-        self.root.mkdir()
-        self.settings = config.load({"AIDLC_MIN_STORIES": 1})[0]
-        aidlc_check.configure(self.settings)
-        self.addCleanup(aidlc_check.configure, config.load()[0])
+        self.modules = [module("b", "Week 10", learner("b", "ann", 60, passed=False)), module("a", "Week 2", learner("a", "ann", 90, passed=True), learner("a", "bob", 80, passed=True))]
 
-    def write(self, **files: str) -> None:
-        for name, text in files.items():
-            self.put(name, text)
+    def test_a_person_is_one_row_with_a_mark_for_each_module(self) -> None:
+        found = joined(self.modules, Missing.OUT, ENGLISH)
+        assert found
+        self.assertEqual([item["key"] for item in found["scoring"]["items"]], ["a", "b"], "by week")
+        ann, bob = found["learners"]
+        self.assertEqual((ann["percent"], ann["needs"], ann["band"], ann["ids"]), (75, ["B"], "Low", ["a--ann", "b--ann"]))
+        self.assertEqual((bob["percent"], bob["passed"], bob["total"]), (80, True, 100))
 
-    def put(self, name: str, text: str = WORDS) -> None:
-        path = self.root / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+    def test_a_module_left_undone_can_count_as_nothing(self) -> None:
+        found = joined(self.modules, Missing.ZERO, ENGLISH)
+        assert found
+        self.assertEqual((found["learners"][1]["percent"], found["learners"][1]["passed"]), (40, False))
 
-    def result(self, name: str, track: str = "code") -> aidlc_check.Result:
-        return next(result for result in aidlc_check.run(self.root, track) if result.name == name)
-
-
-class NamesTest(TreeTest):
-    def test_a_name_is_read_the_way_people_write_it(self) -> None:
-        for name in ("01_User Stories.md", "user-stories.md", "3-User_Stories.md"):
-            self.assertEqual(plain(name), "user-stories", name)
-        self.assertEqual(plain("20260310-requirements.md"), "20260310-requirements")
-
-    def test_every_required_document_is_found_by_its_usual_names(self) -> None:
-        names = {
-            "aidlc-docs/aidlc-state.md": "| Requirements | done |\n",
-            "docs/03-requirement-analysis.md": WORDS,
-            "docs/01-brd.md": WORDS,
-            "docs/02_PRD.md": WORDS,
-            "docs/04-srs.md": WORDS,
-            "docs/personas.md": WORDS,
-            "aidlc-docs/inception/user-stories/epics/001-leads.md": WORDS,
-            "aidlc-docs/inception/user-stories/stories/001-leads.md": STORY,
-            "aidlc-docs/inception/execution-plan.md": WORDS,
-            "docs/05-architecture.md": WORDS,
-            "docs/06-database-erd.md": WORDS,
-            "aidlc-docs/build-and-test-summary.md": WORDS,
-        }
-        for name, text in names.items():
-            self.put(name, text)
-        found = self.result("AI-DLC files")
-        self.assertTrue(found.passed, found.detail)
-        for name in ("requirements", "design or plan", "design sections", "stories and acceptance criteria", "construction records", "state file"):
-            self.assertTrue(self.result(name).passed, name)
-
-    def test_a_missing_document_is_named_by_the_path_to_put_it_at(self) -> None:
-        self.put("docs/prd.md")
-        self.assertIn("inception/requirements/brd.md", self.result("AI-DLC files").detail)
-        self.assertNotIn("prd.md", self.result("AI-DLC files").detail)
-
-    def test_the_record_of_a_review_is_not_the_document(self) -> None:
-        self.put("aidlc-docs/reviews/20260310-requirements.md")
-        self.assertIn("inception/requirements/requirements.md", self.result("AI-DLC files").detail)
-
-    def test_code_in_the_text_is_no_template_line(self) -> None:
-        self.put("docs/prd.md", f"{WORDS} `GET /leads/<id>`")
-        library = aidlc_check.library(self.root)
-        self.assertIsNone(aidlc_check.TEMPLATE_LINE.search(library.find("inception/requirements/prd.md")[0].prose))
-        self.put("docs/prd.md", f"{WORDS} <role>")
-        library = aidlc_check.library(self.root)
-        self.assertIsNotNone(aidlc_check.TEMPLATE_LINE.search(library.find("inception/requirements/prd.md")[0].prose))
-
-    def test_the_newer_folder_of_ai_dlc_counts(self) -> None:
-        home = "aidlc/spaces/default/intents/one"
-        self.write(**{
-            f"{home}/aidlc-state.md": "- [x] Requirements\n- [ ] Design\n",
-            f"{home}/audit/day-1.md": WORDS,
-            f"{home}/inception/requirements-analysis/questions.md": "Which shop?\n[Answer]: Both\n",
-            f"{home}/construction/one/code-summary.md": WORDS,
-        })
-        for name in ("aidlc-docs folder", "state file", "questions answered", "construction records", "audit log"):
-            self.assertTrue(self.result(name).passed, name)
-
-    def test_the_first_folder_that_asks_answers_for_the_questions(self) -> None:
-        self.put("aidlc-docs/inception/questions.md", "Which shop?\n[Answer]: Both\n")
-        self.put("docs/template.md", "Which shop?\n[Answer]:\n")
-        self.assertTrue(self.result("questions answered").passed)
-        self.put("aidlc-docs/inception/questions.md", "Which shop?\n[Answer]:\n")
-        self.assertFalse(self.result("questions answered").passed)
-
-    def test_everyone_is_judged_on_the_same_list(self) -> None:
-        self.put("README.md", "# Setup\n# Usage\n# Tests\n")
-        bare = [result.name for result in aidlc_check.run(self.root)]
-        self.put("aidlc-docs/aidlc-state.md")
-        self.assertEqual(bare, [result.name for result in aidlc_check.run(self.root)])
-
-    def test_the_other_names_belong_to_documents_that_are_asked_for(self) -> None:
-        asked = {plain(name) for track in ("code", "design", "service-desk") for name in aidlc_check.RULES.files(track)}
-        self.assertLessEqual({str(name) for name in rules.load()["aidlc"]["other_names"]}, asked)
-        self.assertLessEqual(rules.one_file_each(), asked)
-
-
-class BmadTest(TreeTest):
-    def test_it_is_installed_and_every_business_document_names_its_agent(self) -> None:
-        self.put("docs/brd.md", f"**BMAD Agent**: Mary\n{WORDS}")
-        self.assertIn("not installed", self.result("BMAD").detail)
-        (self.root / "_bmad").mkdir()
-        self.assertTrue(self.result("BMAD").passed)
-        self.put("docs/prd.md", WORDS)
-        self.assertEqual(self.result("BMAD").detail, "no 'BMAD agent:' line in: docs/prd.md")
-
-    def test_no_document_is_no_pass(self) -> None:
-        (self.root / "_bmad").mkdir()
-        self.assertFalse(self.result("BMAD").passed)
-
-    def test_the_records_of_ai_dlc_need_no_agent(self) -> None:
-        (self.root / "_bmad").mkdir()
-        self.put("aidlc/spaces/one/requirements.md", WORDS)
-        self.put("docs/brd.md", AGENT)
-        self.assertIn("1 business doc", self.result("BMAD").detail)
-
-
-class IgnoreTest(TreeTest):
-    def covered(self, *docker: str) -> str:
-        self.put(".gitignore", "\n".join([".env", *aidlc_check.RULES.ignored.ai_dirs]))
-        self.put("src/api/Dockerfile", "FROM scratch\n")
-        for path in docker:
-            self.put(path, ".git\n.env\n")
-        return self.result("ignore files").detail
-
-    def test_any_folder_above_the_dockerfile_may_hold_the_ignore_file(self) -> None:
-        self.assertIn("no .dockerignore for src/api/Dockerfile", self.covered())
-        self.put("src/api/.dockerignore", "bin\n")
-        self.assertIn("src/api/.dockerignore does not cover: .git, .env", self.result("ignore files").detail)
-        self.assertIn("none committed", self.covered(".dockerignore"))
-
-    def test_the_file_named_after_the_dockerfile_counts(self) -> None:
-        self.assertIn("for 1 Dockerfile(s)", self.covered("src/api/Dockerfile.dockerignore"))
-
-
-class LayerTest(TreeTest):
-    def layers(self, part: str) -> str:
-        found = architecture_check._layers({"stack": "dotnet", "path": part}, self.root, 2, rules.layers())
-        return f"{found['status']} {found['detail']}"
-
-    def test_the_projects_of_a_solution_are_its_layers(self) -> None:
-        for name in ("src/Shop.Api/Program.cs", "src/Shop.Domain/Lead.cs", "src/Modules/Shop.Infrastructure/Db.cs", "src/Other.Core/A.cs"):
-            self.put(name, "class A {}\n")
-        self.assertEqual(self.layers("src/Shop.Api"), "pass found: entry points, logic, data")
-
-    def test_a_part_alone_needs_its_own_layers(self) -> None:
-        self.put("src/Shop.Api/Program.cs", "class A {}\n")
-        self.assertIn("fail", self.layers("src/Shop.Api"))
-        self.put("backend/src/Shop.Application/A.cs", "class A {}\n")
-        self.put("backend/src/Shop.Infrastructure/A.cs", "class A {}\n")
-        self.assertIn("pass", self.layers("backend"))
-
-
-class OneFolderTest(TreeTest):
-    """A repo with last week's project at its top and this week's in a folder."""
-
-    def git(self, *words: str) -> None:
-        env = {**os.environ, **WHO, "GIT_CONFIG_GLOBAL": os.devnull}
-        subprocess.run(["git", *words], cwd=self.root, env=env, check=True, capture_output=True)
-
-    def commit(self, **files: str) -> None:
-        self.write(**files)
-        self.git("add", "-A")
-        self.git("commit", "--quiet", "-m", "docs: more")
-
-    def cut(self, **raw: Any) -> Entry:
-        module = Module("sample", "Sample", "", True, {}, {}, self.root)
-        entry = entry_of({"name": "learner-1", "repo": "acme/one", "stack": "node", "folder": "week-2", **raw}, module, {"node": "node"}, set())
-        with mock.patch("builtins.print"):
-            self.assertEqual(one_folder.only_folder(entry, self.root), 0)
-        return entry
-
-    def begin(self) -> None:
-        self.git("init", "--quiet", "--initial-branch=main")
-        self.commit(**{"_bmad/core.md": "x", ".gitignore": ".env\n", "aidlc-docs/inception/brd.md": AGENT, "src/old.ts": "x"})
-        self.commit(**{"week-2/README.md": "# Setup\n", "week-2/.gitignore": "dist\n"})
-
-    def test_the_rest_of_the_repo_is_gone(self) -> None:
-        self.begin()
-        self.cut()
-        self.assertEqual({path.name for path in self.root.iterdir()}, {".git", "README.md", ".gitignore"})
-
-    def test_what_a_repo_keeps_once_counts_for_the_folder(self) -> None:
-        self.begin()
-        self.commit(**{"aidlc-docs/crm/prd.md": AGENT})
-        self.cut()
-        self.assertEqual(self.result("BMAD").detail, "installed in _bmad/ at the top of the repo, agent named in 1 business doc(s)")
-        self.assertNotIn(".env", self.result("ignore files").detail)
-        self.assertEqual(self.result("aidlc-docs folder").detail, "aidlc-docs/ (top of the repo) found")
-
-    def test_documents_older_than_the_folder_are_another_projects(self) -> None:
-        self.begin()
-        self.cut()
-        self.assertIn("aidlc-docs/ at the top of the repo is older", self.result("aidlc-docs folder").detail)
-
-    def test_the_trainer_can_say_whose_they_are(self) -> None:
-        self.begin()
-        self.cut(docs="aidlc-docs")
-        self.assertTrue(self.result("BMAD").passed)
-
-    def test_a_docs_folder_nobody_reads_is_that_entrys_mistake(self) -> None:
-        module = Module("sample", "Sample", "", True, {}, {}, self.root)
-        for raw, wrong in (({"folder": "week-2", "docs": "papers"}, "must be aidlc-docs"), ({"docs": "docs"}, "only goes with folder")):
-            entry = entry_of({"name": "learner-1", "repo": "acme/one", "stack": "node", **raw}, module, {"node": "node"}, set())
-            self.assertIn(wrong, " ".join(entry.errors))
+    def test_a_single_module_is_not_joined(self) -> None:
+        self.assertIsNone(joined(self.modules[:1], Missing.OUT, ENGLISH))
 
 
 if __name__ == "__main__":

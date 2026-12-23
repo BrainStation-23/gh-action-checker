@@ -10,6 +10,9 @@
   --ink-3: oklch(0.46 0.016 265);
   --line: oklch(0.35 0.012 265 / 0.12);
   --line-2: oklch(0.35 0.012 265 / 0.2);
+  /* the edge of a control under the pointer, and of one that is chosen or typed in: a tint, not a dark line */
+  --edge-near: oklch(0.45 0.05 265 / 0.3);
+  --edge-on: oklch(0.7 0.13 45 / 0.5);
   --accent: oklch(0.535 0.186 38);
   --accent-soft: oklch(0.955 0.03 48);
   /* The accent as a ground: the same soft peach in both themes, under a dark ink. As a line or a text it is --accent. */
@@ -50,7 +53,7 @@
   --dawn: color-mix(in oklab, var(--tile-peach) 84%, var(--tile-pink));
 
   --bone: color-mix(in oklab, oklch(0.42 0.03 258) 11%, transparent);
-  --bone-light: oklch(1 0 0 / 0.8);
+  --bone-light: oklch(1 0 0 / 0.6);
   --glass-solid: oklch(0.99 0.002 265);
   --blur: blur(28px) saturate(1.9) brightness(1.04);
   /* the light a thick pane catches: bright along the top, softer down the left, a bounce along the bottom */
@@ -107,20 +110,23 @@
   /* a unit beside its figure, a note or code inside any text, the letters in a small face, a field (iOS zooms in under 16px) */
   --text-unit: 0.5em;
   --text-less: 0.88em;
+  /* Meslo is wide and tall for its size, so code is set smaller than the words beside it */
+  --text-code: 0.84em;
+  --lead-code: 1.68;
   --text-face: 0.62rem;
   --text-field: 16px;
-  --track-small: 0em;
-  --track-text: -0.006em;
-  --track-title: -0.021em;
-  --track-figure: -0.038em;
-  --track-display: -0.048em;
+  --track-small: 0.006em;
+  --track-text: -0.004em;
+  --track-title: -0.006em;
+  --track-figure: -0.016em;
+  --track-display: -0.022em;
   --lead-display: 1.02;
   --lead-figure: 1.1;
   --lead-title: 1.25;
   --lead-row: 1.4;
   --lead-text: 1.58;
   --weight-text: 400;
-  --weight-figure: 460;
+  --weight-figure: 520;
   --weight-label: 500;
   --weight-title: 600;
 }
@@ -152,6 +158,8 @@ html:lang(bn) {
   --ink-3: oklch(0.735 0.012 265);
   --line: oklch(1 0 0 / 0.08);
   --line-2: oklch(1 0 0 / 0.14);
+  --edge-near: var(--ink-3);
+  --edge-on: var(--accent);
   --accent: oklch(0.74 0.15 47);
   --accent-soft: oklch(0.275 0.035 45);
   --green: oklch(0.75 0.15 158);

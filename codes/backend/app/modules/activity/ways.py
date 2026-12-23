@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Final, Self
 
 from app.contracts import Json
-from app.enums import LogEvent, ModelSource, ProofKind, SampleKind, Strength
+from app.enums import FileKind, LogEvent, ModelSource, ProofKind, SampleKind, Strength
 from app.modules.activity.code import CodeRules
 from app.modules.activity.history import Commit
 from app.modules.activity.logs import Log, pattern
@@ -120,9 +120,9 @@ type Finder = Callable[[Look, Way, WayRules], Found]
 def _spots(found: Sequence[tuple[str, int]]) -> list[str]:
     """Where something was found, one line a file."""
     first: dict[str, int] = {}
-    for path, at in found:
-        first.setdefault(path, at)
-    return [f"{path}:{at}" for path, at in first.items()]
+    for path, line_number in found:
+        first.setdefault(path, line_number)
+    return [f"{path}:{line_number}" for path, line_number in first.items()]
 
 
 def _files(look: Look, way: Way, _: WayRules) -> Found:
@@ -132,7 +132,7 @@ def _files(look: Look, way: Way, _: WayRules) -> Found:
 
 def _text(look: Look, way: Way, _: WayRules) -> Found:
     found = [
-        (path, at) for path, at, line in look.lines if way.line and way.line.search(line) and (way.files is None or way.files.search(path))
+        (path, line_number) for path, line_number, line in look.lines if way.line and way.line.search(line) and (way.files is None or way.files.search(path))
     ]
     spots = _spots(found)
     return len(spots) if way.each_file else len(found), spots
@@ -195,7 +195,7 @@ def _skills(look: Look, way: Way, _: WayRules) -> Found:
 
 
 def _ignored(look: Look, _: Way, __: WayRules) -> Found:
-    return len(look.ignored), _spots([(path, at) for path, at, _line in look.ignored])
+    return len(look.ignored), _spots([(path, line_number) for path, line_number, _line in look.ignored])
 
 
 def _authors(look: Look, way: Way, _: WayRules) -> Found:
@@ -215,10 +215,10 @@ def _pace(look: Look, _: Way, rules: WayRules) -> Found:
     """Commits with more code than anybody types in the time since the same person's commit before."""
     found: list[str] = []
     before: dict[str, Commit] = {}
-    for commit in sorted((one for one in look.commits if not one.merge), key=lambda one: one.at):
+    for commit in sorted((one for one in look.commits if not one.merge), key=lambda one: one.written):
         last, before[commit.author] = before.get(commit.author), commit
-        code = sum(change.added for change in commit.changes if rules.code.own(change.path) and rules.code.language(change.path)[1] in {"code", "test"})
-        if last and code >= rules.fast_lines and code >= rules.per_minute * max((commit.at - last.at).total_seconds() / 60, 1):
+        code = sum(change.added for change in commit.changes if rules.code.own(change.path) and rules.code.language(change.path)[1] in {FileKind.CODE, FileKind.TEST})
+        if last and code >= rules.fast_lines and code >= rules.per_minute * max((commit.written - last.written).total_seconds() / 60, 1):
             found.append(commit.sha)
     return len(found), found[::-1]
 

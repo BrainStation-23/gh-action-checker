@@ -16,8 +16,8 @@ from app.contracts import Json
 from app.enums import Status
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Mark
-from app.support.say import Say
 from app.modules.reports.sets.ai import MISSED
+from app.support.say import Say
 
 HUES: Final = ("chart-2", "chart-4", "chart-6", "chart-5", "chart-3", "chart-1")
 REST: Final = "chart-rest"

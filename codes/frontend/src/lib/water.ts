@@ -56,9 +56,9 @@ export function makeWater(width: number, height: number, seconds: number): Water
 const deepOf = ({ height, level }: Water) => height * BRIM * level
 export const topOf = (water: Water) => water.height - deepOf(water)
 
-function push(water: Water, by: (x: number) => number): void {
-  water.speed.forEach((speed, at) => {
-    water.speed[at] = speed + by(at * water.gap)
+function push(water: Water, pushAt: (x: number) => number): void {
+  water.speed.forEach((speed, index) => {
+    water.speed[index] = speed + pushAt(index * water.gap)
   })
 }
 
@@ -89,19 +89,20 @@ function step(water: Water): void {
   const { rise, speed, gap } = water
   const last = rise.length - 1
   const [pull, rub] = [(RUN / gap) ** 2, RUB / gap ** 2]
-  const bend = (row: Float32Array, at: number) => (row[Math.max(0, at - 1)] ?? 0) + (row[Math.min(last, at + 1)] ?? 0) - 2 * (row[at] ?? 0)
-  for (let at = 0; at <= last; at++) {
-    const now = speed[at] ?? 0
-    speed[at] = now + (bend(rise, at) * pull + bend(speed, at) * rub - now * REST) * STEP
+  const bend = (row: Float32Array, index: number) =>
+    (row[Math.max(0, index - 1)] ?? 0) + (row[Math.min(last, index + 1)] ?? 0) - 2 * (row[index] ?? 0)
+  for (let index = 0; index <= last; index++) {
+    const now = speed[index] ?? 0
+    speed[index] = now + (bend(rise, index) * pull + bend(speed, index) * rub - now * REST) * STEP
   }
   let sum = 0
-  for (let at = 0; at <= last; at++) {
-    rise[at] = (rise[at] ?? 0) + (speed[at] ?? 0) * STEP
-    sum += rise[at] ?? 0
+  for (let index = 0; index <= last; index++) {
+    rise[index] = (rise[index] ?? 0) + (speed[index] ?? 0) * STEP
+    sum += rise[index] ?? 0
   }
   // no push makes more water than there is
   const [mean, most] = [sum / rise.length, Math.min(STEEPEST, deepOf(water) * 0.8)]
-  for (let at = 0; at <= last; at++) rise[at] = within((rise[at] ?? 0) - mean, most)
+  for (let index = 0; index <= last; index++) rise[index] = within((rise[index] ?? 0) - mean, most)
   water.pour += ((water.goal - water.level) * PULL - water.pour * HOLD) * STEP
   water.level += water.pour * STEP
   water.seconds += STEP
@@ -126,8 +127,8 @@ export const isCalm = ({ goal, level, pour, speed }: Water): boolean =>
 function edge(water: Water, waves: readonly Wave[], lift: number, felt: number): Float32Array {
   const { rise, gap, width, seconds } = water
   const [size, top] = [Math.min(1, deepOf(water) / DEEP), topOf(water)]
-  return rise.map((push, at) => {
-    const x = at * gap
+  return rise.map((push, index) => {
+    const x = index * gap
     const swell = waves.reduce((sum, [tall, tight, fast, start]) => sum + tall * Math.sin(tight * x - fast * seconds + start), 0)
     const climb = CLIMB * (Math.exp(-x / REACH) + Math.exp((x - width) / REACH))
     return top - size * (swell + climb + lift) - push * felt

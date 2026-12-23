@@ -22,12 +22,12 @@ interface State {
 }
 export interface Tour extends Omit<State, 'asked'> {
   order: readonly string[]
-  at: number
+  index: number
   speed: number
   play: () => void
   go: (key: string) => void
   tell: (part: number) => void
-  step: (by: number) => void
+  step: (distance: number) => void
   faster: () => void
 }
 
@@ -39,14 +39,14 @@ export function useTour(how: How, order: readonly string[]): Tour {
   const [speed, setSpeed] = useState(1)
   const wanted = state.asked === asked ? state.open : asked
   const open = order.includes(wanted) ? wanted : first
-  const at = order.indexOf(open)
+  const index = order.indexOf(open)
   const parts = how.stops[open]?.parts.length ?? 0
   const { part, playing, begun, trip } = state
 
   useEffect(() => {
     if (!playing) return
     const wait = PART_MS + (part === 0 && !calm() ? WAY_MS : 0)
-    const next = order[at + 1]
+    const next = order[index + 1]
     const timer = window.setTimeout(() => {
       setState(one => {
         if (part < parts - 1) return { ...one, part: part + 1 }
@@ -57,18 +57,18 @@ export function useTour(how: How, order: readonly string[]): Tour {
     return () => {
       window.clearTimeout(timer)
     }
-  }, [playing, part, parts, at, order, speed])
+  }, [playing, part, parts, index, order, speed])
 
   return useMemo(() => {
     const go = (key: string) => {
       setState(one => ({ ...one, asked, open: key, part: 0, playing: false, trip: one.trip + 1 }))
     }
     return {
-      ...{ order, open, at, part, playing, begun, trip, speed, go },
+      ...{ order, open, index, part, playing, begun, trip, speed, go },
       play() {
         setState(one => {
           if (one.playing) return { ...one, playing: false }
-          const again = !one.begun || (at === order.length - 1 && part === parts - 1)
+          const again = !one.begun || (index === order.length - 1 && part === parts - 1)
           return again
             ? { asked, open: first, part: 0, playing: true, begun: true, trip: one.trip + 1 }
             : { ...one, asked, open, playing: true }
@@ -77,13 +77,13 @@ export function useTour(how: How, order: readonly string[]): Tour {
       tell(next: number) {
         setState(one => ({ ...one, asked, open, part: next, playing: false }))
       },
-      step(by: number) {
-        const next = order[at + by]
+      step(distance: number) {
+        const next = order[index + distance]
         if (next) go(next)
       },
       faster() {
         setSpeed(one => SPEEDS[(SPEEDS.indexOf(one) + 1) % SPEEDS.length] ?? 1)
       },
     }
-  }, [asked, first, order, open, at, part, parts, playing, begun, trip, speed])
+  }, [asked, first, order, open, index, part, parts, playing, begun, trip, speed])
 }

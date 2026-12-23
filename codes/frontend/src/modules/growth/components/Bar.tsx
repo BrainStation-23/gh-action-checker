@@ -14,19 +14,19 @@ interface BranchProps {
 }
 /** The branches with something in them: the one that is marked, with its medal, then the fullest. */
 export function Branch({ grown, from, onBranch }: BranchProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const { branches, branch } = grown
   if (branches.length < 2) return null
   return (
     <Select
-      label={t('grow.branch')}
+      label={translate('grow.branch')}
       icon="branch"
       options={branches.map(one => ({
         value: one.name,
         label: one.name,
         icon: one.checked ? 'medal' : 'branch',
         count: one.commits,
-        group: t(one.checked ? 'branch.checked' : 'branch.others'),
+        group: translate(one.checked ? 'branch.checked' : 'branch.others'),
       }))}
       value={[branch]}
       testid={`${from}-branch`}
@@ -45,7 +45,7 @@ interface BarProps {
   onBranch: (name: string | null) => void
 }
 export function Bar({ module, learner, grown, linkTo, onBranch }: BarProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const bar = useStuck<HTMLDivElement>()
   const { name } = nameParts(learner.name)
   const here = linkTo(learner.id)
@@ -60,7 +60,7 @@ export function Bar({ module, learner, grown, linkTo, onBranch }: BarProps) {
         <i className="rim" aria-hidden="true" />
         <Select
           look="here"
-          label={t('trail.change', { name })}
+          label={translate('trail.change', { name })}
           icon="user"
           options={places}
           value={[here]}

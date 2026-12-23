@@ -1,18 +1,19 @@
 // The runs of a repo while they go on (codes/backend/app/modules/host/runs.py). What is still moving is asked for again
 // after the time the server gives, only while the page is on screen; what has ended is asked for once.
+import { useWords } from '@/lib/words'
 import { useCallback, useEffect, useState } from 'react'
 import { once, wonder } from '@/lib/api'
 import { keepFew } from '@/lib/few'
-import type { JobLog, NewestRuns, OneRun, Run } from '@/lib/dto'
+import type { JobLog, NewestRuns, OneRun, Run, Told } from '@/lib/dto'
 import type { RunResult } from '@/lib/enums.generated'
 
 /** The name the server gives the checker's own repo. */
 export const CHECKER = 'checker'
+/** The job of .github/workflows/check-all.yml that saves the marks. Once it passed the check did its work: the run is red
+ *  whenever any learner lost any mark. */
+const SAVES_MARKS = 'scoreboard'
+export const didSave = ({ jobs = [] }: OneRun): boolean => jobs.some(job => job.name === SAVES_MARKS && job.result === 'passed')
 
-interface Told {
-  again: number
-  says: string
-}
 export interface Live<Data> {
   data: Data | undefined
   /** why the last look brought nothing; what was known before stays */
@@ -95,3 +96,9 @@ export const useJobLog = (id: string, job: number, moving: boolean) =>
   useLive<JobLog>(id && job ? `${encodeURIComponent(id)}/jobs/${job}/log` : '', moving ? always : never)
 
 export const RESULT_CLASS: Readonly<Record<RunResult, string>> = { passed: 'pass', failed: 'fail', stopped: 'na', running: 'tone-blue' }
+
+/** What set a run off, in words; one without words of its own keeps its name. */
+export function useEventName(): (event: string) => string {
+  const { translate, has } = useWords()
+  return event => (has(`news.event.${event}`) ? translate(`news.event.${event}`) : event)
+}

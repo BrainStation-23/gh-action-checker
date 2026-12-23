@@ -1,4 +1,6 @@
 // The questions the activity views ask of the counts the server sends.
+import { DAY_MS } from '@/lib/calendar'
+import { sumOf } from '@/lib/numbers'
 import type { Amount } from '@/components/charts/types'
 import type { Activity, ActivityEntry, Day, Language, Learner, Lock, ModelFound, Proof, RepoActivity, Site, Tool } from '@/lib/dto'
 import { COMMIT_HUE, COMMIT_KINDS, FILE_HUE, FILE_KINDS, PROOF_KINDS } from '@/lib/enums'
@@ -24,9 +26,6 @@ export function rowsOf(activity: Activity, learners: readonly Learner[]): Row[] 
   })
 }
 
-export const sumOf = <Item>(list: readonly Item[], pick: (item: Item) => number): number => list.reduce((sum, item) => sum + pick(item), 0)
-
-const DAY = 86_400_000
 const FEW_DAYS = 36
 export interface Bucket {
   key: string
@@ -43,11 +42,11 @@ export function bucketsBetween(found: readonly string[]): Bucket[] {
   const [first, last] = [days[0], days.at(-1)]
   if (!first || !last) return []
   const [start, end] = [Date.parse(first), Date.parse(last)]
-  const step = (end - start) / DAY < FEW_DAYS ? 1 : 7
-  const count = Math.floor((end - start) / DAY / step) + 1
-  return Array.from({ length: count }, (_, at) => {
-    const from = start + at * step * DAY
-    return { key: dayText(from), from: dayText(from), to: dayText(from + (step - 1) * DAY) }
+  const step = (end - start) / DAY_MS < FEW_DAYS ? 1 : 7
+  const count = Math.floor((end - start) / DAY_MS / step) + 1
+  return Array.from({ length: count }, (_, index) => {
+    const from = start + index * step * DAY_MS
+    return { key: dayText(from), from: dayText(from), to: dayText(from + (step - 1) * DAY_MS) }
   })
 }
 
@@ -111,7 +110,7 @@ export const fileKinds = (repos: readonly RepoActivity[], name: (kind: FileKind)
   )
 
 /* from sky to dawn, then the two that stand apart from them */
-const LANGUAGE_HUES = ['var(--tile-sky)', 'var(--tile-violet)', 'var(--tile-pink)', 'var(--tile-peach)', 'var(--chart-2)', 'var(--chart-3)']
+const LANGUAGE_HUES = ['hue-tile-sky', 'hue-tile-violet', 'hue-tile-pink', 'hue-tile-peach', 'hue-chart-2', 'hue-chart-3']
 /** Languages of all repos by lines, the largest first; the ones after the sixth share one quiet colour. */
 export function languagesOf(site: Site, repos: readonly RepoActivity[]): Amount[] {
   const found = new Map<string, Language>()
@@ -121,9 +120,9 @@ export function languagesOf(site: Site, repos: readonly RepoActivity[]): Amount[
   }
   return [...found.values()]
     .toSorted((one, two) => two.lines - one.lines)
-    .map(({ name, lines }, at) => {
+    .map(({ name, lines }, index) => {
       const look = languageLook(site, name)
-      return { key: name, label: look.name, icon: look.icon, value: lines, hue: LANGUAGE_HUES[at] ?? 'var(--chart-rest)' }
+      return { key: name, label: look.name, icon: look.icon, value: lines, hue: LANGUAGE_HUES[index] ?? 'hue-chart-rest' }
     })
 }
 
@@ -149,5 +148,5 @@ export function modelsOf(repos: readonly RepoActivity[]): ModelFound[] {
 
 /** Commits by weekday and hour of all repos: 168 counts, Monday 0:00 first. */
 export const hoursOf = (repos: readonly RepoActivity[]): number[] =>
-  Array.from({ length: 168 }, (_, at) => sumOf(repos, repo => repo.hours[at] ?? 0))
+  Array.from({ length: 168 }, (_, index) => sumOf(repos, repo => repo.hours[index] ?? 0))
 export const activeDays = (repos: readonly RepoActivity[]): number => new Set(repos.flatMap(repo => repo.days.map(([day]) => day))).size

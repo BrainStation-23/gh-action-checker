@@ -9,12 +9,12 @@ const LEAN = 0.12
 
 /** How steep the line is at each point: level where it turns. */
 export function slopesOf(points: readonly Point[]): number[] {
-  const between = points.slice(1).map(([x, y], at) => {
-    const from = points[at] ?? [x, y]
+  const between = points.slice(1).map(([x, y], index) => {
+    const from = points[index] ?? [x, y]
     return (y - from[1]) / (x - from[0] || 1)
   })
-  return points.map((_, at) => {
-    const [before, after] = [between[at - 1], between[at]]
+  return points.map((_, index) => {
+    const [before, after] = [between[index - 1], between[index]]
     if (before === undefined || after === undefined) return before ?? after ?? 0
     return before * after > 0 ? (2 * before * after) / (before + after) : 0
   })
@@ -26,11 +26,11 @@ export type Pieces = (points: readonly Point[]) => string[]
 /** A smooth line that never swings past a point, so it shows no amount that was not there (Fritsch and Carlson). */
 export const curvePieces: Pieces = points => {
   const slopes = slopesOf(points)
-  return points.map(([x, y], at) => {
-    const from = points[at - 1]
+  return points.map(([x, y], index) => {
+    const from = points[index - 1]
     if (!from) return `M${said(x)} ${said(y)}`
     const third = (x - from[0]) / 3
-    const [lead, tail] = [from[1] + (slopes[at - 1] ?? 0) * third, y - (slopes[at] ?? 0) * third]
+    const [lead, tail] = [from[1] + (slopes[index - 1] ?? 0) * third, y - (slopes[index] ?? 0) * third]
     return `C${said(from[0] + third)} ${said(lead)} ${said(x - third)} ${said(tail)} ${said(x)} ${said(y)}`
   })
 }
@@ -39,8 +39,8 @@ export const curveOf = (points: readonly Point[]): string => curvePieces(points)
 /** The same points as steps with round corners, each half way to the next point. A level step has its corners too, so one
  * line can bend into another. */
 export const stepPieces: Pieces = points =>
-  points.map(([x, y], at) => {
-    const from = points[at - 1]
+  points.map(([x, y], index) => {
+    const from = points[index - 1]
     if (!from) return `M${said(x)} ${said(y)}`
     const middle = (from[0] + x) / 2
     const round = Math.min(ROUND, (x - from[0]) / 2, Math.abs(y - from[1]) / 2)
@@ -62,13 +62,13 @@ export interface Named {
 /** The line with a piece for every name there is. One it lacks takes no room, beside the point before it. */
 function alongOf({ keys, points }: Named, every: readonly string[], pieces: Pieces): string {
   const own = pieces(points)
-  const places = new Map(keys.map((key, at) => [key, at]))
+  const places = new Map(keys.map((key, index) => [key, index]))
   let last = 0
   const along = every.map(key => {
-    const at = places.get(key)
-    last = at ?? last
+    const index = places.get(key)
+    last = index ?? last
     const point = points[last] ?? [0, 0]
-    return (at && own[at]) || pieces([point, point])[1]
+    return (index && own[index]) || pieces([point, point])[1]
   })
   return `${own[0] ?? ''}${along.join('')}`
 }
@@ -81,14 +81,14 @@ export function bendOf(from: Named, to: Named, pieces: Pieces): readonly [string
 
 /** A closed line through every point, soft where it turns. */
 export function loopOf(points: readonly Point[]): string {
-  const of = (at: number): Point => points[(at + points.length) % points.length] ?? [0, 0]
-  const parts = points.map((from, at) => {
-    const [before, to, after] = [of(at - 1), of(at + 1), of(at + 2)]
+  const pointAt = (index: number): Point => points[(index + points.length) % points.length] ?? [0, 0]
+  const parts = points.map((from, index) => {
+    const [before, to, after] = [pointAt(index - 1), pointAt(index + 1), pointAt(index + 2)]
     const lead = [from[0] + (to[0] - before[0]) * LEAN, from[1] + (to[1] - before[1]) * LEAN]
     const tail = [to[0] - (after[0] - from[0]) * LEAN, to[1] - (after[1] - from[1]) * LEAN]
     return `C${[...lead, ...tail, ...to].map(said).join(' ')}`
   })
-  return `M${of(0).map(said).join(' ')}${parts.join('')}Z`
+  return `M${pointAt(0).map(said).join(' ')}${parts.join('')}Z`
 }
 
 /** What lies between a line and its base. */

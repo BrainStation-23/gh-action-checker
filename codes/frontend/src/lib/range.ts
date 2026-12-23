@@ -1,5 +1,6 @@
 // A range on a scale of steps. A place on it is counted in steps from the left, so a scale of 0, 10, 100, 1000 moves as
 // evenly under a hand as one of single per cents.
+import { within } from '@/lib/numbers'
 import { curveOf, underOf, type Point } from '@/lib/curve'
 
 /** From, to and how many rows stand there. The same number twice is a value with a step of its own. */
@@ -16,18 +17,17 @@ export type End = (typeof ENDS)[number]
 export const OPEN: Bounds = { low: null, high: null }
 export const isOpen = ({ low, high }: Bounds) => low === null && high === null
 
-const within = (value: number, least: number, most: number) => Math.min(most, Math.max(least, value))
 const plain = (value: number) => Number(value.toFixed(2))
 
 function placeOf(steps: readonly Step[], value: number, end: End): number {
-  const at =
+  const index =
     end === 'low'
       ? steps.findIndex(([from, to]) => (to > from ? value < to : value <= from))
       : steps.findLastIndex(([from, to]) => (to > from ? value > from : value >= from))
-  const [from, to] = steps[at] ?? [0, 0]
-  if (at < 0) return end === 'low' ? steps.length : 0
-  if (to === from) return end === 'low' ? at : at + 1
-  return at + within((value - from) / (to - from), 0, 1)
+  const [from, to] = steps[index] ?? [0, 0]
+  if (index < 0) return end === 'low' ? steps.length : 0
+  if (to === from) return end === 'low' ? index : index + 1
+  return index + within((value - from) / (to - from), 0, 1)
 }
 
 /** Moves one end by hand; the other stays, and they keep a notch apart. */
@@ -40,9 +40,9 @@ export function placesOf(steps: readonly Step[], { low, high }: Bounds): Places 
   const to = high === null ? steps.length : placeOf(steps, high, 'high')
   const from = low === null ? 0 : placeOf(steps, low, 'low')
   if (from < to) return [from, to]
-  const at = Math.max(0, Math.ceil(to) - 1)
-  const [first, last] = steps[at] ?? [0, 1]
-  return first === last ? [at, at + 1] : [to, to]
+  const index = Math.max(0, Math.ceil(to) - 1)
+  const [first, last] = steps[index] ?? [0, 1]
+  return first === last ? [index, index + 1] : [to, to]
 }
 
 /** The numbers under the two places. */
@@ -75,15 +75,17 @@ const LEAST = 0.09
 function swell(steps: readonly Step[]): number[] {
   const counts = steps.map(([, , count]) => count)
   if (counts.length < LONG) return counts
-  const of = (at: number) => counts[at] ?? 0
-  return counts.map((count, at) => count + NEARER * (of(at - 1) + of(at + 1)) + NEAR * (of(at - 2) + of(at + 2)))
+  const countAt = (index: number) => counts[index] ?? 0
+  return counts.map(
+    (count, index) => count + NEARER * (countAt(index - 1) + countAt(index + 1)) + NEAR * (countAt(index - 2) + countAt(index + 2)),
+  )
 }
 
 /** The wave over the scale: its crest and what lies under it, on a ground of `size` for each step. */
 export function waveOf(steps: readonly Step[], size: number, height: number): readonly [crest: string, under: string] {
   const lifts = swell(steps)
   const most = Math.max(1, ...lifts)
-  const points = lifts.map((lift, at): Point => [(at + 0.5) * size, height - (lift ? within(lift / most, LEAST, 1) * height : 0)])
+  const points = lifts.map((lift, index): Point => [(index + 0.5) * size, height - (lift ? within(lift / most, LEAST, 1) * height : 0)])
   const [first, last] = [points[0]?.[1] ?? height, points.at(-1)?.[1] ?? height]
   const line: Point[] = [[0, (first + height) / 2], ...points, [steps.length * size, (last + height) / 2]]
   const crest = curveOf(line)

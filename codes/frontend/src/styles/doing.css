@@ -1,0 +1,119 @@
+/* What is being done, and what is done (components/ui/doing.tsx): after beUI (github.com/starc007/ui-components) and
+   BoardUI (boardui.com), both MIT. */
+.turning {
+  display: inline-grid;
+  place-items: center;
+}
+
+/* A rail of light: a sharp head, a tight glow and a wide bloom behind it. */
+.sweep {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  color: var(--accent);
+  clip-path: inset(-8px 0 round 99px);
+}
+.sweep > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  animation: sweep 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.sweep b {
+  position: absolute;
+  inset: 0 0 0 35%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.sweep b:nth-child(1) {
+  inset: -5px 10px -5px 0;
+  opacity: 0.3;
+  filter: blur(5px);
+}
+.sweep b:nth-child(2) {
+  inset: -1.5px 4px -1.5px 25%;
+  opacity: 0.6;
+  filter: blur(2px);
+}
+.sweep.sync-line {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
+  background: none;
+}
+@keyframes sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+
+/* The whole button is the bar: colour runs across it with fine stripes, and at the end a tick is drawn. */
+.export {
+  display: contents;
+}
+.export .btn {
+  position: relative;
+  isolation: isolate;
+}
+.export .btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: inherit;
+  background:
+    linear-gradient(90deg, transparent calc(100% - 40px), oklch(1 0 0 / 0.3)),
+    repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in oklab, var(--accent) 14%, transparent) 6px 8px) 0 0 / 22.63px 100%,
+    var(--accent-soft);
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transition:
+    opacity 300ms var(--ease-out),
+    clip-path 0ms 300ms;
+}
+.export[data-phase='busy'] .btn::before {
+  clip-path: inset(0 12% 0 0);
+  opacity: 1;
+  transition: clip-path 1600ms var(--ease-out);
+  animation: drift 700ms linear infinite;
+}
+.export[data-phase='done'] .btn::before {
+  clip-path: inset(0);
+  opacity: 1;
+  transition: clip-path 280ms var(--ease-out);
+}
+@keyframes drift {
+  to {
+    background-position:
+      0 0,
+      -22.63px 0,
+      0 0;
+  }
+}
+:is(.btn[data-done], .export[data-phase='done'] .btn) .i[data-i='s-pass'] {
+  color: var(--green-ink);
+  stroke-dasharray: 24;
+  animation:
+    draw-tick 280ms 60ms var(--ease-out) backwards,
+    pop-tick 260ms var(--spring);
+}
+@keyframes draw-tick {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+@keyframes pop-tick {
+  from {
+    opacity: 0;
+    scale: 0.5;
+    filter: blur(2px);
+  }
+}
+.btn[data-done] {
+  background: color-mix(in oklab, var(--green) 14%, transparent);
+}

@@ -1,10 +1,11 @@
 // The whole site on one sheet of glass: every page with what it is for, in groups, the documents, and the switches.
 import { useEffect, useRef, type ReactNode } from 'react'
-import { helpOf, isHere, tabsOf, type Place } from '@/app/routes'
+import { helpOf, isHere, tabsOf } from '@/app/routes'
 import { Icon } from '@/components/ui/icon'
-import { pageHue } from '@/lib/pages'
+import { pageHue, type Place } from '@/lib/pages'
 import { Link, useRoute } from '@/lib/router'
 import { useWayTo } from '@/lib/scope'
+import { documentIcon } from '@/lib/signs'
 import { useWords } from '@/lib/words'
 
 interface PagesProps {
@@ -15,7 +16,7 @@ interface PagesProps {
 }
 /** Pages one under another, each with what is in it. */
 export function Pages({ places, from, onGo }: PagesProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const { path } = useRoute()
   const wayTo = useWayTo()
   return places.map(({ href, icon }) => (
@@ -26,17 +27,43 @@ export function Pages({ places, from, onGo }: PagesProps) {
       data-testid={`${from}-${icon}`}
       onClick={onGo}
     >
-      <span className="hue" style={{ '--b': pageHue(icon) }}>
+      <span className={`hue ${pageHue(icon)}`}>
         <Icon name={icon} />
       </span>
-      <b>{t(`nav.${icon}`)}</b>
-      <small>{t(`seek.page.${icon}`)}</small>
+      <b>{translate(`nav.${icon}`)}</b>
+      <small>{translate(`seek.page.${icon}`)}</small>
     </Link>
   ))
 }
 
+/** The documents the site is described in. */
+export function Documents({ from, onGo }: Omit<PagesProps, 'places'>) {
+  const { translate, site } = useWords()
+  const { path } = useRoute()
+  return (
+    <nav className="menu-docs" aria-label={translate('foot.docs')}>
+      <h2>
+        <Icon name="book" />
+        {translate('foot.docs')}
+      </h2>
+      {site.footer.map(key => (
+        <Link
+          key={key}
+          href={`/docs/${key}`}
+          aria-current={path === `/docs/${key}` ? 'page' : undefined}
+          data-testid={`${from}-doc-${key}`}
+          onClick={onGo}
+        >
+          <Icon name={documentIcon(key)} />
+          {translate(`doc.${key}`)}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
 export function Menu({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const node = dialog.current
@@ -47,7 +74,7 @@ export function Menu({ open, onClose, children }: { open: boolean; onClose: () =
     <dialog
       ref={dialog}
       className="menu-sheet glass"
-      aria-label={t('menu')}
+      aria-label={translate('menu')}
       data-testid="menu-sheet"
       onClose={onClose}
       onPointerDown={event => {
@@ -57,37 +84,26 @@ export function Menu({ open, onClose, children }: { open: boolean; onClose: () =
       <i className="rim" aria-hidden="true" />
       <div className="menu-in">
         <p className="menu-head">
-          {t('app')}
-          <button type="button" className="btn quiet square" aria-label={t('close')} data-testid="menu-close" onClick={onClose}>
+          {translate('app')}
+          <button type="button" className="btn quiet square" aria-label={translate('close')} data-testid="menu-close" onClick={onClose}>
             <Icon name="close" />
           </button>
         </p>
-        <nav className="menu-pages" aria-label={t('nav.work')}>
+        <nav className="menu-pages" aria-label={translate('nav.work')}>
           <h2>
             <Icon name="board" />
-            {t('nav.work')}
+            {translate('nav.work')}
           </h2>
           <Pages places={tabsOf(site)} from="menu" onGo={onClose} />
         </nav>
-        <nav className="menu-pages" aria-label={t('nav.help')}>
+        <nav className="menu-pages" aria-label={translate('nav.help')}>
           <h2>
             <Icon name="help" />
-            {t('nav.help')}
+            {translate('nav.help')}
           </h2>
           <Pages places={helpOf(site)} from="menu" onGo={onClose} />
         </nav>
-        <nav className="menu-docs" aria-label={t('foot.docs')}>
-          <h2>
-            <Icon name="book" />
-            {t('foot.docs')}
-          </h2>
-          {site.footer.map(key => (
-            <Link key={key} href={`/docs/${key}`} data-testid={`menu-doc-${key}`} onClick={onClose}>
-              <Icon name="file" />
-              {t(`doc.${key}`)}
-            </Link>
-          ))}
-        </nav>
+        <Documents from="menu" onGo={onClose} />
         <div className="menu-does">{children}</div>
       </div>
     </dialog>

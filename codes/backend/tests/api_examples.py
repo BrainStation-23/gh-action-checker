@@ -14,17 +14,15 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any, Final
 
+from app.contracts import Json
+from app.enums import ApiCase, CollectionName, DigestName, PageName
+from app.support.examples import FILE, NO_BODY
 from fastapi import FastAPI
 from little_site import LittleSite, little_site
 from serve import HEADER
 
-from app.contracts import Json
-from app.enums import ApiCase, CollectionName, DigestName, PageName
-from app.modules.apidoc.examples import FILE, NO_BODY
-
 type Headers = Mapping[str, str]
 
-METHODS: Final = ("get", "post")
 PAGE: Final[Headers] = {HEADER: "1"}
 NUMBER: Final = "7f3a91c2"
 KEPT: Final = ("Content-Type", "Cache-Control", "ETag", "Retry-After", "Content-Disposition", "X-Request-ID")
@@ -40,6 +38,9 @@ OWN: Final[Mapping[tuple[str, str], str]] = {
     ("collection", "name"): CollectionName.HTTP,
     ("bundle_file", "names"): "learners,ai",
     ("bundle_file", "form"): "json",
+    ("document_file", "name"): "results",
+    ("document_file", "form"): "txt",
+    ("deadline", "until"): "2027-01-10T18:00:00Z",
 }
 """A sample that only one address takes."""
 FAULT: Final = {"card": "marks", "page": "/results", "why": "TypeError: rows is not iterable", "build": "18f3c3f5"}
@@ -187,6 +188,16 @@ MORE: Final[Mapping[str, Sequence[Ask]]] = {
         Ask(ApiCase.READY, "/api/digests/student/file.json?of=learner-1", "json"),
         Ask(ApiCase.READY, "/api/digests/group/file.pdf", "pdf"),
         Ask(ApiCase.UNKNOWN, "/api/digests/student/file.md?of=nobody"),
+    ],
+    "document_file": [
+        Ask(ApiCase.READY, "/api/documents/questions/file.md", "md"),
+        Ask(ApiCase.READY, "/api/documents/results/file.pdf", "pdf"),
+        Ask(ApiCase.UNKNOWN, "/api/documents/results/file.md?of=nobody"),
+        Ask(ApiCase.VALUE, "/api/documents/questions/file.md?until=soon"),
+    ],
+    "deadline": [
+        Ask(ApiCase.UNKNOWN, "/api/documents/deadline.ics?until=2027-01-10T18:00:00Z&module=nothing"),
+        Ask(ApiCase.VALUE, "/api/documents/deadline.ics?until=soon"),
     ],
     "bundle_file": [
         Ask(ApiCase.READY, "/api/bundle/file.json?names=learners,ai", "json"),

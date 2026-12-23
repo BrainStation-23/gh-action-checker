@@ -1,23 +1,25 @@
 // The picture itself: water in a glass that is as wide as the history is long. Press or drag anywhere on it to go there.
+import type { Size } from '@/lib/geometry'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { callout } from '@/lib/callout'
 import type { Grown } from '@/lib/dto'
 import { FILE_HUE } from '@/lib/enums'
 import type { FileKind, Milestone } from '@/lib/enums.generated'
+import { measured } from '@/lib/measured'
 import { useWords } from '@/lib/words'
 import { Icon } from '@/components/ui/icon'
 import { Signs } from '@/modules/growth/components/Signs'
 import { TONES } from '@/modules/growth/lib/draw'
 import type { Film } from '@/modules/growth/lib/film'
 import { columnsOf, openPool, type Pool, type Shown } from '@/modules/growth/lib/pool'
-import { heightAt, sceneOf, STACK, stepAt, type Box } from '@/modules/growth/lib/scene'
+import { heightAt, sceneOf, STACK, stepAt } from '@/modules/growth/lib/scene'
 import { firstsOf, LANE, signsOf } from '@/modules/growth/lib/signs'
 
 interface TankProps {
   grown: Grown
   film: Film
   /** the step the page shows */
-  at: number
+  stepIndex: number
   hidden: ReadonlySet<FileKind>
 }
 /** px over the water when no sign stands there, and between the lowest sign and the water. */
@@ -25,8 +27,8 @@ const [AIR, SPARE] = [26, 24]
 /** px a day needs for its name, and a word of the sign for the lock. */
 const DAY = 68
 
-function useBox(): [(node: HTMLElement | null) => (() => void) | undefined, Box] {
-  const [box, setBox] = useState<Box>({ width: 0, height: 0 })
+function useBox(): [(node: HTMLElement | null) => (() => void) | undefined, Size] {
+  const [box, setBox] = useState<Size>({ width: 0, height: 0 })
   const watch = useCallback((node: HTMLElement | null) => {
     if (!node) return undefined
     const read = () => {
@@ -56,9 +58,9 @@ function wideOf(word: string): number {
 function Days({ grown, width }: { grown: Grown; width: number }) {
   const { date } = useWords()
   const slot = width / grown.steps.length
-  const starts = grown.steps.flatMap((step, at) => {
+  const starts = grown.steps.flatMap((step, index) => {
     const day = step.at.slice(0, 10)
-    return day === grown.steps[at - 1]?.at.slice(0, 10) ? [] : [{ day, x: at * slot }]
+    return day === grown.steps[index - 1]?.at.slice(0, 10) ? [] : [{ day, x: index * slot }]
   })
   let free = 0
   const named = new Set(
@@ -71,7 +73,7 @@ function Days({ grown, width }: { grown: Grown; width: number }) {
   return (
     <ol className="tank-days" aria-hidden="true">
       {starts.map(({ day, x }) => (
-        <li key={`${day}-${x}`} style={{ translate: `${x}px 0` }}>
+        <li key={`${day}-${x}`} className="px-at" {...measured({ x, y: 0 })}>
           {named.has(x) && date(day, 'short')}
         </li>
       ))}
@@ -110,25 +112,32 @@ function usePointer(film: Film, pool: { current: Pool | undefined }, slot: numbe
 }
 
 function Lock({ grown, x, width }: { grown: Grown; x: number; width: number }) {
-  const { t, day } = useWords()
+  const { translate, day } = useWords()
   return (
-    <p className="tank-lock" style={{ translate: `${x}px 0` }} data-end={x > width / 2 || undefined}>
-      <span {...callout({ title: t('grow.locked'), value: day(grown.until, 'medium'), note: t('grow.locked.text'), icon: 'f-lock' })}>
+    <p className="tank-lock px-at" {...measured({ x, y: 0 })} data-end={x > width / 2 || undefined}>
+      <span
+        {...callout({
+          title: translate('grow.locked'),
+          value: day(grown.until, 'medium'),
+          note: translate('grow.locked.text'),
+          icon: 'f-lock',
+        })}
+      >
         <Icon name="f-lock" />
-        {t('grow.locked')}
+        {translate('grow.locked')}
       </span>
     </p>
   )
 }
 
-export function Tank({ grown, film, at, hidden }: TankProps) {
-  const { t, short } = useWords()
+export function Tank({ grown, film, stepIndex, hidden }: TankProps) {
+  const { translate, short } = useWords()
   const [watch, box] = useBox()
   const { width } = box
   const { steps, locked } = grown
   const signs = useMemo(
-    () => (width ? signsOf(firstsOf(steps), width / steps.length, width, (key: Milestone) => wideOf(t(`grow.first.${key}`))) : []),
-    [steps, width, t],
+    () => (width ? signsOf(firstsOf(steps), width / steps.length, width, (key: Milestone) => wideOf(translate(`grow.first.${key}`))) : []),
+    [steps, width, translate],
   )
   const sky = signs.length ? (Math.max(...signs.map(sign => sign.lane)) + 1) * LANE + SPARE : AIR
   const shown = useMemo((): Shown | null => {
@@ -174,18 +183,25 @@ export function Tank({ grown, film, at, hidden }: TankProps) {
     <>
       <div ref={watch} className="tank" data-testid="grow-tank" {...pointer}>
         {shown?.scene.marks.map(({ lines, up }) => (
-          <p key={lines} className="tank-mark" style={{ translate: `0 ${box.height - up}px` }}>
+          <p key={lines} className="tank-mark px-at" {...measured({ x: 0, y: box.height - up })}>
             <span>{short(lines)}</span>
           </p>
         ))}
         <canvas ref={canvas} className="tank-water" aria-hidden="true">
-          {TONES.flatMap(tone => STACK.map(kind => <i key={`${tone}-${kind}`} data-paint={tone} style={{ '--b': FILE_HUE[kind] }} />))}
+          {TONES.flatMap(tone => STACK.map(kind => <i key={`${tone}-${kind}`} data-paint={tone} className={FILE_HUE[kind]} />))}
         </canvas>
         {shown && locked !== null && <Lock grown={grown} x={shown.lock} width={width} />}
         <i ref={line} className="tank-line" aria-hidden="true" />
         <i ref={bead} className="tank-bead" aria-hidden="true" />
         {shown && (
-          <Signs signs={signs} grown={grown} at={at} height={box.height} upAt={x => heightAt(shown.scene, x, width)} onPick={film.to} />
+          <Signs
+            signs={signs}
+            grown={grown}
+            stepIndex={stepIndex}
+            height={box.height}
+            upAt={x => heightAt(shown.scene, x, width)}
+            onPick={film.to}
+          />
         )}
       </div>
       <Days grown={grown} width={width} />

@@ -18,7 +18,7 @@ export function CodeLines({
   find: string
   to: (path: string, line: number) => string
 }) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   const [found, setFound] = useState<{ find: string; answer: CodeFound | null }>({ find: '', answer: null })
   useEffect(() => {
     if (find.length < LEAST) return undefined
@@ -44,10 +44,10 @@ export function CodeLines({
     <section className="code-lines" aria-busy={found.find !== find}>
       <h3>
         <Icon name="code" />
-        {t('code.lines')}
+        {translate('code.lines')}
         {found.answer && <small>{digits(lines.length) + (found.answer.cut ? '+' : '')}</small>}
       </h3>
-      {found.find === find && !lines.length && <p className="note">{t('code.lines.none')}</p>}
+      {found.find === find && !lines.length && <p className="note">{translate('code.lines.none')}</p>}
       <ul className="found">
         {lines.map(([path, line, text]) => (
           <li key={`${path}:${line}`}>

@@ -11,7 +11,7 @@ import type { View } from '@/modules/reports/lib/view'
 const LINES = 4
 
 function Card({ row, columns }: { row: ReportRow; columns: readonly ReportColumn[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const lead = columns.find(column => column.kind === 'text' && row[column.key])
   const who = columns.find(column => column.key === 'learner')
   const rest = columns.filter(column => column !== lead && column !== who && row[column.key] !== null).slice(0, LINES)
@@ -24,7 +24,7 @@ function Card({ row, columns }: { row: ReportRow; columns: readonly ReportColumn
           <div key={column.key}>
             <dt>
               <Icon name={columnIcon(column.key)} />
-              {t(`rep.col.${column.key}`)}
+              {translate(`rep.col.${column.key}`)}
             </dt>
             <dd>
               <Value column={column} row={row} />
@@ -36,17 +36,27 @@ function Card({ row, columns }: { row: ReportRow; columns: readonly ReportColumn
   )
 }
 
-function Lane({ lane, by, columns, view }: { lane: ReportLane; by: ReportColumn; columns: readonly ReportColumn[]; view: View }) {
-  const { t, full } = useWords()
+function Lane({
+  lane,
+  grouping,
+  columns,
+  view,
+}: {
+  lane: ReportLane
+  grouping: ReportColumn
+  columns: readonly ReportColumn[]
+  view: View
+}) {
+  const { translate, full } = useWords()
   return (
-    <section className={`lane ${toneClass(by, lane.value)}`} style={{ '--b': hueOf(by, lane.value) }}>
+    <section className={`lane ${toneClass(grouping, lane.value)} ${hueOf(grouping, lane.value)}`}>
       <h3>
         <i className="dot" />
         <span>
-          {by.key === 'learner' ? (
-            (by.labels[lane.value] ?? lane.value)
+          {grouping.key === 'learner' ? (
+            (grouping.labels[lane.value] ?? lane.value)
           ) : (
-            <Choice column={{ ...by, tones: {}, key: 'lane' }} value={lane.value} />
+            <Choice column={{ ...grouping, tones: {}, key: 'lane' }} value={lane.value} />
           )}
         </span>
         <b>
@@ -54,8 +64,8 @@ function Lane({ lane, by, columns, view }: { lane: ReportLane; by: ReportColumn;
         </b>
       </h3>
       <ul>
-        {lane.rows.map((row, at) => (
-          <Card key={at} row={row} columns={columns} />
+        {lane.rows.map((row, index) => (
+          <Card key={index} row={row} columns={columns} />
         ))}
       </ul>
       {lane.total > lane.rows.length && (
@@ -64,10 +74,10 @@ function Lane({ lane, by, columns, view }: { lane: ReportLane; by: ReportColumn;
           icon="rows"
           data-testid={`reports-lane-${lane.value}`}
           onClick={() => {
-            view.set({ [`is.${by.key}`]: lane.value, board: null })
+            view.set({ [`is.${grouping.key}`]: lane.value, board: null })
           }}
         >
-          <Rolling text={t('rep.lane.all', { n: lane.total })} />
+          <Rolling text={translate('rep.lane.all', { n: lane.total })} />
         </Button>
       )}
     </section>
@@ -75,13 +85,13 @@ function Lane({ lane, by, columns, view }: { lane: ReportLane; by: ReportColumn;
 }
 
 export function Lanes({ data, columns, view }: { data: ReportPage; columns: readonly ReportColumn[]; view: View }) {
-  const by = data.columns.find(column => column.key === view.query.get('board'))
-  if (!by || !data.lanes) return null
-  const rest = columns.filter(column => column !== by)
+  const grouping = data.columns.find(column => column.key === view.query.get('board'))
+  if (!grouping || !data.lanes) return null
+  const rest = columns.filter(column => column !== grouping)
   return (
-    <div className="lanes" tabIndex={0} role="group" aria-label={by.key}>
+    <div className="lanes" tabIndex={0} role="group" aria-label={grouping.key}>
       {data.lanes.map(lane => (
-        <Lane key={lane.value} lane={lane} by={by} columns={rest} view={view} />
+        <Lane key={lane.value} lane={lane} grouping={grouping} columns={rest} view={view} />
       ))}
     </div>
   )

@@ -9,6 +9,7 @@ import { marksAt, placeOf } from '@/modules/how/parts'
 import { useTour } from '@/modules/how/tour'
 import { cityOf, spotOf } from '@/lib/city'
 import type { How } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { itemIcon } from '@/lib/results'
 import { warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
@@ -25,18 +26,18 @@ function builtOf(how: How, order: readonly string[], icon: (key: string) => stri
 
 /** What the height and the colour of a block say, on one small block for each number of marks there is. */
 function Key({ built }: { built: readonly Built[] }) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const sizes = [...new Map(built.map(one => [one.marks, one.share]))].sort(([one], [two]) => one - two)
   return (
     <p className="city-key">
       <span aria-hidden="true">
         {sizes.map(([marks, share]) => (
-          <i key={marks} style={{ '--share': share, '--hue': `${warmHue(share)}deg` }}>
+          <i key={marks} {...measured({ share, hue: warmHue(share) })}>
             {num(marks)}
           </i>
         ))}
       </span>
-      {t('how.key')}
+      {translate('how.key')}
     </p>
   )
 }
@@ -44,7 +45,7 @@ function Key({ built }: { built: readonly Built[] }) {
 const KEYS: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1 }
 
 export function Scene({ how }: { how: How }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const { stages } = site.flow
   const order = useMemo(() => stages.flat(), [stages])
   const tour = useTour(how, order)
@@ -62,15 +63,15 @@ export function Scene({ how }: { how: How }) {
   const room = plan.rooms.find(one => one.key === tour.open)
   const spot = spotOf(plan.view, room ?? plan.pads[tour.open] ?? plan.plate)
   const press = (event: KeyboardEvent) => {
-    const by = KEYS[event.key]
-    if (!by) return
+    const move = KEYS[event.key]
+    if (!move) return
     event.preventDefault()
-    tour.step(by)
+    tour.step(move)
   }
   return (
-    <section className="scene-card" id="way" aria-label={t('how.path')} onKeyDown={press}>
-      <div className="window" style={{ '--fx': (spot.x / plan.width).toFixed(3), '--fy': (spot.y / plan.height).toFixed(3) }}>
-        <div className="ground" style={{ '--wide': plan.width, '--high': plan.height }}>
+    <section className="scene-card" id="way" aria-label={translate('how.path')} onKeyDown={press}>
+      <div className="window" {...measured({ fx: spot.x / plan.width, fy: spot.y / plan.height })}>
+        <div className="ground" {...measured({ wide: plan.width, high: plan.height })}>
           <City how={how} plan={plan} tour={tour} built={built} />
           <Drive plan={plan} tour={tour} />
           <Tags how={how} plan={plan} tour={tour} marks={marks} />
@@ -79,7 +80,7 @@ export function Scene({ how }: { how: How }) {
       </div>
       <Player how={how} tour={tour} />
       <StepCard how={how} tour={tour} marks={marks[tour.open] ?? 0} />
-      <p className="sr">{t('how.desc', { stops: order.map(key => how.stops[key]?.title ?? key).join(', ') })}</p>
+      <p className="sr">{translate('how.desc', { stops: order.map(key => how.stops[key]?.title ?? key).join(', ') })}</p>
     </section>
   )
 }

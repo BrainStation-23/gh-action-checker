@@ -1,6 +1,6 @@
 /* The graphs of the git and AI views. A mark appears once, by a transform or a clip, and then stays still. */
 .drawn {
-  animation: draw 900ms var(--ease) backwards;
+  animation: draw 520ms var(--ease) backwards;
 }
 @keyframes draw {
   from {
@@ -106,7 +106,7 @@
   width: min(100%, 22px);
   min-height: min-content;
   transform-origin: bottom;
-  animation: rise 600ms var(--ease) calc(var(--i) * 25ms) backwards;
+  animation: rise 400ms var(--ease) calc(var(--i) * 25ms) backwards;
 }
 .pile > i {
   flex: 0 1 0;
@@ -159,6 +159,9 @@
   animation: rise 500ms var(--ease) calc(var(--i) * 12ms) backwards;
 }
 .ticks [data-peak='true'] > i,
+.ticks .none {
+  height: 3px;
+}
 .ticks li:hover > i {
   --b: var(--chart-1);
   width: 6px;
@@ -190,8 +193,9 @@
   margin-inline: auto;
 }
 .comb polygon {
-  fill: var(--b);
-  stroke: var(--b);
+  --paint: color-mix(in oklab, var(--b) calc(var(--depth) * 1%), var(--panel));
+  fill: var(--paint);
+  stroke: var(--paint);
   stroke-linejoin: round;
   transform-box: fill-box;
   transform-origin: center;
@@ -275,7 +279,7 @@
 }
 .rings .arc {
   stroke-linecap: round;
-  animation: arc 900ms var(--ease) backwards;
+  animation: arc 520ms var(--ease) backwards;
 }
 @keyframes arc {
   from {
@@ -347,7 +351,7 @@
   min-width: 20px;
   height: 100%;
   transform-origin: left;
-  animation: grow 700ms var(--ease) calc(var(--i) * 60ms) backwards;
+  animation: grow 420ms var(--ease) calc(var(--i) * 35ms) backwards;
 }
 
 @media (max-width: 640px) {
@@ -391,14 +395,14 @@
   stroke: color-mix(in oklab, var(--ink) 8%, transparent);
 }
 .gauge .reach {
-  animation: reach 900ms var(--ease) backwards;
+  animation: reach 520ms var(--ease) backwards;
 }
 .gauge .bead {
   fill: var(--panel);
   stroke: var(--b);
   stroke-width: 3.6;
   transform-origin: 100px 100px;
-  animation: swing 900ms var(--ease) backwards;
+  animation: swing 520ms var(--ease) backwards;
 }
 @keyframes swing {
   from {
@@ -517,7 +521,7 @@
   position: relative;
   display: flex;
   align-items: stretch;
-  gap: clamp(2px, 0.6vw, 8px);
+  gap: 2px;
   height: 212px;
 }
 .run-bars li {
@@ -540,7 +544,7 @@
 .run-bars a > i {
   width: min(100%, 20px);
   transform-origin: bottom;
-  animation: rise 620ms var(--ease) calc(var(--i) * 20ms) backwards;
+  animation: rise 420ms var(--ease) calc(var(--i) * 20ms) backwards;
 }
 .run-bars span {
   display: grid;
@@ -580,7 +584,7 @@
   fill: var(--b);
   fill-opacity: 0.15;
   transition: fill-opacity 420ms ease-out;
-  animation: appear 420ms ease-out calc(var(--i) * 90ms) backwards;
+  animation: appear 420ms ease-out calc(var(--i) * 45ms) backwards;
 }
 .segment-rings path[data-has] {
   fill-opacity: 1;

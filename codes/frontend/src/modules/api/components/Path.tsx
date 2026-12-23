@@ -5,11 +5,11 @@ export const Path = ({ path }: { path: string }) => (
   <code className="address-path">
     {path
       .split(/(\{\w+\})/)
-      .map((piece, at) =>
+      .map((piece, index) =>
         piece.startsWith('{') ? (
-          <i key={at}>{piece}</i>
+          <i key={index}>{piece}</i>
         ) : (
-          piece.split('/').map((step, part) => (part ? [<wbr key={`${at}.${part}`} />, `/${step}`] : step))
+          piece.split('/').map((step, part) => (part ? [<wbr key={`${index}.${part}`} />, `/${step}`] : step))
         ),
       )}
   </code>

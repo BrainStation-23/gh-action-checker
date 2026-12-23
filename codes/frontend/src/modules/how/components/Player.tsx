@@ -3,25 +3,26 @@ import { Button } from '@/components/ui/button'
 import type { Tour } from '@/modules/how/tour'
 import type { How } from '@/lib/dto'
 import { useAtFoot } from '@/lib/dock'
+import { measured } from '@/lib/measured'
 import { useWords } from '@/lib/words'
 
 export function Player({ how, tour }: { how: How; tour: Tour }) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const atFoot = useAtFoot<HTMLDivElement>()
-  const { order, at, playing, part, open } = tour
+  const { order, index, playing, part, open } = tour
   const parts = how.stops[open]?.parts.length ?? 1
-  const next = how.stops[order[at + 1] ?? '']?.title
+  const next = how.stops[order[index + 1] ?? '']?.title
   return (
     <div ref={atFoot} className="player glass">
       <span className="rim" />
       <Button look="solid" icon={playing ? 'pause' : 'play'} data-testid="how-play" onClick={tour.play}>
-        {t(playing ? 'how.pause' : tour.begun ? 'how.resume' : 'how.play')}
+        {translate(playing ? 'how.pause' : tour.begun ? 'how.resume' : 'how.play')}
       </Button>
       <Button
         look="quiet"
         icon="prev"
-        aria-label={t('previous')}
-        disabled={at === 0}
+        aria-label={translate('previous')}
+        disabled={index === 0}
         data-testid="how-previous"
         onClick={() => {
           tour.step(-1)
@@ -36,15 +37,15 @@ export function Player({ how, tour }: { how: How; tour: Tour }) {
               tour.go(key)
             }}
           >
-            <i style={{ '--full': place < at ? 1 : place === at ? (part + 1) / parts : 0 }} />
+            <i {...measured({ full: place < index ? 1 : place === index ? (part + 1) / parts : 0 })} />
           </li>
         ))}
       </ol>
       <Button
         look="quiet"
         icon="next"
-        aria-label={next ? `${t('next')}: ${next}` : t('next')}
-        disabled={at === order.length - 1}
+        aria-label={next ? `${translate('next')}: ${next}` : translate('next')}
+        disabled={index === order.length - 1}
         data-testid="how-next"
         onClick={() => {
           tour.step(1)
@@ -53,11 +54,11 @@ export function Player({ how, tour }: { how: How; tour: Tour }) {
       <Button
         look="quiet"
         className="speed"
-        aria-label={t('how.speed', { n: num(tour.speed) })}
+        aria-label={translate('how.speed', { n: num(tour.speed) })}
         data-testid="how-speed"
         onClick={tour.faster}
       >
-        {t('how.times', { n: num(tour.speed) })}
+        {translate('how.times', { n: num(tour.speed) })}
       </Button>
     </div>
   )

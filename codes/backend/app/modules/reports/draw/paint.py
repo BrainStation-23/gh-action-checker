@@ -52,10 +52,10 @@ def _curved(light: float) -> int:
 
 @cache
 def _drawn(light: float, strength: float, hue: float) -> Color:
-    a, b = strength * cos(radians(hue)), strength * sin(radians(hue))
-    long = (light + 0.3963377774 * a + 0.2158037573 * b) ** 3
-    middle = (light - 0.1055613458 * a - 0.0638541728 * b) ** 3
-    short = (light - 0.0894841775 * a - 1.2914855480 * b) ** 3
+    green_red, blue_yellow = strength * cos(radians(hue)), strength * sin(radians(hue))
+    long = (light + 0.3963377774 * green_red + 0.2158037573 * blue_yellow) ** 3
+    middle = (light - 0.1055613458 * green_red - 0.0638541728 * blue_yellow) ** 3
+    short = (light - 0.0894841775 * green_red - 1.2914855480 * blue_yellow) ** 3
     return (
         _curved(4.0767416621 * long - 3.3077115913 * middle + 0.2309699292 * short),
         _curved(-1.2684380046 * long + 2.6097574011 * middle - 0.3413193965 * short),
@@ -75,11 +75,11 @@ def color_of(mark: Mark) -> Color:
     return _drawn(*WARM, SKY + (DAWN - SKY) * warmth)
 
 
-def soft(of: Color, share: float) -> Color:
+def soft(shade: Color, share: float) -> Color:
     """A colour as a wash on white paper."""
-    red, green, blue = (round(255 - (255 - part) * share) for part in of)
+    red, green, blue = (round(255 - (255 - part) * share) for part in shade)
     return red, green, blue
 
 
-def hexed(of: Color) -> str:
-    return "{:02X}{:02X}{:02X}".format(*of)
+def hexed(shade: Color) -> str:
+    return "{:02X}{:02X}{:02X}".format(*shade)

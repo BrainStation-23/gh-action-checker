@@ -7,9 +7,6 @@ import unittest
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from asking import ask
-from fastapi import FastAPI
-
 from app.api_upkeep import add_upkeep
 from app.enums import Lang, SitePart
 from app.modules.activity.git import git_version
@@ -17,6 +14,8 @@ from app.routes import Routes
 from app.settings import Settings
 from app.support.answers import words
 from app.support.health import Found, Health, Probe, disk
+from asking import ask
+from fastapi import FastAPI
 
 
 def site(probes: Sequence[Probe]) -> FastAPI:

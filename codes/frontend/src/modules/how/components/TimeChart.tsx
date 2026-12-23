@@ -3,7 +3,8 @@ import { Panel } from '@/components/charts/panel'
 import { Icon } from '@/components/ui/icon'
 import { callout } from '@/lib/callout'
 import type { Flow, How } from '@/lib/dto'
-import { warmHue } from '@/lib/warmth'
+import { measured } from '@/lib/measured'
+import { warm, warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
 
 const TICK = 15
@@ -29,38 +30,44 @@ function spansOf(how: How, { stages, after }: Flow) {
 }
 
 export function TimeChart({ how }: { how: How }) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const { spans, most, row } = spansOf(how, site.flow)
   const longest = Math.max(1, ...spans.map(span => span.minutes))
-  const share = (minutes: number) => `${((minutes / (most || 1)) * 100).toFixed(2)}%`
+  const share = (minutes: number) => (minutes / (most || 1)) * 100
   return (
-    <Panel id="time" icon="timer" title={t('how.time')} note={t('how.time.text')}>
+    <Panel id="time" icon="timer" title={translate('how.time')} note={translate('how.time.text')}>
       <p className="pair-of">
         <span>
           <b>{num(most)}</b>
-          {t('how.time.most')}
+          {translate('how.time.most')}
         </span>
         <span className="other">
           <b>{num(row)}</b>
-          {t('how.time.row')}
+          {translate('how.time.row')}
         </span>
       </p>
       <ol className="spans">
         {spans.map(({ key, from, minutes }) => {
           const title = how.stops[key]?.title ?? key
           const icon = site.flow.icons[key] ?? 'timer'
-          const hue = `${warmHue(minutes / longest)}deg`
+          const part = minutes / longest
           return (
             <li
               key={key}
-              {...callout({ title, value: t('minutes', { n: minutes }), icon, hue: `oklch(var(--warm) ${hue})`, share: minutes / longest })}
+              {...callout({
+                title,
+                value: translate('minutes', { n: minutes }),
+                icon,
+                hue: warm(part),
+                share: part,
+              })}
             >
               <span className="who">
                 <Icon name={icon} />
                 {title}
               </span>
               <span className="track">
-                <i style={{ left: `min(${share(from)}, 100% - 32px)`, width: share(minutes), '--hue': hue }}>
+                <i className="pc-wide" {...measured({ left: share(from), breadth: share(minutes), hue: warmHue(part) })}>
                   <b>{num(minutes)}</b>
                 </i>
               </span>
@@ -68,26 +75,26 @@ export function TimeChart({ how }: { how: How }) {
           )
         })}
         <li className="minutes" aria-hidden="true">
-          <small className="unit">{t('how.time.axis')}</small>
+          <small className="unit">{translate('how.time.axis')}</small>
           <span className="scale-line">
-            {Array.from({ length: Math.floor(most / TICK) + 1 }, (_, at) => (
-              <small key={at} style={{ left: share(at * TICK) }}>
-                {num(at * TICK)}
+            {Array.from({ length: Math.floor(most / TICK) + 1 }, (_, index) => (
+              <small key={index} className="pc-left" {...measured({ left: share(index * TICK) })}>
+                {num(index * TICK)}
               </small>
             ))}
           </span>
         </li>
       </ol>
       <ul className="chips">
-        {NOTES.map((icon, at) => (
+        {NOTES.map((icon, index) => (
           <li
             key={icon}
             className="chip"
             tabIndex={0}
-            {...callout({ title: t(`how.quick.${at + 1}`), note: t(`how.quick.${at + 1}.text`), icon })}
+            {...callout({ title: translate(`how.quick.${index + 1}`), note: translate(`how.quick.${index + 1}.text`), icon })}
           >
             <Icon name={icon} />
-            {t(`how.quick.${at + 1}`)}
+            {translate(`how.quick.${index + 1}`)}
           </li>
         ))}
       </ul>

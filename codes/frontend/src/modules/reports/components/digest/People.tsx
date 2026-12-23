@@ -1,4 +1,5 @@
 // Everyone in a module there is a student report of: a face and a name each.
+import { Joined } from '@/components/ui/joined'
 import { Avatar } from '@/components/ui/avatar'
 import { ModulePick } from '@/components/ui/module-pick'
 import { NoLearners } from '@/components/ui/no-learners'
@@ -22,12 +23,16 @@ function Named({ name: whole }: { name: string }) {
 }
 
 export function People({ modules }: { modules: readonly Module[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [module, onModule] = useModule(modules, { replace: true })
   return (
     <>
-      <PageHead icon="report" title={t('dig.pick')} lede={t('dig.pick.text')} />
-      {module && <ModulePick modules={modules} value={module.key} onPick={onModule} testid="digest-module" />}
+      <PageHead icon="report" title={translate('dig.pick')} lede={translate('dig.pick.text')} />
+      {module && (
+        <Joined>
+          <ModulePick modules={modules} value={module.key} onPick={onModule} testid="digest-module" />
+        </Joined>
+      )}
       {module?.learners.length ? (
         <section className="panel">
           <h2 className="titled">{module.title}</h2>

@@ -19,7 +19,7 @@ interface NoticeProps {
 }
 /** The sign of what happened and what it means. */
 export const Notice = ({ kind, icon = TROUBLE_ICON[kind], title, why, busy = false, children }: NoticeProps) => (
-  <div className="trouble" data-kind={kind} style={{ '--b': TROUBLE_HUE[kind] }} aria-busy={busy}>
+  <div className={`trouble ${TROUBLE_HUE[kind]}`} data-kind={kind} aria-busy={busy}>
     <span className="trouble-sign" aria-hidden="true">
       <svg viewBox="0 0 88 88">
         <circle cx="44" cy="44" r="41" pathLength="100" />
@@ -38,7 +38,7 @@ export const Notice = ({ kind, icon = TROUBLE_ICON[kind], title, why, busy = fal
 export const SEEN_MS = 600
 /** Asks again; while it does it says so and takes no second press. */
 export function Again({ busy, testid, label, onAgain }: { busy: boolean; testid: string; label?: string; onAgain: () => void }) {
-  const { t } = outageWords()
+  const { translate } = outageWords()
   return (
     <Button
       icon="sync"
@@ -49,7 +49,7 @@ export function Again({ busy, testid, label, onAgain }: { busy: boolean; testid:
         if (!busy) onAgain()
       }}
     >
-      {busy ? t('trouble.trying') : (label ?? t('trouble.again'))}
+      {busy ? translate('trouble.trying') : (label ?? translate('trouble.again'))}
     </Button>
   )
 }
@@ -61,7 +61,7 @@ const rest = () =>
 export interface TroubleProps {
   error: unknown
   /** what could not be shown, where nothing beside it says so */
-  of?: string
+  subject?: string
   /** how often a reader has asked again in vain */
   tries: number
   /** shows what is there now */
@@ -88,11 +88,11 @@ function useAgain({ error, onShow }: TroubleProps) {
 }
 
 function Still({ tries }: { tries: number }) {
-  const { t, pair } = outageWords()
+  const { translate, pair } = outageWords()
   const [now] = useState(() => new Date())
   if (!tries) return null
   const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(pair).join(':')
-  return <small role="status">{t('trouble.still', { time })}</small>
+  return <small role="status">{translate('trouble.still', { time })}</small>
 }
 
 const Two = ({ first, then }: { first: string; then: string }) => (
@@ -104,14 +104,14 @@ const Two = ({ first, then }: { first: string; then: string }) => (
 )
 
 export function TroubleNote(props: TroubleProps) {
-  const { error, of, tries } = props
-  const { t } = outageWords()
+  const { error, subject, tries } = props
+  const { translate } = outageWords()
   const { trying, again } = useAgain(props)
   const kind = kindOf(error)
   const number = error instanceof Trouble ? error.number : ''
-  const [what, why] = [t(`trouble.${kind}`), t(`trouble.${kind}.why`)]
+  const [what, why] = [translate(`trouble.${kind}`), translate(`trouble.${kind}.why`)]
   return (
-    <Notice kind={kind} title={of ?? what} why={of ? <Two first={what} then={why} /> : why} busy={trying}>
+    <Notice kind={kind} title={subject ?? what} why={subject ? <Two first={what} then={why} /> : why} busy={trying}>
       <div className="trouble-goes">
         <Again busy={trying} testid="trouble-again" onAgain={again} />
         {kind === 'code' && (
@@ -123,16 +123,16 @@ export function TroubleNote(props: TroubleProps) {
               location.reload()
             }}
           >
-            {t('reload')}
+            {translate('reload')}
           </Button>
         )}
       </div>
       {number && (
         <p className="trouble-number">
-          {t('trouble.number')}{' '}
+          {translate('trouble.number')}{' '}
           <span>
             <code>{number}</code>
-            <CopyButton text={number} label={t('trouble.copy')} />
+            <CopyButton text={number} label={translate('trouble.copy')} />
           </span>
         </p>
       )}

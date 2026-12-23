@@ -24,9 +24,9 @@ import { ANY_RUN, isOf, isWanted, wantedOf } from '@/modules/runs/lib/list'
 
 const OWN_FILTERS = ['workflow', 'event'] as const
 
-function List({ learner, at, href }: TabProps) {
+function List({ learner, param, href }: TabProps) {
   const { query } = useRoute()
-  const { t, lang, span, site } = useWords()
+  const { translate, lang, span, site } = useWords()
   const live = useNewestRuns(learner.id)
   const { data } = live
   const news = useMaybe('host', lang)?.learners[learner.id]
@@ -44,8 +44,8 @@ function List({ learner, at, href }: TabProps) {
       <section className="panel troubled">
         <Refusal
           says={data.says}
-          title={t(`run.lost.${data.says}`)}
-          why={t(`run.lost.${data.says}.text`, { wait: span(data.again) })}
+          title={translate(`run.lost.${data.says}`)}
+          why={translate(`run.lost.${data.says}.text`, { wait: span(data.again) })}
           page={page}
           busy={live.asking}
           testid="learner-runs-again"
@@ -55,16 +55,16 @@ function List({ learner, at, href }: TabProps) {
     )
   if (!runs.length)
     return (
-      <Empty icon={site.host.runsIcon} title={t('run.none')}>
-        <p>{t('run.none.text')}</p>
+      <Empty icon={site.host.runsIcon} title={translate('run.none')}>
+        <p>{translate('run.none.text')}</p>
         <a className="btn plain" href={page} target="_blank" rel="noopener noreferrer">
           <Icon name={site.host.icon} />
-          <span>{t('gh.open')}</span>
+          <span>{translate('gh.open')}</span>
         </a>
       </Empty>
     )
   const items = runs.map(run => ({ id: learner.id, repo: learner.repo, run, learner }))
-  const wanted = wantedOf(name => at(name === 'branch' ? 'ref' : name))
+  const wanted = wantedOf(name => param(name === 'branch' ? 'ref' : name))
   const list = items.filter(item => isWanted(item, wanted))
   const rows = list.filter(item => isOf(item, wanted.result))
   const set = (changes: Record<string, string | null>) => {
@@ -75,7 +75,7 @@ function List({ learner, at, href }: TabProps) {
       <header className="run-list-head">
         <h2 className="with-icon">
           <Icon name={site.host.runsIcon} />
-          <Rolling text={t('run.of.repo', { n: runs.length })} />
+          <Rolling text={translate('run.of.repo', { n: runs.length })} />
         </h2>
         <div className="right">
           <LiveMark moving={live.moving} seconds={data?.again ?? 0} onAgain={live.again} />
@@ -94,7 +94,7 @@ function List({ learner, at, href }: TabProps) {
                 set({ ...ANY_RUN, ref: null })
               }}
             >
-              {t('clear')}
+              {translate('clear')}
             </Button>
           )}
         </div>
@@ -103,24 +103,24 @@ function List({ learner, at, href }: TabProps) {
       {rows.length ? (
         <RunRows items={rows} hrefOf={item => href({ tab: 'runs', run: String(item.run.id) })} />
       ) : (
-        <Empty icon="play" title={t('run.none.missing')} />
+        <Empty icon="play" title={translate('run.none.missing')} />
       )}
     </section>
   )
 }
 
 export default function Runs(props: TabProps) {
-  const { learner, at, href } = props
-  const { t } = useWords()
-  if (!at('run')) return <List {...props} />
+  const { learner, param, href } = props
+  const { translate } = useWords()
+  if (!param('run')) return <List {...props} />
   return (
     <RunView
       id={learner.id}
       repo={learner.repo}
-      run={at('run')}
-      job={at('job')}
-      back={{ href: href({ tab: 'runs' }), text: t('run.all') }}
-      hrefOf={job => href({ tab: 'runs', run: at('run'), job: String(job) })}
+      run={param('run')}
+      job={param('job')}
+      back={{ href: href({ tab: 'runs' }), text: translate('run.all') }}
+      hrefOf={job => href({ tab: 'runs', run: param('run'), job: String(job) })}
       branchHref={name => href({ tab: 'commits', ref: name })}
       commitHref={sha => href({ tab: 'commits', commit: sha })}
       fileHref={(path, line) => href({ tab: 'code', path, line: line ? String(line) : '' })}

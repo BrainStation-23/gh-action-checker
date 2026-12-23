@@ -1,5 +1,8 @@
-import { Icon } from '@/components/ui/icon'
+import { startTransition, useOptimistic, type KeyboardEvent } from 'react'
+import { Drop, GlassIcon } from '@/components/ui/strip'
 import { useMiddle } from '@/lib/dom'
+import { useGlass } from '@/lib/glass'
+import { pick } from '@/lib/router'
 import { useWords } from '@/lib/words'
 
 export interface Choice<Value extends string> {
@@ -10,11 +13,13 @@ export interface Choice<Value extends string> {
   amount?: number
 }
 
-/** One choice out of a few, side by side. */
+const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
+/** One choice out of a few, side by side: a radio group, so the arrows move it. */
 export function Segments<Value extends string>({
   label,
   options,
-  value,
+  value: kept,
   onPick,
   testid,
   bare = false,
@@ -27,24 +32,60 @@ export function Segments<Value extends string>({
   /** icons alone; the words are in the callout */
   bare?: boolean
 }) {
+  /* the track answers the press at once; what the choice changes on the page follows when it is ready */
+  const [value, setValue] = useOptimistic(kept)
+  const choose = (next: Value) => {
+    startTransition(() => {
+      setValue(next)
+      pick(() => {
+        onPick(next)
+      })
+    })
+  }
   const track = useMiddle<HTMLDivElement>(value)
   const { digits } = useWords()
-  if (options.length < 2) return null
+  const enough = options.length > 1
+  const glass = useGlass(track, enough && !options.some(option => option.icon.startsWith('/')))
+  if (!enough) return null
+  const chosen = Math.max(
+    0,
+    options.findIndex(option => option.value === value),
+  )
+  const onKey = (event: KeyboardEvent) => {
+    const step = STEPS[event.key]
+    const next = step && options[(chosen + step + options.length) % options.length]
+    if (!next) return
+    event.preventDefault()
+    choose(next.value)
+    track.current?.querySelector<HTMLElement>(`[data-value="${CSS.escape(next.value)}"]`)?.focus()
+  }
   return (
-    <div className={`seg ${bare ? 'bare' : ''}`} ref={track} role="group" aria-label={label}>
-      {options.map(option => (
+    <div
+      className={`seg ${bare ? 'bare' : ''}`}
+      ref={track}
+      role="radiogroup"
+      aria-label={label}
+      data-glass-host={glass ? '' : undefined}
+      onKeyDown={onKey}
+    >
+      {glass && <glass.Lens value={value} orientation="horizontal" />}
+      {options.map((option, index) => (
         <button
           key={option.value}
           type="button"
-          aria-pressed={option.value === value}
+          role="radio"
+          aria-checked={option.value === value}
+          tabIndex={index === chosen ? 0 : -1}
+          data-value={option.value}
           data-testid={`${testid}-${option.value}`}
           aria-label={bare ? option.label : undefined}
           data-tip={bare ? option.label : undefined}
           onClick={() => {
-            onPick(option.value)
+            choose(option.value)
           }}
         >
-          <Icon name={option.icon} />
+          <Drop glass={glass} isOn={option.value === value} />
+          <GlassIcon name={option.icon} glass={glass} />
           {!bare && <span>{option.label}</span>}
           {option.amount !== undefined && <small>{digits(option.amount)}</small>}
         </button>

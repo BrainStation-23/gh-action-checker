@@ -1,6 +1,7 @@
 // The loading shape of a learner's marks: the list of the items, one of them, and everyone else on it.
 import { Named } from '@/components/shapes/parts'
 import { Bone, Say, times, uneven, type Size } from '@/components/ui/bones'
+import { measured } from '@/lib/measured'
 
 /** The items of the marks: how wide each stands in the strip, and how long its name is. */
 export const ITEMS: readonly (readonly [grow: number, name: Size])[] = [
@@ -32,14 +33,14 @@ const ItemShape = () => (
     <Say as="p" className="says" size={[42, 30]} />
     <Say as="p" className="note" size={[58, 55]} />
     <ol className="points">
-      {[1, 2, 3].map(at => (
-        <li key={at}>
+      {[1, 2, 3].map(index => (
+        <li key={index}>
           <Bone className="i" />
           <div>
             <b className="part-name">
               <Named size={9} />
             </b>
-            <Say as="p" size={28 + at * 6} />
+            <Say as="p" size={28 + index * 6} />
           </div>
           <Say size={3} />
         </li>
@@ -60,16 +61,16 @@ const EveryoneShape = () => (
     </header>
     <ul className="by-result">
       {RESULTS.map(count => (
-        <li key={count} style={{ '--n': count }}>
+        <li key={count} {...measured({ n: count })}>
           <p>
             <Named size={[7, 6]} />
             <Say as="b" size={1} />
           </p>
           <ul>
-            {times(count, at => (
-              <li key={at}>
+            {times(count, index => (
+              <li key={index}>
                 <a>
-                  <Named sign="ava sm" size={uneven(at + count, 8, 16)} />
+                  <Named sign="ava sm" size={uneven(index + count, 8, 16)} />
                   <em>
                     <Say size={2} />
                   </em>

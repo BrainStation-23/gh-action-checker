@@ -1,5 +1,6 @@
 // What the results page shows, read from the address so a filtered view can be shared. Bands and levels go in by
 // place, not by title: titles change with the language.
+import { numberIn } from '@/lib/numbers'
 import { go, useRoute, withQuery } from '@/lib/router'
 import { BAND_ICON, bandsOf, bucketOf, itemIcon, levelsOf, lostOf, markOf, projectName, statusWord, toneOf } from '@/lib/results'
 import { builtKeys, techLook } from '@/lib/tech'
@@ -9,13 +10,14 @@ import { ANY_WORK, countedIn, fits, WORK, workChoices, workValues } from '@/lib/
 import type { Learner, Module } from '@/lib/dto'
 import type { Words } from '@/lib/words'
 import type { Option } from '@/components/ui/select'
-import { isJoined, MISSING, type Missing } from '@/lib/joined'
+import { MISSING, type Missing } from '@/lib/enums.generated'
+import { isJoined } from '@/lib/joined'
 
 export const FACETS = [...WORK, 'level', 'band', 'needs'] as const
 export type Facet = (typeof FACETS)[number]
 /** Typed, or picked in a list that stays open: rows on their way would be drawn over it. */
 const AT_ONCE = ['q', 'open', 'marks', ...FACETS]
-type Changes = Record<string, string | null>
+export type Changes = Record<string, string | null>
 export interface View {
   query: URLSearchParams
   find: string
@@ -33,7 +35,6 @@ export interface View {
   set: (changes: Changes, push?: boolean) => void
 }
 
-const numberIn = (text = '') => (text && Number.isFinite(Number(text)) ? Number(text) : null)
 /** In the address as `40-85`; an open end is left out. */
 function marksIn(text: string): Bounds {
   const [low, high] = text.split('-')
@@ -110,10 +111,10 @@ export const isOffered = (module: Module, facet: Facet): boolean => !isJoined(mo
 function choicesOf(module: Module, facet: Facet, words: Words): Option[] {
   switch (facet) {
     case 'level':
-      return levelsOf(module).map((level, at) => ({ value: String(at), label: level, icon: `level-${Math.min(3, at + 1)}` }))
+      return levelsOf(module).map((level, index) => ({ value: String(index), label: level, icon: `level-${Math.min(3, index + 1)}` }))
     case 'band':
-      return bandsOf(module).map((band, at) => ({
-        value: String(at),
+      return bandsOf(module).map((band, index) => ({
+        value: String(index),
         label: band.title,
         icon: BAND_ICON[band.tone ?? 'grey'],
         tone: toneOf(band.tone),
@@ -179,7 +180,11 @@ const STEP = 5
 export function markSteps({ learners }: Module): Step[] {
   const stepOf = (learner: Learner) => Math.min(100 / STEP - 1, Math.floor(learner.percent / STEP))
   const places = learners.map(stepOf)
-  return Array.from({ length: 100 / STEP }, (_, at) => [at * STEP, (at + 1) * STEP, places.filter(place => place === at).length])
+  return Array.from({ length: 100 / STEP }, (_, index) => [
+    index * STEP,
+    (index + 1) * STEP,
+    places.filter(place => place === index).length,
+  ])
 }
 
 /** The filter a chart set, in words. */
@@ -187,9 +192,9 @@ export function chartFilter(module: Module, view: View, words: Words): string {
   const [key, status] = view.mark.split(':')
   const item = module.scoring.items.find(one => one.key === key)
   if (item && status) return `${item.title}: ${statusWord(module, status as keyof Module['scoring']['statuses'])}`
-  return view.bucket ? `${words.t('marks')} ${spreadLabel(words, Number(view.bucket))}` : ''
+  return view.bucket ? `${words.translate('marks')} ${spreadLabel(words, Number(view.bucket))}` : ''
 }
-export function spreadLabel({ site, digits }: Words, at: number): string {
-  const [from = 0, next] = [site.spread[at], site.spread[at + 1]]
+export function spreadLabel({ site, digits }: Words, index: number): string {
+  const [from = 0, next] = [site.spread[index], site.spread[index + 1]]
   return `${digits(from)}–${digits(next === undefined ? 100 : next - 1)}%`
 }

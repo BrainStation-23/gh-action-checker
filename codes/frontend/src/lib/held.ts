@@ -2,6 +2,7 @@
 interface Became {
   status?: 'fulfilled' | 'rejected'
   reason?: unknown
+  value?: unknown
 }
 
 export function held<Data>(asked: Promise<Data>): Promise<Data> {

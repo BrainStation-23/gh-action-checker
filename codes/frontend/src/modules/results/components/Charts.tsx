@@ -16,6 +16,7 @@ import {
   toneOf,
   weighed,
 } from '@/lib/results'
+import { measured } from '@/lib/measured'
 import { techLook } from '@/lib/tech'
 import type { Status } from '@/lib/dto'
 import { useWords } from '@/lib/words'
@@ -30,11 +31,17 @@ import { BuiltWith } from '@/modules/results/components/BuiltWith'
 import { Strip, Shape } from '@/modules/results/components/Plots'
 
 function ItemsCard({ module, onFilter }: ChartProps) {
-  const { t, num, digits, site } = useWords()
+  const { translate, num, digits, site } = useWords()
   const order = Object.keys(module.scoring.statuses) as Status[]
   const { learners } = module
   return (
-    <Panel id="scored" icon="list" wide title={t(isJoined(module) ? 'chart.modules' : 'chart.items')} note={t('chart.items.text')}>
+    <Panel
+      id="scored"
+      icon="list"
+      wide
+      title={translate(isJoined(module) ? 'chart.modules' : 'chart.items')}
+      note={translate('chart.items.text')}
+    >
       <ul className="bars">
         {module.scoring.items.map(item => {
           const kind = categoryOf(module, item.category)
@@ -57,8 +64,8 @@ function ItemsCard({ module, onFilter }: ChartProps) {
                         className={status}
                         count={count}
                         testid={`chart-${item.key}-${status}`}
-                        style={{ flexGrow: count }}
-                        tip={`${item.title}, ${statusWord(module, status)}: ${t('learners.n', { n: count })}`}
+                        grow={count}
+                        tip={`${item.title}, ${statusWord(module, status)}: ${translate('learners.n', { n: count })}`}
                         onPick={() => {
                           onFilter({ mark: `${item.key}:${status}` })
                         }}
@@ -94,31 +101,31 @@ const Items = guarded({ id: 'scored', icon: 'list', title: 'chart.items', wide: 
 
 function SpreadCard({ module, onFilter }: ChartProps) {
   const words = useWords()
-  const { t, digits, site } = words
-  const groups = site.spread.map((_, at) => module.learners.filter(learner => bucketOf(site, learner) === at))
+  const { translate, digits, site } = words
+  const groups = site.spread.map((_, index) => module.learners.filter(learner => bucketOf(site, learner) === index))
   const tallest = Math.max(1, ...groups.map(group => group.length))
   return (
-    <Panel id="spread" icon="results" title={t('chart.spread')} note={t('chart.spread.text')}>
+    <Panel id="spread" icon="results" title={translate('chart.spread')} note={translate('chart.spread.text')}>
       <div className="columns">
-        {groups.map((group, at) => {
+        {groups.map((group, index) => {
           const yes = group.filter(learner => learner.passed).length
-          const label = spreadLabel(words, at)
+          const label = spreadLabel(words, index)
           return (
             <Part
-              key={at}
+              key={index}
               count={group.length}
-              testid={`chart-spread-${at}`}
-              tip={`${label}: ${t('learners.n', { n: group.length })}, ${t('passed.n', { n: yes })}`}
+              testid={`chart-spread-${index}`}
+              tip={`${label}: ${translate('learners.n', { n: group.length })}, ${translate('passed.n', { n: yes })}`}
               onPick={() => {
-                onFilter({ bucket: String(at) })
+                onFilter({ bucket: String(index) })
               }}
             >
               <span className="col">
                 <b>
                   <Rolling text={digits(group.length)} />
                 </b>
-                {yes < group.length && <i className="fail" style={{ height: `${((group.length - yes) / tallest) * 80}%` }} />}
-                {yes > 0 && <i className="pass" style={{ height: `${(yes / tallest) * 80}%` }} />}
+                {yes < group.length && <i className="fail pc-tall" {...measured({ tall: ((group.length - yes) / tallest) * 80 })} />}
+                {yes > 0 && <i className="pass pc-tall" {...measured({ tall: (yes / tallest) * 80 })} />}
               </span>
               <small>{label}</small>
             </Part>
@@ -128,11 +135,11 @@ function SpreadCard({ module, onFilter }: ChartProps) {
       <p className="legend">
         <span>
           <i className="pass" />
-          {t('passed')}
+          {translate('passed')}
         </span>
         <span>
           <i className="fail" />
-          {t('notyet')}
+          {translate('notyet')}
         </span>
       </p>
     </Panel>
@@ -141,15 +148,15 @@ function SpreadCard({ module, onFilter }: ChartProps) {
 const Spread = guarded({ id: 'spread', icon: 'results', title: 'chart.spread' }, SpreadCard)
 
 function BandsCard({ module, onFilter }: ChartProps) {
-  const { t, digits } = useWords()
-  const list = bandsOf(module).map((band, at) => ({
+  const { translate, digits } = useWords()
+  const list = bandsOf(module).map((band, index) => ({
     ...band,
-    at,
+    at: index,
     count: module.learners.filter(learner => learner.band === band.title).length,
   }))
   const all = module.learners.length || 1
   return (
-    <Panel hint="bands" icon="medal" title={t('chart.bands')} note={t('chart.bands.text')}>
+    <Panel hint="bands" icon="medal" title={translate('chart.bands')} note={translate('chart.bands.text')}>
       <div className="bands-chart">
         <RingParts
           parts={list
@@ -157,15 +164,15 @@ function BandsCard({ module, onFilter }: ChartProps) {
             .map(band => ({
               key: band.title,
               share: band.count / all,
-              hue: 'var(--fill)',
+              hue: 'hue-fill',
               className: toneOf(band.tone),
-              card: { title: band.title, value: t('learners.n', { n: band.count }), tone: toneOf(band.tone) },
+              card: { title: band.title, value: translate('learners.n', { n: band.count }), tone: toneOf(band.tone) },
             }))}
         >
           <b>
             <Rolling text={digits(module.learners.length)} />
           </b>
-          <small>{t('learners')}</small>
+          <small>{translate('learners')}</small>
         </RingParts>
         <ul>
           {list.map(band => (
@@ -174,7 +181,7 @@ function BandsCard({ module, onFilter }: ChartProps) {
                 className={toneOf(band.tone)}
                 count={band.count}
                 testid={`chart-band-${band.at}`}
-                tip={`${band.title}: ${t('learners.n', { n: band.count })}`}
+                tip={`${band.title}: ${translate('learners.n', { n: band.count })}`}
                 onPick={() => {
                   onFilter({ band: String(band.at) })
                 }}
@@ -196,20 +203,20 @@ function BandsCard({ module, onFilter }: ChartProps) {
 const Bands = guarded({ id: 'bands', icon: 'medal', title: 'chart.bands' }, BandsCard)
 
 function LevelsCard({ module, onFilter }: ChartProps) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const levels = levelsOf(module)
   if (!levels.length) return null
   return (
-    <Panel hint="levels" icon="level-3" title={t('chart.levels')} note={t('chart.levels.text')}>
+    <Panel hint="levels" icon="level-3" title={translate('chart.levels')} note={translate('chart.levels.text')}>
       <ul className="bars slim">
-        {levels.map((level, at) => {
+        {levels.map((level, index) => {
           const inside = module.learners.filter(learner => learner.level === level)
           const mean = meanOf(inside)
-          const passed = t('place.passed', { a: inside.filter(learner => learner.passed).length, b: inside.length })
+          const passed = translate('place.passed', { a: inside.filter(learner => learner.passed).length, b: inside.length })
           return (
             <li key={level}>
               <p>
-                <Icon name={`level-${Math.min(3, at + 1)}`} />
+                <Icon name={`level-${Math.min(3, index + 1)}`} />
                 <b>{level}</b>
                 <small>{passed}</small>
               </p>
@@ -217,11 +224,11 @@ function LevelsCard({ module, onFilter }: ChartProps) {
                 <Part
                   className="tone-blue"
                   count={inside.length}
-                  testid={`chart-level-${at}`}
-                  style={{ flexBasis: `${mean}%` }}
-                  tip={`${level}: ${t('average.n', { n: mean })}, ${passed}`}
+                  testid={`chart-level-${index}`}
+                  long={mean}
+                  tip={`${level}: ${translate('average.n', { n: mean })}, ${passed}`}
                   onPick={() => {
-                    onFilter({ level: String(at) })
+                    onFilter({ level: String(index) })
                   }}
                 />
               </div>
@@ -240,7 +247,7 @@ function LevelsCard({ module, onFilter }: ChartProps) {
 const Levels = guarded({ id: 'levels', icon: 'level-3', title: 'chart.levels' }, LevelsCard)
 
 function StacksCard({ module, onFilter }: ChartProps) {
-  const { t, num, digits, site } = useWords()
+  const { translate, num, digits, site } = useWords()
   const runs = groupBy(
     module.learners
       .flatMap(learner => learner.checks.test?.items ?? [])
@@ -248,9 +255,9 @@ function StacksCard({ module, onFilter }: ChartProps) {
     part => part.stack,
   )
   return (
-    <Panel id="stacks" icon="it-test" title={t('chart.stacks')} note={t('chart.stacks.text')}>
+    <Panel id="stacks" icon="it-test" title={translate('chart.stacks')} note={translate('chart.stacks.text')}>
       {runs.size === 0 ? (
-        <p className="note">{t('chart.stacks.none')}</p>
+        <p className="note">{translate('chart.stacks.none')}</p>
       ) : (
         <ul className="bars slim">
           {[...runs]
@@ -267,7 +274,9 @@ function StacksCard({ module, onFilter }: ChartProps) {
                   <p>
                     <Icon name={icon} />
                     <b>{name}</b>
-                    <small>{covered.length ? t('coverage.n', { n: average(covered, value => value) }) : t('coverage.none')}</small>
+                    <small>
+                      {covered.length ? translate('coverage.n', { n: average(covered, value => value) }) : translate('coverage.none')}
+                    </small>
                   </p>
                   <div className="bar">
                     {good > 0 && (
@@ -275,8 +284,8 @@ function StacksCard({ module, onFilter }: ChartProps) {
                         className="pass"
                         count={good}
                         testid={`chart-stack-${stack}`}
-                        style={{ flexGrow: good }}
-                        tip={`${name}: ${t('runs.passed', { a: good, b: parts.length })}`}
+                        grow={good}
+                        tip={`${name}: ${translate('runs.passed', { a: good, b: parts.length })}`}
                         onPick={pick}
                       />
                     )}
@@ -285,8 +294,8 @@ function StacksCard({ module, onFilter }: ChartProps) {
                         className="fail"
                         count={parts.length - good}
                         testid={`chart-stack-${stack}-failed`}
-                        style={{ flexGrow: parts.length - good }}
-                        tip={`${name}: ${t('runs.passed', { a: good, b: parts.length })}`}
+                        grow={parts.length - good}
+                        tip={`${name}: ${translate('runs.passed', { a: good, b: parts.length })}`}
                         onPick={pick}
                       />
                     )}

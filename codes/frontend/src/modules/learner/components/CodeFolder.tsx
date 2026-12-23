@@ -1,5 +1,6 @@
 // One folder of the repo: what is in it, who changed each entry last, and its readme.
 import type { Latest } from '@/lib/host'
+import { measured } from '@/lib/measured'
 import { languageLook } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 import { Link } from '@/lib/router'
@@ -20,22 +21,22 @@ interface FolderProps extends Pick<TabProps, 'learner' | 'host' | 'href'> {
 }
 
 function Listing({ dirs, host, reference, path, to, href }: FolderProps) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const asked = useAsked<Latest>(`latest:${reference}:${path}`, () => host.deep?.latest(reference, path) ?? Promise.resolve({}))
   const entries = dirs.get(path) ?? []
   return (
     <div className="listing" data-told={host.deep ? '' : undefined}>
       <p className="listing-head" aria-hidden="true">
-        <span>{t('code.col.name')}</span>
-        <span>{t('code.col.change')}</span>
-        <span>{t('code.col.when')}</span>
-        <span>{t('code.col.size')}</span>
+        <span>{translate('code.col.name')}</span>
+        <span>{translate('code.col.change')}</span>
+        <span>{translate('code.col.when')}</span>
+        <span>{translate('code.col.size')}</span>
       </p>
       {path && (
         <div className="entry up">
           <Link href={to(path.split('/').slice(0, -1).join('/'))}>
             <Icon name="undo" />
-            {t('code.up')}
+            {translate('code.up')}
           </Link>
         </div>
       )}
@@ -55,8 +56,8 @@ function Listing({ dirs, host, reference, path, to, href }: FolderProps) {
                 </Link>
               )}
             </span>
-            <small>{last && <Ago at={last.at} />}</small>
-            <small>{entry.dir ? t('entries.n', { n: dirs.get(entry.path)?.length ?? 0 }) : size}</small>
+            <small>{last && <Ago time={last.at} />}</small>
+            <small>{entry.dir ? translate('entries.n', { n: dirs.get(entry.path)?.length ?? 0 }) : size}</small>
           </div>
         )
       })}
@@ -86,7 +87,7 @@ function Readme({ learner, host, reference, path, name, to }: Omit<FolderProps, 
 }
 
 function About({ host }: Pick<FolderProps, 'host'>) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const asked = useAsked('about', () => Promise.all([host.repo(), host.languages()]))
   if (asked.error) return null
   if (!asked.data) return <AboutShape alone />
@@ -94,20 +95,20 @@ function About({ host }: Pick<FolderProps, 'host'>) {
   const total = languages.reduce((sum, [, size]) => sum + size, 0)
   const top = languages.slice(0, 5).map(([name, size]) => ({ ...languageLook(site, name), share: size / total }))
   const rest = 1 - top.reduce((sum, one) => sum + one.share, 0)
-  const list = rest > 0.001 && total ? [...top, { name: t('code.other'), icon: 'more', share: rest }] : top
+  const list = rest > 0.001 && total ? [...top, { name: translate('code.other'), icon: 'more', share: rest }] : top
   return (
     <div className="about">
       {repo.about && <p>{repo.about}</p>}
       {total > 0 && (
         <>
           <div className="langs" aria-hidden="true">
-            {list.map((one, at) => (
-              <i key={one.name} style={{ flexGrow: one.share, '--hue': 266 + at * 58 }} />
+            {list.map((one, index) => (
+              <i key={one.name} className="grows" {...measured({ grow: one.share, hue: 266 + index * 58 })} />
             ))}
           </div>
           <ul>
-            {list.map((one, at) => (
-              <li key={one.name} style={{ '--hue': 266 + at * 58 }}>
+            {list.map((one, index) => (
+              <li key={one.name} {...measured({ hue: 266 + index * 58 })}>
                 <i />
                 <Icon name={one.icon} />
                 {one.name} <small>{num(one.share * 100)}%</small>
@@ -118,10 +119,10 @@ function About({ host }: Pick<FolderProps, 'host'>) {
       )}
       <p className="facts">
         <span>
-          {t('code.pushed')} <Ago at={repo.pushed} />
+          {translate('code.pushed')} <Ago time={repo.pushed} />
         </span>
-        <span>{t('stars.n', { n: repo.stars })}</span>
-        <span>{t('forks.n', { n: repo.forks })}</span>
+        <span>{translate('stars.n', { n: repo.stars })}</span>
+        <span>{translate('forks.n', { n: repo.forks })}</span>
         {repo.license && <span>{repo.license}</span>}
       </p>
     </div>

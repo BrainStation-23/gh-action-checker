@@ -1,8 +1,5 @@
 // The shape of a callout: a rounded box and its tail as one line for the rim, and the tail alone to be filled.
-export interface Size {
-  width: number
-  height: number
-}
+import type { Size } from '@/lib/geometry'
 export interface Edges {
   left: number
   right: number

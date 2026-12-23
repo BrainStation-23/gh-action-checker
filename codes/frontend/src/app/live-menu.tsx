@@ -1,6 +1,7 @@
 // The Sync menu: the switch, how often to look while it is on, and the two ways to ask for more at once.
 import { useId } from 'react'
 import type { SyncTurn } from '@/app/sync'
+import { Turning } from '@/components/ui/doing'
 import { Icon } from '@/components/ui/icon'
 import { Switch } from '@/components/ui/switch'
 import { say } from '@/components/ui/toast'
@@ -14,23 +15,23 @@ import { useWords } from '@/lib/words'
 export const useLeft = (turn: Turn) => Math.max(0, Math.ceil((turn.until - useNow()) / 1000))
 
 function NextLook({ turn }: { turn: Turn }) {
-  const { t, span } = useWords()
-  return t('sync.on.text', { wait: span(useLeft(turn)) })
+  const { translate, span } = useWords()
+  return translate('sync.on.text', { wait: span(useLeft(turn)) })
 }
 
 function Automatic({ turn }: { turn: Turn }) {
-  const { t, span, site } = useWords()
+  const { translate, span, site } = useWords()
   const id = useId()
   return (
     <section className="sync-auto" data-on={turn.on || undefined}>
       <p>
-        <b id={id}>{t('sync.auto')}</b>
-        <small>{turn.on ? <NextLook turn={turn} /> : t('sync.off.text')}</small>
+        <b id={id}>{translate('sync.auto')}</b>
+        <small>{turn.on ? <NextLook turn={turn} /> : translate('sync.off.text')}</small>
       </p>
       <Switch on={turn.on} onTurn={setSync} labelledBy={id} testid="live-switch" />
       <div className="sync-pace" inert={!turn.on}>
         <div>
-          <div className="seg" role="group" aria-label={t('look.every')}>
+          <div className="seg" role="group" aria-label={translate('look.every')}>
             {site.asking.choices.map(seconds => (
               <button
                 key={seconds}
@@ -41,7 +42,7 @@ function Automatic({ turn }: { turn: Turn }) {
                   setPace(seconds)
                 }}
               >
-                {span(seconds)}
+                {span(seconds, 'short')}
               </button>
             ))}
           </div>
@@ -65,9 +66,7 @@ function Deeds({ deeds }: { deeds: readonly Deed[] }) {
       {deeds.map(deed => (
         <li key={deed.testid}>
           <button type="button" disabled={deed.busy} data-testid={deed.testid} onClick={deed.onDo}>
-            <i className="deed-sign">
-              <Icon name={deed.busy ? 'sync' : deed.icon} className={deed.busy ? 'turns' : ''} />
-            </i>
+            <Turning busy={deed.busy} icon={deed.icon} />
             <span>
               {deed.name}
               <small>{deed.text}</small>
@@ -80,39 +79,39 @@ function Deeds({ deeds }: { deeds: readonly Deed[] }) {
 }
 
 export function LiveMenu({ turn, sync }: { turn: Turn; sync: SyncTurn }) {
-  const { t, span, when, site } = useWords()
+  const { translate, span, when, site } = useWords()
   const running = site.run.startsWith('https://') ? site.run : ''
   const ask = async () => {
     const answered = await readAgain()
     if (answered === 'started') return
-    say(answered === 'refused' ? t('sync.refused') : t('look.soon', { wait: span(answered.again) }))
+    say(answered === 'refused' ? translate('sync.refused') : translate('look.soon', { wait: span(answered.again) }))
   }
   const repos: Deed = {
     icon: 'branch',
-    name: t('look.repos'),
-    text: t(turn.reading ? 'look.reading' : 'look.repos.text'),
+    name: translate('look.repos'),
+    text: translate(turn.reading ? 'look.reading' : 'look.repos.text'),
     busy: turn.reading,
     testid: 'live-ask',
     onDo: () => void ask(),
   }
   const saved: Deed = {
     icon: 'download',
-    name: t('look.results'),
-    text: t(sync.state === 'busy' ? 'sync.busy' : 'look.results.text'),
+    name: translate('look.results'),
+    text: translate(sync.state === 'busy' ? 'sync.busy' : 'look.results.text'),
     busy: sync.state === 'busy',
     testid: 'nav-sync',
     onDo: () => void sync.start(),
   }
   const deeds = [...(site.refresh ? [repos] : []), ...(sync.state === 'none' ? [] : [saved])]
   return (
-    <div ref={standOver} className="menu-box live-menu" role="dialog" aria-label={t('look.what')}>
+    <div ref={standOver} className="menu-box live-menu" role="dialog" aria-label={translate('look.what')}>
       <Automatic turn={turn} />
       {deeds.length > 0 && <Deeds deeds={deeds} />}
       <p className="live-foot">
-        <span>{t('updated', { when: when(site.updated) })}</span>
+        <span>{translate('updated', { when: when(site.updated) })}</span>
         {running && (
           <Link href={running} data-testid="live-run">
-            {t('run.open')}
+            {translate('sync.run')}
             <Icon name="out" />
           </Link>
         )}

@@ -17,9 +17,9 @@ const LOGO: Readonly<Record<CollectionName, string>> = {
 }
 
 export function Downloads({ collections }: { collections: readonly Collection[] }) {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   return (
-    <Popover label={t('api.take')} icon="download" testid="api-take" set={false} className="takes-box">
+    <Popover label={translate('api.take')} icon="download" testid="api-take" set={false} className="takes-box">
       {close => (
         <ul>
           {collections.map(one => (

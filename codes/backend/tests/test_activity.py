@@ -96,7 +96,7 @@ class ActivityTest(unittest.TestCase):
         self.assertEqual(self.proofs(data), {"puku": [ProofKind.SIGNED]})
 
     def test_counts_the_log_of_the_work_with_ai(self) -> None:
-        old = "## Entry\n**Timestamp**: 2026-03-02T09:00:00Z\n**User Input**: \"শুরু করো\"\n**AI Response**: ok\n"
+        old = '## Entry\n**Timestamp**: 2026-03-02T09:00:00Z\n**User Input**: "শুরু করো"\n**AI Response**: ok\n'
         new = "- **Timestamp**: 2026-03-03T09:00:00Z\n- **Event**: HUMAN_TURN\n**Timestamp**: 2026-03-03T09:01:00Z\n**Event**: SUBAGENT_DISPATCHED\n"
         self.repo.commit("docs: log", {"aidlc-docs/audit.md": old + new, "aidlc-docs/plan.md": "a\nb\n"}, "2026-03-03T10:00:00+06:00")
         data = self.read()
@@ -127,7 +127,7 @@ class ActivityTest(unittest.TestCase):
         self.assertEqual(data["habits"], {"typed": 1, "small": 2, "tested": 1, "written": 1})
         latest = data["latest"]
         assert isinstance(latest, list)
-        self.assertEqual([one[1:] for one in latest][0], ["2026-03-03T10:00:00+06:00", "other", "tiny", 1, 0, 1, False])
+        self.assertEqual(latest[0][1:], ["2026-03-03T10:00:00+06:00", "other", "tiny", 1, 0, 1, False])
 
     def test_a_merge_is_not_work_of_its_own(self) -> None:
         self.repo.commit("feat: a", {"a.py": "a\n"}, "2026-03-02T09:30:00+06:00")

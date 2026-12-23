@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import Final
 
 from app.contracts import Json
-from app.enums import Lang
+from app.enums import Lang, Status
 from app.settings import RESOURCES
 from app.support.answers import numerals
 from app.support.reading import READER, until_changed
@@ -25,6 +25,8 @@ SPLIT: Final = re.compile(r",\s*")
 ABSENT: Final = re.compile(r"missing|does not cover|not found|no heading", re.IGNORECASE)
 """A sentence about files the repo does not have: the pages do not link to those."""
 LINTER: Final = re.compile(r"\b([A-Z][A-Z0-9]*)_([A-Z0-9_]+)\b")
+ALLOWED: Final = "warn"
+"""What the checker calls a part that is wrong and costs nothing. The pages know it as one that is partly right."""
 LINTED: Final = RESOURCES / "config" / "linters.yml"
 
 
@@ -89,7 +91,7 @@ class Said:
             if name:
                 return f"{name}: {self._clause(rest)}"
         pieces = [self._fit(self._lines, piece) for piece in text.split(", ")]
-        return ", ".join(piece for piece in pieces if piece) if all(pieces) else text
+        return ", ".join(piece for piece in pieces if piece) if all(pieces) else self._known(text) or text
 
     def _fit(self, lines: Iterable[Line], text: str) -> str | None:
         for line in lines:
@@ -123,10 +125,10 @@ def told(modules: Iterable[Json], lang: Lang) -> list[Json]:
 
 def _named(text: str) -> Iterator[tuple[str, str]]:
     """Every way to read "name: what was found", the longest name first."""
-    at = text.rfind(": ")
-    while at > 0:
-        yield text[:at], text[at + 2 :]
-        at = text.rfind(": ", 0, at)
+    colon = text.rfind(": ")
+    while colon > 0:
+        yield text[:colon], text[colon + 2 :]
+        colon = text.rfind(": ", 0, colon)
 
 
 def _learner(learner: Json, say: Said) -> Json:
@@ -137,10 +139,12 @@ def _learner(learner: Json, say: Said) -> Json:
 
 def _part(part: Json, say: Said) -> Json:
     """`key` is the name the rules know a part by, kept when the page calls it something else."""
-    about: Json = {}
+    about: Json = {"rules": [_part(rule, say) for rule in part["rules"]]} if part.get("rules") else {}
     name, detail = part.get("name"), part.get("detail")
     if name and say.name(name) != name:
         about |= {"key": name, "name": say.name(name)}
+    if part.get("status") == ALLOWED:
+        about["status"] = Status.PARTIAL.value
     if detail:
         about["detail"] = say.text(detail)
     if detail and ABSENT.search(detail):

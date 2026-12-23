@@ -6,7 +6,6 @@ import unittest
 from typing import Final
 
 import scoring
-
 from app.contracts import Json
 from app.enums import Lang
 from app.modules.site.saved import _judged
@@ -46,6 +45,12 @@ class Passing(unittest.TestCase):
         judged = _judged(row, {**RULES, "pass": 70})
         self.assertFalse(judged["passed"])
         self.assertEqual(judged["marks"], row["marks"])
+
+    def test_marks_for_an_item_that_left_the_rules_keep_their_decision(self) -> None:
+        row = _row(0.6, "pass")
+        gone = {"key": "sonar", "status": "missing", "share": 0.0, "earned": 0, "marks": 5, "detail": ""}
+        row = {**row, "marks": [*row["marks"], gone], "needs": ["60% of the marks"]}
+        self.assertEqual(_judged(row, RULES), row)
 
     def test_a_module_sets_its_own_number(self) -> None:
         self.assertEqual(scoring.rules({"pass": 75})["pass"], 75)

@@ -13,9 +13,9 @@ from app.enums import ProofKind, ToolKind
 from app.modules.activity.git import GitCopy
 from app.modules.activity.history import Commit
 from app.modules.activity.logs import Move
-from app.support.reading import parsed
+from app.support.reading import matcher, parsed
 
-SIGNATURE: Final = re.compile(r"^\s*(?:(?:co-authored|assisted)-by:|(?:\W*\s*)?generated (?:with|by)\b).*$", re.IGNORECASE | re.MULTILINE)
+SIGNATURE: Final = re.compile(r"^(?:[^\S\n]*(?:co-authored|assisted)-by:|[^\w\n]*generated (?:with|by)\b).*$", re.IGNORECASE | re.MULTILINE)
 SAMPLES: Final = 3
 LISTED: Final = 2
 """A line that names more tools than this is a list of them: it says nothing about the one that was used."""
@@ -55,10 +55,6 @@ class Proof:
         return {"kind": self.kind.value, "count": self.count, "samples": list(self.samples), "since": self.since}
 
 
-def _pattern(text: str | None) -> re.Pattern[str] | None:
-    return re.compile(text, re.IGNORECASE) if text else None
-
-
 @dataclass(frozen=True, slots=True)
 class ToolRules:
     tools: tuple[Tool, ...]
@@ -73,12 +69,12 @@ class ToolRules:
                 one["name"],
                 one["icon"],
                 ToolKind(one["kind"]),
-                _pattern(one.get("signed")),
-                _pattern(one.get("files")),
-                _pattern(one.get("ignore")),
+                matcher(one.get("signed")),
+                matcher(one.get("files")),
+                matcher(one.get("ignore")),
                 tuple(one.get("setup", ())),
-                _pattern(one.get("log")),
-                _pattern(one.get("named")),
+                matcher(one.get("log")),
+                matcher(one.get("named")),
                 one.get("word", key),
             )
             for key, one in data["tools"].items()
@@ -131,7 +127,7 @@ def gather(copy: GitCopy, commits: Sequence[Commit], heads: Mapping[str, Sequenc
     ignored: set[Line] = set()
     for head, paths in heads.items():
         for path in filter(IGNORE_FILES.search, paths):
-            ignored.update((path, at, line) for at, line in enumerate(copy.text(head, path).splitlines(), 1))
+            ignored.update((path, index, line) for index, line in enumerate(copy.text(head, path).splitlines(), 1))
         for setup in rules.setups:
             for path in filter(setup.files.search, paths):
                 setups.update(dict.fromkeys(_setup_names(copy.text(head, path), setup.keys), path))
@@ -147,7 +143,7 @@ def _signed(tool: Tool, signatures: Sequence[tuple[Commit, str]]) -> Proof | Non
     if not found:
         return None
     return Proof(
-        ProofKind.SIGNED, len(found), tuple(commit.sha for commit in found[:SAMPLES]), min(commit.at for commit in found).date().isoformat()
+        ProofKind.SIGNED, len(found), tuple(commit.sha for commit in found[:SAMPLES]), min(commit.written for commit in found).date().isoformat()
     )
 
 
@@ -159,9 +155,9 @@ def _files(tool: Tool, paths: frozenset[str]) -> Proof | None:
 def _spots(kind: ProofKind, found: Sequence[tuple[str, int]]) -> Proof | None:
     """A proof with the lines it stands on, one a file as long as there are files enough."""
     first: dict[str, int] = {}
-    for path, at in found:
-        first.setdefault(path, at)
-    return Proof(kind, len(found), tuple(f"{path}:{at}" for path, at in list(first.items())[:SAMPLES])) if found else None
+    for path, line_number in found:
+        first.setdefault(path, line_number)
+    return Proof(kind, len(found), tuple(f"{path}:{line_number}" for path, line_number in list(first.items())[:SAMPLES])) if found else None
 
 
 def _in_log(tool: Tool, moves: Sequence[Move]) -> Proof | None:
@@ -175,11 +171,11 @@ def _set_up(tool: Tool, setups: Mapping[str, str]) -> Proof | None:
 
 def _written(tools: Sequence[Tool], lines: Sequence[Line]) -> dict[str, list[tuple[str, int]]]:
     found: defaultdict[str, list[tuple[str, int]]] = defaultdict(list)
-    for path, at, line in lines:
+    for path, line_number, line in lines:
         names = [tool.key for tool in tools if tool.named and tool.named.search(line)]
         if len(names) <= LISTED:
             for name in names:
-                found[name].append((path, at))
+                found[name].append((path, line_number))
     return found
 
 

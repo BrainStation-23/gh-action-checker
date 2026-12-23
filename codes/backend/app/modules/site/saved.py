@@ -18,10 +18,10 @@ import submissions
 from submissions import Module, read_modules
 
 from app.contracts import Json
-from app.enums import FaultKind, Instead, Lang, Status
-from app.modules.site.shares import by_week
+from app.enums import FaultKind, Instead, Lang, PartShare, Status
 from app.settings import ROOT
 from app.support.people import person
+from app.support.projects import by_week
 from app.support.reading import READER, Broken, until_changed, whole
 from app.support.said import told
 from app.support.tech import used
@@ -47,7 +47,7 @@ ROW: Final[Json] = {
 }
 """What a learner's results are filled up with. The id, the name and the marks have to be there."""
 MARK: Final[Json] = {"key": "", "status": Status.MISSING.value, "share": 0, "earned": 0, "marks": 0, "detail": ""}
-MARKING: Final[Json] = {"pass": 0, "items": [], "categories": {}, "bands": [], "statuses": {}, "partial": "ratio"}
+MARKING: Final[Json] = {"pass": 0, "items": [], "categories": {}, "bands": [], "statuses": {}, "partial": PartShare.RATIO.value}
 GUIDE: Final[Json] = {"title": "", "lede": "", "path": [], "rules": {}, "links": [], "paper": {}, "modules": [], "docs": {}}
 PAPER: Final[Json] = {"title": "", "lede": "", "instructions": [], "words": []}
 KINDS: Final[Mapping[str, Mapping[str, type]]] = {
@@ -141,7 +141,10 @@ def _row(entry: Json) -> Json:
 
 
 def _judged(row: Json, rules: Json) -> Json:
-    """With the pass decision and the band of the rules as they are now: they change without a new check. The marks stay."""
+    """With the pass decision and the band of the rules as they are now: they change without a new check. The marks stay, and
+    marks given for an item the rules no longer have keep the decision made with them until they are counted again."""
+    if not {mark["key"] for mark in row["marks"]} <= {item["key"] for item in rules["items"]}:
+        return row
     now = scoring.summarize(scoring.saved_marks(row["marks"], rules), rules)
     return {**row, "passed": now.passed, "needs": now.needs, "should": now.should, "band": now.band}
 

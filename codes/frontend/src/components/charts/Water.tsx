@@ -3,6 +3,7 @@
 // swell is left, and stops a few seconds after the water was last filled, seen anew or touched.
 import { useCallback, useEffect, useRef } from 'react'
 import { calm } from '@/lib/dom'
+import { isTurning } from '@/lib/router'
 import { isScrolling } from '@/lib/scrolled'
 import { drop, edgesOf, fillTo, flow, isCalm, makeWater, settle, stir, topOf, type Water as Body } from '@/lib/water'
 
@@ -40,19 +41,32 @@ let frame = 0
 
 function paintsOf(canvas: HTMLCanvasElement): Paints {
   const colours = [...canvas.children].map(one => getComputedStyle(one).color)
-  const of = (name: (typeof PAINTS)[number]) => colours[PAINTS.indexOf(name)] ?? 'transparent'
-  return { far: of('far'), light: of('light'), clear: of('clear'), skin: of('skin'), body: of('body'), deep: of('deep'), rim: of('rim') }
+  const colourOf = (name: (typeof PAINTS)[number]) => colours[PAINTS.indexOf(name)] ?? 'transparent'
+  return {
+    far: colourOf('far'),
+    light: colourOf('light'),
+    clear: colourOf('clear'),
+    skin: colourOf('skin'),
+    body: colourOf('body'),
+    deep: colourOf('deep'),
+    rim: colourOf('rim'),
+  }
 }
 
 /** A smooth line through the columns, from the left or from the right. */
 function trace(pen: CanvasRenderingContext2D, heights: Float32Array, gap: number, back = false): void {
   const last = heights.length - 1
-  const of = (place: number) => (back ? last - place : place)
-  const y = (place: number) => heights[of(place)] ?? 0
-  pen.lineTo(of(0) * gap, y(0))
+  const columnOf = (place: number) => (back ? last - place : place)
+  const y = (place: number) => heights[columnOf(place)] ?? 0
+  pen.lineTo(columnOf(0) * gap, y(0))
   for (let place = 1; place < last; place++)
-    pen.quadraticCurveTo(of(place) * gap, y(place), ((of(place) + of(place + 1)) / 2) * gap, (y(place) + y(place + 1)) / 2)
-  pen.lineTo(of(last) * gap, y(last))
+    pen.quadraticCurveTo(
+      columnOf(place) * gap,
+      y(place),
+      ((columnOf(place) + columnOf(place + 1)) / 2) * gap,
+      (y(place) + y(place + 1)) / 2,
+    )
+  pen.lineTo(columnOf(last) * gap, y(last))
 }
 
 function draw({ pen, water, paints }: Glass): void {
@@ -119,7 +133,7 @@ function advance(glass: Glass, now: number): void {
   draw(glass)
 }
 function turn(now: number): void {
-  const isHeld = isScrolling(now) || document.documentElement.matches('.moving, .finding')
+  const isHeld = isScrolling(now) || isTurning()
   if (!isHeld) for (const glass of seen) advance(glass, now)
   const goesOn = [...seen].some(glass => glass.pace > 0.02 || isUsed(glass, now))
   frame = goesOn ? requestAnimationFrame(turn) : 0
@@ -156,7 +170,7 @@ function keepPaints(): void {
 /** The pointer pushes the water of the card it crosses; a press lets a drop fall. */
 function listen(glass: Glass, card: HTMLElement): () => void {
   const { water, canvas } = glass
-  let [x, y, at] = [0, 0, 0]
+  let [x, y, movedAt] = [0, 0, 0]
   const placeOf = (event: PointerEvent) => {
     const box = canvas.getBoundingClientRect()
     return [event.clientX - box.left, event.clientY - box.top] as const
@@ -164,8 +178,8 @@ function listen(glass: Glass, card: HTMLElement): () => void {
   const move = (event: PointerEvent) => {
     const [toX, toY] = placeOf(event)
     const [across, down] = [toX - x, toY - y]
-    const isPush = event.timeStamp - at < ONE_PUSH && Math.abs(across) < FAR_JUMP
-    ;[x, y, at] = [toX, toY, event.timeStamp]
+    const isPush = event.timeStamp - movedAt < ONE_PUSH && Math.abs(across) < FAR_JUMP
+    ;[x, y, movedAt] = [toX, toY, event.timeStamp]
     if (isPush) stir(water, toX, toY, across, down)
     wake(glass)
   }

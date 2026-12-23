@@ -19,17 +19,17 @@ const NOTES = [
 ] as const
 
 export function Rooms({ how }: { how: How }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   return (
-    <Panel id="safe" icon="shield" title={t('how.safe')} note={t('how.safe.text')}>
+    <Panel id="safe" icon="shield" title={translate('how.safe')} note={translate('how.safe.text')}>
       <ol className="rooms">
         {ROOMS.map(({ key, jobs, sign, shut }) => (
           <li key={key} className={key}>
             <span className={shut ? 'door no-key' : 'door'}>
               <Icon name={sign} />
             </span>
-            <b>{t(`how.room.${key}`)}</b>
-            <small>{t(`how.room.${key}.text`)}</small>
+            <b>{translate(`how.room.${key}`)}</b>
+            <small>{translate(`how.room.${key}.text`)}</small>
             <ul>
               {jobs
                 .filter(job => how.stops[job])
@@ -49,10 +49,10 @@ export function Rooms({ how }: { how: How }) {
             key={note}
             className="chip"
             tabIndex={0}
-            {...callout({ title: t(`how.safe.${note}`), note: t(`how.safe.${note}.text`), icon })}
+            {...callout({ title: translate(`how.safe.${note}`), note: translate(`how.safe.${note}.text`), icon })}
           >
             <Icon name={icon} />
-            {t(`how.safe.${note}`)}
+            {translate(`how.safe.${note}`)}
           </li>
         ))}
       </ul>

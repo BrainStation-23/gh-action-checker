@@ -7,16 +7,16 @@ import { builtKeys, proofOf, techGroups } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 
 function Kinds({ learner }: { learner: Learner }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const groups = techGroups(site, builtKeys(learner))
   if (!groups.length) return null
   return (
-    <section className="built-line" aria-label={t('tech.title')}>
+    <section className="built-line" aria-label={translate('tech.title')}>
       {groups.map(({ kind, list }) => (
         <div key={kind}>
           <h2>
             <Icon name={site.icons.kinds[kind]} />
-            {t(`tech.${kind}`)}
+            {translate(`tech.${kind}`)}
           </h2>
           <ul>
             {list.map(look => {
@@ -31,7 +31,7 @@ function Kinds({ learner }: { learner: Learner }) {
                   {...callout({
                     title: look.name,
                     icon: look.icon,
-                    ...(proof ? { value: t('tech.files', { n: proof.count }) } : {}),
+                    ...(proof ? { value: translate('tech.files', { n: proof.count }) } : {}),
                     note: where.join('\n'),
                   })}
                 >
@@ -49,9 +49,9 @@ function Kinds({ learner }: { learner: Learner }) {
 
 /** The page does without the files' answer; this row is where its absence is said. */
 export function Built(props: { learner: Learner }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
-    <Safe id="built" icon="cube" title={t('tech.title')} look="line" shape={null}>
+    <Safe id="built" icon="cube" title={translate('tech.title')} look="line" shape={null}>
       <With answer="tech">
         <Kinds {...props} />
       </With>

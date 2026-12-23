@@ -104,18 +104,20 @@ flowchart TB
 
 ## The checks
 
-| Item | Marks | Must | Tool | Passes when |
+What each category means for passing is under [Marks](#marks).
+
+| Item | Marks | Category | Tool | Passes when |
 |---|---|---|---|---|
-| AI-DLC and docs | 15 | yes | `aidlc_check.py` | Every document is there and filled in, by its [usual name](#where-a-document-is-found), `[Answer]:` tags too; enough stories with Given, When, Then; a README with Setup, Usage and Tests; ignore files that cover `.env` and AI tool folders |
-| BMAD | 5 | yes | `aidlc_check.py` | `_bmad/` or `.bmad-core/` is in the project or at the top of its repo, and each business document names its agent |
-| Lint | 10 | yes | MegaLinter | No linter finds an error |
-| Architecture and implementation | 15 | yes | `architecture_check.py` | See below |
-| Unit tests | 20 | yes | the stack's own command | Every part passes, at once or in its second try, and coverage reaches `MIN_COVERAGE` |
-| No secrets | 5 | yes | Gitleaks | None in the history of the checked branch. Values made up for tests are left out (`config/gitleaks.toml`) |
-| Dependencies and risky code | 10 | no | Trivy, Semgrep | No HIGH or CRITICAL hole that has a fix, no risky pattern |
-| Code quality | 10 | no | lizard, jscpd | Few functions over 15, copied code under 5% |
-| CodeQL | 5 | no | CodeQL | At most 5% of the files of each language hold an error |
-| Docker | 5 | no | `docker compose`, `docker build` | The files are valid and build; a build that fails is tried once more and its reason is named. No Docker earns 0 and fails nobody, unless `DOCKER_REQUIRED=true` |
+| AI-DLC and docs | 15 | should | `aidlc_check.py` | Every document is there and filled in, by its [usual name](#where-a-document-is-found), `[Answer]:` tags too; enough stories with Given, When, Then; a README with Setup, Usage and Tests; ignore files that cover `.env` and AI tool folders |
+| BMAD | 5 | should | `aidlc_check.py` | `_bmad/` or `.bmad-core/` is in the project or at the top of its repo, and each business document names its agent |
+| Lint | 10 | should | MegaLinter | No linter finds an error |
+| Architecture and implementation | 15 | should | `architecture_check.py` | See below |
+| Unit tests | 20 | should | the stack's own command | Every part passes, at once or in its second try, and coverage reaches `MIN_COVERAGE` |
+| No secrets | 5 | must | Gitleaks | None in the history of the checked branch. Values made up for tests are left out (`config/gitleaks.toml`) |
+| Dependencies and risky code | 10 | good | Trivy, Semgrep | No HIGH or CRITICAL hole that has a fix, no risky pattern |
+| Code quality | 10 | good | lizard, jscpd | Few functions over 15, copied code under 5% |
+| CodeQL | 5 | good | CodeQL | At most 5% of the files of each language hold an error |
+| Docker | 5 | good | `docker compose`, `docker build` | The files are valid and build; a build that fails is tried once more and its reason is named. No Docker earns 0, unless `DOCKER_REQUIRED=true` |
 
 **Architecture**: the design has its headings, an architecture diagram and an ERD; every part exists and is named in it; a
 backend part keeps at least `ARCHITECTURE_LAYERS_MIN` of entry points, logic and data in folders or projects of their own
@@ -210,8 +212,8 @@ flowchart LR
 | `TRACK_CODE` | all checks | Which checks a track runs |
 | `MIN_COVERAGE` | `0` | Tests fail below this percent |
 | `AIDLC_MIN_STORIES`, `AIDLC_DIAGRAMS` | `5`; `architecture,data-model` | Stories and diagrams needed |
-| `BMAD_REQUIRED`, `README_MIN_WORDS` | `true`, `150` | BMAD needed; length of the README |
-| `IGNORE_FILES_REQUIRED` | `true` | Ignore files are needed to pass; `false` only warns |
+| `BMAD_REQUIRED`, `README_MIN_WORDS` | `true`, `150` | The BMAD item needs an install; length of the README |
+| `IGNORE_FILES_REQUIRED` | `true` | The documents item needs ignore files; `false` only warns |
 | `GITIGNORE_MUST_COVER`, `DOCKERIGNORE_MUST_COVER`, `AI_TOOL_DIRS` | see the file | What ignore files must cover |
 | `API_DOCS_STACKS` | backend stacks | Who must commit an OpenAPI document |
 | `SECURITY_TOOLS`, `TRIVY_SEVERITY` | all three; `HIGH,CRITICAL` | Security tools and what fails |
@@ -229,7 +231,13 @@ One FastAPI process answers, reads in the background and serves the built React 
 |---|---|---|
 | Pages | React 19, strict TypeScript. Each page is its own bundle with its own CSS. Numbers, words and lists come from the API | `codes/frontend/src/modules/` |
 | First load | `index.html` knows what each page needs, so its code, styles and answers are asked for at once | `build/page-links.ts`, `public/theme.js` |
-| Loading | A page there within 160 ms shows at once. A slower one shows the shape of its own cards first | `src/app/bones.tsx`, `src/components/shapes/`, `src/lib/ink.ts` |
+| Loading | A page there within 140 ms shows at once. A slower one shows the shape of its own cards first | `src/app/bones.tsx`, `src/components/shapes/`, `src/lib/ink.ts` |
+| Changing the page | The menu answers the press; the page follows as a React transition and opens block by block. The browser takes a picture of the window only when a face or a row travels | `src/lib/router.tsx`, `unfold.ts`, `pictures.ts` |
+| Finding one's way | The pages stand in the bar at the top, on a phone in the bar at the foot. The rest is behind Help or Menu, documents included. A trail over the page leads back, and the floating bar lists the parts of a long page | `src/app/shell.tsx`, `menu.tsx`, `trail.tsx`, `dock.tsx` |
+| Tabs and choices | A track marks the choice before the page has changed, and a lens of glass goes there. What a page lets you choose first stands in one bar with the way to the page | `src/components/ui/segments.tsx`, `strip.tsx`, `joined.tsx`, `src/lib/glass.ts` |
+| Colours, glass, type | Every colour, edge, corner and size is a token with a role; a component names the role | `src/styles/tokens.css`, `glass.css`, `callout.css`, `fonts.css` |
+| No styles in the code | A component names a class: `hue-*` for a colour, `pc-*` and `px-*` for a place or a size out of the data, whose number goes there as a variable. Only what follows a pointer or the scrolling is placed by code. Lint refuses a `style` attribute | `src/lib/measured.ts`, `src/styles/hues.css`, `measures.css` |
+| One shape for each answer | The lists of words are in `app/enums.py`, and `make enums` writes them for the pages. The shapes of the answers are in `src/lib/dto/`. `make types` lets the app answer over an invented site and holds each answer against its shape | `src/lib/dto/`, `tests/answer_types.py`, `tools/answers/` |
 | Staying light | What stands below the window is measured and drawn when it comes near. No style looks into the page from its root with `:has()`: one that did had the whole page worked out again at every change | `src/lib/width.ts`, `shuffle.ts`, `dock.ts` |
 | New data | Numbers count, lines bend, and rows, columns and cards slide to their new place. With reduced motion they only change | `src/lib/glide.ts`, `shuffle.ts`, `curve.ts`, `src/components/ui/settle.tsx` |
 | API | English or Bangla, with an ETag: an unchanged page costs a 304 | `app/api.py`, `api_repos.py`, `api_docs.py`, `api_upkeep.py` |
@@ -239,10 +247,23 @@ One FastAPI process answers, reads in the background and serves the built React 
 | Growth | What stood after every commit, what came first, six measured signs | `activity/growth.py` |
 | Code host | Runs, jobs, logs, pull requests and issues | `app/modules/host/` |
 | Reports | 13 tables (`sets/`), nine formats (`files/`), and two drawn reports, one of the group and one of a person (`digests/`) | `app/modules/reports/` |
+| Results and papers | The results of one learner or of many, the question paper and its instructions, in six formats, and the deadline for a calendar | `app/modules/reports/documents/` |
 | API page | The addresses with examples, and files for Postman, Insomnia, Bruno, `.http` and OpenAPI | `app/modules/apidoc/` |
-| Search | One file of people, projects, rules, terms and documents, written again when a source changes | `app/modules/search/`, `make index` |
+| Search | One file of people, projects, rules, terms, documents, files to save, API addresses and settings; the browser looks through it by itself and adds the pages, the reports and the parts of the page on screen. Written again when a source changes | `app/modules/search/`, `make index` |
+| The site as an app | The backend writes the manifest in the language of the page. A small worker keeps the frame of the page only, never an answer: without a network the app says so and shows no old mark | `app/web.py`, `public/sw.js`, `src/app/outage.tsx` |
 
 Python paths are in `codes/backend/`, the others in `codes/frontend/`.
+
+### What it borrows
+
+All of it is served by the app itself; no page asks another site for a script, a style or a font.
+
+| Borrowed | For | Licence | Where |
+|---|---|---|---|
+| Liquid Glass UI 3.4 | The lens on tabs. A copy; the few changed places are named in its first line, and its speed is set in `src/lib/glass.ts` | MIT | `src/vendor/liquid-glass/` |
+| `voice-ring`, `skullet` | The orb on the first page; the light over a loading shape | MIT | `package.json` |
+| Allo, Potro Sans Bangla, MesloLGS Nerd Font | Words, Bangla and code, each cut to the signs it needs | beside each font | `src/fonts/` |
+| Allo, Potro Sans Bangla, and Geist for signs they lack | The PDF, the web page and the pictures the server writes | OFL | `codes/backend/resources/fonts/` |
 
 ### What it looks for
 
@@ -301,7 +322,8 @@ At the limit the reader stops, and goes on when the hour is over.
 
 Settings are read once from the environment, and a wrong value falls back to the default: `app/settings.py`,
 `docker/.env.example`. `make up` and `make api` copy that file to `docker/.env`, which git ignores. The container has a
-read-only root, no rights, 192 MB, half a CPU and 64 processes. The volume holds copies only: marks are in git.
+read-only root, no rights, 192 MB, half a CPU and 64 processes. `make dev` starts two others from the same Dockerfile, with caps of
+their own: the backend, and Vite in front of it. The code is mounted read-only. The volume holds copies only: marks are in git.
 
 ### Patterns
 
@@ -342,7 +364,7 @@ A scoreboard row, with invented values:
 | Person | Project | Stack | Result | Lint | Tests | Vulns | Docker | Marks | Band |
 |---|---|---|---|---|---|---|---|---|---|
 | Learner Two | project-3 | go | ✅ passed | ✅ 10 | ✅ 20 | 🟡 5/10 | ✅ 5 | 90/100 | Excellent |
-| Learner One | project-1 | php, vue | ❌ needs BMAD, Lint, Unit tests | 🟡 6.7/10 | 🟡 10/20 | ✅ 10 | n/a | 71.7/100 | Good |
+| Learner One | project-1 | php, vue | ❌ needs 60% of the marks | 🟡 6.7/10 | 🟡 10/20 | ✅ 10 | n/a | 51.7/100 | Fair |
 
 ## Project structure
 
@@ -356,8 +378,8 @@ scripts/                 the checker, below
 starter/                 what learners copy: guide, rules, document templates, AI-DLC rules, ignore files
 codes/backend/           app/, resources/ (words, YAML, fonts), tests/, main.py
 codes/frontend/          src/modules/ (pages), src/components/, src/styles/, build/, public/
-docker/                  Dockerfile, docker-compose.yml, .env.example
-tools/lint/              ESLint and knip, never in the image
+docker/                  Dockerfile, docker-compose.yml, docker-compose.dev.yml, .env.example
+tools/lint/              ESLint with SonarLint's rules, Ruff and knip, never in the image
 docs/                    the earlier static site, on GitHub Pages: plain JavaScript, no build
 trainer-reports/         the trainer's pages, written by summary.py; index.html at the root is their home
 aidlc-docs/<change>/     requirements, plan and verification of each change

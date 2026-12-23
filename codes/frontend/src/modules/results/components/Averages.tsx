@@ -4,7 +4,8 @@ import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { Segments } from '@/components/ui/segments'
 import type { Module, Waiting } from '@/lib/dto'
-import { byWeek, EVERY, isJoined, MISSING, type Missing } from '@/lib/joined'
+import { MISSING, type Missing } from '@/lib/enums.generated'
+import { byWeek, EVERY, isJoined } from '@/lib/joined'
 import { average, markOf, meanOf, weighed } from '@/lib/results'
 import { moduleIcon } from '@/lib/signs'
 import { useWords } from '@/lib/words'
@@ -67,29 +68,29 @@ function meanIn(module: Module, { key, learners }: Module, missing: Missing): { 
 }
 
 export function Averages({ module, modules, all, waiting, missing, onMissing, onPick }: AveragesProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const others = [...modules].filter(one => one.key !== module.key && one.learners.length).sort(byWeek)
   if (!others.length && !waiting.length) return null
   const lineOf = (one: Module): Line => {
     const { mean, people } = meanIn(module, one, missing)
-    return { key: one.key, title: one.title, tip: t('average.of', { n: people }), mean, opens: true }
+    return { key: one.key, title: one.title, tip: translate('average.of', { n: people }), mean, opens: true }
   }
-  const together = all ?? { ...module, key: EVERY, title: t('modules.all') }
+  const together = all ?? { ...module, key: EVERY, title: translate('modules.all') }
   const handedIn = others.reduce((sum, one) => sum + one.learners.length, 0)
   const isPartly = isJoined(module) && handedIn < module.learners.length * module.scoring.items.length
   return (
     <>
-      <ul className="averages" aria-label={t('average.modules')}>
+      <ul className="averages" aria-label={translate('average.modules')}>
         {others.map(one => (
           <Row key={one.key} line={lineOf(one)} onPick={onPick} />
         ))}
         {waiting.map(one => (
           <li key={one.key} className="waits">
-            <p data-tip={t('module.waits', { n: one.people })} data-testid={`average-${one.key}`}>
+            <p data-tip={translate('module.waits', { n: one.people })} data-testid={`average-${one.key}`}>
               <Icon name={moduleIcon(one.key)} />
               <b>{one.title}</b>
               <Icon name="clock" />
-              <small>{t('module.waits.n', { n: one.people })}</small>
+              <small>{translate('module.waits.n', { n: one.people })}</small>
             </p>
           </li>
         ))}
@@ -97,13 +98,13 @@ export function Averages({ module, modules, all, waiting, missing, onMissing, on
       </ul>
       {isPartly && (
         <div className="averages-missing">
-          <span>{t('missing')}</span>
+          <span>{translate('missing')}</span>
           <Segments
-            label={t('missing')}
+            label={translate('missing')}
             testid="average-missing"
             value={missing}
             onPick={onMissing}
-            options={MISSING.map(value => ({ value, label: t(`missing.${value}`), icon: value === 'out' ? 's-na' : 's-fail' }))}
+            options={MISSING.map(value => ({ value, label: translate(`missing.${value}`), icon: value === 'out' ? 's-na' : 's-fail' }))}
           />
         </div>
       )}

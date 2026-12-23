@@ -1,23 +1,16 @@
 // Whether the server is down. A failed read only raises the question; /api/health answers it, twice, before the page is covered.
+import { announcer } from '@/lib/store'
 import { useSyncExternalStore } from 'react'
-import { SITE_PART, type SitePart } from '@/lib/enums.generated'
+import type { HealthCheck } from '@/lib/dto'
+import { SITE_PART } from '@/lib/enums.generated'
 
-export interface Check {
-  part: SitePart
-  needed: boolean
-  up: boolean
-  /** how long it took to answer */
-  ms: number
-  /** a version, a size, a driver or the kind of an error */
-  said: string
-}
 export interface Health {
   /** something answered, whatever it said */
   answered: boolean
   /** the device itself has no network */
   offline: boolean
   ok: boolean
-  checks: readonly Check[]
+  checks: readonly HealthCheck[]
 }
 export interface Outage {
   since: number
@@ -27,7 +20,7 @@ const PATIENCE_MS = 4000
 const SECOND_LOOK_MS = 1200
 const silent = (): Health => ({ answered: false, offline: !navigator.onLine, ok: false, checks: [] })
 
-const isCheck = (value: unknown): value is Check =>
+const isCheck = (value: unknown): value is HealthCheck =>
   typeof value === 'object' && value !== null && 'part' in value && 'up' in value && SITE_PART.some(part => part === value.part)
 
 export async function askHealth(): Promise<Health> {
@@ -43,7 +36,7 @@ export async function askHealth(): Promise<Health> {
 
 let outage: Outage | null = null
 let asking: Promise<boolean> | null = null
-const watchers = new Set<() => void>()
+const changes = announcer()
 
 async function decide(): Promise<boolean> {
   const since = Date.now()
@@ -54,7 +47,7 @@ async function decide(): Promise<boolean> {
   const health = await askHealth()
   if (health.ok) return false
   outage = { since, health }
-  for (const tell of watchers) tell()
+  changes.tell()
   return true
 }
 
@@ -67,11 +60,4 @@ export function suspect(): Promise<boolean> {
   return asking
 }
 
-export const useOutage = (): Outage | null =>
-  useSyncExternalStore(
-    tell => {
-      watchers.add(tell)
-      return () => watchers.delete(tell)
-    },
-    () => outage,
-  )
+export const useOutage = (): Outage | null => useSyncExternalStore(changes.watch, () => outage)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, fields, is_dataclass
-from typing import Any
+from typing import Any, Final
 
 from app.enums import DigestName, Picture
 
@@ -68,3 +68,13 @@ def plain(value: object) -> Any:
         held = ((field.name, getattr(value, field.name), field.default) for field in fields(value))
         return {name: plain(one) for name, one, usual in held if one != usual}
     return [plain(one) for one in value] if isinstance(value, tuple) else value
+
+
+HALVES: Final = frozenset({Picture.DIALS, Picture.COLUMNS, Picture.TILES, Picture.HOLDERS})
+FEW: Final = 14
+"""Columns of a chart that still fit on half a page."""
+
+
+def is_half(part: Part) -> bool:
+    """Whether a part needs only half the width, so two of them stand beside each other."""
+    return part.picture in HALVES and (part.picture is not Picture.COLUMNS or len(part.marks) <= FEW)

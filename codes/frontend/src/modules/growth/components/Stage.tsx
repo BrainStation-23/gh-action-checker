@@ -34,7 +34,7 @@ function useFilm(grown: Grown, sha: string | null): Film {
 }
 
 /** The commit the reader rests on is in the address; the last one is what the page shows anyway. */
-function useKept(grown: Grown, at: number, plays: boolean): void {
+function useKept(grown: Grown, stepIndex: number, plays: boolean): void {
   const first = useRef(true)
   useEffect(() => {
     if (first.current || plays) {
@@ -43,17 +43,17 @@ function useKept(grown: Grown, at: number, plays: boolean): void {
     }
     const timer = window.setTimeout(() => {
       const query = new URLSearchParams(location.search)
-      const sha = at === grown.steps.length - 1 ? null : shortSha(grown.steps[at]?.sha ?? '')
+      const sha = stepIndex === grown.steps.length - 1 ? null : shortSha(grown.steps[stepIndex]?.sha ?? '')
       if ((query.get('at') ?? null) !== sha) go(withQuery('/growth', query, { at: sha }), { replace: true, keepScroll: true })
     }, KEEP_MS)
     return () => {
       window.clearTimeout(timer)
     }
-  }, [grown, at, plays])
+  }, [grown, stepIndex, plays])
 }
 
 export function StageHead({ learner, facts, children }: { learner: Learner; facts?: ReactNode; children?: ReactNode }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const module = moduleKeyOf(learner.id)
   const toResults = (filter: Record<string, string>) => withQuery('/results', new URLSearchParams(), { module, ...filter })
   return (
@@ -70,7 +70,7 @@ export function StageHead({ learner, facts, children }: { learner: Learner; fact
         {children}
         <Link className="btn plain" href={`/learner/${learner.id}`} data-testid="grow-open">
           <Icon name="results" />
-          <span>{t('grow.open')}</span>
+          <span>{translate('grow.open')}</span>
         </Link>
       </div>
     </header>
@@ -78,13 +78,13 @@ export function StageHead({ learner, facts, children }: { learner: Learner; fact
 }
 
 export function Stage({ learner, grown, sha, onBranch }: StageProps) {
-  const { t, full, date } = useWords()
+  const { translate, full, date } = useWords()
   const film = useFilm(grown, sha)
-  const at = useSyncExternalStore(film.watch, film.step)
+  const stepIndex = useSyncExternalStore(film.watch, film.step)
   const plays = useSyncExternalStore(film.watch, film.isPlaying)
   const [hidden, setHidden] = useState<ReadonlySet<FileKind>>(new Set())
-  useKept(grown, at, plays)
-  const [first, last, step] = [grown.steps[0], grown.steps.at(-1), grown.steps[at]]
+  useKept(grown, stepIndex, plays)
+  const [first, last, step] = [grown.steps[0], grown.steps.at(-1), grown.steps[stepIndex]]
   if (!first || !last || !step) return null
   const days = [...new Set([first.at, last.at].map(one => date(one.slice(0, 10), 'short')))]
   const flip = (kind: FileKind) => {
@@ -98,10 +98,10 @@ export function Stage({ learner, grown, sha, onBranch }: StageProps) {
         learner={learner}
         facts={
           <>
-            <span>{t('act.commits.n', { n: grown.steps.length + grown.skipped })}</span>
-            <span>{days.length > 1 ? t('grow.from', { a: days[0] ?? '', b: days[1] ?? '' }) : days[0]}</span>
-            {grown.skipped > 0 && <span>{t('grow.skipped', { count: full(grown.skipped) })}</span>}
-            {grown.checked === null && grown.branches.some(one => one.checked) && <span>{t('grow.other')}</span>}
+            <span>{translate('act.commits.n', { n: grown.steps.length + grown.skipped })}</span>
+            <span>{days.length > 1 ? translate('grow.from', { a: days[0] ?? '', b: days[1] ?? '' }) : days[0]}</span>
+            {grown.skipped > 0 && <span>{translate('grow.skipped', { count: full(grown.skipped) })}</span>}
+            {grown.checked === null && grown.branches.some(one => one.checked) && <span>{translate('grow.other')}</span>}
           </>
         }
       >
@@ -109,8 +109,8 @@ export function Stage({ learner, grown, sha, onBranch }: StageProps) {
       </StageHead>
       <Numbers step={step} hidden={hidden} onHide={flip} />
       <div className="grow-picture">
-        <Tank grown={grown} film={film} at={at} hidden={hidden} />
-        <Player grown={grown} film={film} at={at} />
+        <Tank grown={grown} film={film} stepIndex={stepIndex} hidden={hidden} />
+        <Player grown={grown} film={film} stepIndex={stepIndex} />
       </div>
       <CommitCard grown={grown} step={step} href={`/learner/${learner.id}?tab=commits&commit=${step.sha}`} />
       <Firsts grown={grown} film={film} />

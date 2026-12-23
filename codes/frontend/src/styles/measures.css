@@ -1,0 +1,42 @@
+/* Numbers of the data as places and sizes; lib/measured.ts hands them over. `pc` counts in percent, `px` in pixels.
+   `:root` in front lets them win over the plain rule of the part that wears them. */
+:root .pc-left {
+  left: calc(var(--left) * 1%);
+}
+:root .pc-top {
+  top: calc(var(--top) * 1%);
+}
+:root .pc-low {
+  bottom: calc(var(--foot) * 1%);
+}
+:root .pc-wide {
+  width: calc(var(--breadth) * 1%);
+}
+:root .pc-tall {
+  height: calc(var(--tall) * 1%);
+}
+:root .px-left {
+  left: calc(var(--left) * 1px);
+}
+:root .px-top {
+  top: calc(var(--top) * 1px);
+}
+:root .px-wide {
+  width: calc(var(--breadth) * 1px);
+}
+:root .px-tall {
+  height: calc(var(--tall) * 1px);
+}
+:root .px-at {
+  translate: calc(var(--x) * 1px) calc(var(--y) * 1px);
+}
+/* a bar of its full length, drawn as long as its share */
+:root .as-wide {
+  scale: var(--v) 1;
+}
+:root .grows {
+  flex-grow: var(--grow);
+}
+:root .pc-long {
+  flex-basis: calc(var(--long) * 1%);
+}

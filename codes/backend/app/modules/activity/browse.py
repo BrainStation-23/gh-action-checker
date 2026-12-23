@@ -62,8 +62,8 @@ def _records(text: str, cells: int) -> Iterator[list[str]]:
 
 
 def _commit(cells: list[str]) -> Json:
-    sha, parents, name, at, message = cells
-    return {"sha": sha, "message": message.strip(), "parents": len(parents.split()), "name": name, "login": "", "at": at}
+    sha, parents, name, written, message = cells
+    return {"sha": sha, "message": message.strip(), "parents": len(parents.split()), "name": name, "login": "", "at": written}
 
 
 def refs(copy: GitCopy, _: Asking) -> Json:
@@ -76,14 +76,14 @@ def refs(copy: GitCopy, _: Asking) -> Json:
     return {
         "main": main,
         "branches": [_branch(copy, name, sha, base) for name, sha in list(heads.items())[:MOST_REFS]],
-        "tags": [{"name": name, "sha": inner or sha, "at": at} for name, sha, at, inner in tags],
+        "tags": [{"name": name, "sha": inner or sha, "at": written} for name, sha, written, inner in tags],
     }
 
 
 def _branch(copy: GitCopy, name: str, sha: str, base: str) -> Json:
     behind, _, ahead = copy.run("rev-list", "--left-right", "--count", f"{base}...{sha}").strip().partition("\t")
-    at, who = copy.run("log", "-1", f"--format=%cI{CELL}%an", sha).strip().split(CELL)
-    return {"name": name, "sha": sha, "ahead": int(ahead), "behind": int(behind), "at": at, "by": who}
+    written, who = copy.run("log", "-1", f"--format=%cI{CELL}%an", sha).strip().split(CELL)
+    return {"name": name, "sha": sha, "ahead": int(ahead), "behind": int(behind), "at": written, "by": who}
 
 
 def tree(copy: GitCopy, asked: Asking) -> Json:
@@ -102,9 +102,9 @@ def latest(copy: GitCopy, asked: Asking) -> Json:
     entries: dict[str, Json] = {}
     for record in found.split(RECORD)[1:]:
         head, _, paths = record.partition("\n")
-        commit, name, at, title = head.split(CELL)
+        commit, name, written, title = head.split(CELL)
         for path in filter(None, paths.split("\n")):
-            entries.setdefault(path[start:].partition("/")[0], {"sha": commit, "name": name, "at": at, "title": title})
+            entries.setdefault(path[start:].partition("/")[0], {"sha": commit, "name": name, "at": written, "title": title})
     return {"entries": entries}
 
 
@@ -176,8 +176,8 @@ def graph(copy: GitCopy, _: Asking) -> Json:
     """The newest commits of every branch with their parents, for the drawing of branches and merges."""
     found = copy.run("log", "--branches", "--tags", "--topo-order", "--decorate=short", f"--max-count={GRAPH}", f"--format={SHORT}")
     rows = [
-        {"sha": sha, "parents": parents.split(), "name": name, "at": at, "title": title, "refs": [one.strip() for one in names.split(",") if one.strip()]}
-        for sha, parents, name, at, title, names in _records(found, 6)
+        {"sha": sha, "parents": parents.split(), "name": name, "at": written, "title": title, "refs": [one.strip() for one in names.split(",") if one.strip()]}
+        for sha, parents, name, written, title, names in _records(found, 6)
     ]
     return {"commits": rows, "cut": len(rows) == GRAPH}
 
@@ -209,7 +209,7 @@ def search(copy: GitCopy, asked: Asking) -> Json:
         raise BadQuestion("q")
     found = copy.first(MOST_PATCHES, "grep", "-I", "-i", "-n", "-z", "-F", "-m", "20", "-e", asked.find, _sha(copy, asked.ref))
     rows = [row.split("\0", 2) for row in found.split("\n") if row.count("\0") >= 2]
-    lines = [[path.partition(":")[2], int(at), line[:LINE]] for path, at, line in rows[:MOST_FOUND] if at.isdigit()]
+    lines = [[path.partition(":")[2], int(line_number), line[:LINE]] for path, line_number, line in rows[:MOST_FOUND] if line_number.isdigit()]
     return {"lines": lines, "cut": len(rows) > MOST_FOUND}
 
 

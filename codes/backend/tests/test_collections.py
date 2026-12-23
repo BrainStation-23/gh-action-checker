@@ -10,11 +10,10 @@ import zipfile
 from typing import Any, Final
 
 import yaml
-from api_examples import METHODS, send
-from little_site import little_site
-
+from api_examples import send
 from app.contracts import Json
-from app.enums import CollectionName, Lang
+from app.enums import CollectionName, HttpMethod, Lang
+from little_site import little_site
 
 VARIABLE: Final = re.compile(r"\{\{\s*(?:_\.)?(\w+)\s*\}\}")
 LEFT: Final = re.compile(r"(?<!\{)\{\w+\}(?!\})")
@@ -33,7 +32,7 @@ class FilesTest(unittest.TestCase):
             cls.server = send(app, "get", "/api/collections/postman-server", {}).body
         cls.replies = asked
         cls.doc = json.loads(asked[CollectionName.OPENAPI_JSON, Lang.EN].body)
-        cls.asks = [(method.upper(), path) for path, methods in cls.doc["paths"].items() for method in methods if method in METHODS]
+        cls.asks = [(method.upper(), path) for path, methods in cls.doc["paths"].items() for method in methods if method.upper() in HttpMethod]
 
     def body(self, name: CollectionName, lang: Lang = Lang.EN) -> bytes:
         return self.replies[name, lang].body

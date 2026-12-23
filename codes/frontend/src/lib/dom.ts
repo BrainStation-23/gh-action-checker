@@ -89,7 +89,7 @@ export function useStuck<Bar extends HTMLElement>(moves = '') {
 export function useMiddle<Track extends HTMLElement>(open: string) {
   const track = useRef<Track>(null)
   useEffect(() => {
-    const here = track.current?.querySelector<HTMLElement>('[aria-current], [aria-pressed="true"]')
+    const here = track.current?.querySelector<HTMLElement>('[aria-current], [aria-pressed="true"], [aria-checked="true"]')
     if (track.current && here) track.current.scrollLeft = here.offsetLeft - (track.current.clientWidth - here.offsetWidth) / 2
   }, [open])
   return track

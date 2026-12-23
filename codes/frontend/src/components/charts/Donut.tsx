@@ -39,7 +39,7 @@ export function Donut({ parts, center, unit, amount, share }: DonutProps) {
       <ul>
         {list.map(part => (
           <li key={part.key}>
-            <i style={{ '--b': part.hue }} />
+            <i className={part.hue} />
             <span>{part.label}</span>
             <b>
               <Rolling text={amount(part.value)} />

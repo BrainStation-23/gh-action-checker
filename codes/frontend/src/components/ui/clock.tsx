@@ -56,8 +56,8 @@ function Dial({ label, value, count, disabled, testid, onPick }: DialProps) {
       return
     }
     if (!/^\d$/.test(event.key)) return
-    const { text, at } = typed.current
-    const both = Date.now() - at < TYPED_MS ? (text + event.key).slice(-2) : event.key
+    const { text, at: typedAt } = typed.current
+    const both = Date.now() - typedAt < TYPED_MS ? (text + event.key).slice(-2) : event.key
     const next = Number(both) < count ? both : event.key
     typed.current = { text: next, at: Date.now() }
     onPick(Number(next))
@@ -80,16 +80,16 @@ function Dial({ label, value, count, disabled, testid, onPick }: DialProps) {
       onPointerDown={free}
       onKeyDown={press}
     >
-      {Array.from({ length: count }, (_, at) => (
+      {Array.from({ length: count }, (_, index) => (
         <span
-          key={at}
+          key={index}
           aria-hidden="true"
-          data-on={at === value || undefined}
+          data-on={index === value || undefined}
           onClick={() => {
-            onPick(at)
+            onPick(index)
           }}
         >
-          {digits(two(at))}
+          {digits(two(index))}
         </span>
       ))}
     </div>
@@ -105,14 +105,14 @@ interface ClockProps {
   onPick: (time: string) => void
 }
 export function Clock({ label, time, disabled = false, testid, onPick }: ClockProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [hour = 0, minute = 0] = time.split(':').map(Number)
   const shared = { disabled }
   return (
     <div className="clock" role="group" aria-label={label} data-off={disabled || undefined}>
       <Dial
         {...shared}
-        label={t('cal.hour')}
+        label={translate('cal.hour')}
         value={hour}
         count={HOURS}
         testid={`${testid}-hour`}
@@ -123,7 +123,7 @@ export function Clock({ label, time, disabled = false, testid, onPick }: ClockPr
       <i aria-hidden="true">:</i>
       <Dial
         {...shared}
-        label={t('cal.minute')}
+        label={translate('cal.minute')}
         value={minute}
         count={MINUTES}
         testid={`${testid}-minute`}

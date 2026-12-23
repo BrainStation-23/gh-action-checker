@@ -12,22 +12,22 @@ import { useBucketText } from '@/modules/activity/components/Panels'
 import { amountIn, bucketsOf, METRIC_ICON, METRICS, totalOf, type Metric, type Row } from '@/modules/activity/lib/activity'
 
 function TimelineCard({ rows }: { rows: readonly Row[] }) {
-  const { t, short, full, date } = useWords()
+  const { translate, short, full, date } = useWords()
   const text = useBucketText()
   const [metric, setMetric] = useState<Metric>('commits')
   const buckets = bucketsOf(rows.map(row => row.repo))
   const repoOf = (id: string) => rows.find(row => row.learner.id === id)?.repo
   return (
-    <Panel id="when" wide icon="calendar" title={t('act.days')} note={t('act.days.text')}>
+    <Panel id="when" wide icon="calendar" title={translate('act.days')} note={translate('act.days.text')}>
       <Segments
-        label={t('act.show')}
+        label={translate('act.show')}
         testid="activity-metric"
         value={metric}
         onPick={setMetric}
-        options={METRICS.map(value => ({ value, label: t(`act.metric.${value}`), icon: METRIC_ICON[value] }))}
+        options={METRICS.map(value => ({ value, label: translate(`act.metric.${value}`), icon: METRIC_ICON[value] }))}
       />
       <HeatGrid
-        label={t('act.days')}
+        label={translate('act.days')}
         className="people-days"
         rows={rows.map(({ learner }) => ({
           key: learner.id,
@@ -44,7 +44,7 @@ function TimelineCard({ rows }: { rows: readonly Row[] }) {
           const [repo, bucket] = [repoOf(id), buckets.find(one => one.key === key)]
           return repo && bucket ? amountIn(repo.days, bucket, metric) : 0
         }}
-        says={value => t(`act.${metric}.n`, { n: value, count: full(value) })}
+        says={value => translate(`act.${metric}.n`, { n: value, count: full(value) })}
         mark={short}
         end={id => {
           const repo = repoOf(id)

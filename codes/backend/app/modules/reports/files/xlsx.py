@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Any, Final
 
-from app.enums import ColumnKind, ColumnTotal
+from app.enums import ColumnKind, ColumnTotal, Lang
 from app.modules.reports.columns import NUMBERS, TIMES, Column, Row
 from app.modules.reports.draw import OFFICE_FONT
 from app.modules.reports.draw.paint import color, hexed, soft
@@ -22,11 +22,13 @@ BAR: Final = f"#{hexed(soft(color('chart-4'), 0.4))}"
 WIDEST: Final = 46
 FIRST: Final = 4
 """The rows above the table: its title, what it holds, its filters, a gap."""
+MONTHS: Final = {Lang.EN: "[$-409]", Lang.BN: "[$-845]"}
+"""The language the months are named in, whatever the machine speaks."""
 FORMATS: Final = {
     ColumnKind.NUMBER: "#,##0.##",
     ColumnKind.PERCENT: "0.0%",
-    ColumnKind.DAY: "yyyy-mm-dd",
-    ColumnKind.MOMENT: "yyyy-mm-dd hh:mm",
+    ColumnKind.DAY: "d mmm yyyy",
+    ColumnKind.MOMENT: "d mmm yyyy, hh:mm",
 }
 
 
@@ -59,23 +61,30 @@ def _tinted(book: Any, sheet: Sheet, column: Column, row: Row) -> Any:
     return book.add_format({**FONT, **RULE, "bg_color": f"#{hexed(soft(color(hue), 0.2))}", "font_color": f"#{hexed(color(f'{hue}-ink'))}", "bold": True})
 
 
+def _column(book: Any, page: Any, sheet: Sheet, index: int, column: Column) -> dict[str, Any]:
+    """Writes the values of one column, and says how its head and its total look."""
+    side = "right" if column.kind in NUMBERS else "left"
+    form = book.add_format({**FONT, **RULE, "num_format": f"{MONTHS[sheet.lang] if column.kind in TIMES else ''}{FORMATS.get(column.kind, '@')}", "text_wrap": column.kind not in NUMBERS | TIMES, "bold": column.key == "learner", "align": side})
+    page.set_column(index, index, _width(sheet, column), form)
+    head = book.add_format({**FONT, "bold": True, "text_wrap": True, "bg_color": SUNK, "align": side})
+    total = {ColumnTotal.SUM: "sum", ColumnTotal.MEAN: "average"}.get(column.total)
+    for line, row in enumerate(sheet.rows, FIRST + 1):
+        value = _value(sheet, column, row)
+        if value is not None:
+            page.write(line, index, value, _tinted(book, sheet, column, row) or form)
+    told = {"header": sheet.head(column.key), "format": form, "header_format": head}
+    return {**told, "total_function": total, "total_value": _total(sheet, column)} if total else told
+
+
 def _table(book: Any, sheet: Sheet) -> None:
     page = book.add_worksheet(sheet.title[:31])
     page.hide_gridlines(2)
-    page.write_string(0, 0, sheet.title, book.add_format({**FONT, "font_size": 18, "bold": True}))
+    page.write_string(0, 0, sheet.title, book.add_format({**FONT, "font_size": 20, "bold": True}))
     page.write_string(1, 0, sheet.about, book.add_format({**FONT, "font_color": SOFT}))
     page.write_string(2, 0, " · ".join(f"{name}: {value}" for name, value in sheet.filters()), book.add_format({**FONT, "font_color": SOFT}))
-    columns = []
-    for at, column in enumerate(sheet.table.columns):
-        form = book.add_format({**FONT, **RULE, "num_format": FORMATS.get(column.kind, "@"), "text_wrap": column.kind not in NUMBERS, "bold": column.key == "learner", "align": "right" if column.kind in NUMBERS else "left"})
-        page.set_column(at, at, _width(sheet, column), form)
-        head = book.add_format({**FONT, "bold": True, "text_wrap": True, "bg_color": SUNK, "align": "right" if column.kind in NUMBERS else "left"})
-        total = {ColumnTotal.SUM: "sum", ColumnTotal.MEAN: "average"}.get(column.total)
-        columns.append({"header": sheet.head(column.key), "format": form, "header_format": head, **({"total_function": total, "total_value": _total(sheet, column)} if total else {})})
-        for line, row in enumerate(sheet.rows, FIRST + 1):
-            value = _value(sheet, column, row)
-            if value is not None:
-                page.write(line, at, value, _tinted(book, sheet, column, row) or form)
+    columns = [_column(book, page, sheet, index, column) for index, column in enumerate(sheet.table.columns)]
+    for line, high in enumerate((30, 18, 18, 8)):
+        page.set_row(line, high, book.add_format(FONT))
     if not columns[0].get("total_function"):
         columns[0]["total_string"] = sheet.say("total")
     page.add_table(
@@ -86,10 +95,10 @@ def _table(book: Any, sheet: Sheet) -> None:
     page.set_paper(9)
     page.fit_to_pages(1, 0)
     page.repeat_rows(FIRST)
-    for at, column in enumerate(sheet.table.columns):
+    for index, column in enumerate(sheet.table.columns):
         if column.kind in NUMBERS and sheet.rows:
             bar = {"type": "data_bar", "bar_color": BAR, "bar_solid": True, "bar_border_color": BAR, "min_type": "num", "min_value": 0}
-            page.conditional_format(FIRST + 1, at, FIRST + len(sheet.rows), at, bar)
+            page.conditional_format(FIRST + 1, index, FIRST + len(sheet.rows), index, bar)
 
 
 def _painted(sheet: Sheet, key: str, labels: Sequence[str], hue: str) -> dict[str, Any]:
@@ -109,7 +118,7 @@ def _counts(book: Any, sheet: Sheet) -> None:
     page.set_column(0, 0, 38)
     page.set_column(1, 1, 10)
     line = 0
-    for at, (key, counts) in enumerate(sheet.counts.items()):
+    for index, (key, counts) in enumerate(sheet.counts.items()):
         page.write_string(line, 0, sheet.head(key), bold)
         page.write_string(line, 1, sheet.say("rep.rows"), bold)
         for step, (label, count) in enumerate(counts, 1):
@@ -117,13 +126,13 @@ def _counts(book: Any, sheet: Sheet) -> None:
             page.write_number(line + step, 1, count, plain)
         chart = book.add_chart({"type": "bar"})
         where = [name, line + 1, 0, line + len(counts), 0], [name, line + 1, 1, line + len(counts), 1]
-        chart.add_series({"categories": where[0], "values": where[1], **_painted(sheet, key, [label for label, _ in counts], GRAPHS[at % len(GRAPHS)]), "gap": 45, "data_labels": {"value": True, "font": {"name": OFFICE_FONT}}})
+        chart.add_series({"categories": where[0], "values": where[1], **_painted(sheet, key, [label for label, _ in counts], GRAPHS[index % len(GRAPHS)]), "gap": 45, "data_labels": {"value": True, "font": {"name": OFFICE_FONT}}})
         chart.set_title({"name": sheet.head(key), "overlay": False, "name_font": {"name": OFFICE_FONT, "size": 12}})
         chart.set_legend({"none": True})
         chart.set_y_axis({"reverse": True, "num_font": {"name": OFFICE_FONT}, "line": {"none": True}})
         chart.set_x_axis({"visible": False, "major_gridlines": {"visible": False}})
         chart.set_size({"width": 520, "height": 90 + 26 * len(counts)})
-        page.insert_chart(sum(max(len(one) + 3, 6 + len(one) * 26 // 18) for one in list(sheet.counts.values())[:at]), 3, chart)
+        page.insert_chart(sum(max(len(one) + 3, 6 + len(one) * 26 // 18) for one in list(sheet.counts.values())[:index]), 3, chart)
         line += max(len(counts) + 3, 6 + len(counts) * 26 // 18)
 
 

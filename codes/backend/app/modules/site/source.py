@@ -281,7 +281,7 @@ class Source:
         if not faults:
             return []
         texts = self._texts(lang)
-        whys = [f"{texts.get(f'fault.{fault.kind}', '')} {texts.get(f'fault.{fault.instead}', '')}".strip().replace("{n}", numerals(lang, str(fault.at))) for fault in faults]
+        whys = [f"{texts.get(f'fault.{fault.kind}', '')} {texts.get(f'fault.{fault.instead}', '')}".strip().replace("{n}", numerals(lang, str(fault.position))) for fault in faults]
         return [{"path": fault.place, "why": why} for fault, why in zip(faults, whys, strict=True)]
 
     def _counts(self) -> Json:

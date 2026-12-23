@@ -1,5 +1,37 @@
 // Written by `make enums` from codes/backend/app/enums.py. Do not edit.
 
+/** how an address of the API is asked */
+export const HTTP_METHOD = ['GET', 'POST'] as const
+export type HttpMethod = (typeof HTTP_METHOD)[number]
+
+/** where an address takes a value */
+export const PARAM_PLACE = ['path', 'query', 'header'] as const
+export type ParamPlace = (typeof PARAM_PLACE)[number]
+
+/** an API of a code host that the app can read */
+export const HOST_KIND = ['github', 'gitlab'] as const
+export type HostKind = (typeof HOST_KIND)[number]
+
+/** a page of the code host that the site links to */
+export const HOST_LINK = ['repo', 'commit', 'file', 'folder', 'pull', 'run'] as const
+export type HostLink = (typeof HOST_LINK)[number]
+
+/** what a check that passed in part earns */
+export const PART_SHARE = ['ratio', 'half', 'none'] as const
+export type PartShare = (typeof PART_SHARE)[number]
+
+/** a list of the guide's rules */
+export const RULE_KEY = ['must', 'must_not', 'should', 'should_not', 'good', 'yours'] as const
+export type RuleKey = (typeof RULE_KEY)[number]
+
+/** what a repo is worked on with */
+export const USE_KIND = ['assistant', 'method', 'model', 'language'] as const
+export type UseKind = (typeof USE_KIND)[number]
+
+/** where a setting is written, the one that wins first */
+export const SETTING_LAYER = ['learner', 'module', 'repo', 'conf'] as const
+export type SettingLayer = (typeof SETTING_LAYER)[number]
+
 /** a language of the pages */
 export const LANG = ['en', 'bn'] as const
 export type Lang = (typeof LANG)[number]
@@ -40,6 +72,9 @@ export const SEARCH_GROUP = [
   'stacks',
   'terms',
   'documents',
+  'files',
+  'addresses',
+  'settings',
 ] as const
 export type SearchGroup = (typeof SEARCH_GROUP)[number]
 
@@ -229,6 +264,18 @@ export type Period = (typeof PERIOD)[number]
 /** a file a report can be saved as */
 export const EXPORT_FORMAT = ['xlsx', 'pdf', 'md', 'csv', 'json', 'html', 'docx', 'tsv', 'yaml'] as const
 export type ExportFormat = (typeof EXPORT_FORMAT)[number]
+
+/** what can be saved from the results and the question paper */
+export const DOCUMENT_NAME = ['results', 'questions', 'instructions'] as const
+export type DocumentName = (typeof DOCUMENT_NAME)[number]
+
+/** a file one of these can be saved as */
+export const DOCUMENT_FORMAT = ['pdf', 'docx', 'xlsx', 'html', 'md', 'txt'] as const
+export type DocumentFormat = (typeof DOCUMENT_FORMAT)[number]
+
+/** what the overall average does with a module somebody did not hand in */
+export const MISSING = ['out', 'zero'] as const
+export type Missing = (typeof MISSING)[number]
 
 /** how many rows of a report come at once */
 export const PAGE_SIZE = ['10', '25', '50', '100'] as const

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field
 from typing import Final, Self
 
@@ -72,10 +72,8 @@ class Question:
                 self.find = " ".join(value.casefold().split())
             case "is":
                 self.picked.setdefault(self._known(table, key, facet=True), set()).add(value)
-            case "min":
-                self.least[self._known(table, key)] = _number(value)
-            case "max":
-                self.most[self._known(table, key)] = _number(value)
+            case "min" | "max":
+                (self.least if part == "min" else self.most)[self._known(table, key)] = _number(value)
             case "from":
                 self.since = _time(value, "00:00")
             case "to":
@@ -135,6 +133,11 @@ class Found:
     numbers: dict[str, list[float]]
     """The values of each number, as if nothing was asked of that one."""
 
+    def measure(self, row: Row, outside: Collection[str]) -> None:
+        for key in outside or self.numbers:
+            if isinstance(value := row.get(key), int | float):
+                self.numbers[key].append(value)
+
 
 def _said(table: Table, row: Row) -> str:
     texts = (
@@ -158,9 +161,9 @@ def _timely(when: Column | None, question: Question, row: Row) -> bool:
     """By the clock of whoever wrote the row, which is the time the page shows."""
     if not when or not (question.since or question.until):
         return True
-    at = str(row.get(when.key) or "")
-    moment = at[:16] if "T" in at else f"{at}T00:00"
-    return bool(at) and moment >= question.since and (not question.until or moment <= question.until)
+    written = str(row.get(when.key) or "")
+    moment = written[:16] if "T" in written else f"{written}T00:00"
+    return bool(written) and moment >= question.since and (not question.until or moment <= question.until)
 
 
 def _outside(question: Question, row: Row) -> set[str]:
@@ -173,30 +176,37 @@ def _outside(question: Question, row: Row) -> set[str]:
     return {key for key in {*question.least, *question.most} if not fits(key)}
 
 
+def _missed(question: Question, row: Row) -> list[str]:
+    """The picked choices this row does not have."""
+    return [key for key, wanted in question.picked.items() if wanted.isdisjoint(values_of(row.get(key)))]
+
+
+def _count(found: Found, table: Table, question: Question, row: Row, outside: Collection[str]) -> None:
+    """A row that is out by one choice still counts for that choice, so its other answers show what they would bring."""
+    missed, timely = _missed(question, row), _timely(table.when, question, row)
+    if not missed and timely:
+        found.measure(row, outside)
+    if outside:
+        return
+    if not missed:
+        found.days[_day(table.when, row)] += 1
+    if not timely:
+        return
+    if not missed:
+        found.rows.append(row)
+    if len(missed) <= 1:
+        for key in missed or found.facets:
+            found.facets[key].update(values_of(row.get(key)))
+
+
 def find(table: Table, question: Question) -> Found:
     choices = [column.key for column in table.columns if column.kind is ColumnKind.CHOICE and column.facet]
     numbers = [column.key for column in table.columns if column.kind in NUMBERS]
     found = Found([], {key: Counter() for key in choices}, Counter(), {key: [] for key in numbers})
     for row in table.rows:
         outside = _outside(question, row)
-        if len(outside) > 1 or not _reads(table, question, row):
-            continue
-        missed = [key for key, wanted in question.picked.items() if wanted.isdisjoint(values_of(row.get(key)))]
-        if not missed and _timely(table.when, question, row):
-            for key in outside or numbers:
-                if isinstance(value := row.get(key), int | float):
-                    found.numbers[key].append(value)
-        if outside:
-            continue
-        if not missed:
-            found.days[_day(table.when, row)] += 1
-        if not _timely(table.when, question, row):
-            continue
-        if not missed:
-            found.rows.append(row)
-        open_choices = choices if not missed else missed if len(missed) == 1 else []
-        for key in open_choices:
-            found.facets[key].update(values_of(row.get(key)))
+        if len(outside) <= 1 and _reads(table, question, row):
+            _count(found, table, question, row, outside)
     del found.days[""]
     found.rows = _sorted(table, question.sort, found.rows)
     return found
@@ -209,7 +219,7 @@ def _sorted(table: Table, sort: str, rows: list[Row]) -> list[Row]:
     key = column.key
     known = [row for row in rows if row.get(key) not in (None, [])]
     empty = [row for row in rows if row.get(key) in (None, [])]
-    order = {value: at for at, value in enumerate(table.labels.get(key, {}))}
+    order = {value: index for index, value in enumerate(table.labels.get(key, {}))}
     named = key in {"learner", "language", "tool", "stack", "assistant", "method"} or not order
 
     def rank(row: Row) -> tuple[float, str]:
@@ -224,7 +234,7 @@ def _sorted(table: Table, sort: str, rows: list[Row]) -> list[Row]:
 
 def totals(columns: Sequence[Column], rows: Sequence[Row]) -> Json:
     found: Json = {}
-    repos = list({str(row.get("repo") or at).lower(): row for at, row in enumerate(rows)}.values())
+    repos = list({str(row.get("repo") or index).lower(): row for index, row in enumerate(rows)}.values())
     for column in columns:
         numbers = [value for row in (repos if column.once else rows) if isinstance(value := row.get(column.exact, row.get(column.key)), int | float)]
         if column.total is ColumnTotal.NONE or not numbers:

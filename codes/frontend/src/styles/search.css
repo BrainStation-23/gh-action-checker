@@ -65,6 +65,22 @@
   min-height: 40px;
   border-radius: var(--round-row);
 }
+/* a key is named where there are keys, and a cross is drawn where there are fingers */
+.finder-field button > .i {
+  display: none;
+}
+@media (pointer: coarse) {
+  .finder-field button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .finder-field button > .i {
+    display: block;
+  }
+  .finder-field button > kbd {
+    display: none;
+  }
+}
 .finder kbd {
   background: color-mix(in oklab, var(--ink) 6%, transparent);
   border: 0;

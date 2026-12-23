@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import { Quiet, Safe } from '@/components/ui/safe'
+import { Strip } from '@/components/ui/strip'
 import { askRows, useMaybe } from '@/lib/api'
 import { usePageParts, type PagePart } from '@/lib/dock'
 import { useTitle } from '@/lib/dom'
@@ -14,7 +15,7 @@ import type { Module } from '@/lib/dto'
 import { closed, REPORT_ICON } from '@/lib/enums'
 import type { ReportName } from '@/lib/enums.generated'
 import { FROM_HOST, reportsOf } from '@/lib/reports'
-import { go, Link, useRoute } from '@/lib/router'
+import { go, useRoute } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Bar } from '@/modules/reports/components/Bar'
 import { Bundle } from '@/modules/reports/components/Bundle'
@@ -33,33 +34,28 @@ import '@/styles/reports.css'
 import { PageHead } from '@/components/ui/page-head'
 
 function Sets({ names, now }: { names: readonly ReportName[]; now: ReportName }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const { query } = useRoute()
   return (
-    <nav className="seg report-sets" aria-label={t('rep.pick')}>
-      {names.map(name => (
-        <Link
-          key={name}
-          href={other(name, query)}
-          aria-current={name === now ? 'page' : undefined}
-          data-testid={`reports-set-${name}`}
-          onClick={event => {
-            if (event.metaKey || event.ctrlKey || event.shiftKey) return
-            event.preventDefault()
-            go(other(name, query), { keepScroll: true })
-          }}
-        >
-          <Icon name={REPORT_ICON[name]} />
-          {t(`rep.${name}`)}
-        </Link>
-      ))}
-    </nav>
+    <Strip
+      className="report-sets"
+      label={translate('rep.pick')}
+      here={now}
+      stops={names.map(name => ({
+        key: name,
+        href: other(name, query),
+        icon: REPORT_ICON[name],
+        text: translate(`rep.${name}`),
+        testid: `reports-set-${name}`,
+        keepScroll: true,
+      }))}
+    />
   )
 }
 
 const NONE: readonly Module[] = []
 function Report({ name }: { name: ReportName }) {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const view = useView(name)
   const asked = forServer(view.query)
   const query = useDeferredValue(asked)
@@ -69,7 +65,7 @@ function Report({ name }: { name: ReportName }) {
   const data = use(asking)
   if (!data)
     return (
-      <Empty icon="filter" title={t('rep.wrong')}>
+      <Empty icon="filter" title={translate('rep.wrong')}>
         <Button
           icon="undo"
           data-testid="reports-reset"
@@ -77,7 +73,7 @@ function Report({ name }: { name: ReportName }) {
             go(`/reports/${name}`, { replace: true })
           }}
         >
-          {t('clear')}
+          {translate('clear')}
         </Button>
       </Empty>
     )
@@ -87,7 +83,7 @@ function Report({ name }: { name: ReportName }) {
   return (
     <div className="asked" data-stale={asked !== query || undefined} aria-busy={asked !== query}>
       {!unread && (
-        <Safe id="glance" icon={REPORT_ICON[name]} title={t(`rep.${name}`)} look="line">
+        <Safe id="glance" icon={REPORT_ICON[name]} title={translate(`rep.${name}`)} look="line">
           <Glance data={data} view={view} />
         </Safe>
       )}
@@ -95,8 +91,8 @@ function Report({ name }: { name: ReportName }) {
         <Bar data={data} columns={columns} view={view} />
         <Filters data={data} view={view} known={results?.modules ?? NONE} />
         {data.total === 0 && (
-          <Empty icon={unread ? 'fork' : 'search'} title={t(unread ? 'rep.unread' : 'rep.none')}>
-            <p>{t(unread ? 'rep.unread.text' : 'rep.none.text')}</p>
+          <Empty icon={unread ? 'fork' : 'search'} title={translate(unread ? 'rep.unread' : 'rep.none')}>
+            <p>{translate(unread ? 'rep.unread.text' : 'rep.none.text')}</p>
           </Empty>
         )}
         {data.total > 0 &&
@@ -119,20 +115,20 @@ const PARTS: readonly PagePart[] = [
   ['table', 'list'],
 ]
 function Tables({ id }: PageProps) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const names = reportsOf(site)
   const name = closed(names).or(id, 'learners')
   usePageParts('reports', PARTS)
-  useTitle(`${t(`rep.${name}`)} · ${t('nav.report')} · ${t('app')}`)
+  useTitle(`${translate(`rep.${name}`)} · ${translate('nav.report')} · ${translate('app')}`)
   return (
     <main className="wrap reports" id="page" tabIndex={-1}>
-      <PageHead icon="report" title={t('rep.title')} lede={t('rep.lede')}>
+      <PageHead icon="report" title={translate('rep.title')} lede={translate('rep.lede')}>
         <Quiet id="bundle">
           <Bundle key={name} names={names} now={name} />
         </Quiet>
       </PageHead>
       <div id="choices">
-        <Safe id="choices" icon="report" title={t('dig.kind')}>
+        <Safe id="choices" icon="report" title={translate('dig.kind')}>
           <Choices />
         </Safe>
       </div>
@@ -140,11 +136,11 @@ function Tables({ id }: PageProps) {
         <span className="well">
           <Icon name="table" />
         </span>
-        {t('dig.tables')}
+        {translate('dig.tables')}
       </h2>
       <Sets names={names} now={name} />
       <div id="table">
-        <Safe id="report" icon={REPORT_ICON[name]} title={t(`rep.${name}`)} shape={<ReportShape />}>
+        <Safe id="report" icon={REPORT_ICON[name]} title={translate(`rep.${name}`)} shape={<ReportShape />}>
           <Report key={name} name={name} />
         </Safe>
       </div>
@@ -153,5 +149,5 @@ function Tables({ id }: PageProps) {
 }
 
 export default function Reports({ id }: PageProps) {
-  return DIGESTS.is(id) ? <Digest name={id} /> : <Tables id={id} />
+  return DIGESTS.isValue(id) ? <Digest name={id} /> : <Tables id={id} />
 }

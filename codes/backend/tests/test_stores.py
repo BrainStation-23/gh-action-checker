@@ -186,10 +186,10 @@ class StoreTest(unittest.TestCase):
             return server
 
         redis = types.ModuleType("redis")
-        setattr(redis, "Redis", types.SimpleNamespace(from_url=from_url))
+        redis.Redis = types.SimpleNamespace(from_url=from_url)
         retry, backoff = types.ModuleType("redis.retry"), types.ModuleType("redis.backoff")
-        setattr(retry, "Retry", lambda wait, tries: tries)
-        setattr(backoff, "NoBackoff", lambda: None)
+        retry.Retry = lambda wait, tries: tries
+        backoff.NoBackoff = lambda: None
         with mock.patch.dict(sys.modules, {"redis": redis, "redis.retry": retry, "redis.backoff": backoff}):
             store = open_store(Settings.read({"CACHE_STORE": "redis", "REDIS_URL": "redis://db:6379/1"}))
             store.put("search", "en", {"mark": "one"})

@@ -2,6 +2,7 @@
 import '@/styles/solids.css'
 import { Fragment } from 'react'
 import { topPath, wallPath, type Spot, type View, type Wall } from '@/lib/solids'
+import { measured } from '@/lib/measured'
 
 export const Light = ({ id }: { id: string }) => (
   <defs>
@@ -43,10 +44,10 @@ export function Solid({ light, name, view, outline, walls, lift }: SolidProps) {
             <linearGradient id={paint}>
               {wall.glows.map(glow => (
                 <stop
-                  key={glow.at}
+                  key={glow.share}
                   className="shade"
-                  offset={glow.at.toFixed(3)}
-                  style={{ '--light': `${Math.round(glow.light * 100)}%` }}
+                  offset={glow.share.toFixed(3)}
+                  {...measured({ light: Math.round(glow.light * 100) })}
                 />
               ))}
             </linearGradient>

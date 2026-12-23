@@ -1,5 +1,5 @@
-# Keeps the pinned GitHub Actions (commit SHAs) up to date with weekly pull requests. Review each one before
-# merging: a new action version changes how learners are checked.
+# Weekly pull requests for the pinned GitHub Actions (commit SHAs), the base images and the packages of the app. Review
+# each one before merging: a new action version changes how learners are checked.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -16,3 +16,58 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: ci
+  - package-ecosystem: docker
+    directory: /docker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      images:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+  - package-ecosystem: docker-compose
+    directory: /docker
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      services:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+  - package-ecosystem: pip
+    directory: /codes/backend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+  - package-ecosystem: npm
+    directory: /codes/frontend
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      pages:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore
+  - package-ecosystem: npm
+    directory: /tools/lint
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      lint:
+        patterns: ["*"]
+    commit-message:
+      prefix: chore

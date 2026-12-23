@@ -19,10 +19,6 @@ from unittest import mock
 
 import scoring
 import site_data
-from fastapi import FastAPI
-from submissions import CHECKS, Entry, Module
-from test_activity import Repo
-
 from app.api import Sources
 from app.contracts import Json, NoAnswer, Refresh
 from app.enums import FaultKind, Instead, SitePart
@@ -33,6 +29,7 @@ from app.modules.host.client import HostError, LimitReached, Reply
 from app.modules.host.github import GITHUB
 from app.modules.host.runs import HostRuns
 from app.modules.host.service import HostNews
+from app.modules.reports.documents.service import Documents
 from app.modules.reports.service import Reports
 from app.modules.search.service import Index
 from app.modules.site.source import Source
@@ -42,6 +39,9 @@ from app.support.health import Found, Probe
 from app.support.reading import Fault
 from app.support.stores import open_store
 from app.web import create_app
+from fastapi import FastAPI
+from submissions import CHECKS, Entry, Module
+from test_activity import Repo
 
 DAY: Final = "2026-03-02"
 LOCK: Final = "2026-03-03T23:59:59+06:00"
@@ -263,7 +263,8 @@ class LittleSite:
         return Sources(
             pages=source,
             reports=Reports(texts, source, activity, news),
-            index=Index(store, source, texts),
+            documents=Documents(texts, source),
+            index=Index(store, source, texts, settings),
             repos=activity,
             runs=runs,
             refresh=refresh,

@@ -12,7 +12,7 @@ from app.enums import ModelSource, ProofKind, Strength
 from app.modules.activity.code import CodeRules
 from app.modules.activity.git import GitCopy
 from app.modules.activity.history import CELL, Commit
-from app.modules.activity.logs import Log, LogRules, read_logs
+from app.modules.activity.logs import LogRules, read_logs
 from app.modules.activity.models import NAMED, ModelRules, find_models
 from app.modules.activity.stages import BOX_WORDS, StageRules, count_boxes, read_stages
 from app.modules.activity.tokens import add_up
@@ -118,7 +118,7 @@ class AiReader:
         found = re.compile(words, re.IGNORECASE)
         but = [f":(exclude,glob)**/{name}{end}" for name in self.skip for end in ("", "/**")]
         but += [f":(exclude,literal){path}" for path in paths if self.logs.files.search(path)]
-        in_logs = [(path, at, line) for path, text in logs.items() for at, line in enumerate(text.splitlines(), 1) if found.search(line)]
+        in_logs = [(path, line_number, line) for path, text in logs.items() for line_number, line in enumerate(text.splitlines(), 1) if found.search(line)]
         return [*copy.matching(commit, words, MOST_LINES, but), *in_logs]
 
     def _place(self, commit: str, heads: Mapping[str, str], paths: Mapping[str, Sequence[str]]) -> Place:

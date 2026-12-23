@@ -22,9 +22,9 @@ from app.modules.reports.digests.read import (
     name_of,
     was_run,
 )
-from app.support.projects import project_name
-from app.support.say import Say
 from app.modules.reports.digests.work import Pair, ai_dials, by_project, not_read, read_ones, tools, with_ai
+from app.support.projects import project_name
+from app.support.say import Say, here
 
 STEPS: Final = 3
 """How many things to do next: more than three is a list, not a plan."""
@@ -48,7 +48,7 @@ def group_digest(facts: Facts, say: Say, module: Json) -> Digest:
         about=_about(say, module, learners),
         says=_lead(say, learners, mean),
         more=_dearest(say, lost),
-        checked=say("dig.checked", day=say.full_day(module.get("updated", ""))) if module.get("updated") else "",
+        checked=say("dig.checked", day=say.full_day(here(module.get("updated", "")))) if module.get("updated") else "",
         score=_average(say, module, mean) if learners else None,
         parts=tuple(part for part in parts if part),
         left=not_read(say, learners, pairs),
@@ -160,13 +160,13 @@ def _items(facts: Facts, say: Say, learners: Sequence[Json], lost: Sequence[Loss
     """From 100 down to the average: each item goes on where the one before it stopped."""
     if not lost:
         return None
-    at, marks = 1.0, []
+    reached, marks = 1.0, []
     for loss in lost:
-        to = at - loss.lost / 100
+        to = reached - loss.lost / 100
         note = say("dig.items.note", n=loss.people) if loss.ran else say("dig.items.unrun")
         text = say("dig.minus", n=say.number(loss.lost))
-        marks.append(Mark(loss.key, loss.title, text, to, at, note, icon_of(facts, loss.key), "" if loss.ran else "chart-rest", heat=loss.share))
-        at = to
+        marks.append(Mark(loss.key, loss.title, text, to, reached, note, icon_of(facts, loss.key), "" if loss.ran else "chart-rest", heat=loss.share))
+        reached = to
     first = [loss.title for loss in lost[:2] if loss.ran]
     gone = sum(loss.lost for loss in lost)
     held = sum(loss.lost for loss in lost[:2] if loss.ran)

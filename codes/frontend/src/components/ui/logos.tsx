@@ -6,7 +6,7 @@ import { builtKeys, proofOf, techGroups } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 
 export function Logos({ learner, most }: { learner: Learner; most: number }) {
-  const { t, digits, site } = useWords()
+  const { translate, digits, site } = useWords()
   const looks = techGroups(site, builtKeys(learner)).flatMap(group => group.list)
   const shown = looks.length > most + 1 ? looks.slice(0, most) : looks
   const rest = looks.slice(shown.length)
@@ -29,7 +29,7 @@ export function Logos({ learner, most }: { learner: Learner; most: number }) {
         )
       })}
       {rest.length > 0 && (
-        <small {...callout({ title: t('tech.title'), icon: 'cube', note: rest.map(look => look.name).join(', ') })}>
+        <small {...callout({ title: translate('tech.title'), icon: 'cube', note: rest.map(look => look.name).join(', ') })}>
           +{digits(rest.length)}
         </small>
       )}

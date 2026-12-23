@@ -15,15 +15,15 @@ interface Props {
   onFind: (find: string) => void
 }
 export function Addresses({ found, settings, open, find, onFind }: Props) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <aside className="addresses">
       <label className="field">
         <Icon name="search" />
         <input
           type="search"
-          aria-label={t('api.find')}
-          placeholder={t('api.find')}
+          aria-label={translate('api.find')}
+          placeholder={translate('api.find')}
           value={find}
           data-testid="api-find"
           onChange={event => {
@@ -31,7 +31,7 @@ export function Addresses({ found, settings, open, find, onFind }: Props) {
           }}
         />
       </label>
-      <nav className="slides" aria-label={t('api.all')}>
+      <nav className="slides" aria-label={translate('api.all')}>
         {API_PART.map(part => {
           const own = found.filter(one => one.tag === part)
           if (!own.length) return null
@@ -39,7 +39,7 @@ export function Addresses({ found, settings, open, find, onFind }: Props) {
             <section key={part}>
               <h2>
                 <Icon name={PART_ICON[part]} />
-                {t(`api.${part}`)}
+                {translate(`api.${part}`)}
               </h2>
               {own.map(one => (
                 <Link
@@ -56,11 +56,11 @@ export function Addresses({ found, settings, open, find, onFind }: Props) {
             </section>
           )
         })}
-        {!found.length && !settings && <p className="none">{t('api.find.none')}</p>}
+        {!found.length && !settings && <p className="none">{translate('api.find.none')}</p>}
         {find && settings > 0 && (
           <a href="#api-settings" className="to-settings">
             <Icon name="sliders" />
-            {t('api.find.settings', { n: settings })}
+            {translate('api.find.settings', { n: settings })}
           </a>
         )}
       </nav>

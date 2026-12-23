@@ -10,13 +10,13 @@ from app.enums import CommitKind, Picture, Strength, ToolKind
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Mark, Part
 from app.modules.reports.digests.read import HUES, REST, Work, columns, hue_at, name_of, work_of
-from app.support.projects import project_name
-from app.support.say import Say
 from app.modules.reports.sets.ai import rules_kept
 from app.modules.reports.sets.base import tools_of
+from app.support.projects import project_name
+from app.support.say import Say
 
 READY: Final = "ready"
-KIND_HUES: Final = dict(zip(CommitKind, (*(f"chart-{at}" for at in range(1, 7)), REST), strict=True))
+KIND_HUES: Final = dict(zip(CommitKind, (*(f"chart-{index}" for index in range(1, 7)), REST), strict=True))
 """The colours the other pages give a kind of commit."""
 type Pair = tuple[Json, Json]
 """A learner and what their git history says."""
@@ -40,7 +40,7 @@ def by_project(say: Say, module: Json, pairs: Sequence[Pair]) -> Part | None:
         return None
     held = {learner["project"] for learner, _ in pairs}
     keys = [key for key in module["projects"] if key in held]
-    axes = [Mark(key, project_name(say, module, key), hue=hue_at(at)) for at, key in enumerate(keys)]
+    axes = [Mark(key, project_name(say, module, key), hue=hue_at(index)) for index, key in enumerate(keys)]
     days = len({day for _, repo in pairs for day, *_ in repo["days"]})
     title = "dig.weeks" if work.weeks else "dig.days"
     return Part("days", Picture.COLUMNS, "calendar", say(title), _busiest(say, work, days), columns(say, work, axes), tuple(axes))
@@ -51,7 +51,9 @@ def _busiest(say: Say, work: Work, days: int) -> str:
     day = say.day(work.busiest, "dig.months")
     if days == 1:
         return say("dig.days.one", n=total, day=day)
-    says = "dig.stretch.says" if work.weeks > 1 else "dig.weeks.says" if work.weeks else "dig.days.says"
+    says = "dig.days.says"
+    if work.weeks:
+        says = "dig.stretch.says" if work.weeks > 1 else "dig.weeks.says"
     return say(says, n=total, days=say("dig.days.n", n=days), day=day, weeks=work.weeks)
 
 
@@ -105,7 +107,7 @@ def tools(say: Say, facts: Facts, pairs: Sequence[Pair]) -> Part | None:
     if not rings:
         return None
     rings.sort(key=lambda ring: -(ring.value or 0))
-    colored = tuple(_colored(ring, HUES[at % len(HUES)]) for at, ring in enumerate(rings))
+    colored = tuple(_colored(ring, HUES[index % len(HUES)]) for index, ring in enumerate(rings))
     first = colored[0]
     says = say("dig.tools.says", tool=first.name, a=sum(int(one.value or 0) for one in first.parts), b=len(first.parts))
     return Part("tools", Picture.HOLDERS, "spark", say("dig.tools"), says, colored)

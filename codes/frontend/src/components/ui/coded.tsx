@@ -2,4 +2,4 @@
 const CODE = /`([^`]+)`/
 
 export const Coded = ({ children: text }: { children: string }) =>
-  text.split(CODE).map((part, at) => (at % 2 ? <code key={at}>{part}</code> : part))
+  text.split(CODE).map((part, index) => (index % 2 ? <code key={index}>{part}</code> : part))

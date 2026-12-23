@@ -113,7 +113,7 @@
   scale: 0.97;
 }
 .tries > :target .try {
-  border-color: var(--accent);
+  border-color: var(--edge-on);
 }
 .level {
   position: absolute;
@@ -228,7 +228,7 @@
 }
 .branch.counts {
   right: auto;
-  width: var(--checked);
+  width: calc(var(--checked) * 1%);
   background: linear-gradient(90deg, oklch(var(--warm) 236deg), oklch(var(--warm) 318deg), oklch(var(--warm) 402deg));
   transition: width 380ms var(--ease);
 }
@@ -267,7 +267,7 @@
   position: absolute;
   z-index: 1;
   bottom: calc(38% + 26px);
-  left: clamp(74px, var(--checked), 100% - 74px);
+  left: clamp(74px, var(--checked) * 1%, 100% - 74px);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -284,7 +284,7 @@
 }
 .pane {
   position: absolute;
-  inset: 0 0 0 var(--lock);
+  inset: 0 0 0 calc(var(--lock) * 1%);
   border-left: 2px solid color-mix(in oklab, var(--accent) 62%, var(--panel));
   border-radius: 0 20px 20px 0;
   background:
@@ -315,13 +315,13 @@
 .tally.later {
   top: auto;
   bottom: 16px;
-  left: calc(var(--lock) + 27px);
+  left: calc(var(--lock) * 1% + 27px);
   color: var(--ink-2);
   font-weight: var(--weight-text);
   white-space: nowrap;
 }
 .tally.later.turned {
-  right: calc(100% - var(--lock) + 27px);
+  right: calc(100% - var(--lock) * 1% + 27px);
   left: auto;
 }
 .lock-line:not([data-locked]) .pane {
@@ -555,6 +555,7 @@
   background: color-mix(in oklab, var(--ink) 4%, transparent);
 }
 .spans .track > i {
+  left: min(var(--left) * 1%, 100% - 32px);
   position: absolute;
   inset-block: 0;
   display: grid;

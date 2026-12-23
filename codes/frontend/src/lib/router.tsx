@@ -1,13 +1,37 @@
 // The address says what is on screen: a path and its query. Links are plain <a>, so a new tab always works.
-import { addTransitionType, startTransition, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react'
+import {
+  addTransitionType,
+  startTransition,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type AnchorHTMLAttributes,
+  type MouseEvent,
+} from 'react'
 
 import { isOld } from '@/lib/build'
 import { calm } from '@/lib/dom'
+import { announcer } from '@/lib/store'
 import { forgetTroubles } from '@/lib/trouble'
+import { unfold } from '@/lib/unfold'
 
 const watchers = new Set<() => void>()
+/* What was asked for, a moment before it is on screen: the menu answers the press itself, not the page's arrival. */
+const asked = announcer()
+let askedPath = location.pathname
 let shown = location.pathname
 let toTop = false
+/* Kept here and not on the page's root: a sign there has the browser work out the style of the whole page. */
+let travelling = false
+let arriving = 0
+const setTravelling = (now: boolean) => {
+  travelling = now
+  document.querySelector('.travel')?.toggleAttribute('data-on', now)
+}
+/** The next page has been asked for and is not here yet. */
+export const isTravelling = () => travelling
+/** One page takes the place of another, or the search lies over it: what only decorates stands still. */
+export const isTurning = () => travelling || arriving > 0 || document.documentElement.matches('.moving, .finding')
 /* The bars get a layer of their own only while something travels: with one they could not see the page to blur it. */
 const SETTLED_MS = 600
 let settling = 0
@@ -24,40 +48,91 @@ const settle = () => {
   window.clearTimeout(settling)
   settling = window.setTimeout(setMoving, SETTLED_MS, false)
 }
+/** A page that takes longer than this shows its own shape, and the old one goes. */
+const LATE_MS = 140
+interface Coming {
+  /** the page at the present address can be drawn */
+  whole: () => Promise<unknown>
+  /** its code and its styles are here, so its shape can be */
+  code: () => Promise<unknown>
+}
+const HERE = () => Promise.resolve()
+let coming: Coming = { whole: HERE, code: HERE }
+export const readyBy = (next: Coming) => {
+  coming = next
+}
+/* A face travels to its page and back, and one person's page to the next: only these are worth a picture of the whole
+   window, which holds everything still while it is taken. */
+const isOfPerson = (path: string) => path.startsWith('/learner/')
+
 /* Another page is a transition: the old one stays until the new one can be drawn. The same page follows at once, so a
    field bound to the address keeps every letter. */
+let isPlainPick = false
+/** A choice on a track with a lens: `act` changes the address, and no picture of the window is taken, as that would hold
+    the lens still on its way. */
+export function pick(act: () => void): void {
+  isPlainPick = true
+  try {
+    act()
+  } finally {
+    isPlainPick = false
+  }
+}
 const tell = (glide = false) => {
   const follow = () => {
     for (const one of watchers) one()
   }
   if (location.pathname === shown) {
-    if (glide) {
+    if (glide && !isPlainPick) {
       setMoving(true)
       startTransition(follow)
       settle()
     } else follow()
     return
   }
+  const isPictured = isOfPerson(location.pathname) || isOfPerson(shown)
   shown = location.pathname
+  askedPath = shown
   forgetTroubles()
-  document.documentElement.dataset.travelling = ''
-  setMoving(true)
+  setTravelling(true)
+  asked.tell()
+  if (isPictured) setMoving(true)
   startTransition(() => {
-    /* the first page takes the place of its own shape instead, without a move */
-    addTransitionType('page')
+    if (isPictured) addTransitionType('page')
     follow()
   })
+  void showLate(shown, follow)
+}
+async function showLate(path: string, follow: () => void): Promise<void> {
+  const late = await Promise.race([
+    coming.whole().then(() => false),
+    new Promise<boolean>(done => {
+      window.setTimeout(done, LATE_MS, true)
+    }),
+  ])
+  if (!late) return
+  await coming.code().catch(() => undefined)
+  /* a part of a page has to be there before the window can go to it */
+  if (path === shown && !location.hash && travelling) follow()
 }
 window.addEventListener('popstate', () => {
   tell()
 })
 
+const ARRIVING_MS = 560
 /** The page asked for is on screen: stops the waiting line, and starts at the top unless the browser went back. */
 export function arrive(): void {
-  delete document.documentElement.dataset.travelling
+  const isPlainTurn = travelling && !document.documentElement.classList.contains('moving')
+  setTravelling(false)
   settle()
   if (toTop) toAnchor()
   toTop = false
+  if (!isPlainTurn) return
+  window.clearTimeout(arriving)
+  arriving = window.setTimeout(() => {
+    arriving = 0
+  }, ARRIVING_MS)
+  unfold()
 }
 
 const ROW_HEIGHT = 90
@@ -126,6 +201,9 @@ export function useRoute(): Route {
   }, [])
   return now
 }
+
+/** The path that was asked for last, at once; `useRoute` has it when its page is there. */
+export const useAsked = () => useSyncExternalStore(asked.watch, () => askedPath)
 
 /** `glide`: what is still on the page moves to its new place. Not for a field being typed in. */
 export function go(href: string, { replace = false, keepScroll = false, glide = false } = {}): void {

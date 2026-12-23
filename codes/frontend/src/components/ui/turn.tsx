@@ -17,23 +17,23 @@ interface TurnProps {
 /** Opens a neighbour from a list: it comes in from the side it stands on. */
 export function turnTo(next: string | undefined, { places, here, onGo, keepScroll = false }: Omit<TurnProps, 'testid'>): void {
   if (!next || next === here) return
-  const at = (href: string) => places.findIndex(one => one.value === href)
-  comeFrom(at(next) < at(here) ? 'before' : 'after')
+  const indexOf = (href: string) => places.findIndex(one => one.value === href)
+  comeFrom(indexOf(next) < indexOf(here) ? 'before' : 'after')
   onGo?.()
   go(next, { keepScroll })
 }
 
 export function Turn({ places, here, testid, onGo, keepScroll = false }: TurnProps) {
-  const { t, digits } = useWords()
-  const at = places.findIndex(one => one.value === here)
-  if (places.length < 2 || at < 0) return null
+  const { translate, digits } = useWords()
+  const index = places.findIndex(one => one.value === here)
+  if (places.length < 2 || index < 0) return null
   const step = (side: 'before' | 'after', icon: string, place: Option | undefined) =>
     place ? (
       <Link
         className="btn quiet square"
         href={place.value}
         keepScroll={keepScroll}
-        aria-label={`${t(side === 'before' ? 'previous' : 'next')}: ${place.label}`}
+        aria-label={`${translate(side === 'before' ? 'previous' : 'next')}: ${place.label}`}
         data-tip={place.label}
         data-testid={`${testid}-${side}`}
         onClick={event => {
@@ -51,9 +51,9 @@ export function Turn({ places, here, testid, onGo, keepScroll = false }: TurnPro
     )
   return (
     <div className="turn">
-      {step('before', 'prev', places[at - 1])}
-      <small>{t('turn', { a: digits(at + 1), b: digits(places.length) })}</small>
-      {step('after', 'next', places[at + 1])}
+      {step('before', 'prev', places[index - 1])}
+      <small>{translate('turn', { a: digits(index + 1), b: digits(places.length) })}</small>
+      {step('after', 'next', places[index + 1])}
     </div>
   )
 }

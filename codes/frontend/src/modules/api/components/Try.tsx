@@ -31,7 +31,7 @@ async function ask(url: string): Promise<Reply> {
 }
 
 export function Try({ endpoint }: { endpoint: Endpoint }) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const example = endpoint.example ?? endpoint.cases[0]?.asked.path ?? endpoint.path
   const [url, setUrl] = useState(example)
   const [reply, setReply] = useState<Reply | 'none' | 'busy' | null>(null)
@@ -39,7 +39,7 @@ export function Try({ endpoint }: { endpoint: Endpoint }) {
     return (
       <p className="no-try">
         <Icon name="shield" />
-        {t('api.try.post')}
+        {translate('api.try.post')}
       </p>
     )
   const run = () => {
@@ -61,7 +61,7 @@ export function Try({ endpoint }: { endpoint: Endpoint }) {
         <label className="field">
           <Icon name="link" />
           <input
-            aria-label={t('api.try')}
+            aria-label={translate('api.try')}
             value={url}
             spellCheck={false}
             data-testid={`api-address-${endpoint.key}`}
@@ -71,12 +71,12 @@ export function Try({ endpoint }: { endpoint: Endpoint }) {
           />
         </label>
         <Button look="solid" icon="play" disabled={reply === 'busy'} data-testid={`api-run-${endpoint.key}`} type="submit">
-          {t(reply === 'busy' ? 'api.running' : 'api.run')}
+          {translate(reply === 'busy' ? 'api.running' : 'api.run')}
         </Button>
       </form>
-      {url.includes(SAMPLE) && <small>{t('api.try.own')}</small>}
+      {url.includes(SAMPLE) && <small>{translate('api.try.own')}</small>}
       <div aria-live="polite">
-        {reply === 'none' && <p className="no-try">{t('api.none')}</p>}
+        {reply === 'none' && <p className="no-try">{translate('api.none')}</p>}
         {reply && typeof reply === 'object' && (
           <>
             <p className={`reply-line ${toneOf(reply.code)}`}>
@@ -88,9 +88,13 @@ export function Try({ endpoint }: { endpoint: Endpoint }) {
               <span>{sizeOf(reply.bytes, num)}</span>
             </p>
             {reply.text && (
-              <Painted text={reply.text.slice(0, MOST)} grammar={/^[[{]/.test(reply.text) ? 'json' : ''} label={t('api.copy.answer')} />
+              <Painted
+                text={reply.text.slice(0, MOST)}
+                grammar={/^[[{]/.test(reply.text) ? 'json' : ''}
+                label={translate('api.copy.answer')}
+              />
             )}
-            {reply.text.length > MOST && <small>{t('api.cut', { n: MOST })}</small>}
+            {reply.text.length > MOST && <small>{translate('api.cut', { n: MOST })}</small>}
           </>
         )}
       </div>

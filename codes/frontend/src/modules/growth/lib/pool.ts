@@ -1,14 +1,16 @@
 // The moving picture: one clock for the film, the waves and the drawing. It stops when nobody looks and when nothing has
 // happened for a while.
+import type { Size } from '@/lib/geometry'
 import { calm } from '@/lib/dom'
+import { isTurning } from '@/lib/router'
 import { isScrolling } from '@/lib/scrolled'
 import { drop, edgesOf, flow, isCalm, makeWater, stir, topOf, type Water } from '@/lib/water'
 import { drawWater, TONES, type Paints, type Tone } from '@/modules/growth/lib/draw'
 import type { Film } from '@/modules/growth/lib/film'
-import { heightAt, STACK, type Box, type Scene } from '@/modules/growth/lib/scene'
+import { heightAt, STACK, type Scene } from '@/modules/growth/lib/scene'
 
 export interface Shown {
-  box: Box
+  box: Size
   scene: Scene
   /** where the water after the lock date begins; none: past the right wall */
   lock: number
@@ -50,8 +52,8 @@ export const columnsOf = (width: number) => makeWater(Math.max(1, width), 1, 0).
 
 function paintsOf(canvas: HTMLCanvasElement): Paints {
   const colours = [...canvas.children].map(one => getComputedStyle(one).color)
-  const of = (tone: Tone) => colours.slice(TONES.indexOf(tone) * STACK.length, (TONES.indexOf(tone) + 1) * STACK.length)
-  return { far: of('far'), skin: of('skin'), body: of('body'), deep: of('deep') }
+  const coloursOf = (tone: Tone) => colours.slice(TONES.indexOf(tone) * STACK.length, (TONES.indexOf(tone) + 1) * STACK.length)
+  return { far: coloursOf('far'), skin: coloursOf('skin'), body: coloursOf('body'), deep: coloursOf('deep') }
 }
 
 /** Every layer comes closer to where it belongs; false when all are there. */
@@ -109,7 +111,7 @@ function draw(state: State, front: number, still: boolean): ReturnType<typeof wa
   return waves
 }
 
-function fit(state: State, { width, height }: Box): void {
+function fit(state: State, { width, height }: Size): void {
   const dense = Math.min(DENSEST, devicePixelRatio)
   for (const one of [state.canvas, state.ghost]) {
     one.width = Math.round(width * dense)
@@ -140,16 +142,16 @@ export function openPool(
     stale: true,
   }
   fit(state, first.box)
-  let [frame, drawn, used, at, isSeen] = [0, performance.now(), performance.now(), film.step(), false]
+  let [frame, drawn, used, stepIndex, isSeen] = [0, performance.now(), performance.now(), film.step(), false]
 
   const ripple = () => {
     const now = Math.min(film.count - 1, Math.max(0, Math.ceil(film.place() - 0.01)))
-    if (now === at) return
+    if (now === stepIndex) return
     const { scene, firsts } = state.shown
     const x = now * scene.slot
     if (firsts.has(now)) drop(state.water, x + scene.slot / 2)
-    else stir(state.water, x, topOf(state.water) + 8, now > at ? 5 : -5, 0)
-    at = now
+    else stir(state.water, x, topOf(state.water) + 8, now > stepIndex ? 5 : -5, 0)
+    stepIndex = now
   }
   const paint = () => {
     const { box, scene } = state.shown
@@ -163,7 +165,7 @@ export function openPool(
     frame = 0
     const busy = film.isPlaying() || film.place() !== film.step() || state.stale
     const waits = !busy && (isScrolling(now) || (isCalm(state.water) && now - drawn < SLOW))
-    if (waits || document.documentElement.matches('.moving, .finding')) {
+    if (waits || isTurning()) {
       run()
       return
     }

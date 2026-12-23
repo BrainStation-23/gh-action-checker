@@ -29,7 +29,7 @@ class PageName(StrEnum):
 class Status(StrEnum):
     """how a check came out"""
 
-    PASS = "pass"
+    PASS = "pass"  # noqa: S105
     PARTIAL = "partial"
     FAIL = "fail"
     MISSING = "missing"
@@ -79,6 +79,9 @@ class SearchGroup(StrEnum):
     STACKS = "stacks"
     TERMS = "terms"
     DOCUMENTS = "documents"
+    FILES = "files"
+    ADDRESSES = "addresses"
+    SETTINGS = "settings"
 
 
 class ProofKind(StrEnum):
@@ -450,6 +453,32 @@ class ExportFormat(StrEnum):
     YAML = "yaml"
 
 
+class DocumentName(StrEnum):
+    """what can be saved from the results and the question paper"""
+
+    RESULTS = "results"
+    QUESTIONS = "questions"
+    INSTRUCTIONS = "instructions"
+
+
+class DocumentFormat(StrEnum):
+    """a file one of these can be saved as"""
+
+    PDF = "pdf"
+    DOCX = "docx"
+    XLSX = "xlsx"
+    HTML = "html"
+    MD = "md"
+    TXT = "txt"
+
+
+class Missing(StrEnum):
+    """what the overall average does with a module somebody did not hand in"""
+
+    OUT = "out"
+    ZERO = "zero"
+
+
 class LogLevel(StrEnum):
     """from how bad on something is written to the server's log"""
 
@@ -519,7 +548,85 @@ class PageSize(StrEnum):
     MOST = "100"
 
 
+class HttpMethod(StrEnum):
+    """how an address of the API is asked"""
+
+    GET = "GET"
+    POST = "POST"
+
+
+class ParamPlace(StrEnum):
+    """where an address takes a value"""
+
+    PATH = "path"
+    QUERY = "query"
+    HEADER = "header"
+
+
+class HostKind(StrEnum):
+    """an API of a code host that the app can read"""
+
+    GITHUB = "github"
+    GITLAB = "gitlab"
+
+
+class HostLink(StrEnum):
+    """a page of the code host that the site links to"""
+
+    REPO = "repo"
+    COMMIT = "commit"
+    FILE = "file"
+    FOLDER = "folder"
+    PULL = "pull"
+    RUN = "run"
+
+
+class PartShare(StrEnum):
+    """what a check that passed in part earns"""
+
+    RATIO = "ratio"
+    HALF = "half"
+    NONE = "none"
+
+
+class RuleKey(StrEnum):
+    """a list of the guide's rules"""
+
+    MUST = "must"
+    MUST_NOT = "must_not"
+    SHOULD = "should"
+    SHOULD_NOT = "should_not"
+    GOOD = "good"
+    YOURS = "yours"
+
+
+class UseKind(StrEnum):
+    """what a repo is worked on with"""
+
+    ASSISTANT = "assistant"
+    METHOD = "method"
+    MODEL = "model"
+    LANGUAGE = "language"
+
+
+class SettingLayer(StrEnum):
+    """where a setting is written, the one that wins first"""
+
+    LEARNER = "learner"
+    MODULE = "module"
+    REPO = "repo"
+    CONF = "conf"
+
+
 SHARED: tuple[type[StrEnum], ...] = (
+    HttpMethod,
+    ParamPlace,
+    HostKind,
+    HostLink,
+    PartShare,
+    RuleKey,
+    UseKind,
+    SettingLayer,
     Lang,
     PageName,
     Status,
@@ -559,6 +666,9 @@ SHARED: tuple[type[StrEnum], ...] = (
     ColumnTotal,
     Period,
     ExportFormat,
+    DocumentName,
+    DocumentFormat,
+    Missing,
     PageSize,
     DockFigure,
 )

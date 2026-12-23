@@ -7,20 +7,19 @@ import re
 import unittest
 from collections.abc import Iterator
 from dataclasses import replace
-from typing import Any, Final
+from typing import Any, ClassVar, Final
 
 from api_examples import made
-from fastapi.openapi.models import OpenAPI
-from little_site import little_site
-
 from app.contracts import Json
 from app.enums import Lang
-from app.modules.apidoc.examples import ANYWHERE, examples
 from app.modules.apidoc.shapes import NAMES, shape_of
 from app.modules.site.shares import head_count, shares
 from app.settings import ROOT
 from app.support.answers import look, words
+from app.support.examples import ANYWHERE, examples
 from app.support.locks import Locks
+from fastapi.openapi.models import OpenAPI
+from little_site import little_site
 
 AT: Final = ("http://127.0.0.1:8770", "https://checker.example.com")
 OPERATION: Final = re.compile(r"api\.op\.(\w+)")
@@ -95,7 +94,7 @@ class DescriptionTest(unittest.TestCase):
     @staticmethod
     def read(endpoint: Any, lang: Lang) -> Json:
         class Asked:
-            headers = {"host": AT[0].partition("://")[2]}
+            headers: ClassVar = {"host": AT[0].partition("://")[2]}
 
         found: Json = json.loads(endpoint(Asked, lang).body)
         return found

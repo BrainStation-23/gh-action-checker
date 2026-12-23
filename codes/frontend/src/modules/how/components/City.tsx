@@ -9,6 +9,7 @@ import { liftOf } from '@/lib/blocks'
 import { callout } from '@/lib/callout'
 import { floorOf, laneOf, LANE_HIGH, padOf, PLATE_HIGH, seatsOf, shapeOf, wayOf, type City as Plan, type Room, type Slab } from '@/lib/city'
 import type { How } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { topPath, type View } from '@/lib/solids'
 import { warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
@@ -27,20 +28,20 @@ export interface Built {
 
 const raised = (view: View, high: number): View => ({ ...view, y: view.y - high })
 const STATES = ['next', 'now', 'done'] as const
-const stateOf = (tour: Tour, key: string) => STATES[1 + Math.sign(tour.at - tour.order.indexOf(key))] ?? 'next'
+const stateOf = (tour: Tour, key: string) => STATES[1 + Math.sign(tour.index - tour.order.indexOf(key))] ?? 'next'
 
 /** What stands on the ground darkens it a little. */
 const Shadow = ({ view, slab }: { view: View; slab: Slab }) => <path className="shadow" d={topPath(view, shapeOf(slab).outline, -7)} />
 
 function Streets({ plan, tour }: { plan: Plan; tour: Tour }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [from, to] = [plan.back[0], plan.back[1]]
   return (
     <g transform={floorOf(plan.view)}>
       <path className="street back" d={wayOf(plan.back)} />
       {from && to && (
         <text className="again" x={(from.x + to.x) / 2} y={from.y + 17}>
-          {t('how.again')}
+          {translate('how.again')}
         </text>
       )}
       {Object.entries(plan.ways).map(([key, places]) => (
@@ -51,7 +52,7 @@ function Streets({ plan, tour }: { plan: Plan; tour: Tour }) {
           key={strand.key}
           className="strand"
           d={wayOf(strand.places)}
-          style={{ '--hue': `${warmHue(strand.marks / Math.max(...plan.strands.map(one => one.marks)))}deg`, '--thick': strand.thick }}
+          {...measured({ hue: warmHue(strand.marks / Math.max(...plan.strands.map(one => one.marks))), thick: strand.thick })}
         />
       ))}
       {tour.begun &&
@@ -69,15 +70,15 @@ interface CityProps {
   built: readonly Built[]
 }
 function Lane({ id, room, ...city }: CityProps & { id: string; room: Room }) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const { how, plan, tour, built } = city
   const [onPlate, onLane] = [raised(plan.view, PLATE_HIGH), raised(plan.view, PLATE_HIGH + LANE_HIGH)]
   const lane = shapeOf(laneOf(room))
   const mine = built.filter(one => tour.order[one.stop] === room.key)
   /* the tall ones at the back, so every top is seen */
   const tallest = mine.toSorted((one, two) => two.marks - one.marks)
-  const blocks = seatsOf(room, mine.length).flatMap((seat, at) => (tallest[at] ? [{ one: tallest[at], seat }] : []))
-  const isUp = (one: Built) => !tour.begun || tour.at > one.stop || (tour.at === one.stop && tour.part >= one.part)
+  const blocks = seatsOf(room, mine.length).flatMap((seat, index) => (tallest[index] ? [{ one: tallest[index], seat }] : []))
+  const isUp = (one: Built) => !tour.begun || tour.index > one.stop || (tour.index === one.stop && tour.part >= one.part)
   return (
     <g
       className={`room ${stateOf(tour, room.key)}`}
@@ -89,9 +90,14 @@ function Lane({ id, room, ...city }: CityProps & { id: string; room: Room }) {
       {blocks.map(({ one, seat }) => {
         const { outline, walls } = shapeOf(seat)
         const lift = liftOf(one.share)
-        const card = { title: one.title, value: t('marks.n', { n: one.marks }), icon: one.icon, note: how.stops[room.key]?.title ?? '' }
+        const card = {
+          title: one.title,
+          value: translate('marks.n', { n: one.marks }),
+          icon: one.icon,
+          note: how.stops[room.key]?.title ?? '',
+        }
         return (
-          <g key={one.key} className="block tint" style={{ '--hue': `${warmHue(one.share)}deg` }} data-follow {...callout(card)}>
+          <g key={one.key} className="block tint" {...measured({ hue: warmHue(one.share) })} data-follow {...callout(card)}>
             <Rising id={`${id}-${one.key}`} view={onLane} walls={walls} lift={lift} down={!isUp(one)}>
               <Solid light={id} name={one.key} view={onLane} outline={outline} walls={walls} lift={lift} />
               <Laid view={onLane} place={seat} high={lift} icon={one.icon} figure={num(one.marks)} />

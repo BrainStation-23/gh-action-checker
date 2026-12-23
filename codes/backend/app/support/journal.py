@@ -29,7 +29,9 @@ TALKATIVE: Final = ("fontTools",)
 SHORTEST: Final = 3
 LONGEST: Final = 400
 LONGEST_TRACE: Final = 6000
-PLAIN: Final = re.compile(r"[^\s\"=]+")
+PLAIN: Final = re.compile(r"[^\s\"=\x00-\x1f\x7f-\x9f]+")
+CONTROL: Final = re.compile(r"[\x7f-\x9f]")
+"""JSON writes the lower control signs as numbers, but not these: a terminal would obey them."""
 
 
 class Mask:
@@ -118,7 +120,7 @@ class Lines(logging.Formatter):
             "id": ASKED.get(),
             **more,
         }
-        safe = {key: MASK(str(value))[:LONGEST] for key, value in told.items() if value not in ("", None)}
+        safe = {key: CONTROL.sub(HIDDEN, MASK(str(value)))[:LONGEST] for key, value in told.items() if value not in ("", None)}
         trace = MASK("".join(traceback.format_exception(error))).rstrip()[-LONGEST_TRACE:] if error else ""
         if self._form is LogForm.JSON:
             return json.dumps({**safe, "trace": trace} if trace else safe, ensure_ascii=False)

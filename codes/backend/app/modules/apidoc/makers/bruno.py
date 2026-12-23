@@ -58,9 +58,9 @@ def _files(book: Book) -> Iterator[tuple[str, str]]:
     yield "collection.bru", _block("docs", book.text.splitlines())
     for place in book.places:
         yield f"environments/{_name(place.name)}.bru", _place(place)
-    for at, folder in enumerate(book.folders, 1):
+    for index, folder in enumerate(book.folders, 1):
         inside = _name(folder.name)
-        yield f"{inside}/folder.bru", _block("meta", [f"name: {folder.name}", f"seq: {at}"])
+        yield f"{inside}/folder.bru", _block("meta", [f"name: {folder.name}", f"seq: {index}"])
         for order, entry in enumerate(folder.entries, 1):
             yield f"{inside}/{_name(entry.name)}.bru", _entry(entry, order)
 

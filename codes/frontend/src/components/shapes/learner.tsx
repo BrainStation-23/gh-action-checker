@@ -2,6 +2,7 @@ import { ITEMS } from '@/components/shapes/marks'
 import { Named } from '@/components/shapes/parts'
 import { TabShape } from '@/components/shapes/tabs'
 import { Bone, Ink, Pill, Say, type Size } from '@/components/ui/bones'
+import { measured } from '@/lib/measured'
 
 /** The tabs in their order, and how long the name of each is. */
 const TABS: readonly (readonly [tab: string, name: Size])[] = [
@@ -41,12 +42,12 @@ const Head = () => (
       </p>
     </div>
     <div className="total">
-      <Bone className="ring-face" hole={0.8} style={{ flex: 'none' }} />
+      <Bone className="ring-face" hole={0.8} />
       <Say size={[21, 22]} />
     </div>
     <nav className="mark-strip slides" data-cut>
       {ITEMS.map(([worth, name]) => (
-        <a key={`${worth}${String(name)}`} style={{ flexGrow: worth }}>
+        <a key={`${worth}${String(name)}`} className="grows" {...measured({ grow: worth })}>
           <span className="cells">
             <Bone width="100%" height={11} />
           </span>
@@ -71,8 +72,8 @@ export const Learner = () => (
             <Named size={head} />
           </h2>
           <ul>
-            {names.map((size, at) => (
-              <li key={at}>
+            {names.map((size, index) => (
+              <li key={index}>
                 <Named size={size} />
               </li>
             ))}
@@ -92,7 +93,7 @@ export const Learner = () => (
       <div className="select end">
         <Pill className="btn quiet" size={[7, 6]} />
       </div>
-      <Ink of="tabs" />
+      <Ink name="tabs" />
     </div>
     <div className="tab-body">
       <TabShape tab={tabHere()} />

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Icon, StatusIcon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import type { Item, Rules, Status } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { isEnough, itemIcon, passRule } from '@/lib/results'
 import { warm, warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
@@ -22,7 +23,7 @@ const signOf = (required: boolean | undefined) => (required ? 'flag' : 'plus')
 
 /** What the two signs on the items mean, and how many marks lie in each kind. */
 function Kinds({ rules }: { rules: Rules }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <ul className="kinds">
       {Object.entries(rules.categories).map(([key, kind]) => {
@@ -32,7 +33,7 @@ function Kinds({ rules }: { rules: Rules }) {
           <li key={key} data-tip={`${kind.title}: ${kind.note ?? ''}`}>
             <Icon name={signOf(kind.required)} />
             <b>{kind.title}</b>
-            {t('marks.n', { n: marks })}
+            {translate('marks.n', { n: marks })}
           </li>
         )
       })}
@@ -58,7 +59,7 @@ function Tile({ item, status, share, size, rules, onTurn }: TileProps) {
       <button
         type="button"
         className={`try ${status}`}
-        style={{ '--hue': `${warmHue(size)}deg`, '--full': share }}
+        {...measured({ hue: warmHue(size), full: share })}
         data-testid={`try-${item.key}`}
         onClick={onTurn}
       >
@@ -87,7 +88,7 @@ function Tile({ item, status, share, size, rules, onTurn }: TileProps) {
 
 export function TryMarks({ rules }: { rules: Rules }) {
   const words = useWords()
-  const { t, num, digits } = words
+  const { translate, num, digits } = words
   const [picked, setPicked] = useState(START)
   const { rows, percent, needs } = useMemo(() => {
     const most = Math.max(1, ...rules.items.map(item => item.marks))
@@ -103,10 +104,10 @@ export function TryMarks({ rules }: { rules: Rules }) {
   }, [rules, picked])
   const bands = useMemo(() => [...rules.bands].sort((one, two) => two.min - one.min), [rules])
   const band = bands.find(one => percent >= one.min)
-  const short = isEnough(rules, percent) ? [] : [t('pass.marks', { n: rules.pass })]
+  const short = isEnough(rules, percent) ? [] : [translate('pass.marks', { n: rules.pass })]
   const missing = [...short, ...needs.map(({ item }) => item.title)]
   return (
-    <Panel id="try" icon="medal" title={t('how.try')} note={`${passRule(rules, words)} ${t('how.try.text')}`} wide>
+    <Panel id="try" icon="medal" title={translate('how.try')} note={`${passRule(rules, words)} ${translate('how.try.text')}`} wide>
       <div className="try-out">
         <div>
           <Kinds rules={rules} />
@@ -129,11 +130,11 @@ export function TryMarks({ rules }: { rules: Rules }) {
             figure={num(percent)}
             note={band?.title ?? ''}
             hue={warm(percent / 100)}
-            card={{ title: t('total'), value: `${num(percent)}%`, note: band?.title ?? '' }}
+            card={{ title: translate('total'), value: `${num(percent)}%`, note: band?.title ?? '' }}
           />
           <p className={missing.length ? 'ruling no' : 'ruling'}>
             <Icon name={missing.length ? 's-fail' : 's-pass'} className={`st ${missing.length ? 'fail' : 'pass'}`} />
-            {missing.length ? t('how.try.no', { items: words.list(missing) }) : t('how.try.pass')}
+            {missing.length ? translate('how.try.no', { items: words.list(missing) }) : translate('how.try.pass')}
           </p>
           <p className="bands">
             {bands.map(one => (
@@ -152,7 +153,7 @@ export function TryMarks({ rules }: { rules: Rules }) {
               setPicked(START)
             }}
           >
-            {t('how.try.again')}
+            {translate('how.try.again')}
           </Button>
         </div>
       </div>

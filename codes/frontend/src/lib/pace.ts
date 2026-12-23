@@ -1,8 +1,10 @@
 // Sync: whether the page asks for something newer on its own, how often, and whether the server is reading the repos right
 // now. The reader switches it; until then the server's setting holds, which is off.
+import { announcer } from '@/lib/store'
 import { useSyncExternalStore } from 'react'
 import { checkNow, wonder } from '@/lib/api'
 import { recall, remember } from '@/lib/dom'
+import type { Reading } from '@/lib/dto'
 
 export interface Turn {
   /** it looks by itself */
@@ -28,11 +30,11 @@ let chosen: boolean | null = kept ? Number(kept) > 0 : null
 let pace = Number(recall(PACE_KEY)) || Number(kept) || 0
 let turn: Turn = { on: chosen ?? false, pace, until: 0, reading: false }
 let timer = 0
-const watchers = new Set<() => void>()
+const changes = announcer()
 
 function set(next: Partial<Turn>): void {
   turn = { ...turn, ...next }
-  for (const tell of watchers) tell()
+  changes.tell()
 }
 
 function wait(): void {
@@ -45,7 +47,7 @@ const send = (address: string) => fetch(address, { method: 'POST', headers: HEAD
 async function isReading(): Promise<boolean> {
   const answer = await fetch(READ_AGAIN, { cache: 'no-store' }).catch(() => null)
   if (!answer?.ok) return false
-  return ((await answer.json()) as { reading: boolean }).reading
+  return ((await answer.json()) as Reading).reading
 }
 
 /** Brings in what the server reads, repo by repo, until it is done. */
@@ -116,11 +118,4 @@ export function keepPace(): () => void {
   }
 }
 
-export const useTurn = (): Turn =>
-  useSyncExternalStore(
-    tell => {
-      watchers.add(tell)
-      return () => watchers.delete(tell)
-    },
-    () => turn,
-  )
+export const useTurn = (): Turn => useSyncExternalStore(changes.watch, () => turn)

@@ -49,7 +49,7 @@ input[type='checkbox']:indeterminate::after {
   --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round'%3E%3Cpath d='M3 7h8'/%3E%3C/svg%3E");
 }
 :is(label:hover, :hover) > input[type='checkbox'] {
-  border-color: var(--accent);
+  border-color: var(--edge-on);
 }
 input[type='checkbox']:is(:checked, :indeterminate) {
   border-color: transparent;
@@ -431,7 +431,7 @@ input[type='checkbox']:disabled {
 
 /* every page of the site, on a sheet of glass */
 .menu-sheet {
-  width: min(420px, 100vw - 20px);
+  width: min(620px, 100vw - 20px);
   max-width: none;
   max-height: calc(100dvh - 20px);
   margin: 10px 10px auto auto;
@@ -496,11 +496,20 @@ input[type='checkbox']:disabled {
   gap: 2px;
 }
 :is(.menu-pages, .menu-docs) h2 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   padding: 6px 12px 4px;
   color: var(--ink-3);
   font-size: var(--text-2);
   font-weight: var(--weight-label);
   letter-spacing: var(--track-small);
+}
+.menu-sheet .menu-pages {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.menu-sheet .menu-pages h2 {
+  grid-column: 1 / -1;
 }
 .menu-docs {
   display: flex;
@@ -527,6 +536,9 @@ input[type='checkbox']:disabled {
 .menu-docs a:hover {
   background: color-mix(in oklab, var(--ink) 10%, transparent);
 }
+.menu-docs [aria-current] {
+  background: color-mix(in oklab, var(--accent) 11%, transparent);
+}
 .menu-docs .i {
   color: var(--ink-3);
 }
@@ -534,6 +546,7 @@ input[type='checkbox']:disabled {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
+  align-content: center;
   gap: 0 13px;
   min-height: 54px;
   padding: 7px 12px;
@@ -579,6 +592,30 @@ input[type='checkbox']:disabled {
 .menu-does .btn {
   flex: 1 1 auto;
   background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+
+/* A phone: the sheet stands over the bar that opened it, and all of it is seen at once. */
+@media (max-width: 620px) {
+  .menu-sheet {
+    max-height: calc(100dvh - var(--bar) - 30px - env(safe-area-inset-bottom));
+    margin: auto 10px calc(var(--bar) + 18px + env(safe-area-inset-bottom));
+    transform-origin: calc(100% - 34px) 100%;
+  }
+  .menu-in {
+    max-height: calc(100dvh - var(--bar) - 58px - env(safe-area-inset-bottom));
+  }
+  .menu-sheet .menu-pages .hue {
+    grid-row: auto;
+  }
+  .menu-sheet .menu-pages small {
+    display: none;
+  }
+}
+/* where the bar at the top holds the two switches */
+@media (min-width: 371px) and (max-width: 620px) {
+  .menu-does {
+    display: none;
+  }
 }
 
 /* a line of logos */

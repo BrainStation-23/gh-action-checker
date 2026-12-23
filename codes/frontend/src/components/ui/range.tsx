@@ -1,7 +1,7 @@
 // A number picked by two knobs on a line. The wave over it shows where the rows stand, in colour between the knobs. The
 // hand moves the knobs by itself; the two inputs are there for the keyboard and for who listens to the page.
 import '@/styles/range.css'
-import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react'
+import { Fragment, useId, useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import { Icon } from '@/components/ui/icon'
 import {
   boundsOf,
@@ -18,7 +18,8 @@ import {
   type Places,
   type Step,
 } from '@/lib/range'
-import { warm } from '@/lib/warmth'
+import { measured } from '@/lib/measured'
+import { warm, warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
 
 interface RangeProps {
@@ -85,11 +86,11 @@ function useHand(newest: RefObject<Places>, last: number, notch: number, put: (p
   const holds = ({ pointerId }: PointerEvent<HTMLElement>) => (pointerId === finger.current ? held : null)
   const placeAt = ({ currentTarget, clientX }: PointerEvent<HTMLElement>) => {
     const { left, width } = currentTarget.getBoundingClientRect()
-    return { at: ((clientX - left) / width) * last, reach: (GRIP / width) * last }
+    return { place: ((clientX - left) / width) * last, reach: (GRIP / width) * last }
   }
   const follow = (event: PointerEvent<HTMLElement>, end: End, isDone: boolean) => {
-    const at = placeAt(event).at - grip.current
-    put(moved(newest.current, end, Math.round(at / notch) * notch, last, notch), isDone)
+    const place = placeAt(event).place - grip.current
+    put(moved(newest.current, end, Math.round(place / notch) * notch, last, notch), isDone)
   }
   return {
     held,
@@ -101,10 +102,10 @@ function useHand(newest: RefObject<Places>, last: number, notch: number, put: (p
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
         if (event.button || held) return
         if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur()
-        const { at, reach } = placeAt(event)
+        const { place, reach } = placeAt(event)
         const [low, high] = newest.current
-        const end = Math.abs(at - low) < Math.abs(at - high) || at < low ? 'low' : 'high'
-        const from = at - (end === 'low' ? low : high)
+        const end = Math.abs(place - low) < Math.abs(place - high) || place < low ? 'low' : 'high'
+        const from = place - (end === 'low' ? low : high)
         grip.current = Math.abs(from) < reach ? from : 0
         start.current = newest.current
         finger.current = event.pointerId
@@ -144,7 +145,7 @@ function Wave({ steps, id }: { steps: readonly Step[]; id: string }) {
     <svg viewBox={`0 0 ${steps.length * SIZE} ${HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
       <linearGradient id={id} x1="0" x2={steps.length * SIZE} y1="0" y2="0" gradientUnits="userSpaceOnUse">
         {COLOURS.map(share => (
-          <stop key={share} offset={share} stopColor={warm(share)} />
+          <stop key={share} offset={share} className={warm(share)} />
         ))}
       </linearGradient>
       <path className="under" d={under} />
@@ -184,7 +185,7 @@ function Figure({
       aria-label={label}
       data-set={isSet || undefined}
       data-testid={testid}
-      style={{ '--long': (draft ?? text).length }}
+      {...measured({ long: (draft ?? text).length })}
       value={draft ?? text}
       onFocus={event => {
         event.target.select()
@@ -201,23 +202,19 @@ function Figure({
 }
 
 export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick, testid }: RangeProps) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   const id = useId()
   const notch = 1 / parts
   const last = steps.length
   const [places, put, newest] = usePlaces(steps, value, onPick)
   const { held, isByHand, hand } = useHand(newest, last, notch, put)
   const values = valuesOf(steps, places)
-  const names = { low: t('rep.min'), high: t('rep.max') }
-  const say = (at: number) => digits((values[at] ?? 0).toLocaleString('en'))
-  const line: CSSProperties = {
-    '--a': places[0] / last,
-    '--b': places[1] / last,
-    '--low': warm(places[0] / last),
-    '--high': warm(places[1] / last),
-  }
+  const names = { low: translate('rep.min'), high: translate('rep.max') }
+  const say = (index: number) => digits((values[index] ?? 0).toLocaleString('en'))
+  const [from, until] = [places[0] / last, places[1] / last]
+  const line = measured({ a: from, b: until, low: warmHue(from), high: warmHue(until) })
   return (
-    <div className="range" data-held={held ?? undefined} data-testid={testid} style={line}>
+    <div className="range" data-held={held ?? undefined} data-testid={testid} {...line}>
       <div className="range-head">
         <span className="with-icon">
           <Icon name={icon} />
@@ -226,7 +223,7 @@ export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick,
         <button
           type="button"
           className="range-open"
-          aria-label={`${label}: ${t('select.clear')}`}
+          aria-label={`${label}: ${translate('select.clear')}`}
           disabled={isOpen(value)}
           data-testid={`${testid}-clear`}
           onClick={() => {
@@ -235,12 +232,12 @@ export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick,
         >
           <Icon name="undo" />
         </button>
-        {ENDS.map((end, at) => (
+        {ENDS.map((end, index) => (
           <Fragment key={end}>
-            {at > 0 && <span aria-hidden="true">–</span>}
+            {index > 0 && <span aria-hidden="true">–</span>}
             <Figure
               label={`${label}: ${names[end]}`}
-              text={say(at)}
+              text={say(index)}
               isSet={value[end] !== null}
               testid={`${testid}-${end}`}
               onType={typed => {
@@ -256,11 +253,11 @@ export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick,
           <Wave steps={steps} id={`${id}-rest`} />
           <i />
         </div>
-        <div className="range-wave lit" style={{ '--ramp': `url(#${id}-lit)` }}>
+        <div className="range-wave lit" {...measured({ ramp: `url(#${id}-lit)` })}>
           <Wave steps={steps} id={`${id}-lit`} />
           <i />
         </div>
-        {ENDS.map((end, at) => (
+        {ENDS.map((end, index) => (
           <input
             key={end}
             type="range"
@@ -268,9 +265,9 @@ export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick,
             min={0}
             max={last}
             step={notch}
-            value={places[at]}
+            value={places[index]}
             aria-label={`${label}: ${names[end]}`}
-            aria-valuetext={`${say(at)}${unit}`}
+            aria-valuetext={`${say(index)}${unit}`}
             onChange={event => {
               put(moved(places, end, Number(event.target.value), last, notch), false)
             }}

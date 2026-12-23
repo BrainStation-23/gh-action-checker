@@ -1,8 +1,9 @@
 // One file, drawn in chunks as it is scrolled to.
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { linkTo } from '@/lib/host'
-import { kindOf, paintText } from '@/lib/highlight'
+import { kindOf, paintFile } from '@/lib/highlight'
 import { Markdown, pathFrom } from '@/lib/markdown'
+import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { CodeShape } from '@/components/shapes/tabs'
@@ -26,9 +27,9 @@ const Lines = memo(function Lines({
   line: number
   onLine: (line: number) => void
 }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const box = useRef<HTMLDivElement>(null)
-  const lines = useMemo(() => paintText(text.replace(/\r\n?/g, '\n').replace(/\n$/, ''), grammar), [text, grammar])
+  const lines = useMemo(() => paintFile(text, grammar), [text, grammar])
   const [shown, setShown] = useState(() => Math.max(CHUNK * 2, line + CHUNK))
   useEffect(() => {
     if (shown >= lines.length) return
@@ -47,13 +48,13 @@ const Lines = memo(function Lines({
     const row = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('[data-n]') : null
     if (row && event.clientX - event.currentTarget.getBoundingClientRect().left < 56) onLine(Number(row.dataset.n))
   }
-  const chunks = Array.from({ length: Math.ceil(Math.min(shown, lines.length) / CHUNK) }, (_, at) => at * CHUNK)
+  const chunks = Array.from({ length: Math.ceil(Math.min(shown, lines.length) / CHUNK) }, (_, index) => index * CHUNK)
   return (
-    <div className="code" ref={box} tabIndex={0} role="region" aria-label={t('tab.code')} onClick={pick}>
+    <div className="code" ref={box} tabIndex={0} role="region" aria-label={translate('tab.code')} onClick={pick}>
       {chunks.map(from => (
-        <div key={from} className="chunk" style={{ '--rows': Math.min(CHUNK, lines.length - from) }}>
-          {lines.slice(from, from + CHUNK).map((pieces, at) => (
-            <div key={at} data-n={from + at + 1} className={from + at + 1 === line ? 'ln here' : 'ln'}>
+        <div key={from} className="chunk" {...measured({ rows: Math.min(CHUNK, lines.length - from) })}>
+          {lines.slice(from, from + CHUNK).map((pieces, index) => (
+            <div key={index} data-n={from + index + 1} className={from + index + 1 === line ? 'ln here' : 'ln'}>
               {pieces.length
                 ? pieces.map(([kind, part], index) =>
                     kind ? (
@@ -80,31 +81,31 @@ interface FileProps extends TabProps {
   to: ToPath
 }
 
-export function File({ learner, host, reference, path, size, to, at, href, go }: FileProps) {
-  const { t, num, site } = useWords()
+export function File({ learner, host, reference, path, size, to, param, href, go }: FileProps) {
+  const { translate, num, site } = useWords()
   const kind = kindOf(path)
-  const line = Number(at('line')) || 0
+  const line = Number(param('line')) || 0
   const [view, setView] = useState<'page' | 'code' | 'blame'>(line ? 'code' : 'page')
   const large = size > site.learner.maxFileKb * 1024
   const asked = useAsked(`${reference}:${path}`, () => (kind.image || large ? Promise.resolve('') : host.text(reference, path)))
   const page = linkTo(site.host, 'file', learner.repo, reference, path)
   const plain = (text: string) => (
     <p className="none">
-      {text} <Link href={page}>{t('gh.open')}</Link>
+      {text} <Link href={page}>{translate('gh.open')}</Link>
     </p>
   )
   const isPage = kind.title === 'Markdown'
   const isText = !kind.image && !large
   const views: Choice<'page' | 'code' | 'blame'>[] = [
-    ...(isPage ? [{ value: 'page' as const, label: t('code.page'), icon: 'book' }] : []),
-    ...(isText ? [{ value: 'code' as const, label: t('tab.code'), icon: 'code' }] : []),
-    ...(isText && host.deep ? [{ value: 'blame' as const, label: t('code.blame'), icon: 'user' }] : []),
+    ...(isPage ? [{ value: 'page' as const, label: translate('code.page'), icon: 'book' }] : []),
+    ...(isText ? [{ value: 'code' as const, label: translate('tab.code'), icon: 'code' }] : []),
+    ...(isText && host.deep ? [{ value: 'blame' as const, label: translate('code.blame'), icon: 'user' }] : []),
   ]
   const body = (text: string | null) => {
     if (kind.image) return <img className="picture" src={host.raw(reference, path)} alt={path} referrerPolicy="no-referrer" />
-    if (large) return plain(t('code.large', { size: bytesOf(size, num) }))
-    if (text === null) return plain(t('code.binary'))
-    if (!text) return plain(t('code.empty'))
+    if (large) return plain(translate('code.large', { size: bytesOf(size, num) }))
+    if (text === null) return plain(translate('code.binary'))
+    if (!text) return plain(translate('code.empty'))
     if (isPage && view === 'page') return <Markdown text={text} resolve={linksOf(path, to)} />
     if (host.deep && view === 'blame')
       return (
@@ -116,7 +117,7 @@ export function File({ learner, host, reference, path, size, to, at, href, go }:
         grammar={kind.grammar}
         line={line}
         onLine={next => {
-          go({ tab: 'code', ref: at('ref'), path, line: String(next) }, true)
+          go({ tab: 'code', ref: param('ref'), path, line: String(next) }, true)
         }}
       />
     )
@@ -129,25 +130,25 @@ export function File({ learner, host, reference, path, size, to, at, href, go }:
           <b>{path.split('/').pop()}</b>
           <small>
             {kind.title}
-            {asked.data ? `, ${t('lines.n', { n: asked.data.split('\n').length })}` : ''}, {bytesOf(size, num)}
+            {asked.data ? `, ${translate('lines.n', { n: asked.data.split('\n').length })}` : ''}, {bytesOf(size, num)}
           </small>
         </div>
         <div className="right">
           {views.length > 1 && (
             <Segments
-              label={t('code.as')}
+              label={translate('code.as')}
               testid="learner-view"
               value={isPage || view !== 'page' ? view : 'code'}
               onPick={setView}
               options={views}
             />
           )}
-          {asked.data && <CopyButton text={asked.data} label={t('code.copy')} />}
+          {asked.data && <CopyButton text={asked.data} label={translate('code.copy')} />}
           <Link
             className="btn quiet square"
             href={href({ tab: 'commits', path })}
-            aria-label={t('code.history')}
-            data-tip={t('code.history')}
+            aria-label={translate('code.history')}
+            data-tip={translate('code.history')}
           >
             <Icon name="clock" />
           </Link>

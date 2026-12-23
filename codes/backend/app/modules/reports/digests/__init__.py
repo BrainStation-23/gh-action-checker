@@ -7,8 +7,8 @@ from app.enums import DigestName
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.group import group_digest
 from app.modules.reports.digests.model import Digest
-from app.support.say import Say
 from app.modules.reports.digests.student import student_digest
+from app.support.say import Say
 
 
 def digest(facts: Facts, say: Say, name: DigestName, key: str) -> Digest | None:

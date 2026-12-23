@@ -7,6 +7,7 @@ import { NoLearners } from '@/components/ui/no-learners'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { Safe } from '@/components/ui/safe'
+import { Swell } from '@/components/ui/swell'
 import { ModulePick } from '@/components/ui/module-pick'
 import { ask } from '@/lib/api'
 import type { Module } from '@/lib/dto'
@@ -22,7 +23,7 @@ import { Places } from '@/modules/home/components/Places'
 
 /** What is checked and what each check is worth: the rules, and nobody's marks. */
 function RuleRing({ module }: { module: Module }) {
-  const { t, num, full, site } = useWords()
+  const { translate, num, full, site } = useWords()
   const { items } = module.scoring
   const most = Math.max(1, ...items.map(item => item.marks))
   if (!items.length) return null
@@ -30,9 +31,9 @@ function RuleRing({ module }: { module: Module }) {
   return (
     <>
       <BlockRing
-        label={t('home.ring')}
+        label={translate('home.ring')}
         blocks={ranked.map(item => {
-          const [icon, worth] = [itemIcon(site, item.key), t('marks.n', { n: item.marks })]
+          const [icon, worth] = [itemIcon(site, item.key), translate('marks.n', { n: item.marks })]
           return {
             key: item.key,
             label: `${item.title}: ${worth}`,
@@ -47,9 +48,9 @@ function RuleRing({ module }: { module: Module }) {
         <b className="figure">
           <Rolling text={full(items.reduce((sum, item) => sum + item.marks, 0))} counts />
         </b>
-        <span>{t('home.sum', { n: items.length })}</span>
+        <span>{translate('home.sum', { n: items.length })}</span>
       </BlockRing>
-      <ul className="ring-names" aria-label={t('home.ring')}>
+      <ul className="ring-names" aria-label={translate('home.ring')}>
         {ranked.map(item => (
           <li key={item.key}>
             <Link href={`/how#item-${item.key}`} data-testid={`home-rule-${item.key}`}>
@@ -62,7 +63,7 @@ function RuleRing({ module }: { module: Module }) {
           </li>
         ))}
       </ul>
-      <p className="ring-says-how">{t('home.ring.text')}</p>
+      <p className="ring-says-how">{translate('home.ring.text')}</p>
     </>
   )
 }
@@ -73,33 +74,35 @@ interface HeroProps {
   onModule: (key: string) => void
 }
 function Hero({ modules, module, onModule }: HeroProps) {
-  const { t } = useWords()
+  const { translate, lang } = useWords()
+  const lead = translate('home.lead')
   return (
     <section className="hero">
       <div className="hero-says">
-        <h1>{t('home.lead')}</h1>
-        <p>{t('home.text')}</p>
+        {/* Bangla letters join: they are never set one by one */}
+        <Swell text={lead} lang={lang} />
+        <p>{translate('home.text')}</p>
         <button type="button" className="hero-find glass" data-testid="home-find" {...warmsFinder} onClick={openFinder}>
           <i className="rim" aria-hidden="true" />
           <Icon name="search" />
-          <span>{t('home.find')}</span>
+          <span>{translate('home.find')}</span>
           <kbd aria-hidden="true">{FINDER_KEYS}</kbd>
         </button>
-        <nav className="hero-goes" aria-label={t('home.quick')}>
+        <nav className="hero-goes" aria-label={translate('home.quick')}>
           <Link className="btn solid" href={`/results?module=${module.key}`} data-testid="home-results-go">
             <Icon name="results" />
-            <span>{t('home.go')}</span>
+            <span>{translate('home.go')}</span>
           </Link>
           <Link className="btn plain" href="/how" data-testid="home-how-go">
             <Icon name="route" />
-            <span>{t('nav.route')}</span>
+            <span>{translate('nav.route')}</span>
           </Link>
         </nav>
         <Orb />
       </div>
       <div className="hero-ring">
         <ModulePick modules={modules} value={module.key} onPick={onModule} testid="home-module" />
-        <Safe id="ring" icon="target" title={t('home.ring')} look="part">
+        <Safe id="ring" icon="target" title={translate('home.ring')} look="part">
           <RuleRing module={module} />
         </Safe>
       </div>
@@ -108,10 +111,10 @@ function Hero({ modules, module, onModule }: HeroProps) {
 }
 
 export default function Home() {
-  const { t, lang, site } = useWords()
+  const { translate, lang, site } = useWords()
   const { modules } = use(ask('results', lang))
   const [module, onModule] = useModule(modules, { replace: true })
-  useTitle(t('app'))
+  useTitle(translate('app'))
   if (!module)
     return (
       <main className="wrap" id="page">
@@ -125,7 +128,7 @@ export default function Home() {
       <div className="home-pair">
         <Blockers module={module} />
         {site.activity && (
-          <Safe id="pushes" icon="commit" title={t('home.pushes')} shape={<PushesShape />}>
+          <Safe id="pushes" icon="commit" title={translate('home.pushes')} shape={<PushesShape />}>
             <Pushes learners={module.learners} />
           </Safe>
         )}

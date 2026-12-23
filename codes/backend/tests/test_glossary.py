@@ -5,7 +5,6 @@ from __future__ import annotations
 import unittest
 
 import yaml
-
 from app.enums import Lang
 from app.settings import RESOURCES
 from app.support.glossary import glossary

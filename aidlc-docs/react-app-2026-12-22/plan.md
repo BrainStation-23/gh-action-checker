@@ -1,7 +1,7 @@
 # The results app · plan
 
-How the parts work together is in `ARCHITECTURE.md`. State on 23 December 2026: **built** means the code is there; what was
-checked is in `verification.md`. Nothing is committed yet.
+How the parts work together is in `ARCHITECTURE.md`. State on 24 December 2026: **built** means the code is there; what was
+checked is in `verification.md`. Steps 1 to 37 are pushed (`66ed338`); steps 38 to 45 are not committed yet.
 
 ## Steps
 
@@ -38,6 +38,28 @@ checked is in `verification.md`. Nothing is committed yet.
 | 29 | Project and branch as capsules everywhere, with links and filters | RA-50, RA-52 | built |
 | 30 | Project and branch chosen on a learner's page; one branch counted by itself | RA-51, RA-54 | built |
 | 31 | Parts of the guide, the paper and the reports in the floating bar; the rules searched | RA-53 | built |
+| 32 | Why a mark was lost, second tries, no fail for the checker's own faults | RA-55 to RA-57 | built |
+| 33 | One form for projects and branches, links to every repo, a "?" on every graph | RA-58 to RA-61, RA-64 | built |
+| 34 | Report files that read like reports | RA-63 | built |
+| 35 | One look for tables, the orb, export and copy that show what they do | RA-65, RA-66, RA-68 | built |
+| 36 | CodeQL's levels read from its rule packs, and what it found kept rule by rule | RA-69 | built |
+| 37 | CodeQL a mark of its own in the place of SonarCloud; a share of files may hold an error | RA-70, RA-71 | pushed; the result of the run is not compared yet |
+| 38 | A picture of its own for every technology | RA-72 | built |
+| 39 | Names that say what they hold, shared types, nothing written twice | RA-74, RA-75 | built |
+| 40 | A faster search with more in it; the API's own description brought up to date | RA-78, RA-79 | built |
+| 41 | The lens in the menu, the tabs and the footer; glass that bends | RA-67, RA-73, RA-82 | built |
+| 42 | Fonts as files of the project | RA-62, RA-81 | built |
+| 43 | Menu, page change and scrolling made faster, measured with Lighthouse | RA-77, RA-80, RA-84 to RA-86 | built |
+| 44 | A calm sync panel; a headline that feels the mouse in both languages | RA-76, RA-83, RA-87 | built |
+| 45 | Choices in one bar with the way to the page, a quick lens, pale edges, frosted callouts | RA-88 to RA-90 | built |
+| 46 | Alpine image, newest npm, weekly updates, patterns that a file cannot slow down | RA-91 | built |
+| 47 | Development and production from one Dockerfile, caps on each container, the rules of SonarLint and Ruff on both sides | RA-92, RA-93 | built |
+| 48 | The site as an app: manifest in both languages, icons, a page for when the network is gone | RA-94 | built |
+| 49 | Dates in words and in one time, the faces of the site in the report files, a calmer Word file and workbook | RA-96, RA-97 | built |
+| 50 | The files of the results and the question paper made on the server, in both languages; the writers in the browser taken out | RA-98 | built |
+| 51 | One menu button on a phone, a menu seen at once, the documents under Help; search that saves files and knows the parts of the page | RA-99, RA-100, RA-101 | built |
+| 52 | The styles of the components moved into classes; the words of both languages checked on the pages | RA-102 | built |
+| 53 | Shared lists and shapes used by both sides, each answer held against its type | RA-103 | built |
 
 ## Where each part is
 
@@ -65,9 +87,14 @@ checked is in `verification.md`. Nothing is committed yet.
 | Pages | `src/app/routes.tsx` lists them, `src/modules/<page>/` holds each, `build/page-css.ts` keeps its CSS to itself |
 | Cards that break alone | `src/components/ui/{safe,trouble}.tsx`, `src/lib/faults.ts` |
 | Look and charts | `src/styles/`, `src/components/charts/` |
+| Lens, tabs, the joined bar | `src/vendor/liquid-glass/`, `src/lib/glass.ts`, `src/components/ui/{segments,strip,joined}.tsx`, `src/app/trail.tsx` |
+| Page change | `src/lib/{router.tsx,unfold.ts,pictures.ts}` |
+| Sync | `src/app/{live-menu,sync}.tsx`, `src/styles/sync.css` |
+| Fonts | `src/fonts/`, `resources/fonts/` |
 | Loading, first load, outage | `src/app/{bones,outage}.tsx`, `src/components/shapes/`, `build/page-links.ts`, `public/{theme,sw}.js` |
 | Container and server | `docker/`, `DEPLOY.md` |
 | Lint and unused code | `tools/lint/`, `make lint` |
+| Answers and their types | `src/lib/dto/`, `codes/backend/tests/answer_types.py`, `tools/answers/`, `make types` |
 
 The old site in `docs/` stays while GitHub Pages serves it: `site.yml` and `check-all.yml` write its data, and the report
 scripts take their fonts and styles from it.

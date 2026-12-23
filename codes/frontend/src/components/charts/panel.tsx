@@ -26,10 +26,10 @@ function measureNext(): void {
   if (!panel) return
   unmeasured.delete(panel)
   if (panel.isConnected && panel.dataset.seen === 'false') {
-    panel.style.contentVisibility = 'visible'
+    panel.dataset.measured = 'now'
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        panel.style.contentVisibility = ''
+        delete panel.dataset.measured
       })
     })
   }

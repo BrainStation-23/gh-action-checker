@@ -1,10 +1,5 @@
 // Places values as tiles whose areas are their shares, as near to square as the box allows (Bruls, Huizing, van Wijk).
-export interface Rect {
-  x: number
-  y: number
-  width: number
-  height: number
-}
+import type { Rect } from '@/lib/geometry'
 
 /** How far from square the worst tile of a row is. */
 function worst(row: readonly number[], side: number): number {
@@ -16,13 +11,13 @@ function lay(row: readonly number[], box: Rect): { placed: Rect[]; rest: Rect } 
   const sum = row.reduce((total, area) => total + area, 0)
   const across = box.width >= box.height
   const depth = sum / (across ? box.height : box.width)
-  let at = 0
+  let offset = 0
   const placed = row.map(area => {
     const length = area / depth
     const rect = across
-      ? { x: box.x, y: box.y + at, width: depth, height: length }
-      : { x: box.x + at, y: box.y, width: length, height: depth }
-    at += length
+      ? { x: box.x, y: box.y + offset, width: depth, height: length }
+      : { x: box.x + offset, y: box.y, width: length, height: depth }
+    offset += length
     return rect
   })
   const rest = across ? { ...box, x: box.x + depth, width: box.width - depth } : { ...box, y: box.y + depth, height: box.height - depth }

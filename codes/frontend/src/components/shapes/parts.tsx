@@ -2,6 +2,7 @@
 // and in Bangla.
 import type { ReactNode } from 'react'
 import { Bone, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
+import { measured } from '@/lib/measured'
 
 export const Sign = () => <Bone className="hue page-sign" />
 
@@ -24,8 +25,8 @@ export const PageHead = ({ title, lede, children }: { title: Size; lede: Size; c
 /** A row of choices on one track, the first of them chosen. */
 export const Track = ({ sizes, className = '' }: { sizes: readonly Size[]; className?: string }) => (
   <div className={`seg ${className}`} data-cut>
-    {sizes.map((size, at) => (
-      <a key={at} aria-current={at ? undefined : 'true'}>
+    {sizes.map((size, index) => (
+      <a key={index} aria-current={index ? undefined : 'true'}>
         <Bone className="i" />
         {size !== 0 && <Say size={size} />}
       </a>
@@ -37,8 +38,8 @@ export const Choose = ({ size }: { size: Size }) => <Pill className="btn plain" 
 
 export const Facts = ({ facts }: { facts: readonly (readonly [label: Size, note: Size])[] }) => (
   <ul className="facts">
-    {facts.map(([label, note], at) => (
-      <li key={at} className="fact">
+    {facts.map(([label, note], index) => (
+      <li key={index} className="fact">
         <p>
           <Say size={label} />
           <Bone className="hue" />
@@ -51,14 +52,14 @@ export const Facts = ({ facts }: { facts: readonly (readonly [label: Size, note:
 )
 
 export const Bars = ({ count, height }: { count: number; height: number }) => (
-  <div className="bit-bars" style={{ height }}>
-    {times(count, at => (
-      <Bone key={at} height={`${uneven(at, 26, 96)}%`} />
+  <div className="bit-bars px-tall" {...measured({ tall: height })}>
+    {times(count, index => (
+      <Bone key={index} height={`${uneven(index, 26, 96)}%`} />
     ))}
   </div>
 )
 
-export const Lines = ({ sizes }: { sizes: readonly Size[] }) => sizes.map((size, at) => <Say key={at} as="p" size={size} />)
+export const Lines = ({ sizes }: { sizes: readonly Size[] }) => sizes.map((size, index) => <Say key={index} as="p" size={size} />)
 
 /** A sign and its name. */
 export const Named = ({ size, sign = 'i' }: { size: Size; sign?: string }) => (

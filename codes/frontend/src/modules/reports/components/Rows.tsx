@@ -11,6 +11,7 @@ import { columnIcon } from '@/modules/reports/lib/looks'
 import { sharesOf } from '@/modules/reports/lib/shares'
 import { nextSort } from '@/modules/reports/lib/query'
 import type { View } from '@/modules/reports/lib/view'
+import { measured } from '@/lib/measured'
 
 const isNumber = (column: ReportColumn) => column.kind === 'number' || column.kind === 'percent'
 const looks = (column: ReportColumn) => `${isNumber(column) ? 'n' : ''} is-${column.key}`
@@ -18,10 +19,10 @@ const looks = (column: ReportColumn) => `${isNumber(column) ? 'n' : ''} is-${col
 const Lines = ({ rows, columns, from }: { rows: readonly ReportRow[]; columns: readonly ReportColumn[]; from: number }) => {
   const shares = useMemo(() => sharesOf(rows, columns), [rows, columns])
   const inModule = columns.some(column => column.key === 'module')
-  return rows.map((row, at) => (
-    <tr key={from + at}>
+  return rows.map((row, index) => (
+    <tr key={from + index}>
       {columns.map(column => (
-        <td key={column.key} className={looks(column)} style={shares?.(row, column)}>
+        <td key={column.key} className={looks(column)} {...measured({ v: shares?.(row, column) })}>
           <Value column={column} row={row} inModule={inModule} />
         </td>
       ))}
@@ -31,11 +32,11 @@ const Lines = ({ rows, columns, from }: { rows: readonly ReportRow[]; columns: r
 
 /* The row that is coming, in the columns it will have. */
 const Coming = ({ columns, count }: { columns: readonly ReportColumn[]; count: number }) =>
-  Array.from({ length: count }, (_, at) => (
-    <tr key={at} aria-hidden="true">
+  Array.from({ length: count }, (_, index) => (
+    <tr key={index} aria-hidden="true">
       {columns.map((column, place) => (
         <td key={column.key} className={looks(column)}>
-          <LoneBone width={`${isNumber(column) ? 44 : 58 + ((at * 13 + place * 29) % 38)}%`} />
+          <LoneBone width={`${isNumber(column) ? 44 : 58 + ((index * 13 + place * 29) % 38)}%`} />
         </td>
       ))}
     </tr>
@@ -82,7 +83,7 @@ function More({ onNear }: { onNear: () => void }) {
 }
 
 function Head({ column, sort, view }: { column: ReportColumn; sort: string; view: View }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const down = sort === `-${column.key}`
   const sorted = down || sort === column.key
   return (
@@ -95,7 +96,7 @@ function Head({ column, sort, view }: { column: ReportColumn; sort: string; view
         }}
       >
         <Icon name={columnIcon(column.key)} />
-        {column.title || t(`rep.col.${column.key}`)}
+        {column.title || translate(`rep.col.${column.key}`)}
         <Icon name="down" className={`way ${sorted && !down ? 'up' : ''}`} />
       </button>
     </th>
@@ -115,7 +116,7 @@ export function Rows({
   query: string
   endless: boolean
 }) {
-  const { t, full, num } = useWords()
+  const { translate, full, num } = useWords()
   const [pages, setPages] = useState(1)
   const last = Math.ceil(data.total / data.per)
   const [more] = useState(() => () => {
@@ -126,7 +127,7 @@ export function Rows({
     <>
       <div className="scroll report-scroll">
         <table className={`report-table ${data.grouped ? (view.query.get('split') ? 'crossed' : 'summed') : ''}`}>
-          <caption className="sr">{t(`rep.${view.name}`)}</caption>
+          <caption className="sr">{translate(`rep.${view.name}`)}</caption>
           <thead>
             <tr>
               {columns.map(column => (
@@ -137,7 +138,7 @@ export function Rows({
           <tbody>
             <Lines rows={data.rows} columns={columns} from={(data.page - 1) * data.per} />
             {endless &&
-              Array.from({ length: Math.min(pages, last) - 1 }, (_, at) => at + 2).map(page => (
+              Array.from({ length: Math.min(pages, last) - 1 }, (_, index) => index + 2).map(page => (
                 <Suspense key={page} fallback={<Coming columns={columns} count={Math.min(data.per, data.total - (page - 1) * data.per)} />}>
                   <Next view={view} query={query} page={page} columns={columns} per={data.per} />
                 </Suspense>
@@ -146,16 +147,18 @@ export function Rows({
           {summed && (
             <tfoot>
               <tr>
-                {columns.map((column, at) => {
+                {columns.map((column, index) => {
                   const total = data.totals[column.key]
                   return (
                     <td key={column.key} className={looks(column)}>
                       {total === undefined ? (
-                        at === 0 && t('total')
+                        index === 0 && translate('total')
                       ) : (
                         <Rolling
                           text={
-                            column.total === 'mean' ? `${t('rep.mean')} ${num(total)}${column.kind === 'percent' ? '%' : ''}` : full(total)
+                            column.total === 'mean'
+                              ? `${translate('rep.mean')} ${num(total)}${column.kind === 'percent' ? '%' : ''}`
+                              : full(total)
                           }
                         />
                       )}

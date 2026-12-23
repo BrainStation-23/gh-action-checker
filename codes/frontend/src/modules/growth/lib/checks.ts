@@ -17,7 +17,7 @@ export const shareOf = ([part, whole]: Tally) => (whole ? part / whole : 0)
 /** A list in at most so many even parts. */
 function gathered<One>(list: readonly One[], most = MOST): One[][] {
   const every = Math.max(1, Math.ceil(list.length / most))
-  return Array.from({ length: Math.ceil(list.length / every) }, (_, at) => list.slice(at * every, (at + 1) * every))
+  return Array.from({ length: Math.ceil(list.length / every) }, (_, index) => list.slice(index * every, (index + 1) * every))
 }
 
 export interface Column {
@@ -65,7 +65,7 @@ export interface DayCell {
 /** A cell for every day from the first commit to the last; over a very long time a cell is several days. */
 export function daysOf(steps: readonly GrowthStep[]): DayCell[] {
   const counts = new Map<string, number>()
-  for (const { at } of steps) counts.set(at.slice(0, 10), (counts.get(at.slice(0, 10)) ?? 0) + 1)
+  for (const { at: time } of steps) counts.set(time.slice(0, 10), (counts.get(time.slice(0, 10)) ?? 0) + 1)
   const known = [...counts.keys()].sort()
   const [first, last] = [known[0], known.at(-1)]
   if (!first || !last) return []
@@ -86,9 +86,9 @@ export const pairsOf = (steps: readonly GrowthStep[]): Pair[] =>
     tested: list.filter(step => step.fresh[TEST] !== null).length,
   }))
 
-const running = (steps: readonly GrowthStep[], of: (step: GrowthStep) => number): number[] => {
+const running = (steps: readonly GrowthStep[], measure: (step: GrowthStep) => number): number[] => {
   let sum = 0
-  return steps.map(step => (sum += of(step)))
+  return steps.map(step => (sum += measure(step)))
 }
 /** Document lines written up to each commit, and the commit the code began with. */
 export const papersOf = (steps: readonly GrowthStep[]) => ({

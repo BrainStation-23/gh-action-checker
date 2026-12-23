@@ -20,10 +20,10 @@ from app.modules.reports.digests.read import (
     reasons,
     total_of,
 )
-from app.support.projects import project_name
-from app.support.say import Say
 from app.modules.reports.digests.work import Pair, by_kind, read_ones
 from app.modules.reports.sets.ai import rules_kept
+from app.support.projects import project_name
+from app.support.say import Say, here
 
 LINES: Final = 3
 """Reasons shown for one item. The learner page has them all."""
@@ -57,7 +57,7 @@ def student_digest(facts: Facts, say: Say, module: Json, learner: Json) -> Diges
         about=" · ".join(text for text in (project_name(say, module, learner["project"]), learner.get("branch"), module["title"], module.get("week", "")) if text),
         says=say("dig.student.lead", a=say.number(learner["earned"]), b=say.number(total_of([learner]))),
         more=_ahead(say, module, learner),
-        checked=say("dig.checked", day=say.full_day(module.get("updated", ""))) if module.get("updated") else "",
+        checked=say("dig.checked", day=say.full_day(here(module.get("updated", "")))) if module.get("updated") else "",
         score=Mark(
             "mean",
             say("marks"),
@@ -86,7 +86,7 @@ def _ahead(say: Say, module: Json, learner: Json) -> str:
 
 def _place(say: Say, module: Json, learner: Json) -> Part:
     axes = tuple(Mark(band["title"], band["title"], say("dig.from", n=band["min"]), band["min"] / 100, hue=band.get("tone", "grey")) for band in bands_of(module))
-    me = Mark(
+    own = Mark(
         learner["id"],
         name_of(learner),
         say.number(learner["percent"]),
@@ -95,7 +95,7 @@ def _place(say: Say, module: Json, learner: Json) -> Part:
         hue=band_hue(module, learner["band"]),
         repo=learner["repo"],
     )
-    return Part("place", Picture.SCALE, "target", say("dig.place"), _ahead(say, module, learner), (me,), axes)
+    return Part("place", Picture.SCALE, "target", say("dig.place"), _ahead(say, module, learner), (own,), axes)
 
 
 def _well(facts: Facts, say: Say, module: Json, learner: Json, pair: Pair | None) -> Part | None:
@@ -131,14 +131,14 @@ def _climb(facts: Facts, say: Say, module: Json, learner: Json, lost: Sequence[L
     """From the marks of today up to 100, the item that gives the most back first."""
     if not lost:
         return None
-    start = at = learner["percent"] / 100
+    start = reached = learner["percent"] / 100
     marks = []
     for loss in lost:
-        to = min(1.0, at + loss.lost / 100)
+        to = min(1.0, reached + loss.lost / 100)
         note = "" if loss.ran else say("dig.unrun")
         text = say("dig.plus", n=say.number(loss.lost))
-        marks.append(Mark(loss.key, loss.title, text, to, at, note, icon_of(facts, loss.key), "" if loss.ran else "chart-rest", heat=loss.share))
-        at = to
+        marks.append(Mark(loss.key, loss.title, text, to, reached, note, icon_of(facts, loss.key), "" if loss.ran else "chart-rest", heat=loss.share))
+        reached = to
     axes = tuple(
         Mark(band["title"], band["title"], say.number(band["min"]), band["min"] / 100, hue=band.get("tone", "grey"))
         for band in reversed(bands_of(module))
@@ -167,7 +167,7 @@ def _fix(facts: Facts, say: Say, learner: Json, loss: Loss) -> Mark:
     mark = mark_of(learner, loss.key) or {"earned": 0, "marks": loss.marks, "detail": ""}
     found = reasons(learner, loss.item)
     more = len(found) - LINES
-    lines = [Mark(f"{at}", name, _short(text)) for at, (name, text) in enumerate(found[:LINES])]
+    lines = [Mark(f"{index}", name, _short(text)) for index, (name, text) in enumerate(found[:LINES])]
     if more > 0:
         lines.append(Mark("more", "", say("dig.fix.more", n=more)))
     return Mark(

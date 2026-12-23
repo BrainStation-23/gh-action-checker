@@ -3,6 +3,7 @@ import { Rolling } from '@/components/ui/rolling'
 import { callout, type Callout } from '@/lib/callout'
 import { peaksOf } from '@/lib/peaks'
 import { useWidth } from '@/lib/width'
+import { measured } from '@/lib/measured'
 
 export interface Tick {
   key: string | number
@@ -28,11 +29,15 @@ export function Ticks({ ticks, label }: { ticks: readonly Tick[]; label: string 
   )
   return (
     <ul ref={watch} className="ticks" aria-label={label}>
-      {ticks.map((tick, at) => (
+      {ticks.map((tick, index) => (
         <li key={tick.key} {...callout(tick.card)} data-peak={tick.value === most}>
           <span className="sr">{tick.says}</span>
-          <i data-point style={{ height: tick.value ? `${Math.max(4, (tick.value / most) * 100)}%` : '3px', '--i': at }}>
-            {written.has(at) && (
+          <i
+            data-point
+            className={tick.value ? 'pc-tall' : 'none'}
+            {...measured({ tall: Math.max(4, (tick.value / most) * 100), i: index })}
+          >
+            {written.has(index) && (
               <b aria-hidden="true">
                 <Rolling text={tick.text} />
               </b>

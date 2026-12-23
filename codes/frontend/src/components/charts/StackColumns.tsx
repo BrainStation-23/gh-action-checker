@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 import type { Amount } from '@/components/charts/types'
 import { Rolling } from '@/components/ui/rolling'
 import { callout, type Callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { useShuffle } from '@/lib/shuffle'
 import { useWidth } from '@/lib/width'
 
@@ -34,18 +35,20 @@ export function StackColumns({ columns, label }: { columns: readonly StackColumn
   const most = Math.max(1, ...sums)
   return (
     <ul ref={hold} className="stack-columns" aria-label={label}>
-      {columns.map((column, at) => (
+      {columns.map((column, index) => (
         <li key={column.key} data-row={column.key} {...callout(column.card)}>
           <span className="sr">{column.says}</span>
-          <span data-point className="pile" style={{ height: `${((sums[at] ?? 0) / most) * 100}%`, '--i': at }} aria-hidden="true">
-            {sums[at] ? (
+          <span data-point className="pile pc-tall" {...measured({ tall: ((sums[index] ?? 0) / most) * 100, i: index })} aria-hidden="true">
+            {sums[index] ? (
               <b>
                 <Rolling text={column.total} />
               </b>
             ) : null}
-            {column.parts.map(part => part.value > 0 && <i key={part.key} style={{ flexGrow: part.value, '--b': part.hue }} />)}
+            {column.parts.map(
+              part => part.value > 0 && <i key={part.key} className={`grows ${part.hue}`} {...measured({ grow: part.value })} />,
+            )}
           </span>
-          <small aria-hidden="true">{at % every === 0 ? column.label : ''}</small>
+          <small aria-hidden="true">{index % every === 0 ? column.label : ''}</small>
         </li>
       ))}
     </ul>

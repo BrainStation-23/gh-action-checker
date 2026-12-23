@@ -1,11 +1,12 @@
+import { announcer } from '@/lib/store'
 import { useSyncExternalStore } from 'react'
 
 let text = ''
 let timer = 0
-const watchers = new Set<() => void>()
+const changes = announcer()
 const set = (next: string) => {
   text = next
-  for (const tell of watchers) tell()
+  changes.tell()
 }
 export function say(next: string): void {
   set(next)
@@ -15,13 +16,7 @@ export function say(next: string): void {
   }, 4500)
 }
 export function Toast() {
-  const now = useSyncExternalStore(
-    tell => {
-      watchers.add(tell)
-      return () => watchers.delete(tell)
-    },
-    () => text,
-  )
+  const now = useSyncExternalStore(changes.watch, () => text)
   return (
     <div className={`toast ${now ? 'on' : ''}`} role="status">
       {now}

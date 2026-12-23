@@ -4,10 +4,21 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
+from typing import Final
 
 from app.enums import Lang
 from app.support.answers import numerals
+
+GLUE: Final = "\u00a0"
+"""Keeps the parts of a date on one line."""
+
+
+def here(stamp: str) -> str:
+    """A moment told in UTC, as the clocks of this server's place show it. One with its writer's own clock stays as it is."""
+    if not stamp.endswith("Z"):
+        return stamp
+    return datetime.fromisoformat(stamp).astimezone().isoformat(timespec="seconds")
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +48,23 @@ class Say:
 
     def full_day(self, stamp: str) -> str:
         return f"{self.day(stamp, 'dig.months')} {self.digits(stamp[:4])}" if stamp else ""
+
+    def dated(self, stamp: str) -> str:
+        """`2026-12-09` as "9 Dec 2026"."""
+        return f"{self.day(stamp)} {self.digits(stamp[:4])}".replace(" ", GLUE)
+
+    def moment(self, stamp: str) -> str:
+        """`2026-12-09T18:05:00+06:00` as "9 Dec 2026, 18:05"."""
+        return f"{self.dated(stamp)},{GLUE}{self.digits(stamp[11:16])}" if "T" in stamp else self.dated(stamp)
+
+    def period(self, name: str) -> str:
+        """A day, a week as "2026-W09" or a month as "2026-03"."""
+        year, _, week = name.partition("-W")
+        if week:
+            return self.digits(self.words["rep.week"].format(n=int(week), year=year))
+        if name.count("-") == 1:
+            return f"{self.words['dig.months'].split()[int(name[5:]) - 1]} {self.digits(name[:4])}"
+        return self.dated(name)
 
     def names(self, list_of: Sequence[str]) -> str:
         *first, last = list_of or ("",)

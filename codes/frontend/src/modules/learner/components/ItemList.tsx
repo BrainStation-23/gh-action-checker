@@ -4,6 +4,7 @@ import { Rolling } from '@/components/ui/rolling'
 import { callout } from '@/lib/callout'
 import { useMiddle } from '@/lib/dom'
 import type { Item, Learner, Module } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { itemIcon, markOf, toneOf } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
@@ -21,7 +22,7 @@ function Row({ item, module, learner, here, itemLink }: ListProps & { item: Item
   const mark = markOf(module, learner, item.key)
   return (
     <Link href={itemLink(item.key)} aria-current={item.key === here ? 'true' : undefined} data-testid={`learner-item-${item.key}`}>
-      <span className={`sign-ring ${mark.status}`} style={{ '--v': mark.marks ? mark.earned / mark.marks : 0 }}>
+      <span className={`sign-ring ${mark.status}`} {...measured({ v: mark.marks ? mark.earned / mark.marks : 0 })}>
         <svg viewBox="0 0 36 36" aria-hidden="true">
           <circle cx="18" cy="18" r="16" />
           {mark.earned > 0 && <circle cx="18" cy="18" r="16" pathLength="100" className="reach" />}
@@ -38,11 +39,11 @@ function Row({ item, module, learner, here, itemLink }: ListProps & { item: Item
 }
 
 export function ItemList({ module, learner, here, itemLink }: ListProps) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const { items, categories } = module.scoring
   const track = useMiddle<HTMLDivElement>(here)
   return (
-    <nav className="item-list" aria-label={t('items')}>
+    <nav className="item-list" aria-label={translate('items')}>
       <div className="item-track slides strip" ref={track}>
         {Object.entries(categories).map(([key, kind]) => {
           const mine = items.filter(one => one.category === key)
@@ -53,7 +54,11 @@ export function ItemList({ module, learner, here, itemLink }: ListProps) {
               <h3
                 className={toneOf(kind.tone)}
                 tabIndex={0}
-                {...callout({ title: kind.title, note: [kind.note, t('hint.ring')].filter(Boolean).join('\n\n'), tone: toneOf(kind.tone) })}
+                {...callout({
+                  title: kind.title,
+                  note: [kind.note, translate('hint.ring')].filter(Boolean).join('\n\n'),
+                  tone: toneOf(kind.tone),
+                })}
               >
                 <Icon name={site.icons.categories[key] ?? 'layers'} />
                 {kind.title}

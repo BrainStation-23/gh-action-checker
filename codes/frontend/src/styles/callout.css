@@ -1,9 +1,10 @@
 /* The callout: a glass box and a tail that touches its mark. The rim round both is one path, drawn by lib/bubble.ts. */
 .callout {
-  --tint: linear-gradient(165deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.74));
+  --tint: linear-gradient(165deg, rgb(255 255 255 / 0.46), rgb(255 255 255 / 0.22));
+  --glow: 1.03;
   --shade: rgb(28 32 46 / 0.3);
   --rim: rgb(28 32 46 / 0.13);
-  --tail: rgb(255 255 255 / 0.84);
+  --tail: rgb(255 255 255 / 0.5);
   --hi: 1;
   --mid: 0.62;
   --low: 0.18;
@@ -20,10 +21,11 @@
   pointer-events: none;
 }
 [data-theme='dark'] .callout {
-  --tint: linear-gradient(165deg, rgb(52 52 60 / 0.86), rgb(36 36 42 / 0.8));
+  --tint: linear-gradient(165deg, rgb(58 58 68 / 0.56), rgb(34 34 42 / 0.46));
+  --glow: 0.72;
   --shade: rgb(0 0 0 / 0.72);
   --rim: rgb(0 0 0 / 0.5);
-  --tail: rgb(40 40 46 / 0.88);
+  --tail: rgb(44 44 52 / 0.66);
   --hi: 0.5;
   --mid: 0.2;
   --low: 0.05;
@@ -68,8 +70,8 @@
   border-radius: 17px;
   background: var(--tint);
   box-shadow: 0 8px 24px -4px var(--shade);
-  -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.04);
-  backdrop-filter: blur(16px) saturate(1.9) brightness(1.04);
+  -webkit-backdrop-filter: blur(22px) saturate(1.7) brightness(var(--glow));
+  backdrop-filter: blur(22px) saturate(1.7) brightness(var(--glow));
 }
 .callout-rim path {
   fill: none;

@@ -34,7 +34,7 @@ class Commit:
     sha: str
     parents: int
     author: str
-    at: datetime
+    written: datetime
     made: datetime
     """When it was put into the branch, which a rebase changes: a lock date goes by this one, as the check run does."""
     message: str
@@ -73,9 +73,9 @@ def _change(row: str) -> Change | None:
 
 
 def _commit(record: str) -> Commit:
-    sha, parents, author, at, made, message, stats = record.split(CELL, 6)
+    sha, parents, author, written, made, message, stats = record.split(CELL, 6)
     changes = tuple(change for row in stats.splitlines() if (change := _change(row)))
-    dates = (datetime.fromisoformat(at), datetime.fromisoformat(made))
+    dates = (datetime.fromisoformat(written), datetime.fromisoformat(made))
     return Commit(sha, len(parents.split()), author.strip(), *dates, message.strip(), changes)
 
 
@@ -115,7 +115,7 @@ class _Tally:
         self.added += lines[0]
         self.removed += lines[1]
         self.signed += signed
-        self.last = max(self.last, commit.at.date().isoformat())
+        self.last = max(self.last, commit.written.date().isoformat())
 
 
 type Own = Callable[[str], bool]
@@ -152,14 +152,14 @@ def summarise(commits: Sequence[Commit], signed: frozenset[str], rules: HistoryR
     for commit in commits:
         lines = _lines(commit, rules.own)
         by_ai = commit.sha in signed
-        days[commit.at.date().isoformat()].count(commit, lines, by_ai)
+        days[commit.written.date().isoformat()].count(commit, lines, by_ai)
         person = commit.author.casefold()
         names.setdefault(person, commit.author)
         people[person].count(commit, lines, by_ai)
-        hours[commit.at.weekday() * 24 + commit.at.hour] += 1
+        hours[commit.written.weekday() * 24 + commit.written.hour] += 1
         if not commit.merge:
             kinds[kind_of(commit.title, rules.aliases)] += 1
-        touched.update({change.path for change in commit.changes if rules.own(change.path)})
+        touched.update(sorted({change.path for change in commit.changes if rules.own(change.path)}))
     ranked = sorted(people.items(), key=lambda pair: -pair[1].commits)
     return {
         "commits": len(commits),
@@ -177,5 +177,5 @@ def summarise(commits: Sequence[Commit], signed: frozenset[str], rules: HistoryR
             for key, one in ranked[: rules.people]
         ],
         "touched": [[path, count] for path, count in touched.most_common(rules.files) if count > 1],
-        "last": commits[0].at.isoformat() if commits else "",
+        "last": commits[0].written.isoformat() if commits else "",
     }

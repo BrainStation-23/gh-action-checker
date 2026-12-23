@@ -1,5 +1,7 @@
 // Where every mark went: learners on the left, the scored items in the middle, earned and lost on the right. Pointing
 // at a learner, an item or an outcome quiets the rest, and the figures under it follow.
+import { measured } from '@/lib/measured'
+import { sum } from '@/lib/numbers'
 import { memo, useId, useMemo, useState } from 'react'
 import { isJoined } from '@/lib/joined'
 import { bandsOf, itemIcon, lostOf, markOf, nameParts, shortName } from '@/lib/results'
@@ -24,7 +26,7 @@ const FACE = 40
 const BAR = 6
 const OUTCOMES = ['earned', 'lost'] as const
 type Outcome = (typeof OUTCOMES)[number]
-const END_HUE = { earned: 'var(--green)', lost: 'var(--red)' } as const
+const END_HUE = { earned: 'hue-green', lost: 'hue-red' } as const
 interface Source {
   key: string
   title: string
@@ -56,7 +58,6 @@ interface Focus {
 }
 
 /* One source per learner, the highest first; a large group is gathered into its bands so the picture stays readable. */
-const sum = (values: number[]) => values.reduce((all, value) => all + value, 0)
 const hueOf = (learners: Learner[]) => warm(sum(learners.map(learner => learner.percent)) / learners.length / 100)
 function sourcesOf(module: Module): Source[] {
   const learners = [...module.learners].sort((one, other) => other.percent - one.percent)
@@ -110,12 +111,12 @@ function plan(module: Module, width: number) {
   const [before, after] = small ? [84, 58] : [Math.min(256, Math.max(176, width * 0.22)), 124]
   const x = [before, Math.round(before + (width - before - after) * 0.44), width - after] as const
   const pieces = sources.flatMap((source, row) =>
-    items.flatMap((item, at) =>
+    items.flatMap((item, index) =>
       OUTCOMES.map(outcome => ({
         source,
         item,
         row,
-        at,
+        at: index,
         outcome,
         value: sum(
           source.learners.map(learner => {
@@ -132,7 +133,7 @@ function plan(module: Module, width: number) {
     height,
   )
   const middle = column(
-    items.map((_, at) => total(piece => piece.at === at)),
+    items.map((_, index) => total(piece => piece.at === index)),
     height,
     ITEM_GAP,
   )
@@ -149,7 +150,7 @@ function plan(module: Module, width: number) {
   )
   const end = new Map(
     items
-      .flatMap((_, at) => pieces.filter(piece => piece.at === at))
+      .flatMap((_, index) => pieces.filter(piece => piece.at === index))
       .map(piece => [piece, take(right[OUTCOMES.indexOf(piece.outcome)], piece.value)]),
   )
   const none: [number, number] = [0, 0]
@@ -173,23 +174,23 @@ function plan(module: Module, width: number) {
 
 /** A stream leaves its bank in full colour and thins out on its way to the items. */
 const Melt = ({ id, hue, from, to }: { id: string; hue: string; from: number; to: number }) => (
-  <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={from} x2={to} style={{ color: hue }}>
+  <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={from} x2={to} className={`inked-by ${hue}`}>
     <stop className="melt-full" />
     <stop className="melt-thin" offset="1" />
   </linearGradient>
 )
 const Bank = ({ x, block, hue }: { x: number; block: Block | undefined; hue?: string | undefined }) => (
-  <rect x={x} y={block?.top ?? 0} width={BAR} height={block?.size ?? 0} rx={BAR / 2} style={{ fill: hue }} />
+  <rect x={x} y={block?.top ?? 0} width={BAR} height={block?.size ?? 0} rx={BAR / 2} className={hue && `filled ${hue}`} />
 )
 
 export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { module: Module; open: string; onOpen: (id: string) => void }) {
-  const { t, num, digits, site } = useWords()
+  const { translate, num, digits, site } = useWords()
   const [holder, width] = useWidth<HTMLDivElement>()
   const id = useId()
   const [focus, setFocus] = useState<Focus | null>(null)
   const [playing, setPlaying] = useState(true)
   const made = useMemo(() => (width ? plan(module, width) : null), [module, width])
-  const on = (ribbon: Ribbon) => !focus || ribbon[focus.kind] === focus.key
+  const isLit = (ribbon: Ribbon) => !focus || ribbon[focus.kind] === focus.key
   const watch = (kind: Focus['kind'], key: string, title: string) => ({
     onPointerEnter: () => {
       setFocus({ kind, key, title })
@@ -203,11 +204,11 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
     onBlur: () => {
       setFocus(null)
     },
-    className: focus && !made?.ribbons.some(ribbon => on(ribbon) && ribbon[kind] === key) ? 'off' : '',
+    className: focus && !made?.ribbons.some(ribbon => isLit(ribbon) && ribbon[kind] === key) ? 'off' : '',
   })
-  const place = (block: Block | undefined) => ({ top: (block?.top ?? 0) + (block?.size ?? 0) / 2 })
-  const lit = made?.ribbons.filter(on) ?? []
-  const lanes = made?.ribbons.map(ribbon => ({ ...ribbon.lane, lit: on(ribbon) })) ?? []
+  const place = (block: Block | undefined) => ({ className: 'px-top', ...measured({ top: (block?.top ?? 0) + (block?.size ?? 0) / 2 }) })
+  const lit = made?.ribbons.filter(isLit) ?? []
+  const lanes = made?.ribbons.map(ribbon => ({ ...ribbon.lane, lit: isLit(ribbon) })) ?? []
   const counted =
     made?.sources.filter(source => focus?.kind !== 'source' || source.key === focus.key).flatMap(source => source.learners) ?? []
   const worth = (outcome: Outcome) => sum(lit.filter(ribbon => ribbon.outcome === outcome).map(ribbon => ribbon.value))
@@ -225,18 +226,18 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
             <span className="well">
               <Icon name="route" />
             </span>
-            {t('flow.title')}
-            <Hint name="flow" title={t('flow.title')} />
+            {translate('flow.title')}
+            <Hint name="flow" title={translate('flow.title')} />
           </h2>
-          <p>{t(isJoined(module) ? 'flow.text.all' : 'flow.text')}</p>
+          <p>{translate(isJoined(module) ? 'flow.text.all' : 'flow.text')}</p>
         </div>
         {!calm() && (
           <Button
             look="quiet"
             className="sunk"
             icon={playing ? 'pause' : 'play'}
-            aria-label={t(playing ? 'flow.pause' : 'flow.play')}
-            data-tip={t(playing ? 'flow.pause' : 'flow.play')}
+            aria-label={translate(playing ? 'flow.pause' : 'flow.play')}
+            data-tip={translate(playing ? 'flow.pause' : 'flow.play')}
             data-testid="flow-pause"
             onClick={() => {
               setPlaying(!playing)
@@ -244,7 +245,7 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
           />
         )}
       </header>
-      <div ref={holder} className="mark-flow" style={{ height: made?.height ?? 420 }}>
+      <div ref={holder} className="mark-flow px-tall" {...measured({ tall: made?.height ?? 420 })}>
         {made && (
           <>
             <svg width={width} height={made.height} aria-hidden="true">
@@ -259,35 +260,35 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
               {made.ribbons.map(ribbon => (
                 <g
                   key={`${ribbon.source}/${ribbon.item}/${ribbon.outcome}`}
-                  className={`ribbon ${focus ? (on(ribbon) ? 'on' : 'off') : ''}`}
+                  className={`ribbon ${focus ? (isLit(ribbon) ? 'on' : 'off') : ''}`}
                 >
                   <path d={ribbon.early} fill={`url(#${id}-${ribbon.row})`} />
                   <path d={ribbon.late} fill={`url(#${id}-${ribbon.outcome})`} />
                 </g>
               ))}
-              {made.left.map((block, at) => (
-                <Bank key={made.sources[at]?.key ?? at} x={made.x[0] - BAR} block={block} hue={made.sources[at]?.hue} />
+              {made.left.map((block, index) => (
+                <Bank key={made.sources[index]?.key ?? index} x={made.x[0] - BAR} block={block} hue={made.sources[index]?.hue} />
               ))}
-              {made.middle.map((block, at) => (
-                <Bank key={module.scoring.items[at]?.key ?? at} x={made.x[1]} block={block} />
+              {made.middle.map((block, index) => (
+                <Bank key={module.scoring.items[index]?.key ?? index} x={made.x[1]} block={block} />
               ))}
-              {OUTCOMES.map((outcome, at) => (
-                <Bank key={outcome} x={made.x[2]} block={made.right[at]} hue={END_HUE[outcome]} />
+              {OUTCOMES.map((outcome, index) => (
+                <Bank key={outcome} x={made.x[2]} block={made.right[index]} hue={END_HUE[outcome]} />
               ))}
             </svg>
             <Dots lanes={lanes} x={made.x} width={width} height={made.height} playing={playing} />
-            <ul className="from" style={{ width: made.x[0] - BAR - 8 }}>
-              {made.sources.map((source, at) => {
+            <ul className="from px-wide" {...measured({ breadth: made.x[0] - BAR - 8 })}>
+              {made.sources.map((source, index) => {
                 const learner = source.learners.length === 1 ? source.learners[0] : undefined
                 const shown = made.small ? source.short : source.title
                 return (
-                  <li key={source.key} style={place(made.left[at])}>
+                  <li key={source.key} {...place(made.left[index])}>
                     <button
                       type="button"
                       {...watch('source', source.key, source.title)}
-                      data-testid={`flow-source-${at}`}
+                      data-testid={`flow-source-${index}`}
                       aria-current={learner?.id === open || undefined}
-                      aria-label={learner && `${shown} ${num(learner.percent)}%, ${t('report.of', { name: source.title })}`}
+                      aria-label={learner && `${shown} ${num(learner.percent)}%, ${translate('report.of', { name: source.title })}`}
                       onClick={() => {
                         if (learner) onOpen(learner.id)
                       }}
@@ -306,9 +307,9 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
                 )
               })}
             </ul>
-            <ul className="through" style={{ left: made.x[1] + BAR / 2 }}>
-              {module.scoring.items.map((item, at) => (
-                <li key={item.key} style={place(made.middle[at])}>
+            <ul className="through px-left" {...measured({ left: made.x[1] + BAR / 2 })}>
+              {module.scoring.items.map((item, index) => (
+                <li key={item.key} {...place(made.middle[index])}>
                   <button type="button" {...watch('item', item.key, item.title)} data-testid={`flow-item-${item.key}`}>
                     <Icon name={itemIcon(site, item.key)} />
                     <span>{item.title}</span>
@@ -319,14 +320,19 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
                 </li>
               ))}
             </ul>
-            <ul className="to" style={{ left: made.x[2] + BAR + 8 }}>
-              {OUTCOMES.map((outcome, at) => (
-                <li key={outcome} style={place(made.right[at])}>
-                  <button type="button" {...watch('outcome', outcome, t(outcome))} data-testid={`flow-${outcome}`} data-outcome={outcome}>
+            <ul className="to px-left" {...measured({ left: made.x[2] + BAR + 8 })}>
+              {OUTCOMES.map((outcome, index) => (
+                <li key={outcome} {...place(made.right[index])}>
+                  <button
+                    type="button"
+                    {...watch('outcome', outcome, translate(outcome))}
+                    data-testid={`flow-${outcome}`}
+                    data-outcome={outcome}
+                  >
                     <b>
                       <Rolling text={num(sum(made.ribbons.filter(ribbon => ribbon.outcome === outcome).map(ribbon => ribbon.value)))} />
                     </b>
-                    <span>{t(outcome)}</span>
+                    <span>{translate(outcome)}</span>
                   </button>
                 </li>
               ))}
@@ -338,14 +344,14 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
         <div>
           <dt>
             <Icon name="eye" />
-            {t('flow.showing')}
+            {translate('flow.showing')}
           </dt>
-          <dd>{focus?.title ?? t('flow.all')}</dd>
+          <dd>{focus?.title ?? translate('flow.all')}</dd>
         </div>
         <div className="tone-green">
           <dt>
             <Icon name="star" />
-            {t('earned')}
+            {translate('earned')}
           </dt>
           <dd>
             <Rolling text={num(earned)} />
@@ -354,7 +360,7 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
         <div className="tone-red">
           <dt>
             <Icon name="s-na" />
-            {t('lost')}
+            {translate('lost')}
           </dt>
           <dd>
             <Rolling text={num(lost)} />
@@ -363,7 +369,7 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
         <div>
           <dt>
             <Icon name="percent" />
-            {t('flow.share')}
+            {translate('flow.share')}
           </dt>
           <dd>
             <Rolling text={`${num(earned + lost ? (earned / (earned + lost)) * 100 : 0)}%`} />
@@ -372,7 +378,7 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
         <div>
           <dt>
             <Icon name="passed" />
-            {t('passed')}
+            {translate('passed')}
           </dt>
           <dd>
             <Rolling text={`${digits(counted.filter(learner => learner.passed).length)}/${digits(counted.length)}`} />

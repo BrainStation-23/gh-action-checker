@@ -1,6 +1,6 @@
 // The first screen of a drawn report: who it is about, the marks as one ring and one sentence, where that stands, and
 // what comes next for a group or what went well for a person.
-import { use, type CSSProperties, type ReactNode } from 'react'
+import { use, type ReactNode } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { PageSign } from '@/components/ui/page-head'
@@ -15,19 +15,19 @@ import { Facts } from '@/modules/reports/components/digest/Parts'
 import { Scale } from '@/modules/reports/components/digest/Scale'
 import { Steps } from '@/modules/reports/components/digest/Steps'
 import { Tiles } from '@/modules/reports/components/digest/Tiles'
+import { measured } from '@/lib/measured'
 
 /** The parts the lead shows itself. */
 const OWN = new Set(['people', 'place', 'next', 'well', 'facts'])
 export const restOf = (digest: Digest): DigestPart[] => (digest.parts ?? []).filter(part => !OWN.has(part.key))
 
 function Ring({ score }: { score: NonNullable<Digest['score']> }) {
-  const { t, digits } = useWords()
-  const hue = `var(--${score.hue ?? 'grey'})`
-  const style: CSSProperties = { '--b': hue, '--v': score.value ?? 0 }
+  const { translate, digits } = useWords()
+  const hue = `hue-${score.hue ?? 'grey'}`
   return (
     <div
-      className={`lead-ring tone-${score.hue ?? 'grey'}`}
-      style={style}
+      className={`lead-ring tone-${score.hue ?? 'grey'} ${hue}`}
+      {...measured({ v: score.value ?? 0 })}
       {...callout({ title: score.name, value: score.text ?? '', note: score.note ?? '', hue, share: score.value ?? 0 })}
     >
       <div className="ring-face">
@@ -36,7 +36,7 @@ function Ring({ score }: { score: NonNullable<Digest['score']> }) {
         <PaperRing share={score.value ?? 0} hue={hue} />
         <p>
           <b className="figure">{score.text}</b>
-          <small>{t('dig.out', { n: digits(100) })}</small>
+          <small>{translate('dig.out', { n: digits(100) })}</small>
         </p>
       </div>
       <span className="lead-band">{score.note}</span>

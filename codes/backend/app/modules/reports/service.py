@@ -15,8 +15,7 @@ from app.modules.reports.columns import Column, Facts, Row, Table
 from app.modules.reports.digests import digest
 from app.modules.reports.digests.files import DRAWN
 from app.modules.reports.digests.model import Digest, plain
-from app.support.say import Say
-from app.modules.reports.files import WRITERS, ZIP
+from app.modules.reports.files import WRITERS
 from app.modules.reports.files.sheet import Sheet
 from app.modules.reports.groups import Grouped, group
 from app.modules.reports.looks import icons, tones
@@ -24,8 +23,10 @@ from app.modules.reports.query import Found, Question, find, totals, values_of
 from app.modules.reports.scale import Counted, counted
 from app.modules.reports.sets import REPORTS
 from app.modules.reports.sets.base import about_labels, about_learners
+from app.modules.reports.writer import ZIP
 from app.support.answers import Texts, look, named, pack
 from app.support.languages import languages
+from app.support.say import Say
 from app.support.tech import looks, used
 
 LANE: Final = 8

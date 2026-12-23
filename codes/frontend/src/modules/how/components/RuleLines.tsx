@@ -5,12 +5,12 @@ import { useWords } from '@/lib/words'
 import { valuesOf } from '@/modules/how/parts'
 
 export function RuleLines({ part, statuses }: { part: StopPart; statuses: Rules['statuses'] }) {
-  const { t, say } = useWords()
+  const { translate, say } = useWords()
   if (!part.rules.length) return null
   return (
     <ul className="rule-lines">
       {part.rules.map(({ key, text }) => {
-        const title = key === 'note' ? t('how.note') : statuses[key].title
+        const title = key === 'note' ? translate('how.note') : statuses[key].title
         return (
           <li key={text}>
             <span data-tip={title}>

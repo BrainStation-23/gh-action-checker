@@ -37,20 +37,20 @@ const placesOf = (name: DigestName, modules: readonly Module[]) =>
         })),
       )
 
-function Body({ name, of }: { name: DigestName; of: string }) {
-  const { t, lang } = useWords()
-  const digest = use(askDigest(name, of, lang))
-  useTitle(`${digest ? `${digest.title} · ` : ''}${t(`dig.${name}`)} · ${t('app')}`)
+function Body({ name, subject }: { name: DigestName; subject: string }) {
+  const { translate, lang } = useWords()
+  const digest = use(askDigest(name, subject, lang))
+  useTitle(`${digest ? `${digest.title} · ` : ''}${translate(`dig.${name}`)} · ${translate('app')}`)
   if (!digest)
     return (
-      <Empty icon="user" title={t('dig.none')}>
+      <Empty icon="user" title={translate('dig.none')}>
         <Button
           icon="report"
           onClick={() => {
             go('/reports')
           }}
         >
-          {t('nav.report')}
+          {translate('nav.report')}
         </Button>
       </Empty>
     )
@@ -72,7 +72,7 @@ const PARTS: readonly PagePart[] = [
 ]
 
 function Pages({ digest }: { digest: Drawn }) {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const parts = useMemo(() => {
     const ids = new Set(restOf(digest).map(part => `part-${part.key}`))
     const found = PARTS.filter(([id]) => ids.has(id))
@@ -81,7 +81,7 @@ function Pages({ digest }: { digest: Drawn }) {
   usePageParts(digest.name, parts)
   return (
     <>
-      <style>{onPaper(digest, t(`dig.${digest.name}`), t('app'), lang)}</style>
+      <style>{onPaper(digest, translate(`dig.${digest.name}`), translate('app'), lang)}</style>
       <Safe id="digest-lead" icon="report" title={digest.title} wide>
         <Lead digest={digest} />
       </Safe>
@@ -102,26 +102,26 @@ function Pages({ digest }: { digest: Drawn }) {
 }
 
 export default function Digest({ name }: { name: DigestName }) {
-  const { t, lang } = useWords()
+  const { translate, lang } = useWords()
   const { query } = useRoute()
   const { modules } = use(ask('results', lang))
   usePaperLook()
-  const of = digestOf(name, query) || (name === 'group' ? (moduleOf(modules, query)?.key ?? '') : '')
+  const subject = digestOf(name, query) || (name === 'group' ? (moduleOf(modules, query)?.key ?? '') : '')
   useEffect(() => {
-    if (!of) document.title = `${t(`dig.${name}`)} · ${t('app')}`
-  }, [of, name, t])
+    if (!subject) document.title = `${translate(`dig.${name}`)} · ${translate('app')}`
+  }, [subject, name, translate])
   return (
     <main className={`wrap digest digest-${name}`} id="page" tabIndex={-1}>
       <i className="digest-top" aria-hidden="true" />
       <Quiet id="digest-bar">
-        <DigestBar name={name} of={of} places={placesOf(name, modules)} />
+        <DigestBar name={name} subject={subject} places={placesOf(name, modules)} />
       </Quiet>
-      {of ? (
-        <Safe id="digest" icon="report" title={t(`dig.${name}`)} shape={<DigestShape />}>
-          <Body name={name} of={of} />
+      {subject ? (
+        <Safe id="digest" icon="report" title={translate(`dig.${name}`)} shape={<DigestShape />}>
+          <Body name={name} subject={subject} />
         </Safe>
       ) : (
-        <Safe id="digest-people" icon="people" title={t('dig.pick')}>
+        <Safe id="digest-people" icon="people" title={translate('dig.pick')}>
           <People modules={modules} />
         </Safe>
       )}

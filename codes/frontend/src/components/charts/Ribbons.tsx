@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { Counted } from '@/components/charts/Counted'
 import { callout, plainCallout } from '@/lib/callout'
 import { useGlide } from '@/lib/glide'
+import { measured } from '@/lib/measured'
 import { flowOf, ribbonPath, type Move, type Stand } from '@/lib/ribbons'
 import { useWidth } from '@/lib/width'
 
@@ -58,7 +59,14 @@ export function Ribbons<From extends string, To extends string>(props: RibbonsPr
           setHot(name)
         }}
       >
-        <rect x={last ? right : 0} y={stand.top} width={BAR} height={Math.max(3, stand.size)} rx={BAR / 2} fill={look.hue} />
+        <rect
+          x={last ? right : 0}
+          y={stand.top}
+          width={BAR}
+          height={Math.max(3, stand.size)}
+          rx={BAR / 2}
+          className={`filled ${look.hue}`}
+        />
         <text x={last ? right - 10 : left + 10} y={stand.top + Math.max(3, stand.size) / 2} dy="0.35em" textAnchor={last ? 'end' : 'start'}>
           {look.label}
           <tspan dx="7">
@@ -74,7 +82,7 @@ export function Ribbons<From extends string, To extends string>(props: RibbonsPr
         <span>{heads[0]}</span>
         <span>{heads[1]}</span>
       </p>
-      <div ref={watch} style={{ height: HEIGHT + 8 }}>
+      <div ref={watch} className="px-tall" {...measured({ tall: HEIGHT + 8 })}>
         {width > 0 && (
           <svg
             width={width}
@@ -92,8 +100,8 @@ export function Ribbons<From extends string, To extends string>(props: RibbonsPr
                 return (
                   <g key={name}>
                     <linearGradient id={name} gradientUnits="userSpaceOnUse" x1={left} x2={right} y1="0" y2="0">
-                      <stop offset="0" stopColor={start.hue} />
-                      <stop offset="1" stopColor={end.hue} />
+                      <stop offset="0" className={start.hue} />
+                      <stop offset="1" className={end.hue} />
                     </linearGradient>
                     <path
                       className="ribbon"

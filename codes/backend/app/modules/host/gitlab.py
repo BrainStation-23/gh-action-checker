@@ -7,8 +7,8 @@ from typing import Final
 
 from app.contracts import Json
 from app.enums import RunResult
-from app.modules.host.jobs import Job, RunPaths
 from app.modules.host.facts import Dialect, Part, Request, Run, issues_told, pulls_told, run_told, runs_told, seconds_between
+from app.modules.host.jobs import Job, RunPaths
 
 RESULTS: Final[Mapping[str, RunResult]] = {
     "success": RunResult.PASSED,

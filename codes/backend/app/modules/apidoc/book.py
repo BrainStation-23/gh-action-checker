@@ -13,8 +13,9 @@ from typing import Any, Final
 from urllib.parse import parse_qsl
 
 from app.contracts import Json
-from app.modules.apidoc.examples import NO_BODY
-from app.modules.apidoc.spec import MEDIA, METHODS, Said, title_of
+from app.enums import HttpMethod
+from app.modules.apidoc.spec import MEDIA, Said, title_of
+from app.support.examples import NO_BODY
 
 HOLE: Final = re.compile(r"\{(\w+)\}")
 VARIED: Final[Mapping[str, str]] = {"lang": "{{lang}}", "learner": "{{learner}}"}
@@ -109,7 +110,7 @@ def folders_of(doc: Json, said: Said) -> tuple[Folder, ...]:
     entries: dict[str, list[Entry]] = {tag["name"]: [] for tag in doc["tags"]}
     for path, methods in doc["paths"].items():
         for method, about in methods.items():
-            if method in METHODS:
+            if method.upper() in HttpMethod:
                 entries[about["tags"][0]].append(_entry(method, path, about, doc["components"]["responses"], said))
     return tuple(Folder(said[f"api.{tag['name']}"], tag["description"], tuple(entries[tag["name"]])) for tag in doc["tags"] if entries[tag["name"]])
 

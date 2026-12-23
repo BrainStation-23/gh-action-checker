@@ -1,4 +1,5 @@
 // Where everything is: a card for each part of the site, each with its own live figure.
+import { sumOf } from '@/lib/numbers'
 import { Suspense, use, type ReactNode } from 'react'
 import { TileShape } from '@/components/shapes/home'
 import { Icon } from '@/components/ui/icon'
@@ -12,8 +13,8 @@ import { itemIcon, meanOf } from '@/lib/results'
 import { CHECKER } from '@/lib/runs'
 import { useWords } from '@/lib/words'
 import { Waiting } from '@/modules/activity/components/Waiting'
-import { bucketsOf, amountIn, isRead, sumOf, toolsSeen } from '@/modules/activity/lib/activity'
-import { FORMAT_ICON } from '@/modules/reports/lib/looks'
+import { bucketsOf, amountIn, isRead, toolsSeen } from '@/modules/activity/lib/activity'
+import { FORMAT_ICON } from '@/lib/documents'
 import { MiniBars, MiniLine, Tile } from '@/modules/home/components/Tile'
 import { groupOf, LEAST_GROUP, runsOf, worthOf, type Share } from '@/modules/home/lib/tiles'
 
@@ -21,7 +22,7 @@ const RUNS = 28
 
 /** The group's average, never one person's mark: a group too small to hide anyone shows what is checked instead. */
 function ResultsTile({ module }: { module: Module }) {
-  const { t, num, full, site } = useWords()
+  const { translate, num, full, site } = useWords()
   const { items } = module.scoring
   const named = (shares: readonly Share[], textOf: (share: Share, item: Item) => readonly [short: string, long: string]) =>
     shares.flatMap(one => {
@@ -33,12 +34,12 @@ function ResultsTile({ module }: { module: Module }) {
   const href = `/results?module=${module.key}`
   if (module.learners.length < LEAST_GROUP)
     return (
-      <Tile href={href} icon="results" size="w5" figure={full(items.length)} unit={t('home.checks', { n: items.length })}>
-        <MiniBars bars={named(worthOf(module), (_, { marks }) => [num(marks), t('marks.n', { n: marks })])} />
+      <Tile href={href} icon="results" size="w5" figure={full(items.length)} unit={translate('home.checks', { n: items.length })}>
+        <MiniBars bars={named(worthOf(module), (_, { marks }) => [num(marks), translate('marks.n', { n: marks })])} />
       </Tile>
     )
   return (
-    <Tile href={href} icon="results" size="w5" figure={`${num(meanOf(module.learners))}%`} unit={t('home.mean')}>
+    <Tile href={href} icon="results" size="w5" figure={`${num(meanOf(module.learners))}%`} unit={translate('home.mean')}>
       <MiniBars bars={named(groupOf(module), ({ share }) => [`${full(Math.round(share * 100))}%`, `${num(share * 100)}%`])} />
     </Tile>
   )
@@ -51,7 +52,7 @@ function useRepos({ learners }: Module) {
 }
 
 function GitTile({ module }: { module: Module }) {
-  const { t, full, date } = useWords()
+  const { translate, full, date } = useWords()
   const { repos } = useRepos(module)
   const days = repos.flatMap(repo => repo.days)
   const buckets = bucketsOf(repos)
@@ -62,7 +63,7 @@ function GitTile({ module }: { module: Module }) {
       icon="pulse"
       size="w4"
       figure={full(sumOf(repos, repo => repo.commits))}
-      unit={t('home.commits')}
+      unit={translate('home.commits')}
     >
       <MiniLine values={buckets.map(bucket => amountIn(days, bucket, 'commits'))} ends={[date(first, 'short'), date(last, 'short')]} />
     </Tile>
@@ -70,7 +71,7 @@ function GitTile({ module }: { module: Module }) {
 }
 
 function AiTile({ module }: { module: Module }) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const { activity, repos } = useRepos(module)
   const [signed, commits] = [sumOf(repos, repo => repo.signed), sumOf(repos, repo => repo.commits)]
   const { seen } = toolsSeen(activity, repos)
@@ -80,7 +81,7 @@ function AiTile({ module }: { module: Module }) {
       icon="spark"
       size="w4"
       figure={`${num(commits ? (signed / commits) * 100 : 0)}%`}
-      unit={t('home.signed')}
+      unit={translate('home.signed')}
     >
       <span className="icon-row small">
         {seen.map(tool => (
@@ -95,7 +96,7 @@ function AiTile({ module }: { module: Module }) {
 }
 
 function RunsTile({ module }: { module: Module }) {
-  const { t, lang, num, when, date } = useWords()
+  const { translate, lang, num, when, date } = useWords()
   const length = useLength()
   const runs = runsOf(use(ask('host', lang)), module.learners, RUNS)
   const ended = runs.filter(run => run.result === 'passed' || run.result === 'failed')
@@ -108,18 +109,18 @@ function RunsTile({ module }: { module: Module }) {
       icon="play"
       size="w3"
       figure={ended.length ? `${num((passed / ended.length) * 100)}%` : '–'}
-      unit={t('home.runs')}
+      unit={translate('home.runs')}
     >
       <MiniBars
         ends={[dayOf(runs[0]), dayOf(runs.at(-1))]}
-        bars={runs.map((run, at) => ({
-          key: at,
+        bars={runs.map((run, index) => ({
+          key: index,
           share: Math.sqrt((run.seconds ?? 0) / most),
           hue: RUN_HUE[run.result],
           card: {
             title: run.name,
             value: length(run.seconds),
-            note: `${t(`gh.result.${run.result}`)}, ${when(run.at)}`,
+            note: `${translate(`gh.result.${run.result}`)}, ${when(run.at)}`,
             icon: RUN_ICON[run.result],
           },
         }))}
@@ -145,14 +146,14 @@ function SafeTile({ id, icon, title, size, children }: { id: string; icon: strin
 }
 
 export function Places({ module }: { module: Module }) {
-  const { t, site, full } = useWords()
+  const { translate, site, full } = useWords()
   return (
     <section className="places" aria-labelledby="places-title">
       <h2 id="places-title" className="titled">
         <span className="well">
           <Icon name="map" />
         </span>
-        {t('home.where')}
+        {translate('home.where')}
       </h2>
       {site.activity && (
         <Suspense fallback={null}>
@@ -162,25 +163,25 @@ export function Places({ module }: { module: Module }) {
         </Suspense>
       )}
       <ul>
-        <SafeTile id="tile-results" icon="results" title={t('nav.results')} size="w5">
+        <SafeTile id="tile-results" icon="results" title={translate('nav.results')} size="w5">
           <ResultsTile module={module} />
         </SafeTile>
         {site.activity && (
-          <SafeTile id="tile-git" icon="pulse" title={t('nav.pulse')} size="w4">
+          <SafeTile id="tile-git" icon="pulse" title={translate('nav.pulse')} size="w4">
             <GitTile module={module} />
           </SafeTile>
         )}
         {site.news && (
-          <SafeTile id="tile-runs" icon="play" title={t('nav.play')} size="w3">
+          <SafeTile id="tile-runs" icon="play" title={translate('nav.play')} size="w3">
             <RunsTile module={module} />
           </SafeTile>
         )}
         {site.activity && (
-          <SafeTile id="tile-ai" icon="spark" title={t('nav.spark')} size="w4">
+          <SafeTile id="tile-ai" icon="spark" title={translate('nav.spark')} size="w4">
             <AiTile module={module} />
           </SafeTile>
         )}
-        <Tile href="/reports" icon="report" size="w4" figure={full(REPORT_NAME.length)} unit={t('home.tables')}>
+        <Tile href="/reports" icon="report" size="w4" figure={full(REPORT_NAME.length)} unit={translate('home.tables')}>
           <span className="icon-row small">
             {EXPORT_FORMAT.map(form => (
               <span key={form}>
@@ -197,7 +198,7 @@ export function Places({ module }: { module: Module }) {
                 <i>
                   <Icon name={icon} />
                 </i>
-                {t(`home.stop.${icon}`)}
+                {translate(`home.stop.${icon}`)}
               </span>
             ))}
           </span>

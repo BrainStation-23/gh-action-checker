@@ -57,7 +57,7 @@ export interface Graph {
   commits: GraphCommit[]
   cut: boolean
 }
-/** Who last changed each line: runs of lines, and the commits they name. */
+/** Who last changed each line: runs of lines, and the commits they name; `at` in seconds since 1970. */
 export interface Blame {
   runs: [sha: string, from: number, count: number][]
   commits: Record<string, { name: string; at: number; title: string }>

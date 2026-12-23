@@ -13,9 +13,9 @@ interface RepoLinkProps {
   from: string
 }
 export function RepoLink({ learner, bare = false, from }: RepoLinkProps) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const { repo, branch } = learner
-  const title = t('repo.open', { host: site.host.name })
+  const title = translate('repo.open', { host: site.host.name })
   return (
     <Link
       className={`repo-link ${bare ? 'bare' : ''}`}

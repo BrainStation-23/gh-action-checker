@@ -1,5 +1,6 @@
 // The charts that place learners on a scale or a shape.
 import { callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { average, bandsOf, bandTone, markOf, meanOf, nameParts, toneOf, weighed, isWeighed, statusWord } from '@/lib/results'
 import type { Learner } from '@/lib/dto'
 import { useWidth } from '@/lib/width'
@@ -30,7 +31,7 @@ function rowsOf(learners: Learner[], width: number, room: number): Map<string, n
 }
 
 function StripCard({ module, open, onOpen }: ChartProps) {
-  const { t, num, digits } = useWords()
+  const { translate, num, digits } = useWords()
   const [field, width] = useWidth<HTMLDivElement>()
   const { learners } = module
   const named = learners.length <= MOST_NAMES
@@ -38,21 +39,21 @@ function StripCard({ module, open, onOpen }: ChartProps) {
   const bands = bandsOf(module).reverse()
   const mean = meanOf(learners)
   return (
-    <Panel id="standing" icon="trend" wide title={t('chart.strip')} note={t('chart.strip.text')}>
-      <div className="stands" ref={field} data-named={named} style={{ '--rows': Math.max(0, ...rows.values()) + 1 }}>
-        {bands.map((band, at) => (
+    <Panel id="standing" icon="trend" wide title={translate('chart.strip')} note={translate('chart.strip.text')}>
+      <div className="stands" ref={field} data-named={named} {...measured({ rows: Math.max(0, ...rows.values()) + 1 })}>
+        {bands.map((band, index) => (
           <span
             key={band.title}
-            className={`zone ${toneOf(band.tone)}`}
-            style={{ left: `${band.min}%`, width: `${(bands[at + 1]?.min ?? 100) - band.min}%` }}
+            className={`zone ${toneOf(band.tone)} pc-left pc-wide`}
+            {...measured({ left: band.min, breadth: (bands[index + 1]?.min ?? 100) - band.min })}
           >
             <small>{band.title}</small>
           </span>
         ))}
         {learners.length > 0 && (
-          <span className="mean" style={{ left: `${mean}%` }}>
+          <span className="mean pc-left" {...measured({ left: mean })}>
             <small>
-              <Rolling text={t('average.n', { n: mean })} />
+              <Rolling text={translate('average.n', { n: mean })} />
             </small>
           </span>
         )}
@@ -62,7 +63,7 @@ function StripCard({ module, open, onOpen }: ChartProps) {
             <button
               key={learner.id}
               type="button"
-              className={learner.passed ? 'yes' : ''}
+              className={`${learner.passed ? 'yes' : ''} pc-left`}
               aria-current={open === learner.id || undefined}
               {...callout({
                 title: nameParts(learner.name).name,
@@ -73,7 +74,7 @@ function StripCard({ module, open, onOpen }: ChartProps) {
               })}
               aria-label={says}
               data-testid="results-strip-dot"
-              style={{ left: `${learner.percent}%`, '--row': rows.get(learner.id) }}
+              {...measured({ left: learner.percent, row: rows.get(learner.id) })}
               onClick={() => {
                 onOpen(learner.id)
               }}
@@ -95,29 +96,29 @@ function StripCard({ module, open, onOpen }: ChartProps) {
 export const Strip = guarded({ id: 'standing', icon: 'trend', title: 'chart.strip', wide: true }, StripCard)
 
 function ShapeCard({ module, open }: ChartProps) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const { items } = module.scoring
   if (items.length < 3) return null
   const learner = module.learners.find(one => one.id === open)
   const group = items.map(item => average(weighed(module.learners.map(one => markOf(module, one, item.key))), mark => mark.share))
   const text = (share: number) => `${num(share * 100)}%`
   const marks = learner && items.map(item => markOf(module, learner, item.key))
-  const says = (share: number, at: number) => {
-    const mark = marks?.[at]
+  const says = (share: number, index: number) => {
+    const mark = marks?.[index]
     return mark && !isWeighed(mark) ? statusWord(module, mark.status) : text(share)
   }
-  const all = { key: 'group', label: t('chart.mean'), hue: 'var(--blue)', quiet: !!marks, shares: group, text }
+  const all = { key: 'group', label: translate('chart.mean'), hue: 'hue-blue', quiet: !!marks, shares: group, text }
   const shares = marks?.map(mark => mark.share)
-  const one = learner && shares && { key: 'picked', label: nameParts(learner.name).name, hue: 'var(--chart-1)', shares, text: says }
+  const one = learner && shares && { key: 'picked', label: nameParts(learner.name).name, hue: 'hue-chart-1', shares, text: says }
   return (
     <Panel
       hint="shape"
       icon="map"
-      title={t('chart.shape')}
-      note={learner ? t('chart.shape.with', { name: learner.name }) : t('chart.shape.text')}
+      title={translate('chart.shape')}
+      note={learner ? translate('chart.shape.with', { name: learner.name }) : translate('chart.shape.text')}
     >
       <Radar
-        label={items.map((item, at) => `${item.title} ${text(group[at] ?? 0)}`).join(', ')}
+        label={items.map((item, index) => `${item.title} ${text(group[index] ?? 0)}`).join(', ')}
         axes={items.map(item => ({ key: item.key, label: item.title, says: item.title }))}
         series={one ? [all, one] : [all]}
       />

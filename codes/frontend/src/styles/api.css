@@ -419,14 +419,14 @@
     scale 120ms ease-out;
 }
 .which button:hover {
-  border-color: var(--ink-3);
+  border-color: var(--edge-near);
   color: var(--ink);
 }
 .which button:active {
   scale: 0.97;
 }
 .which [aria-pressed='true'] {
-  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  border-color: var(--edge-on);
   background: color-mix(in oklab, var(--accent) 9%, transparent);
   color: var(--ink);
 }
@@ -507,8 +507,9 @@
   max-height: 460px;
   padding: 14px 4px 14px 16px;
   border-radius: var(--round-row);
-  font-size: var(--text-2);
-  line-height: var(--lead-text);
+  font-size: calc(var(--text-2) * 0.95);
+  line-height: var(--lead-code);
+  tab-size: 2;
   overflow: auto;
   scrollbar-width: thin;
 }

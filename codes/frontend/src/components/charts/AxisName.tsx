@@ -33,8 +33,13 @@ export function AxisName({ text, value = '', x, y, anchor, side = 'beside' }: Ax
   const lines = value ? [...name, value] : name
   return (
     <text x={x} y={y} textAnchor={anchor} data-point>
-      {lines.map((line, at) => (
-        <tspan key={at} className={at === name.length ? 'amount' : undefined} x={x} dy={`${at ? LEADING : FIRST[side](lines.length)}em`}>
+      {lines.map((line, index) => (
+        <tspan
+          key={index}
+          className={index === name.length ? 'amount' : undefined}
+          x={x}
+          dy={`${index ? LEADING : FIRST[side](lines.length)}em`}
+        >
           {line}
         </tspan>
       ))}

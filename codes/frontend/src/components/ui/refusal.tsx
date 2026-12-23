@@ -31,7 +31,7 @@ interface RefusalProps {
   onAgain: () => void
 }
 export function Refusal({ says, title, why, page, busy = false, testid, onAgain }: RefusalProps) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const [pressed, setPressed] = useState(false)
   const icon = SIGN[says]
   const again = () => {
@@ -47,7 +47,7 @@ export function Refusal({ says, title, why, page, busy = false, testid, onAgain 
         <Again busy={busy || pressed} testid={testid} onAgain={again} />
         <a className="btn quiet" href={page} target="_blank" rel="noopener noreferrer">
           <Icon name={site.host.icon} />
-          <span>{t('gh.open')}</span>
+          <span>{translate('gh.open')}</span>
         </a>
       </div>
     </Notice>

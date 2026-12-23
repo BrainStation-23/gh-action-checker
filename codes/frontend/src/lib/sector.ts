@@ -20,10 +20,10 @@ export const turnsOf = (length: number, radius: number) => length / (TURN * radi
 /** Where the shares of a whole stand on the ring, a gap between each two. */
 export function spansOf(shares: readonly number[], gap: number): Span[] {
   const space = shares.length > 1 ? gap : 0
-  let at = 0
+  let start = 0
   return shares.map(share => {
-    const [middle, half] = [at + share / 2, Math.max(LEAST, share - space) / 2]
-    at += share
+    const [middle, half] = [start + share / 2, Math.max(LEAST, share - space) / 2]
+    start += share
     return { from: middle - half, to: middle + half }
   })
 }
@@ -40,7 +40,7 @@ function wholeRing({ middle, inner, outer }: Band): string {
 export function sectorPath({ from, to }: Span, band: Band): string {
   if (to - from >= WHOLE) return wholeRing(band)
   const { middle, inner, outer, corner } = band
-  const at = (turn: number, radius: number) => {
+  const pointAt = (turn: number, radius: number) => {
     const angle = TURN * (turn - 0.25)
     return `${(middle + radius * Math.cos(angle)).toFixed(2)} ${(middle + radius * Math.sin(angle)).toFixed(2)}`
   }
@@ -48,9 +48,9 @@ export function sectorPath({ from, to }: Span, band: Band): string {
   const [out, into] = [turnsOf(round, outer), turnsOf(round, inner)]
   const long = (cut: number) => (to - from - cut * 2 > 0.5 ? 1 : 0)
   return [
-    `M${at(from + out, outer)}A${outer} ${outer} 0 ${long(out)} 1 ${at(to - out, outer)}`,
-    `Q${at(to, outer)} ${at(to, outer - round)}L${at(to, inner + round)}Q${at(to, inner)} ${at(to - into, inner)}`,
-    `A${inner} ${inner} 0 ${long(into)} 0 ${at(from + into, inner)}`,
-    `Q${at(from, inner)} ${at(from, inner + round)}L${at(from, outer - round)}Q${at(from, outer)} ${at(from + out, outer)}Z`,
+    `M${pointAt(from + out, outer)}A${outer} ${outer} 0 ${long(out)} 1 ${pointAt(to - out, outer)}`,
+    `Q${pointAt(to, outer)} ${pointAt(to, outer - round)}L${pointAt(to, inner + round)}Q${pointAt(to, inner)} ${pointAt(to - into, inner)}`,
+    `A${inner} ${inner} 0 ${long(into)} 0 ${pointAt(from + into, inner)}`,
+    `Q${pointAt(from, inner)} ${pointAt(from, inner + round)}L${pointAt(from, outer - round)}Q${pointAt(from, outer)} ${pointAt(from + out, outer)}Z`,
   ].join('')
 }

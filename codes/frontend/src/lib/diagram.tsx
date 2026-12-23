@@ -91,14 +91,18 @@ function states(lines: string[]): Graph {
   for (const line of lines) {
     const alias = /^\s*state\s+"(.+?)"\s+as\s+(\S+)/.exec(line)
     if (alias) {
-      names.set(alias[2] ?? '', clean(alias[1] ?? ''))
+      const [, label = '', id = ''] = alias
+      names.set(id, clean(label))
       continue
     }
     const move = /^\s*(\S+)\s*-->\s*(\S+)\s*(?::\s*(.*))?$/.exec(line)
     if (!move) continue
-    const to = (move[2] ?? '') === '[*]' ? '[*]end' : (move[2] ?? '')
-    for (const id of [move[1] ?? '', to]) if (!names.has(id)) names.set(id, id === '[*]end' ? 'End' : id)
-    edges.push({ from: move[1] ?? '', to, label: clean(move[3] ?? '') })
+    const [, from = '', into = '', label = ''] = move
+    const isEnd = into === '[*]'
+    const to = isEnd ? '[*]end' : into
+    names.set(from, names.get(from) ?? from)
+    names.set(to, names.get(to) ?? (isEnd ? 'End' : to))
+    edges.push({ from, to, label: clean(label) })
   }
   return { names, edges }
 }
@@ -109,8 +113,9 @@ function relations(lines: string[]): Graph {
   for (const line of lines) {
     const link = /^\s*([\w-]+)\s+[|}o][|o]?(?:--|\.\.)[|o]?[|{o]\s+([\w-]+)\s*:\s*(.*)$/.exec(line)
     if (!link) continue
-    for (const id of [link[1] ?? '', link[2] ?? '']) if (!names.has(id)) names.set(id, id.replace(/_/g, ' ').toLowerCase())
-    edges.push({ from: link[1] ?? '', to: link[2] ?? '', label: clean(link[3] ?? '') })
+    const [, from = '', to = '', label = ''] = link
+    for (const id of [from, to]) if (!names.has(id)) names.set(id, id.replace(/_/g, ' ').toLowerCase())
+    edges.push({ from, to, label: clean(label) })
   }
   return { names, edges }
 }
@@ -121,7 +126,7 @@ function chainOf({ names, edges }: Graph): string[] | null {
   if (next.size !== edges.length || new Set(edges.map(edge => edge.to)).size !== edges.length) return null
   const first = [...names.keys()].find(id => !edges.some(edge => edge.to === id))
   const order: string[] = []
-  for (let at = first; at !== undefined && order.length < names.size; at = next.get(at)?.to) order.push(at)
+  for (let current = first; current !== undefined && order.length < names.size; current = next.get(current)?.to) order.push(current)
   return order.length === names.size ? order : null
 }
 
@@ -138,7 +143,7 @@ const Node = ({ text, label }: { text: string; label?: string }) => (
 )
 
 export function Diagram({ code }: { code: string }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const lines = code.split('\n').filter(line => line.trim())
   const kind = (lines.shift() ?? '').trim().split(/\s+/)[0] ?? ''
   const body = lines.filter(line => !SKIP.test(line) && !/^\s*[\w-]+\s*\{\s*$|^\s*\}\s*$|^\s+\w+\s+\w+(\s+(PK|FK|UK))*\s*$/.test(line))
@@ -155,7 +160,7 @@ export function Diagram({ code }: { code: string }) {
     <figure className="md-diagram">
       <figcaption>
         <Icon name="diagram" />
-        {t(`diagram.${KINDS[kind] ?? 'flow'}`)}
+        {translate(`diagram.${KINDS[kind] ?? 'flow'}`)}
       </figcaption>
       {chain ? (
         <ol className="md-flow">
@@ -167,8 +172,8 @@ export function Diagram({ code }: { code: string }) {
         </ol>
       ) : kind === 'sequenceDiagram' ? (
         <ol className="md-links">
-          {graph.edges.map((edge, at) => (
-            <li key={at} className={edge.back ? 'back' : ''}>
+          {graph.edges.map((edge, index) => (
+            <li key={index} className={edge.back ? 'back' : ''}>
               <Node text={name(edge.from)} />
               <Icon name="next" />
               <Node text={name(edge.to)} />
@@ -183,8 +188,8 @@ export function Diagram({ code }: { code: string }) {
               <Node text={name(from)} />
               <Icon name="next" />
               <span className="targets">
-                {edges.map((edge, at) => (
-                  <Node key={at} text={name(edge.to)} label={edge.label} />
+                {edges.map((edge, index) => (
+                  <Node key={index} text={name(edge.to)} label={edge.label} />
                 ))}
               </span>
             </li>
@@ -194,7 +199,7 @@ export function Diagram({ code }: { code: string }) {
       <details>
         <summary>
           <Icon name="code" />
-          {t('diagram.source')}
+          {translate('diagram.source')}
         </summary>
         <pre>
           <code>{code}</code>

@@ -3,6 +3,7 @@ import { Icon } from '@/components/ui/icon'
 import type { Tour } from '@/modules/how/tour'
 import { LANE_HIGH, PAD_HIGH, PLATE_HIGH, spotOf, type City } from '@/lib/city'
 import type { How } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { useWords } from '@/lib/words'
 
 /** how far over its place a name hangs, and over a lane and the tower */
@@ -15,7 +16,7 @@ interface TagsProps {
   marks: Record<string, number>
 }
 export function Tags({ how, plan, tour, marks }: TagsProps) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const placeOf = (key: string) => {
     const room = plan.rooms.find(one => one.key === key)
     if (room) return { ...spotOf(plan.view, room.exit, PLATE_HIGH + LANE_HIGH), over: OVER_LANE }
@@ -23,18 +24,18 @@ export function Tags({ how, plan, tour, marks }: TagsProps) {
     if (plan.front.includes(key)) return { ...spot, over: -UNDER }
     return { ...spot, over: key === 'scoreboard' ? plan.tower + OVER_TOWER : OVER }
   }
-  const share = (part: number, whole: number) => `${((part / whole) * 100).toFixed(2)}%`
+  const share = (part: number, whole: number) => (part / whole) * 100
   return (
     <div className="tags">
       {tour.order.map(key => {
         const { x, y, over } = placeOf(key)
-        const state = tour.at === tour.order.indexOf(key) ? 'now' : tour.begun && tour.at < tour.order.indexOf(key) ? 'next' : ''
+        const state = tour.index === tour.order.indexOf(key) ? 'now' : tour.begun && tour.index < tour.order.indexOf(key) ? 'next' : ''
         return (
           <button
             key={key}
             type="button"
-            className={`tag ${over < 0 ? 'below' : ''} ${state}`}
-            style={{ left: share(x, plan.width), top: share(y - over, plan.height) }}
+            className={`tag ${over < 0 ? 'below' : ''} ${state} pc-left pc-top`}
+            {...measured({ left: share(x, plan.width), top: share(y - over, plan.height) })}
             aria-pressed={key === tour.open}
             data-testid={`how-stop-${key}`}
             onClick={() => {
@@ -43,7 +44,7 @@ export function Tags({ how, plan, tour, marks }: TagsProps) {
           >
             <Icon name={site.flow.icons[key] ?? 'route'} />
             <span>{how.stops[key]?.title ?? key}</span>
-            {marks[key] ? <b>{t('marks.n', { n: marks[key] })}</b> : null}
+            {marks[key] ? <b>{translate('marks.n', { n: marks[key] })}</b> : null}
           </button>
         )
       })}

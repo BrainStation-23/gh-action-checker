@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { callout } from '@/lib/callout'
 import { pictureOf } from '@/lib/host'
+import { measured } from '@/lib/measured'
 import { nameParts } from '@/lib/results'
 import { useWords } from '@/lib/words'
 
@@ -35,7 +36,7 @@ function isPattern(picture: HTMLImageElement): boolean {
   try {
     pen.drawImage(picture, 0, 0, 20, 20)
     const pixels = pen.getImageData(0, 0, 20, 20).data
-    const tones = new Set(Array.from({ length: 400 }, (_, at) => pixels.slice(at * 4, at * 4 + 3).join()))
+    const tones = new Set(Array.from({ length: 400 }, (_, index) => pixels.slice(index * 4, index * 4 + 3).join()))
     return tones.size <= 2 && tones.has('240,240,240')
   } catch {
     return false
@@ -53,7 +54,7 @@ export function Avatar({ name, repo, size = '' }: Face & { size?: '' | 'sm' | 'l
     setState(ok)
   }
   return (
-    <span className={`ava ${size}`} style={{ '--hue': hueOf(name) }} data-short={initialsOf(name)} aria-hidden="true">
+    <span className={`ava ${size}`} {...measured({ hue: hueOf(name) })} data-short={initialsOf(name)} aria-hidden="true">
       {state !== false && (
         <img
           src={picture}

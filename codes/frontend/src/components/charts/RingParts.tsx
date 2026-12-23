@@ -24,15 +24,15 @@ export function RingParts({ parts, children }: { parts: readonly RingPart[]; chi
   return (
     <div className="part-ring">
       <svg viewBox="0 0 120 120" aria-hidden="true">
-        {parts.map(({ key, share, hue, className, card }, at) => {
-          const span = spans[at]
+        {parts.map(({ key, share, hue, className, card }, index) => {
+          const span = spans[index]
           return (
             span && (
               <path
                 key={key}
-                className={className}
+                className={`${className} ${hue}`}
                 d={sectorPath(span, RING)}
-                style={{ '--b': hue }}
+
                 data-follow
                 {...callout({ hue, ...card, share })}
               />

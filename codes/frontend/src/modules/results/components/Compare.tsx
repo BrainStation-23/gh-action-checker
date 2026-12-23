@@ -14,11 +14,16 @@ import { BranchTag, ProjectTag } from '@/components/ui/work-tags'
 
 /** What each one's marks are for, over the marks. */
 function Work({ learners }: { learners: readonly Learner[] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const rows = [
-    { key: 'project', icon: 'folder', title: t('project'), draw: (learner: Learner) => <ProjectTag learner={learner} /> },
-    { key: 'branch', icon: 'branch', title: t('run.branch'), draw: ({ branch }: Learner) => (branch ? <BranchTag name={branch} /> : '-') },
-    { key: 'repo', icon: 'fork', title: t('repo'), draw: (learner: Learner) => <RepoLink learner={learner} from="compare" bare /> },
+    { key: 'project', icon: 'folder', title: translate('project'), draw: (learner: Learner) => <ProjectTag learner={learner} /> },
+    {
+      key: 'branch',
+      icon: 'branch',
+      title: translate('run.branch'),
+      draw: ({ branch }: Learner) => (branch ? <BranchTag name={branch} /> : '-'),
+    },
+    { key: 'repo', icon: 'fork', title: translate('repo'), draw: (learner: Learner) => <RepoLink learner={learner} from="compare" bare /> },
   ]
   return rows.map(({ key, icon, title, draw }) => (
     <tr key={key}>
@@ -37,27 +42,27 @@ function Work({ learners }: { learners: readonly Learner[] }) {
 
 export function Compare({ module, learners, onOpen }: { module: Module; learners: Learner[]; onOpen: (id: string) => void }) {
   const words = useWords()
-  const { t, num, site } = words
+  const { translate, num, site } = words
   return (
     <div className="report-in">
       <h2>
         <Icon name="people" />
-        {t('compare.title', { n: learners.length })}
+        {translate('compare.title', { n: learners.length })}
       </h2>
-      <p>{t('compare.text')}</p>
+      <p>{translate('compare.text')}</p>
       <CompareRadar module={module} learners={learners} />
-      <div className="scroll" tabIndex={0} role="region" aria-label={t('compare')}>
+      <div className="scroll" tabIndex={0} role="region" aria-label={translate('compare')}>
         <table className="compare">
           <thead>
             <tr>
               <th scope="col" className="stays">
-                <span className="sr">{t('item')}</span>
+                <span className="sr">{translate('item')}</span>
               </th>
               {learners.map(learner => (
                 <th key={learner.id} scope="col">
                   <button
                     type="button"
-                    aria-label={t('report.of', { name: learner.name })}
+                    aria-label={translate('report.of', { name: learner.name })}
                     data-tip={learner.name}
                     data-testid={`compare-open-${learner.id}`}
                     onClick={() => {
@@ -101,7 +106,7 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
               <th scope="row" className="stays">
                 <span className="with-icon">
                   <Icon name="cube" />
-                  {t('tech.title')}
+                  {translate('tech.title')}
                 </span>
               </th>
               {learners.map(learner => (
@@ -115,7 +120,7 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
             <tr>
               <th scope="row" className="stays">
                 <Icon name="sigma" />
-                {t('total')}
+                {translate('total')}
               </th>
               {learners.map(learner => (
                 <td key={learner.id}>

@@ -14,15 +14,11 @@ from typing import Final
 from unittest import mock
 
 from api_examples import Reply, send
-from fastapi import FastAPI
-from little_site import little_site
-from test_broken import Site, learner
-
 from app.api import Sources
 from app.enums import CacheStore, PageName
 from app.modules.activity.git import GitError
-from app.modules.activity.reader import RepoReader
 from app.modules.activity.service import Activity
+from app.modules.reports.documents.service import Documents
 from app.modules.reports.service import Reports
 from app.modules.search.service import Index
 from app.modules.site.source import Source
@@ -31,6 +27,9 @@ from app.support.answers import Texts
 from app.support.reading import parsed
 from app.support.stores import Memory, Store
 from app.web import create_app
+from fastapi import FastAPI
+from little_site import little_site
+from test_broken import Site, learner
 
 ODD: Final = ("", "nothing", "%00", "%C2%B2", "%FF", "..%2F..%2Fetc", "-1", "9" * 40, "%F0%9F%99%82", "a" * 300)
 FEW_PEOPLE: Final = 5
@@ -85,8 +84,8 @@ class BigSite(Site):
         activity = Activity(self.settings)
         source, texts = Source(self.settings, activity, None, look_seconds=0), Texts(self.settings)
         source.warm()
-        index = Index(Store(CacheStore.MEMORY, Memory), source, texts)
-        return create_app(self.settings, Sources(source, Reports(texts, source, activity), index, activity), []), activity, source
+        index = Index(Store(CacheStore.MEMORY, Memory), source, texts, self.settings)
+        return create_app(self.settings, Sources(source, Reports(texts, source, activity), Documents(texts, source), index, activity), []), activity, source
 
 
 class RulesTest(BigSite):

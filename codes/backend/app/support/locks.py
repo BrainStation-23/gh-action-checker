@@ -17,15 +17,15 @@ from app.support.journal import Journal
 log = Journal("locks")
 
 
-def _passed(at: str) -> bool:
-    return datetime.fromisoformat(at) < datetime.now(UTC)
+def _passed(moment: str) -> bool:
+    return datetime.fromisoformat(moment) < datetime.now(UTC)
 
 
-def _told(at: str, later: int | None = None) -> Json:
+def _told(moment: str, later: int | None = None) -> Json:
     """How an answer carries a lock date: nothing at all when there is none."""
-    if not at:
+    if not moment:
         return {}
-    return {"lock": {"at": at, "passed": _passed(at), **({} if later is None else {"later": later})}}
+    return {"lock": {"at": moment, "passed": _passed(moment), **({} if later is None else {"later": later})}}
 
 
 @dataclass(frozen=True, slots=True)

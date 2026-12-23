@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/icon'
 import { LockChip } from '@/components/ui/lock'
 import { Rolling } from '@/components/ui/rolling'
 import type { Item, Learner, Module } from '@/lib/dto'
+import { measured } from '@/lib/measured'
 import { bandTone, isLost, itemIcon, nameParts, partId, partsOf, passRule, projected, toneOfBand, type Worth } from '@/lib/results'
 import { Link, withQuery } from '@/lib/router'
 import { techLook } from '@/lib/tech'
@@ -36,7 +37,7 @@ interface Piece {
   tip: string
 }
 function usePieces(item: Item, parts: readonly Worth[], fixed: ReadonlySet<string>): Piece[] {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const lookOf = (part: Worth) => (isLost(part) ? (fixed.has(partId(item, part)) ? 'tried' : 'lost') : 'won')
   const counted = parts.filter(part => part.worth > 0)
   const inOrder = (['won', 'tried', 'lost'] as const).map(look => ({ look, list: counted.filter(part => lookOf(part) === look) }))
@@ -47,7 +48,7 @@ function usePieces(item: Item, parts: readonly Worth[], fixed: ReadonlySet<strin
         key: look,
         look,
         size: list.length,
-        tip: `${t(`piece.${look}`)}: ${t('of', { a: list.length, b: counted.length })}`,
+        tip: `${translate(`piece.${look}`)}: ${translate('of', { a: list.length, b: counted.length })}`,
       }))
   return inOrder.flatMap(({ look, list }) =>
     list.map(part => ({ key: part.name, look, size: 1, tip: `${part.name}: ${look === 'won' ? '+' : '−'}${num(part.worth)}` })),
@@ -62,20 +63,21 @@ function StripItem({
   here,
   href,
 }: Omit<HeadProps, 'item' | 'branch' | 'onClear'> & { item: Item; here: boolean }) {
-  const { t, num, site } = useWords()
+  const { translate, num, site } = useWords()
   const { mark, parts } = partsOf(module, learner, item)
   const pieces = usePieces(item, parts, fixed)
   return (
     <Link
       href={href({ tab: 'marks', item: item.key })}
-      style={{ flexGrow: mark.marks }}
+      className="grows"
+      {...measured({ grow: mark.marks })}
       aria-current={here ? 'true' : undefined}
-      aria-label={`${item.title}: ${t('of', { a: mark.earned, b: mark.marks })}`}
+      aria-label={`${item.title}: ${translate('of', { a: mark.earned, b: mark.marks })}`}
       data-testid={`learner-strip-${item.key}`}
     >
       <span className="cells">
         {pieces.map(piece => (
-          <i key={piece.key} className={piece.look} style={{ flexGrow: piece.size }} data-tip={piece.tip} />
+          <i key={piece.key} className={`${piece.look} grows`} {...measured({ grow: piece.size })} data-tip={piece.tip} />
         ))}
       </span>
       <span className="tag">
@@ -91,7 +93,7 @@ function StripItem({
 
 export function Head({ module, learner, fixed, item, branch, href, onClear }: HeadProps) {
   const words = useWords()
-  const { t, num, site } = words
+  const { translate, num, site } = words
   const { name, code } = nameParts(learner.name)
   const next = projected(module, learner, fixed)
   const tone = learner.band ? bandTone(module, learner.band) : 'none'
@@ -107,7 +109,7 @@ export function Head({ module, learner, fixed, item, branch, href, onClear }: He
         <p className="seals">
           <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
             <Icon name={learner.passed ? 's-pass' : 's-fail'} />
-            {t(learner.passed ? 'passed' : 'notyet')}
+            {translate(learner.passed ? 'passed' : 'notyet')}
           </span>
           {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
           <LockChip lock={learner.lock} />
@@ -120,17 +122,17 @@ export function Head({ module, learner, fixed, item, branch, href, onClear }: He
           {site.activity && (
             <Link href={withQuery('/growth', new URLSearchParams(), { learner: learner.id, branch })} data-testid="learner-growth">
               <Icon name="trend" />
-              {t('nav.trend')}
+              {translate('nav.trend')}
             </Link>
           )}
           <Link href={digestLink('student', learner.id)} data-testid="learner-digest">
             <Icon name="report" />
-            {t('dig.student')}
+            {translate('dig.student')}
           </Link>
         </p>
         <InModules learner={learner} />
       </div>
-      <div className={`total ${tone}`} style={{ '--v': next.percent / 100 }}>
+      <div className={`total ${tone}`} {...measured({ v: next.percent / 100 })}>
         <p className="ring-face" aria-live="polite">
           <i className="ring-arc" aria-hidden="true" />
           <i className="ring-end" aria-hidden="true" />
@@ -140,12 +142,12 @@ export function Head({ module, learner, fixed, item, branch, href, onClear }: He
           </b>
         </p>
         <span>
-          <Hint title={t('marks')} note={`${t('hint.total')} ${passRule(module.scoring, words)}`}>
-            {t(fixed.size ? 'try.real' : 'marks.of', { a: learner.earned, b: learner.total })}
+          <Hint title={translate('marks')} note={`${translate('hint.total')} ${passRule(module.scoring, words)}`}>
+            {translate(fixed.size ? 'try.real' : 'marks.of', { a: learner.earned, b: learner.total })}
           </Hint>
         </span>
       </div>
-      <nav className="mark-strip slides" aria-label={t('items')}>
+      <nav className="mark-strip slides" aria-label={translate('items')}>
         {module.scoring.items.map(one => (
           <StripItem key={one.key} module={module} learner={learner} item={one} fixed={fixed} here={one.key === item} href={href} />
         ))}
@@ -154,11 +156,11 @@ export function Head({ module, learner, fixed, item, branch, href, onClear }: He
         <p className="try-line">
           <Icon name="spark" />
           <span>
-            <Rolling text={t('try.line', { n: fixed.size, from: learner.percent, to: next.percent })} />{' '}
-            {t(next.passes ? 'try.passes' : 'try.open')}
+            <Rolling text={translate('try.line', { n: fixed.size, from: learner.percent, to: next.percent })} />{' '}
+            {translate(next.passes ? 'try.passes' : 'try.open')}
           </span>
           <Button look="quiet" icon="undo" data-testid="learner-try-clear" onClick={onClear}>
-            {t('clear')}
+            {translate('clear')}
           </Button>
         </p>
       )}

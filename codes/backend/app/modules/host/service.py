@@ -25,6 +25,7 @@ AGAIN: Final = 10
 """Times `refresh_seconds` before a repo is asked about again because someone pressed the button."""
 KEPT: Final = 4
 """Raised when the shape of what is kept changes: an older file is shown until the host is asked again."""
+WHOLE: Final = Share()
 CHECKER: Final = "checker"
 """The checker's own repo, where a learner's id would stand."""
 
@@ -100,7 +101,7 @@ class HostNews:
             told = {"": self._told(self._own), **{ref.learner: self._told(ref.repo, ref.share) for ref in self._repos}}
         return {learner: one.get("runs", {}).get(HELD, []) for learner, one in told.items()}
 
-    def _told(self, repo: str, share: Share = Share()) -> Json:
+    def _told(self, repo: str, share: Share = WHOLE) -> Json:
         """What is known of a repo; where it holds the work of several modules, only the runs of this one."""
         one = self._found.get(repo, {"state": RepoState.WAITING.value})
         return {**one, "runs": runs_of(one["runs"], share, one.get("about", {}).get("branch", ""))} if "runs" in one else one
@@ -135,10 +136,10 @@ class HostNews:
             if not is_repo(repo):
                 self._fail(repo)
         saved = {repo: self._recalled(repo) for repo in followed if is_repo(repo)}
-        for at, (repo, one) in enumerate(saved.items(), 1):
+        for index, (repo, one) in enumerate(saved.items(), 1):
             if self._is_known(one) and (not full or self._is_new(one)):
                 continue
-            place = f"{at} of {len(saved)}"
+            place = f"{index} of {len(saved)}"
             try:
                 self._ask(repo, one)
                 self._online = True
@@ -200,9 +201,9 @@ class HostNews:
             return
         if not all(isinstance(part, dict) for part in parts.values()):
             raise TypeError("a part is no mapping")
-        at = datetime.fromtimestamp(saved["asked"], UTC).isoformat(timespec="seconds")
+        asked_at = datetime.fromtimestamp(saved["asked"], UTC).isoformat(timespec="seconds")
         talk = parts.pop("talk", {})
-        self._keep(repo, {"state": RepoState.READY.value, "at": at, **parts, **talk})
+        self._keep(repo, {"state": RepoState.READY.value, "at": asked_at, **parts, **talk})
 
     def _fail(self, repo: str) -> None:
         if self._found.get(repo, {}).get("state") != RepoState.READY.value:

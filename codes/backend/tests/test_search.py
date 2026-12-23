@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 from app.contracts import Json
-from app.enums import CacheStore, Lang, SearchGroup
+from app.enums import CacheStore, DocumentFormat, DocumentName, ExportFormat, Lang, SearchGroup
 from app.modules.search.lines import slug
 from app.modules.search.service import Index
 from app.settings import Settings
@@ -66,7 +66,8 @@ class SearchTest(unittest.TestCase):
         self.library = Library()
 
     def lines(self, lang: Lang = Lang.EN) -> list[Json]:
-        index = Index(self.store, self.library, Texts(Settings.read({})))
+        settings = Settings.read({})
+        index = Index(self.store, self.library, Texts(settings), settings)
         lines: list[Json] = json.loads(gzip.decompress(index.answer(lang).packed))["lines"]
         return lines
 
@@ -102,6 +103,25 @@ class SearchTest(unittest.TestCase):
             keys = [line["key"] for line in self.lines(lang)]
             self.assertEqual(len(keys), len(set(keys)))
 
+    def test_the_api_and_the_settings_are_found_where_their_page_is_on(self) -> None:
+        lines = self.lines()
+        run = next(line for line in lines if line["key"] == "api/runs_newest")
+        self.assertEqual((run["note"], run["href"]), ("GET /api/runs/learner-1", "/endpoints?at=runs_newest"))
+        port = next(line for line in lines if line["key"] == "env/AUTO_SYNC")
+        self.assertEqual((port["title"], port["sought"]), ("AUTO_SYNC", "AUTO_SYNC"))
+        off = Settings.read({"API_DOCS": "off"})
+        kept = json.loads(Index(Store(CacheStore.MEMORY, Memory), self.library, Texts(off), off).answer(Lang.EN).body)["lines"]
+        self.assertFalse([line for line in kept if line["group"] in ("addresses", "settings")])
+
+    def test_every_file_of_a_module_can_be_saved(self) -> None:
+        for lang in Lang:
+            files = {line["file"]: line for line in self.lines(lang) if line["group"] == "files"}
+            papers = {f"/api/documents/{name}/file.{form}?module=hr" for name in DocumentName for form in DocumentFormat}
+            drawn = {f"/api/digests/group/file.{form}?of=hr" for form in ExportFormat}
+            self.assertEqual(set(files), papers | drawn)
+            self.assertTrue(all("pdf" in line["more"] for address, line in files.items() if ".pdf?" in address))
+            self.assertFalse([line for line in files.values() if "href" in line])
+
     def test_a_heading_leads_to_its_place(self) -> None:
         found = [line["href"] for line in self.lines() if line["group"] == "documents"]
         self.assertEqual(found, ["/docs/readme", "/docs/readme#first-run", "/docs/readme#first-run-1"])
@@ -122,7 +142,8 @@ class SearchTest(unittest.TestCase):
         self.assertTrue(self.store.get("search", "en")["lines"])
 
     def test_the_last_index_is_given_while_the_data_cannot_be_read(self) -> None:
-        index = Index(self.store, self.library, Texts(Settings.read({})))
+        settings = Settings.read({})
+        index = Index(self.store, self.library, Texts(settings), settings)
         known = index.answer(Lang.EN)
         self.library.mark = "two"
         del self.library.name

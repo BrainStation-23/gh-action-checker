@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Dock } from '@/app/dock'
 import { Finder } from '@/app/finder'
 import { Footer } from '@/app/footer'
-import { Menu, Pages } from '@/app/menu'
-import { helpOf, isHere, PHONE_TABS, tabsOf, warm, type Place } from '@/app/routes'
+import { Documents, Menu, Pages } from '@/app/menu'
+import { codeOf, helpOf, isHere, PHONE_TABS, ready, tabsOf, warm } from '@/app/routes'
+import type { Place } from '@/lib/pages'
 import { Live } from '@/app/live'
 import { Trail } from '@/app/trail'
 import { Fresh } from '@/app/fresh'
@@ -11,16 +12,33 @@ import { Unread } from '@/app/unread'
 import { Icon, Mark } from '@/components/ui/icon'
 import { Lens } from '@/components/ui/lens'
 import { Quiet } from '@/components/ui/safe'
+import { Drop, GlassIcon } from '@/components/ui/strip'
 import { Tip } from '@/components/ui/tip'
 import { Toast } from '@/components/ui/toast'
 import type { Lang } from '@/lib/enums.generated'
 import { remember, useDismiss } from '@/lib/dom'
+import { measured } from '@/lib/measured'
 import { standOver } from '@/lib/over'
+import { useGlass, type Glass } from '@/lib/glass'
 import { followPointer } from '@/lib/glint'
-import { arrive, Link, useRoute } from '@/lib/router'
+import { arrive, Link, readyBy, useAsked, useRoute } from '@/lib/router'
 import { useKeptScope, useWayTo } from '@/lib/scope'
 import { flipTheme } from '@/lib/theme'
 import { useWords } from '@/lib/words'
+
+const untilIdle = () =>
+  new Promise<void>(done => {
+    if ('requestIdleCallback' in window)
+      requestIdleCallback(() => {
+        done()
+      })
+    else setTimeout(done, 200)
+  })
+interface Connected {
+  connection?: { saveData?: boolean }
+}
+/** The reader asked the browser to use little data. */
+const isSparing = () => (navigator as Connected).connection?.saveData === true
 
 /* A link the pointer or the keyboard reaches has its page fetched before the click. */
 function useWarmLinks(lang: Lang) {
@@ -37,6 +55,33 @@ function useWarmLinks(lang: Lang) {
   }, [lang])
 }
 
+const REST_MS = 1200
+/* The pages of the menu are fetched one by one while nothing else goes on, so a press has nothing to wait for. */
+function useReadyPages(lang: Lang) {
+  const { site } = useWords()
+  useEffect(() => {
+    readyBy({ whole: () => ready(location, lang), code: () => codeOf(location.pathname) })
+    let isHere = true
+    const fetchAll = async () => {
+      const places = tabsOf(site)
+      /* the code of all of them first: with it a page can show its shape however late its data is */
+      await Promise.allSettled(places.map(({ href }) => codeOf(href)))
+      for (const { href } of places) {
+        await untilIdle()
+        if (!isHere) return
+        await ready({ pathname: href, search: '' }, lang)
+      }
+    }
+    const rest = window.setTimeout(() => {
+      if (!isSparing()) void fetchAll()
+    }, REST_MS)
+    return () => {
+      isHere = false
+      window.clearTimeout(rest)
+    }
+  }, [lang, site])
+}
+
 /** The line under the window's edge while the next page is on its way. */
 function Travel() {
   const { path } = useRoute()
@@ -44,47 +89,57 @@ function Travel() {
   return <div className="travel" aria-hidden="true" />
 }
 
-function Tab({ href, icon, short = false }: Place & { short?: boolean }) {
-  const { t, has } = useWords()
-  const { path } = useRoute()
+type Wears = { glass: Glass | null }
+
+function Tab({ href, icon, glass, short = false }: Place & Wears & { short?: boolean }) {
+  const { translate, has } = useWords()
+  const path = useAsked()
   const wayTo = useWayTo()
+  const isOn = isHere(href, path)
   return (
-    <Link href={wayTo(href)} aria-current={isHere(href, path) ? 'page' : undefined} data-testid={`nav-${icon}`}>
-      <Icon name={icon} />
-      <span>{t(short && has(`nav.${icon}.short`) ? `nav.${icon}.short` : `nav.${icon}`)}</span>
+    <Link href={wayTo(href)} aria-current={isOn ? 'page' : undefined} data-glass-option="" data-testid={`nav-${icon}`}>
+      <Drop glass={glass} isOn={isOn} />
+      <GlassIcon name={icon} glass={glass} />
+      <span>{translate(short && has(`nav.${icon}.short`) ? `nav.${icon}.short` : `nav.${icon}`)}</span>
     </Link>
   )
 }
 
 /** The pages that explain the site, under one word. */
-function Help() {
-  const { t, site } = useWords()
-  const { path } = useRoute()
+function Help({ glass }: Wears) {
+  const { translate, site } = useWords()
+  const path = useAsked()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => {
     setOpen(false)
   }, [])
   const box = useDismiss<HTMLDivElement>(open, close)
   const places = helpOf(site)
+  const isOn = places.some(place => isHere(place.href, path)) || path.startsWith('/docs')
   return (
     <div className="nav-help" ref={box}>
       <button
         type="button"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-current={places.some(place => isHere(place.href, path)) || path.startsWith('/docs') ? 'page' : undefined}
+        aria-current={isOn ? 'page' : undefined}
+        data-glass-option=""
         data-testid="nav-help"
         onClick={() => {
           setOpen(!open)
         }}
       >
-        <Icon name="help" />
-        <span>{t('nav.help')}</span>
+        <Drop glass={glass} isOn={isOn} />
+        <GlassIcon name="help" glass={glass} />
+        <span>{translate('nav.help')}</span>
         <Icon name="chevron" className="caret" />
       </button>
       {open && (
-        <div ref={standOver} className="menu-box menu-pages">
-          <Pages places={places} from="help" onGo={close} />
+        <div ref={standOver} className="menu-box">
+          <div className="menu-pages">
+            <Pages places={places} from="help" onGo={close} />
+          </div>
+          <Documents from="help" onGo={close} />
         </div>
       )}
     </div>
@@ -92,28 +147,41 @@ function Help() {
 }
 
 function Nav() {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
+  const path = useAsked()
+  const track = useRef<HTMLElement>(null)
+  const glass = useGlass(track, true)
   return (
-    <nav className="nav" aria-label={t('nav.label')}>
+    <nav className="nav" aria-label={translate('nav.label')} ref={track} data-glass-host={glass ? '' : undefined}>
+      {glass && <glass.Lens value={path} orientation="horizontal" />}
       {tabsOf(site).map(place => (
-        <Tab key={place.href} {...place} />
+        <Tab key={place.href} {...place} glass={glass} />
       ))}
-      <Help />
+      <Help glass={glass} />
     </nav>
   )
 }
 
 /** A phone's tabs, with the rest of the site behind the last one. */
 function TabBar({ onMenu }: { onMenu: () => void }) {
-  const { t, site } = useWords()
-  const { path } = useRoute()
+  const { translate, site } = useWords()
+  const path = useAsked()
   const tabs = tabsOf(site).slice(0, PHONE_TABS)
   const elsewhere = !tabs.some(({ href }) => isHere(href, path))
+  const track = useRef<HTMLElement>(null)
+  const glass = useGlass(track, true)
   return (
-    <nav className="tabbar glass" style={{ '--tabs': tabs.length + 1 }} aria-label={t('nav.label')}>
+    <nav
+      className="tabbar glass"
+      {...measured({ tabs: tabs.length + 1 })}
+      aria-label={translate('nav.label')}
+      ref={track}
+      data-glass-host={glass ? '' : undefined}
+    >
       <i className="rim" aria-hidden="true" />
+      {glass && <glass.Lens value={path} orientation="horizontal" />}
       {tabs.map(place => (
-        <Tab key={place.href} {...place} short />
+        <Tab key={place.href} {...place} glass={glass} short />
       ))}
       <button
         type="button"
@@ -122,8 +190,9 @@ function TabBar({ onMenu }: { onMenu: () => void }) {
         data-testid="nav-menu-tab"
         onClick={onMenu}
       >
-        <Icon name="menu" />
-        <span>{t('menu')}</span>
+        <Drop glass={glass} isOn={elsewhere} />
+        <GlassIcon name="menu" glass={glass} />
+        <span>{translate('menu')}</span>
       </button>
     </nav>
   )
@@ -136,7 +205,7 @@ interface SwitchesProps {
   named?: boolean
 }
 function Switches({ other, onLang, named = false }: SwitchesProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const place = named ? 'menu' : 'nav'
   return (
     <>
@@ -144,17 +213,17 @@ function Switches({ other, onLang, named = false }: SwitchesProps) {
         type="button"
         className="btn quiet switch"
         lang={other}
-        aria-label={t('lang.switch')}
+        aria-label={translate('lang.switch')}
         data-testid={`${place}-lang`}
         onClick={onLang}
       >
         <Icon name="lang" />
-        <span>{t('lang.other')}</span>
+        <span>{translate('lang.other')}</span>
       </button>
       <button
         type="button"
         className={`btn quiet theme switch ${named ? '' : 'square'}`}
-        aria-label={t('theme')}
+        aria-label={translate('theme')}
         data-testid={`${place}-theme`}
         onClick={event => {
           flipTheme(event.currentTarget)
@@ -162,7 +231,7 @@ function Switches({ other, onLang, named = false }: SwitchesProps) {
       >
         <Icon name="sun" />
         <Icon name="moon" />
-        {named && <span>{t('theme')}</span>}
+        {named && <span>{translate('theme')}</span>}
       </button>
     </>
   )
@@ -177,7 +246,7 @@ const EXTRAS = [
 ] as const
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { t, lang, setLang } = useWords()
+  const { translate, lang, setLang } = useWords()
   const [menu, setMenu] = useState(false)
   const closeMenu = useCallback(() => {
     setMenu(false)
@@ -186,6 +255,7 @@ export function Shell({ children }: { children: ReactNode }) {
     setMenu(true)
   }
   useWarmLinks(lang)
+  useReadyPages(lang)
   useKeptScope()
   useEffect(followPointer, [])
   const other = lang === 'en' ? 'bn' : 'en'
@@ -196,13 +266,13 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <a className="skip" href="#page">
-        {t('skip')}
+        {translate('skip')}
       </a>
       <header className="top glass">
         <i className="rim" aria-hidden="true" />
-        <Link className="brand" href="/" aria-label={t('app')}>
+        <Link className="brand" href="/" aria-label={translate('app')}>
           <Mark />
-          <b>{t('app')}</b>
+          <b>{translate('app')}</b>
         </Link>
         <Nav />
         <div className="tools">
@@ -219,14 +289,14 @@ export function Shell({ children }: { children: ReactNode }) {
           <button
             type="button"
             className="btn quiet menu-open"
-            aria-label={t('menu')}
+            aria-label={translate('menu')}
             aria-haspopup="dialog"
             aria-expanded={menu}
             data-testid="nav-menu"
             onClick={openMenu}
           >
             <Icon name="menu" />
-            <span>{t('menu')}</span>
+            <span>{translate('menu')}</span>
           </button>
         </div>
       </header>

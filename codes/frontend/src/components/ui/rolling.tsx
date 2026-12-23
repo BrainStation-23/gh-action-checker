@@ -1,6 +1,7 @@
 // A figure whose digits roll to their new value. Only a digit that changed moves: it comes in the colour of its card and
 // cools down. At rest the figure is plain text, so a page may hold hundreds of them.
 import { useEffect, useState } from 'react'
+import { measured } from '@/lib/measured'
 
 const LATIN = '0123456789'
 const BANGLA = '০১২৩৪৫৬৭৮৯'
@@ -23,7 +24,7 @@ function Digit({ char, from }: { char: string; from: number }) {
   if (from === to) return <span className="digit">{char}</span>
   return (
     <span className="digit" data-new>
-      <i style={{ '--from': from, '--to': to }}>{[...(char > '9' ? BANGLA : LATIN)].join('\n')}</i>
+      <i {...measured({ from, to })}>{[...(char > '9' ? BANGLA : LATIN)].join('\n')}</i>
     </span>
   )
 }
@@ -31,9 +32,9 @@ function Digit({ char, from }: { char: string; from: number }) {
 function Strips({ text, was }: { text: string; was: string }) {
   const old = digitsOf(was)
   let left = digitsOf(text).length
-  return text.split(' ').map((word, at) => (
-    <span key={at}>
-      {at > 0 && ' '}
+  return text.split(' ').map((word, index) => (
+    <span key={index}>
+      {index > 0 && ' '}
       <span className="rolling-word">
         {word.match(PIECES)?.map((piece, place) => {
           if (valueOf(piece) < 0 || piece.length > 1) return piece

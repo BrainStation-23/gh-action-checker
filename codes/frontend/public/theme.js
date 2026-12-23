@@ -13,6 +13,7 @@
   // The bar of a phone's browser wears the ground of the page: --ground in styles/tokens.css.
   if (dark) document.querySelector('meta[name="theme-color"]').content = "#090b0f";
   root.lang = (lang ?? navigator.language).startsWith("bn") ? "bn" : "en";
+  if (root.lang === "bn") document.querySelector('link[rel="manifest"]').href += "?lang=bn";
   // What every page needs first and what this one needs too, asked for while the code is still on its way.
   const pages = JSON.parse(document.currentScript.dataset.pages ?? "{}");
   const { css = [], js = [], reads = [] } = pages[location.pathname.split("/")[1]] ?? {};

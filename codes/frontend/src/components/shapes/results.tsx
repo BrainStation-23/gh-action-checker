@@ -19,10 +19,10 @@ const Summary = () => (
         <Bone width="100%" height={12} />
       </div>
       <ul className="averages">
-        {times(2, at => (
-          <li key={at}>
+        {times(2, index => (
+          <li key={index}>
             <p>
-              <Named size={uneven(at, 6, 8)} />
+              <Named size={uneven(index, 6, 8)} />
             </p>
           </li>
         ))}
@@ -37,8 +37,8 @@ const Part = ({ title, face, names, end }: { title: Size; face: string; names: r
       <Named size={title} />
     </h2>
     <ol>
-      {names.map((size, at) => (
-        <li key={at}>
+      {names.map((size, index) => (
+        <li key={index}>
           <button type="button">
             <Bone className={face} />
             <Say as="b" size={size} />
@@ -63,16 +63,16 @@ const Flow = () => (
     </header>
     <div className="mark-flow bit-flow">
       <div>
-        {times(9, at => (
-          <p key={at}>
-            <Named sign="ava" size={uneven(at, 10, 18)} />
+        {times(9, index => (
+          <p key={index}>
+            <Named sign="ava" size={uneven(index, 10, 18)} />
           </p>
         ))}
       </div>
       <Bone />
       <div>
-        {times(9, at => (
-          <Pill key={at} className="chip" size={uneven(at, 5, 20)} />
+        {times(9, index => (
+          <Pill key={index} className="chip" size={uneven(index, 5, 20)} />
         ))}
       </div>
       <Bone />

@@ -1,0 +1,5 @@
+{
+  "extends": "../../codes/frontend/tsconfig.json",
+  "compilerOptions": { "types": [], "noUnusedLocals": false },
+  "include": ["answers.generated.ts"]
+}

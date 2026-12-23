@@ -24,7 +24,7 @@ export function AmountList({ parts, label, amount, share, all, testid }: AmountL
     <div className="amount-list" data-open={open || list.length <= FIRST}>
       <ul aria-label={label}>
         {list.map(part => (
-          <li key={part.key} style={{ '--b': part.hue }}>
+          <li key={part.key} className={part.hue}>
             <i />
             {part.icon && <Icon name={part.icon} />}
             <span>{part.label}</span>

@@ -79,7 +79,7 @@ interface SafeProps extends Frame {
 function Card({ id, icon, title, wide = false, look = 'card', className = '', children }: Frame & { children: ReactNode }) {
   if (look === 'tile')
     return (
-      <li className={`tile ${className}`} style={{ '--b': pageHue(icon) }}>
+      <li className={`tile ${className} ${pageHue(icon)}`}>
         <section id={id} className="troubled panel" aria-label={title}>
           <header className="tile-name">
             <span className="hue">
@@ -123,7 +123,7 @@ export function Safe({ shape, children, ...frame }: SafeProps) {
         name={frame.id}
         show={trouble => (
           <Card {...frame}>
-            <TroubleNote {...trouble} {...((frame.look === 'line' || frame.look === 'bare') && { of: frame.title })} />
+            <TroubleNote {...trouble} {...((frame.look === 'line' || frame.look === 'bare') && { subject: frame.title })} />
           </Card>
         )}
       >
@@ -136,9 +136,9 @@ export function Safe({ shape, children, ...frame }: SafeProps) {
 /** A card that is safe wherever it stands. `title` is the key of its name. */
 export function guarded<Props extends object>(frame: Frame, Shown: ComponentType<Props>) {
   return function Guarded(props: Props) {
-    const { t } = useWords()
+    const { translate } = useWords()
     return (
-      <Safe {...frame} title={t(frame.title)}>
+      <Safe {...frame} title={translate(frame.title)}>
         <Shown {...props} />
       </Safe>
     )

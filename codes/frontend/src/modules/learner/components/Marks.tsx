@@ -1,6 +1,7 @@
 // One item explained part by part: what each part is worth, what was found, and what the total would be with it fixed.
 import { useState, type ReactNode } from 'react'
 import { callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { average, categoryOf, isLost, itemIcon, keyOf, markOf, partId, partsOf, statusWord, toneOf, type Worth } from '@/lib/results'
 import { Link } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
@@ -55,7 +56,7 @@ function withFiles(text: string, codeLink: Tools['codeLink']): ReactNode {
 const twoPlaces = (value: number) => String(Number(value.toFixed(2)))
 
 function Point({ item, part, tools, module }: { item: Item; part: Worth; tools: Tools; module: Module }) {
-  const { t, has, num, digits } = useWords()
+  const { translate, has, num, digits } = useWords()
   const named = `cause.name.${keyOf(part)}`
   const id = partId(item, part)
   const lost = isLost(part)
@@ -72,7 +73,7 @@ function Point({ item, part, tools, module }: { item: Item; part: Worth; tools: 
       <div>
         <b className="part-name">
           <PartIcon part={part} />
-          {has(named) ? t(named) : part.name}
+          {has(named) ? translate(named) : part.name}
           {lost && <small>{statusWord(module, part.status)}</small>}
         </b>
         <PartCause item={item} part={part} log={module.run}>
@@ -87,16 +88,16 @@ function Point({ item, part, tools, module }: { item: Item; part: Worth; tools: 
               ([key, value]) =>
                 typeof value === 'number' && (
                   <span key={key}>
-                    <b>{num(value)}</b> {t(key)}
+                    <b>{num(value)}</b> {translate(key)}
                   </span>
                 ),
             )}
             {typeof part.coverage === 'number' && (
               <span>
-                <b>{num(part.coverage)}%</b> {t('coverage')}
+                <b>{num(part.coverage)}%</b> {translate('coverage')}
               </span>
             )}
-            {part.seconds ? <span>{t('seconds', { n: part.seconds })}</span> : null}
+            {part.seconds ? <span>{translate('seconds', { n: part.seconds })}</span> : null}
           </p>
         )}
         {counted && part.command && <code className="command">{part.command}</code>}
@@ -120,7 +121,7 @@ function Point({ item, part, tools, module }: { item: Item; part: Worth; tools: 
               tools.onTry(id)
             }}
           >
-            {t('try')}
+            {translate('try')}
           </Button>
         )}
       </div>
@@ -130,7 +131,7 @@ function Point({ item, part, tools, module }: { item: Item; part: Worth; tools: 
 
 type Show = 'lost' | 'won' | 'all'
 function ItemPanel({ module, learner, item, tools }: { module: Module; learner: Learner; item: Item; tools: Tools }) {
-  const { t, num, digits, site } = useWords()
+  const { translate, num, digits, site } = useWords()
   const [show, setShow] = useState<Show | null>(null)
   const { mark, even, passed, parts, seen } = partsOf(module, learner, item)
   const showing = show ?? (parts.length > FEW ? 'lost' : 'all')
@@ -143,11 +144,11 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
   const count = parts.filter(part => part.worth > 0).length
   const each = digits(twoPlaces(mark.marks / Math.max(1, count)))
   const says = !even
-    ? t(mark.status === 'pass' ? 'item.whole.pass' : 'item.whole', { status: statusWord(module, mark.status) })
+    ? translate(mark.status === 'pass' ? 'item.whole.pass' : 'item.whole', { status: statusWord(module, mark.status) })
     : count === 1
-      ? t('item.single', { n: mark.marks })
-      : t('item.parts', { a: passed, b: count, each, earned: mark.earned })
-  const point = (part: Worth, at: number) => <Point key={`${part.name}${at}`} item={item} part={part} tools={tools} module={module} />
+      ? translate('item.single', { n: mark.marks })
+      : translate('item.parts', { a: passed, b: count, each, earned: mark.earned })
+  const point = (part: Worth, index: number) => <Point key={`${part.name}${index}`} item={item} part={part} tools={tools} module={module} />
   return (
     <section className={`item ${toneOf(kind.tone)}`} aria-label={item.title}>
       <header>
@@ -161,27 +162,31 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
           </p>
         </div>
         <p className="of">
-          <Hint title={item.title} note={t('hint.mark')}>
+          <Hint title={item.title} note={translate('hint.mark')}>
             <b>{num(mark.earned)}</b>/ {num(mark.marks)}
           </Hint>
         </p>
       </header>
-      <div className="scale" aria-hidden="true" {...callout({ title: t('of', { a: mark.earned, b: mark.marks }), note: t('hint.scale') })}>
-        <i className={mark.status} style={{ '--v': shareOf(mark.earned) }} />
-        <u style={{ '--at': shareOf(mean) }} />
+      <div
+        className="scale"
+        aria-hidden="true"
+        {...callout({ title: translate('of', { a: mark.earned, b: mark.marks }), note: translate('hint.scale') })}
+      >
+        <i className={mark.status} {...measured({ v: shareOf(mark.earned) })} />
+        <u {...measured({ at: shareOf(mean) })} />
       </div>
       <ItemCause item={item} parts={parts} found={says} />
-      <p className="note">{t('item.average', { mean, b: mark.marks })}</p>
+      <p className="note">{translate('item.average', { mean, b: mark.marks })}</p>
       {lost.length > 0 && won.length > 0 && (
         <Segments<Show>
-          label={t('item.show')}
+          label={translate('item.show')}
           testid={`learner-parts-${item.key}`}
           value={showing}
           onPick={setShow}
           options={[
-            { value: 'lost', label: `${t('lost')} ${digits(lost.length)}`, icon: 's-fail' },
-            { value: 'won', label: `${t('earned')} ${digits(won.length)}`, icon: 's-pass' },
-            { value: 'all', label: t('show.all'), icon: 'all' },
+            { value: 'lost', label: `${translate('lost')} ${digits(lost.length)}`, icon: 's-fail' },
+            { value: 'won', label: `${translate('earned')} ${digits(won.length)}`, icon: 's-pass' },
+            { value: 'all', label: translate('show.all'), icon: 'all' },
           ]}
         />
       )}
@@ -190,7 +195,7 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
         <details open={lost.length > 0}>
           <summary>
             <Icon name="eye" />
-            {t('item.seen', { n: seen.length })}
+            {translate('item.seen', { n: seen.length })}
           </summary>
           <ul className="points">{seen.map(point)}</ul>
         </details>

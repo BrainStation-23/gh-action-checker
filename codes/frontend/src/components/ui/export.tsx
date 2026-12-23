@@ -1,44 +1,55 @@
-import { save, type Format, type Paper } from '@/lib/files/save'
+import { useEffect, useState } from 'react'
+import { FORMAT_ICON } from '@/lib/documents'
+import { closed } from '@/lib/enums'
+import { DOCUMENT_FORMAT, type DocumentFormat } from '@/lib/enums.generated'
+import { useSave } from '@/lib/save'
 import { useWords } from '@/lib/words'
 import { Select } from '@/components/ui/select'
 import { say } from '@/components/ui/toast'
 
-export const FORMATS = [
-  { value: 'pdf', icon: 'print' },
-  { value: 'xlsx', icon: 'sheet' },
-  { value: 'md', icon: 'md' },
-  { value: 'txt', icon: 'txt' },
-] as const
-/** A menu of file formats; `paper` is asked at the moment of the click. */
-export function ExportMenu({ paper, label, testid }: { paper: () => Paper | null; label: string; testid: string }) {
-  const words = useWords()
-  const { t } = words
-  const pick = (format: Format) => {
-    const made = paper()
-    if (!made) {
-      say(t('export.none'))
-      return
+const FORMATS = closed(DOCUMENT_FORMAT)
+/** how long the tick stays */
+const DONE_MS = 1600
+
+interface ExportProps {
+  /** The address of the file, or nothing when there is nobody to save. */
+  file: (format: DocumentFormat) => string | null
+  label: string
+  testid: string
+}
+
+/** A menu of file formats. The server makes the file in the language of the page. */
+export function ExportMenu({ file, label, testid }: ExportProps) {
+  const { translate } = useWords()
+  const { busy, save } = useSave()
+  const [done, setDone] = useState(false)
+  useEffect(() => {
+    if (!done) return
+    const timer = window.setTimeout(() => {
+      setDone(false)
+    }, DONE_MS)
+    return () => {
+      window.clearTimeout(timer)
     }
-    save(made, format, words).then(
-      name => {
-        say(t('export.saved', { name }))
-      },
-      () => {
-        say(t('export.failed'))
-      },
-    )
-  }
+  }, [done])
   return (
-    <Select
-      label={label}
-      text={t('export')}
-      icon="export"
-      value={[]}
-      testid={testid}
-      options={FORMATS.map(format => ({ ...format, label: t(`format.${format.value}`) }))}
-      onPick={([format]) => {
-        pick(format as Format)
-      }}
-    />
+    <div className="export" data-phase={busy ? 'busy' : done ? 'done' : 'idle'}>
+      <Select
+        label={label}
+        text={translate('export')}
+        icon={done ? 's-pass' : 'export'}
+        value={[]}
+        testid={testid}
+        options={DOCUMENT_FORMAT.map(format => ({ value: format, label: translate(`format.${format}`), icon: FORMAT_ICON[format] }))}
+        onPick={([format]) => {
+          const url = FORMATS.isValue(format) && file(format)
+          if (url)
+            save(url, () => {
+              setDone(true)
+            })
+          else say(translate('export.none'))
+        }}
+      />
+    </div>
   )
 }

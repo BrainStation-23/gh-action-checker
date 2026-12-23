@@ -18,6 +18,8 @@ export interface IndexLine {
   more?: string
   /** a text to show on the page it opens */
   sought?: string
+  /** the address of the file it saves, still without the language */
+  file?: string
   percent?: number
   face?: { name: string; repo: string }
 }

@@ -1,5 +1,5 @@
 import type { Tool } from '@/lib/dto/activity'
-import type { FindingLevel, Status, Tone } from '@/lib/enums.generated'
+import type { FindingLevel, PartShare, Status, Tone, UseKind } from '@/lib/enums.generated'
 
 /** One rule of a code scanner that found something, and the first places it did. */
 export interface FoundRule {
@@ -25,6 +25,10 @@ export interface Part {
   failed?: number | null
   skipped?: number | null
   coverage?: number | null
+  /** passed, failed and skipped as the tool wrote them */
+  counts?: string
+  /** how far a part of the tests came: its install or its tests */
+  step?: string
   seconds?: number | null
   command?: string
   /** what a code scanner found, rule by rule */
@@ -33,6 +37,7 @@ export interface Part {
 export interface Check {
   status: Status
   detail: string
+  absent?: boolean
   items: Part[]
 }
 export interface Mark {
@@ -51,7 +56,7 @@ export interface Built {
   files: string[]
 }
 /** What a repo is worked on with: the keys of its tools, its models and languages by name. */
-export type Uses = Record<'assistant' | 'method' | 'model' | 'language', string[]>
+export type Uses = Record<UseKind, string[]>
 export interface TechAnswer {
   learners: Record<string, Built[]>
   tools: Tool[]
@@ -115,9 +120,9 @@ export interface Band {
 export interface Rules {
   /** the percent of the marks needed to pass; 0 when only the required items decide */
   pass: number
-  statuses: Record<Status, { title: string }>
+  statuses: Record<Status, { title: string; mark: string }>
   categories: Record<string, Category>
-  partial: 'ratio' | 'half' | 'none'
+  partial: PartShare
   items: Item[]
   bands: Band[]
 }

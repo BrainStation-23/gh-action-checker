@@ -15,19 +15,21 @@ import { File } from '@/modules/learner/components/CodeFile'
 import { FolderView } from '@/modules/learner/components/CodeFolder'
 
 function Crumbs({ repo, path, to }: { repo: string; path: string; to: ToPath }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const parts = [repo.split('/')[1] ?? repo, ...path.split('/').filter(Boolean)]
   return (
     <nav
       className="crumbs"
-      aria-label={t('code.folder')}
+      aria-label={translate('code.folder')}
       ref={line => {
         if (line) line.scrollLeft = line.scrollWidth
       }}
     >
       <ol>
-        {parts.map((part, at) => (
-          <li key={at}>{at === parts.length - 1 ? <b>{part}</b> : <Link href={to(parts.slice(1, at + 1).join('/'))}>{part}</Link>}</li>
+        {parts.map((part, index) => (
+          <li key={index}>
+            {index === parts.length - 1 ? <b>{part}</b> : <Link href={to(parts.slice(1, index + 1).join('/'))}>{part}</Link>}
+          </li>
         ))}
       </ol>
     </nav>
@@ -35,18 +37,18 @@ function Crumbs({ repo, path, to }: { repo: string; path: string; to: ToPath }) 
 }
 
 function Foot({ host, dirs, path, cut }: Pick<TabProps, 'host'> & { dirs: Dirs; path: string; cut: boolean }) {
-  const { t, num } = useWords()
+  const { translate, num } = useWords()
   const entries = dirs.get(path)
   const size = entries?.reduce((sum, entry) => sum + Math.max(entry.size, 0), 0) ?? 0
   return (
     <footer>
       {entries && (
         <p>
-          {t('entries.n', { n: entries.length })}
+          {translate('entries.n', { n: entries.length })}
           {size > 0 && `, ${bytesOf(size, num)}`}
         </p>
       )}
-      {cut && <p>{t('code.cut')}</p>}
+      {cut && <p>{translate('code.cut')}</p>}
       <Allowance host={host} />
     </footer>
   )
@@ -54,10 +56,10 @@ function Foot({ host, dirs, path, cut }: Pick<TabProps, 'host'> & { dirs: Dirs; 
 
 /** To the same folder, file or line on the code host. */
 function WayOut({ repo, reference, path, isFile, line }: { repo: string; reference: string; path: string; isFile: boolean; line: number }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const page = linkTo(site.host, isFile ? 'file' : 'folder', repo, reference, path)
   const what = isFile ? (line ? 'line' : 'file') : path ? 'folder' : 'repo'
-  const label = t(`gh.open.${what}`, { n: line })
+  const label = translate(`gh.open.${what}`, { n: line })
   return (
     <Link
       className="btn quiet way-out"
@@ -73,10 +75,10 @@ function WayOut({ repo, reference, path, isFile, line }: { repo: string; referen
 }
 
 function SideSwitch() {
-  const { t } = useWords()
+  const { translate } = useWords()
   const { all, own } = useChoices()
   const isOpen = all.side === 'on'
-  const label = t(isOpen ? 'code.files.hide' : 'code.files.show')
+  const label = translate(isOpen ? 'code.files.hide' : 'code.files.show')
   return (
     <Button
       look="quiet"
@@ -97,10 +99,10 @@ function SideSwitch() {
 const ROOT = '/'
 
 export default function Code(props: TabProps) {
-  const { learner, host, at, href, go } = props
-  const { t } = useWords()
+  const { learner, host, param, href, go } = props
+  const { translate } = useWords()
   const { all } = useChoices()
-  const known = at('ref') || (all.ref === 'checked' ? learner.commit : '')
+  const known = param('ref') || (all.ref === 'checked' ? learner.commit : '')
   const asked = useAsked(`${learner.repo}@${known}`, async () => {
     const reference = known || (await host.main())
     const [branches, tree] = await Promise.all([host.branches(), host.tree(reference)])
@@ -109,8 +111,8 @@ export default function Code(props: TabProps) {
   return (
     <Loaded asked={asked} repo={learner.repo} wait={<TabShape tab="code" />}>
       {({ reference, branches, tree, dirs }) => {
-        const to: ToPath = path => href({ tab: 'code', ref: at('ref'), path: path || ROOT })
-        const path = at('path') ? locate(tree.files, at('path').replace(/\/$/, '')) : dirs.has(learner.folder) ? learner.folder : ''
+        const to: ToPath = path => href({ tab: 'code', ref: param('ref'), path: path || ROOT })
+        const path = param('path') ? locate(tree.files, param('path').replace(/\/$/, '')) : dirs.has(learner.folder) ? learner.folder : ''
         const open = path ?? ''
         return (
           <div className="desk">
@@ -130,14 +132,14 @@ export default function Code(props: TabProps) {
                 reference={reference}
                 path={open}
                 isFile={path !== null && !dirs.has(path)}
-                line={Number(at('line')) || 0}
+                line={Number(param('line')) || 0}
               />
             </header>
             {reference !== learner.commit && (
               <p className="notice">
                 <Icon name="clock" />
-                {t('code.reading', { ref: short(reference) })}{' '}
-                <Link href={href({ tab: 'code', ref: learner.commit, path: open })}>{t('code.marked')}</Link>
+                {translate('code.reading', { ref: short(reference) })}{' '}
+                <Link href={href({ tab: 'code', ref: learner.commit, path: open })}>{translate('code.marked')}</Link>
               </p>
             )}
             <Side
@@ -151,15 +153,15 @@ export default function Code(props: TabProps) {
                     deep={host.deep}
                     reference={reference}
                     find={find}
-                    to={(file, line) => href({ tab: 'code', ref: at('ref'), path: file, line: String(line) })}
+                    to={(file, line) => href({ tab: 'code', ref: param('ref'), path: file, line: String(line) })}
                   />
                 )
               }
             />
             <div className="desk-main" key={`${reference}:${open}`}>
               {path === null && (
-                <Empty icon="s-missing" title={t('code.absent', { path: at('path') })}>
-                  <p>{t('code.absent.text')}</p>
+                <Empty icon="s-missing" title={translate('code.absent', { path: param('path') })}>
+                  <p>{translate('code.absent.text')}</p>
                 </Empty>
               )}
               {path !== null && dirs.has(path) && (

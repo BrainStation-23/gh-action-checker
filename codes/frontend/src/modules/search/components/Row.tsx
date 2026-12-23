@@ -1,5 +1,5 @@
 // One thing found. A page is a real link, so it opens in a new tab like any other.
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Link } from '@/lib/router'
@@ -10,15 +10,19 @@ import { piecesOf } from '@/modules/search/lib/match'
 interface RowProps {
   entry: Entry
   id: string
-  query: string
+  /** its place in the list */
+  place: number
+  /** what was asked for, to mark it in the texts */
+  pattern: RegExp | null
   active: boolean
-  onReach: () => void
-  onPick: () => void
+  onReach: (place: number) => void
+  onPick: (entry: Entry) => void
   /** for what was opened before: takes it off the list */
-  onForget: (() => void) | undefined
+  onForget: ((entry: Entry) => void) | undefined
 }
-export function Row({ entry, id, query, active, onReach, onPick, onForget }: RowProps) {
-  const { t, num } = useWords()
+/** Drawn again only when something of its own changed: pointing at one row leaves the others alone. */
+export const Row = memo(function Row({ entry, id, place, pattern, active, onReach, onPick, onForget }: RowProps) {
+  const { translate, num } = useWords()
   const inside: ReactNode = (
     <>
       {entry.face ? (
@@ -29,8 +33,12 @@ export function Row({ entry, id, query, active, onReach, onPick, onForget }: Row
         </span>
       )}
       <span className="found">
-        <b>{piecesOf(entry.title, query).map((piece, at) => (piece.hit ? <mark key={at}>{piece.text}</mark> : piece.text))}</b>
-        <small>{piecesOf(entry.note, query).map((piece, at) => (piece.hit ? <mark key={at}>{piece.text}</mark> : piece.text))}</small>
+        <b>{piecesOf(entry.title, pattern).map((piece, index) => (piece.hit ? <mark key={index}>{piece.text}</mark> : piece.text))}</b>
+        {entry.note && (
+          <small>
+            {piecesOf(entry.note, pattern).map((piece, index) => (piece.hit ? <mark key={index}>{piece.text}</mark> : piece.text))}
+          </small>
+        )}
       </span>
       {entry.percent !== undefined && <em>{num(entry.percent)}%</em>}
       <kbd aria-hidden="true">↵</kbd>
@@ -43,8 +51,14 @@ export function Row({ entry, id, query, active, onReach, onPick, onForget }: Row
     'aria-selected': active,
     'data-group': entry.group === 'recent' ? undefined : entry.group,
     'data-testid': `search-row-${entry.key}`,
-    onPointerMove: active ? undefined : onReach,
-    onClick: onPick,
+    onPointerMove: active
+      ? undefined
+      : () => {
+          onReach(place)
+        },
+    onClick: () => {
+      onPick(entry)
+    },
   }
   const row = entry.href ? (
     <Link href={entry.href} {...shared}>
@@ -62,12 +76,14 @@ export function Row({ entry, id, query, active, onReach, onPick, onForget }: Row
       <button
         type="button"
         className="forget"
-        aria-label={t('seek.recent.forget', { name: entry.title })}
+        aria-label={translate('seek.recent.forget', { name: entry.title })}
         data-testid={`search-forget-${entry.key}`}
-        onClick={onForget}
+        onClick={() => {
+          onForget(entry)
+        }}
       >
         <Icon name="close" />
       </button>
     </div>
   )
-}
+})

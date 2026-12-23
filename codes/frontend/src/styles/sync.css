@@ -45,22 +45,16 @@
 .menu-box.live-menu {
   --gap: 14px;
   --align: end;
-  width: 376px;
+  width: 348px;
   max-width: calc(100vw - 24px);
-  padding: 8px;
+  padding: 6px;
 }
 .sync-auto {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 0 16px;
-  padding: 12px;
-  border-radius: var(--round-row);
-  background: var(--well);
-  transition: background-color 200ms;
-}
-.sync-auto[data-on] {
-  background: color-mix(in oklab, var(--green) 9%, var(--well));
+  padding: 12px 12px 14px;
 }
 .sync-auto b {
   display: block;
@@ -70,7 +64,6 @@
 }
 .live-menu small {
   display: block;
-  margin-top: 2px;
   color: var(--ink-2);
   font-size: var(--text-2);
   font-weight: var(--weight-text);
@@ -96,31 +89,36 @@
 }
 .sync-pace .seg {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
   margin-top: 12px;
   overflow: visible;
-  border-radius: 21px;
 }
 .sync-pace .seg button {
-  padding: 0 4px;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0;
   font-size: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 .live-menu ul {
   max-height: none;
-  margin-top: 4px;
+  padding-block: 4px;
+  border-block: 1px solid var(--line);
 }
 .live-menu li {
   padding: 0;
 }
 .live-menu li button {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 10px 12px;
+  min-height: 56px;
+  padding: 8px 12px;
   border-radius: var(--round-row);
   font-weight: var(--weight-label);
+  line-height: var(--lead-row);
   text-align: left;
   cursor: pointer;
   transition:
@@ -134,22 +132,13 @@
   cursor: default;
   scale: none;
 }
-.deed-sign {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 11px;
-  corner-shape: squircle;
-  background: color-mix(in oklab, var(--tile-sky) 17%, transparent);
-  color: color-mix(in oklab, var(--tile-sky) 62%, var(--ink));
+.live-menu li .i {
+  width: 20px;
+  height: 20px;
+  color: var(--ink-3);
 }
-.deed-sign .i {
-  width: 18px;
-  height: 18px;
-}
-.deed-sign .turns {
-  animation: turn 1s linear infinite;
+.live-menu li button:disabled :is(.i, small) {
+  color: var(--accent);
 }
 .live-foot {
   display: flex;
@@ -157,9 +146,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 2px 14px;
-  margin-top: 4px;
-  padding: 11px 12px 6px;
-  border-top: 1px solid var(--line);
+  padding: 11px 12px 7px;
   color: var(--ink-2);
   font-size: var(--text-2);
 }

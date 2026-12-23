@@ -31,27 +31,31 @@ interface Known {
 }
 
 const FACT: Readonly<Record<DockFigure, (known: Known) => Fact>> = {
-  checked: ({ words: { t, ago, when, site } }) => ({
-    text: site.updated ? ago(site.updated) : t('dock.unknown'),
-    tip: site.updated ? t('dock.checked.tip', { when: when(site.updated) }) : t('dock.unknown'),
+  checked: ({ words: { translate, ago, when, site } }) => ({
+    text: site.updated ? ago(site.updated) : translate('dock.unknown'),
+    tip: site.updated ? translate('dock.checked.tip', { when: when(site.updated) }) : translate('dock.unknown'),
     href: '/results',
   }),
-  next({ words: { t, ago, when, site }, now }) {
+  next({ words: { translate, ago, when, site }, now }) {
     const next = nextOf(site.schedule, now)
     const stamp = next === null ? '' : new Date(next).toISOString()
     return {
-      text: stamp ? ago(stamp) : t('dock.unknown'),
-      tip: stamp ? t('dock.next.tip', { when: when(stamp) }) : t('dock.next.none'),
+      text: stamp ? ago(stamp) : translate('dock.unknown'),
+      tip: stamp ? translate('dock.next.tip', { when: when(stamp) }) : translate('dock.next.none'),
       href: '/how',
     }
   },
-  running: ({ words: { t, digits }, running }) => ({
-    text: running ? (running.length ? digits(running.length) : t('dock.none')) : t('dock.unknown'),
-    tip: t('dock.running.tip'),
+  running: ({ words: { translate, digits }, running }) => ({
+    text: running ? (running.length ? digits(running.length) : translate('dock.none')) : translate('dock.unknown'),
+    tip: translate('dock.running.tip'),
     href: running?.[0] ? `/runs/${CHECKER}/${running[0]}` : '/runs',
     live: Boolean(running?.length),
   }),
-  learners: ({ words: { t, digits, site } }) => ({ text: digits(site.learners), tip: t('dock.learners.tip'), href: '/results' }),
+  learners: ({ words: { translate, digits, site } }) => ({
+    text: digits(site.learners),
+    tip: translate('dock.learners.tip'),
+    href: '/results',
+  }),
 }
 
 /** `named`: in the pane, where each has a row of its own. */
@@ -66,7 +70,7 @@ export function Figures({ named = false }: { named?: boolean }) {
     <ul className={named ? 'dock-facts named' : 'dock-facts'}>
       {chosen.map(figure => {
         const { text, tip, href, live } = FACT[figure]({ words, now, running })
-        const name = words.t(`dock.${figure}`)
+        const name = words.translate(`dock.${figure}`)
         return (
           <li key={figure}>
             <Link href={wayTo(href)} data-tip={`${name}: ${tip}`} data-live={live || undefined} data-testid={`dock-${figure}`}>
@@ -84,7 +88,7 @@ export function Figures({ named = false }: { named?: boolean }) {
 }
 
 export function Choose({ from }: { from: string }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const chosen = useFigures()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => {
@@ -98,8 +102,8 @@ export function Choose({ from }: { from: string }) {
         className="btn quiet square"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t('dock.choose')}
-        data-tip={open ? undefined : t('dock.choose')}
+        aria-label={translate('dock.choose')}
+        data-tip={open ? undefined : translate('dock.choose')}
         data-testid={`${from}-choose`}
         onClick={() => {
           setOpen(!open)
@@ -108,8 +112,8 @@ export function Choose({ from }: { from: string }) {
         <Icon name="sliders" />
       </button>
       {open && (
-        <div ref={standOver} className="menu-box" role="dialog" aria-label={t('dock.choose')}>
-          <p>{t('dock.choose')}</p>
+        <div ref={standOver} className="menu-box" role="dialog" aria-label={translate('dock.choose')}>
+          <p>{translate('dock.choose')}</p>
           {DOCK_FIGURE.map(figure => (
             <label key={figure}>
               <input
@@ -122,7 +126,7 @@ export function Choose({ from }: { from: string }) {
                 }}
               />
               <Icon name={ICON[figure]} />
-              <span>{t(`dock.${figure}`)}</span>
+              <span>{translate(`dock.${figure}`)}</span>
             </label>
           ))}
         </div>

@@ -14,7 +14,7 @@ import { useWords } from '@/lib/words'
 
 interface TagProps {
   /** a branch, a commit or a folder reads as code; a project as a name */
-  of?: 'project' | 'git'
+  source?: 'project' | 'git'
   className?: string
   icon: string
   /** what it is, and the whole of its name */
@@ -26,11 +26,10 @@ interface TagProps {
   testid?: string
   children: ReactNode
 }
-export function Tag({ of = 'git', className = '', icon, title, name, hue, href, testid, children }: TagProps) {
+export function Tag({ source = 'git', className = '', icon, title, name, hue = '', href, testid, children }: TagProps) {
   const says = {
-    className: `work-tag of-${of} ${className}`,
+    className: `work-tag of-${source} ${className} ${hue}`,
     ...callout({ title, note: name, icon }),
-    ...(hue && { style: { '--b': hue } }),
     ...(testid && { 'data-testid': testid }),
   }
   const inside = (
@@ -41,7 +40,8 @@ export function Tag({ of = 'git', className = '', icon, title, name, hue, href, 
   )
   if (!href) return <span {...says}>{inside}</span>
   return (
-    <Link href={href} aria-label={`${title}: ${name}`} {...says}>
+    <Link href={href} {...says}>
+      <span className="sr">{`${title}: `}</span>
       {inside}
     </Link>
   )
@@ -55,13 +55,13 @@ interface OfLearner {
 /** Nothing where all modules are one: there are several projects then. */
 export function ProjectTag({ learner, ...rest }: OfLearner) {
   const words = useWords()
-  const { t, lang } = words
+  const { translate, lang } = words
   const module = use(ask('results', lang)).modules.find(one => one.key === moduleKeyOf(learner.id))
-  const at = module ? Object.keys(module.projects).indexOf(learner.project) : -1
-  if (!module || at < 0) return null
+  const index = module ? Object.keys(module.projects).indexOf(learner.project) : -1
+  if (!module || index < 0) return null
   const name = projectName(words, module, learner.project)
   return (
-    <Tag of="project" icon={projectIcon(at)} title={t('place.project')} name={name} hue={projectHue(at)} {...rest}>
+    <Tag source="project" icon={projectIcon(index)} title={translate('place.project')} name={name} hue={projectHue(index)} {...rest}>
       <b>{projectNumber(words, module, learner.project)}</b> <i>{projectShort(module, learner.project)}</i>
     </Tag>
   )
@@ -69,10 +69,10 @@ export function ProjectTag({ learner, ...rest }: OfLearner) {
 
 /** The folders of its name stay quiet, the part that tells it apart reads first. */
 export function BranchTag({ name, title, ...rest }: Omit<OfLearner, 'learner'> & { name: string; title?: string }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [folders, own] = branchParts(name)
   return (
-    <Tag className="branch-tag" icon="branch" title={title ?? t('place.branch')} name={name} {...rest}>
+    <Tag className="branch-tag" icon="branch" title={title ?? translate('place.branch')} name={name} {...rest}>
       {folders && <i>{folders}</i>}
       <b>{own}</b>
     </Tag>

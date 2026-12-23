@@ -9,12 +9,12 @@ import { useWords } from '@/lib/words'
 const ICON: Readonly<Record<FindingLevel, string>> = { error: 's-fail', warning: 's-missing', note: 'info' }
 const FEW = 5
 
-function Place({ at, codeLink }: { at: string; codeLink: (path: string, line?: string) => string }) {
-  const found = /^(.+):(\d+)$/.exec(at)
-  const path = found?.[1] ?? at
+function Place({ place, codeLink }: { place: string; codeLink: (path: string, line?: string) => string }) {
+  const found = /^(.+):(\d+)$/.exec(place)
+  const path = found?.[1] ?? place
   return (
     <Link href={codeLink(path, found?.[2])}>
-      <code>{at}</code>
+      <code>{place}</code>
     </Link>
   )
 }
@@ -24,7 +24,7 @@ interface Props {
   codeLink: (path: string, line?: string) => string
 }
 export function FoundRules({ rules, codeLink }: Props) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   const [all, setAll] = useState(false)
   return (
     <div className="found" data-testid="learner-found-rules">
@@ -35,12 +35,12 @@ export function FoundRules({ rules, codeLink }: Props) {
             <div>
               <b>{rule.name}</b>
               <small>
-                {t(`found.${rule.level}`)}, {t('found.times', { n: rule.count })}
+                {translate(`found.${rule.level}`)}, {translate('found.times', { n: rule.count })}
               </small>
               {rule.places.length > 0 && (
                 <p className="found-places">
                   {rule.places.map(place => (
-                    <Place key={place} at={place} codeLink={codeLink} />
+                    <Place key={place} place={place} codeLink={codeLink} />
                   ))}
                 </p>
               )}
@@ -57,7 +57,7 @@ export function FoundRules({ rules, codeLink }: Props) {
             setAll(true)
           }}
         >
-          {t('more', { count: digits(rules.length - FEW) })}
+          {translate('more', { count: digits(rules.length - FEW) })}
         </button>
       )}
     </div>

@@ -106,7 +106,7 @@ function place(pane: Pane, isNew = false): void {
   const left = leftOf(pane, box, node.offsetWidth)
   /* laid on the page itself while its button goes with the page: the browser scrolls both in one, and no script runs after it */
   const isStill = covers || standsStill(from)
-  node.style.position = isStill ? 'fixed' : 'absolute'
+  node.dataset.stands = isStill ? 'still' : 'page'
   write(node, 'left', left + (isStill ? 0 : window.scrollX))
   write(node, 'top', top + (isStill ? 0 : window.scrollY))
   /* its button is under the bar or out of the window: alone it would slide over the bar */
@@ -124,19 +124,17 @@ export function raise(node: HTMLElement): boolean {
 }
 
 /** Over the page of a browser without a top layer: on the side it likes, held by the element it opens from. */
-const ABOVE = '40'
 function layBeside(node: HTMLElement, from: HTMLElement): () => void {
   const pane = paneOf(node, from)
   const isLoose = getComputedStyle(from).position === 'static'
-  if (isLoose) from.style.position = 'relative'
+  from.toggleAttribute('data-holds', isLoose)
   const box = from.getBoundingClientRect()
   write(node, '--wide', box.width)
-  node.style.position = 'absolute'
-  node.style.zIndex = ABOVE
+  node.dataset.stands = 'beside'
   node.style.setProperty(pane.side === 'up' ? 'bottom' : 'top', `calc(100% + ${pane.gap}px)`)
   write(node, 'left', leftOf(pane, box, node.offsetWidth) - box.left - from.clientLeft)
   return () => {
-    if (isLoose) from.style.removeProperty('position')
+    from.removeAttribute('data-holds')
   }
 }
 
@@ -152,7 +150,7 @@ export function standOver(node: HTMLElement | null): (() => void) | undefined {
     frame = requestAnimationFrame(follow)
     const now = document.body.offsetHeight
     /* a page that got shorter is not held at its old length by a list that still lies on it */
-    if (now !== tall) pane.node.style.position = 'fixed'
+    if (now !== tall) pane.node.dataset.stands = 'still'
     tall = now
     place(pane)
   }

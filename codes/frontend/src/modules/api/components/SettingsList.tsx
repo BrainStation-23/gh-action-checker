@@ -4,15 +4,15 @@ import type { Setting } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 
 export function SettingsList({ list }: { list: readonly Setting[] }) {
-  const { t, digits } = useWords()
-  const said = (value: Setting['value']) => (typeof value === 'boolean' ? t(value ? 'api.on' : 'api.off') : digits(value))
+  const { translate, digits } = useWords()
+  const said = (value: Setting['value']) => (typeof value === 'boolean' ? translate(value ? 'api.on' : 'api.off') : digits(value))
   return (
     <section className="api-part settings" id="api-settings">
       <h2 className="with-icon">
         <Icon name="sliders" />
-        {t('api.settings')}
+        {translate('api.settings')}
       </h2>
-      <p>{t('api.settings.text')}</p>
+      <p>{translate('api.settings.text')}</p>
       <dl>
         {list.map(one => (
           <div key={one.name} data-changed={one.value !== one.usual || undefined}>
@@ -24,7 +24,7 @@ export function SettingsList({ list }: { list: readonly Setting[] }) {
               <b>{said(one.value)}</b>
               {one.value !== one.usual && (
                 <small>
-                  {t('api.usual')} {said(one.usual)}
+                  {translate('api.usual')} {said(one.usual)}
                 </small>
               )}
             </dd>

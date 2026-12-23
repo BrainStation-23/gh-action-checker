@@ -3,7 +3,7 @@
 import { keepFew } from '@/lib/few'
 import { HostError } from '@/lib/host/types'
 
-let left: { rest: number; of: number } | null = null
+let left: { rest: number; limit: number } | null = null
 /** Questions left this hour, when the host says so. */
 export const allowance = () => left
 
@@ -17,7 +17,7 @@ async function ask(url: string): Promise<Response> {
     throw new HostError('offline')
   })
   const rest = numberOf(answer, 'remaining')
-  if (rest !== null) left = { rest, of: numberOf(answer, 'limit') ?? rest }
+  if (rest !== null) left = { rest, limit: numberOf(answer, 'limit') ?? rest }
   if (answer.status === 429 || (answer.status === 403 && rest === 0)) throw new HostError('limit', (numberOf(answer, 'reset') ?? 0) * 1000)
   if (answer.status === 404 || answer.status === 422) throw new HostError('missing')
   if (answer.status === 409) throw new HostError('empty')

@@ -1,6 +1,7 @@
 // Two amounts per day around one line: what came in above it, what went out below. The highest bars say their number.
 import { Rolling } from '@/components/ui/rolling'
 import { callout, type Callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { peaksOf } from '@/lib/peaks'
 import { useWidth } from '@/lib/width'
 
@@ -28,7 +29,7 @@ export function DayBars({ days, label, every }: { days: readonly DayBar[]; label
     Math.max(LEAST, root(Math.max(...days.map(day => day.up)))),
     Math.max(LEAST, root(Math.max(...days.map(day => day.down)))),
   ]
-  const size = (value: number, side: number) => (value ? `${Math.max(2, (root(value) / side) * 100)}%` : '0')
+  const size = (value: number, side: number) => (value ? Math.max(2, (root(value) / side) * 100) : 0)
   const written = [0, 1].map(side =>
     peaksOf(
       days.map(day => (side ? day.down : day.up)),
@@ -38,25 +39,25 @@ export function DayBars({ days, label, every }: { days: readonly DayBar[]; label
     ),
   )
   return (
-    <ul ref={watch} className="day-bars" aria-label={label} style={{ '--above': above, '--below': below }}>
-      {days.map((day, at) => (
+    <ul ref={watch} className="day-bars" aria-label={label} {...measured({ above, below })}>
+      {days.map((day, index) => (
         <li key={day.key} {...callout(day.card)}>
           <span className="sr">{day.says}</span>
-          <i data-point className="up" style={{ height: size(day.up, above) }}>
-            {written[0]?.has(at) && (
+          <i data-point className="up pc-tall" {...measured({ tall: size(day.up, above) })}>
+            {written[0]?.has(index) && (
               <b aria-hidden="true">
                 <Rolling text={day.texts[0]} />
               </b>
             )}
           </i>
-          <i className="down" style={{ height: size(day.down, below) }}>
-            {written[1]?.has(at) && (
+          <i className="down pc-tall" {...measured({ tall: size(day.down, below) })}>
+            {written[1]?.has(index) && (
               <b aria-hidden="true">
                 <Rolling text={day.texts[1]} />
               </b>
             )}
           </i>
-          <small aria-hidden="true">{at % every === 0 ? day.label : ''}</small>
+          <small aria-hidden="true">{index % every === 0 ? day.label : ''}</small>
         </li>
       ))}
     </ul>

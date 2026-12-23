@@ -47,7 +47,10 @@ What each item looks for: [the checks](ARCHITECTURE.md#the-checks). Marks and li
 | How it works, Guide, Paper | A run as a map, the learner's guide, the question paper |
 | API | Every address, with a Run button and files for Postman, Insomnia and Bruno |
 
-`⌘K` or `/` searches all of it.
+`⌘K` or `/` searches all of it: people, pages, the parts of the page on screen, rules, API addresses. Type "pdf" or "excel" and
+the results, the question paper or the group's report is saved from there.
+
+What can be read can be saved: results and papers in six formats, reports in nine, in English or Bangla, always UTF-8.
 
 ## Add something
 
@@ -149,8 +152,9 @@ change of the checker itself changes nothing. `LOCK_ZONE` is in `config/settings
 | Command | Does |
 |---|---|
 | `make up`, `make down`, `make logs` | Starts the container, stops it, follows its log |
+| `make dev`, `make dev-down` | Development in Docker: a change to the code shows at once on http://127.0.0.1:8772 |
 | `make web`, `make api` | Builds the pages; runs the app without Docker (`PORT=9000 make api` for another port) |
-| `make test`, `make types`, `make lint` | Tests, strict types, lint and unused code |
+| `make test`, `make types`, `make lint` | Tests, strict types and that every answer of the API is what the pages expect, the rules of SonarLint and Ruff, unused code |
 | `make index`, `make enums`, `make api-examples` | Writes the search index, the lists for the pages, the examples of the API page |
 | `make secrets` | Looks for secrets in the history and the files |
 
@@ -180,7 +184,7 @@ change of the checker itself changes nothing. `LOCK_ZONE` is in `config/settings
 | শেষ তারিখ | `module.yml`-এ `lock: 2026-12-22`; একজনের জন্য আলাদা হলে তার নামের নিচে একই লাইন |
 | নিয়ম বা নম্বর বদল | `config/settings.conf` আর `config/scoring.yml` |
 
-**পাস করতে লাগবেই:** AI-DLC ডকুমেন্ট, BMAD, lint, unit test, design-এর সঙ্গে মিল রেখে চালু হওয়া অ্যাপ, আর কোনো secret না থাকা। বাকিগুলো শুধু নম্বর বাড়ায়।
+**পাস করতে লাগবে:** অন্তত ৬০% নম্বর, আর git history-তে কোনো secret না থাকা। কত শতাংশ লাগবে তা `config/scoring.yml`-এর `pass:` লাইনে।
 
 **শিক্ষার্থী কী করবে:** `starter/` কপি করে public repo খুলবে, BMAD আর AI-DLC দিয়ে কাজ করবে, `SUBMISSION.md` ভরে শেষ তারিখের আগে push করবে।
 

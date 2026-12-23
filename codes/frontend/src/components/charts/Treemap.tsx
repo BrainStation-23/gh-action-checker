@@ -1,5 +1,7 @@
 // Shares as areas. A tile says its name and number, in smaller type where it is narrow; the ones too small for both are
 // gathered into the last tile, and `AmountList` under the map names every one.
+import { measured } from '@/lib/measured'
+import { sumOf } from '@/lib/numbers'
 import type { Amount } from '@/components/charts/types'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
@@ -23,10 +25,10 @@ const TALLER = 1.4
 const LISTED = 9
 const REST = 'rest'
 
-const sum = (parts: readonly Amount[]) => parts.reduce((total, part) => total + part.value, 0)
+const sum = (parts: readonly Amount[]) => sumOf(parts, one => one.value)
 
 export function Treemap({ parts, height, says, note, brief }: TreemapProps) {
-  const { t, full } = useWords()
+  const { translate, full } = useWords()
   const [box, width] = useWidth<HTMLDivElement>()
   const tall = width && width < NARROW ? height * TALLER : height
   const list = parts.filter(part => part.value > 0).toSorted((one, two) => two.value - one.value)
@@ -39,9 +41,9 @@ export function Treemap({ parts, height, says, note, brief }: TreemapProps) {
   })
   const restFrom = (from: number): Amount => ({
     key: REST,
-    label: t('more', { count: full(list.length - from) }),
+    label: translate('more', { count: full(list.length - from) }),
     value: sum(list.slice(from)),
-    hue: 'var(--chart-rest)',
+    hue: 'hue-chart-rest',
   })
   const tiles = tilesOf(
     list.map(part => part.value),
@@ -62,21 +64,22 @@ export function Treemap({ parts, height, says, note, brief }: TreemapProps) {
   })
   return (
     <div
-      className="treemap"
+      className="treemap px-tall"
       ref={box}
-      style={{ height: tall }}
+      {...measured({ tall })}
       role="img"
       aria-label={list.map(part => says(part, part.value / total)).join(', ')}
     >
-      {shown.map((part, at) => {
-        const tile = tiles[at]
+      {shown.map((part, index) => {
+        const tile = tiles[index]
         if (!tile) return null
         const { rect, look } = tile
         return (
           <i
             key={part.key}
             data-look={look ?? undefined}
-            style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height, '--b': part.hue }}
+            className={`px-left px-top px-wide px-tall ${part.hue}`}
+            {...measured({ left: rect.x, top: rect.y, breadth: rect.width, tall: rect.height })}
             data-follow
             {...callout(cardOf(part))}
           >

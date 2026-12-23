@@ -1,18 +1,18 @@
-import type { ApiCase, ApiPart, CollectionName } from '@/lib/enums.generated'
+import type { ApiCase, ApiPart, CollectionName, HttpMethod, ParamPlace, SitePart } from '@/lib/enums.generated'
 
 /** The API's own list (codes/backend/app/support/endpoints.py). */
 export interface EndpointParam {
   name: string
-  place: 'path' | 'query' | 'header'
+  place: ParamPlace
   needed: boolean
   text: string
-  usual: string | number | null
+  usual: string | number | boolean | null
   values: string[]
 }
 export interface Endpoint {
   key: string
   tag: ApiPart
-  method: 'GET' | 'POST'
+  method: HttpMethod
   path: string
   title: string
   text: string
@@ -22,7 +22,7 @@ export interface Endpoint {
   cases: ApiAnswer[]
 }
 export interface Asked {
-  method: 'GET' | 'POST'
+  method: HttpMethod
   path: string
   headers: Record<string, string>
   body: unknown
@@ -62,7 +62,24 @@ export interface ApiList {
   collections: Collection[]
 }
 
+/** Whether the server is reading the repos now (/api/refresh). */
+export interface Reading {
+  reading: boolean
+}
+export interface HealthCheck {
+  part: SitePart
+  needed: boolean
+  up: boolean
+  /** how long it took to answer */
+  ms: number
+  /** a version, a size, a driver or the kind of an error */
+  said: string
+}
+export interface HealthAnswer {
+  ok: boolean
+  checks: HealthCheck[]
+}
 export interface SyncState {
   running: boolean
-  last: { ok: boolean; at: string; steps: { name: string; ok: boolean; tail: string[] }[] } | null
+  last: { ok: boolean; at: string; seconds: number; steps: { name: string; ok: boolean; seconds: number; tail: string[] }[] } | null
 }

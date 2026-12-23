@@ -35,8 +35,8 @@ flowchart LR
 | Linux with Docker Engine, the Compose plugin, `git` and `make` | any current release |
 | Memory | 192 MB for the site, 96 MB more with Redis |
 | CPU | half a core at most, a quarter more with Redis |
-| Disk | 350 MB for the image and about 2 MB for each learner's history; building needs 2 GB for a while |
-| Way out | HTTPS to the code host; for the build also to Docker Hub, npm, PyPI and Debian |
+| Disk | 180 MB for the image and about 2 MB for each learner's history; building needs 2 GB for a while |
+| Way out | HTTPS to the code host; for the build also to Docker Hub, npm, PyPI and Alpine |
 | Way in | 80 and 443, for the proxy. Never 8770 |
 
 ## 2. First start
@@ -100,6 +100,9 @@ server {
 }
 ```
 
+Over HTTPS a browser offers to install the site as an app, with its own window and icon; its name is `APP_NAME`. Without
+HTTPS only `127.0.0.1` can be installed. With the server or the network gone, the app opens and says which of the two it is.
+
 `Host $host` matters: the app compares it with `ALLOWED_HOSTS`. An office network or a VPN in place of the password works
 too: leave the login lines out and let the proxy accept only those addresses.
 
@@ -114,6 +117,7 @@ the Redis address it says only that they are there.
 |---|---|---|
 | `COMPOSE_PROJECT_NAME` | `gh-action-checker` | name of the project and its volumes; for two copies on one machine |
 | `SITE_IMAGE` | `gh-action-checker:local` | name of the built image; to keep an older one |
+| `DEV_PORT`, `DEV_SITE_MEM_LIMIT`, `DEV_SITE_CPUS`, `DEV_PAGES_MEM_LIMIT`, `DEV_PAGES_CPUS` | `8772`, `256m`, `1.0`, `768m`, `1.5` | only for `make dev` |
 | `SITE_PORT` | `8770` | port on the loopback; when it is taken |
 | `TZ` | `UTC` | time zone of the log and of its midnight |
 | `SITE_CPUS` | `0.5` | share of a processor; `1.0` for more than 60 learners |
@@ -162,6 +166,7 @@ the Redis address it says only that they are there.
 |---|---|---|
 | `CACHE_STORE` | `file` | the driver, see below |
 | `REDIS_URL` | empty | address of Redis; **secret** when it holds a password |
+| `REDIS_MEM_LIMIT`, `REDIS_DATA_MB`, `REDIS_CPUS` | `96m`, `48`, `0.25` | memory of the Redis container, how much of it may be data, and its share of a processor |
 | `REDIS_IMAGE` | pinned by digest | another image for the Redis container |
 | `DISK_FREE_MB` | `200` | with less left the health check calls the disk full |
 
@@ -263,11 +268,14 @@ Docker starts the container again after a crash or a reboot, not when it is only
 
 ## 8. What the containers may use
 
+These are the containers of `make up`. `make dev` is for work on the code and never for a server.
+
 | | Site | Redis, if chosen |
 |---|---|---|
 | Memory, no swap | 192 MB | 96 MB, 48 MB of it for data |
 | CPU | 0.5 | 0.25 |
 | Processes | 64 | 32 |
+| Open files | 4096 | 4096 |
 | User | 10001, not root | 999, not root |
 | Files | read-only root, repo read-only, 16 MB `/tmp`, one volume | read-only root, one volume |
 | Port | 127.0.0.1 only | none |

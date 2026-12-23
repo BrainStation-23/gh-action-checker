@@ -1,0 +1,85 @@
+# Development: `make dev`, then http://127.0.0.1:8772. The code is mounted read-only. Vite shows a change to the pages at
+# once, and a change to the backend starts the site again. It runs beside `make up`, with containers and a volume of its own.
+
+services:
+  dev-site:
+    extends:
+      file: docker-compose.yml
+      service: site
+    build:
+      target: dev-site
+    image: ${SITE_IMAGE:-gh-action-checker:local}-dev-site
+    environment:
+      LOG_LEVEL: debug
+    # Only the pages' server reaches it.
+    ports: !reset []
+    volumes:
+      - ../codes/backend:/app/codes/backend:ro
+      - ../scripts:/app/scripts:ro
+      - ../ARCHITECTURE.md:/app/ARCHITECTURE.md:ro
+      - ../README.md:/app/README.md:ro
+      - ../SECURITY.md:/app/SECURITY.md:ro
+      - ../SUBMISSION-FORMAT.md:/app/SUBMISSION-FORMAT.md:ro
+    # The pages come from the other container, so "ready" would never be true here.
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as web; web.urlopen('http://127.0.0.1:8000/api/health/live', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    mem_limit: ${DEV_SITE_MEM_LIMIT:-256m}
+    memswap_limit: ${DEV_SITE_MEM_LIMIT:-256m}
+    cpus: ${DEV_SITE_CPUS:-1.0}
+    restart: "no"
+    develop:
+      watch:
+        - { path: ../codes/backend/app, action: restart }
+        - { path: ../codes/backend/resources, action: restart }
+        - { path: ../codes/backend/main.py, action: restart }
+        - { path: ../codes/backend/requirements.txt, action: rebuild }
+
+  dev-pages:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: dev-pages
+      args: [NODE_IMAGE]
+    image: ${SITE_IMAGE:-gh-action-checker:local}-dev-pages
+    environment:
+      API: http://dev-site:8000
+    depends_on:
+      dev-site: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${DEV_PORT:-8772}:8772"
+    volumes:
+      - ../codes/frontend/src:/app/codes/frontend/src:ro
+      - ../codes/frontend/public:/app/codes/frontend/public:ro
+      - ../codes/frontend/build:/app/codes/frontend/build:ro
+      - ../codes/frontend/index.html:/app/codes/frontend/index.html:ro
+      - ../codes/frontend/vite.config.ts:/app/codes/frontend/vite.config.ts:ro
+      - ../codes/frontend/tsconfig.json:/app/codes/frontend/tsconfig.json:ro
+      - ../codes/backend/resources/lang:/app/codes/backend/resources/lang:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,nosuid,nodev
+      - /app/codes/frontend/node_modules/.vite:size=64m,mode=1777,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    mem_limit: ${DEV_PAGES_MEM_LIMIT:-768m}
+    memswap_limit: ${DEV_PAGES_MEM_LIMIT:-768m}
+    cpus: ${DEV_PAGES_CPUS:-1.5}
+    pids_limit: 128
+    ulimits:
+      core: 0
+    stop_grace_period: 5s
+    logging:
+      driver: local
+      options: { max-size: 10m, max-file: "3" }
+    restart: "no"
+    develop:
+      watch:
+        - { path: ../codes/frontend/package-lock.json, action: rebuild }
+
+volumes:
+  activity:

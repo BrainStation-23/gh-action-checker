@@ -1,14 +1,12 @@
 // Every module as one: the modules stand where the scored items of a module do, so whatever draws a module draws them all.
 // A person is in several modules under the same name, which is the second half of a learner's id.
 import type { Built, Check, Learner, Mark, Module, Status, Uses } from '@/lib/dto'
+import type { Missing } from '@/lib/enums.generated'
 import { bandsOf, leftToPass, keyOf } from '@/lib/results'
 import type { Words } from '@/lib/words'
 
 export const EVERY = 'all'
 export const isJoined = (module: { key: string }) => module.key === EVERY
-/** What the overall average does with a module somebody did not hand in. */
-export const MISSING = ['out', 'zero'] as const
-export type Missing = (typeof MISSING)[number]
 
 export const personOf = ({ id }: Pick<Learner, 'id'>) => id.slice(id.indexOf('--') + 2)
 const FULL = 100
@@ -79,17 +77,17 @@ function testsOf(turns: readonly Turn[]): Record<string, Check> {
 }
 
 /** One person over all modules. Their newest work gives the repo, the picture and the page a click opens. */
-function personIn(turns: Turn[], missing: Missing, bands: Module['scoring']['bands'], { t }: Words): Learner | undefined {
+function personIn(turns: Turn[], missing: Missing, bands: Module['scoring']['bands'], { translate }: Words): Learner | undefined {
   const held = turns.flatMap(({ learner }) => learner ?? [])
   const newest = held.at(-1)
   if (!newest) return undefined
   const marks = turns.map(turn => markOf(turn, missing))
   const [earned, total] = (['earned', 'marks'] as const).map(part => marks.reduce((sum, mark) => sum + mark[part], 0)) as [number, number]
   const percent = total === FULL ? newest.percent : percentOf(earned, total)
-  const open = turns.filter((_, at) => isOpen(marks[at])).map(({ module }) => module.title)
+  const open = turns.filter((_, index) => isOpen(marks[index])).map(({ module }) => module.title)
   return {
     ...newest,
-    project: t('modules.held', { a: held.length, b: turns.length }),
+    project: translate('modules.held', { a: held.length, b: turns.length }),
     level: '',
     stacks: held.flatMap(one => one.stacks),
     passed: !open.length,
@@ -109,7 +107,7 @@ function personIn(turns: Turn[], missing: Missing, bands: Module['scoring']['ban
 
 /** Nothing while a single module has results: together they would only say the same again. Oldest module first. */
 export function joined(modules: readonly Module[], missing: Missing, words: Words): Module | undefined {
-  const { t } = words
+  const { translate } = words
   const order = modules.filter(module => module.learners.length).sort(byWeek)
   const [first] = order
   if (!first || order.length < 2) return undefined
@@ -121,15 +119,15 @@ export function joined(modules: readonly Module[], missing: Missing, words: Word
   })
   return {
     key: EVERY,
-    title: t('modules.all'),
+    title: translate('modules.all'),
     week: '',
     active: false,
     projects: {},
     levels: {},
     scoring: {
       ...first.scoring,
-      statuses: { ...first.scoring.statuses, na: { ...first.scoring.statuses.na, title: t('module.none') } },
-      categories: { [EVERY]: { title: t('modules'), required: true, tone: 'blue' } },
+      statuses: { ...first.scoring.statuses, na: { ...first.scoring.statuses.na, title: translate('module.none') } },
+      categories: { [EVERY]: { title: translate('modules'), required: true, tone: 'blue' } },
       items: order.map(({ key, title }) => ({ key, title, check: key, category: EVERY, marks: FULL })),
     },
     updated: order.reduce((latest, { updated }) => (updated > latest ? updated : latest), ''),

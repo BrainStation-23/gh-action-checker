@@ -1,6 +1,6 @@
 // Search over the whole app, the way the Mac does it: one glass panel, one field, the keyboard first.
 import '@/styles/search.css'
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Bone, Ink, Say, times, uneven } from '@/components/ui/bones'
 import { Icon } from '@/components/ui/icon'
 import { Safe } from '@/components/ui/safe'
@@ -12,12 +12,12 @@ const Waiting = () => (
   <div className="finder-list bones" aria-busy="true" inert>
     <div role="group">
       <Say as="p" size={8} />
-      {times(6, at => (
-        <div key={at} role="option" aria-selected="false">
+      {times(6, index => (
+        <div key={index} role="option" aria-selected="false">
           <Bone className="well" />
           <span className="found">
-            <Say as="b" size={uneven(at, 6, 22)} />
-            <Say as="small" size={uneven(at, 24, 52)} />
+            <Say as="b" size={uneven(index, 6, 22)} />
+            <Say as="small" size={uneven(index, 24, 52)} />
           </span>
         </div>
       ))}
@@ -32,7 +32,7 @@ interface SearchProps {
   onAct: (action: Action) => void
 }
 export default function Search({ open, onClose, onAct }: SearchProps) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -51,6 +51,9 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
     field.current?.select()
   }, [open])
 
+  const focusField = useCallback(() => {
+    field.current?.focus()
+  }, [])
   const press = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return
     const moves: Readonly<Record<string, () => void>> = {
@@ -73,7 +76,7 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
     <dialog
       ref={dialog}
       className="finder glass"
-      aria-label={t('seek.open')}
+      aria-label={translate('seek.open')}
       data-testid="search-dialog"
       onClose={onClose}
       onKeyDown={press}
@@ -93,8 +96,8 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder={t('seek.field')}
-            aria-label={t('seek.field')}
+            placeholder={translate('seek.field')}
+            aria-label={translate('seek.field')}
             aria-expanded="true"
             aria-controls={id}
             aria-activedescendant={active || undefined}
@@ -104,11 +107,12 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
               setQuery(event.target.value)
             }}
           />
-          <button type="button" aria-label={t('close')} data-testid="search-close" onClick={onClose}>
+          <button type="button" aria-label={translate('close')} data-testid="search-close" onClick={onClose}>
             <kbd>esc</kbd>
+            <Icon name="close" />
           </button>
         </label>
-        <Safe id="found" icon="search" title={t('seek.open')} look="bare" shape={<Waiting />}>
+        <Safe id="found" icon="search" title={translate('seek.open')} look="bare" shape={<Waiting />}>
           <Found
             query={query}
             id={id}
@@ -116,9 +120,7 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
             onActive={setActive}
             onAct={onAct}
             onClose={onClose}
-            onGone={() => {
-              field.current?.focus()
-            }}
+            onGone={focusField}
             onQuery={next => {
               setQuery(next)
               field.current?.focus()
@@ -129,11 +131,11 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
           <span>
             <kbd>↑</kbd>
             <kbd>↓</kbd>
-            {t('seek.move')}
+            {translate('seek.move')}
           </span>
           <span>
             <kbd>↵</kbd>
-            {t('seek.go')}
+            {translate('seek.go')}
           </span>
         </p>
       </div>

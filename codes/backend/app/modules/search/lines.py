@@ -10,30 +10,34 @@ from dataclasses import asdict, dataclass, replace
 from typing import Final
 
 from app.contracts import Json
-from app.enums import SearchGroup
+from app.enums import DigestName, DocumentFormat, DocumentName, ExportFormat, RuleKey, SearchGroup
 from app.support.projects import project_name
 
-HEADING: Final = re.compile(r"(#{1,3})\s+(.+?)\s*#*")
+HEADING: Final = re.compile(r"(#{1,3})\s+(\S.*?)\s*#*")
 FENCE: Final = re.compile(r"\s*(```|~~~)")
 MARKS: Final = re.compile(r"\*\*|__|[*_`]")
 LINK: Final = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 SPACE: Final = re.compile(r"\s")
-RULES: Final[Mapping[str, tuple[str, str]]] = {
-    "must": ("s-pass", "rule.must"),
-    "should": ("s-pass", "rule.should"),
-    "must_not": ("s-fail", "rule.must_not"),
-    "should_not": ("s-fail", "rule.should_not"),
-    "good": ("medal", "rule.good"),
-    "yours": ("bulb", "guide.yours"),
+RULES: Final[Mapping[RuleKey, tuple[str, str]]] = {
+    RuleKey.MUST: ("s-pass", "rule.must"),
+    RuleKey.SHOULD: ("s-pass", "rule.should"),
+    RuleKey.MUST_NOT: ("s-fail", "rule.must_not"),
+    RuleKey.SHOULD_NOT: ("s-fail", "rule.should_not"),
+    RuleKey.GOOD: ("medal", "rule.good"),
+    RuleKey.YOURS: ("bulb", "guide.yours"),
 }
 """The lists of rules in the guide: the icon of each and the word for it."""
+
+TYPED: Final[Mapping[str, str]] = {"xlsx": "excel", "docx": "word"}
+"""What people type for a kind of file, where it is not the end of its name."""
 
 type Say = Callable[..., str]
 
 
 @dataclass(frozen=True, slots=True)
 class Line:
-    """One thing to find. `more` holds words that find it and are never shown; `sought` is a text to show on the page it opens."""
+    """One thing to find. `more` holds words that find it and are never shown; `sought` is a text to show on the page it opens,
+    `file` the address of what it saves."""
 
     key: str
     group: SearchGroup
@@ -43,6 +47,7 @@ class Line:
     href: str = ""
     more: str = ""
     sought: str = ""
+    file: str = ""
     percent: float | None = None
     face: Json | None = None
 
@@ -50,7 +55,7 @@ class Line:
 def lines_of(data: Json, say: Say) -> list[Json]:
     found = [line for read in READERS for line in read(data, say)]
     twice = Counter(line.key for line in found)
-    ready = (replace(line, key=f"{line.key}#{at}") if twice[line.key] > 1 else line for at, line in enumerate(found))
+    ready = (replace(line, key=f"{line.key}#{index}") if twice[line.key] > 1 else line for index, line in enumerate(found))
     return [{key: value for key, value in asdict(line).items() if value not in ("", None)} for line in ready]
 
 
@@ -234,6 +239,38 @@ def _documents(data: Json, say: Say) -> Iterator[Line]:
             yield Line(f"docs/{key}/{anchor}", SearchGroup.DOCUMENTS, title, name, "list", f"/docs/{key}#{anchor}")
 
 
+def _files(data: Json, say: Say) -> Iterator[Line]:
+    """Everything the server writes for a whole module, in each kind of file."""
+    checked = [(module["key"], module["title"]) for module in data["modules"] if module["learners"]]
+    asked = [(module["key"], module["title"]) for module in data["guide"]["modules"]]
+    every = [("all", say("modules.all"))] if len(checked) > 1 else []
+    papers = ((DocumentName.RESULTS, "nav.results", "results", [*checked, *every]), (DocumentName.QUESTIONS, "nav.paper", "paper", asked), (DocumentName.INSTRUCTIONS, "paper.instructions", "list", asked))
+    for name, word, icon, modules in papers:
+        for form in DocumentFormat:
+            for key, title in modules:
+                yield _file(say, (say(word), title, icon), form, f"/api/documents/{name}/file.{form}?module={key}")
+    for kind in ExportFormat:
+        for key, title in checked:
+            yield _file(say, (say(f"dig.{DigestName.GROUP}"), title, "report"), kind, f"/api/digests/{DigestName.GROUP}/file.{kind}?of={key}")
+
+
+def _file(say: Say, what: tuple[str, str, str], form: str, address: str) -> Line:
+    name, module, icon = what
+    more = f"{TYPED.get(form, form)} {form} {say('seek.more.files')}"
+    return Line(f"file{address}", SearchGroup.FILES, f"{name}: {say(f'format.{form}')}", _joined(module, say("seek.do.save")), icon, more=more, file=address)
+
+
+def _addresses(data: Json, say: Say) -> Iterator[Line]:
+    for one in data["api"]["addresses"]:
+        key, asked = one["key"], f"{one['method']} {one['path']}"
+        yield Line(f"api/{key}", SearchGroup.ADDRESSES, say(f"api.op.{key}"), asked, "api", f"/endpoints?at={key}", f"{key} {say(f'api.op.{key}.text')}")
+
+
+def _settings(data: Json, say: Say) -> Iterator[Line]:
+    for name in data["api"]["settings"]:
+        yield Line(f"env/{name}", SearchGroup.SETTINGS, name, say(f"env.{name}"), "sliders", "/endpoints", name.replace("_", " "), name)
+
+
 READERS: Final[tuple[Callable[[Json, Say], Iterator[Line]], ...]] = (
     _people,
     _modules,
@@ -244,5 +281,8 @@ READERS: Final[tuple[Callable[[Json, Say], Iterator[Line]], ...]] = (
     _rules,
     _steps,
     _documents,
+    _files,
+    _addresses,
+    _settings,
     _terms,
 )

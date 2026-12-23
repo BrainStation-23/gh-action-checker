@@ -1,5 +1,5 @@
 import type { Rules } from '@/lib/dto/results'
-import type { Status } from '@/lib/enums.generated'
+import type { RuleKey, SettingLayer, Status } from '@/lib/enums.generated'
 
 export interface Stop {
   title: string
@@ -42,7 +42,7 @@ export interface StopPart {
 /** One setting as an example, and what each layer of settings says of it. */
 export interface Layers {
   setting: string
-  says: Record<'conf' | 'repo' | 'module' | 'learner', string>
+  says: Record<SettingLayer, string>
 }
 export interface How {
   stops: Record<string, Stop>
@@ -60,6 +60,7 @@ export type RawLine = string | Line
 export interface Story {
   project: string
   title: string
+  level?: string
   who?: string
   problem?: string
   story?: string[]
@@ -73,7 +74,6 @@ export interface Story {
   time?: string
   brief?: string
 }
-export type RuleKey = 'must' | 'must_not' | 'should' | 'should_not' | 'good' | 'yours'
 export type RuleLists = Partial<Record<RuleKey, RawLine[]>>
 export interface Word {
   term: string

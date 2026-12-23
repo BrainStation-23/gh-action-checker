@@ -1,4 +1,5 @@
 // Where the two sides of a flow stand and how the ribbons between them run.
+import { sumOf } from '@/lib/numbers'
 export interface Move<From extends string, To extends string> {
   from: From
   to: To
@@ -16,7 +17,7 @@ export interface Ribbon<From extends string, To extends string> extends Move<Fro
   size: number
 }
 
-const sum = (list: readonly { amount: number }[]) => list.reduce((total, one) => total + one.amount, 0)
+const sum = (list: readonly { amount: number }[]) => sumOf(list, one => one.amount)
 
 function standsOf<Key extends string>(amounts: readonly { key: Key; amount: number }[], scale: number, gap: number): Stand<Key>[] {
   let top = 0
@@ -40,9 +41,9 @@ export function flowOf<From extends string, To extends string>(
   const [starts, ends] = [standsOf(from, scale, box.gap), standsOf(to, scale, box.gap)]
   const used = new Map<string, number>()
   const take = (side: string, stand: { key: string; top: number }, size: number) => {
-    const at = `${side}/${stand.key}`
-    const before = used.get(at) ?? 0
-    used.set(at, before + size)
+    const place = `${side}/${stand.key}`
+    const before = used.get(place) ?? 0
+    used.set(place, before + size)
     return stand.top + before
   }
   const ribbons: Ribbon<From, To>[] = starts.flatMap(start =>

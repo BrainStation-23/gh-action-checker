@@ -1,5 +1,5 @@
 // Things that stand between two places on one line, laid in lanes so that none covers another.
-type Span = readonly [from: number, to: number]
+import type { Span } from '@/lib/geometry'
 
 /** The lowest lane where each thing touches no other, in the order they are given. */
 export function lanesOf(spans: readonly Span[], gap: number): number[] {

@@ -10,16 +10,16 @@ from math import cos, radians, sin
 from typing import Any, Final
 
 from app.enums import Lang
-from app.modules.reports.draw.canvas import OPEN, TURN
-from app.modules.reports.draw.paint import Color, color, soft
 from app.modules.reports.digests.model import Mark
 from app.modules.reports.draw import FONTS
+from app.modules.reports.draw.canvas import OPEN, TURN
+from app.modules.reports.draw.paint import Color, color, soft
 
 DOTS: Final = 9
 """Dots for a millimetre, of a picture that is drawn at three times its size and made small again: soft edges."""
 FINE: Final = 3
 WHITE: Final[Color] = (255, 255, 255)
-FACE: Final = {Lang.EN: "latin", Lang.BN: "bangla"}
+FACE: Final = {Lang.EN: "allo", Lang.BN: "bangla"}
 type Piece = tuple[float, float, Color]
 """From, to, and its colour, along a strip from 0 to 1."""
 

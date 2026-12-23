@@ -22,7 +22,7 @@ interface Props {
 }
 
 function Pane({ label, value, testid, onPick, close }: Omit<Props, 'empty'> & { close: () => void }) {
-  const { t, away } = useWords()
+  const { translate, away } = useWords()
   const day = dayOf(value)
   const time = timeOf(value) || LAST_MINUTE
   const [month, setMonth] = useState(monthOf(day || today()))
@@ -30,12 +30,12 @@ function Pane({ label, value, testid, onPick, close }: Omit<Props, 'empty'> & { 
     onPick(`${next}T${time}`)
     setMonth(monthOf(next))
   }
-  const word = (days: number) => (days < 2 ? t(days ? 'cal.tomorrow' : 'cal.today') : t('cal.in', { n: days }))
+  const word = (days: number) => (days < 2 ? translate(days ? 'cal.tomorrow' : 'cal.today') : translate('cal.in', { n: days }))
   const turn = (count: number) => (
     <Button
       look="quiet"
       icon={count < 0 ? 'prev' : 'next'}
-      aria-label={t(count < 0 ? 'cal.prev' : 'cal.next')}
+      aria-label={translate(count < 0 ? 'cal.prev' : 'cal.next')}
       data-testid={`${testid}-${count < 0 ? 'before' : 'after'}`}
       onClick={() => {
         setMonth(addMonths(month, count))
@@ -88,7 +88,7 @@ function Pane({ label, value, testid, onPick, close }: Omit<Props, 'empty'> & { 
       </div>
       <footer>
         <Icon name="clock" />
-        <p>{value ? away(day) : t('cal.pick.one')}</p>
+        <p>{value ? away(day) : translate('cal.pick.one')}</p>
         {value && (
           <Button
             look="quiet"
@@ -98,11 +98,11 @@ function Pane({ label, value, testid, onPick, close }: Omit<Props, 'empty'> & { 
               onPick('')
             }}
           >
-            {t('clear')}
+            {translate('clear')}
           </Button>
         )}
         <Button look="solid" icon="s-pass" data-testid={`${testid}-done`} onClick={close}>
-          {t('cal.done')}
+          {translate('cal.done')}
         </Button>
       </footer>
     </>

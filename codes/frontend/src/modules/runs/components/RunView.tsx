@@ -13,11 +13,12 @@ import type { Job, JobNote, OneRun } from '@/lib/dto'
 import { RUN_HUE, RUN_ICON } from '@/lib/enums'
 import { linkTo } from '@/lib/host'
 import { useLength } from '@/lib/length'
+import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
-import { useOneRun, type Live } from '@/lib/runs'
+import { useEventName, useOneRun, type Live } from '@/lib/runs'
 import { useWords } from '@/lib/words'
 import { JobLogView } from '@/modules/runs/components/JobLog'
-import { RunMark, useEventName } from '@/modules/runs/components/RunRows'
+import { RunMark } from '@/modules/runs/components/RunRows'
 import { LiveMark } from '@/modules/runs/components/LiveMark'
 
 export interface RunViewProps {
@@ -41,7 +42,7 @@ export interface RunViewProps {
 const endOf = (job: Job, now: number) => (job.at ? Date.parse(job.at) + (job.seconds ?? (now - Date.parse(job.at)) / 1000) * 1000 : 0)
 
 function Jobs({ jobs, chosen, hrefOf }: { jobs: readonly Job[]; chosen: Job | undefined; hrefOf: RunViewProps['hrefOf'] }) {
-  const { t, when } = useWords()
+  const { translate, when } = useWords()
   const length = useLength()
   const now = Date.now()
   const starts = jobs.flatMap(job => (job.at ? [Date.parse(job.at)] : []))
@@ -60,7 +61,7 @@ function Jobs({ jobs, chosen, hrefOf }: { jobs: readonly Job[]; chosen: Job | un
               {...callout({
                 title: job.name,
                 value: length(job.seconds),
-                note: `${t(`gh.result.${job.result}`)}${job.at ? `, ${when(job.at)}` : ''}`,
+                note: `${translate(`gh.result.${job.result}`)}${job.at ? `, ${when(job.at)}` : ''}`,
                 hue: RUN_HUE[job.result],
                 icon: RUN_ICON[job.result],
               })}
@@ -71,11 +72,8 @@ function Jobs({ jobs, chosen, hrefOf }: { jobs: readonly Job[]; chosen: Job | un
                 <i
                   data-point
                   data-moving={job.result === 'running' || undefined}
-                  style={{
-                    '--b': RUN_HUE[job.result],
-                    left: `${((start - from) / span) * 100}%`,
-                    width: `${Math.max(1.2, ((endOf(job, now) - start) / span) * 100)}%`,
-                  }}
+                  className={`${RUN_HUE[job.result]} pc-left pc-wide`}
+                  {...measured({ left: ((start - from) / span) * 100, breadth: Math.max(1.2, ((endOf(job, now) - start) / span) * 100) })}
                 />
               </span>
               <span className="took">
@@ -90,19 +88,19 @@ function Jobs({ jobs, chosen, hrefOf }: { jobs: readonly Job[]; chosen: Job | un
 }
 
 function Notes({ notes, fileHref }: { notes: readonly JobNote[]; fileHref: RunViewProps['fileHref'] }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   if (!notes.length) return null
   return (
     <section className="run-notes">
       <h3>
         <Icon name="info" />
-        {t('run.notes')}
+        {translate('run.notes')}
       </h3>
       <ul>
-        {notes.map((note, at) => {
+        {notes.map((note, index) => {
           const place = `${note.path}${note.line ? `:${note.line}` : ''}`
           return (
-            <li key={at} data-mark={note.mark}>
+            <li key={index} data-mark={note.mark}>
               <Icon name={note.mark === 'error' ? 's-fail' : 's-missing'} />
               <p>{note.text}</p>
               {note.path && (fileHref ? <Link href={fileHref(note.path, note.line)}>{place}</Link> : <code>{place}</code>)}
@@ -118,17 +116,17 @@ function Notes({ notes, fileHref }: { notes: readonly JobNote[]; fileHref: RunVi
 const shortened = (name: string) => name.replace(/@([\da-f]{7})[\da-f]{33}\b/, '@$1')
 
 function Steps({ job }: { job: Job }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const length = useLength()
   const most = Math.max(1, ...job.steps.map(([, , seconds]) => seconds ?? 0))
   return (
     <ol className="steps">
-      {job.steps.map(([name, result, seconds], at) => (
-        <li key={at} data-result={result}>
+      {job.steps.map(([name, result, seconds], index) => (
+        <li key={index} data-result={result}>
           <Icon name={RUN_ICON[result]} />
           <span>{shortened(name)}</span>
-          <i className="thin" aria-hidden="true" style={{ '--b': RUN_HUE[result], '--v': (seconds ?? 0) / most }} />
-          <small>{result === 'stopped' ? t('run.skipped') : length(seconds)}</small>
+          <i className={`thin ${RUN_HUE[result]}`} aria-hidden="true" {...measured({ v: (seconds ?? 0) / most })} />
+          <small>{result === 'stopped' ? translate('run.skipped') : length(seconds)}</small>
         </li>
       ))}
     </ol>
@@ -136,21 +134,25 @@ function Steps({ job }: { job: Job }) {
 }
 
 function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: RunViewProps }) {
-  const { t, digits, when, site } = useWords()
+  const { translate, digits, when, site } = useWords()
   const [length, eventName] = [useLength(), useEventName()]
   const { run } = data
   if (!run) return null
   const branchHref = props.branchHref?.(run.branch)
   const facts: [icon: string, label: string, value: ReactNode][] = [
-    ['branch', t('run.branch'), <BranchTag key="branch" name={run.branch} title={t('run.branch')} href={branchHref} testid="run-branch" />],
+    [
+      'branch',
+      translate('run.branch'),
+      <BranchTag key="branch" name={run.branch} title={translate('run.branch')} href={branchHref} testid="run-branch" />,
+    ],
     [
       'commit',
-      t('run.commit'),
+      translate('run.commit'),
       props.commitHref ? <Link href={props.commitHref(run.sha)}>{run.sha.slice(0, 7)}</Link> : run.sha.slice(0, 7),
     ],
-    ['play', t('run.cause'), eventName(run.event)],
-    ['calendar', t('run.start'), when(run.at)],
-    ['timer', t('run.took'), run.result === 'running' ? t('gh.result.running') : length(run.seconds)],
+    ['play', translate('run.cause'), eventName(run.event)],
+    ['calendar', translate('run.start'), when(run.at)],
+    ['timer', translate('run.took'), run.result === 'running' ? translate('gh.result.running') : length(run.seconds)],
   ]
   return (
     <header className="run-head stage">
@@ -160,7 +162,7 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
           {run.name} <span>#{digits(run.number)}</span>
         </h2>
         <p>
-          <span>{t(`gh.result.${run.result}`)}</span>
+          <span>{translate(`gh.result.${run.result}`)}</span>
           {props.about}
         </p>
       </div>
@@ -168,7 +170,7 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
         <LiveMark moving={live.moving} seconds={data.again} onAgain={live.again} />
         <a className="btn plain" href={linkTo(site.host, 'run', props.repo, run.id)} target="_blank" rel="noopener noreferrer">
           <Icon name={site.host.icon} />
-          <span>{t('gh.open')}</span>
+          <span>{translate('gh.open')}</span>
         </a>
       </div>
       <dl>
@@ -189,14 +191,14 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
 /** The run with its jobs, or what the code host said instead. An answer that did not come is thrown to the card outside. */
 function Shown(props: RunViewProps) {
   const { id, repo, run, job, hrefOf, fileHref } = props
-  const { t, span, site } = useWords()
+  const { translate, span, site } = useWords()
   const live = useOneRun(id, run)
   const { data } = live
   const page = linkTo(site.host, 'run', repo, run)
   if (!data && live.error) throw live.error
   if (!data)
     return (
-      <Waits says={t('gh.loading')} className="run-view">
+      <Waits says={translate('gh.loading')} className="run-view">
         <RunShape />
       </Waits>
     )
@@ -206,8 +208,8 @@ function Shown(props: RunViewProps) {
       <section className="panel troubled">
         <Refusal
           says={says}
-          title={t(`run.lost.${says}`)}
-          why={t(`run.lost.${says}.text`, { wait: span(data.again) })}
+          title={translate(`run.lost.${says}`)}
+          why={translate(`run.lost.${says}.text`, { wait: span(data.again) })}
           page={page}
           busy={live.asking}
           testid="run-again"
@@ -223,16 +225,16 @@ function Shown(props: RunViewProps) {
     jobs[0]
   return (
     <>
-      <Safe id="run-head" icon="play" title={t('run.this')} look="line">
+      <Safe id="run-head" icon="play" title={translate('run.this')} look="line">
         <Head live={live} data={data} props={props} />
       </Safe>
       {chosen && (
         <div className="run-grid">
-          <Safe id="run-jobs" icon="layers" title={t('run.jobs')}>
-            <section className="panel" aria-label={t('run.jobs')}>
+          <Safe id="run-jobs" icon="layers" title={translate('run.jobs')}>
+            <section className="panel" aria-label={translate('run.jobs')}>
               <h3>
                 <Icon name="layers" />
-                <Rolling text={t('run.jobs.n', { n: jobs.length })} />
+                <Rolling text={translate('run.jobs.n', { n: jobs.length })} />
               </h3>
               <Jobs jobs={jobs} chosen={chosen} hrefOf={hrefOf} />
             </section>
@@ -248,11 +250,11 @@ function Shown(props: RunViewProps) {
               <Notes notes={data.notes?.[String(chosen.id)] ?? []} fileHref={fileHref} />
             </section>
           </Safe>
-          <Safe id="run-log" icon="terminal" title={t('log.title')} wide>
+          <Safe id="run-log" icon="terminal" title={translate('log.title')} wide>
             <section className="panel wide">
               <h3>
                 <Icon name="terminal" />
-                {t('log.title')}
+                {translate('log.title')}
               </h3>
               <JobLogView id={id} job={chosen.id} moving={chosen.result === 'running'} page={page} />
             </section>
@@ -265,7 +267,7 @@ function Shown(props: RunViewProps) {
 
 export function RunView(props: RunViewProps) {
   const { back } = props
-  const { t } = useWords()
+  const { translate } = useWords()
   return (
     <div className="run-view">
       {back && (
@@ -274,7 +276,7 @@ export function RunView(props: RunViewProps) {
           <span>{back.text}</span>
         </Link>
       )}
-      <Safe id="run" icon="play" title={t('run.this')}>
+      <Safe id="run" icon="play" title={translate('run.this')}>
         <Shown {...props} />
       </Safe>
     </div>

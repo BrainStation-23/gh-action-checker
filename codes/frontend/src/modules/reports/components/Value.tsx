@@ -31,11 +31,11 @@ function Learner({ id, label, repo, branch }: { id: string; label: string; repo:
 
 const MONTH = 7
 /** `2026-12-22`, `2026-W51` or `2026-12`. */
-function Period({ of }: { of: string }) {
-  const { t, date, month } = useWords()
-  const [year, week] = of.split('-W')
-  if (week && year) return t('rep.week', { n: Number(week), year: Number(year) })
-  return of.length === MONTH ? month(of) : date(of, 'short')
+function Period({ period }: { period: string }) {
+  const { translate, date, month } = useWords()
+  const [year, week] = period.split('-W')
+  if (week && year) return translate('rep.week', { n: Number(week), year: Number(year) })
+  return period.length === MONTH ? month(period) : date(period, 'dated')
 }
 
 export function Choice({ column, value }: { column: ReportColumn; value: string }) {
@@ -59,11 +59,26 @@ export function Choice({ column, value }: { column: ReportColumn; value: string 
   if (column.key !== 'kind' && column.key !== 'language') return label
   return (
     <span className="with-icon">
-      <i className="dot" style={{ '--b': hueOf(column, value) }} />
+      <i className={`dot ${hueOf(column, value)}`} />
       {label}
     </span>
   )
 }
+
+function Amount({ value, isShare }: { value: number; isShare: boolean }) {
+  const { full, num } = useWords()
+  if (isShare)
+    return (
+      <span className="row-share">
+        <Meter share={value / 100} />
+        {num(value)}%
+      </span>
+    )
+  return Number.isInteger(value) ? full(value) : num(value)
+}
+
+const isBlank = (value: ReportRow[string] | undefined): value is null | undefined | '' =>
+  value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)
 
 interface ValueProps {
   column: ReportColumn
@@ -72,11 +87,10 @@ interface ValueProps {
   inModule?: boolean
 }
 export function Value({ column, row, inModule = false }: ValueProps) {
-  const { full, num, clock, date, site } = useWords()
+  const { clock, date, site } = useWords()
   const value = row[column.key]
   const repo = text(row.repo)
-  if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length))
-    return <span className="blank">–</span>
+  if (isBlank(value)) return <span className="blank">–</span>
   if (column.key === 'learner') {
     const label = column.labels[text(value)] ?? text(value)
     return (
@@ -101,17 +115,7 @@ export function Value({ column, row, inModule = false }: ValueProps) {
         {repo}
       </Link>
     )
-  if (typeof value === 'number')
-    return column.kind === 'percent' ? (
-      <span className="row-share">
-        <Meter share={value / 100} />
-        {num(value)}%
-      </span>
-    ) : Number.isInteger(value) ? (
-      full(value)
-    ) : (
-      num(value)
-    )
+  if (typeof value === 'number') return <Amount value={value} isShare={column.kind === 'percent'} />
   if (column.kind === 'choice')
     return (
       <span className="row-choices">
@@ -122,8 +126,8 @@ export function Value({ column, row, inModule = false }: ValueProps) {
         ))}
       </span>
     )
-  if (column.kind === 'moment') return clock(text(value))
-  if (column.kind === 'period') return <Period of={text(value)} />
-  if (column.kind === 'day') return date(text(value), 'short')
+  if (column.kind === 'moment') return clock(text(value), 'dated')
+  if (column.kind === 'period') return <Period period={text(value)} />
+  if (column.kind === 'day') return date(text(value), 'dated')
   return <span className="row-text">{text(value)}</span>
 }

@@ -1,21 +1,9 @@
 // What each report and each column looks like.
 import { COMMIT_HUE, COMMIT_ICON, COMMIT_KINDS, PROOF_ICON, SIZE_ICON, SOURCE_ICON, STRENGTH_ICON } from '@/lib/enums'
-import type { ExportFormat, ReportName } from '@/lib/enums.generated'
+import type { ReportName } from '@/lib/enums.generated'
 import type { ReportColumn, Site } from '@/lib/dto'
 import { itemIcon, partIcon } from '@/lib/results'
 import { documentIcon, eventIcon, moduleIcon, projectIcon, workflowIcon } from '@/lib/signs'
-
-export const FORMAT_ICON: Readonly<Record<ExportFormat, string>> = {
-  xlsx: 'sheet',
-  pdf: 'print',
-  md: 'md',
-  csv: 'csv',
-  json: 'json',
-  html: 'html',
-  docx: 'paper',
-  tsv: 'table',
-  yaml: 'b-yaml',
-}
 
 /** The splits worth a glance, the most telling first. */
 export const SPLITS: Readonly<Record<ReportName, readonly string[]>> = {
@@ -140,10 +128,10 @@ export const columnIcon = (key: string) => COLUMN_ICON[key.split(':')[0] ?? key]
 const SERIES = 6
 /** A value's own colour: a commit kind has one everywhere, the rest go by their place in the list. */
 export function hueOf(column: ReportColumn, value: string): string {
-  if (column.key === 'kind' && COMMIT_KINDS.is(value)) return COMMIT_HUE[value]
-  if (toneClass(column, value)) return 'var(--tone)'
-  const at = Object.keys(column.labels).indexOf(value)
-  return at >= 0 && at < SERIES ? `var(--chart-${at + 1})` : 'var(--chart-rest)'
+  if (column.key === 'kind' && COMMIT_KINDS.isValue(value)) return COMMIT_HUE[value]
+  if (toneClass(column, value)) return 'hue-tone'
+  const index = Object.keys(column.labels).indexOf(value)
+  return index >= 0 && index < SERIES ? `hue-chart-${index + 1}` : 'hue-chart-rest'
 }
 
 const SAID: Readonly<Record<string, string>> = { 'passed/yes': 'pass', 'tested/yes': 'pass', 'ai/yes': 'tone-blue' }

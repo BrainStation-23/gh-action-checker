@@ -7,7 +7,7 @@ import { riseOf } from '@/modules/growth/lib/scene'
 export interface First {
   key: Milestone
   /** the commit it came with */
-  at: number
+  stepIndex: number
 }
 export interface Sign {
   firsts: readonly First[]
@@ -29,7 +29,8 @@ const [LANES, EDGE, GAP, NEAREST] = [3, 8, 8, 26]
 /** px of a sign without its name, of what a name needs beside its letters, and of the pane around them. */
 const [ALONE, BESIDE, PANE] = [28, 8, 4]
 
-export const firstsOf = (steps: readonly GrowthStep[]): First[] => steps.flatMap(({ firsts }, at) => firsts.map(key => ({ key, at })))
+export const firstsOf = (steps: readonly GrowthStep[]): First[] =>
+  steps.flatMap(({ firsts }, index) => firsts.map(key => ({ key, stepIndex: index })))
 
 const widthOf = ({ firsts, named }: Group, wideOf: (key: Milestone) => number) =>
   firsts.reduce((sum, { key }) => sum + ALONE + (named ? wideOf(key) + BESIDE : 0), PANE)
@@ -55,7 +56,7 @@ const together = (one: Group, next: Group): Group => ({ firsts: [...one.firsts, 
 function gathered(firsts: readonly First[], slot: number, nearest: number): Group[] {
   const groups: Group[] = []
   for (const first of firsts) {
-    const [x, before] = [riseOf({ slot }, first.at), groups.at(-1)]
+    const [x, before] = [riseOf({ slot }, first.stepIndex), groups.at(-1)]
     const one = { firsts: [first], x, named: true }
     if (before && x - before.x < nearest) groups[groups.length - 1] = together(before, one)
     else groups.push(one)

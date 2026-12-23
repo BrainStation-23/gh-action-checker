@@ -9,14 +9,14 @@ interface ScopesProps {
   onScope: (scope: Group | null) => void
 }
 export function Scopes({ counts, scope, onScope }: ScopesProps) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   const all = counts.reduce((sum, [, count]) => sum + count, 0)
   const chips = [
-    { key: null, icon: 'all', label: t('seek.all'), count: all },
-    ...counts.map(([group, count]) => ({ key: group, icon: GROUP_ICON[group], label: t(`seek.group.${group}`), count })),
+    { key: null, icon: 'all', label: translate('seek.all'), count: all },
+    ...counts.map(([group, count]) => ({ key: group, icon: GROUP_ICON[group], label: translate(`seek.group.${group}`), count })),
   ]
   return (
-    <div className="seg finder-scopes" role="group" aria-label={t('seek.scope')}>
+    <div className="seg finder-scopes" role="group" aria-label={translate('seek.scope')}>
       {chips.map(({ key, icon, label, count }) => (
         <button
           key={key ?? ''}

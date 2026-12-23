@@ -13,7 +13,7 @@ from app.contracts import Json
 from app.enums import ClaimKind
 from app.modules.activity.git import GitCopy
 
-LINK: Final = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)")
+LINK: Final = re.compile(r"\[[^\[\]]*\]\(\s*<?([^)\s>]+)")
 CODE: Final = re.compile(r"`([^`\n]+)`")
 PATH: Final = re.compile(r"(?:\./)?[\w.@()-]+(?:/[\w.@()\[\]-]+)*\.[A-Za-z][A-Za-z0-9]{0,6}|(?:\./)?[\w.@()-]+(?:/[\w.@()\[\]-]+)+/?")
 FENCE: Final = re.compile(r"^\s*(```|~~~)")
@@ -77,8 +77,8 @@ def _above(path: str) -> Iterator[str]:
 
 def _ends(path: str) -> Iterator[str]:
     parts = path.split("/")
-    for at in range(len(parts)):
-        yield "/".join(parts[at:])
+    for index in range(len(parts)):
+        yield "/".join(parts[index:])
 
 
 def _scripts(texts: Sequence[str]) -> Iterator[str]:
@@ -98,39 +98,39 @@ def _linked(target: str, file: str, known: Known) -> bool:
 
 def _is_path(said: str) -> bool:
     """A file with a usual ending, or a folder of two names; `System.Text.Json` and `and/or` are neither."""
-    if not PATH.fullmatch(said) or DOTTED.fullmatch(said) and not FILE_END.search(said):
+    if not PATH.fullmatch(said) or (DOTTED.fullmatch(said) and not FILE_END.search(said)):
         return False
     return bool(FILE_END.search(said)) or said.endswith("/")
 
 
-def _in_words(line: str, at: int, file: str, known: Known, rules: ClaimRules) -> Iterator[Claim]:
+def _in_words(line: str, line_number: int, file: str, known: Known, rules: ClaimRules) -> Iterator[Claim]:
     for target in LINK.findall(line):
         said = target.partition("#")[0].partition("?")[0]
         if said and not ELSEWHERE.match(said) and not rules.made.search(said):
-            yield Claim(ClaimKind.LINK, said, file, at, _linked(said, file, known))
+            yield Claim(ClaimKind.LINK, said, file, line_number, _linked(said, file, known))
     for said in CODE.findall(line):
         if _is_path(said) and not rules.made.search(said.removeprefix("./")):
             path = said.removeprefix("./").rstrip("/")
-            yield Claim(ClaimKind.PATH, said, file, at, path in known.ends or _linked(said, file, known))
-        yield from _commands(said, at, file, known)
+            yield Claim(ClaimKind.PATH, said, file, line_number, path in known.ends or _linked(said, file, known))
+        yield from _commands(said, line_number, file, known)
 
 
-def _commands(line: str, at: int, file: str, known: Known) -> Iterator[Claim]:
+def _commands(line: str, line_number: int, file: str, known: Known) -> Iterator[Claim]:
     if line.lstrip().startswith("#"):
         return
     for name in MAKE.findall(line):
-        yield Claim(ClaimKind.COMMAND, f"make {name}", file, at, name in known.targets)
+        yield Claim(ClaimKind.COMMAND, f"make {name}", file, line_number, name in known.targets)
     for name in SCRIPT.findall(line):
-        yield Claim(ClaimKind.COMMAND, f"npm run {name}", file, at, name in known.scripts)
+        yield Claim(ClaimKind.COMMAND, f"npm run {name}", file, line_number, name in known.scripts)
 
 
 def _claims(text: str, file: str, known: Known, rules: ClaimRules) -> Iterator[Claim]:
     fenced = False
-    for at, line in enumerate(text.splitlines(), 1):
+    for index, line in enumerate(text.splitlines(), 1):
         if FENCE.match(line):
             fenced = not fenced
             continue
-        yield from _commands(line, at, file, known) if fenced else _in_words(line, at, file, known, rules)
+        yield from _commands(line, index, file, known) if fenced else _in_words(line, index, file, known, rules)
 
 
 def check_claims(copy: GitCopy, commit: str, rules: ClaimRules) -> Json:

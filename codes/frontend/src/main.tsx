@@ -7,6 +7,7 @@ import { ready } from '@/app/routes'
 import { OutagePage } from '@/app/outage'
 import { Bones } from '@/app/bones'
 import { LANGS } from '@/lib/enums'
+import { picturesOnlyWhenMoving } from '@/lib/pictures'
 
 /** A page that is there this soon needs no loading shape, which React would hold for a third of a second. */
 const SOON_MS = 160
@@ -22,6 +23,7 @@ if (first === 'bn') void document.fonts.load('400 1em "Potro Sans Bangla"', 'ক
 async function start(root: HTMLElement): Promise<void> {
   await here
   /* in a transition React looks once more before it gives up on data that is already there */
+  picturesOnlyWhenMoving()
   startTransition(() => {
     createRoot(root).render(
       <StrictMode>

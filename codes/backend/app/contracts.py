@@ -6,9 +6,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from app.enums import DigestName, ExportFormat, Lang, RepoPart, ReportName
+from app.enums import DigestName, DocumentFormat, DocumentName, ExportFormat, Lang, Missing, RepoPart, ReportName
 
 type Json = dict[str, Any]
+type Addresses = tuple[str, str]
+"""Where the site answers: on this machine, and on a server."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,6 +105,32 @@ class ReportSource(Protocol):
         ...
 
 
+@dataclass(frozen=True, slots=True)
+class Wanted:
+    """What a document is asked for."""
+
+    module: str = ""
+    of: tuple[str, ...] = ()
+    """The learners or the projects that go in, by key; all of them without one."""
+    until: str = ""
+    """The deadline as a moment, or nothing."""
+    missing: Missing = Missing.OUT
+    address: str = ""
+    """Where the site answers, for the links in a file."""
+
+
+class DocumentSource(Protocol):
+    """Gives results and question papers as files, in the language they are asked in."""
+
+    def file(self, name: DocumentName, lang: Lang, wanted: Wanted, form: DocumentFormat) -> File | None:
+        """None when there is no such module, or nobody in it."""
+        ...
+
+    def deadline(self, lang: Lang, wanted: Wanted) -> File | None:
+        """The deadline of a paper for a calendar. Raises BadQuestion."""
+        ...
+
+
 class RepoSource(Protocol):
     """Gives a repo to look around in: its files, commits, branches, and who wrote a line."""
 
@@ -163,6 +191,10 @@ class LibrarySource(Protocol):
         ...
 
 
+class DocumentLibrary(LibrarySource, ModuleSource, Protocol):
+    """Gives what the documents are made of: the modules, the guide, and what the repos are built with."""
+
+
 class IndexSource(Protocol):
     """Gives what can be found by typing."""
 
@@ -171,8 +203,8 @@ class IndexSource(Protocol):
         ...
 
 
-class NewsSource(Protocol):
-    """Gives what the code host says about the learners' repos: runs, pull requests, issues."""
+class RepoReport(Protocol):
+    """Reads the learners' repos and tells what it counted: what every such source has in common."""
 
     @property
     def revision(self) -> int:
@@ -183,12 +215,16 @@ class NewsSource(Protocol):
         """The counts of every repo, by learner."""
         ...
 
-    def runs(self) -> dict[str, list[Json]]:
-        """The newest runs one by one, by learner; the checker's own under an empty name."""
+    def follow(self, repos: Sequence[RepoRef]) -> None:
+        """Sets which repos are read from now on."""
         ...
 
-    def follow(self, repos: Sequence[RepoRef]) -> None:
-        """Sets which repos are asked about from now on."""
+
+class NewsSource(RepoReport, Protocol):
+    """Gives what the code host says about the learners' repos: runs, pull requests, issues."""
+
+    def runs(self) -> dict[str, list[Json]]:
+        """The newest runs one by one, by learner; the checker's own under an empty name."""
         ...
 
 
@@ -225,21 +261,12 @@ class Refresh(Protocol):
         ...
 
 
-class ActivitySource(Protocol):
+class ActivitySource(RepoReport, Protocol):
     """Gives what the git history of the learners' repos says."""
 
     @property
     def ready(self) -> bool:
         """Whether its rules could be read. Without them it is left out."""
-        ...
-
-    @property
-    def revision(self) -> int:
-        """A number that grows whenever the answer changes."""
-        ...
-
-    def report(self) -> Json:
-        """The counts of every repo, by learner."""
         ...
 
     def commits(self) -> dict[str, list[Json]]:
@@ -256,8 +283,4 @@ class ActivitySource(Protocol):
 
     def growth(self) -> Json:
         """How each repo grew, small enough for a page of all of them."""
-        ...
-
-    def follow(self, repos: Sequence[RepoRef]) -> None:
-        """Sets which repos are read from now on."""
         ...

@@ -1,4 +1,5 @@
 // Everything that narrows a report. The server does the narrowing; these only write the address.
+import { numberIn } from '@/lib/numbers'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { DateRange } from '@/components/ui/date-range'
@@ -38,10 +39,10 @@ function useTyped(value: string, tell: (value: string) => void): [string, (value
 }
 
 function Find({ view }: { view: View }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const { set } = view
-  const [tell] = useState(() => (q: string) => {
-    set({ q })
+  const [tell] = useState(() => (wanted: string) => {
+    set({ q: wanted })
   })
   const [text, setText] = useTyped(view.query.get('q') ?? '', tell)
   return (
@@ -54,8 +55,8 @@ function Find({ view }: { view: View }) {
         autoComplete="off"
         spellCheck={false}
         maxLength={100}
-        aria-label={t('rep.search.hint')}
-        placeholder={t('rep.search.hint')}
+        aria-label={translate('rep.search.hint')}
+        placeholder={translate('rep.search.hint')}
         value={text}
         onChange={event => {
           setText(event.target.value)
@@ -68,18 +69,17 @@ function Find({ view }: { view: View }) {
 
 /** A per cent is split into whole ones, any other number goes by its steps. */
 const PARTS = 5
-const numberIn = (text: string | null) => (text && Number.isFinite(Number(text)) ? Number(text) : null)
 const boundsIn = (query: URLSearchParams, key: string): Bounds => ({
   low: numberIn(query.get(`min.${key}`)),
   high: numberIn(query.get(`max.${key}`)),
 })
 
 function Scale({ column, steps, view }: { column: ReportColumn; steps: readonly Step[]; view: View }) {
-  const { t } = useWords()
+  const { translate } = useWords()
   const isPercent = column.kind === 'percent'
   return (
     <Range
-      label={t(`rep.col.${column.key}`)}
+      label={translate(`rep.col.${column.key}`)}
       icon={columnIcon(column.key)}
       steps={steps}
       value={boundsIn(view.query, column.key)}
@@ -94,11 +94,11 @@ function Scale({ column, steps, view }: { column: ReportColumn; steps: readonly 
 
 /** A share stands on its own beside the lists; the other numbers of a report are together behind one button. */
 function Shares({ data, view }: { data: ReportPage; view: View }) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   return data.columns.map(column => {
     const steps = data.scales[column.key]
     if (column.kind !== 'percent' || !steps) return null
-    const name = t(`rep.col.${column.key}`)
+    const name = translate(`rep.col.${column.key}`)
     const bounds = boundsIn(view.query, column.key)
     return (
       <Popover
@@ -117,18 +117,18 @@ function Shares({ data, view }: { data: ReportPage; view: View }) {
 }
 
 function Numbers({ data, view }: { data: ReportPage; view: View }) {
-  const { t, digits } = useWords()
+  const { translate, digits } = useWords()
   const columns = data.columns.filter(column => column.kind === 'number' && data.scales[column.key])
   const asked = columns.filter(column => !isOpen(boundsIn(view.query, column.key))).length
   if (!columns.length) return null
   return (
     <Popover
-      label={t('rep.numbers')}
+      label={translate('rep.numbers')}
       icon="sliders"
       testid="reports-numbers"
       set={asked > 0}
       className="knob-box"
-      {...(asked ? { text: `${t('rep.numbers')} · ${digits(asked)}` } : {})}
+      {...(asked ? { text: `${translate('rep.numbers')} · ${digits(asked)}` } : {})}
     >
       {() => (
         <div className="range-list">
@@ -164,7 +164,7 @@ function whoseOf(column: ReportColumn, value: string, modules: readonly Module[]
 
 /** `known`: the modules with their people, none while the results are away */
 export function Filters({ data, view, known }: { data: ReportPage; view: View; known: readonly Module[] }) {
-  const { t, site } = useWords()
+  const { translate, site } = useWords()
   const facets = data.columns.filter(column => (data.facets[column.key]?.length ?? 0) > 1 || view.picked(column.key).length > 0)
   const asked = filtersIn(view.query)
   const modules = data.columns.find(column => column.key === 'module')?.labels ?? {}
@@ -192,7 +192,7 @@ export function Filters({ data, view, known }: { data: ReportPage; view: View; k
           <Select
             key={column.key}
             multiple
-            label={t(`rep.col.${column.key}`)}
+            label={translate(`rep.col.${column.key}`)}
             icon={columnIcon(column.key)}
             value={view.picked(column.key)}
             testid={`reports-is-${column.key}`}
@@ -228,7 +228,7 @@ export function Filters({ data, view, known }: { data: ReportPage; view: View; k
             view.set(Object.fromEntries(asked.map(key => [key, null])))
           }}
         >
-          {t('clear')}
+          {translate('clear')}
         </Button>
       )}
     </div>

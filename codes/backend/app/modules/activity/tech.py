@@ -11,8 +11,9 @@ from typing import Any, Final, Self
 
 from app.contracts import Json
 from app.modules.activity.git import GitCopy
+from app.support.reading import matcher
 
-IMAGE: Final = re.compile(r"""^\s*(?:-\s+)?(?:FROM\s+(?:--\S+\s+)?|image:\s*["']?)([^\s"'$@]+)""", re.MULTILINE | re.IGNORECASE)
+IMAGE: Final = re.compile(r"""^[^\S\n]*(?:-[^\S\n]+)?(?:FROM\s+(?:--\S+\s+)?|image:\s*["']?)([^\s"'$@]+)""", re.MULTILINE | re.IGNORECASE)
 
 
 def _listed(text: str, lists: Iterable[str]) -> Iterator[str]:
@@ -46,10 +47,6 @@ class Manifest:
         return (next(filter(None, match.groups())) for match in self.names.finditer(text))
 
 
-def _pattern(text: str | None) -> re.Pattern[str] | None:
-    return re.compile(text, re.IGNORECASE) if text else None
-
-
 @dataclass(frozen=True, slots=True)
 class Tech:
     key: str
@@ -72,7 +69,7 @@ class TechRules:
     @classmethod
     def read(cls, data: Json) -> Self:
         tech = tuple(
-            Tech(key, *(_pattern(one.get(proof)) for proof in ("packages", "images", "files", "said"))) for key, one in data["tech"].items()
+            Tech(key, *(matcher(one.get(proof)) for proof in ("packages", "images", "files", "said"))) for key, one in data["tech"].items()
         )
         manifests = tuple(Manifest.read(one) for one in data["manifests"].values())
         locks, images, settings = (re.compile(data[name]) for name in ("locks", "images", "settings"))

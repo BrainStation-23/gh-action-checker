@@ -34,9 +34,9 @@ def insomnia(book: Book) -> File:
         {"_id": base, "_type": "environment", "parentId": space, "name": book.name, "data": dict(book.here.values)},
         *(_place(book, place, base) for place in book.places),
     ]
-    for at, folder in enumerate(book.folders):
-        group = _id("fld", book.slug, str(at))
-        found.append({"_id": group, "_type": "request_group", "parentId": space, "name": folder.name, "description": folder.text, "metaSortKey": at})
+    for index, folder in enumerate(book.folders):
+        group = _id("fld", book.slug, str(index))
+        found.append({"_id": group, "_type": "request_group", "parentId": space, "name": folder.name, "description": folder.text, "metaSortKey": index})
         found += [_request(book, entry, group, order) for order, entry in enumerate(folder.entries)]
     data = {"_type": "export", "__export_format": 4, "__export_source": book.slug, "resources": found}
     return File(f"{book.slug}.insomnia.json", "application/json", (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode())

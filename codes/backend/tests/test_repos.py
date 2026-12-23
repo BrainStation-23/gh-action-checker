@@ -10,8 +10,6 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import patch
 
-from test_activity import REPO, Repo
-
 from app.contracts import Asking, BadQuestion, Json, RepoRef
 from app.enums import RepoPart
 from app.modules.activity import browse
@@ -20,6 +18,7 @@ from app.modules.activity.reader import RepoReader
 from app.modules.activity.service import Activity
 from app.settings import Settings
 from app.support.kept import Kept
+from test_activity import REPO, Repo
 
 README = """# Shop
 See [the plan](docs/plan.md), [the old plan](docs/gone.md) and [us](https://example.com/x.md).

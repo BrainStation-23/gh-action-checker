@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/icon'
 import { pageHue } from '@/lib/pages'
 
 export const PageSign = ({ icon }: { icon: string }) => (
-  <span className="hue page-sign" style={{ '--b': pageHue(icon) }}>
+  <span className={`hue page-sign ${pageHue(icon)}`}>
     <Icon name={icon} />
   </span>
 )

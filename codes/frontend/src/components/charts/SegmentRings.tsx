@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { sectorPath, turnsOf } from '@/lib/sector'
 
 export interface SegmentRing {
@@ -29,16 +30,17 @@ export function SegmentRings({ rings, label, names }: { rings: readonly SegmentR
   return (
     <div className="segment-rings" onPointerLeave={point(null)}>
       <svg viewBox="0 0 120 120" role="img" aria-label={label}>
-        {rings.map((ring, at) => {
+        {rings.map((ring, index) => {
           const size = 1 / ring.parts.length
-          const [outer, inner] = [OUTER - at * step, OUTER - (at + 1) * step + CUT]
+          const [outer, inner] = [OUTER - index * step, OUTER - (index + 1) * step + CUT]
           const cut = turnsOf(CUT, (outer + inner) / 2) / 2
           const has = ring.parts.filter(([, yes]) => yes).map(([name]) => name)
           return (
             <g
               key={ring.key}
               data-dim={(lit !== null && lit !== ring.key) || undefined}
-              style={{ '--b': ring.hue, '--i': at }}
+              className={ring.hue}
+              {...measured({ i: index })}
               onPointerEnter={point(ring.key)}
               data-follow
               {...callout({ title: ring.label, value: ring.text, note: names(has), hue: ring.hue, share: has.length * size })}
@@ -59,7 +61,7 @@ export function SegmentRings({ rings, label, names }: { rings: readonly SegmentR
           <li
             key={ring.key}
             data-dim={(lit !== null && lit !== ring.key) || undefined}
-            style={{ '--b': ring.hue }}
+            className={ring.hue}
             onPointerEnter={point(ring.key)}
           >
             <span className="hue">

@@ -9,8 +9,6 @@ from pathlib import Path
 from typing import Final
 
 import yaml
-from test_activity import REPO, Repo
-
 from app.contracts import Json
 from app.enums import Lang, LogEvent, StagePhase, StageState, Strength
 from app.modules.activity.git import GitCopy
@@ -20,6 +18,7 @@ from app.modules.activity.reader import RepoReader
 from app.modules.activity.stages import StageRules, count_boxes, read_stages
 from app.modules.activity.tokens import add_up
 from app.settings import RESOURCES
+from test_activity import REPO, Repo
 
 AUDIT: Final = "aidlc-docs/audit.md"
 MORNING: Final = "2026-03-02T09:30:00+06:00"

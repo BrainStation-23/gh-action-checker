@@ -2,6 +2,7 @@
 import type { Amount } from '@/components/charts/types'
 import { Icon } from '@/components/ui/icon'
 import { callout, plainCallout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 
 export function StackBar({ parts, says }: { parts: readonly Amount[]; says: (part: Amount, share: number) => string }) {
   const total = parts.reduce((sum, part) => sum + part.value, 0)
@@ -12,7 +13,8 @@ export function StackBar({ parts, says }: { parts: readonly Amount[]; says: (par
         <i
           key={part.key}
           data-none={!part.value || undefined}
-          style={{ flexGrow: part.value, '--b': part.hue }}
+          className={`grows ${part.hue}`}
+          {...measured({ grow: part.value })}
           {...callout({ hue: part.hue, ...plainCallout(says(part, part.value / (total || 1))), share: part.value / (total || 1) })}
         />
       ))}
@@ -24,7 +26,7 @@ export const Legend = ({ parts }: { parts: readonly Pick<Amount, 'key' | 'label'
   <p className="key">
     {parts.map(part => (
       <span key={part.key}>
-        <i style={{ '--b': part.hue }} />
+        <i className={part.hue} />
         {part.icon && <Icon name={part.icon} />}
         {part.label}
       </span>

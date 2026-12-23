@@ -12,13 +12,13 @@ from typing import Any, Final
 import config
 
 from app.contracts import Json
+from app.enums import SettingLayer
 from app.settings import RESOURCES
 from app.support.answers import translate
 from app.support.reading import READER
 from app.support.schedule import schedule
 
 SETTING: Final = re.compile(r"\{([A-Z][A-Z_]*)\}")
-LAYERS: Final = ("learner", "module", "repo", "conf")
 EMPTY: Final[Json] = {"title": "", "what": "", "steps": [], "facts": [], "minutes": None, "gets": "", "gives": "", "who": ["", ""]}
 
 
@@ -70,7 +70,7 @@ def layers() -> Json:
     """The example of the four layers of settings; what everyone gets is read from the settings themselves."""
     example = _drawn().get("layers", {})
     setting = example.get("setting", "")
-    says = {**dict.fromkeys(LAYERS, ""), **example.get("says", {}), "conf": _settings().get(setting, "")}
+    says = {**dict.fromkeys(SettingLayer, ""), **example.get("says", {}), SettingLayer.CONF: _settings().get(setting, "")}
     return {"setting": setting, "says": {layer: str(value) for layer, value in says.items()}}
 
 

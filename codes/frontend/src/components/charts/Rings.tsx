@@ -17,20 +17,20 @@ export function Rings({ rings, share, label }: { rings: readonly RingShare[]; sh
   return (
     <div className="rings">
       <svg viewBox="0 0 120 120" role="img" aria-label={label}>
-        {rings.map((ring, at) => (
+        {rings.map((ring, index) => (
           <g
             key={ring.key}
-            style={{ '--b': ring.hue }}
+            className={ring.hue}
             data-follow
             {...callout({ title: ring.label, value: share(ring.value), note: ring.text, share: ring.value })}
           >
-            <circle className="track" cx="60" cy="60" r={FIRST - at * STEP} />
+            <circle className="track" cx="60" cy="60" r={FIRST - index * STEP} />
             {ring.value > 0 && (
               <circle
                 className="arc"
                 cx="60"
                 cy="60"
-                r={FIRST - at * STEP}
+                r={FIRST - index * STEP}
                 pathLength="100"
                 strokeDasharray={`${Math.min(100, ring.value * 100)} 100`}
               />
@@ -40,7 +40,7 @@ export function Rings({ rings, share, label }: { rings: readonly RingShare[]; sh
       </svg>
       <ul>
         {rings.map(ring => (
-          <li key={ring.key} style={{ '--b': ring.hue }}>
+          <li key={ring.key} className={ring.hue}>
             <i />
             <p>
               {ring.label}

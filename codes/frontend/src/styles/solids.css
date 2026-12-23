@@ -40,7 +40,7 @@
   --face: oklch(0.92 0.055 var(--hue));
 }
 .solids .shade {
-  stop-color: color-mix(in oklab, var(--near) var(--light), var(--far));
+  stop-color: color-mix(in oklab, var(--near) calc(var(--light) * 1%), var(--far));
   transition: stop-color 320ms;
 }
 .solids .top {

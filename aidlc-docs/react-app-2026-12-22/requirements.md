@@ -1,6 +1,6 @@
 # The results app · requirements
 
-The results site as a FastAPI and React app, in English and Bangla. One folder for the whole build, 22 and 23 December 2026.
+The results site as a FastAPI and React app, in English and Bangla. One folder for the whole build, from 22 to 24 December 2026.
 
 | ID | Requirement |
 |---|---|
@@ -65,11 +65,45 @@ The results site as a FastAPI and React app, in English and Bangla. One folder f
 | RA-59 | Wherever a repo is named, a link opens it at its host, on the branch that was marked. The code pages use the whole width, and the list of files can be put away. |
 | RA-60 | Every graph has a "?" that says what it shows, how to read it and what to do with it, in both languages. |
 | RA-61 | The pages opened lately can be cleared, one by one or all. |
-| RA-62 | One typeface, Geist, with Geist Mono for code and Potro Sans Bangla for Bangla, also in the files the server writes. The dark theme is near black with one quiet wash. |
+| RA-62 | The app is set in Allo, its code in MesloLGS Nerd Font and its Bangla in Potro Sans Bangla. The files the server writes stay in Geist. The dark theme is near black with one quiet wash. |
 | RA-63 | A report file reads like a report: lying pages with a head, page numbers, the main figures and graphs, columns as wide as their words, coloured results, projects by number and name, local time. PDF, Word, Excel and HTML look alike. |
-| RA-64 | A project is a sign in its own colour beside its name. The branch, the commit and the way to the repo stand in one quiet capsule, in Geist Mono, the same on every page. |
+| RA-64 | A project is a sign in its own colour beside its name. The branch, the commit and the way to the repo stand in one quiet capsule, in the face of code, the same on every page. |
 | RA-65 | All tables wear one look: a quiet band for the names of the columns, lines that stop before the edge, a round pane for the row under the pointer, a short level under each mark. |
-| RA-66 | An orb on the first page says how the last run of the checker went, or that one is going on, and opens it. It never shows a mark, and it stands still under reduced motion. |
+| RA-66 | An orb on the first page says how the last run of the checker went, or that one is going on, and opens it. A red run whose marks were saved counts as done. It never shows a mark, and it stands still under reduced motion. |
+| RA-67 | The orb is `voice-ring`, and the light over a loading shape is `skullet`'s. A choice of a few wears the lens of Liquid Glass UI (copied into `src/vendor/liquid-glass`), which loads at the first move of a mouse; without WebGL 2, on a track that scrolls or under reduced motion the plain thumb stays. |
+| RA-68 | Export, copy and sync show what they are doing, after beUI; the bar of a sync, after BoardUI. All of these are MIT. |
 | RA-69 | CodeQL's levels are read from the rule packs in its SARIF, so an error counts as one. Paths in `QUALITY_EXCLUDE` are left out. What it found is kept and shown rule by rule, with the first five places of each. |
 | RA-70 | `QUALITY_MAX_ERROR_PERCENT` (5) is the share of a language's files that may hold a CodeQL error; the page tells the share found. `QUALITY_MAX_ERRORS` stays as a limit by number, off by default. |
 | RA-71 | CodeQL is a mark of its own (5), in the place of SonarCloud, which is off and cost everyone 5. Code quality (10) is complexity and copies. A module that is switched off is not checked, but its saved results get the marks of the present rules. |
+| RA-72 | No two technologies wear the same picture, and a test says so. One with no logo that is free to use has a sign drawn for this app, which is not its maker's logo. |
+| RA-73 | The menu, the phone's bar and every strip of tabs wear the lens too. The bar at the foot does not: what is chosen there changes with every scroll. |
+| RA-74 | A name in the code says what it holds. Names of one or two letters are refused, by the linter in the frontend and by a test in the backend; a place (`x`, `y`) and whole short words are not. |
+| RA-75 | What two places need is written once: shapes, sums, stores and the props of the activity parts in the frontend; patterns, table lines and the interfaces of the sources in the backend. |
+| RA-76 | Sync in the header looks like its neighbours while it is off. On, it is soft green, and a ring round its sign runs down to the next look. The bar does not move when it is switched. |
+| RA-77 | Every page is measured with Lighthouse, as a phone and as a desk. |
+| RA-78 | Search makes its texts ready once and draws again only the rows that changed. It also finds the addresses of the API, the settings, and a person's tabs by a name and a word such as "commits". A word with a slip is matched by its title first. |
+| RA-79 | The API's own description says what each address does now: every file type, what search holds, which addresses only the site's own pages may use, and the ETag. |
+| RA-80 | The menu answers the press itself. The page is there as soon as it is drawn, without a picture of the window. One that takes longer than 140 ms shows its own shimmer; a quick one never does. The menu's pages are fetched ahead while the browser rests, unless the reader saves data. |
+| RA-81 | Every font is a file of the project, cut to the signs it needs, with its licence beside it. No page asks another site for one, and a server needs none installed. |
+| RA-82 | The top bar and the footer bend what passes behind their rim. In the footer a drop of glass goes to the link under the pointer. Where the browser cannot bend, the glass stays frosted. |
+| RA-83 | The letters of the home page's headline grow heavier near a mouse, in English and in Bangla. The first and the last letter feel a mouse beside the line as the others do. It rests when the reader asked for less motion. |
+| RA-84 | A page of the menu opens block by block: each rises 10 px and appears in 380 ms, 30 ms after the one above it. What lies below the window is simply there, and nothing moves for a reader who asked for less motion. |
+| RA-85 | The browser takes a picture of the window only when something travels: a face to its page, a row to its new place, a change of language or theme. |
+| RA-86 | While the server reads the repos, an answer that came back the same is not drawn again. |
+| RA-87 | The sync panel is one plain surface: the switch, four short choices in one row, two things to do, and the time of the last update. What is being read says so in its own row. |
+| RA-88 | What a page lets you choose first, a module or a kind of report, stands in one bar with the way to the page. On a phone it is the second row of the same bar. |
+| RA-89 | A tab answers a press at once, before the page has changed: its lens lands within 200 ms and rests within half a second. No picture of the window is taken for such a choice. |
+| RA-90 | On the light ground a control under the pointer or chosen has a pale edge, not a dark line. A callout is frosted glass. A button whose sign alone does not say what it does carries its words. |
+| RA-91 | A file or commit of a learner's repo cannot hold the server up, and no control character of one reaches the log. |
+| RA-92 | `make up` is production and `make dev` development. They run beside each other, and every container has caps on memory, processor and processes. |
+| RA-93 | `make lint` runs the rules of SonarLint on the pages and Ruff on the backend, and passes without a warning. |
+| RA-94 | The site can be installed as an app on a phone and a desktop, under its own name and icon. It opens without a network and says so. It never shows a saved mark as if it were the present one. |
+| RA-95 | Lighthouse gives every page 99 or 100 for speed on a phone, and 100 for accessibility and good practice. |
+| RA-96 | A date in a report reads like one, on the page and in every file for people: "23 Dec 2026, 23:49", in the words and digits of the language, on one line. CSV and Excel get dates they can sort, JSON and YAML full stamps. A moment told in UTC is shown by the clock of the place, and a file says which clock that is. |
+| RA-97 | The PDF and the web page a report is saved as wear the faces of the site and hold them inside. Word and Excel files name Arial, which every program has. |
+| RA-98 | The server makes every file that can be saved: the reports, the results of a learner or of many, the question paper, its instructions and the deadline. Each is UTF-8 and in the language of the page. Results and papers come as PDF, Word, Excel, web page, Markdown and text. |
+| RA-99 | A phone has one button for the menu, in reach of the thumb. The menu opens over it and shows every page and document at once, without scrolling. The room this leaves at the top goes to the language and the theme. |
+| RA-100 | The documents stand under Help and in the menu, and the one that is open is marked. |
+| RA-101 | Search saves files too: the results of a module or of all, the question paper, its instructions and the group's report, in every format. It lists the two drawn reports and the parts of the page on screen, and says of each report what is in it. |
+| RA-102 | No component holds a style. A look is a class in `src/styles/`; a number of the data reaches the style sheet as a variable, through `measured()`. Lint refuses a `style` attribute. |
+| RA-103 | A closed list is written once, in `app/enums.py`, and used by both sides. What an answer looks like is written once, in `src/lib/dto/`; `make types` asks the real app over invented data and fails when an answer and its type differ. |

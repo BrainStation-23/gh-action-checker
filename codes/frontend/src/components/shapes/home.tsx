@@ -51,8 +51,8 @@ const Ring = () => (
       </div>
     </div>
     <ul className="ring-names">
-      {NAMES.map((size, at) => (
-        <li key={at}>
+      {NAMES.map((size, index) => (
+        <li key={index}>
           <a>
             <Named size={size} />
           </a>
@@ -71,18 +71,20 @@ export const Home = () => (
         <Say as="p" size={[128, 122]} />
         <div className="hero-find glass">
           <i className="rim" />
-          <Bone className="i" style={{ flex: 'none' }} />
+          <Bone className="i" />
           <Say size={[29, 27]} />
-          <Bone width={42} height={30} style={{ flex: 'none' }} />
+          <Bone width={42} height={30} />
         </div>
         <div className="hero-goes">
           <Pill className="btn solid" size={[15, 11]} />
           <Pill className="btn plain" size={[13, 11]} />
         </div>
         <a className="orb-line">
-          <Bone width={76} height={76} style={{ flex: 'none', borderRadius: '50%' }} />
+          <Bone className="orb" />
           <span className="orb-says">
-            <Say as="b" size={[21, 18]} />
+            <b>
+              <Named size={[21, 18]} />
+            </b>
             <Say as="small" size={[18, 21]} />
           </span>
         </a>
@@ -92,8 +94,8 @@ export const Home = () => (
     <section className="places">
       <Title size={[19, 13]} />
       <ul>
-        {['w5', 'w4', 'w3', 'w4', 'w4', 'w4'].map((width, at) => (
-          <TileShape key={at} width={width} />
+        {['w5', 'w4', 'w3', 'w4', 'w4', 'w4'].map((width, index) => (
+          <TileShape key={index} width={width} />
         ))}
       </ul>
     </section>

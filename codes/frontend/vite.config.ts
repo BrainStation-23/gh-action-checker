@@ -1,10 +1,11 @@
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
-import { pageCss } from './build/page-css'
-import { pageLinks } from './build/page-links'
+import { pageCss } from './build/page-css.ts'
+import { pageLinks } from './build/page-links.ts'
 
-const API = process.env.API ?? 'http://127.0.0.1:8770'
+/* The host stays the one the browser asked for: the backend answers to no other name. */
+const BACKEND = { target: process.env.API ?? 'http://127.0.0.1:8770', changeOrigin: false }
 
 /* One file for what three pages or more share: a slow connection feels each small file more than their size. */
 const GROUPS = [
@@ -23,5 +24,5 @@ export default defineConfig({
   },
   /* Chrome and Edge 111, Safari 16.4, Firefox 114: what every browser has had since early 2023. */
   build: { assetsInlineLimit: 0, target: 'baseline-widely-available', rolldownOptions: { output: { codeSplitting: { groups: GROUPS } } } },
-  server: { host: '127.0.0.1', port: 8772, fs: { allow: ['../..'] }, proxy: { '/api': API } },
+  server: { host: '127.0.0.1', port: 8772, fs: { allow: ['../..'] }, proxy: { '/api': BACKEND, '/manifest.webmanifest': BACKEND } },
 })

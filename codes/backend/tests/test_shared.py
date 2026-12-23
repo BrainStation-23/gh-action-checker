@@ -15,17 +15,17 @@ from unittest import mock
 
 import checks
 import matrix
-from submissions import read_entries
-from test_lock import LEARNER, LockTest
-
 from app.contracts import Json, RepoRef, Share
 from app.enums import RepoState
 from app.modules.activity.git import GitCopy
 from app.modules.activity.reader import RepoReader
 from app.modules.activity.service import Activity
-from app.modules.site.shares import by_week, shares
+from app.modules.site.shares import shares
 from app.settings import Settings
 from app.support.codehost import CodeHost
+from app.support.projects import by_week
+from submissions import read_entries
+from test_lock import LEARNER, LockTest
 
 DAY = "2026-03-{:02}T09:00:00+06:00"
 LATER = "sample--learner-2"

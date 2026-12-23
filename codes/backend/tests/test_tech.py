@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 import yaml
-
 from app.contracts import Json
 from app.enums import Lang
 from app.modules.activity.git import GitCopy
-from app.modules.activity.tech import TechRules, built_with
+from app.modules.activity.tech import IMAGE, TechRules, built_with
+from app.modules.activity.tools import SIGNATURE
 from app.settings import ROOT
 from app.support.languages import languages
 from app.support.tech import catalogue, looks, tech_file
@@ -43,6 +44,18 @@ MANIFESTS = {
     "edge/deno.json": '{ "imports": { "hono": "npm:hono@^4", "z": "jsr:@zod/zod@4" } }',
     "k8s/web.yaml": "spec:\n  containers:\n    - image: ghcr.io/acme/web:1\n    - name: search\n      image: elasticsearch:9\n",
 }
+
+
+class SpeedTest(unittest.TestCase):
+    """A repo's own file must not hold the server up: these once took minutes."""
+
+    def test_a_file_of_blank_lines_is_read_at_once(self) -> None:
+        rules, blank = TechRules.read(tech_file()), "\n" * 65_536
+        start = time.perf_counter()
+        for one in rules.manifests:
+            self.assertEqual(list(one.packages(blank)) if one.names else [], [])
+        self.assertEqual((IMAGE.findall(blank), SIGNATURE.findall(blank)), ([], []))
+        self.assertLess(time.perf_counter() - start, 5)
 
 
 class TechTest(unittest.TestCase):
@@ -99,6 +112,16 @@ class TechTest(unittest.TestCase):
             with self.subTest(key):
                 self.assertTrue(there, icon)
                 self.assertRegex(one["name"], "[ঀ-৿]")
+
+    def test_no_two_technologies_wear_the_same_picture(self) -> None:
+        public = Path(__file__).parents[2] / "frontend" / "public"
+        seen: dict[str | bytes, str] = {}
+        for key, one in catalogue(Lang.EN).items():
+            icon = one["icon"]
+            picture = (public / icon.lstrip("/")).read_bytes() if icon.startswith("/") else icon
+            with self.subTest(key):
+                self.assertNotIn(picture, seen, f"{key} looks like {seen.get(picture)}")
+            seen[picture] = key
 
     def test_every_stack_that_can_be_checked_is_known(self) -> None:
         stacks = yaml.safe_load((ROOT / "config" / "stacks.yml").read_text(encoding="utf-8"))

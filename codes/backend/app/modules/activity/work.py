@@ -76,7 +76,7 @@ def describe(commits: Sequence[Commit], signed: frozenset[str], rules: WorkRules
     moves: Counter[tuple[CommitKind, FileKind]] = Counter()
     habits: Counter[Habit] = Counter()
     for one in done:
-        days[one.commit.at.date().isoformat()][one.kind] += 1
+        days[one.commit.written.date().isoformat()][one.kind] += 1
         habits.update(one.habits(rules))
         moves.update({(one.kind, kind): lines for kind, lines in one.lines.items()})
     sizes = Counter(one.size for one in done)
@@ -89,7 +89,7 @@ def describe(commits: Sequence[Commit], signed: frozenset[str], rules: WorkRules
         "latest": [
             [
                 one.commit.sha[:SHA],
-                one.commit.at.isoformat(),
+                one.commit.written.isoformat(),
                 one.kind.value,
                 one.size.value,
                 one.added,
@@ -108,7 +108,7 @@ def listed(commits: Sequence[Commit], signed: frozenset[str], rules: WorkRules) 
     return [
         {
             "sha": one.commit.sha[:SHA],
-            "at": one.commit.at.isoformat(),
+            "at": one.commit.written.isoformat(),
             "title": one.commit.title[:TITLE],
             "kind": one.kind.value,
             "size": one.size.value,

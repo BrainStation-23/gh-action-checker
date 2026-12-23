@@ -3,6 +3,7 @@ import { Icon } from '@/components/ui/icon'
 import { callout } from '@/lib/callout'
 import type { Grown } from '@/lib/dto'
 import { MILESTONE_LOOK } from '@/lib/enums'
+import { measured } from '@/lib/measured'
 import { useWords } from '@/lib/words'
 import { LANE, type Sign } from '@/modules/growth/lib/signs'
 
@@ -10,7 +11,7 @@ interface SignsProps {
   signs: readonly Sign[]
   grown: Grown
   /** the step the page shows */
-  at: number
+  stepIndex: number
   height: number
   /** how high the water stands at a place */
   upAt: (x: number) => number
@@ -18,30 +19,30 @@ interface SignsProps {
 }
 const [TOP, PANE] = [10, 32]
 
-export function Signs({ signs, grown, at, height, upAt, onPick }: SignsProps) {
-  const { t, clock } = useWords()
+export function Signs({ signs, grown, stepIndex, height, upAt, onPick }: SignsProps) {
+  const { translate, clock } = useWords()
   return (
-    <ul className="tank-signs" aria-label={t('grow.firsts')}>
+    <ul className="tank-signs" aria-label={translate('grow.firsts')}>
       {signs.map(({ firsts, x, left, lane, named }) => {
         const top = TOP + lane * LANE
         const down = Math.max(0, height - upAt(x) - top - PANE)
         return (
-          <li key={firsts[0]?.key} data-on={firsts.some(first => first.at <= at) || undefined}>
-            <i className="tank-stem" style={{ translate: `${x}px ${top + PANE}px`, scale: `1 ${down / height}` }} />
-            <div className="tank-sign" style={{ translate: `${left}px ${top}px` }}>
+          <li key={firsts[0]?.key} data-on={firsts.some(first => first.stepIndex <= stepIndex) || undefined}>
+            <i className="tank-stem px-at" {...measured({ x, y: top + PANE, v: down / height })} />
+            <div className="tank-sign px-at" {...measured({ x: left, y: top })}>
               {firsts.map(first => {
                 const [icon, hue] = MILESTONE_LOOK[first.key]
-                const [name, step] = [t(`grow.first.${first.key}`), grown.steps[first.at]]
+                const [name, step] = [translate(`grow.first.${first.key}`), grown.steps[first.stepIndex]]
                 return (
                   <button
                     key={first.key}
                     type="button"
-                    data-on={first.at <= at || undefined}
+                    data-on={first.stepIndex <= stepIndex || undefined}
                     data-testid={`grow-sign-${first.key}`}
                     aria-label={name}
-                    style={{ '--b': hue }}
+                    className={hue}
                     onClick={() => {
-                      onPick(first.at)
+                      onPick(first.stepIndex)
                     }}
                     {...callout({ title: name, value: step ? clock(step.at) : '', note: step?.title ?? '', icon, hue })}
                   >

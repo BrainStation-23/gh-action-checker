@@ -10,6 +10,15 @@ from app.contracts import Json
 
 LEVEL: Final = re.compile(r"^[^:]+:\s*")
 REST: Final = re.compile(r" \(| with |, ")
+LAST: Final = 10_000
+NUMBER: Final = re.compile(r"\d+")
+
+
+def by_week(module: Json) -> tuple[int, str, str]:
+    """Week 10 comes after Week 2, and a module without a number after both."""
+    week = str(module.get("week", ""))
+    number = NUMBER.search(week)
+    return int(number[0]) if number else LAST, week, str(module.get("title", ""))
 
 
 def short_title(title: str) -> str:

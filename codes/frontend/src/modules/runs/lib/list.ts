@@ -1,4 +1,5 @@
 // The runs of every repo in one list, and what the address asks to see of them.
+import { DAY_MS } from '@/lib/calendar'
 import type { Learner, News, Run } from '@/lib/dto'
 import { RUN_RESULTS } from '@/lib/enums'
 import type { RunResult } from '@/lib/enums.generated'
@@ -101,7 +102,6 @@ export const poolOf = (items: readonly RunItem[], filter: Filter, { picked }: Wa
 
 export const countBy = (items: readonly RunItem[], result: RunResult) => items.filter(item => item.run.result === result).length
 
-const DAY_MS = 86_400_000
 /** Runs of each day by how they came out, the oldest day first; a day without one is there too. */
 export function daysOf(items: readonly RunItem[]): { day: string; counts: Record<RunResult, number> }[] {
   const days = new Map<string, Record<RunResult, number>>()
@@ -114,8 +114,8 @@ export function daysOf(items: readonly RunItem[]): { day: string; counts: Record
   const [first, last] = [[...days.keys()].at(0), [...days.keys()].at(-1)]
   if (!first || !last) return []
   const count = (Date.parse(last) - Date.parse(first)) / DAY_MS + 1
-  return Array.from({ length: count }, (_, at) => {
-    const day = new Date(Date.parse(first) + at * DAY_MS).toISOString().slice(0, 10)
+  return Array.from({ length: count }, (_, index) => {
+    const day = new Date(Date.parse(first) + index * DAY_MS).toISOString().slice(0, 10)
     return { day, counts: days.get(day) ?? { passed: 0, failed: 0, stopped: 0, running: 0 } }
   })
 }

@@ -11,7 +11,7 @@ export type Tongue = (typeof TONGUES)[number]['value']
 const JSON_TYPE = 'Content-Type'
 const quoted = (text: string) => `'${text.replaceAll("'", String.raw`'\''`)}'`
 const string = (text: string) => `'${text.replaceAll('\\', '\\\\').replaceAll("'", String.raw`\'`)}'`
-const indented = (text: string, by: string) => text.split('\n').join(`\n${by}`)
+const indented = (text: string, indent: string) => text.split('\n').join(`\n${indent}`)
 
 function curl({ method, headers, body }: Asked, url: string): string {
   const parts = [`curl ${quoted(url)}`]
@@ -21,7 +21,7 @@ function curl({ method, headers, body }: Asked, url: string): string {
   return parts.join(' \\\n  ')
 }
 
-function js({ method, headers, body }: Asked, url: string): string {
+function javascript({ method, headers, body }: Asked, url: string): string {
   const options = [
     ...(method === 'POST' ? [`method: 'POST',`] : []),
     ...(Object.keys(headers).length
@@ -48,5 +48,5 @@ function python({ method, headers, body }: Asked, url: string): string {
   return `import requests\n\nanswer = requests.${method.toLowerCase()}(\n    ${given.join(',\n    ')},\n)\nprint(answer.status_code, answer.text)`
 }
 
-const MAKERS: Readonly<Record<Tongue, (asked: Asked, url: string) => string>> = { curl, js, python }
+const MAKERS: Readonly<Record<Tongue, (asked: Asked, url: string) => string>> = { curl, js: javascript, python }
 export const codeOf = (tongue: Tongue, asked: Asked): string => MAKERS[tongue](asked, location.origin + asked.path)
