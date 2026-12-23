@@ -77,6 +77,10 @@ def _quality(results: Results) -> list[str]:
     if complex_functions:
         rows = [[item.get("name"), item.get("detail")] for item in complex_functions]
         lines += ["Functions above the complexity limit:", "", *_table(["Where", "Measure"], rows)]
+    for name in (name for name in names if name.startswith("codeql-") and _items(results, name)):
+        rows = [[item["level"], item["name"], item["count"], ", ".join(f"`{place}`" for place in item["places"])]
+                for item in _items(results, name)]
+        lines += [f"What {name} found, rule by rule:", "", *_table(["Level", "Rule", "Found", "First places"], rows)]
     return lines
 
 

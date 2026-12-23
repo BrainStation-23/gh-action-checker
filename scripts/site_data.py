@@ -57,7 +57,9 @@ def _learner(row: SiteRow) -> dict[str, Any]:
         for check in CHECKS
     }
     quality_parts = {
-        name: {"status": part.get("status"), "detail": part.get("detail")} for name, part in row.quality_parts.items()
+        name: {"status": part.get("status"), "detail": part.get("detail"),
+               **({"rules": part["items"]} if name.startswith("codeql") and part.get("items") else {})}
+        for name, part in row.quality_parts.items()
     }
     return {
         "id": entry.id,

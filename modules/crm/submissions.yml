@@ -34,6 +34,7 @@ submissions:
     skip: false
     project: project-3
     track: code
+    recheck: [quality]
     parts:
       - { path: src/Erp.Api, stack: dotnet }
       - { path: web, stack: angular }
@@ -47,6 +48,7 @@ submissions:
     skip: false
     project: project-1
     track: code
+    recheck: [quality]
     parts:
       - { path: api, stack: nestjs }
       - { path: web, stack: nextjs }
@@ -58,6 +60,7 @@ submissions:
     ref: feature/crm-leads-pipeline
     project: project-1
     track: code
+    recheck: [quality]
     parts:
       - { path: backend, stack: nestjs }
       - { path: frontend, stack: nextjs }
@@ -69,6 +72,7 @@ submissions:
     ref: main
     project: project-1
     track: code
+    recheck: [quality]
     parts:
       - { path: api, stack: node }
       - { path: web, stack: react }

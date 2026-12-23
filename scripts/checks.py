@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 import aidlc_check
+import codeql_report
 import scan_tools
 import state
 import test_check
@@ -119,32 +120,21 @@ def check_duplication(entry: Entry) -> Outcome:
     return ("pass" if percent <= limit else "fail"), detail
 
 
-def _level(result: dict[str, Any], rules: dict[str, str]) -> str:
-    return str(result.get("level") or rules.get(str(result.get("ruleId")), "warning"))
-
-
 def check_codeql(entry: Entry) -> Outcome:
     folder = Path(os.environ.get("SARIF_DIR", "sarif"))
     files = list(folder.glob("*.sarif")) if folder.is_dir() else []
     if not files:
         return "missing", "CodeQL did not finish (no SARIF); re-run it, and open the job log if it repeats"
-    counts = {"error": 0, "warning": 0, "note": 0}
-    for path in files:
-        for run in json.loads(path.read_text()).get("runs", []):
-            rules = {
-                str(rule.get("id")): str(rule.get("defaultConfiguration", {}).get("level", "warning"))
-                for rule in run.get("tool", {}).get("driver", {}).get("rules", [])
-            }
-            for result in run.get("results", []):
-                level = _level(result, rules)
-                counts[level] = counts.get(level, 0) + 1
+    found = codeql_report.read(files, _excluded(entry))
+    counts = codeql_report.counts(found)
     limits = {
         "error": entry.settings.number("QUALITY_MAX_ERRORS"),
         "warning": entry.settings.number("QUALITY_MAX_WARNINGS"),
     }
-    over = [level for level, limit in limits.items() if limit >= 0 and counts[level] > limit]
+    over = {level for level, limit in limits.items() if 0 <= limit < counts[level]}
+    items = [{**rule.item(), "status": "fail" if rule.level in over else "warn"} for rule in found]
     detail = f"{counts['error']} error(s), {counts['warning']} warning(s), {counts['note']} note(s)"
-    return ("fail" if over else "pass"), detail
+    return ("fail" if over else "pass"), detail, items
 
 
 CHECKS: dict[str, Callable[[Entry], Outcome]] = {
