@@ -1,5 +1,5 @@
 {
- "asked": "91cd8699bd3128857403b22314a147655f4cd62df3c64d952a125c07e6ec36bc",
+ "asked": "1c3228920badee58987b00618ec78668a058916bead33a59a795a9122fdadd14",
  "checks": {
   "aidlc": {
    "commit": "67bf5ad",
@@ -94,8 +94,8 @@
   },
   "docker": {
    "commit": "67bf5ad",
-   "detail": "dockerized: docker-compose.yml is valid and builds",
-   "status": "pass"
+   "detail": "docker-compose.yml: docker compose build failed",
+   "status": "fail"
   },
   "duplication": {
    "commit": "67bf5ad",
@@ -217,13 +217,13 @@
      "command": "npm test -- --coverage",
      "counts": "50 passed, 0 failed, 0 skipped",
      "coverage": 35.4,
-     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 15s",
+     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 16s",
      "exit": 0,
      "failed": 0,
      "name": "node (api)",
      "passed": 50,
      "path": "api",
-     "seconds": 15,
+     "seconds": 16,
      "skipped": 0,
      "stack": "node",
      "status": "pass",
@@ -233,13 +233,13 @@
      "command": "npm test -- --coverage",
      "counts": "",
      "coverage": null,
-     "detail": "`npm test -- --coverage` exit 1; test count not read, 6s",
+     "detail": "`npm test -- --coverage` exit 1; test count not read, 7s",
      "exit": 1,
      "failed": null,
      "name": "react (web)",
      "passed": null,
      "path": "web",
-     "seconds": 6,
+     "seconds": 7,
      "skipped": null,
      "stack": "react",
      "status": "fail",
@@ -249,13 +249,13 @@
      "command": "npx playwright test",
      "counts": "",
      "coverage": null,
-     "detail": "`npx playwright test` exit 1; test count not read, 92s",
+     "detail": "`npx playwright test` exit 1; test count not read, 142s",
      "exit": 1,
      "failed": null,
      "name": "playwright (e2e)",
      "passed": null,
      "path": "e2e",
-     "seconds": 92,
+     "seconds": 142,
      "skipped": null,
      "stack": "playwright",
      "status": "fail",
@@ -265,8 +265,9 @@
    "status": "partial"
   }
  },
- "fingerprint": "35f8c5722536fc45e92ab250e5a4fcd6590da69c6e933cfc84556381135fb1b4",
+ "fingerprint": "230e70d4a72d396fea062d43cf851178bf1de158699110115c46a71ab0be98b6",
  "head": "67bf5ad39c0a2f8f052f0e9801a44a822b93042a",
+ "lock": "2026-12-23T15:35:00+06:00 mafiulululu/acme-leave-management@feature/week-2-crm",
  "recheck": "",
  "sources": {}
 }

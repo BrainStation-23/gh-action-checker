@@ -280,6 +280,7 @@
  },
  "fingerprint": "b81763c2c4a2b964478d8642b9a0c06a437a970441550cc0234b6dd83b8178b9",
  "head": "b47543ca36ae059a0be1273f3daefa28ed5a11fa",
+ "lock": "2026-12-23T15:35:00+06:00 SeFatAhMed1848/acme-blooms-crm@main",
  "recheck": "",
  "sources": {}
 }

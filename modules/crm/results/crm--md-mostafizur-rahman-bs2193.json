@@ -275,6 +275,7 @@
  },
  "fingerprint": "02c07e42a16e2bd8f4c5b3cf7cc94a32f7c0076642b66aa5cf82b11eeb94f982",
  "head": "2d08d80adba793ea1fb5f629ffeb61819a53a730",
+ "lock": "2026-12-23T15:35:00+06:00 mostafiz2025/leave-management-system@feature/crm-leads-pipeline",
  "recheck": "",
  "sources": {}
 }
