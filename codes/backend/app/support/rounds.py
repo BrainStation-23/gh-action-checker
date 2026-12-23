@@ -7,41 +7,76 @@ import time
 from collections import deque
 from collections.abc import Callable, Sequence
 
+from app.contracts import Followed
 from app.support.journal import Journal
 
 log = Journal("rounds")
 
 
 class Rounds:
-    """One thread that works, waits, and works again. The work may say in how many seconds it wants to go on. A round that fails is logged and the next one still comes."""
+    """One thread that works, waits, and works again: by the clock, or only when someone asks for it.
 
-    def __init__(self, name: str, minutes: int, work: Callable[[], float | None]) -> None:
+    The work is told whether it is a full round. The first one is not when nothing goes by the clock: what is already known
+    is enough then. The work may say in how many seconds it wants to go on. A round that fails is logged and the next one still comes.
+    """
+
+    def __init__(self, name: str, minutes: int, work: Callable[[bool], float | None], *, by_clock: bool = True) -> None:
         self._name = name
         self._seconds = minutes * 60
         self._work = work
+        self._by_clock = by_clock
         self._wake = threading.Event()
         self._thread: threading.Thread | None = None
+        self._full_at = float("-inf")
+        self._busy = False
 
     @property
     def running(self) -> bool:
         return self._thread is not None and self._thread.is_alive()
+
+    @property
+    def busy(self) -> bool:
+        """A round is going on, or about to."""
+        return self._busy or self._wake.is_set()
 
     def start(self) -> None:
         self._thread = threading.Thread(target=self._run, name=self._name, daemon=True)
         self._thread.start()
 
     def wake(self) -> None:
-        self._wake.set()
+        """A full round now. Before the start there is nothing to hurry."""
+        if self.running:
+            self._wake.set()
+
+    def wake_if_due(self) -> None:
+        """A full round now, if the last one is as long ago as the clock would have let it be."""
+        if time.monotonic() - self._full_at >= self._seconds:
+            self.wake()
 
     def _run(self) -> None:
+        full = self._by_clock
         while True:
+            self._busy = True
             self._wake.clear()
-            sooner: float | None = None
-            try:
-                sooner = self._work()
-            except Exception as error:
-                log.fault("a round failed, the next one still comes", error, who=self._name)
-            self._wake.wait(self._seconds if sooner is None else min(sooner, self._seconds))
+            if full:
+                self._full_at = time.monotonic()
+            sooner = self._round(full)
+            self._busy = False
+            woken = self._wake.wait(self._pause(sooner))
+            full = woken or self._by_clock or full
+
+    def _round(self, full: bool) -> float | None:
+        try:
+            return self._work(full)
+        except Exception as error:
+            log.fault("a round failed, the next one still comes", error, who=self._name)
+            return None
+
+    def _pause(self, sooner: float | None) -> float | None:
+        """Seconds until the next round; None waits until someone asks."""
+        if sooner is not None:
+            return min(sooner, self._seconds)
+        return self._seconds if self._by_clock else None
 
 
 class Few:
@@ -64,17 +99,25 @@ class Few:
 class Again:
     """Lets anyone ask for a round now, but not more often than every `seconds`."""
 
-    def __init__(self, seconds: int, works: Sequence[Callable[[], None]]) -> None:
+    def __init__(self, seconds: int, works: Sequence[Followed]) -> None:
         self._seconds = seconds
         self._works = works
         self._last = float("-inf")
         self._lock = threading.Lock()
 
-    def __call__(self) -> bool:
+    @property
+    def reading(self) -> bool:
+        return any(work.busy for work in self._works)
+
+    def now(self) -> bool:
         with self._lock:
             if time.monotonic() - self._last < self._seconds:
                 return False
             self._last = time.monotonic()
         for work in self._works:
-            work()
+            work.again()
         return True
+
+    def if_due(self) -> None:
+        for work in self._works:
+            work.again_if_due()

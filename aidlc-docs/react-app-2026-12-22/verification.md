@@ -1,16 +1,17 @@
 # The results app · verification
 
-State of 23 December 2026, on the code of that day. The app and the CRM list are pushed; the rules of every step and the last repairs are not committed.
+State of 23 December 2026, on the code of that day. All of it is pushed.
 
 ## Checks
 
 | Check | How | Result |
 |---|---|---|
-| Server tests | `make test` | 310 passed |
+| Server tests | `make test` | 313 passed |
 | Strict types, generated lists | `make types` | clean in 120 Python files and the whole frontend; the lists are up to date |
 | Lint, unused code | `make lint` | 0 errors, 20 warnings, nothing unused |
 | Secrets, history and files | `make secrets` | 67 commits and every file: no leak |
-| Words | a script | 1,781 keys, the same in both languages, with the same gaps to fill in |
+| Words | a script | 1,791 keys, the same in both languages, with the same gaps to fill in |
+| Sync off by default | tests of the rounds; the menu opened and switched at 1440, 375 and 320 px, light and dark, English and Bangla | the server starts without asking GitHub; switched on, it read the repos and the page followed; nothing cut off. A repo that was never read is still fetched once |
 | Contrast | every text on 14 pages, measured on what is really behind it; 1440 px English and 390 px Bangla, light and dark | body text 4.5 or more, large text 3 or more. One number on the results page is lower while the floating bar passes beside it |
 | Widths | 14 pages at 320, 390 and 1280 px | no sideways scroll |
 | Chrome, Firefox 162, Safari's engine (WebKit 27.2) | 14 pages, wide and phone, light and dark | no error |

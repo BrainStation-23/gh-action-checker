@@ -27,7 +27,7 @@ const SERVER_FAULT = 500
 const NOT_READY: readonly number[] = [408, 425, 429, 502, 503, 504]
 const FIRST_WAIT_MS = 400
 /* What the server's settings say; these hold until its first answer. */
-let asking: Site['asking'] = { checkSeconds: 30, choices: [], seconds: 30, retries: 2 }
+let asking: Site['asking'] = { auto: false, checkSeconds: 30, choices: [], seconds: 30, retries: 2 }
 
 declare global {
   interface Window {
@@ -181,18 +181,19 @@ export const useRound = (): number =>
     () => round,
   )
 
-/** Reads the pages again when the files on the server are newer, and says how often to ask. */
-export async function checkNow(): Promise<Site['asking']> {
+/** Reads the pages again when the files on the server are newer, and gives what the site says of itself. */
+export async function checkNow(): Promise<Site> {
   /* the first look is at the answer the page was drawn from */
   const site = version ? read<Site>('/api/site?lang=en') : ask('site', LANGS.or(document.documentElement.lang, 'en'))
-  const { version: now, asking: manner } = await site
-  asking = manner
+  const found = await site
+  const now = found.version
+  asking = found.asking
   if (version && now !== version) await refresh()
   /* the server answers again: what it did not answer before is asked anew */
   const unanswered = [...kept].filter(([, { asked }]) => isUnanswered(became(asked).reason)).map(([url]) => url)
   if (unanswered.length) await refresh(unanswered)
   version = now
-  return manner
+  return found
 }
 /** Asks now instead of at the next turn: something on the page is still being made. */
 export const checkSoon = (): void => {

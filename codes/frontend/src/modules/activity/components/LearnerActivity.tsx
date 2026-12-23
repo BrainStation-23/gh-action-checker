@@ -161,7 +161,7 @@ export default function LearnerActivity({ learner, href }: { learner: Learner; h
         <People repo={repo} />
         <Touched repo={repo} href={href} />
       </div>
-      <p className="note">{t('act.source', { n: activity.minutes })}</p>
+      <p className="note">{t(activity.minutes ? 'act.source' : 'act.source.asked', { n: activity.minutes })}</p>
     </div>
   )
 }

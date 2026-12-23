@@ -6,7 +6,9 @@ import json
 import unittest
 from collections.abc import Sequence
 from dataclasses import replace
+from queue import Empty, Queue
 from typing import Any
+from unittest.mock import Mock
 
 from app.contracts import Answer, Json
 from app.enums import CacheStore, RunResult
@@ -17,7 +19,7 @@ from app.modules.host.github import GITHUB
 from app.modules.host.jobs import read_log
 from app.modules.host.runs import HostRuns
 from app.settings import Settings
-from app.support.rounds import Again
+from app.support.rounds import Again, Rounds
 from app.support.stores import Memory, Store
 
 AT = "2026-03-02T09:00:00Z"
@@ -123,9 +125,33 @@ class RunsTest(unittest.TestCase):
         self.assertEqual(read_log("$ make\nERROR: no")["lines"], [[None, "command", "make"], [None, "error", "no"]])
 
     def test_asking_again_waits_its_turn(self) -> None:
-        rounds: list[int] = []
-        again = Again(60, [lambda: rounds.append(1)])
-        self.assertEqual((again(), again(), rounds), (True, False, [1]))
+        work = Mock(busy=False)
+        again = Again(60, [work])
+        self.assertEqual((again.now(), again.now(), work.again.call_count), (True, False, 1))
+
+    def rounds(self, *, by_clock: bool) -> tuple[Rounds, Queue[bool]]:
+        done = Queue[bool]()
+        rounds = Rounds("test", 30, done.put, by_clock=by_clock)
+        rounds.wake()
+        rounds.start()
+        return rounds, done
+
+    def test_with_sync_off_a_full_round_waits_until_someone_asks(self) -> None:
+        rounds, done = self.rounds(by_clock=False)
+        self.assertFalse(done.get(timeout=5), "the start only fills in what was never read")
+        rounds.wake_if_due()
+        self.assertTrue(done.get(timeout=5))
+        rounds.wake_if_due()
+        with self.assertRaises(Empty):
+            done.get(timeout=0.1)
+        rounds.wake()
+        self.assertTrue(done.get(timeout=5), "the button does not wait for the clock")
+
+    def test_with_sync_on_the_first_round_is_a_full_one(self) -> None:
+        self.assertTrue(self.rounds(by_clock=True)[1].get(timeout=5))
+
+    def test_sync_is_off_until_it_is_switched_on(self) -> None:
+        self.assertEqual([Settings.read({"AUTO_SYNC": said} if said else {}).auto_sync for said in ("", "off", "on")], [False, False, True])
 
 
 if __name__ == "__main__":

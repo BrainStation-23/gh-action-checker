@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from typing import Annotated, Final
 
 from fastapi import HTTPException, Request, Response
@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from serve import HEADER, SYNC
 
+from app.contracts import Refresh
 from app.enums import ApiPart
 from app.routes import Routes
 from app.settings import Settings
@@ -65,11 +66,18 @@ def _add_sync(routes: Routes, settings: Settings) -> None:
         return JSONResponse(SYNC.state(), status_code=202 if started else 409, headers=FRESH)
 
 
-def _add_refresh(routes: Routes, settings: Settings, refresh: Callable[[], bool]) -> None:
+def _add_refresh(routes: Routes, settings: Settings, refresh: Refresh) -> None:
+    @routes.get("/api/refresh", "refresh_state", ApiPart.UPKEEP)
+    def reading() -> JSONResponse:
+        return JSONResponse({"reading": refresh.reading}, headers=FRESH)
+
     @routes.post("/api/refresh", "refresh", ApiPart.UPKEEP, 403, 429, status=202)
-    def again(request: Request) -> Response:
+    def again(request: Request, due: bool = False) -> Response:
+        """`due`: only what was not read for a while. A page that syncs by itself asks this at every turn."""
         _own_page(request, settings)
-        if not refresh():
+        if due:
+            refresh.if_due()
+        elif not refresh.now():
             raise HTTPException(429, headers={"Retry-After": str(settings.refresh_seconds)})
         return Response(status_code=202, headers=FRESH)
 
@@ -105,7 +113,7 @@ def _add_health(routes: Routes, health: Health) -> None:
         return answer(needed_only=True)
 
 
-def add_upkeep(routes: Routes, settings: Settings, probes: Sequence[Probe], refresh: Callable[[], bool] | None) -> None:
+def add_upkeep(routes: Routes, settings: Settings, probes: Sequence[Probe], refresh: Refresh | None) -> None:
     _add_health(routes, Health(probes))
     _add_sync(routes, settings)
     if refresh:

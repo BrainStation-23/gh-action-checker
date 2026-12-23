@@ -19,8 +19,7 @@ body > .ink { z-index: 20; }
 .standing :is(.trail li, .item, .tab-body) { animation-duration: 1ms; animation-delay: 0s; }
 /* The bar's own rules for a narrow window still win over these sizes. */
 :where(.bones) .find-all { width: 77px; }
-:where(.bones .tools) .live-mark { width: 145px; min-height: 36px; }
-@media (max-width: 1330px) { :where(.bones .tools) .live-mark { width: 78px; } }
+:where(.bones .tools) .live-mark { width: 104px; min-height: 36px; }
 
 /* Shapes of things the page draws itself. */
 .bit-bars { display: flex; align-items: flex-end; gap: clamp(5px, 1.1vw, 16px); width: 100%; }

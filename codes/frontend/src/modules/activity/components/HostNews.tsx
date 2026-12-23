@@ -175,7 +175,7 @@ function Basics({ told, every }: { told: readonly Told[]; every: string }) {
   return (
     <Panel wide icon={site.host.icon} title={t('news.basics')} note={t('news.basics.text')}>
       <SegmentRings rings={rings} label={t('news.basics')} names={list} />
-      <p className="note">{t('news.source', { n: every })}</p>
+      <p className="note">{t(every ? 'news.source' : 'news.source.asked', { n: every })}</p>
     </Panel>
   )
 }
@@ -200,7 +200,7 @@ function News({ learners }: { learners: readonly Learner[] }) {
       )}
       {told.length > 0 && (
         <Safe id="basics" icon={site.host.icon} title={t('news.basics')} wide>
-          <Basics told={told} every={length(news.minutes * 60)} />
+          <Basics told={told} every={news.minutes ? length(news.minutes * 60) : ''} />
         </Safe>
       )}
     </>

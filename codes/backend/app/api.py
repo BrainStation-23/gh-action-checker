@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -11,7 +11,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from app.api_docs import add_docs
 from app.api_repos import add_repos, add_runs
 from app.api_upkeep import FRESH, add_upkeep
-from app.contracts import BadQuestion, File, IndexSource, PageSource, RepoSource, ReportSource, RunSource
+from app.contracts import BadQuestion, File, IndexSource, PageSource, Refresh, RepoSource, ReportSource, RunSource
 from app.enums import ApiPart, DigestName, ExportFormat, Lang, PageName, ReportName
 from app.routes import Routes, reply
 from app.settings import Settings
@@ -31,8 +31,7 @@ class Sources:
     index: IndexSource
     repos: RepoSource | None = None
     runs: RunSource | None = None
-    refresh: Callable[[], bool] | None = None
-    """Asks the repos and the host again now. False when that was done a moment ago."""
+    refresh: Refresh | None = None
 
 
 def _saved_as(made: File) -> Response:

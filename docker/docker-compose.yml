@@ -15,6 +15,7 @@ services:
       PORT: "8000"
       SYNC: "off"
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      AUTO_SYNC: ${AUTO_SYNC:-off}
       REFRESH_SECONDS: ${REFRESH_SECONDS:-60}
       ACTIVITY: ${ACTIVITY:-on}
       ACTIVITY_MINUTES: ${ACTIVITY_MINUTES:-30}

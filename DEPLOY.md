@@ -128,9 +128,10 @@ the Redis address it says only that they are there.
 | `ALLOWED_HOSTS` | empty | names people open the site by, with commas; always behind a proxy |
 | `APP_NAME` | from `site.yml` | name in the header and the browser tab |
 | `API_DOCS` | `on` | the API page, its files for other tools and `/api/openapi.json`; `off` when readers do not need them |
+| `AUTO_SYNC` | `off` | `on` reads the repos by the clock and lets every page look by itself; `off` waits until a reader turns **Sync** on or presses the button |
 | `REFRESH_SECONDS` | `60` | wait before **Read the repos again** works once more |
-| `PAGE_CHECK_SECONDS` | `30` | how often an open page looks for new data |
-| `PAGE_CHECK_CHOICES` | `30,60,300,900` | what the Live menu offers; a new visitor starts with the first |
+| `PAGE_CHECK_SECONDS` | `30` | how often an open page looks for new data while Sync is on |
+| `PAGE_CHECK_CHOICES` | `30,60,300,900` | what the Sync menu offers |
 | `PAGE_SECONDS` | `30` | how long a page waits for an answer; more on a slow line |
 | `PAGE_RETRIES` | `2` | more tries before a page says the server is away |
 
@@ -139,7 +140,7 @@ the Redis address it says only that they are there.
 | Name | Default | What it does, and when to change it |
 |---|---|---|
 | `ACTIVITY` | `on` | the learners' git history; `off` leaves out the pages made from it |
-| `ACTIVITY_MINUTES` | `30` | time between two reads |
+| `ACTIVITY_MINUTES` | `30` | time between two reads while Sync is on |
 | `GIT_SECONDS` | `120` | longest time for one git command; more for large repos |
 | `GIT_RETRIES` | `1` | more tries after a failed fetch |
 | `REPO_CACHE_MB` | `12` | looked-up code and history in memory; raise with `SITE_MEM_LIMIT` |

@@ -50,7 +50,7 @@ class HostNews:
         self._revision = 0
         self._online = True
         self._soonest = 0.0
-        self._rounds = Rounds("host", settings.code_host_minutes, self.refresh)
+        self._rounds = Rounds("host", settings.code_host_minutes, self.refresh, by_clock=settings.auto_sync)
 
     @property
     def revision(self) -> int:
@@ -64,6 +64,10 @@ class HostNews:
     @property
     def running(self) -> bool:
         return self._rounds.running
+
+    @property
+    def busy(self) -> bool:
+        return self._rounds.busy
 
     @property
     def online(self) -> bool:
@@ -84,7 +88,7 @@ class HostNews:
             found = {ref.learner: self._told(ref.repo, ref.share) for ref in self._repos}
             checker = self._told(self._own)
         return {
-            "minutes": self._settings.code_host_minutes,
+            "minutes": self._settings.code_host_minutes if self._settings.auto_sync else 0,
             "most": self._settings.code_host_most,
             "signed": bool(self._settings.code_host_token),
             "checker": _without_held(checker),
@@ -106,6 +110,9 @@ class HostNews:
         self._soonest = time.time() - self._settings.refresh_seconds * AGAIN
         self._rounds.wake()
 
+    def again_if_due(self) -> None:
+        self._rounds.wake_if_due()
+
     def repo_of(self, learner: str) -> str | None:
         """The repo behind a learner's id, or the checker's own."""
         if learner == CHECKER:
@@ -121,15 +128,15 @@ class HostNews:
         own: list[Json] = runs_of({HELD: found}, ref.share, usual)[HELD]
         return own
 
-    def refresh(self) -> float | None:
-        """The seconds until the rest can be asked, when the limit ended the round."""
+    def refresh(self, full: bool = True) -> float | None:
+        """The seconds until the rest can be asked, when the limit ended the round. Not `full`: only repos nobody asked about yet."""
         followed = [repo for repo in (self._own, *(ref.repo for ref in self._repos)) if repo]
         for repo in followed:
             if not is_repo(repo):
                 self._fail(repo)
         saved = {repo: self._recalled(repo) for repo in followed if is_repo(repo)}
         for at, (repo, one) in enumerate(saved.items(), 1):
-            if self._is_new(one):
+            if self._is_known(one) and (not full or self._is_new(one)):
                 continue
             place = f"{at} of {len(saved)}"
             try:
@@ -149,7 +156,10 @@ class HostNews:
 
     def _is_new(self, one: Json) -> bool:
         since = max(time.time() - self._settings.code_host_minutes * 60, self._soonest)
-        return bool(one["asked"] > since) and len(one["parts"]) == len(self._parts)
+        return bool(one["asked"] > since)
+
+    def _is_known(self, one: Json) -> bool:
+        return bool(one["asked"]) and len(one["parts"]) == len(self._parts)
 
     def _ask(self, repo: str, saved: Json) -> None:
         for name, part in self._parts.items():

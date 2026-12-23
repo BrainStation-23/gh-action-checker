@@ -192,6 +192,39 @@ class NewsSource(Protocol):
         ...
 
 
+class Followed(Protocol):
+    """Something read from outside, again and again."""
+
+    @property
+    def busy(self) -> bool:
+        """It is being read right now."""
+        ...
+
+    def again(self) -> None:
+        """Reads everything now."""
+        ...
+
+    def again_if_due(self) -> None:
+        """Reads everything now, unless that was done not long ago."""
+        ...
+
+
+class Refresh(Protocol):
+    """Reads the repos and the host again."""
+
+    @property
+    def reading(self) -> bool:
+        ...
+
+    def now(self) -> bool:
+        """False when that was done a moment ago."""
+        ...
+
+    def if_due(self) -> None:
+        """For a page that syncs by itself: does nothing while the last read is still fresh."""
+        ...
+
+
 class ActivitySource(Protocol):
     """Gives what the git history of the learners' repos says."""
 

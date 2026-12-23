@@ -62,7 +62,7 @@ class Activity:
         self._seen: dict[str, tuple[RepoRef, dict[str, str]]] = {}
         self._revision = 0
         self._online = True
-        self._rounds = Rounds("activity", settings.activity_minutes, self.refresh)
+        self._rounds = Rounds("activity", settings.activity_minutes, self.refresh, by_clock=settings.auto_sync)
         self._looked: Kept[tuple[int, str, RepoPart, Asking], Answer] = Kept(settings.repo_cache_bytes, lambda answer: len(answer.body))
         self._looking = threading.BoundedSemaphore(AT_ONCE)
 
@@ -90,6 +90,10 @@ class Activity:
         return self._rounds.running
 
     @property
+    def busy(self) -> bool:
+        return self._rounds.busy
+
+    @property
     def online(self) -> bool:
         """Whether the last round reached the code host for at least one repo."""
         return self._online
@@ -115,7 +119,7 @@ class Activity:
             found = {ref.learner: self._found.get(ref.learner, {"state": RepoState.WAITING.value}) for ref in self._repos}
         return {
             **self._about(),
-            "minutes": self._settings.activity_minutes,
+            "minutes": self._settings.activity_minutes if self._settings.auto_sync else 0,
             "learners": {learner: {key: value for key, value in one.items() if key not in HELD} for learner, one in found.items()},
         }
 
@@ -211,24 +215,27 @@ class Activity:
         """Looks at every repo now instead of at the next round."""
         self._rounds.wake()
 
-    def refresh(self) -> None:
-        """What is on disk first, so a restart shows numbers at once; then what is new on the host."""
+    def again_if_due(self) -> None:
+        self._rounds.wake_if_due()
+
+    def refresh(self, full: bool = True) -> None:
+        """What is on disk first, so a restart shows numbers at once; then what is new on the host. Not `full`: only repos with no copy yet."""
         if self._reader is None:
             return
         self.read_kept()
-        reached = self._read_all(fetch=True)
+        reached = self._read_all(lambda ref: full or not self._copy(ref).exists)
         self._online = any(reached) or not reached
 
     def read_kept(self) -> None:
         """Only what is on disk, now: for a command that ends."""
-        self._read_all(fetch=False)
+        self._read_all(lambda _: False)
 
-    def _read_all(self, *, fetch: bool) -> list[bool]:
+    def _read_all(self, wanted: Callable[[RepoRef], bool]) -> list[bool]:
         """A repo that holds the work of two modules is fetched once and read for each."""
         repos, fetched = self._repos, set[str]()
         reached = []
         for at, ref in enumerate(repos, 1):
-            reached.append(self._read(ref, f"{at} of {len(repos)}", fetch=fetch and ref.repo not in fetched))
+            reached.append(self._read(ref, f"{at} of {len(repos)}", fetch=ref.repo not in fetched and wanted(ref)))
             if reached[-1]:
                 fetched.add(ref.repo)
         return reached

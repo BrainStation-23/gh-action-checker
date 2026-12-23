@@ -9,7 +9,7 @@ import base64
 import logging
 import tempfile
 import time
-from collections.abc import Callable, Iterator, Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, tzinfo
@@ -24,7 +24,7 @@ from submissions import CHECKS, Entry, Module
 from test_activity import Repo
 
 from app.api import Sources
-from app.contracts import Json, NoAnswer
+from app.contracts import Json, NoAnswer, Refresh
 from app.enums import FaultKind, Instead, SitePart
 from app.modules.activity.git import GitCopy
 from app.modules.activity.reader import RepoReader
@@ -216,6 +216,20 @@ def _repo(folder: Path) -> str:
     return GitCopy(folder, "acme/one", 20).heads()["main"]
 
 
+@dataclass
+class Asked:
+    """The button that reads the repos again; `free` is false when it was pressed a moment ago."""
+
+    free: bool
+    reading: bool = False
+
+    def now(self) -> bool:
+        return self.free
+
+    def if_due(self) -> None:
+        """Nothing is due here."""
+
+
 class LittleSite:
     """The app over that data. `app(state)` is the site when something about it is not as usual."""
 
@@ -236,7 +250,7 @@ class LittleSite:
     def faults(self) -> list[Fault]:
         return [Fault(ROOT / "config" / "rules.yml", FaultKind.LINE, 12, Instead.LAST, None)] if self.faulty else []
 
-    def _sources(self, settings: Settings, refresh: Callable[[], bool], *, read: bool, alone: bool) -> Sources:
+    def _sources(self, settings: Settings, refresh: Refresh, *, read: bool, alone: bool) -> Sources:
         activity, store = Activity(settings, RepoReader.from_files()), open_store(settings)
         news = HostNews(settings, GITHUB, self.host, store, OWN)
         source = Source(settings, activity, None if alone else news)
@@ -268,7 +282,7 @@ class LittleSite:
 
     def _built(self, said: set[str]) -> FastAPI:
         settings = replace(self.settings, sync="off" not in said, code_host_token="a-token" if "signed" in said else "")
-        sources = self._sources(settings, lambda: "often" not in said, read="waiting" not in said, alone="alone" in said)
+        sources = self._sources(settings, Asked("often" not in said), read="waiting" not in said, alone="alone" in said)
         if "broke" in said:
             sources = replace(sources, pages=mock.Mock(answer=mock.Mock(side_effect=RuntimeError("a part of the server broke"))))
         if "mute" in said:

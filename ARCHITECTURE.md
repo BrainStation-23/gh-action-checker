@@ -264,8 +264,8 @@ sequenceDiagram
 
 | Who asks | How often |
 |---|---|
-| The reader | Every `ACTIVITY_MINUTES` for git and `CODE_HOST_MINUTES` for the host |
-| A page | At the pace each person picks under **Live**; a hidden tab asks nothing |
+| The reader | With `AUTO_SYNC=off`, the default: when someone asks, or while a page has **Sync** on. Then, or with `on`, not more often than `ACTIVITY_MINUTES` for git and `CODE_HOST_MINUTES` for the host |
+| A page | Only while its **Sync** is on, at the pace each person picks; a hidden tab asks nothing |
 | A run in progress | Every `CODE_HOST_LIVE_SECONDS`, while someone has it open |
 | The button that reads the repos again | At most once every `REFRESH_SECONDS` |
 

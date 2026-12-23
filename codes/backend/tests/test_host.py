@@ -158,7 +158,7 @@ class ServiceTest(unittest.TestCase):
 
     def test_an_old_answer_is_asked_for_by_its_tag_and_kept_when_unchanged(self) -> None:
         self.service(Told(), "acme/shop")
-        self.settings = replace(self.settings, code_host_minutes=0)
+        self.settings = replace(self.settings, code_host_minutes=0, auto_sync=True)
         again = Told()
         service = self.service(again, "acme/shop")
         self.assertEqual({etag for _, etag in again.asked}, {"one"})

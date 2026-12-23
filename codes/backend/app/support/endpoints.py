@@ -15,6 +15,7 @@ SAID: Final = "api.op."
 METHODS: Final = ("get", "post")
 SHOWN: Final[tuple[tuple[str, str], ...]] = (
     ("ALLOWED_HOSTS", "allowed_hosts"),
+    ("AUTO_SYNC", "auto_sync"),
     ("REFRESH_SECONDS", "refresh_seconds"),
     ("SYNC", "sync"),
     ("SYNC_SECONDS", "sync_seconds"),

@@ -90,7 +90,7 @@ def sync_of(settings: Settings) -> Rounds | None:
     serve.STEP_SECONDS = settings.sync_seconds
     if not settings.sync or not settings.sync_minutes:
         return None
-    return Rounds("sync", settings.sync_minutes, start_sync)
+    return Rounds("sync", settings.sync_minutes, lambda _: start_sync())
 
 
 def main() -> None:
@@ -118,7 +118,7 @@ def main() -> None:
         index=Index(store, source, texts),
         repos=activity,
         runs=runs,
-        refresh=Again(settings.refresh_seconds, [one.again for one in followed]) if followed else None,
+        refresh=Again(settings.refresh_seconds, followed) if followed else None,
     )
     app = create_app(settings, sources, probes(settings, source, followed, store, channels))
     where = f"{settings.host}:{settings.port}"

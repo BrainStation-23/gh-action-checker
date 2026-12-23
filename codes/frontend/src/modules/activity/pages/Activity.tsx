@@ -221,7 +221,7 @@ function Counted() {
             <SafeTable activity={activity} rows={rows} />
             {site.news && <HostNews learners={module.learners} />}
           </Settle>
-          <p className="note">{t('act.source', { n: activity.minutes })}</p>
+          <p className="note">{t(activity.minutes ? 'act.source' : 'act.source.asked', { n: activity.minutes })}</p>
         </>
       )}
     </main>

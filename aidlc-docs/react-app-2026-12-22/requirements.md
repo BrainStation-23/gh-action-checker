@@ -47,3 +47,4 @@ The results site as a FastAPI and React app, in English and Bangla. One folder f
 | RA-41 | One repo may hold two modules, each on its own branch, in its own folder, or both. Marks, history, runs and search tell them apart. |
 | RA-42 | The page that breaks the checker down tells the rules of every step: when it passes, passes in part, fails or gives no result, and what that is worth. Limits come from the checker's own settings. |
 | RA-43 | What passing takes is one place in `config/scoring.yml`: `pass:`, the percent needed (60), and the items needed in full (no secrets). A module sets its own number in `scoring:`. The app reads it live: another number changes who passed on every page and in every report, with no new check and no other mark. |
+| RA-44 | Nothing syncs by itself until it is asked to: `AUTO_SYNC` is off by default. A reader turns Sync on in the header for their own page and picks the pace, or presses a button once. All of it is set in `docker/.env`. |

@@ -1,51 +1,109 @@
-// How often the page asks the server for something newer. The reader picks the pace; until then the server's setting holds.
+// Sync: whether the page asks for something newer on its own, how often, and whether the server is reading the repos right
+// now. The reader switches it; until then the server's setting holds, which is off.
 import { useSyncExternalStore } from 'react'
 import { checkNow, wonder } from '@/lib/api'
 import { recall, remember } from '@/lib/dom'
 
 export interface Turn {
-  /** seconds between two looks; 0 is never on its own */
-  every: number
+  /** it looks by itself */
+  on: boolean
+  /** seconds between two looks while it is on */
+  pace: number
   /** when the next look is due */
   until: number
+  /** the server is reading the repos */
+  reading: boolean
 }
-const KEY = 'gac-every'
-const kept = recall(KEY)
+export type Answered = 'started' | { again: number } | 'refused'
 
-let chosen: number | null = kept ? Number(kept) : null
-let turn: Turn = { every: chosen ?? 0, until: 0 }
+const [KEY, PACE_KEY] = ['gac-every', 'gac-pace']
+const READ_AGAIN = '/api/refresh'
+const HEADERS = { 'X-Checker-Sync': '1' }
+const [ACCEPTED, TOO_SOON] = [202, 429]
+/** between two questions whether the server is done reading */
+const STEP_MS = 2500
+
+const kept = recall(KEY)
+let chosen: boolean | null = kept ? Number(kept) > 0 : null
+let pace = Number(recall(PACE_KEY)) || Number(kept) || 0
+let turn: Turn = { on: chosen ?? false, pace, until: 0, reading: false }
 let timer = 0
-let usual = 0
 const watchers = new Set<() => void>()
+
+function set(next: Partial<Turn>): void {
+  turn = { ...turn, ...next }
+  for (const tell of watchers) tell()
+}
 
 function wait(): void {
   window.clearTimeout(timer)
-  const every = chosen ?? usual
-  turn = { every, until: Date.now() + every * 1000 }
-  if (every) timer = window.setTimeout(() => void look(), every * 1000)
-  for (const tell of watchers) tell()
+  set({ until: Date.now() + turn.pace * 1000 })
+  if (turn.on && turn.pace) timer = window.setTimeout(() => void look(), turn.pace * 1000)
+}
+
+const send = (address: string) => fetch(address, { method: 'POST', headers: HEADERS }).catch(() => null)
+async function isReading(): Promise<boolean> {
+  const answer = await fetch(READ_AGAIN, { cache: 'no-store' }).catch(() => null)
+  if (!answer?.ok) return false
+  return ((await answer.json()) as { reading: boolean }).reading
+}
+
+/** Brings in what the server reads, repo by repo, until it is done. */
+async function follow(): Promise<void> {
+  if (turn.reading) return
+  while (await isReading()) {
+    set({ reading: true })
+    await new Promise(done => {
+      window.setTimeout(done, STEP_MS)
+    })
+    await checkNow().catch(wonder)
+  }
+  set({ reading: false })
 }
 
 async function look(): Promise<void> {
   if (!document.hidden) {
-    const manner = await checkNow().catch(wonder)
-    if (manner) usual = manner.checkSeconds
+    const site = await checkNow().catch(wonder)
+    if (site) set({ on: chosen ?? site.asking.auto, pace: pace || site.asking.checkSeconds })
+    if (site?.refresh && turn.on) {
+      await send(`${READ_AGAIN}?due=true`)
+      void follow()
+    }
   }
   wait()
 }
 
-export const lookNow = (): Promise<void> => look()
+/** Has the server read every repo again now. */
+export async function readAgain(): Promise<Answered> {
+  const answer = await send(READ_AGAIN)
+  if (answer?.status === ACCEPTED) {
+    void follow()
+    return 'started'
+  }
+  if (answer?.status !== TOO_SOON) return 'refused'
+  void checkNow().catch(wonder)
+  return { again: Number(answer.headers.get('Retry-After') ?? 0) }
+}
 
-export function setEvery(seconds: number): void {
-  chosen = seconds
-  remember(KEY, String(seconds))
+export function setSync(on: boolean): void {
+  chosen = on
+  remember(KEY, String(on ? turn.pace : 0))
+  set({ on })
+  if (on) void look()
+  else wait()
+}
+
+export function setPace(seconds: number): void {
+  pace = seconds
+  remember(PACE_KEY, String(seconds))
+  set({ pace })
   wait()
 }
 
 /** Starts the looking; a page that was hidden looks as soon as it is seen again, a device without a network once it has one. */
 export function keepPace(): () => void {
   const seen = () => {
-    if (!document.hidden && turn.every && Date.now() >= turn.until) void look()
+    if (!document.hidden && turn.on && Date.now() >= turn.until) void look()
   }
   void look()
   const back = () => void look()

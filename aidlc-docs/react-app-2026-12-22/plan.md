@@ -30,6 +30,7 @@ checked is in `verification.md`. Nothing is committed yet.
 | 21 | Commit and push. The push starts a run: CRM for the first time, HR only where a waiting recheck asks | all | done on 23 December |
 | 22 | The rules of every step on the page that breaks the checker down; faults a second reading found | RA-38, RA-39, RA-42 | built |
 | 23 | One pass number for the marks, read live by the app | RA-43 | built |
+| 24 | Sync off by default, one switch and a new menu | RA-44 | built |
 
 ## Where each part is
 

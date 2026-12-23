@@ -261,6 +261,7 @@ class Source:
             "host": self._settings.code_host.look(lang),
             "api": self._settings.api_docs,
             "asking": {
+                "auto": self._settings.auto_sync,
                 "checkSeconds": self._settings.page_check_seconds,
                 "choices": self._settings.page_check_choices,
                 "seconds": self._settings.page_seconds,

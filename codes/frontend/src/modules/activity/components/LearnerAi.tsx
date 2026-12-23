@@ -285,7 +285,7 @@ export default function LearnerAi({ learner, href }: { learner: Learner; href: H
         <Rules rules={rules} />
         <WrongClaims repo={repo} href={href} />
       </div>
-      <p className="note">{t('act.source', { n: activity.minutes })}</p>
+      <p className="note">{t(activity.minutes ? 'act.source' : 'act.source.asked', { n: activity.minutes })}</p>
     </div>
   )
 }

@@ -1,0 +1,35 @@
+/* The Sync menu, and the switch it turns on. */
+.switch-key { position: relative; flex: none; width: 46px; height: 28px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 17%, transparent); cursor: pointer; transition: background-color 200ms; }
+.switch-key::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 22px; border-radius: 99px; background: oklch(1 0 0); box-shadow: 0 1px 2px oklch(0.2 0.02 265 / 0.22), 0 3px 8px -2px oklch(0.2 0.02 265 / 0.24); transition: translate 260ms var(--spring), width 180ms var(--ease-out); }
+/* room for a finger around it */
+.switch-key::after { content: ""; position: absolute; inset: -9px; }
+.switch-key[aria-checked="true"] { background: color-mix(in oklab, var(--green) 82%, var(--ink)); }
+.switch-key[aria-checked="true"]::before { translate: 18px 0; }
+.switch-key:active::before { width: 26px; }
+.switch-key[aria-checked="true"]:active::before { translate: 14px 0; }
+
+.menu-box.live-menu { --gap: 14px; --align: end; width: 376px; max-width: calc(100vw - 24px); padding: 8px; }
+.sync-auto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; padding: 12px; border-radius: var(--round-row); background: var(--well); transition: background-color 200ms; }
+.sync-auto[data-on] { background: color-mix(in oklab, var(--green) 9%, var(--well)); }
+.sync-auto b { display: block; font-size: var(--text-4); font-weight: var(--weight-title); line-height: var(--lead-row); }
+.live-menu small { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--text-2); font-weight: var(--weight-text); font-variant-numeric: tabular-nums; }
+/* opens to its own height; the row inside keeps its shape on the way */
+.sync-pace { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 240ms var(--ease-out), opacity 160ms; }
+.sync-auto[data-on] .sync-pace { grid-template-rows: 1fr; opacity: 1; }
+.sync-pace > div { min-height: 0; overflow: hidden; }
+.sync-pace .seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); margin-top: 12px; overflow: visible; border-radius: 21px; }
+.sync-pace .seg button { padding: 0 4px; font-size: var(--text-2); }
+.live-menu ul { max-height: none; margin-top: 4px; }
+.live-menu li { padding: 0; }
+.live-menu li button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: var(--round-row); font-weight: var(--weight-label); text-align: left; cursor: pointer; transition: background-color 140ms, scale 150ms var(--ease-out); }
+.live-menu li button:active { scale: 0.985; }
+.live-menu li button:disabled { cursor: default; scale: none; }
+.deed-sign { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; corner-shape: squircle; background: color-mix(in oklab, var(--tile-sky) 17%, transparent); color: color-mix(in oklab, var(--tile-sky) 62%, var(--ink)); }
+.deed-sign .i { width: 18px; height: 18px; }
+.deed-sign .turns { animation: turn 1s linear infinite; }
+.live-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 14px; margin-top: 4px; padding: 11px 12px 6px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--text-2); }
+.live-foot a { display: inline-flex; align-items: center; gap: 5px; }
+@media (max-width: 350px) { .sync-pace .seg { grid-template-columns: 1fr 1fr; } }
+@media (hover: hover) { .live-menu li button:not(:disabled):hover { background: color-mix(in oklab, var(--ink) 6%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .switch-key::before, .sync-pace { transition: opacity 160ms; } }
+@media (forced-colors: active) { .switch-key { border: 1px solid ButtonText; } .switch-key::before { background: ButtonText; } .switch-key[aria-checked="true"] { background: Highlight; } }

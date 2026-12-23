@@ -72,7 +72,8 @@ export interface Site {
   refresh: boolean
   /** the page that lists the API */
   api: boolean
-  asking: { checkSeconds: number; choices: number[]; seconds: number; retries: number }
+  /** `auto`: a new visitor's page looks by itself */
+  asking: { auto: boolean; checkSeconds: number; choices: number[]; seconds: number; retries: number }
   terms: Term[]
   icons: {
     items: Record<string, string>

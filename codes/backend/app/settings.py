@@ -46,8 +46,8 @@ def _some_of[Choice: StrEnum](env: Mapping[str, str], name: str, default: Choice
     return tuple(one for one in type(default) if one in asked) or (default,)
 
 
-def _on(env: Mapping[str, str], name: str) -> bool:
-    return env.get(name, "on").strip().lower() not in {"off", "0", "false", "no"}
+def _on(env: Mapping[str, str], name: str, default: str = "on") -> bool:
+    return (env.get(name, "").strip().lower() or default) not in {"off", "0", "false", "no"}
 
 
 def misread(env: Mapping[str, str] = os.environ) -> list[str]:
@@ -75,6 +75,9 @@ class Settings:
     log_days: int
     #: host:port, or the path of a socket; empty: this machine
     log_syslog: str
+
+    #: the repos are read by the clock and a new visitor's page looks by itself; off: only when someone asks
+    auto_sync: bool
 
     sync: bool
     #: how long one step of Sync may take
@@ -124,7 +127,7 @@ class Settings:
 
     #: how the pages ask this app
     page_check_seconds: int
-    #: the choices of the page's own timer, in seconds; the first is where it starts
+    #: the choices of the page's own timer, in seconds
     page_check_choices: tuple[int, ...]
     page_seconds: int
     page_retries: int
@@ -145,6 +148,7 @@ class Settings:
             log_file=Path(env.get("LOG_FILE") or STORAGE / "logs" / "site.log"),
             log_days=_number(env, "LOG_DAYS", 7),
             log_syslog=env.get("LOG_SYSLOG", "").strip(),
+            auto_sync=_on(env, "AUTO_SYNC", "off"),
             sync=_on(env, "SYNC"),
             sync_seconds=_number(env, "SYNC_SECONDS", 300, least=30),
             sync_minutes=_number(env, "SYNC_MINUTES", 0, least=0),
