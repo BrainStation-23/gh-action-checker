@@ -1,5 +1,6 @@
 # The results app · verification
 
+- RA-70 in a real run: its share was only worked out from the saved findings and the file lists.
 State of 23 December 2026, on the code of that day. Projects and branches on every page and the checker's new eye for
 documents are not committed yet; the rest is pushed.
 

@@ -12,7 +12,7 @@ instructions: [aidlc, architecture]
 
 # Icon of each scored item and category (names in codes/frontend/src/sprite.svg). Anything not listed gets a plain icon.
 icons:
-  items: { aidlc: it-aidlc, bmad: it-bmad, lint: it-lint, architecture: it-arch, test: it-test, secrets: it-secrets, vulnerabilities: it-vulns, security: it-vulns, quality: it-quality, docker: it-docker, sonar: it-sonar }
+  items: { aidlc: it-aidlc, bmad: it-bmad, lint: it-lint, architecture: it-arch, test: it-test, secrets: it-secrets, vulnerabilities: it-vulns, security: it-vulns, quality: it-quality, docker: it-docker, codeql: bug }
   categories: { must: s-pass, should: s-partial, good: trend }
   # What a technology does, and what a word of glossary.yml is about.
   kinds: { framework: code, library: layers, data: database, science: sigma, delivery: rocket, tests: it-test, quality: passed, assistant: spark, method: it-aidlc, git: commit, ci: play, ai: chip, marks: medal }

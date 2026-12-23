@@ -27,7 +27,7 @@ partial: ratio
 
 # Every marked item. check: the job result it reads (aidlc, lint, architecture, test, security, docker, quality,
 # sonar).
-# only / except: count just these parts of the check, or all but these (by part name). marks: what it is worth
+# only / except: count just these parts of the check, or all but these (by part name; codeql is codeql-csharp too). marks: what it is worth
 # when it passes. The total is always the sum of every item (100). An item whose check does
 # not apply (n/a) earns 0 and never fails anyone.
 items:
@@ -81,18 +81,20 @@ items:
     title: Code quality
     short: Quality
     check: quality
+    except: [codeql]
     category: good
     marks: 10
+  - key: codeql
+    title: CodeQL
+    short: CodeQL
+    check: quality
+    only: [codeql]
+    category: good
+    marks: 5
   - key: docker
     title: Docker
     short: Docker
     check: docker
-    category: good
-    marks: 5
-  - key: sonar
-    title: SonarCloud
-    short: Sonar
-    check: sonar
     category: good
     marks: 5
 

@@ -326,6 +326,8 @@ def results_of(entry: Entry, folder: Path, fresh: set[str] | None, only: list[st
 def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, full: bool) -> None:
     fresh_list = _json_env("FRESH", None)
     fresh = set(fresh_list) if isinstance(fresh_list, list) else None
+    if not module.active:
+        fresh = set()  # Switched off means never checked: the saved results only get the marks of the present rules.
     planned: dict[str, dict[str, Any]] = _json_env("PLAN_STATE", {})
     target = root / "modules" / module.key
     (target / "reports").mkdir(parents=True, exist_ok=True)
@@ -362,7 +364,7 @@ def main(argv: list[str]) -> int:
     root = Path(argv[2] if len(argv) > 2 else ".")
     module_key = os.environ.get("MODULE", "").strip()
     only = os.environ.get("ONLY", "").strip()
-    entries = read_entries(module=module_key, only=only, active_only=True)
+    entries = read_entries(module=module_key, only=only, active_only=False)
     for module in read_modules():
         mine = [entry for entry in entries if entry.module.key == module.key]
         if mine:

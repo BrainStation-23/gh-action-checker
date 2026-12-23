@@ -28,6 +28,10 @@ def code_extensions() -> set[str]:
     return {str(ending).lower() for ending in load().get("code_extensions") or []}
 
 
+def codeql_files(language: str) -> set[str]:
+    return {str(ending).lower() for ending in (load().get("codeql_files") or {}).get(language) or []}
+
+
 def _aidlc(name: str) -> Any:
     return (load().get("aidlc") or {}).get(name)
 

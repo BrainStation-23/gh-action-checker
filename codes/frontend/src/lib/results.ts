@@ -99,11 +99,11 @@ export interface ItemParts {
 }
 export const qualityOf = (learner: Learner): Part[] =>
   Object.entries(learner.quality_parts).map(([key, part]) => ({ key, name: key, ...part }))
+/* A name in only or except also means what begins with it and a dash: codeql is codeql-csharp too. */
+const isNamed = (names: readonly string[], part: Part) => names.some(name => `${keyOf(part)}-`.startsWith(`${name}-`))
 function checkedParts(learner: Learner, item: Item): Part[] {
-  if (item.key === 'quality') return qualityOf(learner)
-  return (learner.checks[item.check]?.items ?? []).filter(
-    part => (!item.only || item.only.includes(keyOf(part))) && !item.except?.includes(keyOf(part)),
-  )
+  const found = item.check === 'quality' ? qualityOf(learner) : (learner.checks[item.check]?.items ?? [])
+  return found.filter(part => (!item.only || isNamed(item.only, part)) && !isNamed(item.except ?? [], part))
 }
 export function partsOf(module: Module, learner: Learner, item: Item): ItemParts {
   const mark = markOf(module, learner, item.key)

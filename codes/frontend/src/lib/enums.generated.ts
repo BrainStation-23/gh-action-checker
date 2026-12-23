@@ -131,6 +131,10 @@ export type HostSays = (typeof HOST_SAYS)[number]
 export const CARD_TROUBLE = ['offline', 'silent', 'server', 'absent', 'garbled', 'code', 'drawing'] as const
 export type CardTrouble = (typeof CARD_TROUBLE)[number]
 
+/** how bad a code scanner says a thing it found is, the worst first */
+export const FINDING_LEVEL = ['error', 'warning', 'note'] as const
+export type FindingLevel = (typeof FINDING_LEVEL)[number]
+
 /** what a line of a job's log is */
 export const LOG_MARK = ['plain', 'group', 'command', 'notice', 'warning', 'error'] as const
 export type LogMark = (typeof LOG_MARK)[number]

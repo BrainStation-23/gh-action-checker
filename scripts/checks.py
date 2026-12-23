@@ -29,6 +29,7 @@ from typing import Any
 
 import aidlc_check
 import codeql_report
+import rules
 import scan_tools
 import state
 import test_check
@@ -132,8 +133,15 @@ def check_codeql(entry: Entry) -> Outcome:
         "warning": entry.settings.number("QUALITY_MAX_WARNINGS"),
     }
     over = {level for level, limit in limits.items() if 0 <= limit < counts[level]}
+    allowed = entry.settings.number("QUALITY_MAX_ERROR_PERCENT")
+    every = codeql_report.files_of(WORK, rules.codeql_files(os.environ.get("LANGUAGE", "")), _excluded(entry))
+    wrong, percent = codeql_report.error_share(found, every)
+    if 0 <= allowed < percent:
+        over.add("error")
     items = [{**rule.item(), "status": "fail" if rule.level in over else "warn"} for rule in found]
     detail = f"{counts['error']} error(s), {counts['warning']} warning(s), {counts['note']} note(s)"
+    if wrong and allowed >= 0:
+        detail += f"; errors in {wrong} of {every} file(s), {percent:.1f}% (allowed {allowed:g}%)"
     return ("fail" if over else "pass"), detail, items
 
 

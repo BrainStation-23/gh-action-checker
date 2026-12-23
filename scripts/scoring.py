@@ -86,15 +86,22 @@ class Summary:
         return "passed" if self.passed else "needs " + ", ".join(self.needs)
 
 
+def is_picked(item: dict[str, Any], name: object) -> bool:
+    """Whether a part of the check counts for this item. A name in only / except also means what begins with it and a
+    dash: codeql is codeql-csharp too."""
+    part = str(name).lower()
+
+    def named(key: str) -> bool:
+        return any(part == word or part.startswith(f"{word}-") for word in (str(one).lower() for one in item.get(key) or []))
+
+    return (not item.get("only") or named("only")) and not named("except")
+
+
 def _parts(check: dict[str, Any], item: dict[str, Any]) -> list[dict[str, Any]] | None:
     parts = [part for part in check.get("items") or [] if isinstance(part, dict)]
-    only = {str(name).lower() for name in item.get("only") or []}
-    skip = {str(name).lower() for name in item.get("except") or []}
-    if not only and not skip:
+    if not item.get("only") and not item.get("except"):
         return None
-    if only:
-        return [part for part in parts if str(part.get("name", "")).lower() in only]
-    return [part for part in parts if str(part.get("name", "")).lower() not in skip]
+    return [part for part in parts if is_picked(item, part.get("name", ""))]
 
 
 def _share(parts: list[dict[str, Any]]) -> float:

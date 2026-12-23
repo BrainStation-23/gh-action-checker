@@ -10,6 +10,11 @@ import { useWords } from '@/lib/words'
 /** Tools that decide a part alone, inside an item that several tools decide. */
 const OWN = ['complexity', 'duplication', 'codeql', 'trivy', 'semgrep'] as const
 const ownTool = (part: Part) => OWN.find(tool => keyOf(part).startsWith(tool))
+/** The tool of a part, unless the whole item is that tool's: then the item has said it. */
+const besideItem = (part: Part, item: Item) => {
+  const tool = ownTool(part)
+  return tool === item.key ? undefined : tool
+}
 
 type Row = readonly [key: string, says: ReactNode]
 function Rows({ rows }: { rows: readonly Row[] }) {
@@ -32,7 +37,7 @@ export function ItemCause({ item, parts, found }: { item: Item; parts: readonly 
   const [run, todo] = [`cause.${item.key}.run`, `cause.${item.key}.do`]
   if (!has(run)) return <p className="says">{found}</p>
   /* a part with a tool of its own says itself what to do, and a fault of the checker is nobody's work */
-  const isOpen = parts.some(part => isLost(part) && !ownTool(part) && part.status !== 'missing')
+  const isOpen = parts.some(part => isLost(part) && !besideItem(part, item) && part.status !== 'missing')
   return (
     <Rows
       rows={[
@@ -45,15 +50,16 @@ export function ItemCause({ item, parts, found }: { item: Item; parts: readonly 
 }
 
 interface PartCauseProps {
+  item: Item
   part: Part
   /** the page of the last check, where its log is */
   log: string
   /** what the check wrote, drawn; nothing when it wrote nothing */
   children: ReactNode
 }
-export function PartCause({ part, log, children }: PartCauseProps) {
+export function PartCause({ item, part, log, children }: PartCauseProps) {
   const { t } = useWords()
-  const tool = ownTool(part)
+  const tool = besideItem(part, item)
   const failed = part.status !== 'pass' && part.status !== 'na'
   const isSilent = failed && !part.detail
   /* the check itself stopped: nothing the learner has to mend */

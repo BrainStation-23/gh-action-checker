@@ -58,5 +58,23 @@ class Passing(unittest.TestCase):
         self.assertEqual(said(Lang.BN).text("60% of the marks"), "৬০% নম্বর")
 
 
-if __name__ == "__main__":
-    unittest.main()
+
+class CodeQL(unittest.TestCase):
+    """Two marks read the quality check: one is CodeQL, by language, the other is the rest."""
+
+    def marks(self, **parts: str) -> dict[str, tuple[str, float]]:
+        items = [{"name": name.replace("_", "-"), "status": status, "detail": ""} for name, status in parts.items()]
+        found = scoring.marks_of({"quality": {"status": "partial", "detail": "", "items": items}}, scoring.rules())
+        return {mark.key: (mark.status, mark.earned) for mark in found if mark.key in {"quality", "codeql"}}
+
+    def test_each_mark_has_its_own_parts(self) -> None:
+        found = self.marks(complexity="fail", duplication="pass", codeql_csharp="pass", codeql_python="pass")
+        self.assertEqual(found, {"quality": ("partial", 5.0), "codeql": ("pass", 5.0)})
+        found = self.marks(complexity="pass", duplication="pass", codeql_csharp="pass", codeql_python="fail")
+        self.assertEqual(found, {"quality": ("pass", 10.0), "codeql": ("partial", 2.5)})
+
+    def test_no_language_for_it_fails_nobody(self) -> None:
+        self.assertEqual(self.marks(complexity="pass", duplication="pass")["codeql"], ("na", 0.0))
+
+    def test_the_total_is_a_hundred(self) -> None:
+        self.assertEqual(sum(item["marks"] for item in scoring.rules()["items"]), 100)

@@ -294,14 +294,14 @@ stops:
         run: "codeql database analyze --suite {CODEQL_SUITE}"
         rules:
           - note: "Built files, packages and migrations are left out."
-      - name: Code quality
-        text: "Errors allowed: {max}."
+      - name: Few errors
+        text: "At most {max}% of a language's files may hold an error."
         by: CodeQL
         icon: gauge
-        limits: { max: QUALITY_MAX_ERRORS }
-        items: [quality]
+        limits: { max: QUALITY_MAX_ERROR_PERCENT }
+        items: [codeql]
         rules:
-          - partial: "Complexity, copies and each language earn an equal share."
+          - partial: Each language earns an equal share.
           - note: Warnings are listed and do not count.
           - missing: "CodeQL did not finish: no result for that language."
   sonar:
@@ -318,10 +318,9 @@ stops:
         by: SonarCloud
         icon: gauge
         reads: [bugs, holes, coverage, copies]
-        items: [sonar]
         rules:
           - fail: "The gate says no, or the scan breaks."
-          - na: "Without a key it is off: no marks, and it never stops a pass."
+          - na: "Without a key it is off. It gives no marks either way."
   scoreboard:
     gets: Every job's result
     who: ["{ci-icon}", "{ci}"]

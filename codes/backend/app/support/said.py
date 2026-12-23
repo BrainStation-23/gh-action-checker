@@ -19,7 +19,7 @@ from app.support.reading import READER, until_changed
 from app.support.tech import catalogue
 
 HOLE: Final = re.compile(r"\{(\w+)\}")
-NUMBERS: Final = frozenset({"n", "m", "k"})
+NUMBERS: Final = frozenset({"n", "m", "k", "p"})
 NUMBER: Final = r"\d[\d.]*"
 SPLIT: Final = re.compile(r",\s*")
 ABSENT: Final = re.compile(r"missing|does not cover|not found|no heading", re.IGNORECASE)

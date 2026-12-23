@@ -1,6 +1,15 @@
 import type { Tool } from '@/lib/dto/activity'
-import type { Status, Tone } from '@/lib/enums.generated'
+import type { FindingLevel, Status, Tone } from '@/lib/enums.generated'
 
+/** One rule of a code scanner that found something, and the first places it did. */
+export interface FoundRule {
+  rule: string
+  name: string
+  level: FindingLevel
+  status: Status
+  count: number
+  places: string[]
+}
 export interface Part {
   /** the name the rules know it by, when the page calls it something else */
   key?: string
@@ -18,6 +27,8 @@ export interface Part {
   coverage?: number | null
   seconds?: number | null
   command?: string
+  /** what a code scanner found, rule by rule */
+  rules?: FoundRule[]
 }
 export interface Check {
   status: Status

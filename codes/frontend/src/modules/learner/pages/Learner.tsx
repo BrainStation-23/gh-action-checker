@@ -152,7 +152,7 @@ function Page({ module, learner }: { module: Module; learner: One }) {
               onTry={flip}
               itemLink={key => href({ tab: 'marks', item: key })}
               personLink={id => withQuery(`/learner/${id}`, new URLSearchParams(), { tab: 'marks', item })}
-              codeLink={path => within({ tab: 'code', path, ref: '' })}
+              codeLink={(path, line = '') => within({ tab: 'code', path, line, ref: '' })}
             />
           )}
           {tab === 'activity' && <LearnerActivity.Part learner={learner} branch={branch} href={within} />}

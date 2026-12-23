@@ -173,6 +173,7 @@ lines:
 
   # the linters
   '{n}/{m} linter(s) clean (flavor {kind})': '{m}টি লিন্টারের {n}টি পরিষ্কার (ধরন {kind})'
+  'errors in {n} of {m} file(s), {p}% (allowed {k}%)': '{m}টি ফাইলের {n}টিতে ভুল, {p}% ({k}% পর্যন্ত চলে)'
   'errors in {linters}': 'ভুল আছে: {linters}'
   '0 error(s) in {n} file(s)': '{n}টি ফাইলে কোনো ভুল নেই'
   '{n} error(s) in {m} file(s)': '{m}টি ফাইলে {n}টি ভুল'

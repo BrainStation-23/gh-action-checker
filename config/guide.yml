@@ -90,8 +90,8 @@ rules:
       example: One command starts the app and it answers.
     - text: Test coverage you can show for each part.
       example: "API 80%, web 65%."
-    - text: A clean SonarCloud quality gate, when the trainer turns it on.
-      example: "Quality gate: Passed."
+    - text: Code with few or no CodeQL errors.
+      example: "At most 5% of a language's files may hold one."
   yours:
     - text: Your stack, framework and database, from the permitted list.
       example: Any listed backend with any listed database.

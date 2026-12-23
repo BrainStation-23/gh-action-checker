@@ -70,3 +70,6 @@ The results site as a FastAPI and React app, in English and Bangla. One folder f
 | RA-64 | A project is a sign in its own colour beside its name. The branch, the commit and the way to the repo stand in one quiet capsule, in Geist Mono, the same on every page. |
 | RA-65 | All tables wear one look: a quiet band for the names of the columns, lines that stop before the edge, a round pane for the row under the pointer, a short level under each mark. |
 | RA-66 | An orb on the first page says how the last run of the checker went, or that one is going on, and opens it. It never shows a mark, and it stands still under reduced motion. |
+| RA-69 | CodeQL's levels are read from the rule packs in its SARIF, so an error counts as one. Paths in `QUALITY_EXCLUDE` are left out. What it found is kept and shown rule by rule, with the first five places of each. |
+| RA-70 | `QUALITY_MAX_ERROR_PERCENT` (5) is the share of a language's files that may hold a CodeQL error; the page tells the share found. `QUALITY_MAX_ERRORS` stays as a limit by number, off by default. |
+| RA-71 | CodeQL is a mark of its own (5), in the place of SonarCloud, which is off and cost everyone 5. Code quality (10) is complexity and copies. A module that is switched off is not checked, but its saved results get the marks of the present rules. |

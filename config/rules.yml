@@ -11,6 +11,16 @@ skip_folders:
 # A folder "has code" when it holds a file with one of these endings (Architecture: parts match the design).
 code_extensions: [.ts, .tsx, .js, .jsx, .mjs, .cs, .php, .go, .rs, .py, .java, .kt, .dart, .swift, .vue, .html, .svelte]
 
+# The files of each CodeQL language: QUALITY_MAX_ERROR_PERCENT is a share of these.
+codeql_files:
+  javascript-typescript: [.ts, .tsx, .js, .jsx, .mjs, .cjs, .mts, .cts, .vue]
+  csharp: [.cs, .cshtml, .razor]
+  go: [.go]
+  java-kotlin: [.java, .kt]
+  python: [.py]
+  rust: [.rs]
+  swift: [.swift]
+
 aidlc:
   # The AI-DLC items each track is checked for, in order. Names: state, requirements, questions, design,
   # sections, stories, diagrams, construction, audit, readme, ignore_files, design_folder, desk_docs.

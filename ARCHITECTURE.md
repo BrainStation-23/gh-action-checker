@@ -113,9 +113,9 @@ flowchart TB
 | Unit tests | 20 | yes | the stack's own command | Every part passes, at once or in its second try, and coverage reaches `MIN_COVERAGE` |
 | No secrets | 5 | yes | Gitleaks | None in the history of the checked branch. Values made up for tests are left out (`config/gitleaks.toml`) |
 | Dependencies and risky code | 10 | no | Trivy, Semgrep | No HIGH or CRITICAL hole that has a fix, no risky pattern |
-| Code quality | 10 | no | CodeQL, lizard, jscpd | No CodeQL error, few functions over 15, copied code under 5% |
+| Code quality | 10 | no | lizard, jscpd | Few functions over 15, copied code under 5% |
+| CodeQL | 5 | no | CodeQL | At most 5% of the files of each language hold an error |
 | Docker | 5 | no | `docker compose`, `docker build` | The files are valid and build; a build that fails is tried once more and its reason is named. No Docker earns 0 and fails nobody, unless `DOCKER_REQUIRED=true` |
-| SonarCloud | 5 | no | SonarCloud | Its quality gate passes |
 
 **Architecture**: the design has its headings, an architecture diagram and an ERD; every part exists and is named in it; a
 backend part keeps at least `ARCHITECTURE_LAYERS_MIN` of entry points, logic and data in folders or projects of their own
@@ -168,7 +168,7 @@ key.
 | ✅ pass | All marks of the item |
 | 🟡 partial | The share of its parts that passed: 2 of 3 linters clean is 6.7 of 10. `partial:` can be `ratio`, `half` or `none` |
 | ❌ fail, ⚠️ no result | 0 |
-| n/a | 0, and it fails nobody: not in the track, no Docker, SonarCloud off |
+| n/a | 0, and it fails nobody: not in the track, no Docker, no language CodeQL reads |
 
 - The total is always 100. Bands: Excellent from 85, Good from 70, Fair from 50, Needs work below.
 - A learner **passes** with at least `pass:` percent of the marks (60), when every item of a `required` category (`must`:
@@ -215,7 +215,7 @@ flowchart LR
 | `GITIGNORE_MUST_COVER`, `DOCKERIGNORE_MUST_COVER`, `AI_TOOL_DIRS` | see the file | What ignore files must cover |
 | `API_DOCS_STACKS` | backend stacks | Who must commit an OpenAPI document |
 | `SECURITY_TOOLS`, `TRIVY_SEVERITY` | all three; `HIGH,CRITICAL` | Security tools and what fails |
-| `QUALITY_TOOLS`, `COMPLEXITY_MAX`, `DUPLICATION_MAX_PERCENT` | all three, `15`, `5` | Code quality |
+| `QUALITY_TOOLS`, `COMPLEXITY_MAX`, `DUPLICATION_MAX_PERCENT`, `QUALITY_MAX_ERROR_PERCENT` | all three, `15`, `5`, `5` | Code quality; the last is the share of a language's files that may hold a CodeQL error |
 | `DOCKER_REQUIRED`, `DOCKER_SMOKE`, `DOCKER_SMOKE_URL` | `false`, `false`, port 8080 | Docker needed; start it and call it |
 | `RUN_APP`, `RUN_WAIT_SECONDS`, `RUN_TIMEOUT_MINUTES` | `true`, `90`, `10` | Start the project, and how long it may take |
 | `RUN_PORT`, `RUN_PATHS` | `18080`; `/,/health,...` | First port tried, and the paths; any answer below 500 counts |
@@ -405,7 +405,7 @@ The bot commits too, so pull before you push.
 One token covers everyone, and learners need no account. The token goes only into the scanner's container, which builds
 nothing. C# needs a build, so a repo with .NET alone shows n/a. `SONAR_BUILD_DOTNET=true` builds it beside the token, at your
 own risk. Without SonarCloud, CodeQL, Semgrep, Trivy, lizard and jscpd still cover bugs, holes, complexity and copied code;
-only its ratings and trends are missing.
+only its ratings and trends are missing. It gives no marks: for that, add an item with `check: sonar` to `config/scoring.yml`.
 
 ## A module from start to end
 

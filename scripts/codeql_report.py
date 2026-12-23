@@ -25,9 +25,11 @@ class Rule:
     level: str
     count: int = 0
     places: list[str] = field(default_factory=list)
+    files: set[str] = field(default_factory=set)
 
-    def add(self, place: str) -> None:
+    def add(self, path: str, place: str) -> None:
         self.count += 1
+        self.files.add(path)
         if place and place not in self.places and len(self.places) < PLACES:
             self.places.append(place)
 
@@ -85,10 +87,23 @@ def read(files: list[Path], excluded: list[str]) -> list[Rule]:
         level = str(result.get("level") or (about.get("defaultConfiguration") or {}).get("level") or "warning")
         key = str(about.get("id") or "?")
         title = str((about.get("shortDescription") or {}).get("text") or key)
-        found.setdefault((key, level), Rule(key, title, level)).add(place)
+        found.setdefault((key, level), Rule(key, title, level)).add(path, place)
     order = {level: at for at, level in enumerate(LEVELS)}
     return sorted(found.values(), key=lambda rule: (order.get(rule.level, len(order)), -rule.count, rule.key))
 
 
 def counts(rules: list[Rule]) -> dict[str, int]:
     return {level: sum(rule.count for rule in rules if rule.level == level) for level in LEVELS}
+
+
+def files_of(root: Path, endings: set[str], excluded: list[str]) -> int:
+    """How many files a language has outside the excluded paths."""
+    left_out = _pattern(excluded)
+    paths = (path.relative_to(root) for path in root.rglob("*") if path.suffix.lower() in endings and path.is_file())
+    return sum(1 for path in paths if ".git" not in path.parts and not left_out(path.as_posix()))
+
+
+def error_share(rules: list[Rule], every: int) -> tuple[int, float]:
+    """The files that hold an error, and what percent of the language's files they are."""
+    wrong = len(set().union(*(rule.files for rule in rules if rule.level == "error")))
+    return wrong, min(100.0, 100 * wrong / max(1, every))

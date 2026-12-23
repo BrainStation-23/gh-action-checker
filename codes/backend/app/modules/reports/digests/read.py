@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Final
 
+import scoring
+
 from app.contracts import Json
 from app.enums import Status
 from app.modules.reports.columns import Facts
@@ -115,9 +117,7 @@ def reasons(learner: Json, item: Json) -> list[tuple[str, str]]:
     """What still costs marks in an item: each part of its check that did not pass, or what the check said as a whole."""
     beside = learner["quality_parts"].values() if item.get("check") == QUALITY else ()
     parts = [*(learner["checks"].get(item.get("check"), {}).get("items") or beside)]
-    only, skip = ({str(name).lower() for name in item.get(key) or ()} for key in ("only", "except"))
-    known = [(str(part.get("key") or part["name"]).lower(), part) for part in parts]
-    picked = [part for key, part in known if (not only or key in only) and key not in skip]
+    picked = [part for part in parts if scoring.is_picked(item, part.get("key") or part["name"])]
     found = [(part["name"], part.get("detail") or "") for part in picked if part["status"] in MISSED]
     if found:
         return found

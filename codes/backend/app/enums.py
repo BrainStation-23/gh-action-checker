@@ -305,6 +305,14 @@ class LogMark(StrEnum):
     ERROR = "error"
 
 
+class FindingLevel(StrEnum):
+    """how bad a code scanner says a thing it found is, the worst first"""
+
+    ERROR = "error"
+    WARNING = "warning"
+    NOTE = "note"
+
+
 class ApiPart(StrEnum):
     """a group of addresses of the API, in the order its page lists them"""
 
@@ -539,6 +547,7 @@ SHARED: tuple[type[StrEnum], ...] = (
     RunResult,
     HostSays,
     CardTrouble,
+    FindingLevel,
     LogMark,
     ApiPart,
     ApiCase,

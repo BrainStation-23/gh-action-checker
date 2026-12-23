@@ -163,6 +163,24 @@ class PlanTest(LockTest):
         item = self.plan()
         self.assertEqual((item["fresh"], item["run_head"], item["lock"]), ("true", newest, ""))
 
+    def test_a_module_that_is_off_is_not_checked_but_gets_the_present_marks(self) -> None:
+        self.write()
+        self.repo.commit(f"{DAY}T10:00:00{ZONE}")
+        before = self.board(self.plan(), self.checked())
+        self.write("active: false\nscoring: { items: [{ key: lint, marks: 40 }] }")
+        results = sorted((self.module / "results").iterdir())
+        env = {"FRESH": "[]", "PLAN_STATE": "{}", "MODULE": "", "ONLY": ""}
+        with (
+            mock.patch.dict(os.environ, env),
+            mock.patch.object(scoreboard.site_data, "write_site"),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            scoreboard.main(["", str(self.root / "none"), str(self.root)])
+        after = json.loads((self.module / "site.json").read_text(encoding="utf-8"))["learners"][0]
+        self.assertEqual(after["checks"], before["checks"])
+        self.assertNotEqual(after["total"], before["total"])
+        self.assertEqual(sorted((self.module / "results").iterdir()), results)
+
     def test_a_later_push_keeps_the_saved_result(self) -> None:
         last = self.repo.commit("2026-03-10T09:00:00+06:00")
         self.write(f"lock: {DAY}")

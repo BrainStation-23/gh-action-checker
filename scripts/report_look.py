@@ -432,7 +432,7 @@ function showPicture(picture) {
 ICONS_JS = (Path(__file__).resolve().parent.parent / "docs" / "assets" / "js" / "icons.js").read_text(encoding="utf-8")
 ITEM_ICONS = {"aidlc": "it-aidlc", "bmad": "it-bmad", "lint": "it-lint", "architecture": "it-arch", "test": "it-test",
               "secrets": "it-secrets", "vulnerabilities": "it-vulns", "security": "it-vulns", "quality": "it-quality",
-              "docker": "it-docker", "sonar": "it-sonar"}
+              "docker": "it-docker", "codeql": "passed", "sonar": "it-sonar"}
 
 
 def item_icon(key: str) -> str:

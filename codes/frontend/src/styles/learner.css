@@ -1549,3 +1549,55 @@ summary > .i:first-child {
     scrollbar-width: none;
   }
 }
+
+/* what a code scanner found, rule by rule */
+.found {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.found ul {
+  display: grid;
+  gap: 10px;
+}
+.found li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 8px;
+}
+.found li > .i {
+  margin-top: 2px;
+}
+.points .found li b {
+  display: inline;
+  margin-right: 8px;
+  color: var(--ink);
+  overflow: visible;
+  white-space: normal;
+}
+.found small {
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.found [data-level] .i {
+  color: var(--ink-3);
+}
+.found [data-level='error'] .i {
+  color: var(--red-ink);
+}
+.found [data-level='warning'] .i {
+  color: var(--amber-ink);
+}
+.found-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.found-more {
+  justify-self: start;
+  min-height: 32px;
+  color: var(--accent);
+  font-weight: var(--weight-label);
+}

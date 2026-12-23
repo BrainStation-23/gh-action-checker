@@ -136,12 +136,12 @@ The trainer's checker clones this repo and checks it. Keep the repo **public** a
 | Unit tests | Each part (stack and folder) passes with its usual command on a fresh clone, or in a second run with `.env` and your compose file's database up; coverage report written (see `ENGINEERING-RULES.md`). Your report shows tests passed, failed and skipped per part |
 | Security | No secret in the git history, no high or critical vulnerable dependency, no risky code pattern |
 | Docker | Optional: if you add a `Dockerfile` or `compose.yml`, it must build |
-| Code quality | No serious CodeQL finding, no very complex function, little copy-paste |
-| SonarCloud | Only if the trainer turned it on: the quality gate passes |
+| Code quality | No very complex function, little copy-paste |
+| CodeQL | At most 5% of the files of each language hold an error |
 
 To pass, you need at least 60% of the marks and no secrets in your git history.
 The AI-DLC documents, BMAD, lint, architecture and implementation, and unit tests carry most of the marks. Everything else
-(Trivy, Semgrep, Docker, code quality, SonarCloud) is good to have: it raises your marks.
+(Trivy, Semgrep, Docker, code quality, CodeQL) is good to have: it raises your marks.
 
 Results: ✅ pass, 🟡 partial (some parts, linters or tools passed: you earn that share of the item's marks), ❌ fail.
 You also get a total as a percent and a band (Excellent, Good, Fair, Needs work). Open the results site your

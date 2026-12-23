@@ -13,6 +13,7 @@ import { Gloss } from '@/components/ui/tip'
 import { ItemCause, PartCause } from '@/modules/learner/components/Cause'
 import { Everyone } from '@/modules/learner/components/Everyone'
 import { ItemList } from '@/modules/learner/components/ItemList'
+import { FoundRules } from '@/modules/learner/components/FoundRules'
 import { Hint } from '@/modules/learner/components/kit'
 
 const PATHS =
@@ -20,7 +21,7 @@ const PATHS =
 interface Tools {
   fixed: ReadonlySet<string>
   onTry: (id: string) => void
-  codeLink: (path: string) => string
+  codeLink: (path: string, line?: string) => string
 }
 /** With more parts than this only the lost ones are shown at first; fewer are all there, the lost ones first. */
 const FEW = 6
@@ -74,10 +75,11 @@ function Point({ item, part, tools, module }: { item: Item; part: Worth; tools: 
           {has(named) ? t(named) : part.name}
           {lost && <small>{statusWord(module, part.status)}</small>}
         </b>
-        <PartCause part={part} log={module.run}>
+        <PartCause item={item} part={part} log={module.run}>
           {!counted && (
             <Reasons detail={part.detail} draw={text => (part.absent ? <Gloss>{text}</Gloss> : withFiles(text, tools.codeLink))} />
           )}
+          {part.rules && <FoundRules rules={part.rules} codeLink={tools.codeLink} />}
         </PartCause>
         {counted && (
           <p className="nums">
