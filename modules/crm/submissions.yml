@@ -28,7 +28,8 @@
 submissions:
   - name: Fuad Hasan (BS0848)
     repo: fuadwasi/ERP_net_23
-    ref: main
+    ref: feature/crm-quotations-module
+    skip: false
     project: project-3
     track: code
     parts:
@@ -41,6 +42,7 @@ submissions:
     repo: mafiulululu/acme-leave-management
     ref: feature/week-2-crm
     folder: project-2-acme-blooms-crm
+    skip: false
     project: project-1
     track: code
     parts:
