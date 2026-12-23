@@ -16,9 +16,9 @@ Each project is a brief, the way a product owner receives it: the business, what
 ### Plan before code
 
 1. With BMAD agents, turn the brief into documents, in this order: requirements, BRD, PRD, SRS, personas, epics, user stories with acceptance criteria, and QA checkpoints. *For example:* Need: the balance never goes below zero. Story: as an employee, I want a request longer than my balance refused, so that... AC: given 3 days left, when I ask for 4, then it is refused. QA: 3 passes, 4 fails.
-2. Keep the BRD, PRD, SRS, personas, epics, user stories and QA checkpoints in .md files and in Excel files in aidlc-docs/. The starter already has each .md file in its place; fill them in and keep their names and folders, because the checker reads them there. *For example:* aidlc-docs/inception/requirements/brd.md and aidlc-docs/brd.xlsx; at least 5 stories, each with a Given / When / Then criterion.
-3. Commit BMAD's _bmad/ folder. Each business document (requirements to stories) carries the line BMAD agent: and the agent's name. Leave no <...> template line; a blank answer counts as missing. *For example:* BMAD agent: Analyst
-4. Draw the architecture diagram and the ERD as a Mermaid block or an image in inception/application-design/. Code starts after the plan and design are approved. *For example:* A Mermaid flowchart of web page, API and database; a Mermaid erDiagram of the tables.
+2. Keep the BRD, PRD, SRS, personas, epics, user stories and QA checkpoints in .md files and in Excel files in aidlc-docs/. The starter already has each .md file in its place; fill them in. Another usual name, or the docs/ folder, is found too, such as docs/02-prd.md. *For example:* aidlc-docs/inception/requirements/brd.md and aidlc-docs/brd.xlsx; at least 5 stories, each with a Given / When / Then criterion.
+3. Commit BMAD's _bmad/ folder, once, at the top of the repo. Each business document (requirements to stories) carries the line BMAD agent: and the agent's name. Leave no <...> template line; a blank answer counts as missing. *For example:* BMAD agent: Analyst
+4. Draw the architecture diagram and the ERD as a Mermaid block or an image, in the design documents or beside them. Code starts after the plan and design are approved. *For example:* A Mermaid flowchart of web page, API and database; a Mermaid erDiagram of the tables.
 5. Where the paper says "You decide", choose, then write the choice and the reason in your SRS.
 
 ### Build
@@ -27,15 +27,15 @@ Each project is a brief, the way a product owner receives it: the business, what
 2. Use any database your stack supports well, and write why in the SRS.
 3. Create the database schema with migrations, and load invented seed data, so the app can be tried at once. *For example:* After the first start there is a manager, two employees and three leave requests.
 4. Start it with one command: docker compose up if you use Docker, and then the Dockerfile and compose file must build; otherwise the stack's usual commands, written in the README. *For example:* composer install, php artisan migrate --seed, php artisan serve
-5. The checker starts your project and calls it: your compose file (every service stays up and a published port answers), or each part's own start command listening on $PORT. A web or mobile part must build. An app that needs a database should ship a compose file. *For example:* npm start answers on $PORT at / or /health; npm run build passes for the web part.
-6. Keep the code in the layers your design draws: entry points (controllers or routes), logic (services) and data (repositories or models), in folders with those names, and name every part (api, web) in the design. *For example:* src/api/Controllers, src/api/Services, src/api/Repositories; the architecture diagram shows api, web and the database.
-7. Commit .env.example with every setting. Never commit .env, a password, a key or a token; old commits are scanned too.
+5. The checker starts your project and calls it: your compose file (every service stays up and a published port answers), or each part's own start command listening on $PORT. A web or mobile part must build. An app that needs a database should ship a compose file. The checker makes .env from your .env.example, and puts a made-up value where it says CHANGE_ME if the project does not start without one. *For example:* npm start answers on $PORT at / or /health; npm run build passes for the web part.
+6. Keep the code in the layers your design draws: entry points (controllers or routes), logic (services) and data (repositories or models), in folders or projects with those names, and name every part (api, web) in the design. *For example:* src/api/Controllers, src/api/Services, src/api/Repositories; the architecture diagram shows api, web and the database.
+7. Commit .env.example with every setting, and CHANGE_ME where a secret goes. Never commit .env, a password, a key or a token; old commits are scanned too.
 8. Sign-in where the brief has users: passwords stored hashed, each role allowed only its own actions, and every route checked on the server. *For example:* An employee calling a manager's approve endpoint gets 403.
 9. Check every input on the server and answer a clear error: 422 naming the bad fields, 401, 403, 404 or 409. Never a crash or a stack trace. *For example:* No end date: 422, naming end_date.
 10. Lists that can grow are paged and can be sorted or filtered as the brief asks. *For example:* GET /leave-requests?page=2&status=pending
 11. Store times in UTC and show them in the company's time zone.
 12. Logs never hold passwords, tokens or personal data.
-13. Keep the starter's .gitignore; it must cover .env and every AI tool folder. Put a .dockerignore beside each Dockerfile that covers .git and .env.
+13. Keep the starter's .gitignore; it must cover .env and every AI tool folder. Put a .dockerignore that covers .git and .env beside each Dockerfile or at the top of the project.
 
 ### Every CRM project
 
@@ -49,7 +49,7 @@ Each project is a brief, the way a product owner receives it: the business, what
 2. Unit tests cover each business rule in the code, away from the database and the network.
 3. API tests call each endpoint once with good input and once with bad, and check the status code and the body. *For example:* Create a leave request: 201; again with no end date: 422 naming end_date; as another user: 404.
 4. UI tests run the main flows in a real browser, when the project has screens. Put them in their own folder, list it as a part in SUBMISSION.md, and let their config start the app they test. *For example:* Open the page, apply for leave, see the request in My requests. Part: { path: e2e, stack: playwright }
-5. The checker runs your tests on a fresh clone: make install and make test if a Makefile at the repo root has a test target (the starter has Makefile.example); otherwise the stack's own command in each part's folder. *For example:* npm test -- --coverage, pytest --cov, vendor/bin/phpunit, dotnet test, go test ./..., npx playwright test
+5. The checker runs your tests on a fresh clone: make install and make test if a Makefile at the repo root has a test target (the starter has Makefile.example); otherwise the stack's own command in each part's folder. An install or tests that fail there run once more with .env and your compose file's database up. When make test fails, each part is also tested on its own. The better result counts. *For example:* npm test -- --coverage, pytest --cov, vendor/bin/phpunit, dotnet test, go test ./..., npx playwright test
 6. Your QA checkpoints become the regression suite: that one command runs every test, before each push. Every bug you fix gets a test that would have caught it.
 7. Keep tests in their own folders, with their config, fixtures and test data committed. *For example:* tests/unit, tests/api and e2e/, each with its test config and fixtures.
 8. The test command writes a coverage report for each part. Before you hand in, every test passes and the linter reports no errors. *For example:* API 80%, web 65%.
