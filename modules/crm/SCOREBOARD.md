@@ -2,20 +2,20 @@
 
 Projects: [project-1](projects/project-1/brief.md) Leads and Pipeline (about 2 hours) · [project-2](projects/project-2/brief.md) Sales Follow-ups (about 3 hours) · [project-3](projects/project-3/brief.md) Quotations (about 4 hours)
 
-Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51399036707)). ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not run (earns 0). Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
+Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51403531183)). ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not run (earns 0). Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
 
-**Must pass** (Needed in full to pass.): No secrets · **Should pass** (Not needed in full to pass; listed as next to fix.): AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests · **Good to have** (Never needed to pass; earns marks when it passes.): Dependencies and risky code, Code quality, Docker, SonarCloud
+**Must pass** (Needed in full to pass.): No secrets · **Should pass** (Not needed in full to pass; listed as next to fix.): AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests · **Good to have** (Never needed to pass; earns marks when it passes.): Dependencies and risky code, Code quality, CodeQL, Docker
 
-| Person | Project | Level | Stack | Repo | Result | AI-DLC | BMAD | Lint | Arch | Tests | Secrets | Vulns | Quality | Docker | Sonar | Marks | % | Band |
+| Person | Project | Level | Stack | Repo | Result | AI-DLC | BMAD | Lint | Arch | Tests | Secrets | Vulns | Quality | CodeQL | Docker | Marks | % | Band |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Md. Mostafizur Rahman (BS2193)](reports/crm--md-mostafizur-rahman-bs2193.md) | Leads and Pipeline (about 2 hours) | - | node, react, playwright | [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `2d08d80` | ✅ passed | 🟡 13.6/15 | ✅ 5 | 🟡 8.3/10 | ✅ 15 | ✅ 20 | ✅ 5 | ❌ 0/10 | ✅ 10 | ✅ 5 | n/a | 82/100 | 82% | Good |
-| [Md Sefat Ahmed (BS2234) acme-leave](reports/crm--md-sefat-ahmed-bs2234-acme-leave.md) | Leads and Pipeline (about 2 hours) | - | node, react | [SeFatAhMed1848/acme-blooms-crm](https://github.com/SeFatAhMed1848/acme-blooms-crm) `b47543c` | ✅ passed | 🟡 12.3/15 | ❌ 0/5 | ✅ 10 | ✅ 15 | ✅ 20 | ✅ 5 | ❌ 0/10 | ✅ 10 | ✅ 5 | n/a | 77.3/100 | 77.3% | Good |
-| [Mahmudul Hassan Mafi (BS2180)](reports/crm--mahmudul-hassan-mafi-bs2180.md) | Leads and Pipeline (about 2 hours) | - | node, react, playwright | [mafiulululu/acme-leave-management](https://github.com/mafiulululu/acme-leave-management) `67bf5ad` | ✅ passed | 🟡 4.1/15 | ❌ 0/5 | 🟡 9.1/10 | 🟡 9/15 | 🟡 13.3/20 | ✅ 5 | 🟡 5/10 | ✅ 10 | ✅ 5 | n/a | 60.5/100 | 60.5% | Fair |
-| [Fuad Hasan (BS0848)](reports/crm--fuad-hasan-bs0848.md) | Quotations (about 4 hours) | - | dotnet, angular, playwright | [fuadwasi/ERP_net_23](https://github.com/fuadwasi/ERP_net_23) `8d485c0` | ❌ needs 60% of the marks | 🟡 12.3/15 | ✅ 5 | 🟡 7.1/10 | ✅ 15 | 🟡 6.7/20 | ✅ 5 | ❌ 0/10 | 🟡 2.5/10 | ✅ 5 | n/a | 58.5/100 | 58.5% | Fair |
+| [Md. Mostafizur Rahman (BS2193)](reports/crm--md-mostafizur-rahman-bs2193.md) | Leads and Pipeline (about 2 hours) | - | node, react, playwright | [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `2d08d80` | ✅ passed | 🟡 13.6/15 | ✅ 5 | 🟡 8.3/10 | ✅ 15 | ✅ 20 | ✅ 5 | ❌ 0/10 | ✅ 10 | ✅ 5 | ✅ 5 | 87/100 | 87% | Excellent |
+| [Md Sefat Ahmed (BS2234) acme-leave](reports/crm--md-sefat-ahmed-bs2234-acme-leave.md) | Leads and Pipeline (about 2 hours) | - | node, react | [SeFatAhMed1848/acme-blooms-crm](https://github.com/SeFatAhMed1848/acme-blooms-crm) `b47543c` | ✅ passed | 🟡 12.3/15 | ❌ 0/5 | ✅ 10 | ✅ 15 | ✅ 20 | ✅ 5 | ❌ 0/10 | ✅ 10 | ✅ 5 | ✅ 5 | 82.3/100 | 82.3% | Good |
+| [Mahmudul Hassan Mafi (BS2180)](reports/crm--mahmudul-hassan-mafi-bs2180.md) | Leads and Pipeline (about 2 hours) | - | node, react, playwright | [mafiulululu/acme-leave-management](https://github.com/mafiulululu/acme-leave-management) `67bf5ad` | ✅ passed | 🟡 4.1/15 | ❌ 0/5 | 🟡 9.1/10 | 🟡 9/15 | 🟡 13.3/20 | ✅ 5 | 🟡 5/10 | ✅ 10 | ✅ 5 | ✅ 5 | 65.5/100 | 65.5% | Fair |
+| [Fuad Hasan (BS0848)](reports/crm--fuad-hasan-bs0848.md) | Quotations (about 4 hours) | - | dotnet, angular, playwright | [fuadwasi/ERP_net_23](https://github.com/fuadwasi/ERP_net_23) `8d485c0` | ✅ passed | 🟡 12.3/15 | ✅ 5 | 🟡 7.1/10 | ✅ 15 | 🟡 6.7/20 | ✅ 5 | ❌ 0/10 | 🟡 5/10 | ✅ 5 | ✅ 5 | 66/100 | 66% | Fair |
 
 ## Checks overview
 
-Passed: **3 of 4** · average **69.6%** of the marks. To pass: at least 60% of the marks, and in full: No secrets.
+Passed: **4 of 4** · average **75.2%** of the marks. To pass: at least 60% of the marks, and in full: No secrets.
 
 | Item | Category | Marks | ✅ | 🟡 | ❌ | ⚠️ | n/a | Average earned |
 |---|---|---|---|---|---|---|---|---|
@@ -26,9 +26,9 @@ Passed: **3 of 4** · average **69.6%** of the marks. To pass: at least 60% of t
 | Unit tests | Should pass | 20 | 2 | 2 | 0 | 0 | 0 | 15.0 |
 | No secrets | Must pass | 5 | 4 | 0 | 0 | 0 | 0 | 5.0 |
 | Dependencies and risky code | Good to have | 10 | 0 | 1 | 3 | 0 | 0 | 1.2 |
-| Code quality | Good to have | 10 | 3 | 1 | 0 | 0 | 0 | 8.1 |
+| Code quality | Good to have | 10 | 3 | 1 | 0 | 0 | 0 | 8.8 |
+| CodeQL | Good to have | 5 | 4 | 0 | 0 | 0 | 0 | 5.0 |
 | Docker | Good to have | 5 | 4 | 0 | 0 | 0 | 0 | 5.0 |
-| SonarCloud | Good to have | 5 | 0 | 0 | 0 | 0 | 4 | 0.0 |
 
 ## Results by stack
 

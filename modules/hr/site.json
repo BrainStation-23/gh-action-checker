@@ -2,7 +2,7 @@
  "key": "hr",
  "title": "HR module",
  "week": "Week 1",
- "active": true,
+ "active": false,
  "projects": {
   "project-1": "Leave Management (about 2 hours)",
   "project-2": "Recruitment (about 3 hours)",
@@ -154,7 +154,21 @@
     "short": "Quality",
     "check": "quality",
     "category": "good",
-    "marks": 10
+    "marks": 10,
+    "except": [
+     "codeql"
+    ]
+   },
+   {
+    "key": "codeql",
+    "title": "CodeQL",
+    "short": "CodeQL",
+    "check": "quality",
+    "category": "good",
+    "marks": 5,
+    "only": [
+     "codeql"
+    ]
    },
    {
     "key": "docker",
@@ -163,19 +177,11 @@
     "check": "docker",
     "category": "good",
     "marks": 5
-   },
-   {
-    "key": "sonar",
-    "title": "SonarCloud",
-    "short": "Sonar",
-    "check": "sonar",
-    "category": "good",
-    "marks": 5
    }
   ]
  },
- "updated": "2026-12-23T10:12:33Z",
- "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/51299355827",
+ "updated": "2026-12-23T18:22:49Z",
+ "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/51403531183",
  "learners": [
   {
    "id": "hr--mahmudul-hassan-mafi-bs2180",
@@ -209,9 +215,9 @@
     "Architecture and implementation",
     "Unit tests"
    ],
-   "earned": 64.11,
+   "earned": 67.44,
    "total": 100.0,
-   "percent": 64.1,
+   "percent": 67.4,
    "band": "Fair",
    "marks": [
     {
@@ -273,10 +279,18 @@
     {
      "key": "quality",
      "status": "partial",
-     "share": 0.6667,
-     "earned": 6.67,
+     "share": 0.5,
+     "earned": 5.0,
      "marks": 10.0,
-     "detail": "complexity: 2 function(s) above complexity 15 (allowed 5); worst: HrBalancesPage, HrRequestsPage; duplication: 5.8% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 2 warning(s), 0 note(s)"
+     "detail": "duplication: 5.8% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 2 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -285,14 +299,6 @@
      "earned": 5.0,
      "marks": 5.0,
      "detail": "dockerized: docker-compose.yml is valid and builds"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -628,19 +634,17 @@
    "commit": "496593d",
    "branch": "main",
    "folder": "",
-   "passed": false,
-   "needs": [
-    "60% of the marks"
-   ],
+   "passed": true,
+   "needs": [],
    "should": [
     "AI-DLC and docs",
     "Lint",
     "Architecture and implementation",
     "Unit tests"
    ],
-   "earned": 58.54,
+   "earned": 63.54,
    "total": 100.0,
-   "percent": 58.5,
+   "percent": 63.5,
    "band": "Fair",
    "marks": [
     {
@@ -705,7 +709,15 @@
      "share": 1.0,
      "earned": 10.0,
      "marks": 10.0,
-     "detail": "complexity: 2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous); duplication: 1.5% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 10 warning(s), 0 note(s)"
+     "detail": "2 function(s) above complexity 15 (allowed 5); worst: App, (anonymous); 1.5% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 10 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -714,14 +726,6 @@
      "earned": 0.0,
      "marks": 5.0,
      "detail": "not dockerized (runs without Docker)"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -1032,9 +1036,9 @@
     "Architecture and implementation",
     "Unit tests"
    ],
-   "earned": 53.05,
+   "earned": 58.05,
    "total": 100.0,
-   "percent": 53.0,
+   "percent": 58.0,
    "band": "Fair",
    "marks": [
     {
@@ -1099,7 +1103,15 @@
      "share": 1.0,
      "earned": 10.0,
      "marks": 10.0,
-     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.0% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
+     "detail": "0 function(s) above complexity 15 (allowed 5); 0.0% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 0 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -1108,14 +1120,6 @@
      "earned": 0.0,
      "marks": 5.0,
      "detail": "not dockerized (runs without Docker)"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -1377,9 +1381,9 @@
     "Architecture and implementation",
     "Unit tests"
    ],
-   "earned": 35.0,
+   "earned": 40.0,
    "total": 100.0,
-   "percent": 35.0,
+   "percent": 40.0,
    "band": "Needs work",
    "marks": [
     {
@@ -1444,7 +1448,15 @@
      "share": 1.0,
      "earned": 10.0,
      "marks": 10.0,
-     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.0% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
+     "detail": "0 function(s) above complexity 15 (allowed 5); 0.0% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 0 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -1453,14 +1465,6 @@
      "earned": 0.0,
      "marks": 5.0,
      "detail": "not dockerized (runs without Docker)"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -1669,9 +1673,9 @@
     "Architecture and implementation",
     "Unit tests"
    ],
-   "earned": 31.6,
+   "earned": 36.6,
    "total": 100.0,
-   "percent": 31.6,
+   "percent": 36.6,
    "band": "Needs work",
    "marks": [
     {
@@ -1736,7 +1740,15 @@
      "share": 1.0,
      "earned": 10.0,
      "marks": 10.0,
-     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 1.9% duplicated lines (allowed 5%); codeql-python: 0 error(s), 9 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
+     "detail": "0 function(s) above complexity 15 (allowed 5); 1.9% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 9 warning(s), 0 note(s); 0 error(s), 0 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -1745,14 +1757,6 @@
      "earned": 5.0,
      "marks": 5.0,
      "detail": "dockerized: docker-compose.yml is valid and builds"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -2077,9 +2081,9 @@
     "Lint",
     "Architecture and implementation"
    ],
-   "earned": 73.91,
+   "earned": 78.91,
    "total": 100.0,
-   "percent": 73.9,
+   "percent": 78.9,
    "band": "Good",
    "marks": [
     {
@@ -2144,7 +2148,15 @@
      "share": 1.0,
      "earned": 10.0,
      "marks": 10.0,
-     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.2% duplicated lines (allowed 5%); codeql-python: 0 error(s), 6 warning(s), 0 note(s)"
+     "detail": "0 function(s) above complexity 15 (allowed 5); 0.2% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 6 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -2153,14 +2165,6 @@
      "earned": 0.0,
      "marks": 5.0,
      "detail": "not dockerized (runs without Docker)"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -2473,10 +2477,10 @@
     "Architecture and implementation",
     "Unit tests"
    ],
-   "earned": 47.79,
+   "earned": 51.12,
    "total": 100.0,
-   "percent": 47.8,
-   "band": "Needs work",
+   "percent": 51.1,
+   "band": "Fair",
    "marks": [
     {
      "key": "aidlc",
@@ -2537,10 +2541,18 @@
     {
      "key": "quality",
      "status": "partial",
-     "share": 0.6667,
-     "earned": 6.67,
+     "share": 0.5,
+     "earned": 5.0,
      "marks": 10.0,
-     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 21.5% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 264 warning(s), 0 note(s)"
+     "detail": "duplication: 21.5% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 264 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -2549,14 +2561,6 @@
      "earned": 5.0,
      "marks": 5.0,
      "detail": "dockerized: docker-compose.yml is valid and builds"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -2836,6 +2840,353 @@
    }
   },
   {
+   "id": "hr--mahmudul-amin-bs1323",
+   "name": "Mahmudul Amin (BS1323)",
+   "project": "project-3",
+   "level": "",
+   "track": "code",
+   "stacks": [
+    {
+     "stack": "dotnet",
+     "path": "api"
+    },
+    {
+     "stack": "angular",
+     "path": "web"
+    },
+    {
+     "stack": "playwright",
+     "path": "e2e"
+    }
+   ],
+   "repo": "mahmudul-bs23/RMGHRModule",
+   "commit": "4322a02",
+   "branch": "main",
+   "folder": "",
+   "passed": false,
+   "needs": [
+    "60% of the marks"
+   ],
+   "should": [
+    "AI-DLC and docs",
+    "BMAD",
+    "Lint",
+    "Architecture and implementation",
+    "Unit tests"
+   ],
+   "earned": 44.62,
+   "total": 100.0,
+   "percent": 44.6,
+   "band": "Needs work",
+   "marks": [
+    {
+     "key": "aidlc",
+     "status": "partial",
+     "share": 0.3636,
+     "earned": 5.45,
+     "marks": 15.0,
+     "detail": "AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; README: starter template lines (<...>) left; ignore files: .gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills"
+    },
+    {
+     "key": "bmad",
+     "status": "fail",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 5.0,
+     "detail": "BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder)"
+    },
+    {
+     "key": "lint",
+     "status": "fail",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 10.0,
+     "detail": "MegaLinter timed out after 25 minutes"
+    },
+    {
+     "key": "architecture",
+     "status": "partial",
+     "share": 0.8333,
+     "earned": 12.5,
+     "marks": 15.0,
+     "detail": "5/6 passed; runs: dotnet (api): install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403: [/home/runner/work/gh-action-checker/gh-actio"
+    },
+    {
+     "key": "test",
+     "status": "partial",
+     "share": 0.3333,
+     "earned": 6.67,
+     "marks": 20.0,
+     "detail": "1/3 part(s) passed, 1 passed, 0 failed, 0 skipped, no coverage report"
+    },
+    {
+     "key": "secrets",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "no secrets in the whole git history"
+    },
+    {
+     "key": "vulnerabilities",
+     "status": "partial",
+     "share": 0.5,
+     "earned": 5.0,
+     "marks": 10.0,
+     "detail": "trivy: found fixable HIGH,CRITICAL dependency and config issues"
+    },
+    {
+     "key": "quality",
+     "status": "partial",
+     "share": 0.5,
+     "earned": 5.0,
+     "marks": 10.0,
+     "detail": "duplication: 16.4% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 4 warning(s), 0 note(s); 0 error(s), 0 warning(s), 0 note(s)"
+    },
+    {
+     "key": "docker",
+     "status": "na",
+     "share": 0.0,
+     "earned": 0.0,
+     "marks": 5.0,
+     "detail": "not dockerized (runs without Docker)"
+    }
+   ],
+   "checks": {
+    "aidlc": {
+     "status": "fail",
+     "detail": "7/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; README: starter template lines (<...>) left; ignore files: .gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+     "items": [
+      {
+       "detail": "aidlc-docs/ found",
+       "name": "aidlc-docs folder",
+       "status": "pass"
+      },
+      {
+       "detail": "missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+       "name": "AI-DLC files",
+       "status": "fail"
+      },
+      {
+       "detail": "BMAD not installed (no _bmad or .bmad-core or bmad folder)",
+       "name": "BMAD",
+       "status": "fail"
+      },
+      {
+       "detail": "aidlc-state.md shows progress",
+       "name": "state file",
+       "status": "pass"
+      },
+      {
+       "detail": "no inception/**/requirements*.md",
+       "name": "requirements",
+       "status": "fail"
+      },
+      {
+       "detail": "no question file with [Answer]: tags",
+       "name": "questions answered",
+       "status": "fail"
+      },
+      {
+       "detail": "aidlc-docs/inception/user-stories.md",
+       "name": "design or plan",
+       "status": "pass"
+      },
+      {
+       "detail": "architecture and data model headings found",
+       "name": "design sections",
+       "status": "pass"
+      },
+      {
+       "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+       "name": "stories and acceptance criteria",
+       "status": "fail"
+      },
+      {
+       "detail": "architecture, data-model drawn",
+       "name": "diagrams",
+       "status": "pass"
+      },
+      {
+       "detail": "nothing under construction/ yet",
+       "name": "construction records",
+       "status": "fail"
+      },
+      {
+       "detail": "audit.md found",
+       "name": "audit log",
+       "status": "pass"
+      },
+      {
+       "detail": "starter template lines (<...>) left",
+       "name": "README",
+       "status": "fail"
+      },
+      {
+       "detail": ".gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+       "name": "ignore files",
+       "status": "fail"
+      },
+      {
+       "detail": "docs/api/openapi.json",
+       "name": "API docs",
+       "status": "pass"
+      }
+     ]
+    },
+    "lint": {
+     "status": "fail",
+     "detail": "MegaLinter timed out after 25 minutes",
+     "items": []
+    },
+    "architecture": {
+     "status": "partial",
+     "detail": "5/6 passed; runs: dotnet (api): install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403: [/home/runner/work/gh-action-checker/gh-actio",
+     "items": [
+      {
+       "detail": "architecture and data model headings found; architecture, data-model drawn",
+       "name": "architecture document",
+       "status": "pass"
+      },
+      {
+       "detail": "3 part(s) present, with code, named in the design",
+       "name": "parts match the design",
+       "status": "pass"
+      },
+      {
+       "detail": "found: entry points, logic, data",
+       "name": "layers: dotnet (api)",
+       "status": "pass"
+      },
+      {
+       "detail": "docs/api/openapi.json",
+       "name": "API docs",
+       "status": "pass"
+      },
+      {
+       "detail": "install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403:  [/home/runner/work/gh-action-checker/gh-actio",
+       "name": "runs: dotnet (api)",
+       "status": "fail"
+      },
+      {
+       "detail": "builds (`npx ng build`)",
+       "name": "runs: angular (web)",
+       "status": "pass"
+      }
+     ]
+    },
+    "test": {
+     "status": "partial",
+     "detail": "1/3 part(s) passed, 1 passed, 0 failed, 0 skipped, no coverage report",
+     "items": [
+      {
+       "detail": "install failed: `dotnet restore` (exit 1)",
+       "name": "dotnet (api)",
+       "path": "api",
+       "seconds": 8,
+       "stack": "dotnet",
+       "status": "fail",
+       "step": "install"
+      },
+      {
+       "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
+       "counts": "1 passed, 0 failed, 0 skipped",
+       "coverage": null,
+       "detail": "1 passed, 0 failed, 0 skipped, 33s",
+       "exit": 0,
+       "failed": 0,
+       "name": "angular (web)",
+       "passed": 1,
+       "path": "web",
+       "seconds": 33,
+       "skipped": 0,
+       "stack": "angular",
+       "status": "pass",
+       "step": "test"
+      },
+      {
+       "command": "npx playwright test",
+       "counts": "",
+       "coverage": null,
+       "detail": "`npx playwright test` exit 1; test count not read, 51s",
+       "exit": 1,
+       "failed": null,
+       "name": "playwright (e2e)",
+       "passed": null,
+       "path": "e2e",
+       "seconds": 51,
+       "skipped": null,
+       "stack": "playwright",
+       "status": "fail",
+       "step": "test"
+      }
+     ]
+    },
+    "security": {
+     "status": "partial",
+     "detail": "found by trivy; clean: gitleaks, semgrep",
+     "items": [
+      {
+       "detail": "no secrets in the whole git history",
+       "name": "gitleaks",
+       "status": "pass"
+      },
+      {
+       "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+       "name": "trivy",
+       "status": "fail"
+      },
+      {
+       "detail": "no risky code patterns",
+       "name": "semgrep",
+       "status": "pass"
+      }
+     ]
+    },
+    "docker": {
+     "status": "na",
+     "detail": "not dockerized (runs without Docker)",
+     "items": []
+    },
+    "quality": {
+     "status": "partial",
+     "detail": "complexity: 1 function(s) above complexity 15 (allowed 5); worst: DbSeeder::SeedFleetAsync; duplication: 16.4% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 4 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)",
+     "items": []
+    },
+    "sonar": {
+     "status": "na",
+     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)",
+     "items": []
+    }
+   },
+   "quality_parts": {
+    "complexity": {
+     "status": "pass",
+     "detail": "1 function(s) above complexity 15 (allowed 5); worst: DbSeeder::SeedFleetAsync"
+    },
+    "duplication": {
+     "status": "fail",
+     "detail": "16.4% duplicated lines (allowed 5%)"
+    },
+    "codeql-csharp": {
+     "status": "pass",
+     "detail": "0 error(s), 4 warning(s), 0 note(s)"
+    },
+    "codeql-javascript-typescript": {
+     "status": "pass",
+     "detail": "0 error(s), 0 warning(s), 0 note(s)"
+    }
+   }
+  },
+  {
    "id": "hr--fuad-hasan-bs0848",
    "name": "Fuad Hasan (BS0848)",
    "project": "project-3",
@@ -2933,11 +3284,19 @@
     },
     {
      "key": "quality",
-     "status": "partial",
-     "share": 0.5,
-     "earned": 5.0,
+     "status": "fail",
+     "share": 0.0,
+     "earned": 0.0,
      "marks": 10.0,
-     "detail": "complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync; duplication: 23.2% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 8 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
+     "detail": "complexity: 7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync; duplication: 23.2% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 8 warning(s), 0 note(s); 0 error(s), 0 warning(s), 0 note(s)"
     },
     {
      "key": "docker",
@@ -2946,14 +3305,6 @@
      "earned": 5.0,
      "marks": 5.0,
      "detail": "dockerized: docker-compose.yml is valid and builds"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
     }
    ],
    "checks": {
@@ -3289,353 +3640,6 @@
     "codeql-csharp": {
      "status": "pass",
      "detail": "0 error(s), 8 warning(s), 0 note(s)"
-    },
-    "codeql-javascript-typescript": {
-     "status": "pass",
-     "detail": "0 error(s), 0 warning(s), 0 note(s)"
-    }
-   }
-  },
-  {
-   "id": "hr--mahmudul-amin-bs1323",
-   "name": "Mahmudul Amin (BS1323)",
-   "project": "project-3",
-   "level": "",
-   "track": "code",
-   "stacks": [
-    {
-     "stack": "dotnet",
-     "path": "api"
-    },
-    {
-     "stack": "angular",
-     "path": "web"
-    },
-    {
-     "stack": "playwright",
-     "path": "e2e"
-    }
-   ],
-   "repo": "mahmudul-bs23/RMGHRModule",
-   "commit": "4322a02",
-   "branch": "main",
-   "folder": "",
-   "passed": false,
-   "needs": [
-    "60% of the marks"
-   ],
-   "should": [
-    "AI-DLC and docs",
-    "BMAD",
-    "Lint",
-    "Architecture and implementation",
-    "Unit tests"
-   ],
-   "earned": 42.12,
-   "total": 100.0,
-   "percent": 42.1,
-   "band": "Needs work",
-   "marks": [
-    {
-     "key": "aidlc",
-     "status": "partial",
-     "share": 0.3636,
-     "earned": 5.45,
-     "marks": 15.0,
-     "detail": "AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; README: starter template lines (<...>) left; ignore files: .gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills"
-    },
-    {
-     "key": "bmad",
-     "status": "fail",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder)"
-    },
-    {
-     "key": "lint",
-     "status": "fail",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 10.0,
-     "detail": "MegaLinter timed out after 25 minutes"
-    },
-    {
-     "key": "architecture",
-     "status": "partial",
-     "share": 0.8333,
-     "earned": 12.5,
-     "marks": 15.0,
-     "detail": "5/6 passed; runs: dotnet (api): install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403: [/home/runner/work/gh-action-checker/gh-actio"
-    },
-    {
-     "key": "test",
-     "status": "partial",
-     "share": 0.3333,
-     "earned": 6.67,
-     "marks": 20.0,
-     "detail": "1/3 part(s) passed, 1 passed, 0 failed, 0 skipped, no coverage report"
-    },
-    {
-     "key": "secrets",
-     "status": "pass",
-     "share": 1.0,
-     "earned": 5.0,
-     "marks": 5.0,
-     "detail": "no secrets in the whole git history"
-    },
-    {
-     "key": "vulnerabilities",
-     "status": "partial",
-     "share": 0.5,
-     "earned": 5.0,
-     "marks": 10.0,
-     "detail": "trivy: found fixable HIGH,CRITICAL dependency and config issues"
-    },
-    {
-     "key": "quality",
-     "status": "partial",
-     "share": 0.75,
-     "earned": 7.5,
-     "marks": 10.0,
-     "detail": "complexity: 1 function(s) above complexity 15 (allowed 5); worst: DbSeeder::SeedFleetAsync; duplication: 16.4% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 4 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)"
-    },
-    {
-     "key": "docker",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "not dockerized (runs without Docker)"
-    },
-    {
-     "key": "sonar",
-     "status": "na",
-     "share": 0.0,
-     "earned": 0.0,
-     "marks": 5.0,
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
-    }
-   ],
-   "checks": {
-    "aidlc": {
-     "status": "fail",
-     "detail": "7/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; README: starter template lines (<...>) left; ignore files: .gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
-     "items": [
-      {
-       "detail": "aidlc-docs/ found",
-       "name": "aidlc-docs folder",
-       "status": "pass"
-      },
-      {
-       "detail": "missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
-       "name": "AI-DLC files",
-       "status": "fail"
-      },
-      {
-       "detail": "BMAD not installed (no _bmad or .bmad-core or bmad folder)",
-       "name": "BMAD",
-       "status": "fail"
-      },
-      {
-       "detail": "aidlc-state.md shows progress",
-       "name": "state file",
-       "status": "pass"
-      },
-      {
-       "detail": "no inception/**/requirements*.md",
-       "name": "requirements",
-       "status": "fail"
-      },
-      {
-       "detail": "no question file with [Answer]: tags",
-       "name": "questions answered",
-       "status": "fail"
-      },
-      {
-       "detail": "aidlc-docs/inception/user-stories.md",
-       "name": "design or plan",
-       "status": "pass"
-      },
-      {
-       "detail": "architecture and data model headings found",
-       "name": "design sections",
-       "status": "pass"
-      },
-      {
-       "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
-       "name": "stories and acceptance criteria",
-       "status": "fail"
-      },
-      {
-       "detail": "architecture, data-model drawn",
-       "name": "diagrams",
-       "status": "pass"
-      },
-      {
-       "detail": "nothing under construction/ yet",
-       "name": "construction records",
-       "status": "fail"
-      },
-      {
-       "detail": "audit.md found",
-       "name": "audit log",
-       "status": "pass"
-      },
-      {
-       "detail": "starter template lines (<...>) left",
-       "name": "README",
-       "status": "fail"
-      },
-      {
-       "detail": ".gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
-       "name": "ignore files",
-       "status": "fail"
-      },
-      {
-       "detail": "docs/api/openapi.json",
-       "name": "API docs",
-       "status": "pass"
-      }
-     ]
-    },
-    "lint": {
-     "status": "fail",
-     "detail": "MegaLinter timed out after 25 minutes",
-     "items": []
-    },
-    "architecture": {
-     "status": "partial",
-     "detail": "5/6 passed; runs: dotnet (api): install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403: [/home/runner/work/gh-action-checker/gh-actio",
-     "items": [
-      {
-       "detail": "architecture and data model headings found; architecture, data-model drawn",
-       "name": "architecture document",
-       "status": "pass"
-      },
-      {
-       "detail": "3 part(s) present, with code, named in the design",
-       "name": "parts match the design",
-       "status": "pass"
-      },
-      {
-       "detail": "found: entry points, logic, data",
-       "name": "layers: dotnet (api)",
-       "status": "pass"
-      },
-      {
-       "detail": "docs/api/openapi.json",
-       "name": "API docs",
-       "status": "pass"
-      },
-      {
-       "detail": "install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403:  [/home/runner/work/gh-action-checker/gh-actio",
-       "name": "runs: dotnet (api)",
-       "status": "fail"
-      },
-      {
-       "detail": "builds (`npx ng build`)",
-       "name": "runs: angular (web)",
-       "status": "pass"
-      }
-     ]
-    },
-    "test": {
-     "status": "partial",
-     "detail": "1/3 part(s) passed, 1 passed, 0 failed, 0 skipped, no coverage report",
-     "items": [
-      {
-       "detail": "install failed: `dotnet restore` (exit 1)",
-       "name": "dotnet (api)",
-       "path": "api",
-       "seconds": 8,
-       "stack": "dotnet",
-       "status": "fail",
-       "step": "install"
-      },
-      {
-       "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
-       "counts": "1 passed, 0 failed, 0 skipped",
-       "coverage": null,
-       "detail": "1 passed, 0 failed, 0 skipped, 33s",
-       "exit": 0,
-       "failed": 0,
-       "name": "angular (web)",
-       "passed": 1,
-       "path": "web",
-       "seconds": 33,
-       "skipped": 0,
-       "stack": "angular",
-       "status": "pass",
-       "step": "test"
-      },
-      {
-       "command": "npx playwright test",
-       "counts": "",
-       "coverage": null,
-       "detail": "`npx playwright test` exit 1; test count not read, 51s",
-       "exit": 1,
-       "failed": null,
-       "name": "playwright (e2e)",
-       "passed": null,
-       "path": "e2e",
-       "seconds": 51,
-       "skipped": null,
-       "stack": "playwright",
-       "status": "fail",
-       "step": "test"
-      }
-     ]
-    },
-    "security": {
-     "status": "partial",
-     "detail": "found by trivy; clean: gitleaks, semgrep",
-     "items": [
-      {
-       "detail": "no secrets in the whole git history",
-       "name": "gitleaks",
-       "status": "pass"
-      },
-      {
-       "detail": "found fixable HIGH,CRITICAL dependency and config issues",
-       "name": "trivy",
-       "status": "fail"
-      },
-      {
-       "detail": "no risky code patterns",
-       "name": "semgrep",
-       "status": "pass"
-      }
-     ]
-    },
-    "docker": {
-     "status": "na",
-     "detail": "not dockerized (runs without Docker)",
-     "items": []
-    },
-    "quality": {
-     "status": "partial",
-     "detail": "complexity: 1 function(s) above complexity 15 (allowed 5); worst: DbSeeder::SeedFleetAsync; duplication: 16.4% duplicated lines (allowed 5%); codeql-csharp: 0 error(s), 4 warning(s), 0 note(s); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)",
-     "items": []
-    },
-    "sonar": {
-     "status": "na",
-     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)",
-     "items": []
-    }
-   },
-   "quality_parts": {
-    "complexity": {
-     "status": "pass",
-     "detail": "1 function(s) above complexity 15 (allowed 5); worst: DbSeeder::SeedFleetAsync"
-    },
-    "duplication": {
-     "status": "fail",
-     "detail": "16.4% duplicated lines (allowed 5%)"
-    },
-    "codeql-csharp": {
-     "status": "pass",
-     "detail": "0 error(s), 4 warning(s), 0 note(s)"
     },
     "codeql-javascript-typescript": {
      "status": "pass",

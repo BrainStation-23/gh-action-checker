@@ -1,5 +1,5 @@
 {
- "asked": "6d34274a446fbac1e451e6cdffe9ea550b37950d879c36c4330a7eaddd258558",
+ "asked": "71d37e34364a2790177f57d6efe3cb1478c4086eddb3d408e41fb6c42922849d",
  "checks": {
   "aidlc": {
    "commit": "8d485c0",
@@ -108,7 +108,7 @@
      "status": "pass"
     },
     {
-     "detail": "3 service(s) up; answers on :4200/, :5080/",
+     "detail": "3 service(s) up; answers on :4200/, :5080/health",
      "name": "runs: docker-compose.yml",
      "status": "pass"
     }
@@ -117,7 +117,7 @@
   },
   "codeql-csharp": {
    "commit": "8d485c0",
-   "detail": "3 error(s), 97 warning(s), 199 note(s)",
+   "detail": "3 error(s), 97 warning(s), 199 note(s); errors in 3 of 192 file(s), 1.6% (allowed 5%)",
    "items": [
     {
      "count": 2,
@@ -128,7 +128,7 @@
       "src/Modules/Erp.Crm.Application/CrmPolicies.cs:72"
      ],
      "rule": "cs/loss-of-precision",
-     "status": "fail"
+     "status": "warn"
     },
     {
      "count": 1,
@@ -138,7 +138,7 @@
       "src/Erp.Infrastructure/Persistence/DbSeeder.PlatformExtras.cs:200"
      ],
      "rule": "cs/coalesce-of-identical-expressions",
-     "status": "fail"
+     "status": "warn"
     },
     {
      "count": 28,
@@ -188,10 +188,10 @@
      "name": "Missing Dispose call on local IDisposable",
      "places": [
       "src/Erp.Api/OpenIddictServerPipeline.cs:334",
-      "tests/Erp.ApiTests/ApiTestFixture.cs:171",
-      "tests/Erp.ApiTests/ApiTestFixture.cs:293",
-      "tests/Erp.ApiTests/CoreSmokeTests.cs:41",
-      "tests/Erp.ApiTests/CoreSmokeTests.cs:48"
+      "tests/Erp.ApiTests/AbpIntegrationTests.cs:64",
+      "tests/Erp.ApiTests/AbpIntegrationTests.cs:74",
+      "tests/Erp.ApiTests/AbpIntegrationTests.cs:112",
+      "tests/Erp.ApiTests/ApiTestFixture.cs:171"
      ],
      "rule": "cs/local-not-disposed",
      "status": "warn"
@@ -393,11 +393,11 @@
      "status": "warn"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   },
   "codeql-javascript-typescript": {
    "commit": "8d485c0",
-   "detail": "1 error(s), 8 warning(s), 0 note(s)",
+   "detail": "1 error(s), 8 warning(s), 0 note(s); errors in 1 of 87 file(s), 1.1% (allowed 5%)",
    "items": [
     {
      "count": 1,
@@ -407,7 +407,7 @@
       "web/src/app/admin-section.component.ts:6777"
      ],
      "rule": "js/clear-text-storage-of-sensitive-data",
-     "status": "fail"
+     "status": "warn"
     },
     {
      "count": 8,
@@ -424,7 +424,7 @@
      "status": "warn"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   },
   "complexity": {
    "commit": "8d485c0",
@@ -682,13 +682,13 @@
      "command": "dotnet test --collect:\"XPlat Code Coverage\"",
      "counts": "",
      "coverage": null,
-     "detail": "no test was counted; test count not read, 10s",
+     "detail": "no test was counted; test count not read, 12s",
      "exit": 0,
      "failed": null,
      "name": "dotnet (src/Erp.Api)",
      "passed": null,
      "path": "src/Erp.Api",
-     "seconds": 10,
+     "seconds": 12,
      "skipped": null,
      "stack": "dotnet",
      "status": "fail",
@@ -714,13 +714,13 @@
      "command": "npx playwright test",
      "counts": "18 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "18 passed, 0 failed, 0 skipped, 57s; with the project's .env and services",
+     "detail": "18 passed, 0 failed, 0 skipped, 62s; with the project's .env and services",
      "exit": 0,
      "failed": 0,
      "name": "playwright (e2e)",
      "passed": 18,
      "path": "e2e",
-     "seconds": 57,
+     "seconds": 62,
      "skipped": 0,
      "stack": "playwright",
      "status": "pass",
@@ -730,7 +730,7 @@
    "status": "partial"
   }
  },
- "fingerprint": "3a6f651f4e0ff1ac5c0048433d87be4f6e2ec9c2c9b11bab91b90bee7ad88e30",
+ "fingerprint": "5b47770e0f26425f16082f889cbf506d48a22eb7a51c2bd5b70be5a3210faf16",
  "head": "8d485c0f74f18c6c7cbd1b6db30b030c6fad7118",
  "lock": "2026-12-23T15:35:00+06:00 fuadwasi/ERP_net_23@feature/crm-quotations-module",
  "recheck": "quality",

@@ -1,5 +1,5 @@
 {
- "asked": "0929b4447d1dfe52a6abe2afb01afb74a5ea9d688af33d46bc8793917c596d03",
+ "asked": "0b392c96efb79fa48848ef69ce932477ba6fea98335fba18a95839acaeb8fa0a",
  "checks": {
   "aidlc": {
    "commit": "67bf5ad",
@@ -260,13 +260,13 @@
      "command": "npm test -- --coverage",
      "counts": "50 passed, 0 failed, 0 skipped",
      "coverage": 35.4,
-     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 22s",
+     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 15s",
      "exit": 0,
      "failed": 0,
      "name": "node (api)",
      "passed": 50,
      "path": "api",
-     "seconds": 22,
+     "seconds": 15,
      "skipped": 0,
      "stack": "node",
      "status": "pass",
@@ -292,13 +292,13 @@
      "command": "npx playwright test",
      "counts": "5 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "5 passed, 0 failed, 0 skipped, 16s; with the project's .env and services",
+     "detail": "5 passed, 0 failed, 0 skipped, 14s; with the project's .env and services",
      "exit": 0,
      "failed": 0,
      "name": "playwright (e2e)",
      "passed": 5,
      "path": "e2e",
-     "seconds": 16,
+     "seconds": 14,
      "skipped": 0,
      "stack": "playwright",
      "status": "pass",
@@ -308,7 +308,7 @@
    "status": "partial"
   }
  },
- "fingerprint": "89cf024bc115e119dd1c8becfb16aee678cff21771180152345f6969ed1ec4e8",
+ "fingerprint": "516d08b8e88dab3ba331b184104eedb55abda9674b3e62fe1985b2d94ca264db",
  "head": "67bf5ad39c0a2f8f052f0e9801a44a822b93042a",
  "lock": "2026-12-23T15:35:00+06:00 mafiulululu/acme-leave-management@feature/week-2-crm",
  "recheck": "quality",

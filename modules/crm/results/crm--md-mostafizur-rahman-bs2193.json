@@ -1,5 +1,5 @@
 {
- "asked": "d4102ca51935b0b7cda8329441ff7676a23ceaa4e4e72416296aa0a17d3c43af",
+ "asked": "87dbc8c22aef7fe71b5f3f9021cfa3d42ff83d0aa2e5310e1f9e92c4b46d73fe",
  "checks": {
   "aidlc": {
    "commit": "2d08d80",
@@ -251,13 +251,13 @@
      "command": "make test",
      "counts": "237 passed, 0 failed, 0 skipped",
      "coverage": 100.0,
-     "detail": "237 passed, 0 failed, 0 skipped, coverage 100.0%, 19s",
+     "detail": "237 passed, 0 failed, 0 skipped, coverage 100.0%, 30s",
      "exit": 0,
      "failed": 0,
      "name": "node, react, playwright (Makefile)",
      "passed": 237,
      "path": ".",
-     "seconds": 19,
+     "seconds": 30,
      "skipped": 0,
      "stack": "node, react, playwright",
      "status": "pass",
@@ -267,7 +267,7 @@
    "status": "pass"
   }
  },
- "fingerprint": "7a0343e368e00a16850a679456216f2bb043b5af7d7a1ccbca3a930c3254689b",
+ "fingerprint": "3b9728b534bd1e7eb838c64ae7d94e58babe096e5be1846b2da5a1645d3be040",
  "head": "2d08d80adba793ea1fb5f629ffeb61819a53a730",
  "lock": "2026-12-23T15:35:00+06:00 mostafiz2025/leave-management-system@feature/crm-leads-pipeline",
  "recheck": "quality",
