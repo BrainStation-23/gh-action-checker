@@ -117,13 +117,314 @@
   },
   "codeql-csharp": {
    "commit": "8d485c0",
-   "detail": "0 error(s), 718 warning(s), 0 note(s)",
-   "status": "pass"
+   "detail": "3 error(s), 97 warning(s), 199 note(s)",
+   "items": [
+    {
+     "count": 2,
+     "level": "error",
+     "name": "Possible loss of precision",
+     "places": [
+      "src/Erp.Application.Contracts/Policies.cs:382",
+      "src/Modules/Erp.Crm.Application/CrmPolicies.cs:72"
+     ],
+     "rule": "cs/loss-of-precision",
+     "status": "fail"
+    },
+    {
+     "count": 1,
+     "level": "error",
+     "name": "Useless ?? expression",
+     "places": [
+      "src/Erp.Infrastructure/Persistence/DbSeeder.PlatformExtras.cs:200"
+     ],
+     "rule": "cs/coalesce-of-identical-expressions",
+     "status": "fail"
+    },
+    {
+     "count": 28,
+     "level": "warning",
+     "name": "Useless assignment to local variable",
+     "places": [
+      "src/Erp.Api/EndpointsPlatformAdmin.cs:195",
+      "src/Erp.Application/EmployeeProfileService.cs:40",
+      "src/Erp.Application/EmployeeProfileService.cs:288",
+      "src/Modules/Erp.Crm.Application/CrmDemoDataSeeder.cs:309",
+      "src/Modules/Erp.Crm.Application/CrmDemoDataSeeder.cs:613"
+     ],
+     "rule": "cs/useless-assignment-to-local",
+     "status": "warn"
+    },
+    {
+     "count": 27,
+     "level": "warning",
+     "name": "Dereferenced variable may be null",
+     "places": [
+      "src/Erp.Infrastructure/Persistence/PlatformAdminRepositories.cs:56",
+      "src/Erp.Infrastructure/Persistence/PlatformAdminRepositories.cs:57",
+      "src/Modules/Erp.Audit.Infrastructure/Persistence/AuditRepositories.cs:14",
+      "src/Modules/Erp.Audit.Infrastructure/Persistence/AuditRepositories.cs:23",
+      "src/Modules/Erp.Audit.Infrastructure/Persistence/AuditRepositories.cs:25"
+     ],
+     "rule": "cs/dereferenced-value-may-be-null",
+     "status": "warn"
+    },
+    {
+     "count": 20,
+     "level": "warning",
+     "name": "Useless upcast",
+     "places": [
+      "src/Erp.Api/ApiDefinitionBuilder.cs:151",
+      "src/Erp.Api/ApiDefinitionBuilder.cs:161",
+      "src/Erp.Api/ApiDefinitionBuilder.cs:177",
+      "src/Erp.Api/ApiDefinitionBuilder.cs:187",
+      "src/Erp.Api/EndpointsAbp.cs:41"
+     ],
+     "rule": "cs/useless-upcast",
+     "status": "warn"
+    },
+    {
+     "count": 15,
+     "level": "warning",
+     "name": "Missing Dispose call on local IDisposable",
+     "places": [
+      "src/Erp.Api/OpenIddictServerPipeline.cs:334",
+      "tests/Erp.ApiTests/ApiTestFixture.cs:171",
+      "tests/Erp.ApiTests/ApiTestFixture.cs:293",
+      "tests/Erp.ApiTests/CoreSmokeTests.cs:41",
+      "tests/Erp.ApiTests/CoreSmokeTests.cs:48"
+     ],
+     "rule": "cs/local-not-disposed",
+     "status": "warn"
+    },
+    {
+     "count": 3,
+     "level": "warning",
+     "name": "Misleading indentation",
+     "places": [
+      "src/Modules/Erp.Crm.Application/CrmService.References.cs:135",
+      "src/Modules/Erp.Crm.Application/CrmService.References.cs:186",
+      "src/Modules/Erp.Operations.Infrastructure/ImportExportAndQueueServices.cs:57"
+     ],
+     "rule": "cs/misleading-indentation",
+     "status": "warn"
+    },
+    {
+     "count": 3,
+     "level": "warning",
+     "name": "Cast to same type",
+     "places": [
+      "src/Modules/Erp.Crm.Application/CrmService.Dashboard.cs:82",
+      "src/Modules/Erp.Crm.Application/CrmService.Dashboard.cs:85",
+      "src/Modules/Erp.Crm.Application/CrmService.Dashboard.cs:88"
+     ],
+     "rule": "cs/useless-cast-to-self",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "warning",
+     "name": "Constant condition",
+     "places": [
+      "src/Erp.Infrastructure/Persistence/DbSeeder.PlatformExtras.cs:161"
+     ],
+     "rule": "cs/constant-condition",
+     "status": "warn"
+    },
+    {
+     "count": 91,
+     "level": "note",
+     "name": "Call to 'System.IO.Path.Combine' may silently drop its earlier arguments",
+     "places": [
+      "src/Erp.Infrastructure/Persistence/ErpModelConfiguration.cs:52",
+      "src/Erp.Infrastructure/Services/PlatformInfrastructureServices.cs:20",
+      "src/Erp.Infrastructure/Services/PlatformInfrastructureServices.cs:28",
+      "src/Modules/Erp.Documents.Infrastructure/LocalDocumentStorage.cs:25",
+      "src/Modules/Erp.Documents.Infrastructure/LocalDocumentStorage.cs:26"
+     ],
+     "rule": "cs/path-combine",
+     "status": "warn"
+    },
+    {
+     "count": 42,
+     "level": "note",
+     "name": "Generic catch clause",
+     "places": [
+      "src/Erp.Api/ApiSupport.cs:161",
+      "src/Erp.Api/ApiSupport.cs:193",
+      "src/Erp.Api/ApiSupport.cs:222",
+      "src/Erp.Api/ApiSupport.cs:116",
+      "src/Erp.Api/OpenIddictServerPipeline.cs:254"
+     ],
+     "rule": "cs/catch-of-all-exceptions",
+     "status": "warn"
+    },
+    {
+     "count": 16,
+     "level": "note",
+     "name": "Missed opportunity to use Select",
+     "places": [
+      "src/Erp.Api/QueryPagingMiddleware.cs:108",
+      "src/Erp.Application.Contracts/Policies.cs:154",
+      "src/Erp.Application.Contracts/Policies.cs:174",
+      "src/Erp.Application.Contracts/Policies.cs:182",
+      "src/Erp.Application.Contracts/Policies.cs:337"
+     ],
+     "rule": "cs/linq/missed-select",
+     "status": "warn"
+    },
+    {
+     "count": 16,
+     "level": "note",
+     "name": "Missed opportunity to use Where",
+     "places": [
+      "src/Erp.Api/QueryPagingMiddleware.cs:153",
+      "src/Erp.Infrastructure/Persistence/DbSeeder.Crm.cs:85",
+      "src/Erp.Infrastructure/Persistence/ErpModelConfiguration.cs:76",
+      "src/Modules/Erp.Authorization.Application/AuthorizationService.cs:173",
+      "src/Modules/Erp.Crm.Application/CrmService.Acceptance.cs:77"
+     ],
+     "rule": "cs/linq/missed-where",
+     "status": "warn"
+    },
+    {
+     "count": 13,
+     "level": "note",
+     "name": "Poor error handling: empty catch block",
+     "places": [
+      "src/Erp.Api/ApiSupport.cs:193",
+      "src/Erp.Api/EndpointsOpenIddict.cs:137",
+      "src/Erp.Api/EndpointsCore.cs:248",
+      "src/Erp.Infrastructure/Persistence/ErpModelConfiguration.cs:60",
+      "src/Erp.Infrastructure/Services/PlatformInfrastructureServices.cs:93"
+     ],
+     "rule": "cs/empty-catch-block",
+     "status": "warn"
+    },
+    {
+     "count": 6,
+     "level": "note",
+     "name": "Complex condition",
+     "places": [
+      "src/Erp.Application/EmployeeProfileService.cs:80",
+      "src/Erp.Application.Contracts/Policies.cs:313",
+      "src/Modules/Erp.Authorization.Application/AuthorizationService.cs:124",
+      "src/Modules/Erp.Authorization.Application/AuthorizationService.cs:138",
+      "src/Modules/Erp.Crm.Infrastructure/Persistence/CrmRepositories.cs:23"
+     ],
+     "rule": "cs/complex-condition",
+     "status": "warn"
+    },
+    {
+     "count": 5,
+     "level": "note",
+     "name": "Unnecessarily complex Boolean expression",
+     "places": [
+      "src/Erp.Infrastructure/Persistence/DbSeeder.PlatformExtras.cs:306",
+      "src/Modules/Erp.Crm.Infrastructure/CrmImportHandlers.cs:106",
+      "src/Modules/Erp.Crm.Infrastructure/CrmImportHandlers.cs:147",
+      "src/Modules/Erp.Crm.Infrastructure/CrmImportHandlers.cs:202",
+      "src/Modules/Erp.Crm.Infrastructure/CrmImportHandlers.cs:266"
+     ],
+     "rule": "cs/simplifiable-boolean-expression",
+     "status": "warn"
+    },
+    {
+     "count": 4,
+     "level": "note",
+     "name": "Nested 'if' statements can be combined",
+     "places": [
+      "src/Modules/Erp.Configuration.Application/ConfigurationAndSecretsService.cs:54",
+      "src/Modules/Erp.Crm.Application/CrmService.References.cs:267",
+      "src/Modules/Erp.Crm.Infrastructure/CrmImportHandlers.cs:227",
+      "tests/Erp.ArchitectureTests/ArchitectureTests.cs:133"
+     ],
+     "rule": "cs/nested-if-statements",
+     "status": "warn"
+    },
+    {
+     "count": 2,
+     "level": "note",
+     "name": "Missed ternary opportunity",
+     "places": [
+      "src/Modules/Erp.Communication.Application/CommunicationService.cs:177",
+      "src/Modules/Erp.Communication.Infrastructure/EmailInfrastructure.cs:278"
+     ],
+     "rule": "cs/missed-ternary-operator",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Block with too many statements",
+     "places": [
+      "src/Modules/Erp.Crm.Application/CrmDemoDataSeeder.cs:605"
+     ],
+     "rule": "cs/complex-block",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Missed 'using' opportunity",
+     "places": [
+      "tests/Erp.ApiTests/EmailLegalLocalizationApiTests.cs:472"
+     ],
+     "rule": "cs/missed-using-statement",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Static field written by instance method",
+     "places": [
+      "src/Modules/Erp.Localization.Infrastructure/QuestPdfRenderer.cs:27"
+     ],
+     "rule": "cs/static-field-written-by-instance",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "String concatenation in loop",
+     "places": [
+      "src/Modules/Erp.Operations.Infrastructure/ImportExportAndQueueServices.cs:117"
+     ],
+     "rule": "cs/string-concatenation-in-loop",
+     "status": "warn"
+    }
+   ],
+   "status": "fail"
   },
   "codeql-javascript-typescript": {
    "commit": "8d485c0",
-   "detail": "0 error(s), 9 warning(s), 0 note(s)",
-   "status": "pass"
+   "detail": "1 error(s), 8 warning(s), 0 note(s)",
+   "items": [
+    {
+     "count": 1,
+     "level": "error",
+     "name": "Clear text storage of sensitive information",
+     "places": [
+      "web/src/app/admin-section.component.ts:6777"
+     ],
+     "rule": "js/clear-text-storage-of-sensitive-data",
+     "status": "fail"
+    },
+    {
+     "count": 8,
+     "level": "warning",
+     "name": "Superfluous trailing arguments",
+     "places": [
+      "web/src/app/behavior.spec.ts:425",
+      "web/src/app/behavior.spec.ts:428",
+      "web/src/app/crm/crm.spec.ts:261",
+      "web/src/app/crm/crm.spec.ts:266",
+      "web/src/app/crm/crm.spec.ts:271"
+     ],
+     "rule": "js/superfluous-trailing-arguments",
+     "status": "warn"
+    }
+   ],
+   "status": "fail"
   },
   "complexity": {
    "commit": "8d485c0",
@@ -432,6 +733,6 @@
  "fingerprint": "3a6f651f4e0ff1ac5c0048433d87be4f6e2ec9c2c9b11bab91b90bee7ad88e30",
  "head": "8d485c0f74f18c6c7cbd1b6db30b030c6fad7118",
  "lock": "2026-12-23T15:35:00+06:00 fuadwasi/ERP_net_23@feature/crm-quotations-module",
- "recheck": "",
+ "recheck": "quality",
  "sources": {}
 }

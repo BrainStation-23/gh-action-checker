@@ -118,6 +118,20 @@
   "codeql-javascript-typescript": {
    "commit": "b47543c",
    "detail": "0 error(s), 3 warning(s), 0 note(s)",
+   "items": [
+    {
+     "count": 3,
+     "level": "warning",
+     "name": "Missing rate limiting",
+     "places": [
+      "api/src/routes/auth.ts:23",
+      "api/src/routes/auth.ts:52",
+      "api/src/routes/leads.ts:119"
+     ],
+     "rule": "js/missing-rate-limiting",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "complexity": {
@@ -269,6 +283,6 @@
  "fingerprint": "f1d76308080795f0930cea17350efaa3f5565db0b99a393f65a76b41671d71e3",
  "head": "b47543ca36ae059a0be1273f3daefa28ed5a11fa",
  "lock": "2026-12-23T15:35:00+06:00 SeFatAhMed1848/acme-blooms-crm@main",
- "recheck": "",
+ "recheck": "quality",
  "sources": {}
 }

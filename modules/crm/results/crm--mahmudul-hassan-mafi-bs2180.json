@@ -311,6 +311,6 @@
  "fingerprint": "89cf024bc115e119dd1c8becfb16aee678cff21771180152345f6969ed1ec4e8",
  "head": "67bf5ad39c0a2f8f052f0e9801a44a822b93042a",
  "lock": "2026-12-23T15:35:00+06:00 mafiulululu/acme-leave-management@feature/week-2-crm",
- "recheck": "",
+ "recheck": "quality",
  "sources": {}
 }
