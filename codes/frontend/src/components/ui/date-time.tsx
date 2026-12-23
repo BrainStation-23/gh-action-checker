@@ -66,7 +66,15 @@ function Pane({ label, value, testid, onPick, close }: Omit<Props, 'empty'> & { 
       <div className="when">
         <div className="months one">
           {turn(-1)}
-          <MonthGrid month={month} first={day} last={day} onDay={pick} onFar={pick} />
+          <MonthGrid
+            month={month}
+            first={day}
+            last={day}
+            onDay={pick}
+            onFar={far => {
+              setMonth(monthOf(far))
+            }}
+          />
           {turn(1)}
         </div>
         <Clock

@@ -22,12 +22,14 @@ checked is in `verification.md`. Nothing is committed yet.
 | 13 | Speed: first load, scrolling, a page at rest | RA-23, RA-37 | built; numbers in `verification.md` |
 | 14 | Documents: `DEPLOY.md`, `SECURITY.md`, `docker/.env.example`, this folder | all | built |
 | 15 | Two modules in one repo: `folder:` for the checker, branches and runs apart in the app | RA-41 | built; not seen in a real run |
-| 16 | The CRM list with those who handed in and their branches; the HR module locked | RA-28, RA-41 | built; waits for a push |
+| 16 | The CRM list with those who handed in and their branches; the HR module locked | RA-28, RA-41 | pushed on 23 December; the run was not seen |
 | 17 | Averages for each module and for all | RA-38 | built |
 | 18 | Slider for numbers, icons in every filter | RA-39 | built |
 | 19 | Open lists over every bar; the still end of a page | RA-40 | built |
 | 20 | Last checks | all | see `verification.md` |
-| 21 | Commit and push. The push starts a run: CRM for the first time, HR only where a waiting recheck asks | all | waits for the owner's word |
+| 21 | Commit and push. The push starts a run: CRM for the first time, HR only where a waiting recheck asks | all | done on 23 December |
+| 22 | The rules of every step on the page that breaks the checker down; faults a second reading found | RA-38, RA-39, RA-42 | built |
+| 23 | One pass number for the marks, read live by the app | RA-43 | built |
 
 ## Where each part is
 

@@ -1,7 +1,7 @@
 // The table of learners.
 import { Fragment, ViewTransition, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { isJoined } from '@/lib/joined'
-import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectShort, toneOf, toneOfBand } from '@/lib/results'
+import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectShort, toneOf, toneOfBand, levelsOf } from '@/lib/results'
 import { callout } from '@/lib/callout'
 import { PAGE_ICON } from '@/lib/enums'
 import { homeOf } from '@/lib/host'
@@ -246,7 +246,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
             <tbody ref={body} onKeyDown={keys}>
               {rows.map((learner, index) => (
                 <Fragment key={learner.id}>
-                  {view.group && learner.level !== rows[index - 1]?.level && (
+                  {view.group && levelsOf(module).length > 0 && learner.level !== rows[index - 1]?.level && (
                     <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 5} />
                   )}
                   <ViewTransition update="row" default="none">

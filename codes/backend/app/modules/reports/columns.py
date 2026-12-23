@@ -31,6 +31,8 @@ class Column:
     """Its heading when no word is kept for it: a value of another column."""
     exact: str = ""
     """Where a row keeps the value before it was rounded. An average is made from that one."""
+    once: bool = False
+    """A number of the whole repo. Two projects in one repo have it together, and a total counts it once."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,8 +104,8 @@ def choice(key: str, *, shown: bool = True, facet: bool = True) -> Column:
     return Column(key, ColumnKind.CHOICE, shown=shown, facet=facet)
 
 
-def number(key: str, *, shown: bool = True, total: ColumnTotal = ColumnTotal.SUM) -> Column:
-    return Column(key, ColumnKind.NUMBER, total, shown)
+def number(key: str, *, shown: bool = True, total: ColumnTotal = ColumnTotal.SUM, once: bool = False) -> Column:
+    return Column(key, ColumnKind.NUMBER, total, shown, once=once)
 
 
 def percent(key: str, *, shown: bool = True, exact: str = "") -> Column:

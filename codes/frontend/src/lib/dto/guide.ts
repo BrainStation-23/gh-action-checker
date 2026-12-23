@@ -1,4 +1,5 @@
 import type { Rules } from '@/lib/dto/results'
+import type { Status } from '@/lib/enums.generated'
 
 export interface Stop {
   title: string
@@ -13,6 +14,11 @@ export interface Stop {
   gives: string
   parts: StopPart[]
 }
+/** What a result of a part follows from, or something worth knowing about it. */
+export interface PartRule {
+  key: Status | 'note'
+  text: string
+}
 /** One thing a stop does. Its text may hold {limits} that the checker's settings say. */
 export interface StopPart {
   name: string
@@ -25,6 +31,9 @@ export interface StopPart {
   /** the page of this site that shows it */
   href?: string
   limits: Record<string, number>
+  rules: PartRule[]
+  /** what it looks at one by one */
+  points: { name: string; text: string }[]
   /** the marks of the scored items it decides, alone or with other parts */
   items: Record<string, number>
   /** the marks of all items are added up here */

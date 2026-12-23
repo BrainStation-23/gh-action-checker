@@ -2,6 +2,7 @@
 import type { Category, Guide, GuideModule, Item, Line, RawLine, Rules, Story, Word } from '@/lib/dto'
 import type { Words } from '@/lib/words'
 import type { Block } from '@/lib/files/blocks'
+import { passRule } from '@/lib/results'
 import type { Paper } from '@/lib/files/save'
 import type { Sheet } from '@/lib/files/xlsx'
 
@@ -29,13 +30,12 @@ export interface Kind {
 }
 /** The items under their category, and the sentence that says what passing takes. */
 export function marking(rules: Rules, words: Words): { rule: string; kinds: Kind[] } {
-  const needed = rules.items.filter(item => rules.categories[item.category]?.required).map(item => item.title)
   const kinds = Object.entries(rules.categories).map(([key, category]) => ({
     key,
     category,
     items: rules.items.filter(item => item.category === key),
   }))
-  return { rule: words.t('pass.rule', { list: words.list(needed) }), kinds }
+  return { rule: passRule(rules, words), kinds }
 }
 
 export interface Chosen {

@@ -19,7 +19,7 @@ export const isOpen = ({ low, high }: Bounds) => low === null && high === null
 const within = (value: number, least: number, most: number) => Math.min(most, Math.max(least, value))
 const plain = (value: number) => Number(value.toFixed(2))
 
-export function placeOf(steps: readonly Step[], value: number, end: End): number {
+function placeOf(steps: readonly Step[], value: number, end: End): number {
   const at =
     end === 'low'
       ? steps.findIndex(([from, to]) => (to > from ? value < to : value <= from))

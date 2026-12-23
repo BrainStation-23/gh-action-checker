@@ -63,6 +63,7 @@ names:
 lines:
   # every check
   re-run it: আবার চালান
+  '{n}% of the marks': '{n}% নম্বর'
   're-run it, and open the job log if it repeats': 'আবার চালান; একই হলে জবের লগ খুলুন'
   '{n}/{m} passed': '{m}টির মধ্যে {n}টি পাস'
   'not checked for track {track}': '{track} ট্র্যাকে এটি যাচাই হয় না'

@@ -1,4 +1,5 @@
 // One learner's result, or many, as a document and a workbook.
+import { isJoined } from '@/lib/joined'
 import { categoryOf, isWeighed, lostOf, markOf, meanOf, projectTitle, reasonsOf, statusWord, toFix } from '@/lib/results'
 import { builtKeys, techLook } from '@/lib/tech'
 import type { Learner, Mark, Module } from '@/lib/dto'
@@ -72,7 +73,7 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
             head: [t('part'), t('result'), t('test.passed'), t('test.failed'), t('test.skipped'), t('coverage')],
             widths: [30, 16, 12, 12, 14, 16],
             rows: tests.map(part => [
-              `${part.stack ?? ''} · ${part.path ?? ''}`,
+              isJoined(module) ? (part.name ?? '') : `${part.stack ?? ''} · ${part.path ?? ''}`,
               statusWord(module, part.status),
               count(part.passed),
               count(part.failed),
@@ -113,7 +114,7 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
     const tests = learners.flatMap(learner =>
       testsOf(learner).map(part => [
         learner.name,
-        `${part.stack ?? ''} · ${part.path ?? ''}`,
+        isJoined(module) ? (part.name ?? '') : `${part.stack ?? ''} · ${part.path ?? ''}`,
         statusWord(module, part.status),
         part.passed ?? '',
         part.failed ?? '',
@@ -197,5 +198,6 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
         : []),
     ]
   }
-  return { name: one ? `${one.id.replace(/-{2,}/g, '-')}-report` : `${module.key}-${learners.length}-reports`, title, blocks, sheets }
+  const own = one?.id.replace(/^.*?--/, `${module.key}-`).replace(/-{2,}/g, '-')
+  return { name: own ? `${own}-report` : `${module.key}-${learners.length}-reports`, title, blocks, sheets }
 }

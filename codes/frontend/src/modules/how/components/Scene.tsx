@@ -5,6 +5,7 @@ import { Drive } from '@/modules/how/components/Drive'
 import { Player } from '@/modules/how/components/Player'
 import { StepCard } from '@/modules/how/components/StepCard'
 import { Tags } from '@/modules/how/components/Tags'
+import { marksAt, placeOf } from '@/modules/how/parts'
 import { useTour } from '@/modules/how/tour'
 import { cityOf, spotOf } from '@/lib/city'
 import type { How } from '@/lib/dto'
@@ -12,14 +13,11 @@ import { itemIcon } from '@/lib/results'
 import { warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
 
-/** Every scored item at the stop and the part that decide it; one that several stops decide stands at the last of them. */
+/** Every scored item as a block at the stop and the part that decide it. */
 function builtOf(how: How, order: readonly string[], icon: (key: string) => string): Built[] {
   const most = Math.max(1, ...how.scoring.items.map(item => item.marks))
   const found = how.scoring.items.flatMap(item => {
-    const places = order.flatMap((key, stop) =>
-      (how.stops[key]?.parts ?? []).flatMap((part, at) => (item.key in part.items ? [{ stop, part: at }] : [])),
-    )
-    const place = places.at(-1)
+    const place = placeOf(how, order, item.key)
     return place ? [{ key: item.key, title: item.title, marks: item.marks, share: item.marks / most, icon: icon(item.key), ...place }] : []
   })
   return found.sort((one, two) => one.stop - two.stop || one.part - two.part)
@@ -52,9 +50,7 @@ export function Scene({ how }: { how: How }) {
   const tour = useTour(how, order)
   const built = useMemo(() => builtOf(how, order, key => itemIcon(site, key)), [how, order, site])
   const { plan, marks } = useMemo(() => {
-    const marks = Object.fromEntries(
-      order.map((key, stop) => [key, built.filter(one => one.stop === stop).reduce((sum, one) => sum + one.marks, 0)]),
-    )
+    const marks = marksAt(how, order)
     const jobs = stages.findIndex(stage => stage.length > 1)
     const plan = cityOf({
       before: stages.slice(0, jobs).flat(),
@@ -62,7 +58,7 @@ export function Scene({ how }: { how: How }) {
       after: stages.slice(jobs + 1).flat(),
     })
     return { plan, marks }
-  }, [stages, order, built])
+  }, [stages, order, how])
   const room = plan.rooms.find(one => one.key === tour.open)
   const spot = spotOf(plan.view, room ?? plan.pads[tour.open] ?? plan.plate)
   const press = (event: KeyboardEvent) => {

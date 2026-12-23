@@ -20,6 +20,8 @@ ROUND: Final = (1, 2, 5)
 GROWING: Final = (1, 2, 3, 5, 7)
 CROWDED: Final = 0.6
 """With more than this share of the rows in the first two even steps, the steps grow with the number instead."""
+FEW: Final = 4
+"""So few growing steps are no scale to pick from: the even ones are used."""
 
 
 def counted(kind: ColumnKind, every: Sequence[float], left: Sequence[float]) -> list[Counted]:
@@ -43,7 +45,8 @@ def _steps(kind: ColumnKind, values: Sequence[float]) -> list[Step]:
         return [(value, value) for value in range(int(low), int(high) + 1)]
     even = _even(low, high)
     crowd = sum(value < even[2] for value in values) if len(even) > 2 else 0
-    return list(pairwise(_growing(low, high, whole) if low >= 0 and crowd > CROWDED * len(values) else even))
+    grown = _growing(low, high, whole) if low >= 0 and crowd > CROWDED * len(values) else []
+    return list(pairwise(grown if len(grown) > FEW else even))
 
 
 def _even(low: float, high: float) -> list[float]:

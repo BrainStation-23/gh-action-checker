@@ -33,7 +33,10 @@ function Nobody({ modules }: { modules: Module[] }) {
             <li key={one.id}>
               <Link href={`/learner/${one.id}`}>
                 <Avatar name={one.name} repo={one.repo} />
-                {one.name}
+                <span>
+                  {one.name}
+                  {modules.length > 1 && <small>{module.title}</small>}
+                </span>
               </Link>
             </li>
           )),

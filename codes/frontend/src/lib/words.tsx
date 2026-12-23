@@ -63,7 +63,8 @@ function ifMoment(stamp: string | null, write: (moment: Date) => string): string
   return Number.isNaN(moment.getTime()) ? NONE : write(moment)
 }
 // toFixed rounds the stored float the way the Python scorer does, so 55.15 reads 55.1 in both.
-const tenth = (value: number) => String(Number(value.toFixed(1)))
+/* an exact quarter is a tie, which the scorer rounds to the even digit */
+const tenth = (value: number) => String(Number((value % 1 === 0.25 ? value - 0.05 : value).toFixed(1)))
 
 function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLang: (lang: Lang) => void): Words {
   const locale = LOCALE[lang]
@@ -117,12 +118,9 @@ function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLan
       const text = values.n === 1 ? one : many
       return say(text, values)
     },
-    when: stamp =>
-      ifMoment(stamp, moment => moment.toLocaleString(locale, { day: 'numeric', month: 'short', ...HOURS })),
+    when: stamp => ifMoment(stamp, moment => moment.toLocaleString(locale, { day: 'numeric', month: 'short', ...HOURS })),
     clock: stamp =>
-      ifMoment(utcOf(stamp), moment =>
-        moment.toLocaleString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', ...HOURS }),
-      ),
+      ifMoment(utcOf(stamp), moment => moment.toLocaleString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', ...HOURS })),
     day: (stamp, style) =>
       ifMoment(stamp, moment =>
         moment.toLocaleDateString(

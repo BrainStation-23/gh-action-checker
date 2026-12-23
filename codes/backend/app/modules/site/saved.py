@@ -47,7 +47,7 @@ ROW: Final[Json] = {
 }
 """What a learner's results are filled up with. The id, the name and the marks have to be there."""
 MARK: Final[Json] = {"key": "", "status": Status.MISSING.value, "share": 0, "earned": 0, "marks": 0, "detail": ""}
-MARKING: Final[Json] = {"items": [], "categories": {}, "bands": [], "statuses": {}, "partial": "ratio"}
+MARKING: Final[Json] = {"pass": 0, "items": [], "categories": {}, "bands": [], "statuses": {}, "partial": "ratio"}
 GUIDE: Final[Json] = {"title": "", "lede": "", "path": [], "rules": {}, "links": [], "paper": {}, "modules": [], "docs": {}}
 PAPER: Final[Json] = {"title": "", "lede": "", "instructions": [], "words": []}
 KINDS: Final[Mapping[str, Mapping[str, type]]] = {
@@ -140,6 +140,12 @@ def _row(entry: Json) -> Json:
     return {**row, "name": person(row["name"], row["repo"])}
 
 
+def _judged(row: Json, rules: Json) -> Json:
+    """With the pass decision and the band of the rules as they are now: they change without a new check. The marks stay."""
+    now = scoring.summarize(scoring.saved_marks(row["marks"], rules), rules)
+    return {**row, "passed": now.passed, "needs": now.needs, "should": now.should, "band": now.band}
+
+
 def _marked(scoring: Json) -> Json:
     """Without the lines and bands that lack what every page needs of them."""
 
@@ -184,20 +190,21 @@ class Saved:
         if not data:
             return {}
         known = {row["id"]: row for row in before.get("learners", [])}
-        usual = {
+        rules = scoring.rules(module.scoring)
+        usual: Json = {
             "key": module.key,
             "title": module.title,
             "week": module.week,
             "active": module.active,
             "projects": module.projects,
             "levels": module.levels,
-            "scoring": site_data._rules(scoring.rules(module.scoring)),
+            "scoring": site_data._rules(rules),
             "updated": "",
             "run": "",
         }
         found = {**whole(data, usual), "active": module.active}
         rows = READER.each(path, data["learners"], _row, lambda entry: known.get(_id(entry)))
-        return {**found, "scoring": _marked(whole(found["scoring"], MARKING)), "learners": rows}
+        return {**found, "scoring": _marked(whole(usual["scoring"], MARKING)), "learners": [_judged(row, rules) for row in rows]}
 
     def _guide_of(self, modules: list[Module]) -> Json:
         """A guide that cannot be put together stays as it was, and costs nobody the results."""

@@ -1,7 +1,7 @@
 // The picked learners as shapes over the items: where one reaches further than the other.
 import { Radar, type RadarSeries } from '@/components/charts/Radar'
 import type { Learner, Module } from '@/lib/dto'
-import { markOf, shortName } from '@/lib/results'
+import { markOf, shortName, isWeighed, statusWord } from '@/lib/results'
 import { useWords } from '@/lib/words'
 
 /** More shapes than this hide each other; the table under them has everyone. */
@@ -19,7 +19,11 @@ export function CompareRadar({ module, learners }: { module: Module; learners: r
       label: shortName(learner.name, shown),
       hue: `var(--chart-${at + 1})`,
       shares: marks.map(mark => (mark.marks ? mark.earned / mark.marks : 0)),
-      text: (_share, place) => (marks[place] ? t('of', { a: marks[place].earned, b: marks[place].marks }) : ''),
+      text: (_share, place) => {
+        const mark = marks[place]
+        if (!mark) return ''
+        return isWeighed(mark) ? t('of', { a: mark.earned, b: mark.marks }) : statusWord(module, mark.status)
+      },
     }
   })
   return (

@@ -60,18 +60,18 @@ function Row({ line, onPick }: { line: Line; onPick: AveragesProps['onPick'] }) 
 }
 
 /** With every module on screen the switch below decides whether a module's empty places count as 0, in its own line too. */
-function meanIn(module: Module, { key, learners }: Module): { mean: number; people: number } {
-  if (!isJoined(module)) return { mean: meanOf(learners), people: learners.length }
+function meanIn(module: Module, { key, learners }: Module, missing: Missing): { mean: number; people: number } {
+  if (!isJoined(module) || missing === 'out') return { mean: meanOf(learners), people: learners.length }
   const marks = weighed(module.learners.map(learner => markOf(module, learner, key)))
   return { mean: average(marks, mark => mark.share) * 100, people: marks.length }
 }
 
 export function Averages({ module, modules, all, waiting, missing, onMissing, onPick }: AveragesProps) {
   const { t } = useWords()
-  const others = [...modules].filter(one => one.key !== module.key).sort(byWeek)
+  const others = [...modules].filter(one => one.key !== module.key && one.learners.length).sort(byWeek)
   if (!others.length && !waiting.length) return null
   const lineOf = (one: Module): Line => {
-    const { mean, people } = meanIn(module, one)
+    const { mean, people } = meanIn(module, one, missing)
     return { key: one.key, title: one.title, tip: t('average.of', { n: people }), mean, opens: true }
   }
   const together = all ?? { ...module, key: EVERY, title: t('modules.all') }

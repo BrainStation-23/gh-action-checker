@@ -60,7 +60,7 @@ class Grouped:
     table: Table
     rows: list[Row]
     totals: Json
-    """The last line. An average there is of every row, never of the groups' averages."""
+    """The last line. An average there is of every row, never of the groups' averages, and a repo counts once."""
 
 
 def group(table: Table, rows: Sequence[Row], question: Question) -> Grouped:
@@ -83,8 +83,8 @@ def _summed(table: Table, rows: Sequence[Row], question: Question) -> Grouped:
     made: list[Row] = [
         {question.group: value, ROWS: counts[value], **totals(added, boxes[value])} for value in _ordered(table, question.group, counts)
     ]
-    means = totals([column for column in added if column.total is ColumnTotal.MEAN], rows)
-    return Grouped(replace(table, columns=columns), made, {**totals(columns[1:], made), **means})
+    of_rows = totals([column for column in added if column.total is ColumnTotal.MEAN or column.once], rows)
+    return Grouped(replace(table, columns=columns), made, {**totals(columns[1:], made), **of_rows})
 
 
 def _split(table: Table, rows: Sequence[Row], question: Question) -> Grouped:
@@ -103,7 +103,7 @@ def _split(table: Table, rows: Sequence[Row], question: Question) -> Grouped:
         made.append({question.group: value, **cells, TOTAL: _measure(measured, boxes[value])})
     columns = (_by_column(table, question.group), *splits, Column(TOTAL, kind, total, facet=False))
     last = totals(columns[1:], made)
-    if total is ColumnTotal.MEAN:
+    if measured and (total is ColumnTotal.MEAN or measured.once):
         means = {column.key: _measure(measured, whole[name]) for column, name in zip(splits, values, strict=True)}
         last = {key: mean for key, mean in {**means, TOTAL: _measure(measured, rows)}.items() if mean is not None}
     return Grouped(replace(table, columns=columns), made, last)

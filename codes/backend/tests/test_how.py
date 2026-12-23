@@ -1,0 +1,50 @@
+"""The page that tells how a run works: every rule has a result, a number that is in force, and its Bangla."""
+
+from __future__ import annotations
+
+import re
+import unittest
+from typing import Final
+
+import config
+
+from app.contracts import Json
+from app.enums import Status
+from app.modules.site.how import stops_with_parts
+from app.settings import RESOURCES
+from app.support.answers import words
+from app.support.reading import READER
+
+SCORING: Final[Json] = {"items": [{"key": "aidlc", "marks": 15}]}
+HOLE: Final = re.compile(r"\{(\w+)\}")
+
+
+class HowTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.stops = stops_with_parts({}, SCORING, {}, {})
+        self.parts = [part for stop in self.stops.values() for part in stop["parts"]]
+
+    def test_every_rule_is_a_result_or_a_note(self) -> None:
+        self.assertLessEqual({rule["key"] for part in self.parts for rule in part["rules"]}, {*Status, "note"})
+
+    def test_every_number_in_the_words_comes_from_a_setting(self) -> None:
+        known = config.load()[0]
+        for stop in READER.yaml(RESOURCES / "config" / "how.yml")["stops"].values():
+            for part in stop["parts"]:
+                self.assertLessEqual(set(part.get("limits", {}).values()), set(known), part["name"])
+        for part in self.parts:
+            said = [part["text"], *(one["text"] for one in (*part["rules"], *part["points"]))]
+            asked = {name for text in said for name in HOLE.findall(text)} - {"points", "app", "host", "ci"}
+            self.assertLessEqual(asked, set(part["limits"]), part["name"])
+
+    def test_a_list_counts_as_many_as_it_holds(self) -> None:
+        documents = next(part for part in self.parts if part["points"])
+        self.assertEqual(documents["limits"]["files"], len(config.load()[0]["AIDLC_FILES_CODE"].split(",")))
+        self.assertEqual(documents["items"], {"aidlc": 15})
+
+    def test_every_rule_has_its_bangla(self) -> None:
+        known = words("bn.text")
+        drawn = READER.yaml(RESOURCES / "config" / "how.yml")["stops"].values()
+        said = [text for stop in drawn for part in stop["parts"] for rule in part.get("rules", ()) for text in rule.values()]
+        said += [text for stop in drawn for part in stop["parts"] for pair in part.get("points", {}).items() for text in pair]
+        self.assertEqual([text for text in said if text not in known], [])

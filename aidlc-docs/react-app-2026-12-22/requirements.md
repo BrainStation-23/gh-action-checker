@@ -41,7 +41,9 @@ The results site as a FastAPI and React app, in English and Bangla. One folder f
 | RA-35 | Numbers, graphs and lists move to their new values instead of jumping, in about 0.6 s, and not for readers who ask for less motion. |
 | RA-36 | One type scale for every page, in both languages. |
 | RA-37 | A page at rest costs the processor next to nothing: nothing moves without an end, and nothing is drawn out of sight. |
-| RA-38 | Averages for each module and over all of them, worked out from the results on every change. A module somebody did not hand in is left out, or counts as 0 when asked. They are never on the home page. |
+| RA-38 | Averages for each module and over all of them, worked out from the results on every change. A module somebody did not hand in is left out, or counts as 0 when asked. The home page shows a module's average only for three people or more, and never anyone's own marks. |
 | RA-39 | A number is filtered with a slider of two knobs over the spread of the rows, or by typing the figures; every option of a filter has its icon. |
 | RA-40 | An open list stands over every bar and note, inside the window, and makes no page longer. The end of a page is still: nothing moves when the reader scrolls on. |
 | RA-41 | One repo may hold two modules, each on its own branch, in its own folder, or both. Marks, history, runs and search tell them apart. |
+| RA-42 | The page that breaks the checker down tells the rules of every step: when it passes, passes in part, fails or gives no result, and what that is worth. Limits come from the checker's own settings. |
+| RA-43 | What passing takes is one place in `config/scoring.yml`: `pass:`, the percent needed (60), and the items needed in full (no secrets). A module sets its own number in `scoring:`. The app reads it live: another number changes who passed on every page and in every report, with no new check and no other mark. |

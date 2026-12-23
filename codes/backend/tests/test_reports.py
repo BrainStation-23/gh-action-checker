@@ -12,7 +12,7 @@ from typing import Final
 
 from app.contracts import Asked, BadQuestion, Json, RepoRef
 from app.enums import ExportFormat, Lang, ReportName
-from app.modules.reports.columns import percent
+from app.modules.reports.columns import number, percent
 from app.modules.reports.query import totals
 from app.modules.reports.service import Reports
 from app.modules.reports.sets import REPORTS
@@ -121,6 +121,19 @@ class ReportsTest(unittest.TestCase):
         self.assertEqual(columns["project"]["labels"], {"hr/project-1": "Leave", "crm/project-1": "Leads"})
         found = json.loads(reports.page(ReportName.LEARNERS, Lang.EN, (("is.project", "crm/project-1"),)).body)
         self.assertEqual({row["module"] for row in found["rows"]}, {"crm"})
+
+    def test_somebody_in_two_modules_is_named_with_each(self) -> None:
+        reports = Reports(Texts(Settings.read({})), Twice(), Told())
+        names = {column["key"]: column.get("labels") for column in json.loads(reports.page(ReportName.LEARNERS, Lang.EN, ()).body)["columns"]}["learner"]
+        self.assertEqual(len(set(names.values())), len(names), "no two lines read the same")
+        self.assertTrue(all(name.endswith((" · HR", " · CRM")) for name in names.values()), names)
+        one = next(column for column in self.ask(ReportName.LEARNERS)["columns"] if column["key"] == "learner")["labels"]
+        self.assertFalse(any("·" in name for name in one.values()), "one module says nothing")
+
+    def test_a_repo_of_two_projects_counts_once(self) -> None:
+        columns = (number("stars", once=True), number("runs"))
+        rows = [{"repo": repo, "stars": stars, "runs": 1} for repo, stars in (("Acme/shop", 3), ("acme/shop", 3), ("acme/till", 2))]
+        self.assertEqual(totals(columns, rows), {"stars": 5, "runs": 3})
 
     def test_every_report_and_column_has_its_words(self) -> None:
         for lang in Lang:

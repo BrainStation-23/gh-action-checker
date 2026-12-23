@@ -100,7 +100,7 @@ projects:
 
 ### A stack
 
-One entry in `config/stacks.yml`. Everyone is checked again after it.
+One entry in `config/stacks.yml`. Everyone is checked again after it, except where the lock date has passed.
 
 ```yaml
 bun:

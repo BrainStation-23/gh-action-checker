@@ -1,7 +1,19 @@
 // What the results page shows, read from the address so a filtered view can be shared. Bands and levels go in by
 // place, not by title: titles change with the language.
 import { go, useRoute, withQuery } from '@/lib/router'
-import { BAND_ICON, bandsOf, bucketOf, itemIcon, levelsOf, lostOf, markOf, projectShort, projectTitle, statusWord, toneOf } from '@/lib/results'
+import {
+  BAND_ICON,
+  bandsOf,
+  bucketOf,
+  itemIcon,
+  levelsOf,
+  lostOf,
+  markOf,
+  projectShort,
+  projectTitle,
+  statusWord,
+  toneOf,
+} from '@/lib/results'
 import { projectIcon } from '@/lib/signs'
 import { builtKeys, techLook } from '@/lib/tech'
 import type { Bounds, Step } from '@/lib/range'
@@ -100,7 +112,7 @@ function valuesOf(module: Module, learner: Learner, facet: Facet): string[] {
       return module.scoring.items
         .filter(item => {
           const mark = markOf(module, learner, item.key)
-          return mark.status !== 'na' && lostOf(mark) >= 0.05
+          return mark.status !== 'na' && mark.status !== 'pass' && lostOf(mark) >= 0.05
         })
         .map(item => item.key)
   }
@@ -114,7 +126,13 @@ export function facetOptions(module: Module, facet: Facet, words: Words): Option
     stack: () => stackOptions(words, module.learners),
     uses: () => toolOptions(words, module.learners, module.tools ?? []),
     project: () => Object.keys(module.projects).map((key, at) => ({ value: key, label: projectShort(module, key), icon: projectIcon(at) })),
-    band: () => bandsOf(module).map((band, at) => ({ value: String(at), label: band.title, icon: BAND_ICON[band.tone ?? 'grey'], tone: toneOf(band.tone) })),
+    band: () =>
+      bandsOf(module).map((band, at) => ({
+        value: String(at),
+        label: band.title,
+        icon: BAND_ICON[band.tone ?? 'grey'],
+        tone: toneOf(band.tone),
+      })),
     needs: () => module.scoring.items.map(item => ({ value: item.key, label: item.title, icon: itemIcon(site, item.key) })),
   }
   return all[facet]()

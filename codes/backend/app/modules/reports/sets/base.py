@@ -29,8 +29,10 @@ def named(facts: Facts, prefix: str, values: Iterable[str]) -> Labels:
 
 
 def who(facts: Facts) -> dict[str, Labels]:
+    """Somebody who is in two modules has a line for each, so there the module stands behind the name."""
+    several = len(facts.modules) > 1
     return {
-        "learner": {learner["id"]: learner["name"] for _, learner, _ in learners(facts)},
+        "learner": {learner["id"]: f"{learner['name']} · {module['title']}" if several else learner["name"] for module, learner, _ in learners(facts)},
         "module": {module["key"]: module["title"] for module in facts.modules},
     }
 

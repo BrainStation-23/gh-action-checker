@@ -27,6 +27,10 @@ class ScaleTest(unittest.TestCase):
         self.assertEqual(widths, sorted(widths))
         self.assertEqual(sum(number for *_, number in steps), len(every))
 
+    def test_close_values_far_from_0_can_still_be_picked_from(self) -> None:
+        for values in ([510, 512, 690], [100, 101, 102, 103, 104, 105, 180]):
+            self.assertGreater(len(counted(ColumnKind.NUMBER, values, values)), 4, values)
+
     def test_even_steps_are_round_and_few(self) -> None:
         every = [float(value) for value in range(130, 900, 7)]
         steps = counted(ColumnKind.NUMBER, every, every)

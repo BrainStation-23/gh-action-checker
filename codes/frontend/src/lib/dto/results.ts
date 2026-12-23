@@ -102,6 +102,8 @@ export interface Band {
   tone?: Tone
 }
 export interface Rules {
+  /** the percent of the marks needed to pass; 0 when only the required items decide */
+  pass: number
   statuses: Record<Status, { title: string }>
   categories: Record<string, Category>
   partial: 'ratio' | 'half' | 'none'

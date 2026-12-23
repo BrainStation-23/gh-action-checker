@@ -132,7 +132,7 @@ def _named(text: str) -> Iterator[tuple[str, str]]:
 def _learner(learner: Json, say: Said) -> Json:
     checks = {key: _part({**check, "items": [_part(one, say) for one in check.get("items") or []]}, say) for key, check in learner["checks"].items()}
     parts = {key: {**_part(part, say), "name": say.name(key)} for key, part in learner["quality_parts"].items()}
-    return {**learner, "checks": checks, "quality_parts": parts, "marks": [_part(mark, say) for mark in learner["marks"]]}
+    return {**learner, "checks": checks, "quality_parts": parts, "marks": [_part(mark, say) for mark in learner["marks"]], "needs": [say.text(need) for need in learner.get("needs", ())]}
 
 
 def _part(part: Json, say: Said) -> Json:

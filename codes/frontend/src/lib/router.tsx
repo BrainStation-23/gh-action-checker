@@ -90,7 +90,7 @@ function fromOldAddress(): string | null {
   if (page === 'how-it-works') return '/how'
   if (page === 'guide' || page === 'paper') return `/${page}${hash ? `?module=${hash}` : ''}`
   const [module, learner] = hash.split('/')
-  if (learner && location.pathname === '/') return `/results?module=${module ?? ''}&open=${learner}`
+  if (learner && (page === 'index' || location.pathname === '/')) return `/results?module=${module ?? ''}&open=${learner}`
   /* the results were the first page once, with what they show in its address */
   if (location.pathname === '/' && /[?&](?!module=)\w+=/.test(location.search)) return `/results${location.search}`
   return page ? '/' : null

@@ -118,7 +118,8 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
               counts={counts}
               onDay={day}
               onFar={far => {
-                setMonth(monthOf(far) > month ? addMonths(monthOf(far), -1) : monthOf(far))
+                /* always into the second month, the one a narrow window shows */
+                setMonth(addMonths(monthOf(far), -1))
               }}
             />
           ))}

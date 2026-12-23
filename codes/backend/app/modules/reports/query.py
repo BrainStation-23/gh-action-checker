@@ -224,8 +224,9 @@ def _sorted(table: Table, sort: str, rows: list[Row]) -> list[Row]:
 
 def totals(columns: Sequence[Column], rows: Sequence[Row]) -> Json:
     found: Json = {}
+    repos = list({str(row.get("repo") or at).lower(): row for at, row in enumerate(rows)}.values())
     for column in columns:
-        numbers = [value for row in rows if isinstance(value := row.get(column.exact, row.get(column.key)), int | float)]
+        numbers = [value for row in (repos if column.once else rows) if isinstance(value := row.get(column.exact, row.get(column.key)), int | float)]
         if column.total is ColumnTotal.NONE or not numbers:
             continue
         whole = sum(numbers)

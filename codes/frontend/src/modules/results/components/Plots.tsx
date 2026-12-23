@@ -1,6 +1,6 @@
 // The charts that place learners on a scale or a shape.
 import { callout } from '@/lib/callout'
-import { average, bandsOf, bandTone, markOf, meanOf, nameParts, toneOf, weighed } from '@/lib/results'
+import { average, bandsOf, bandTone, markOf, meanOf, nameParts, toneOf, weighed, isWeighed, statusWord } from '@/lib/results'
 import type { Learner } from '@/lib/dto'
 import { useWidth } from '@/lib/width'
 import { useWords } from '@/lib/words'
@@ -99,13 +99,16 @@ function ShapeCard({ module, open }: ChartProps) {
   const { items } = module.scoring
   if (items.length < 3) return null
   const learner = module.learners.find(one => one.id === open)
-  const group = items.map(item =>
-    average(weighed(module.learners.map(one => markOf(module, one, item.key))), mark => mark.share),
-  )
+  const group = items.map(item => average(weighed(module.learners.map(one => markOf(module, one, item.key))), mark => mark.share))
   const text = (share: number) => `${num(share * 100)}%`
-  const mine = learner && items.map(item => markOf(module, learner, item.key).share)
-  const all = { key: 'group', label: t('chart.mean'), hue: 'var(--blue)', quiet: !!mine, shares: group, text }
-  const one = mine && { key: 'picked', label: nameParts(learner.name).name, hue: 'var(--chart-1)', shares: mine, text }
+  const marks = learner && items.map(item => markOf(module, learner, item.key))
+  const says = (share: number, at: number) => {
+    const mark = marks?.[at]
+    return mark && !isWeighed(mark) ? statusWord(module, mark.status) : text(share)
+  }
+  const all = { key: 'group', label: t('chart.mean'), hue: 'var(--blue)', quiet: !!marks, shares: group, text }
+  const shares = marks?.map(mark => mark.share)
+  const one = learner && shares && { key: 'picked', label: nameParts(learner.name).name, hue: 'var(--chart-1)', shares, text: says }
   return (
     <Panel icon="map" title={t('chart.shape')} note={learner ? t('chart.shape.with', { name: learner.name }) : t('chart.shape.text')}>
       <Radar

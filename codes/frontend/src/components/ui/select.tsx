@@ -134,7 +134,7 @@ export function Select({
     <div className="select" ref={box} onKeyDown={keys}>
       <button
         type="button"
-        className={`${LOOKS[look]} ${multiple && chosen.length && !text ? 'set' : ''}`}
+        className={`${LOOKS[look]} ${multiple && value.length && !text ? 'set' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={text || look === 'arrow' ? label : `${label}: ${says}`}
@@ -209,7 +209,7 @@ export function Select({
             ))}
             {!found.length && <li className="none">{t('select.none')}</li>}
           </ul>
-          {multiple && chosen.length > 0 && (
+          {multiple && value.length > 0 && (
             <button
               ref={clear}
               type="button"

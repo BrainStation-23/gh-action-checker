@@ -1,5 +1,6 @@
 import '@/styles/how.css'
 import '@/styles/how-rules.css'
+import '@/styles/rule-book.css'
 import { use } from 'react'
 import { PageHead } from '@/components/ui/page-head'
 import { Safe } from '@/components/ui/safe'
@@ -9,6 +10,7 @@ import { useTitle } from '@/lib/dom'
 import { useWords } from '@/lib/words'
 import { LockLine } from '@/modules/how/components/LockLine'
 import { Rooms } from '@/modules/how/components/Rooms'
+import { RuleBook } from '@/modules/how/components/RuleBook'
 import { Scene } from '@/modules/how/components/Scene'
 import { Sheets } from '@/modules/how/components/Sheets'
 import { TimeChart } from '@/modules/how/components/TimeChart'
@@ -16,6 +18,7 @@ import { TryMarks } from '@/modules/how/components/TryMarks'
 
 const PARTS: readonly PagePart[] = [
   ['way', 'route'],
+  ['rules', 'rule'],
   ['try', 'medal'],
   ['lock', 'calendar'],
   ['settings', 'setting'],
@@ -35,6 +38,9 @@ export default function How() {
         <Scene how={how} />
       </Safe>
       <div className="how-grid">
+        <Safe id="rules" icon="rule" title={t('how.rules')} wide>
+          <RuleBook how={how} />
+        </Safe>
         <Safe id="try" icon="medal" title={t('how.try')} wide>
           <TryMarks rules={how.scoring} />
         </Safe>

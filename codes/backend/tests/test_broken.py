@@ -194,7 +194,7 @@ class ResultsTest(Site):
         self.write("modules/hr/site.json", self.results("hr", [few]))
         source = self.source()
         row = next(module for module in self.read(source, PageName.RESULTS)["modules"] if module["key"] == "hr")["learners"][0]
-        self.assertEqual((row["repo"], row["percent"], row["needs"], row["checks"], row["passed"]), ("", 0, [], {}, False))
+        self.assertEqual((row["repo"], row["percent"], row["needs"], row["checks"], row["passed"]), ("", 0, ["60% of the marks"], {}, False))
         self.assertEqual(row["marks"], [{"key": "test", "status": "missing", "share": 0, "earned": 0, "marks": 0, "detail": ""}])
         self.assertEqual(self.faults(source), {})
 

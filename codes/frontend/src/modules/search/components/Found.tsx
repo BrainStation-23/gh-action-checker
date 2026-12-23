@@ -1,4 +1,5 @@
 // The list of what was found, by group, with one highlight that moves to the row in reach.
+import { groupBy } from '@/lib/group'
 import { use, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { ask } from '@/lib/api'
 import { recall, remember } from '@/lib/dom'
@@ -53,7 +54,7 @@ export function Found({ query, id, keys, onQuery, onAct, onClose, onActive }: Fo
   const entries = useMemo(() => entriesOf(words, [...tabsOf(site), ...helpOf(site)], lines), [words, site, lines])
   const late = useDeferredValue(query)
   const best = useMemo(() => (askedFor(late).length ? find(entries, late).map(found => found.entry) : []), [entries, late])
-  const counts = useMemo(() => Map.groupBy(best, entry => entry.group), [best])
+  const counts = useMemo(() => groupBy(best, entry => entry.group), [best])
   const [asked, setScope] = useState<Group | null>(null)
   const scope = asked && counts.has(asked) ? asked : null
   const rows = useMemo(() => (askedFor(late).length ? ranked(best, scope) : atRest(entries)), [entries, best, scope, late])

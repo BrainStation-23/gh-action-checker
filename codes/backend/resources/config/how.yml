@@ -1,7 +1,9 @@
 # What each stop of a run does, part by part, in the order the work is done. A stop has what comes in (`gets`), who does
 # the work (`who`) and what goes out (`gives`). A part has the tool (`by`), what it is called with (`run`), what it looks
 # at (`reads`) and the scored items of config/scoring.yml it decides (`items`). A name in braces is a setting of
-# config/settings.conf; `limits` hands such settings to the words. Bangla for every text is in resources/lang/bn.text.json.
+# config/settings.conf; `limits` hands such settings to the words, a list as how many it holds. `rules` say what a result
+# follows from: pass, partial, fail, missing (no result) and na (does not count), or a note. `points` are what a part looks at
+# one by one. Bangla for every text is in resources/lang/bn.text.json.
 
 # One setting as an example of the four layers it can be given in. What stands in config/settings.conf is read from there.
 layers: { setting: COMPLEXITY_MAX, says: { repo: 18, module: 12, learner: 20 } }
@@ -12,84 +14,390 @@ stops:
     who: [people, The learner]
     gives: New commits
     parts:
-      - { name: Joins the module, text: "One entry holds the name, the repo and its stacks.", by: submissions.yml, icon: b-yaml, reads: [name, repo, stacks] }
-      - { name: Pushes the work, text: The repo is public. The checker only reads it., by: git, icon: b-git, run: git push }
+      - name: Joins the module
+        text: "One entry holds the name, the repo and its stacks."
+        by: submissions.yml
+        icon: b-yaml
+        reads: [name, repo, stacks]
+        rules:
+          - note: "A branch, a folder, a lock date and own settings can be added."
+          - fail: A mistake in an entry is named on the scoreboard. Everyone else goes on.
+      - name: Pushes the work
+        text: The repo is public. The checker only reads it.
+        by: git
+        icon: b-git
+        run: git push
+        rules:
+          - note: "Without a branch in the list, the repo's default branch counts."
   trigger:
     gets: A reason to start
     who: ["{ci-icon}", "{ci}"]
     gives: One run
     parts:
-      - { name: Every day, text: "On a schedule, without anyone asking.", by: schedule, icon: clock, run: "cron: {CRON}" }
-      - { name: A rule or a module changed, text: A push to main that touches either of them., by: push, icon: commit, reads: ["modules/**", "config/**"] }
-      - { name: By hand, text: "For one module, one person, or everyone again.", by: workflow_dispatch, icon: play, reads: [module, only, force] }
+      - name: Every day
+        text: "On a schedule, without anyone asking."
+        by: schedule
+        icon: clock
+        run: "cron: {CRON}"
+        rules:
+          - note: Only new commits and changed rules are checked.
+      - name: A rule or a module changed
+        text: A push to main that touches either of them.
+        by: push
+        icon: commit
+        reads: [modules/**, config/**]
+        rules:
+          - note: A new run waits until the one before it has ended.
+      - name: By hand
+        text: "For one module, one person, or everyone again."
+        by: workflow_dispatch
+        icon: play
+        reads: [module, only, force]
+        rules:
+          - note: "force checks everyone again, even without a new commit."
   plan:
     gets: Everyone's repo
     who: ["{ci-icon}", "{ci}"]
     gives: Who needs a check
     parts:
-      - { name: Reads the list, text: "Every active module, its people and their settings.", by: matrix.py, icon: list, run: python3 scripts/matrix.py }
-      - { name: Asks for the newest commit, text: One short question to each repo. Nothing is cloned., by: git, icon: b-git, run: git ls-remote REPO HEAD }
-      - { name: Leaves out what did not change, text: "Same commit, same rules: the saved result stays and no job starts.", by: state.py, icon: repeat, reads: [commit, settings, rules, scripts] }
+      - name: Reads the list
+        text: "Every active module, its people and their settings."
+        by: matrix.py
+        icon: list
+        run: python3 scripts/matrix.py
+        rules:
+          - na: A module that is not active is left out.
+      - name: Asks for the newest commit
+        text: One short question to each repo. Nothing is cloned.
+        by: git
+        icon: b-git
+        run: git ls-remote REPO HEAD
+        rules:
+          - note: "With a lock date: the last commit up to it."
+          - missing: "No commit up to the lock date, or the repo is gone: the saved result stays."
+      - name: Leaves out what did not change
+        text: "Same commit, same rules: the saved result stays and no job starts."
+        by: state.py
+        icon: repeat
+        reads: [commit, settings, rules, scripts]
+        rules:
+          - note: recheck runs only the checks it names.
+          - note: After the lock date a result also stays when only the checker changes.
   scan:
     gets: The repo and its history
     who: ["{ci-icon}", "{ci}"]
     parts:
-      - { name: Clones the repo, text: "With every old commit, so an old secret shows too.", by: git, icon: b-git, run: git clone REPO work }
-      - { name: Picks the commit, text: "The newest, or the last one up to the lock date.", by: git, icon: calendar, run: git rev-list -1 --before=LOCK HEAD }
-      - { name: Plans and documents, text: "The AI-DLC record, the design, its diagrams and the README are there and filled in.", by: aidlc_check.py, icon: it-aidlc, run: python3 scripts/checks.py aidlc, reads: [aidlc-docs/, README.md, .gitignore, .dockerignore, openapi.yaml], items: [aidlc, bmad] }
-      - { name: Simple functions, text: "At most {allowed} functions may go over a complexity of {max}.", by: Lizard, icon: diagram, run: "lizard -C {COMPLEXITY_MAX} .", items: [quality], limits: { max: COMPLEXITY_MAX, allowed: COMPLEXITY_ALLOWED_WARNINGS } }
-      - { name: No copied code, text: "At most {max}% of the lines may be copies.", by: jscpd, icon: copies, run: jscpd --reporters json ., items: [quality], limits: { max: DUPLICATION_MAX_PERCENT } }
-      - { name: No secrets, text: No key or password in any commit., by: Gitleaks, icon: it-secrets, run: "{GITLEAKS_IMAGE} detect --source /repo", items: [secrets] }
-      - { name: Safe packages, text: No package or setting with a known hole that has a fix., by: Trivy, icon: b-trivy, run: "{TRIVY_IMAGE} fs --severity {TRIVY_SEVERITY}", items: [vulnerabilities] }
-      - { name: No risky code, text: No pattern that is known to be unsafe., by: Semgrep, icon: bug, run: "{SEMGREP_IMAGE} scan --config {SEMGREP_CONFIG}", items: [vulnerabilities] }
-      - { name: Lint, text: One linter for each language. None may report an error., by: MegaLinter, icon: it-lint, run: "megalinter {MEGALINTER_VERSION}", items: [lint] }
-      - { name: Docker builds, text: "The compose file or the Dockerfile is valid and builds. Without one, it does not count.", by: Docker, icon: it-docker, run: docker compose build, reads: [compose.yaml, Dockerfile], items: [docker] }
+      - name: Clones the repo
+        text: "With every old commit, so an old secret shows too."
+        by: git
+        icon: b-git
+        run: git clone REPO work
+        rules:
+          - note: "When a folder is given, only that folder is checked."
+      - name: Picks the commit
+        text: "The newest, or the last one up to the lock date."
+        by: git
+        icon: calendar
+        run: git rev-list -1 --before=LOCK HEAD
+        rules:
+          - missing: "No commit up to the lock date: nothing is checked."
+      - name: Plans and documents
+        text: The AI-DLC record and the README are there and filled in.
+        by: aidlc_check.py
+        icon: it-aidlc
+        run: python3 scripts/checks.py aidlc
+        reads: [aidlc-docs/, README.md, .gitignore, .dockerignore]
+        items: [aidlc]
+        limits: { files: AIDLC_FILES_CODE, requirement: AIDLC_REQUIREMENT_WORDS, design: AIDLC_DESIGN_WORDS, stories: AIDLC_MIN_STORIES, readme: README_MIN_WORDS }
+        points:
+          Folder: aidlc-docs/ is there
+          Documents: "{files} of them, each in its place"
+          Progress: a stage done or started in aidlc-state.md
+          Requirements: "{requirement} words or more"
+          Questions: "no [Answer]: left empty"
+          Design or plan: "{design} words or more"
+          Stories: "{stories} or more, each with Given, When and Then"
+          Construction: a record of what was built
+          Audit log: audit.md is there
+          README: "{readme} words or more: setup, usage, tests"
+          Ignore files: .env and AI tool folders stay out of git
+        rules:
+          - partial: "All {points} points are worth the same. Each one that is right earns its share."
+          - fail: A template line like <role> that is still there fails its point.
+      - name: BMAD
+        text: "BMAD is installed, and every business document names its agent."
+        by: aidlc_check.py
+        icon: it-bmad
+        reads: [_bmad/, "BMAD agent:"]
+        items: [bmad]
+        rules:
+          - fail: One document without its agent line is enough.
+      - name: Simple functions
+        text: "At most {allowed} functions may go over a complexity of {max}."
+        by: Lizard
+        icon: diagram
+        run: "lizard -C {COMPLEXITY_MAX} ."
+        items: [quality]
+        limits: { max: COMPLEXITY_MAX, allowed: COMPLEXITY_ALLOWED_WARNINGS }
+        rules:
+          - note: "Built files, packages and migrations are left out."
+      - name: No copied code
+        text: "At most {max}% of the lines may be copies."
+        by: jscpd
+        icon: copies
+        run: jscpd --reporters json .
+        items: [quality]
+        limits: { max: DUPLICATION_MAX_PERCENT }
+        rules:
+          - note: Documents and lock files are left out.
+      - name: No secrets
+        text: No key or password in any commit.
+        by: Gitleaks
+        icon: it-secrets
+        run: "{GITLEAKS_IMAGE} detect --source /repo"
+        items: [secrets]
+        rules:
+          - fail: "One is enough, also in an old commit or on another branch."
+          - note: "Deleting it later does not help: change the key and clean the history."
+      - name: Safe packages
+        text: No package or setting with a known hole that has a fix.
+        by: Trivy
+        icon: b-trivy
+        run: "{TRIVY_IMAGE} fs --severity {TRIVY_SEVERITY}"
+        items: [vulnerabilities]
+        rules:
+          - fail: "One is enough. Counted: {TRIVY_SEVERITY}."
+          - note: A hole without a fix does not count.
+      - name: No risky code
+        text: No pattern that is known to be unsafe.
+        by: Semgrep
+        icon: bug
+        run: "{SEMGREP_IMAGE} scan --config {SEMGREP_CONFIG}"
+        items: [vulnerabilities]
+        rules:
+          - fail: One finding is enough.
+          - note: AI-DLC documents and the BMAD folder are left out.
+          - missing: "A tool that breaks gives no result, never a fail."
+      - name: Lint
+        text: One linter for each language. None may report an error.
+        by: MegaLinter
+        icon: it-lint
+        run: "megalinter {MEGALINTER_VERSION}"
+        items: [lint]
+        limits: { minutes: LINT_TIMEOUT_MINUTES }
+        rules:
+          - partial: Each linter without an error earns its share.
+          - note: Warnings do not count.
+          - missing: "Stopped after {minutes} minutes: no result, checked again in the next run."
+      - name: Docker builds
+        text: The compose file or the Dockerfile is valid and builds.
+        by: Docker
+        icon: it-docker
+        run: docker compose build
+        reads: [compose.yaml, Dockerfile]
+        items: [docker]
+        rules:
+          - fail: "The file is wrong, or an image does not build."
+          - na: "No Docker files: no marks, and it never stops a pass."
   test:
     gets: The repo at that commit
     who: ["{ci-icon}", "{ci}"]
     parts:
-      - { name: Installs the packages, text: From a cache that belongs to this person alone., by: npm · pip · dotnet · composer, icon: box, reads: [lock files] }
-      - { name: Unit tests, text: "Every part runs its own tests, and all of them pass.", by: The test tool of each stack, icon: it-test, logos: [/logos/jest.svg, /logos/pytest.svg, /logos/dotnet.svg, /logos/php.svg, /logos/flutter.svg], run: make test  ·  or the stack's own command, items: [test] }
-      - { name: Matches the design, text: "The design names and draws every part, and each one is where it says.", by: architecture_check.py, icon: it-arch, reads: [aidlc-docs/, the folder of each part], items: [architecture] }
-      - { name: Keeps its layers apart, text: "Backend code shows at least {min} layers: entry points, logic, data.", by: architecture_check.py, icon: layers, limits: { min: ARCHITECTURE_LAYERS_MIN }, items: [architecture] }
-      - { name: The app starts, text: "It answers within {seconds} seconds. A web or mobile part builds.", by: Docker, icon: rocket, run: docker compose up, reads: [/, /health, /docs], limits: { seconds: RUN_WAIT_SECONDS }, items: [architecture] }
+      - name: Installs the packages
+        text: From a cache that belongs to this person alone.
+        by: npm · pip · dotnet · composer
+        icon: box
+        reads: [lock files]
+        rules:
+          - note: "With a Makefile: make install. Else the command of the stack."
+          - fail: "When it fails, the tests of that part fail too."
+      - name: Unit tests
+        text: "Every part runs its own tests, and all of them pass."
+        by: The test tool of each stack
+        icon: it-test
+        logos: [/logos/jest.svg, /logos/pytest.svg, /logos/dotnet.svg, /logos/php.svg, /logos/flutter.svg]
+        run: make test  ·  or the stack's own command
+        items: [test]
+        limits: { minutes: TEST_TIMEOUT_MINUTES, cover: MIN_COVERAGE }
+        rules:
+          - partial: "With several parts, each part that passes earns its share."
+          - fail: One failing test fails its part.
+          - note: "Coverage is shown. Needed to pass: {cover}%."
+          - missing: "Stopped after {minutes} minutes: no result."
+      - name: Draws the design
+        text: Architecture and data model each have a heading and a diagram.
+        by: architecture_check.py
+        icon: design
+        reads: [inception/application-design/]
+        items: [architecture]
+        rules:
+          - note: "Mermaid or a picture, in inception/application-design/."
+      - name: Matches the design
+        text: "Every part is named in the design, is in its folder and holds code."
+        by: architecture_check.py
+        icon: it-arch
+        reads: [aidlc-docs/, the folder of each part]
+        items: [architecture]
+        rules:
+          - fail: "One part that is missing, empty or not named is enough."
+      - name: Keeps its layers apart
+        text: "Backend code shows at least {min} layers: entry points, logic, data."
+        by: architecture_check.py
+        icon: layers
+        limits: { min: ARCHITECTURE_LAYERS_MIN }
+        items: [architecture]
+        rules:
+          - note: "Told by folder names, like controllers, services and models."
+          - na: Only for a backend.
+      - name: Describes its API
+        text: An OpenAPI document is in the repo.
+        by: architecture_check.py
+        icon: b-openapi
+        reads: [openapi.yaml, swagger.json]
+        items: [architecture]
+        rules:
+          - note: "Named openapi, swagger or api-docs, as YAML or JSON."
+          - na: Only for a backend.
+      - name: The app starts
+        text: "It answers within {seconds} seconds. A web or mobile part builds."
+        by: Docker
+        icon: rocket
+        run: docker compose up
+        reads: [/, /health, /docs]
+        limits: { seconds: RUN_WAIT_SECONDS, minutes: RUN_TIMEOUT_MINUTES }
+        items: [architecture]
+        rules:
+          - partial: Each check of the architecture earns an equal share.
+          - fail: "No answer, or only errors of 500 and above."
+          - note: "With a compose file, every service has to stay up."
+          - missing: "Stopped after {minutes} minutes: no result."
   quality:
     gets: The repo at that commit
     who: ["{ci-icon}", "{ci}"]
     parts:
-      - { name: One job for each language, text: The languages come from the stacks., by: CodeQL, icon: b-ts, logos: [/logos/typescript.svg, /logos/python.svg, /logos/dotnet.svg, /logos/java.svg], run: codeql database create }
-      - { name: Follows the data, text: "From where it comes in to where it is used, to find holes and bugs.", by: CodeQL, icon: it-quality, run: "codeql database analyze --suite {CODEQL_SUITE}" }
-      - { name: Code quality, text: "Passes with {max} errors or fewer, together with complexity and copies.", by: CodeQL, icon: gauge, limits: { max: QUALITY_MAX_ERRORS }, items: [quality] }
+      - name: One job for each language
+        text: The languages come from the stacks.
+        by: CodeQL
+        icon: b-ts
+        logos: [/logos/typescript.svg, /logos/python.svg, /logos/dotnet.svg, /logos/java.svg]
+        run: codeql database create
+        rules:
+          - na: "A language CodeQL cannot read, PHP for one, is left out."
+      - name: Follows the data
+        text: "From where it comes in to where it is used, to find holes and bugs."
+        by: CodeQL
+        icon: it-quality
+        run: "codeql database analyze --suite {CODEQL_SUITE}"
+        rules:
+          - note: "Built files, packages and migrations are left out."
+      - name: Code quality
+        text: "Errors allowed: {max}."
+        by: CodeQL
+        icon: gauge
+        limits: { max: QUALITY_MAX_ERRORS }
+        items: [quality]
+        rules:
+          - partial: "Complexity, copies and each language earn an equal share."
+          - note: Warnings are listed and do not count.
+          - missing: "CodeQL did not finish: no result for that language."
   sonar:
     gets: The code and its coverage
     who: [it-sonar, SonarCloud]
     parts:
-      - { name: Reads the code, text: "With the coverage of the unit tests. The code itself is not run.", by: sonar-scanner, icon: it-sonar, run: "{SONAR_SCANNER_IMAGE}" }
-      - { name: Quality gate, text: SonarCloud's own gate says pass or fail., by: SonarCloud, icon: gauge, reads: [bugs, holes, coverage, copies], items: [sonar] }
+      - name: Reads the code
+        text: With the coverage of the unit tests. The code itself is not run.
+        by: sonar-scanner
+        icon: it-sonar
+        run: "{SONAR_SCANNER_IMAGE}"
+      - name: Quality gate
+        text: SonarCloud's own gate says pass or fail.
+        by: SonarCloud
+        icon: gauge
+        reads: [bugs, holes, coverage, copies]
+        items: [sonar]
+        rules:
+          - fail: "The gate says no, or the scan breaks."
+          - na: "Without a key it is off: no marks, and it never stops a pass."
   scoreboard:
     gets: Every job's result
     who: ["{ci-icon}", "{ci}"]
     gives: Marks and reports
     parts:
-      - { name: Collects the results, text: Whoever was not checked again keeps the saved one., by: scoreboard.py, icon: b-json, run: python3 scripts/scoreboard.py }
-      - { name: Adds up the marks, text: "Every must-pass item has to pass in full. The rest earns extra.", by: scoring.py, icon: sigma, reads: [config/scoring.yml], tally: true }
-      - { name: Writes it back, text: The only job that may write. No learner code runs in it., by: git, icon: commit, run: git push }
+      - name: Collects the results
+        text: Whoever was not checked again keeps the saved one.
+        by: scoreboard.py
+        icon: b-json
+        run: python3 scripts/scoreboard.py
+        rules:
+          - missing: A check without any result is made again in the next run.
+      - name: Adds up the marks
+        text: Enough marks pass, when nothing needed in full is open.
+        by: scoring.py
+        icon: sigma
+        reads: [config/scoring.yml]
+        tally: true
+        rules:
+          - note: "The total is always out of all marks, also when something did not run."
+      - name: Writes it back
+        text: The only job that may write. No learner code runs in it.
+        by: git
+        icon: commit
+        run: git push
   results:
     gets: Marks and reports
     who: [b-git, git]
     gives: Files anyone can read
     parts:
-      - { name: The scoreboard, text: One row for each person., by: SCOREBOARD.md, icon: table }
-      - { name: A report for each person, text: "Every test, linter, tool and document, with what to fix.", by: "modules/KEY/reports/ID.md", icon: report }
-      - { name: The saved result, text: The next run starts from it., by: "modules/KEY/results/ID.json", icon: b-json }
+      - name: The scoreboard
+        text: One row for each person.
+        by: SCOREBOARD.md
+        icon: table
+      - name: A report for each person
+        text: "Every test, linter, tool and document, with what to fix."
+        by: modules/KEY/reports/ID.md
+        icon: report
+      - name: The saved result
+        text: The next run starts from it.
+        by: modules/KEY/results/ID.json
+        icon: b-json
+        rules:
+          - note: A new commit or a new rule makes it old.
   site:
     title: This site
     gets: "Files, git and {host}"
     who: [mark, "{app}"]
     gives: Pages and reports
     parts:
-      - { name: Shows the results, text: "Reads the files again as soon as one changes.", by: This site, icon: results, href: /results, reads: ["modules/*/site.json", "modules/*/reports/*.md"] }
-      - { name: Git history, text: "Every commit: who, when and how much.", by: git, icon: b-git, href: /activity, run: "git log --branches --numstat -M" }
-      - { name: Growth, text: "Lines, tests and documents after every commit. They change no marks.", by: git, icon: trend, href: /growth, run: "git log --reverse --numstat" }
-      - { name: Signs of AI, text: "In messages, authors, files and the repo's own log. They change no marks.", by: git, icon: chip, href: /activity, run: "git grep -I -i -E  ·  git ls-tree -r -l", reads: [Co-Authored-By, aidlc-docs/audit.md, CLAUDE.md, .cursor/] }
-      - { name: Live runs, text: "Jobs, steps and logs while they happen.", by: "{host} API", icon: "{ci-icon}", href: /runs, run: GET /repos/REPO/actions/runs }
+      - name: Shows the results
+        text: Reads the files again as soon as one changes.
+        by: This site
+        icon: results
+        href: /results
+        reads: [modules/*/site.json, modules/*/reports/*.md]
+        rules:
+          - note: It only reads. It never changes marks.
+      - name: Git history
+        text: "Every commit: who, when and how much."
+        by: git
+        icon: b-git
+        href: /activity
+        run: git log --branches --numstat -M
+      - name: Growth
+        text: "Lines, tests and documents after every commit. They change no marks."
+        by: git
+        icon: trend
+        href: /growth
+        run: git log --reverse --numstat
+      - name: Signs of AI
+        text: "In messages, authors, files and the repo's own log. They change no marks."
+        by: git
+        icon: chip
+        href: /activity
+        run: git grep -I -i -E  ·  git ls-tree -r -l
+        reads: [Co-Authored-By, aidlc-docs/audit.md, CLAUDE.md, .cursor/]
+      - name: Live runs
+        text: "Jobs, steps and logs while they happen."
+        by: "{host} API"
+        icon: "{ci-icon}"
+        href: /runs
+        run: GET /repos/REPO/actions/runs

@@ -1,4 +1,5 @@
 // Asking for repos by what they are made of and worked on with: stacks, AI tools and methods, models, languages.
+import { groupBy } from '@/lib/group'
 import type { Learner, Tool, Uses } from '@/lib/dto'
 import { modelIcon } from '@/lib/signs'
 import { builtKeys, languageLook, techGroups } from '@/lib/tech'
@@ -14,7 +15,7 @@ export const usesOf = ({ uses }: Learner): string[] => (uses ? USE_KINDS.flatMap
 const kindOf = (value: string) => (value.includes(':') ? (value.split(':', 1)[0] ?? '') : '')
 /** Values of one kind widen what fits; another kind narrows it. */
 export const fits = (has: readonly string[], wanted: readonly string[]): boolean =>
-  [...Map.groupBy(wanted, kindOf).values()].every(group => group.some(value => has.includes(value)))
+  [...groupBy(wanted, kindOf).values()].every(group => group.some(value => has.includes(value)))
 
 export function stackOptions({ site, t }: Words, learners: readonly Learner[]): Option[] {
   const counts = new Map<string, number>()

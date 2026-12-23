@@ -34,20 +34,31 @@ def _named(text: str, names: dict[str, str]) -> str:
     return text
 
 
+def _limit(value: str) -> float:
+    """The number a setting gives, or how many a list of them holds."""
+    try:
+        return float(value or 0)
+    except ValueError:
+        return float(len(value.split(",")))
+
+
 def _part(part: Json, settings: dict[str, str], marks: dict[str, float]) -> Json:
     run = SETTING.sub(lambda name: settings.get(name[1], name[0]), part.get("run", ""))
-    limits = {name: float(settings.get(key) or 0) for name, key in part.get("limits", {}).items()}
+    limits = {name: _limit(settings.get(key, "")) for name, key in part.get("limits", {}).items()}
     items = {key: marks[key] for key in part.get("items", ()) if key in marks}
-    return {**part, "run": run, "limits": limits, "items": items}
+    rules = [{"key": kind, "text": text} for rule in part.get("rules", ()) for kind, text in rule.items()]
+    points = [{"name": name, "text": text} for name, text in part.get("points", {}).items()]
+    return {**part, "run": run, "limits": limits, "items": items, "rules": rules, "points": points}
 
 
-def _filled(value: Any, names: dict[str, str]) -> Any:
+def _filled(value: Any, names: dict[str, str], settings: dict[str, str]) -> Any:
     if isinstance(value, str):
-        return _named(value, names)
+        said = SETTING.sub(lambda name: ", ".join(settings.get(name[1], name[0]).split(",")), value)
+        return _named(said, names)
     if isinstance(value, list):
-        return [_filled(one, names) for one in value]
+        return [_filled(one, names, settings) for one in value]
     if isinstance(value, dict):
-        return {key: _filled(one, names) for key, one in value.items()}
+        return {key: _filled(one, names, settings) for key, one in value.items()}
     return value
 
 
@@ -65,7 +76,7 @@ def layers() -> Json:
 
 def stops_with_parts(stops: dict[str, Json], scoring: Json, texts: dict[str, str], names: dict[str, str]) -> dict[str, Json]:
     """The stops of config/site/how-it-works.json and those only this site has, each with its parts. A text is put into
-    the language before the names are, so its translation is found."""
+    the language before the names and settings are, so its translation is found."""
     settings = _settings()
     marks = {item["key"]: item["marks"] for item in scoring["items"]}
     drawn = _drawn().get("stops", {})
@@ -74,5 +85,5 @@ def stops_with_parts(stops: dict[str, Json], scoring: Json, texts: dict[str, str
         for key in (*stops, *(key for key in drawn if key not in stops))
         for stop in (drawn.get(key, {}),)
     }
-    filled: dict[str, Json] = _filled(translate(whole, texts), names)
+    filled: dict[str, Json] = _filled(translate(whole, texts), names, settings)
     return filled

@@ -1,7 +1,7 @@
 // Every module as one: the modules stand where the scored items of a module do, so whatever draws a module draws them all.
 // A person is in several modules under the same name, which is the second half of a learner's id.
 import type { Built, Check, Learner, Mark, Module, Status, Uses } from '@/lib/dto'
-import { bandsOf, leftToPass } from '@/lib/results'
+import { bandsOf, leftToPass, keyOf } from '@/lib/results'
 import type { Words } from '@/lib/words'
 
 export const EVERY = 'all'
@@ -10,10 +10,10 @@ export const isJoined = (module: { key: string }) => module.key === EVERY
 export const MISSING = ['out', 'zero'] as const
 export type Missing = (typeof MISSING)[number]
 
-const personOf = ({ id }: Learner) => id.slice(id.indexOf('--') + 2)
+export const personOf = ({ id }: Pick<Learner, 'id'>) => id.slice(id.indexOf('--') + 2)
 const FULL = 100
 /** What a result counts for beside the results of other modules. */
-const shareOf = ({ earned, total }: Learner) => (total ? (earned / total) * FULL : 0)
+const shareOf = ({ earned, total }: Learner) => (total ? (FULL * earned) / total : 0)
 /** To one decimal, here for every place that shows it: two ways to round the same marks differ now and then. */
 const percentOf = (earned: number, total: number) => (total ? Math.round((earned / total) * 1000) / 10 : 0)
 /** What one person has over the modules they handed in. */
@@ -70,8 +70,10 @@ const usesOf = (learners: readonly Learner[]): { uses?: Uses } => {
 }
 
 /** Of the checks only the tests are shown apart from their marks. */
-function testsOf(learners: readonly Learner[]): Record<string, Check> {
-  const items = learners.flatMap(learner => learner.checks.test?.items ?? [])
+function testsOf(turns: readonly Turn[]): Record<string, Check> {
+  const items = turns.flatMap(({ module, learner }) =>
+    (learner?.checks.test?.items ?? []).map(part => ({ ...part, key: keyOf(part), name: `${module.title}: ${part.name ?? keyOf(part)}` })),
+  )
   if (!items.length) return {}
   return { test: { status: items.every(part => part.status === 'pass') ? 'pass' : 'partial', detail: '', items } }
 }
@@ -83,7 +85,7 @@ function personIn(turns: Turn[], missing: Missing, bands: Module['scoring']['ban
   if (!newest) return undefined
   const marks = turns.map(turn => markOf(turn, missing))
   const [earned, total] = (['earned', 'marks'] as const).map(part => marks.reduce((sum, mark) => sum + mark[part], 0)) as [number, number]
-  const percent = percentOf(earned, total)
+  const percent = total === FULL ? newest.percent : percentOf(earned, total)
   const open = turns.filter((_, at) => isOpen(marks[at])).map(({ module }) => module.title)
   return {
     ...newest,
@@ -98,7 +100,7 @@ function personIn(turns: Turn[], missing: Missing, bands: Module['scoring']['ban
     percent,
     band: bands.find(band => percent >= band.min)?.title ?? '',
     marks,
-    checks: testsOf(held),
+    checks: testsOf(turns),
     quality_parts: {},
     built: together(held.map(one => one.built ?? [])),
     ...usesOf(held),

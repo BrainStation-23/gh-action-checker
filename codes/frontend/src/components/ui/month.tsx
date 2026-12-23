@@ -35,7 +35,8 @@ export function MonthGrid({ month, first, last, counts = NONE, onDay, onFar }: M
     const next = addDays(day, step)
     const months = event.currentTarget.closest('.months')
     const button = () => months?.querySelector<HTMLElement>(`[data-day="${next}"]`)
-    if (button()) {
+    /* a narrow window hides the first of two months */
+    if (button()?.offsetParent) {
       button()?.focus({ preventScroll: true })
       return
     }

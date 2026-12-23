@@ -19,9 +19,9 @@ function initialsOf(name: string): string {
   return (first + (/^\d+$/.test(last) ? last.slice(0, 2) : firstOf(last))).toUpperCase()
 }
 
-/* A letter a reader sees, which can be several characters in Bangla. */
-const letters = new Intl.Segmenter()
-const firstOf = (word: string) => [...letters.segment(word)][0]?.segment ?? ''
+/* A letter a reader sees, which can be several characters in Bangla. Firefox can cut them only since 125. */
+const letters = 'Segmenter' in Intl ? new Intl.Segmenter() : null
+const firstOf = (word: string) => (letters ? [...letters.segment(word)][0]?.segment : /^.\p{M}*/u.exec(word)?.[0]) ?? ''
 
 const hueOf = (name: string) => [...name].reduce((sum, char, index) => sum + (char.codePointAt(0) ?? 0) * (index + 1), 0) % 360
 

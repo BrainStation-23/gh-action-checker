@@ -443,4 +443,4 @@ terms:
   run: { name: [Run, রান], kind: ci, quiet: true, text: ["One time a workflow ran, from start to result.", "একটা ওয়ার্কফ্লো একবার চলা, শুরু থেকে ফল পর্যন্ত।"] }
   job: { name: [Job, জব], kind: ci, quiet: true, text: ["A part of a run on a machine of its own, made of steps.", "রানের একটা অংশ, নিজের মেশিনে চলে, কয়েকটা ধাপে।"] }
   band: { name: [Band, ব্যান্ড], kind: marks, quiet: true, text: ["A name for a range of marks out of 100.", "১০০-তে মার্কের একটা সীমার নাম।"] }
-  must: { name: [Must pass, অবশ্যই পাস], kind: marks, quiet: true, text: ["An item that decides whether someone passes, whatever the total is.", "মোট যা-ই হোক, এই বিষয় পাস-ফেল ঠিক করে।"] }
+  must: { name: [Must pass, অবশ্যই পাস], kind: marks, quiet: true, text: ["An item needed in full to pass, whatever the total is.", "মোট যা-ই হোক, পাস করতে এই বিষয় পুরোটা লাগে।"] }

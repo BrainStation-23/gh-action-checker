@@ -147,7 +147,7 @@ function Counted() {
   const modules = useMemo(() => withBuilt(results, tech), [results, tech])
   const activity = useMaybe('activity', lang)
   const { query } = useRoute()
-  const [module, onModule] = useModule(modules)
+  const [module, onModule] = useModule(modules, { without: { stack: null, uses: null } })
   const asked = askedOf(query)
   const all = module && activity ? rowsOf(activity, module.learners) : []
   const rows = all.filter(row => isAsked(row.learner, asked))

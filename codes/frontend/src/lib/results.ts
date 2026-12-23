@@ -1,7 +1,8 @@
 // The questions every results view asks of a module and its learners. What is scored, its categories, marks and
 // bands come with the module.
-import type { Band, Category, Item, Learner, Mark, Module, Part, Site, Status, Tone } from '@/lib/dto'
+import type { Band, Category, Item, Learner, Mark, Module, Part, Rules, Site, Status, Tone } from '@/lib/dto'
 import { moduleIcon } from '@/lib/signs'
+import type { Words } from '@/lib/words'
 
 export const categoryOf = (module: Module, key: string): Category => module.scoring.categories[key] ?? { title: key }
 export const toneOf = (tone: Tone | undefined) => `tone-${tone ?? 'grey'}`
@@ -111,16 +112,27 @@ export function partsOf(module: Module, learner: Learner, item: Item): ItemParts
 export const isLost = (part: Worth) => part.status !== 'pass' && part.worth > 0
 export const partId = (item: Item, part: Worth) => `${item.key}/${keyOf(part)}`
 
+/** Whether the marks alone reach the pass mark. Half a tenth is rounding. */
+export const isEnough = (rules: Rules, percent: number) => percent + 0.05 >= rules.pass
+
+/** What passing takes, in one sentence. */
+export function passRule(rules: Rules, { t, list }: Pick<Words, 't' | 'list'>): string {
+  const needed = rules.items.filter(item => rules.categories[item.category]?.required).map(item => item.title)
+  const what = [rules.pass ? t('pass.marks', { n: rules.pass }) : '', needed.length ? t('pass.items', { list: list(needed) }) : '']
+  return t('pass.rule', { what: list(what.filter(Boolean)) })
+}
+
 export function projected(module: Module, learner: Learner, fixed: ReadonlySet<string>) {
   let extra = 0
-  let passes = true
+  let open = false
   for (const item of module.scoring.items) {
     const lost = partsOf(module, learner, item).parts.filter(isLost)
     const won = lost.filter(part => fixed.has(partId(item, part)))
     extra += won.reduce((sum, part) => sum + part.worth, 0)
-    if (categoryOf(module, item.category).required && won.length < lost.length) passes = false
+    if (categoryOf(module, item.category).required && won.length < lost.length) open = true
   }
-  return { percent: Math.min(100, ((learner.earned + extra) / (learner.total || 100)) * 100), passes }
+  const percent = Math.min(100, ((learner.earned + extra) / (learner.total || 100)) * 100)
+  return { percent, passes: !open && isEnough(module.scoring, percent) }
 }
 
 /** Without a choice, the item with the most to win back. */
@@ -131,11 +143,20 @@ export function firstItem(module: Module, learner: Learner): string {
   }
   return [...module.scoring.items].sort((one, two) => gain(two) - gain(one))[0]?.key ?? ''
 }
-/** The marks still to earn in the items that are needed in full: all of them for somebody who handed in nothing. */
-export const leftToPass = (module: Module, learner: Learner | undefined): number =>
+/** The marks still to earn: up to the pass mark, or all that is lost in the items needed in full where that is more. */
+export function leftToPass(module: Module, learner: Learner | undefined): number {
+  const { scoring } = module
+  const total = learner?.total ?? scoring.items.reduce((sum, item) => sum + item.marks, 0)
+  return Math.max(0, (total * scoring.pass) / 100 - (learner?.earned ?? 0), leftInFull(module, learner))
+}
+const leftInFull = (module: Module, learner: Learner | undefined): number =>
   module.scoring.items
     .filter(item => module.scoring.categories[item.category]?.required)
-    .map(item => (learner ? lostOf(markOf(module, learner, item.key)) : item.marks))
+    .map(item => {
+      if (!learner) return item.marks
+      const mark = markOf(module, learner, item.key)
+      return mark.status === 'na' ? 0 : lostOf(mark)
+    })
     .reduce((sum, marks) => sum + marks, 0)
 /** What to fix, the most marks first. An item that was not run is left out: the learner cannot win it back. */
 export const toFix = (module: Module, learner: Learner) =>
@@ -143,6 +164,20 @@ export const toFix = (module: Module, learner: Learner) =>
     .map(item => ({ item, mark: markOf(module, learner, item.key) }))
     .filter(({ mark }) => mark.status !== 'na' && lostOf(mark) >= 0.05)
     .sort((one, two) => lostOf(two.mark) - lostOf(one.mark))
+/** The items where people who have not passed still lose marks: the one that holds back the most people first, then the dearest. */
+export function stopsOf(module: Module) {
+  const open = module.learners
+    .filter(learner => !learner.passed)
+    .flatMap(learner => toFix(module, learner).map(one => ({ ...one, learner })))
+  return module.scoring.items
+    .map(item => open.filter(one => one.item.key === item.key))
+    .flatMap(found =>
+      found[0]
+        ? [{ item: found[0].item, people: found.map(one => one.learner), lost: found.reduce((sum, one) => sum + lostOf(one.mark), 0) }]
+        : [],
+    )
+    .sort((one, two) => two.people.length - one.people.length || two.lost - one.lost)
+}
 
 /** A check's detail as separate reasons: "a; b: x, y" is two. */
 export const reasonsOf = (detail: string | undefined) =>

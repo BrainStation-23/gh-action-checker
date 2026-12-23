@@ -1,11 +1,10 @@
 import '@/styles/results.css'
-import { groupBy } from '@/lib/group'
 import { use, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { reportPaper } from '@/lib/files/report'
 import { ask, useMaybe } from '@/lib/api'
-import { meanOf } from '@/lib/results'
+import { meanOf, stopsOf } from '@/lib/results'
 import type { Learner, Module, Waiting } from '@/lib/dto'
-import { isJoined, joined, leftIn } from '@/lib/joined'
+import { isJoined, joined, leftIn, personOf } from '@/lib/joined'
 import { withBuilt } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 import { warm } from '@/lib/warmth'
@@ -52,15 +51,7 @@ function Summary({ module, modules, all, waiting, view, onModule }: SummaryProps
   const { learners } = module
   const passed = learners.filter(learner => learner.passed).length
   const mean = meanOf(learners)
-  const blockers = [
-    ...groupBy(
-      learners.flatMap(learner => learner.needs),
-      need => need,
-    ),
-  ]
-    .map(([need, list]) => ({ need, count: list.length }))
-    .sort((one, two) => two.count - one.count)
-  const top = blockers[0]
+  const top = stopsOf(module)[0]
   const isAll = isJoined(module)
   const lead = t(isAll ? `lead.${view.missing}` : 'lead', { a: passed, b: learners.length, module: MODULE })
   const [before = '', after = ''] = lead.replaceAll('-', KEEP).split(MODULE)
@@ -75,7 +66,7 @@ function Summary({ module, modules, all, waiting, view, onModule }: SummaryProps
           <Rolling text={after} />
         </h1>
         <p>
-          <Rolling text={top ? t('lead.blocker', { need: top.need, n: top.count }) : t('lead.clear')} />
+          <Rolling text={top ? t('lead.blocker', { need: top.item.title, n: top.people.length }) : t('lead.clear')} />
         </p>
         <LockChip lock={module.lock} />
         {!isAll && (
@@ -261,7 +252,9 @@ export default function Results() {
       <Report
         module={module}
         list={list}
-        learner={module.learners.find(learner => learner.id === view.open)}
+        learner={module.learners.find(
+          learner => learner.id === view.open || (isJoined(module) && personOf(learner) === personOf({ id: view.open })),
+        )}
         compare={comparing ? picked : null}
         onOpen={open}
         onClose={() => {

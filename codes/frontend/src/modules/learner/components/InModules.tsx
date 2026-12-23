@@ -16,7 +16,7 @@ export function InModules({ learner }: { learner: Learner }) {
   const track = useMiddle<HTMLElement>(learner.id)
   if (!newest || turns.length < 2) return null
   return (
-    <nav className="seg" ref={track} aria-label={t('average.modules')}>
+    <nav className="seg" ref={track} aria-label={t('modules')}>
       {turns.map(({ module, learner: one }) => (
         <Link
           key={module.key}

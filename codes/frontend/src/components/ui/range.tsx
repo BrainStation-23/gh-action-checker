@@ -3,7 +3,21 @@
 import '@/styles/range.css'
 import { Fragment, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type RefObject } from 'react'
 import { Icon } from '@/components/ui/icon'
-import { boundsOf, ENDS, isOpen, moved, OPEN, placesOf, typedOver, valuesOf, waveOf, type Bounds, type End, type Places, type Step } from '@/lib/range'
+import {
+  boundsOf,
+  ENDS,
+  isOpen,
+  moved,
+  OPEN,
+  placesOf,
+  typedOver,
+  valuesOf,
+  waveOf,
+  type Bounds,
+  type End,
+  type Places,
+  type Step,
+} from '@/lib/range'
 import { warm } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
 
@@ -66,6 +80,9 @@ function useHand(newest: RefObject<Places>, last: number, notch: number, put: (p
   const [isByHand, setByHand] = useState(false)
   const grip = useRef(0)
   const start = useRef<Places>([0, last])
+  /* a second finger does not take part in the pull of the first */
+  const finger = useRef(0)
+  const holds = ({ pointerId }: PointerEvent<HTMLElement>) => (pointerId === finger.current ? held : null)
   const placeAt = ({ currentTarget, clientX }: PointerEvent<HTMLElement>) => {
     const { left, width } = currentTarget.getBoundingClientRect()
     return { at: ((clientX - left) / width) * last, reach: (GRIP / width) * last }
@@ -90,6 +107,7 @@ function useHand(newest: RefObject<Places>, last: number, notch: number, put: (p
         const from = at - (end === 'low' ? low : high)
         grip.current = Math.abs(from) < reach ? from : 0
         start.current = newest.current
+        finger.current = event.pointerId
         event.preventDefault()
         event.currentTarget.setPointerCapture(event.pointerId)
         event.currentTarget.querySelector<HTMLElement>(`input[data-end="${end}"]`)?.focus({ preventScroll: true })
@@ -98,19 +116,23 @@ function useHand(newest: RefObject<Places>, last: number, notch: number, put: (p
         follow(event, end, false)
       },
       onPointerMove: (event: PointerEvent<HTMLElement>) => {
-        if (held) follow(event, held, false)
+        const end = holds(event)
+        if (end) follow(event, end, false)
       },
       onPointerUp: (event: PointerEvent<HTMLElement>) => {
-        if (held) follow(event, held, true)
+        const end = holds(event)
+        if (!end) return
+        follow(event, end, true)
         setHeld(null)
       },
       /* the page took the hand over to scroll: nothing was picked */
-      onPointerCancel: () => {
-        if (held) put(start.current, true)
+      onPointerCancel: (event: PointerEvent<HTMLElement>) => {
+        if (!holds(event)) return
+        put(start.current, true)
         setHeld(null)
       },
-      onLostPointerCapture: () => {
-        setHeld(null)
+      onLostPointerCapture: (event: PointerEvent<HTMLElement>) => {
+        if (holds(event)) setHeld(null)
       },
     },
   }
@@ -132,7 +154,19 @@ function Wave({ steps, id }: { steps: readonly Step[]; id: string }) {
 }
 
 /** A figure that can be typed over. It counts once it is whole: with Enter, or when the hand leaves it. */
-function Figure({ label, text, isSet, onType, testid }: { label: string; text: string; isSet: boolean; onType: (value: number) => void; testid: string }) {
+function Figure({
+  label,
+  text,
+  isSet,
+  onType,
+  testid,
+}: {
+  label: string
+  text: string
+  isSet: boolean
+  onType: (value: number) => void
+  testid: string
+}) {
   const { digits } = useWords()
   const [draft, setDraft] = useState<string | null>(null)
   const figures = digits('0123456789')
@@ -176,7 +210,12 @@ export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick,
   const values = valuesOf(steps, places)
   const names = { low: t('rep.min'), high: t('rep.max') }
   const say = (at: number) => digits((values[at] ?? 0).toLocaleString('en'))
-  const line: CSSProperties = { '--a': places[0] / last, '--b': places[1] / last, '--low': warm(places[0] / last), '--high': warm(places[1] / last) }
+  const line: CSSProperties = {
+    '--a': places[0] / last,
+    '--b': places[1] / last,
+    '--low': warm(places[0] / last),
+    '--high': warm(places[1] / last),
+  }
   return (
     <div className="range" data-held={held ?? undefined} data-testid={testid} style={line}>
       <div className="range-head">

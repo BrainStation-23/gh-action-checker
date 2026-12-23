@@ -2,14 +2,15 @@
 import { useEffect, useRef } from 'react'
 import { Icon } from '@/components/ui/icon'
 import { Gloss } from '@/components/ui/tip'
+import { RuleLines } from '@/modules/how/components/RuleLines'
+import { isSharedIn, marksIn, valuesOf } from '@/modules/how/parts'
 import type { Tour } from '@/modules/how/tour'
-import type { How, StopPart } from '@/lib/dto'
+import type { How, Rules, StopPart } from '@/lib/dto'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 
-/** So few parts are all told at once: there is room for them. */
-const FEW = 3
-const marksIn = (part: StopPart) => Object.values(part.items).reduce((sum, marks) => sum + marks, 0)
+/** So few parts all say what they do; only the open one adds its rules and tools. */
+const FEW = 2
 
 function Handover({ stop, marks }: { stop: How['stops'][string]; marks: number }) {
   const { t } = useWords()
@@ -39,6 +40,7 @@ function Handover({ stop, marks }: { stop: How['stops'][string]; marks: number }
 
 interface PartProps {
   part: StopPart
+  statuses: Rules['statuses']
   at: number
   open: boolean
   done: boolean
@@ -46,7 +48,7 @@ interface PartProps {
   shared: boolean
   onOpen: () => void
 }
-function Part({ part, open, done, shared, at, onOpen }: PartProps) {
+function Part({ part, statuses, open, done, shared, at, onOpen }: PartProps) {
   const { t, say, num } = useWords()
   const marks = marksIn(part)
   return (
@@ -66,8 +68,9 @@ function Part({ part, open, done, shared, at, onOpen }: PartProps) {
       <div className="fold">
         <div>
           <p>
-            <Gloss>{say(part.text, part.limits)}</Gloss>
+            <Gloss>{say(part.text, valuesOf(part))}</Gloss>
           </p>
+          <RuleLines part={part} statuses={statuses} />
           <p className="with">
             {part.logos ? part.logos.map(logo => <Icon key={logo} name={logo} />) : null}
             <span>{part.by}</span>
@@ -103,10 +106,9 @@ export function StepCard({ how, tour, marks }: { how: How; tour: Tour; marks: nu
     if (box && row && box.scrollHeight > box.clientHeight) box.scrollTo({ top: row.offsetTop - box.clientHeight / 3, behavior: 'smooth' })
   }, [open, part])
   if (!stop) return null
-  const all = Object.values(how.stops).flatMap(one => one.parts)
-  const isShared = ({ items }: StopPart) => Object.keys(items).some(key => all.filter(one => key in one.items).length > 1)
+  const isShared = isSharedIn(how)
   return (
-    <section className="step-card" data-parts={stop.parts.length} aria-labelledby="step-title" aria-live={tour.playing ? 'off' : 'polite'}>
+    <section className="step-card" aria-labelledby="step-title" aria-live={tour.playing ? 'off' : 'polite'}>
       <header>
         <span className="hue">
           <Icon name={site.flow.icons[open] ?? 'route'} />
@@ -128,6 +130,7 @@ export function StepCard({ how, tour, marks }: { how: How; tour: Tour; marks: nu
           <Part
             key={one.name}
             part={one}
+            statuses={how.scoring.statuses}
             at={place}
             open={place === part}
             done={place < part}

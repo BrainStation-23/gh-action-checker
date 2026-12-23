@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Icon, StatusIcon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import type { Item, Rules, Status } from '@/lib/dto'
-import { itemIcon } from '@/lib/results'
+import { isEnough, itemIcon, passRule } from '@/lib/results'
 import { warm, warmHue } from '@/lib/warmth'
 import { useWords } from '@/lib/words'
 
@@ -86,7 +86,8 @@ function Tile({ item, status, share, size, rules, onTurn }: TileProps) {
 }
 
 export function TryMarks({ rules }: { rules: Rules }) {
-  const { t, num, digits } = useWords()
+  const words = useWords()
+  const { t, num, digits } = words
   const [picked, setPicked] = useState(START)
   const { rows, percent, needs } = useMemo(() => {
     const most = Math.max(1, ...rules.items.map(item => item.marks))
@@ -102,9 +103,10 @@ export function TryMarks({ rules }: { rules: Rules }) {
   }, [rules, picked])
   const bands = useMemo(() => [...rules.bands].sort((one, two) => two.min - one.min), [rules])
   const band = bands.find(one => percent >= one.min)
-  const missing = needs.map(({ item }) => item.title).join(', ')
+  const short = isEnough(rules, percent) ? [] : [t('pass.marks', { n: rules.pass })]
+  const missing = [...short, ...needs.map(({ item }) => item.title)]
   return (
-    <Panel id="try" icon="medal" title={t('how.try')} note={t('how.try.text')} wide>
+    <Panel id="try" icon="medal" title={t('how.try')} note={`${passRule(rules, words)} ${t('how.try.text')}`} wide>
       <div className="try-out">
         <div>
           <Kinds rules={rules} />
@@ -129,9 +131,9 @@ export function TryMarks({ rules }: { rules: Rules }) {
             hue={warm(percent / 100)}
             card={{ title: t('total'), value: `${num(percent)}%`, note: band?.title ?? '' }}
           />
-          <p className={needs.length ? 'ruling no' : 'ruling'}>
-            <Icon name={needs.length ? 's-fail' : 's-pass'} className={`st ${needs.length ? 'fail' : 'pass'}`} />
-            {needs.length ? t('how.try.no', { items: missing }) : t('how.try.pass')}
+          <p className={missing.length ? 'ruling no' : 'ruling'}>
+            <Icon name={missing.length ? 's-fail' : 's-pass'} className={`st ${missing.length ? 'fail' : 'pass'}`} />
+            {missing.length ? t('how.try.no', { items: words.list(missing) }) : t('how.try.pass')}
           </p>
           <p className="bands">
             {bands.map(one => (

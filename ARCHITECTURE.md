@@ -434,7 +434,8 @@ An untouched starter never passes: its `<...>` lines fail the check until they a
 
 ## Work on the checker
 
-A change to `scripts/*.py`, `config/stacks.yml`, `config/rules.yml` or `check-all.yml` makes the next run check everyone again.
+A change to `scripts/*.py`, `config/stacks.yml`, `config/rules.yml` or `check-all.yml` makes the next run check everyone again,
+except where the lock date has passed.
 
 | To | Run |
 |---|---|

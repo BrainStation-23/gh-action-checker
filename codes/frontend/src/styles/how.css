@@ -138,15 +138,10 @@
 .tell .reads .i { color: var(--ink-3); }
 .tell .see { display: inline-flex; align-items: center; gap: 4px; margin-top: 9px; font-weight: var(--weight-label); }
 dd { margin: 0; }
-/* The card is as high as the drawing. A stop of two parts tells its way from top to bottom, so the card is full. */
+/* The card is as high as the drawing, and its parts share the room. */
 @media (min-width: 1181px) {
   .tells { grid-auto-rows: minmax(min-content, auto); }
   .few { grid-auto-rows: minmax(min-content, 1fr); }
-  [data-parts="2"] .handover { grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 16px 18px; }
-  [data-parts="2"] .handover > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 12px; }
-  [data-parts="2"] .handover dt { font-size: var(--text-3); }
-  [data-parts="2"] .handover dd { font-size: var(--text-4); }
-  [data-parts="2"] .handover > .i { justify-self: start; margin-left: 116px; rotate: 90deg; }
 }
 
 @media (max-width: 1180px) {

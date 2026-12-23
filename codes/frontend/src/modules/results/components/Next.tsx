@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { callout } from '@/lib/callout'
 import type { Learner, Module } from '@/lib/dto'
-import { itemIcon, nameParts } from '@/lib/results'
+import { itemIcon, nameParts, stopsOf } from '@/lib/results'
 import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
 
@@ -20,11 +20,7 @@ interface NextProps {
 
 function Stops({ module, onFilter }: NextProps) {
   const { t, digits, site } = useWords()
-  const stops = module.scoring.items
-    .map(item => ({ item, people: module.learners.filter(learner => learner.needs.includes(item.title)) }))
-    .filter(({ people }) => people.length)
-    .sort((one, two) => two.people.length - one.people.length)
-    .slice(0, MOST)
+  const stops = stopsOf(module).slice(0, MOST)
   const box = useShuffle<HTMLOListElement>(stops.map(({ item }) => item.key).join())
   if (!stops.length) return null
   return (

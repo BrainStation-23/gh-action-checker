@@ -120,7 +120,16 @@ function Pocket({ parts, live, folded }: { parts: PageParts; live: boolean; fold
           <Figures named />
           {parts.list.length > 0 && <Parts parts={parts} onGo={close} />}
           <div className="pocket-tools">
-            <Tool named icon="up" label={t('top')} testid="pocket-top" onClick={toTop} />
+            <Tool
+              named
+              icon="up"
+              label={t('top')}
+              testid="pocket-top"
+              onClick={() => {
+                close()
+                toTop()
+              }}
+            />
             <Tool
               named
               icon="search"
