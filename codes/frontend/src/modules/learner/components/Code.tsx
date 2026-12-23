@@ -1,12 +1,14 @@
 // The repo at a branch or commit, in one frame: where you are, its files, and the folder or file that is open.
 import '@/styles/desk.css'
+import { callout } from '@/lib/callout'
 import { linkTo } from '@/lib/host'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { TabShape } from '@/components/shapes/tabs'
+import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
-import { Allowance, bytesOf, Loaded, RefMenu, short, useAsked, useChoices, type TabProps } from '@/modules/learner/components/kit'
+import { Allowance, bytesOf, choose, Loaded, RefMenu, short, useAsked, useChoices, type TabProps } from '@/modules/learner/components/kit'
 import { dirsOf, locate, Side, type Dirs, type ToPath } from '@/modules/learner/components/CodeTree'
 import { CodeLines } from '@/modules/learner/components/CodeLines'
 import { File } from '@/modules/learner/components/CodeFile'
@@ -50,12 +52,53 @@ function Foot({ host, dirs, path, cut }: Pick<TabProps, 'host'> & { dirs: Dirs; 
   )
 }
 
+/** To the same folder, file or line on the code host. */
+function WayOut({ repo, reference, path, isFile, line }: { repo: string; reference: string; path: string; isFile: boolean; line: number }) {
+  const { t, site } = useWords()
+  const page = linkTo(site.host, isFile ? 'file' : 'folder', repo, reference, path)
+  const what = isFile ? (line ? 'line' : 'file') : path ? 'folder' : 'repo'
+  const label = t(`gh.open.${what}`, { n: line })
+  return (
+    <Link
+      className="btn quiet way-out"
+      href={isFile && line ? `${page}#L${line}` : page}
+      data-testid="learner-code-out"
+      {...callout({ title: label, note: `${path || repo}\n${short(reference)}`, icon: site.host.icon })}
+    >
+      <Icon name={site.host.icon} />
+      <span>{label}</span>
+      <Icon name="out" />
+    </Link>
+  )
+}
+
+function SideSwitch() {
+  const { t } = useWords()
+  const { all, own } = useChoices()
+  const isOpen = all.side === 'on'
+  const label = t(isOpen ? 'code.files.hide' : 'code.files.show')
+  return (
+    <Button
+      look="quiet"
+      icon="columns"
+      className="side-switch"
+      aria-expanded={isOpen}
+      aria-label={label}
+      data-tip={label}
+      data-testid="learner-side"
+      onClick={() => {
+        choose({ ...own, side: isOpen ? 'off' : 'on' })
+      }}
+    />
+  )
+}
+
 /** The whole repo. Without a path the project's own folder opens. */
 const ROOT = '/'
 
 export default function Code(props: TabProps) {
   const { learner, host, at, href, go } = props
-  const { t, site } = useWords()
+  const { t } = useWords()
   const { all } = useChoices()
   const known = at('ref') || (all.ref === 'checked' ? learner.commit : '')
   const asked = useAsked(`${learner.repo}@${known}`, async () => {
@@ -72,6 +115,7 @@ export default function Code(props: TabProps) {
         return (
           <div className="desk">
             <header>
+              <SideSwitch />
               <RefMenu
                 learner={learner}
                 branches={branches}
@@ -81,11 +125,13 @@ export default function Code(props: TabProps) {
                 }}
               />
               <Crumbs repo={learner.repo} path={open} to={to} />
-              <Link className="btn quiet" href={linkTo(site.host, 'folder', learner.repo, reference)}>
-                <Icon name={site.host.icon} />
-                <span>{site.host.name}</span>
-                <Icon name="out" />
-              </Link>
+              <WayOut
+                repo={learner.repo}
+                reference={reference}
+                path={open}
+                isFile={path !== null && !dirs.has(path)}
+                line={Number(at('line')) || 0}
+              />
             </header>
             {reference !== learner.commit && (
               <p className="notice">

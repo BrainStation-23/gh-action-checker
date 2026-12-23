@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { LANGS } from '@/lib/enums'
 import type { Lang } from '@/lib/enums.generated'
-import { ink } from '@/lib/ink'
+import { ink, inStep } from '@/lib/ink'
 
 /** Letters of the usual width, in words of the usual length. They are never seen. */
 const LETTERS: Record<Lang, string> = { en: 'Learn hold mode di circa erat ', bn: 'কম নামি তার রেখা মনে সাদর ' }
@@ -51,6 +51,16 @@ export const Pill = ({ className, size, signs = 1 }: { className: string; size: 
     ))}
     <span>{fill(size)}</span>
   </span>
+)
+
+/** One bar by itself, where a word of a row is missing. `says` tells a screen reader what is on its way. */
+export const LoneBone = ({ className = '', width, says }: { className?: string; width?: number | string; says?: string }) => (
+  <span
+    className={`bone ${className}`}
+    style={{ width }}
+    ref={inStep}
+    {...(says ? { role: 'status', 'aria-label': says } : { 'aria-hidden': true })}
+  />
 )
 
 /** Paints the marked parts of the element it closes, which has to be positioned. Layers of one name follow each other. */

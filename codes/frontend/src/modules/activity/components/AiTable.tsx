@@ -2,9 +2,11 @@
 import { Panel } from '@/components/charts/panel'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
+import { WorkTags } from '@/components/ui/work-tags'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
 import type { Activity } from '@/lib/dto'
+import { useOnlyWith } from '@/lib/scope'
 import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
 import { useShare } from '@/modules/activity/components/Panels'
@@ -50,6 +52,7 @@ function PartOf({ some, all, hue, none }: { some: number; all: number; hue: stri
 function Line({ activity, row: { learner, repo }, most }: { activity: Activity; row: Row; most: number }) {
   const { t, full, short, site } = useWords()
   const [share, price] = [useShare(), usePrice()]
+  const onlyWith = useOnlyWith()
   const { claims, tokens, log, boxes, spent, surest } = repo
   const [road] = repo.stages
   const rules = rulesOf(learner, site.instructions)
@@ -62,6 +65,9 @@ function Line({ activity, row: { learner, repo }, most }: { activity: Activity; 
           <Avatar name={learner.name} repo={learner.repo} size="sm" />
           <span>{nameParts(learner.name).name}</span>
         </Link>
+        <div className="whose-tags">
+          <WorkTags learner={learner} linkTo={onlyWith} from="activity-ai" repo />
+        </div>
       </th>
       <td>
         <span className="cell-tools">

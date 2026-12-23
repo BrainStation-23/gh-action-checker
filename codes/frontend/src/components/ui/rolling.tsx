@@ -11,7 +11,11 @@ const ROLL_MS = 1300
 
 const valueOf = (char: string) => Math.max(LATIN.indexOf(char), BANGLA.indexOf(char))
 /** The digits of a figure, the last one first. */
-const digitsOf = (text: string) => [...text].map(valueOf).filter(value => value >= 0).toReversed()
+const digitsOf = (text: string) =>
+  [...text]
+    .map(valueOf)
+    .filter(value => value >= 0)
+    .toReversed()
 
 /** All ten digits on a strip behind a window that shows one: the strip slides, and turns wherever it is. */
 function Digit({ char, from }: { char: string; from: number }) {

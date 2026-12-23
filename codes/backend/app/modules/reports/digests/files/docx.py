@@ -10,12 +10,12 @@ from typing import Final
 
 from app.enums import Picture
 from app.modules.reports.digests.files import images
-from app.modules.reports.digests.files.canvas import FULL
+from app.modules.reports.draw.canvas import FULL
 from app.modules.reports.digests.files.office import Package, cell, field, paragraph, row, run, table
-from app.modules.reports.digests.files.paint import color, color_of, hexed, soft
+from app.modules.reports.draw.paint import color, color_of, hexed, soft
 from app.modules.reports.digests.files.pictures import WASH
 from app.modules.reports.digests.model import Digest, Mark, Part
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 
 RING: Final = 40.0
 RINGS: Final = 4

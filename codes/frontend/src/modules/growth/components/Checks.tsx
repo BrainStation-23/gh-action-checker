@@ -1,5 +1,6 @@
 // The growth check: six measured signs, each with its number, its picture and how it is counted. No mark hangs on them.
 import type { ReactNode } from 'react'
+import { Hint } from '@/components/charts/Hint'
 import { Panel } from '@/components/charts/panel'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
@@ -37,6 +38,7 @@ function Check({ sign, steps, tally, few }: CheckProps) {
   return (
     <li style={{ '--b': hue }}>
       <Panel
+        hint={`sign-${sign}`}
         icon={icon}
         title={t(`grow.sign.${sign}`)}
         note={tally ? t(`grow.sign.${sign}.text`, { a: full(part), b: full(whole), n: whole, few }) : t('grow.nocode')}
@@ -70,6 +72,7 @@ export function Checks({ grown }: { grown: Grown }) {
             <Icon name="passed" />
           </span>
           {t('grow.checks')}
+          <Hint name="checks" title={t('grow.checks')} />
         </h2>
         <p>
           {t('grow.checks.text')}

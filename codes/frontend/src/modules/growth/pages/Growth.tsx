@@ -7,6 +7,8 @@ import { Empty } from '@/components/ui/feedback'
 import { Safe } from '@/components/ui/safe'
 import { ModulePick } from '@/components/ui/module-pick'
 import { NoLearners } from '@/components/ui/no-learners'
+import { PageHead } from '@/components/ui/page-head'
+import { WorkFilters } from '@/components/ui/work-filters'
 import { ask, askGrown } from '@/lib/api'
 import type { Learner, Module } from '@/lib/dto'
 import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
@@ -14,6 +16,7 @@ import { useTitle } from '@/lib/dom'
 import { useModule } from '@/lib/module'
 import { go, useRoute, withQuery } from '@/lib/router'
 import { nameParts } from '@/lib/results'
+import { ANY_WORK, askedOf, isAsked, type WorkKind } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 import { Bar } from '@/modules/growth/components/Bar'
 import { Checks } from '@/modules/growth/components/Checks'
@@ -26,8 +29,10 @@ const PARTS: readonly PagePart[] = [
   ['checks', 'passed'],
   ['everyone', 'people'],
 ]
-/* the person, the branch and the commit belong to one module */
-const OF_MODULE = { learner: null, branch: null, at: null }
+/* the branch in the address is the one the picture shows, so it narrows nothing here */
+const NARROWS = ['project', 'stack', 'uses'] as const satisfies readonly WorkKind[]
+/* the person, the branch and the commit belong to one module, and so does what its people are narrowed by */
+const OF_MODULE = { ...ANY_WORK, learner: null, branch: null, at: null }
 const NOTHING = Promise.resolve(null)
 
 /** A repo without a picture, and why. */
@@ -90,7 +95,7 @@ const COMING = (
 function Shown() {
   const { t, lang } = useWords()
   const { query } = useRoute()
-  const [{ modules }, growth] = [use(ask('results', lang)), use(ask('growth', lang))]
+  const [{ modules }, growth, { tools }] = [use(ask('results', lang)), use(ask('growth', lang)), use(ask('activity', lang))]
   const [module, onModule] = useModule(modules, { without: OF_MODULE, glide: true })
   const learner = module && learnerOf(module, query, growth)
   usePageParts('growth', learner ? PARTS : NO_PARTS)
@@ -104,10 +109,17 @@ function Shown() {
   }, [])
   const sort = query.get('sort')
   const key = module?.key ?? ''
-  const linkTo = useCallback((id: string) => withQuery('/growth', new URLSearchParams(), { module: key, learner: id, sort }), [key, sort])
+  const linkTo = useCallback(
+    (id: string) => {
+      const kept = Object.fromEntries(NARROWS.map(name => [name, query.get(name)]))
+      return withQuery('/growth', new URLSearchParams(), { module: key, learner: id, sort, ...kept })
+    },
+    [key, sort, query],
+  )
   if (!module || !learner || !held.learner)
     return (
       <main className="wrap growth" id="page">
+        <PageHead icon="trend" title={t('nav.trend')} lede={t('grow.lede')} />
         {module && <ModulePick modules={modules} value={module.key} onPick={onModule} testid="grow-module" />}
         <NoLearners icon="trend" />
       </main>
@@ -115,9 +127,11 @@ function Shown() {
   const toBranch = (next: string | null) => {
     set({ branch: next, at: null })
   }
+  const asked = { ...askedOf(query), branch: [] }
   const why = row?.state === 'waiting' || row?.state === 'failed' ? row.state : 'empty'
   return (
     <main className="wrap growth" id="page" aria-busy={held !== wanted || undefined}>
+      <PageHead icon="trend" title={t('nav.trend')} lede={t('grow.lede')} />
       <ModulePick modules={modules} value={module.key} onPick={onModule} testid="grow-module" />
       <i className="grow-top" aria-hidden="true" />
       <Safe id="growth" icon="trend" title={nameParts(learner.name).name} wide shape={COMING}>
@@ -125,7 +139,18 @@ function Shown() {
       </Safe>
       <Safe id="everyone" icon="people" title={t('grow.everyone')} wide>
         <Everyone
-          learners={module.learners}
+          learners={module.learners.filter(one => isAsked(one, asked))}
+          filters={
+            <WorkFilters
+              modules={[module]}
+              learners={module.learners}
+              tools={tools}
+              asked={asked}
+              kinds={NARROWS}
+              from="grow"
+              onSet={set}
+            />
+          }
           growth={growth}
           here={learner.id}
           sort={sort}

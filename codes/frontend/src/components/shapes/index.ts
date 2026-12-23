@@ -1,8 +1,8 @@
-// The loading shape of each page, by the first part of its address. A page without one waits on an empty ground.
+// The loading shape of each page, by the first part of its address. Any other address is a page that is not there.
 import type { ComponentType } from 'react'
 import { Digest } from '@/components/shapes/digest'
 import { Growth } from '@/components/shapes/growth'
-import { Docs, Endpoints, Guide, Paper } from '@/components/shapes/help'
+import { Docs, Endpoints, Guide, Missing, Paper } from '@/components/shapes/help'
 import { Home } from '@/components/shapes/home'
 import { How } from '@/components/shapes/how'
 import { Learner } from '@/components/shapes/learner'
@@ -26,3 +26,4 @@ export const SHAPES: Readonly<Record<string, ComponentType>> = {
   endpoints: Endpoints,
   docs: Docs,
 }
+export { Missing }

@@ -2,6 +2,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { reportPaper } from '@/lib/files/report'
 import { homeOf, linkTo } from '@/lib/host'
+import { isJoined } from '@/lib/joined'
 import {
   bandTone,
   categoryOf,
@@ -11,7 +12,6 @@ import {
   markOf,
   moduleKeyOf,
   nameParts,
-  projectTitle,
   qualityOf,
   reasonsOf,
   statusOf,
@@ -34,6 +34,7 @@ import { Reasons } from '@/components/ui/reasons'
 import { ExportMenu } from '@/components/ui/export'
 import { Safe } from '@/components/ui/safe'
 import { Gloss } from '@/components/ui/tip'
+import { WorkTags } from '@/components/ui/work-tags'
 import { Compare } from '@/modules/results/components/Compare'
 
 const TOOLS = ['lint', 'security', 'aidlc', 'architecture'] as const
@@ -263,7 +264,8 @@ function One({ module, learner }: { module: Module; learner: Learner }) {
         <Avatar name={learner.name} repo={learner.repo} size="lg" />
         <div>
           <h2>{name}</h2>
-          <p>{[code, learner.level, projectTitle(module, learner.project), learner.track].filter(Boolean).join(' · ')}</p>
+          <p>{[code, learner.level, isJoined(module) && learner.project, learner.track].filter(Boolean).join(' · ')}</p>
+          {!isJoined(module) && <WorkTags learner={learner} from="report" repo />}
         </div>
       </header>
       <div className={`verdict ${bandTone(module, learner.band)}`}>

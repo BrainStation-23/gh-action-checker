@@ -2,10 +2,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
+import { WorkTags } from '@/components/ui/work-tags'
 import { calm } from '@/lib/dom'
 import type { Grown, Learner } from '@/lib/dto'
 import type { FileKind } from '@/lib/enums.generated'
-import { nameParts } from '@/lib/results'
+import { moduleKeyOf, nameParts } from '@/lib/results'
 import { go, Link, withQuery } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Branch } from '@/modules/growth/components/Bar'
@@ -53,17 +54,22 @@ function useKept(grown: Grown, at: number, plays: boolean): void {
 
 export function StageHead({ learner, facts, children }: { learner: Learner; facts?: ReactNode; children?: ReactNode }) {
   const { t } = useWords()
+  const module = moduleKeyOf(learner.id)
+  const toResults = (filter: Record<string, string>) => withQuery('/results', new URLSearchParams(), { module, ...filter })
   return (
     <header>
       <Avatar name={learner.name} repo={learner.repo} size="lg" />
       <div>
-        <h1>{nameParts(learner.name).name}</h1>
+        <h2>{nameParts(learner.name).name}</h2>
         {facts && <p>{facts}</p>}
+        <div className="whose-tags">
+          <WorkTags learner={learner} linkTo={toResults} from="grow" repo />
+        </div>
       </div>
       <div className="grow-tools">
         {children}
         <Link className="btn plain" href={`/learner/${learner.id}`} data-testid="grow-open">
-          <Icon name="medal" />
+          <Icon name="results" />
           <span>{t('grow.open')}</span>
         </Link>
       </div>

@@ -8,7 +8,7 @@ from typing import Final
 
 from app.enums import Picture
 from app.modules.reports.digests.model import Digest, Mark, Part
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 
 type Cell = str | float | None
 

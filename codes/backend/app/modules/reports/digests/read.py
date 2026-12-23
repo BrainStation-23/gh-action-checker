@@ -14,7 +14,7 @@ from app.contracts import Json
 from app.enums import Status
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Mark
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 from app.modules.reports.sets.ai import MISSED
 
 HUES: Final = ("chart-2", "chart-4", "chart-6", "chart-5", "chart-3", "chart-1")
@@ -26,17 +26,11 @@ LEAST: Final = 0.05
 QUALITY: Final = "quality"
 """The check that keeps its parts beside the checks, not in them."""
 CODE: Final = re.compile(r"\s*\([^)]*\)$")
-NUMBER: Final = re.compile(r"^[^:]{1,20}:\s*")
 
 
 def name_of(learner: Json) -> str:
     """A person's name without the code behind it."""
     return CODE.sub("", str(learner["name"])) or str(learner["name"])
-
-
-def project_name(module: Json, key: str) -> str:
-    title = NUMBER.sub("", str(module["projects"].get(key, key)))
-    return CODE.sub("", title) or key
 
 
 def hue_at(place: int) -> str:

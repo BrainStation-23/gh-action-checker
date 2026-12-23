@@ -1,11 +1,14 @@
 // Every stop of a run with every check it makes: what has to be true, what each result follows from, and its marks.
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { Panel } from '@/components/charts/panel'
+import { Empty } from '@/components/ui/feedback'
 import { Icon, StatusIcon } from '@/components/ui/icon'
+import { Rolling } from '@/components/ui/rolling'
 import { Gloss } from '@/components/ui/tip'
 import type { How, Rules, Status, StopPart } from '@/lib/dto'
+import { hasAll } from '@/lib/has-all'
 import { warm } from '@/lib/warmth'
-import { useWords } from '@/lib/words'
+import { useWords, type Words } from '@/lib/words'
 import { RuleLines } from '@/modules/how/components/RuleLines'
 import { isSharedIn, marksAt, marksIn, valuesOf } from '@/modules/how/parts'
 
@@ -71,8 +74,16 @@ function Check({ part, statuses, shared, most }: CheckProps) {
   )
 }
 
+/** All that is written about a check. */
+const textsOf = (part: StopPart, say: Words['say']) => {
+  const values = valuesOf(part)
+  return [part.name, part.by, say(part.text, values), ...part.points.flatMap(point => [point.name, say(point.text, values)])]
+}
+
 export function RuleBook({ how }: { how: How }) {
-  const { t, site } = useWords()
+  const { t, say, site } = useWords()
+  const [find, setFind] = useState('')
+  const wanted = useDeferredValue(find.trim())
   const { stages, icons } = site.flow
   const order = useMemo(() => stages.flat().filter(key => how.stops[key]?.parts.length), [stages, how])
   const marks = useMemo(() => marksAt(how, order), [how, order])
@@ -84,19 +95,46 @@ export function RuleBook({ how }: { how: How }) {
   const turn = (key: string) => {
     setOpen(all => (all.has(key) ? new Set([...all].filter(one => one !== key)) : new Set([...all, key])))
   }
+  /* a stop that is found by its own name keeps all its checks */
+  const book = order.flatMap((key, at) => {
+    const stop = how.stops[key]
+    if (!stop) return []
+    const parts = hasAll(wanted, stop.title) ? stop.parts : stop.parts.filter(part => hasAll(wanted, ...textsOf(part, say)))
+    return parts.length ? [{ key, at, stop, parts }] : []
+  })
+  const sizeOf = (list: readonly { parts: readonly StopPart[] }[]) => list.reduce((sum, { parts }) => sum + parts.length, 0)
+  const all = sizeOf(order.flatMap(key => how.stops[key] ?? []))
   return (
     <Panel id="rules" icon="rule" title={t('how.rules')} note={t('how.rules.text')} wide>
+      <div className="book-tools">
+        <label className="field">
+          <Icon name="search" />
+          <input
+            type="search"
+            data-testid="how-rules-find"
+            aria-label={t('how.find')}
+            placeholder={t('how.find')}
+            value={find}
+            onChange={event => {
+              setFind(event.target.value)
+            }}
+          />
+        </label>
+        <span className="count" role="status">
+          <Rolling text={t('how.found', { a: sizeOf(book), b: all })} />
+        </span>
+      </div>
       <Worth rules={how.scoring} />
+      {!book.length && <Empty icon="search" title={t('select.none')} />}
       <ol className="book">
-        {order.map((key, at) => {
-          const stop = how.stops[key]
-          if (!stop) return null
+        {book.map(({ key, at, stop, parts }) => {
+          const isOpen = wanted !== '' || open.has(key)
           return (
-            <li key={key} className={open.has(key) ? 'open' : undefined} style={{ '--b': warm(at / Math.max(1, order.length - 1)) }}>
+            <li key={key} className={isOpen ? 'open' : undefined} style={{ '--b': warm(at / Math.max(1, order.length - 1)) }}>
               <h3>
                 <button
                   type="button"
-                  aria-expanded={open.has(key)}
+                  aria-expanded={isOpen}
                   aria-controls={`book-${key}`}
                   onClick={() => {
                     turn(key)
@@ -118,7 +156,7 @@ export function RuleBook({ how }: { how: How }) {
               </h3>
               <div className="fold" id={`book-${key}`}>
                 <ul>
-                  {stop.parts.map(part => (
+                  {parts.map(part => (
                     <Check key={part.name} part={part} statuses={how.scoring.statuses} shared={isShared(part)} most={most} />
                   ))}
                 </ul>

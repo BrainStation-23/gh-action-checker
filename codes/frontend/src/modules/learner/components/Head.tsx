@@ -6,14 +6,14 @@ import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { LockChip } from '@/components/ui/lock'
 import { Rolling } from '@/components/ui/rolling'
-import { callout } from '@/lib/callout'
 import type { Item, Learner, Module } from '@/lib/dto'
-import { bandTone, isLost, itemIcon, nameParts, partId, partsOf, projected, projectTitle, toneOfBand, type Worth } from '@/lib/results'
-import { Link } from '@/lib/router'
+import { bandTone, isLost, itemIcon, nameParts, partId, partsOf, passRule, projected, toneOfBand, type Worth } from '@/lib/results'
+import { Link, withQuery } from '@/lib/router'
 import { techLook } from '@/lib/tech'
 import { useWords } from '@/lib/words'
-import type { TabProps } from '@/modules/learner/components/kit'
+import { Hint, type TabProps } from '@/modules/learner/components/kit'
 import { InModules } from '@/modules/learner/components/InModules'
+import { Marked } from '@/modules/learner/components/Marked'
 import { digestLink } from '@/modules/reports/lib/digest'
 
 interface HeadProps {
@@ -21,6 +21,8 @@ interface HeadProps {
   learner: Learner
   fixed: ReadonlySet<string>
   item: string
+  /** the branch the page shows; empty for the checked one */
+  branch: string
   href: TabProps['href']
   onClear: () => void
 }
@@ -52,7 +54,14 @@ function usePieces(item: Item, parts: readonly Worth[], fixed: ReadonlySet<strin
   )
 }
 
-function StripItem({ module, learner, item, fixed, here, href }: Omit<HeadProps, 'item' | 'onClear'> & { item: Item; here: boolean }) {
+function StripItem({
+  module,
+  learner,
+  item,
+  fixed,
+  here,
+  href,
+}: Omit<HeadProps, 'item' | 'branch' | 'onClear'> & { item: Item; here: boolean }) {
   const { t, num, site } = useWords()
   const { mark, parts } = partsOf(module, learner, item)
   const pieces = usePieces(item, parts, fixed)
@@ -80,8 +89,9 @@ function StripItem({ module, learner, item, fixed, here, href }: Omit<HeadProps,
   )
 }
 
-export function Head({ module, learner, fixed, item, href, onClear }: HeadProps) {
-  const { t, num, site } = useWords()
+export function Head({ module, learner, fixed, item, branch, href, onClear }: HeadProps) {
+  const words = useWords()
+  const { t, num, site } = words
   const { name, code } = nameParts(learner.name)
   const next = projected(module, learner, fixed)
   const tone = learner.band ? bandTone(module, learner.band) : 'none'
@@ -92,7 +102,8 @@ export function Head({ module, learner, fixed, item, href, onClear }: HeadProps)
       </ViewTransition>
       <div className="says">
         <h1>{name}</h1>
-        <p>{[code, projectTitle(module, learner.project)].filter(Boolean).join(' · ')}</p>
+        {code && <p>{code}</p>}
+        <Marked learner={learner} href={href} />
         <p className="seals">
           <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
             <Icon name={learner.passed ? 's-pass' : 's-fail'} />
@@ -100,30 +111,14 @@ export function Head({ module, learner, fixed, item, href, onClear }: HeadProps)
           </span>
           {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
           <LockChip lock={learner.lock} />
-          {learner.branch && (
-            <Link href={href({ tab: 'branches' })} {...callout({ title: t('place.branch'), value: learner.branch, icon: 'branch' })} data-testid="learner-branch">
-              <Icon name="branch" />
-              {learner.branch}
-            </Link>
-          )}
-          {learner.folder && (
-            <Link href={href({ tab: 'code', path: '.' })} {...callout({ title: t('place.folder'), value: learner.folder, icon: 'folder' })} data-testid="learner-folder">
-              <Icon name="folder" />
-              {learner.folder}
-            </Link>
-          )}
           {learner.stacks.map(part => (
-            <Link
-              key={`${part.stack}/${part.path}`}
-              href={href({ tab: 'code', path: part.path })}
-              data-tip={part.path}
-            >
+            <Link key={`${part.stack}/${part.path}`} href={href({ tab: 'code', path: part.path, ref: '' })} data-tip={part.path}>
               <Icon name={techLook(site, part.stack).icon} />
               {techLook(site, part.stack).name}
             </Link>
           ))}
           {site.activity && (
-            <Link href={`/growth?learner=${learner.id}`} data-testid="learner-growth">
+            <Link href={withQuery('/growth', new URLSearchParams(), { learner: learner.id, branch })} data-testid="learner-growth">
               <Icon name="trend" />
               {t('nav.trend')}
             </Link>
@@ -144,7 +139,11 @@ export function Head({ module, learner, fixed, item, href, onClear }: HeadProps)
             <small>%</small>
           </b>
         </p>
-        <span>{t(fixed.size ? 'try.real' : 'marks.of', { a: learner.earned, b: learner.total })}</span>
+        <span>
+          <Hint title={t('marks')} note={`${t('hint.total')} ${passRule(module.scoring, words)}`}>
+            {t(fixed.size ? 'try.real' : 'marks.of', { a: learner.earned, b: learner.total })}
+          </Hint>
+        </span>
       </div>
       <nav className="mark-strip slides" aria-label={t('items')}>
         {module.scoring.items.map(one => (

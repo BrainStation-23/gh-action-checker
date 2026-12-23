@@ -4,11 +4,13 @@ import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import type { Activity, RepoActivity, Way } from '@/lib/dto'
+import { WorkTags } from '@/components/ui/work-tags'
 import { callout } from '@/lib/callout'
 import { STRENGTH_HUE, STRENGTHS } from '@/lib/enums'
 import type { Strength } from '@/lib/enums.generated'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
+import { useOnlyWith } from '@/lib/scope'
 import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
 import type { Row } from '@/modules/activity/lib/activity'
@@ -99,6 +101,7 @@ export function Conclusion({ activity, repo }: { activity: Activity; repo: RepoA
 
 export function AiWays({ activity, rows }: { activity: Activity; rows: readonly Row[] }) {
   const { t, full } = useWords()
+  const onlyWith = useOnlyWith()
   const box = useShuffle<HTMLUListElement>(rows.map(row => row.learner.id).join())
   return (
     <Panel id="ai-ways" wide icon="search" title={t('ai.ways')} note={t('ai.ways.text', { n: activity.ways.length })}>
@@ -113,6 +116,9 @@ export function AiWays({ activity, rows }: { activity: Activity; rows: readonly 
                   <Avatar name={learner.name} repo={learner.repo} size="sm" />
                   <span>{nameParts(learner.name).name}</span>
                 </Link>
+                <div className="whose-tags">
+                  <WorkTags learner={learner} linkTo={onlyWith} from="activity-ways" repo />
+                </div>
                 <p>
                   {repo.surest && <StrengthMark strength={repo.surest} />}
                   <small>

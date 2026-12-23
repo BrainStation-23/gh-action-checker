@@ -42,13 +42,13 @@ function Parts({ parts, onGo }: { parts: PageParts; onGo?: () => void }) {
   const here = useReached(ids)
   return (
     <nav className="dock-parts" aria-label={t('onpage')}>
-      {parts.list.map(([id, icon]) => (
+      {parts.list.map(([id, icon, name = t(`jump.${id}`)]) => (
         <button
           key={id}
           type="button"
           aria-current={id === here ? 'true' : undefined}
-          aria-label={t(`jump.${id}`)}
-          data-tip={t(`jump.${id}`)}
+          aria-label={name}
+          data-tip={name}
           data-testid={`${parts.page}-jump-${id}`}
           onClick={() => {
             scrollTo(id)
@@ -56,7 +56,7 @@ function Parts({ parts, onGo }: { parts: PageParts; onGo?: () => void }) {
           }}
         >
           <Icon name={icon} />
-          <span>{t(`jump.${id}`)}</span>
+          <span>{name}</span>
         </button>
       ))}
     </nav>

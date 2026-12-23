@@ -1,14 +1,67 @@
-/* Type: one grotesque for everything; tokens.css has its sizes. The fallback face is sized to the web font, so the swap
-   moves nothing. The licences lie beside the files. In the grotesque's even-width figures (tnum) only the digits are
-   even: its comma, dot and percent sign keep their own width. */
-@font-face { font-family: "Schibsted Grotesk"; src: url("../fonts/schibsted-grotesk-latin.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
-@font-face { font-family: "Schibsted Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica Neue"), local("Roboto"), local("Roboto-Regular"); size-adjust: 105.2%; ascent-override: 92.8%; descent-override: 24.5%; line-gap-override: 0%; }
-@font-face { font-family: "Potro Sans Bangla"; src: url("../fonts/potro-sans-bangla-400-bengali.woff2") format("woff2"); font-weight: 100 549; font-display: swap; size-adjust: 96%; ascent-override: 92%; descent-override: 28%; line-gap-override: 0%; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
-@font-face { font-family: "Potro Sans Bangla"; src: url("../fonts/potro-sans-bangla-600-bengali.woff2") format("woff2"); font-weight: 550 900; font-display: swap; size-adjust: 96%; ascent-override: 92%; descent-override: 28%; line-gap-override: 0%; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+/* Type: Geist for words and Geist Mono for code; tokens.css has their sizes. A fallback face is sized to its web font, so the
+   swap moves nothing. The licences lie beside the files. In Geist's even-width figures (tnum) only the digits are even: its
+   comma, dot and percent sign keep their own width. A sign neither file has (an arrow, ≤, ৳) comes from the next face in line. */
+@font-face {
+  font-family: 'Geist';
+  src: url('../fonts/geist-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans'), local('Helvetica Neue'), local('Roboto'),
+    local('Roboto-Regular');
+  size-adjust: 105.8%;
+  ascent-override: 95%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('../fonts/geist-mono-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono Fallback';
+  src:
+    local('Menlo'), local('Menlo-Regular'), local('DejaVu Sans Mono'), local('DejaVuSansMono'), local('Liberation Mono'),
+    local('LiberationMono'), local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 99.7%;
+  ascent-override: 100.8%;
+  descent-override: 29.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Potro Sans Bangla';
+  src: url('../fonts/potro-sans-bangla-400-bengali.woff2') format('woff2');
+  font-weight: 100 549;
+  font-display: swap;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: 'Potro Sans Bangla';
+  src: url('../fonts/potro-sans-bangla-600-bengali.woff2') format('woff2');
+  font-weight: 550 900;
+  font-display: swap;
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+  unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
 :root {
-  --bangla: "Noto Sans Bengali", "Kohinoor Bangla", "Nirmala UI";
-  --sans: "Schibsted Grotesk", "Schibsted Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, var(--bangla), sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, var(--bangla), monospace;
+  --bangla: 'Noto Sans Bengali', 'Kohinoor Bangla', 'Nirmala UI';
+  --sans: 'Geist', 'Geist Fallback', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, var(--bangla), sans-serif;
+  --mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Consolas, var(--bangla), monospace;
 }
 /* Only a page in Bangla fetches its face; the one Bangla word on an English page wears the device's. */
-html:lang(bn) { --bangla: "Potro Sans Bangla", "Noto Sans Bengali", "Kohinoor Bangla", "Nirmala UI"; --sans: "Schibsted Grotesk", "Potro Sans Bangla", "Schibsted Fallback", -apple-system, system-ui, var(--bangla), sans-serif; }
+html:lang(bn) {
+  --bangla: 'Potro Sans Bangla', 'Noto Sans Bengali', 'Kohinoor Bangla', 'Nirmala UI';
+  --sans: 'Geist', 'Potro Sans Bangla', 'Geist Fallback', -apple-system, system-ui, var(--bangla), sans-serif;
+}

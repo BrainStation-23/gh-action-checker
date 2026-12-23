@@ -1,6 +1,7 @@
 // Every item on one pane of glass: its category, how much of it was earned as a ring around its sign, and the mark.
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
+import { callout } from '@/lib/callout'
 import { useMiddle } from '@/lib/dom'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { itemIcon, markOf, toneOf } from '@/lib/results'
@@ -49,7 +50,11 @@ export function ItemList({ module, learner, here, itemLink }: ListProps) {
           const sum = (pick: 'earned' | 'marks') => mine.reduce((total, one) => total + markOf(module, learner, one.key)[pick], 0)
           return (
             <div key={key}>
-              <h3 className={toneOf(kind.tone)}>
+              <h3
+                className={toneOf(kind.tone)}
+                tabIndex={0}
+                {...callout({ title: kind.title, note: [kind.note, t('hint.ring')].filter(Boolean).join('\n\n'), tone: toneOf(kind.tone) })}
+              >
                 <Icon name={site.icons.categories[key] ?? 'layers'} />
                 {kind.title}
                 <small>

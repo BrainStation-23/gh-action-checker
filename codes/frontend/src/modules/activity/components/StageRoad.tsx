@@ -48,7 +48,7 @@ export function StageRoad({ repo, href }: PartProps) {
   if (!road) return null
   const skipped = road.list.filter(([, state]) => state === 'skipped').map(([name]) => name)
   return (
-    <Panel wide icon="route" title={t('ai.road.this')} note={t('ai.road.this.text')}>
+    <Panel wide hint="road-one" icon="route" title={t('ai.road.this')} note={t('ai.road.this.text')}>
       <Segments
         label={t('ai.road.which')}
         testid="learner-road"
@@ -81,7 +81,7 @@ export function Boxes({ repo, href }: PartProps) {
   const note = t('ai.boxes.n', { a: full(boxes.done), b: full(boxes.of) })
   const names = endsOf(boxes.list.map(([path]) => path))
   return (
-    <Panel icon="list" title={t('ai.boxes')} note={t('ai.boxes.text')}>
+    <Panel hint="boxes" icon="list" title={t('ai.boxes')} note={t('ai.boxes.text')}>
       <Gauge
         share={boxes.done / boxes.of}
         figure={share(boxes.done / boxes.of)}

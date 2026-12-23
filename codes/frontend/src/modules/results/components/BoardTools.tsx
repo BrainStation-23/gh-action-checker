@@ -15,9 +15,21 @@ import { Popover } from '@/components/ui/popover'
 import { Range } from '@/components/ui/range'
 import { Rolling } from '@/components/ui/rolling'
 import { Select } from '@/components/ui/select'
-import { CLEAR, FACETS, chartFilter, facetOptions, markSteps, marksAs, matches, type View } from '@/modules/results/lib/state'
+import { WORK_ICON } from '@/lib/uses'
+import {
+  CLEAR,
+  FACETS,
+  chartFilter,
+  facetOptions,
+  isOffered,
+  markSteps,
+  marksAs,
+  matches,
+  type Facet,
+  type View,
+} from '@/modules/results/lib/state'
 
-const FACET_ICONS = { level: 'layers', stack: 'cube', uses: 'spark', project: 'folder', band: 'medal', needs: 's-partial' } as const
+const FACET_ICON: Readonly<Record<Facet, string>> = { ...WORK_ICON, level: 'layers', band: 'medal', needs: 's-partial' }
 
 const SUGGEST = 6
 /** a step of the marks is split into whole per cents */
@@ -38,7 +50,8 @@ function Marked({ text, find }: { text: string; find: string }) {
 
 /* As the trainer types: the table narrows, and the first matches show under the field with their marks. */
 function Find({ module, view, onOpen }: { module: Module; view: View; onOpen: (id: string) => void }) {
-  const { t, num, site } = useWords()
+  const words = useWords()
+  const { t, num } = words
   const [text, setText] = useState(view.find)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
@@ -49,7 +62,7 @@ function Find({ module, view, onOpen }: { module: Module; view: View; onOpen: (i
   useEffect(() => {
     if (active >= 0) showRow(document.getElementById(`${id}-${active}`))
   }, [active, id])
-  const found = text.trim() ? module.learners.filter(learner => matches(module, learner, text, site)).slice(0, SUGGEST) : []
+  const found = text.trim() ? module.learners.filter(learner => matches(module, learner, text, words)).slice(0, SUGGEST) : []
   const pick = (learner: Learner | undefined) => {
     if (learner) {
       setOpen(false)
@@ -166,7 +179,16 @@ function Marks({ module, view }: { module: Module; view: View }) {
     >
       {() => (
         <>
-          <Range label={t('marks')} icon="percent" steps={markSteps(module)} parts={PARTS} unit="%" value={marks} onPick={pick} testid="results-range" />
+          <Range
+            label={t('marks')}
+            icon="percent"
+            steps={markSteps(module)}
+            parts={PARTS}
+            unit="%"
+            value={marks}
+            onPick={pick}
+            testid="results-range"
+          />
           <div className="range-picks">
             {bands.map(({ title, min, tone }, at) => {
               const above = bands[at - 1]?.min
@@ -199,7 +221,10 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
   const words = useWords()
   const { t, digits } = words
   const chart = chartFilter(module, view, words)
-  const filtered = Boolean(chart || !isOpen(view.marks) || view.find || view.show !== 'all' || FACETS.some(facet => view.facets[facet].length))
+  const facets = FACETS.filter(facet => isOffered(module, facet))
+  const filtered = Boolean(
+    chart || !isOpen(view.marks) || view.find || view.show !== 'all' || facets.some(facet => view.facets[facet].length),
+  )
   return (
     <div className="board-tools">
       <Find module={module} view={view} onOpen={onOpen} />
@@ -217,6 +242,9 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
         ]}
       />
       <div className="right">
+        <span className="count" role="status">
+          <Rolling text={t('count.of', { a: list.length, b: module.learners.length })} />
+        </span>
         <CopyButton icon="link" text={window.location.href} label={t('share')} />
         <ExportMenu
           label={t('export.shown')}
@@ -225,15 +253,15 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
         />
       </div>
       <div className="filters">
-        {FACETS.map(facet => {
-          const options = facetOptions(module, facet, words)
+        {facets.map(facet => {
+          const options = facetOptions(module, view, facet, words)
           return (
-            options.length > 0 && (
+            (options.length > 1 || view.facets[facet].length > 0) && (
               <Select
                 key={facet}
                 multiple
                 label={t(`facet.${facet}`)}
-                icon={FACET_ICONS[facet]}
+                icon={FACET_ICON[facet]}
                 options={options}
                 value={view.facets[facet]}
                 testid={`results-${facet}`}
@@ -272,9 +300,6 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
             ...module.scoring.items.map(item => ({ value: item.key, label: item.title, icon: itemIcon(words.site, item.key) })),
           ]}
         />
-        <span className="count" role="status">
-          <Rolling text={t('count.of', { a: list.length, b: module.learners.length })} />
-        </span>
         {chart && (
           <Button
             look="quiet"

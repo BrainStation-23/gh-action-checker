@@ -11,6 +11,7 @@ export function flipTheme(from?: Element | null): void {
   wanted = next
   const set = () => {
     root.dataset.theme = wanted ?? next
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).backgroundColor)
   }
   remember('gac-theme', next)
   if (calm() || !('startViewTransition' in document)) {

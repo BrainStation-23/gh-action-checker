@@ -88,7 +88,7 @@ export const CLAIM_KIND = ['link', 'path', 'command'] as const
 export type ClaimKind = (typeof CLAIM_KIND)[number]
 
 /** something to look at in one repo, read from its copy */
-export const REPO_PART = ['refs', 'tree', 'latest', 'text', 'commits', 'commit', 'compare', 'graph', 'blame', 'search'] as const
+export const REPO_PART = ['refs', 'tree', 'latest', 'text', 'commits', 'commit', 'compare', 'graph', 'blame', 'search', 'work'] as const
 export type RepoPart = (typeof REPO_PART)[number]
 
 /** what a file is for */

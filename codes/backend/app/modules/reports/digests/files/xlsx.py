@@ -7,12 +7,13 @@ from datetime import datetime
 from typing import Any, Final
 
 from app.enums import Picture
-from app.modules.reports.digests.files.paint import color, color_of, hexed, soft
+from app.modules.reports.draw import OFFICE_FONT
+from app.modules.reports.draw.paint import color, color_of, hexed, soft
 from app.modules.reports.digests.files.rows import Laid, tables
 from app.modules.reports.digests.model import Digest, Part
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 
-FONT: Final = {"font_name": "Calibri", "font_size": 11, "valign": "top"}
+FONT: Final = {"font_name": OFFICE_FONT, "font_size": 10, "valign": "top"}
 FIRST: Final = 3
 """The rows above the table: its title, its line, a gap."""
 WIDEST: Final = 60

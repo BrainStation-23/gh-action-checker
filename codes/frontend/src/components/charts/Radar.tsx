@@ -37,8 +37,7 @@ export function Radar({ axes, series, label }: { axes: readonly Axis[]; series: 
   const shares = useGlide(
     Object.fromEntries(series.flatMap(one => axes.map((axis, at) => [`${one.key}/${axis.key}`, one.shares[at] ?? 0]))),
   )
-  const corner = (one: RadarSeries, axis: Axis, at: number) =>
-    place(at, radius * Math.max(ROOT, shares[`${one.key}/${axis.key}`] ?? 0))
+  const corner = (one: RadarSeries, axis: Axis, at: number) => place(at, radius * Math.max(ROOT, shares[`${one.key}/${axis.key}`] ?? 0))
   const isUpright = (x: number) => Math.abs(x - across) < radius * SIDE
   const anchor = (x: number) => (isUpright(x) ? 'middle' : x > across ? 'start' : 'end')
   const side = (x: number, y: number) => (!isUpright(x) ? 'beside' : y < down ? 'above' : 'below')
@@ -49,7 +48,13 @@ export function Radar({ axes, series, label }: { axes: readonly Axis[]; series: 
           <circle key={ring} className="ring" cx={across} cy={down} r={radius * ring} />
         ))}
         {series.map(one => (
-          <path key={one.key} className="shape" data-quiet={one.quiet || undefined} d={loopOf(axes.map((axis, at) => corner(one, axis, at)))} style={{ '--b': one.hue }} />
+          <path
+            key={one.key}
+            className="shape"
+            data-quiet={one.quiet || undefined}
+            d={loopOf(axes.map((axis, at) => corner(one, axis, at)))}
+            style={{ '--b': one.hue }}
+          />
         ))}
         {axes.map((axis, at) => {
           const [x, y] = place(at, radius)

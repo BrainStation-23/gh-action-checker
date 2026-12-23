@@ -17,11 +17,11 @@ from app.modules.reports.digests.read import (
     losses,
     mark_of,
     name_of,
-    project_name,
     reasons,
     total_of,
 )
-from app.modules.reports.digests.say import Say
+from app.support.projects import project_name
+from app.support.say import Say
 from app.modules.reports.digests.work import Pair, by_kind, read_ones
 from app.modules.reports.sets.ai import rules_kept
 
@@ -54,7 +54,7 @@ def student_digest(facts: Facts, say: Say, module: Json, learner: Json) -> Diges
         name=DigestName.STUDENT,
         key=learner["id"],
         title=name_of(learner),
-        about=" · ".join(text for text in (project_name(module, learner["project"]), module["title"], module.get("week", "")) if text),
+        about=" · ".join(text for text in (project_name(say, module, learner["project"]), learner.get("branch"), module["title"], module.get("week", "")) if text),
         says=say("dig.student.lead", a=say.number(learner["earned"]), b=say.number(total_of([learner]))),
         more=_ahead(say, module, learner),
         checked=say("dig.checked", day=say.full_day(module.get("updated", ""))) if module.get("updated") else "",

@@ -143,6 +143,7 @@ def _parts() -> Iterator[Ask]:
         "graph": "",
         "blame": "ref=idea&path=api/main.py",
         "search": "ref=main&q=two",
+        "work": "ref=idea",
     }
     for part, query in asked.items():
         yield Ask(ApiCase.READY, f"/api/repos/learner-1/{part}" + (f"?{query}" if query else ""), part)

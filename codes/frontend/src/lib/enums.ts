@@ -82,7 +82,13 @@ export const FILE_HUE: Readonly<Record<FileKind, Hue>> = {
   docs: 'var(--chart-4)',
   other: 'var(--chart-rest)',
 }
-export const FILE_ICON: Readonly<Record<FileKind, string>> = { code: 'code', test: 'it-test', config: 'setting', docs: 'paper', other: 'file' }
+export const FILE_ICON: Readonly<Record<FileKind, string>> = {
+  code: 'code',
+  test: 'it-test',
+  config: 'setting',
+  docs: 'paper',
+  other: 'file',
+}
 export const PROOF_ICON: Readonly<Record<ProofKind, string>> = {
   signed: 'commit',
   log: 'chat',

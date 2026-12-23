@@ -77,16 +77,24 @@ class RepoReader:
     def read(self, copy: GitCopy, checked: str, until: str = "") -> Json:
         """With a lock date only what was there by then is counted, and `later` is how many commits came after it."""
         every = read_commits(copy)
+        found, signed = self._counted(copy, every, checked, until)
+        return {**found, **grow(copy, copy.heads(), every, signed, Mark(checked, until), self.growth)}
+
+    def count(self, copy: GitCopy, checked: str, until: str = "") -> Json:
+        """The same without how the repo grew: every branch has that by itself."""
+        return self._counted(copy, read_commits(copy), checked, until)[0]
+
+    def _counted(self, copy: GitCopy, every: list[Commit], checked: str, until: str) -> tuple[Json, frozenset[str]]:
+        """The counts, and the commits that AI signed."""
         commits = in_time(every, until)
         later = {"later": len(every) - len(commits)} if until else {}
-        mark = Mark(checked, until)
         if not commits:
-            return {"commits": 0, **later, **grow(copy, copy.heads(), every, frozenset(), mark, self.growth)}
+            return {"commits": 0, **later}, frozenset()
         heads = copy.heads_at(until) if until else copy.heads()
         commit = copy.last(checked, until) or commits[0].sha
         seen = self.ai.look(copy, commit, heads, commits)
         written = listed(commits, seen.signed, self.work)
-        return {
+        counts = {
             **self._history(copy, commit, commits, seen.signed),
             "written_commits": written,
             **count_files(copy, commit, self.code),
@@ -96,9 +104,9 @@ class RepoReader:
             "tokens": estimate(seen.found["papers"], seen.found["log"], written, self.tokens),
             "branches": len(heads),
             "tags": copy.tags(until),
-            **grow(copy, copy.heads(), every, seen.signed, mark, self.growth),
             **later,
         }
+        return counts, seen.signed
 
     def _history(self, copy: GitCopy, commit: str, commits: list[Commit], signed: frozenset[str]) -> Json:
         history = summarise(commits, signed, self.history)

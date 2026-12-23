@@ -76,6 +76,7 @@ export function Graph({ learner, href, deep }: Pick<TabProps, 'learner' | 'href'
         const width = LEFT * 2 + (lanes - 1) * LANE
         return (
           <section className="graph" aria-label={t('graph')}>
+            <p className="says">{t('graph.says')}</p>
             <div className="graph-box" style={{ '--lanes': `${Math.min(width, 260)}px` }}>
               <div className="graph-lines">
                 <svg width={width} height={commits.length * ROW} aria-hidden="true">

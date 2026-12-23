@@ -53,12 +53,3 @@ const KILO = 1024
 /** A length in the unit that reads best. */
 export const sizeOf = (bytes: number, num: (value: number) => string): string =>
   bytes < KILO ? `${num(bytes)} B` : `${num(bytes / KILO)} KB`
-
-/** Whether every word that was typed is in one of the texts. */
-export function hasAll(find: string, ...texts: string[]): boolean {
-  const inside = texts.join(' ').toLowerCase()
-  return find
-    .toLowerCase()
-    .split(/\s+/)
-    .every(word => inside.includes(word))
-}

@@ -15,6 +15,7 @@ import { FORMATS } from '@/components/ui/export'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import { Safe } from '@/components/ui/safe'
+import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
 import { useTitle } from '@/lib/dom'
 import { Gloss } from '@/components/ui/tip'
 import { say } from '@/components/ui/toast'
@@ -200,6 +201,12 @@ function Downloads({ what, paper, disabled = false }: { what: string; paper: () 
   )
 }
 
+const PARTS: readonly PagePart[] = [
+  ['paper-rules', 'info'],
+  ['paper-marks', 'medal'],
+  ['paper-stories', 'folders'],
+]
+
 export default function Paper() {
   const words = useWords()
   const { t, lang, when } = words
@@ -207,6 +214,7 @@ export default function Paper() {
   const [module, onModule] = useModule(guide.modules, { replace: true })
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set())
   const [until, setUntil] = useState('')
+  usePageParts('paper', module ? PARTS : NO_PARTS)
   useTitle(`${guide.paper.title} · ${t('app')}`)
   if (!module)
     return (
@@ -233,7 +241,7 @@ export default function Paper() {
       </PageHead>
       <div className="paper-grid">
         <div className="sheet">
-          <section>
+          <section id="paper-rules">
             <h2>
               <Icon name="info" />
               {t('paper.instructions')}
@@ -248,7 +256,7 @@ export default function Paper() {
               </div>
             ))}
           </section>
-          <section>
+          <section id="paper-marks">
             <h2>
               <Icon name="medal" />
               {t('paper.marking')}
@@ -267,12 +275,14 @@ export default function Paper() {
                 ))}
             </ul>
           </section>
-          {shown.map(story => (
-            <Safe key={story.project} id={story.project} icon="folder" title={story.title} look="part">
-              <Project story={story} />
-            </Safe>
-          ))}
-          {!shown.length && <Empty icon="paper" title={t('paper.none')} />}
+          <div className="stories" id="paper-stories">
+            {shown.map(story => (
+              <Safe key={story.project} id={story.project} icon="folder" title={story.title} look="part">
+                <Project story={story} />
+              </Safe>
+            ))}
+            {!shown.length && <Empty icon="paper" title={t('paper.none')} />}
+          </div>
           {glossary.length > 0 && (
             <section>
               <h2>

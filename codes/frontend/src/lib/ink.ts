@@ -5,7 +5,7 @@ import { calm } from '@/lib/dom'
 /** how thick the bar of a line is, as a part of the size of its letters */
 const THICK = 0.68
 const LINE_ROUND_PX = 7
-/** one turn of the light: @keyframes shimmer in styles/ink.css */
+/** one turn of the light: @keyframes shimmer and breathe in styles/ink.css */
 const TURN_MS = 1900
 const MELT_MS = 280
 /** longer than anything on a page takes to come in */
@@ -75,6 +75,17 @@ function shapeOf(host: Element, from: DOMRect): string {
 /* One light for the whole screen: it is where the clock says, however far in and however late a layer starts. */
 const follow = (layer: HTMLElement) => {
   layer.style.setProperty('--ago', `${-Math.round(performance.now() % TURN_MS)}ms`)
+}
+
+/** For a bone that stands alone: the one light crosses it when it crosses its place on the screen. */
+export function inStep(bone: HTMLElement | null): void {
+  if (!bone) return
+  const { left } = bone.getBoundingClientRect()
+  /* a table has many of them: all are measured before the first is written on */
+  queueMicrotask(() => {
+    bone.style.setProperty('--x', `${px(left)}px`)
+    follow(bone)
+  })
 }
 
 let standing = 0

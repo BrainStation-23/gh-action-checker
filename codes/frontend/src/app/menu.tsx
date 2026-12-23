@@ -4,6 +4,7 @@ import { helpOf, isHere, tabsOf, type Place } from '@/app/routes'
 import { Icon } from '@/components/ui/icon'
 import { pageHue } from '@/lib/pages'
 import { Link, useRoute } from '@/lib/router'
+import { useWayTo } from '@/lib/scope'
 import { useWords } from '@/lib/words'
 
 interface PagesProps {
@@ -16,8 +17,15 @@ interface PagesProps {
 export function Pages({ places, from, onGo }: PagesProps) {
   const { t } = useWords()
   const { path } = useRoute()
+  const wayTo = useWayTo()
   return places.map(({ href, icon }) => (
-    <Link key={href} href={href} aria-current={isHere(href, path) ? 'page' : undefined} data-testid={`${from}-${icon}`} onClick={onGo}>
+    <Link
+      key={href}
+      href={wayTo(href)}
+      aria-current={isHere(href, path) ? 'page' : undefined}
+      data-testid={`${from}-${icon}`}
+      onClick={onGo}
+    >
       <span className="hue" style={{ '--b': pageHue(icon) }}>
         <Icon name={icon} />
       </span>

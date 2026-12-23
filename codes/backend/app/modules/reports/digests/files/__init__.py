@@ -10,7 +10,7 @@ from typing import Final
 from app.enums import ExportFormat
 from app.modules.reports.digests.files import docx, pages, pdf, texts, xlsx
 from app.modules.reports.digests.model import Digest
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 from app.modules.reports.files import WRITERS
 
 type Write = Callable[[Digest, Say, datetime], bytes]

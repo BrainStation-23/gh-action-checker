@@ -49,3 +49,24 @@ The results site as a FastAPI and React app, in English and Bangla. One folder f
 | RA-43 | What passing takes is one place in `config/scoring.yml`: `pass:`, the percent needed (60), and the items needed in full (no secrets). A module sets its own number in `scoring:`. The app reads it live: another number changes who passed on every page and in every report, with no new check and no other mark. |
 | RA-44 | Nothing syncs by itself until it is asked to: `AUTO_SYNC` is off by default. A reader turns Sync on in the header for their own page and picks the pace, or presses a button once. All of it is set in `docker/.env`. |
 | RA-45 | One person's trouble stops nobody else: a repo that cannot be looked up, or an entry typed wrong, is named in the run, and all the others are checked. |
+| RA-46 | Every row of the results shows the branch that was checked, and leads to that person's branches. The results can be narrowed to one or more branches; with one for everybody there is no such filter. |
+| RA-47 | A page left open keeps no more than it needs: old answers are let go. |
+| RA-48 | The checker reads a project's documents where they really are: in the project's own folder and at the top of the repo, under the names teams give them. What belongs to another project is left out, unless the entry names it with `docs:`. |
+| RA-49 | The rules a learner reads and the checks that run say the same. Nobody loses a point that passed before because of it. |
+| RA-50 | A project and a branch stand as small capsules, each with its own sign, wherever work is named: results, a learner, activity, growth, runs, home and reports. Pressing one shows all that share it. |
+| RA-51 | A learner's page changes to another of that person's projects, and to another branch of the repo, and keeps the tab. Activity and AI are counted anew for the branch. The marks stay those of the branch that was checked, and the page says so. |
+| RA-52 | The filters of a page come from its data. One with a single value is not offered, and every option says how many it leaves. |
+| RA-53 | Long pages name their parts in the floating bar, also the guide, the paper and the reports. The rules can be searched. |
+| RA-54 | Growth opens on the branch the marks are for; the fuller branches follow. |
+| RA-55 | A mark says why it was lost, in the words of the tool that decided it: the reason of a failed build, install or test, and what a security or lint tool found and where. A secret itself is never shown. |
+| RA-56 | What the checker's machine or a download server did wrong is no fail: the check has no result and runs again. |
+| RA-57 | A failed install does not hide the tests, and one failing part does not hide the others. A linter that forces a style nobody asked for is off, and a made-up value in a test file is no secret. |
+| RA-58 | Every project has its number and its name, "Project 1 (Leads and Pipeline)", in one form on every page. A branch in a filter shows whose it is, and a name typed there finds it. |
+| RA-59 | Wherever a repo is named, a link opens it at its host, on the branch that was marked. The code pages use the whole width, and the list of files can be put away. |
+| RA-60 | Every graph has a "?" that says what it shows, how to read it and what to do with it, in both languages. |
+| RA-61 | The pages opened lately can be cleared, one by one or all. |
+| RA-62 | One typeface, Geist, with Geist Mono for code and Potro Sans Bangla for Bangla, also in the files the server writes. The dark theme is near black with one quiet wash. |
+| RA-63 | A report file reads like a report: lying pages with a head, page numbers, the main figures and graphs, columns as wide as their words, coloured results, projects by number and name, local time. PDF, Word, Excel and HTML look alike. |
+| RA-64 | A project is a sign in its own colour beside its name. The branch, the commit and the way to the repo stand in one quiet capsule, in Geist Mono, the same on every page. |
+| RA-65 | All tables wear one look: a quiet band for the names of the columns, lines that stop before the edge, a round pane for the row under the pointer, a short level under each mark. |
+| RA-66 | An orb on the first page says how the last run of the checker went, or that one is going on, and opens it. It never shows a mark, and it stands still under reduced motion. |

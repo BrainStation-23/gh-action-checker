@@ -18,8 +18,8 @@ import { TryMarks } from '@/modules/how/components/TryMarks'
 
 const PARTS: readonly PagePart[] = [
   ['way', 'route'],
-  ['rules', 'rule'],
   ['try', 'medal'],
+  ['rules', 'rule'],
   ['lock', 'calendar'],
   ['settings', 'setting'],
   ['time', 'timer'],
@@ -38,12 +38,14 @@ export default function How() {
         <Scene how={how} />
       </Safe>
       <div className="how-grid">
-        <Safe id="rules" icon="rule" title={t('how.rules')} wide>
-          <RuleBook how={how} />
-        </Safe>
+        <h2 className="group-name">{t('how.part.marks')}</h2>
         <Safe id="try" icon="medal" title={t('how.try')} wide>
           <TryMarks rules={how.scoring} />
         </Safe>
+        <Safe id="rules" icon="rule" title={t('how.rules')} wide>
+          <RuleBook how={how} />
+        </Safe>
+        <h2 className="group-name">{t('how.part.runs')}</h2>
         <Safe id="lock" icon="calendar" title={t('how.lock')}>
           <LockLine />
         </Safe>

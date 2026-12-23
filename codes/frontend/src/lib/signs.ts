@@ -10,6 +10,9 @@ export const moduleIcon = (key: string): string => MODULES[key] ?? 'folder'
  *  them apart is their place. A box, a cube and layers look alike when small, so they stand far apart. */
 const PROJECTS: readonly string[] = ['box', 'map', 'rocket', 'design', 'cube', 'layers']
 export const projectIcon = (at: number): string => PROJECTS[at] ?? 'folder'
+/** The colours the reports give the projects of a module, in the same order (HUES in digests/read.py). */
+const PROJECT_HUES: readonly string[] = ['chart-2', 'chart-4', 'chart-6', 'chart-5', 'chart-3', 'chart-1']
+export const projectHue = (at: number): string => `var(--${PROJECT_HUES[at] ?? 'chart-rest'})`
 
 const DOCUMENTS: Named = [
   [/readme/i, 'book'],

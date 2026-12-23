@@ -2,6 +2,7 @@
 // after the time the server gives, only while the page is on screen; what has ended is asked for once.
 import { useCallback, useEffect, useState } from 'react'
 import { once, wonder } from '@/lib/api'
+import { keepFew } from '@/lib/few'
 import type { JobLog, NewestRuns, OneRun, Run } from '@/lib/dto'
 import type { RunResult } from '@/lib/enums.generated'
 
@@ -25,10 +26,11 @@ export interface Live<Data> {
 
 /** The last answer under each address: a page opened again shows it while it asks anew. */
 const kept = new Map<string, Told>()
+const MOST = 60
 
 async function read<Data extends Told>(path: string, keeps: boolean): Promise<Data> {
   const data = await once<Data>(`/api/runs/${path}`, () => read(path, keeps).then(nothing, nothing))
-  if (keeps) kept.set(path, data)
+  if (keeps) keepFew(kept, path, data, MOST)
   return data
 }
 const nothing = () => undefined

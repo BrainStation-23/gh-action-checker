@@ -73,6 +73,11 @@ lines:
 
   # the documents
   BMAD not run: বিম্যাড চালানো হয়নি
+  'no {folder}/ for this project': 'এই প্রজেক্টের {folder}/ নেই'
+  '{folder}/ at the top of the repo is older than it': 'রিপোর উপরে {folder}/ আছে, তবে সেটি আগের প্রজেক্টের'
+  'no {folder}/ at the repo root': 'রিপোর মূলে {folder}/ নেই'
+  '{file} (top of the repo) found': '{file} আছে (রিপোর উপরে)'
+  no business document that names a BMAD agent: বিম্যাড এজেন্টের নাম আছে এমন কোনো ব্যবসার ডকুমেন্ট নেই
   'no audit.md': 'audit.md নেই'
   'no inception/**/requirements*.md': 'inception/**/requirements*.md নেই'
   'no design, plan or stories file under inception/': 'inception/-এ ডিজাইন, পরিকল্পনা বা স্টোরির ফাইল নেই'
@@ -87,6 +92,7 @@ lines:
   architecture and data model headings found: আর্কিটেকচার আর ডেটা মডেলের শিরোনাম আছে
   'no heading for: {list} (in {folder})': '{folder}-এ শিরোনাম নেই: {list}'
   'no heading for: {list}': 'শিরোনাম নেই: {list}'
+  'no diagram for: {list} (Mermaid block or image in the design documents)': 'ডিজাইনের ডকুমেন্টে ডায়াগ্রাম নেই (মারমেইড ব্লক বা ছবি): {list}'
   'no diagram for: {list} (Mermaid block or image in {folder})': '{folder}-এ ডায়াগ্রাম নেই (মারমেইড ব্লক বা ছবি): {list}'
   '{list} drawn': '{list} আঁকা আছে'
   'starter template lines (<...>) left in: {files}': 'স্টার্টারের লাইন (<...>) রয়ে গেছে: {files}'
@@ -107,6 +113,7 @@ lines:
   'BMAD not installed (no {one} or {two} or {three} folder)': 'বিম্যাড ইনস্টল করা নেই ({one}, {two} বা {three} ফোল্ডার নেই)'
   'BMAD not installed (no {folder} folder)': 'বিম্যাড ইনস্টল করা নেই ({folder} ফোল্ডার নেই)'
   "no '{line}' line in: {files}": "'{line}' লাইন নেই: {files}"
+  'installed in {folder}/ at the top of the repo, agent named in {n} business doc(s)': 'রিপোর উপরে {folder}/-এ ইনস্টল করা, {n}টি ডকুমেন্টে এজেন্টের নাম আছে'
   'installed in {folder}/, agent named in {n} business doc(s)': '{folder}/-এ ইনস্টল করা, {n}টি ডকুমেন্টে এজেন্টের নাম আছে'
   '{n} file(s) in {folder}/': '{folder}/-এ {n}টি ফাইল'
   'put screens, a prototype or a Figma link file in {folder}/': '{folder}/-এ স্ক্রিন, প্রোটোটাইপ বা ফিগমা লিংকের ফাইল রাখুন'
@@ -128,6 +135,7 @@ lines:
   '{n} service(s) up, but no published port answered (none published)': '{n}টি সার্ভিস চালু, কিন্তু কোনো পোর্ট খোলা নেই'
   '{n} service(s) up, but no published port answered ({ports})': '{n}টি সার্ভিস চালু, কিন্তু কোনো খোলা পোর্ট সাড়া দেয়নি ({ports})'
   '{n} service(s) up': '{n}টি সার্ভিস চালু'
+  open settings of .env filled in: .env-এর খালি সেটিং পূরণ করে
   'starts and answers on {place}': 'চালু হয়, {place}-এ সাড়া দেয়'
   'answers on {place}': '{place}-এ সাড়া দেয়'
   'exited before answering (code {n}): {why}': 'সাড়া দেওয়ার আগে বন্ধ হয়ে গেছে (কোড {n}): {why}'
@@ -149,6 +157,7 @@ lines:
   '`{command}` stopped after the time limit': '`{command}` সময় শেষে থেমে গেছে'
   '`{command}` exit {n}': '`{command}` থেমেছে কোড {n} দিয়ে'
   test count not read: কতটি টেস্ট তা পড়া যায়নি
+  with the project's .env and services: প্রজেক্টের .env আর সার্ভিস চালু করে
   nothing to test (no stack, parts or test command): টেস্ট করার কিছু নেই (স্ট্যাক, অংশ বা টেস্ট কমান্ড নেই)
   '{n}/{m} part(s) passed ({k} did not finish, re-run)': '{m}টির মধ্যে {n}টি অংশ পাস ({k}টি শেষ হয়নি, আবার চালান)'
   '{n}/{m} part(s) passed': '{m}টির মধ্যে {n}টি অংশ পাস'

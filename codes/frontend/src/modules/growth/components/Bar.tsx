@@ -12,7 +12,7 @@ interface BranchProps {
   from: string
   onBranch: (name: string | null) => void
 }
-/** The branches with something in them, the fullest first; the one that was checked has a tick. */
+/** The branches with something in them: the one that is marked, with its medal, then the fullest. */
 export function Branch({ grown, from, onBranch }: BranchProps) {
   const { t } = useWords()
   const { branches, branch } = grown
@@ -21,7 +21,13 @@ export function Branch({ grown, from, onBranch }: BranchProps) {
     <Select
       label={t('grow.branch')}
       icon="branch"
-      options={branches.map(one => ({ value: one.name, label: one.name, icon: one.checked ? 's-pass' : 'branch', count: one.commits }))}
+      options={branches.map(one => ({
+        value: one.name,
+        label: one.name,
+        icon: one.checked ? 'medal' : 'branch',
+        count: one.commits,
+        group: t(one.checked ? 'branch.checked' : 'branch.others'),
+      }))}
       value={[branch]}
       testid={`${from}-branch`}
       onPick={([next]) => {

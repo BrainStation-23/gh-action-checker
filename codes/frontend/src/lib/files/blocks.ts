@@ -1,8 +1,19 @@
 // A document as a list of blocks, and its text and Markdown files. The question paper and the reports share it.
+export type Shade = 'good' | 'part' | 'bad' | 'none'
+/** The column whose values say good or bad, and what each row says. Only a drawn file shows it. */
+export interface Tint {
+  column: number
+  shades: Shade[]
+}
+/** The column with a bar under its number, and how full the bar of each row is, from 0 to 1. */
+export interface Bar {
+  column: number
+  shares: number[]
+}
 export type Block =
   | { kind: 'title' | 'meta' | 'h1' | 'h2' | 'h3' | 'p' | 'code'; text: string }
   | { kind: 'item'; label: string; text: string; note?: string }
-  | { kind: 'table'; head: string[]; rows: string[][]; widths?: number[] }
+  | { kind: 'table'; head: string[]; rows: string[][]; widths?: number[]; tint?: Tint; bar?: Bar }
   | { kind: 'split' | 'rule' }
 
 const WIDTH = 78

@@ -5,8 +5,9 @@ import { use, useMemo, useState } from 'react'
 import { TabShape } from '@/components/shapes/tabs'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Safe } from '@/components/ui/safe'
+import { Quiet, Safe } from '@/components/ui/safe'
 import { ask, useMaybe } from '@/lib/api'
+import { isCommit } from '@/lib/branch'
 import { scrollTo, useTitle } from '@/lib/dom'
 import type { Learner as One, Module } from '@/lib/dto'
 import { hostOf, ownCopy } from '@/lib/host'
@@ -17,6 +18,7 @@ import { useWords } from '@/lib/words'
 import { Built } from '@/modules/learner/components/Built'
 import { Head } from '@/modules/learner/components/Head'
 import { Marks } from '@/modules/learner/components/Marks'
+import { OtherBranch, Scope } from '@/modules/learner/components/Scope'
 import { TabBar } from '@/modules/learner/components/TabBar'
 import { useChoices, Wait, type TabProps } from '@/modules/learner/components/kit'
 import { Code, History, iconOfTab, LearnerActivity, LearnerAi, LOADS, Runs, tabsOf, type Tab } from '@/modules/learner/lib/tabs'
@@ -63,7 +65,7 @@ function useTried() {
 }
 
 function Page({ module, learner }: { module: Module; learner: One }) {
-  const { t, site } = useWords()
+  const { t, has, site } = useWords()
   const { query } = useRoute()
   const { all } = useChoices()
   const { fixed, flip, clear } = useTried()
@@ -73,7 +75,9 @@ function Page({ module, learner }: { module: Module; learner: One }) {
     return site.activity ? ownCopy(learner.id, outer, site.learner) : outer
   }, [site.host, site.activity, site.learner, learner.id, learner.repo])
   const at = (name: string) => query.get(name) ?? ''
-  const href = (changes: Record<string, string>) => withQuery(`/learner/${learner.id}`, new URLSearchParams(), changes)
+  /* one version of the files is no branch, so only the code shows it */
+  const branch = isCommit(at('ref')) ? '' : at('ref')
+  const href = (changes: Record<string, string>) => withQuery(`/learner/${learner.id}`, new URLSearchParams(), { ref: branch, ...changes })
   const within = (changes: Record<string, string>) =>
     href(changes.path === undefined ? changes : { ...changes, path: pathIn(learner, changes.path) })
   const move = (changes: Record<string, string>, replace = false) => {
@@ -88,19 +92,45 @@ function Page({ module, learner }: { module: Module; learner: One }) {
     if (key === 'code') host.branches().catch(() => undefined)
   }
   return (
-    <main className="wrap learner" id="page" data-size={all.size} data-wrap={all.wrap} data-numbers={all.numbers} data-motion={all.motion}>
+    <main
+      className="wrap learner"
+      id="page"
+      data-size={all.size}
+      data-wrap={all.wrap}
+      data-numbers={all.numbers}
+      data-files={all.side}
+      data-motion={all.motion}
+    >
       <Safe id="head" icon="user" title={nameParts(learner.name).name} look="line">
         <Head
           module={module}
           learner={learner}
           fixed={fixed}
           item={tab === 'marks' && all.marks === 'one' ? item : ''}
+          branch={branch}
           href={within}
           onClear={clear}
         />
       </Safe>
       <Built learner={learner} />
       <TabBar module={module} learner={learner} tab={tab} href={href} onNear={warm} />
+      <Quiet id="scope">
+        <Scope
+          learner={learner}
+          host={host}
+          tab={tab}
+          branch={branch}
+          onBranch={ref => {
+            go(withQuery(`/learner/${learner.id}`, query, { ref, path: null, line: null, commit: null, run: null, job: null }), {
+              replace: true,
+              keepScroll: true,
+              glide: true,
+            })
+          }}
+        />
+        {tab === 'marks' && <OtherBranch learner={learner} branch={branch} back={href({ tab: 'marks', item, ref: '' })} />}
+      </Quiet>
+      {has(`tab.${tab}.says`) && <p className="tab-says">{t(`tab.${tab}.says`)}</p>}
       <div className="tab-body" key={tab}>
         <Safe
           id={`tab-${tab}`}
@@ -122,11 +152,11 @@ function Page({ module, learner }: { module: Module; learner: One }) {
               onTry={flip}
               itemLink={key => href({ tab: 'marks', item: key })}
               personLink={id => withQuery(`/learner/${id}`, new URLSearchParams(), { tab: 'marks', item })}
-              codeLink={path => within({ tab: 'code', path })}
+              codeLink={path => within({ tab: 'code', path, ref: '' })}
             />
           )}
-          {tab === 'activity' && <LearnerActivity.Part learner={learner} href={within} />}
-          {tab === 'ai' && <LearnerAi.Part learner={learner} href={within} />}
+          {tab === 'activity' && <LearnerActivity.Part learner={learner} branch={branch} href={within} />}
+          {tab === 'ai' && <LearnerAi.Part learner={learner} branch={branch} href={within} />}
           {tab === 'code' && <Code.Part {...tools} />}
           {tab === 'runs' && <Runs.Part {...tools} />}
           {(tab === 'commits' || tab === 'branches' || tab === 'pulls') && <History.Part key={tab} kind={tab} {...tools} />}

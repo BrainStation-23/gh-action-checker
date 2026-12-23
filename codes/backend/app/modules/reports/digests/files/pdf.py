@@ -6,11 +6,11 @@ from collections.abc import Iterator, Sequence
 from datetime import datetime
 from typing import Final
 
-from app.modules.reports.digests.files.canvas import END, FULL, SIDE, TOP, Block, Canvas, Margins, paper_of
-from app.modules.reports.digests.files.paint import color, soft
+from app.modules.reports.draw.canvas import END, FULL, SIDE, TOP, Block, Canvas, Margins, drawn, paper_of, placed
+from app.modules.reports.draw.paint import color, soft
 from app.modules.reports.digests.files.pictures import DRAW, Room, is_half
 from app.modules.reports.digests.model import Digest, Part
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 
 RING: Final = 42.0
 SIDEWAYS: Final = 70.0
@@ -28,43 +28,39 @@ def write(digest: Digest, say: Say, made: datetime) -> bytes:
     kind = say(f"dig.{digest.name}")
     margins = Margins(f"{kind} · {digest.title}", digest.checked, say("app"), lambda page: say("dig.page", n=page, all=total))
     paper = paper_of(margins, f"{digest.title} · {kind}", say.lang)
-    blocks = list(_blocks(Canvas(paper), digest, say))
-    places = _places(blocks)
+    blocks = _filled(_blocks(Canvas(paper), digest, say))
+    places = placed(blocks)
     total = places[-1][0]
-    for block, (page, at) in zip(blocks, places, strict=True):
-        if page > paper.page_no():
-            paper.add_page()
-            if block.head:
-                block.head.draw(TOP)
-        block.draw(at)
+    drawn(paper, blocks, places)
     return bytes(paper.output())
 
 
-def _places(blocks: Sequence[Block]) -> list[tuple[int, float]]:
-    """The page of each block and how far down it stands there."""
-    page, at, found = 1, TOP, []
-    for block in blocks:
-        if at > TOP and at + block.height > END:
-            page, at = page + 1, TOP + (block.head.height if block.head else 0)
-        found.append((page, at))
-        at += block.height
+def _filled(groups: Iterator[list[Block]]) -> list[Block]:
+    """The parts in their order. Where one goes on to a new page, a later one that still fits comes first."""
+    rest, found = list(groups), list[Block]()
+    while rest:
+        page = placed([*found, *rest[0]])[len(found)][0]
+        here = placed(found)[-1][0] if found else page
+        fits = (group for group in rest if placed([*found, *group])[-1][0] == here)
+        chosen = rest[0] if page == here else next(fits, rest[0])
+        rest.remove(chosen)
+        found += chosen
     return found
 
 
-def _blocks(canvas: Canvas, digest: Digest, say: Say) -> Iterator[Block]:
+def _blocks(canvas: Canvas, digest: Digest, say: Say) -> Iterator[list[Block]]:
     parts = {part.key: part for part in digest.parts}
     full = Room(canvas, say, digest, SIDE, FULL)
     beside = next((part for key, part in parts.items() if key in BESIDE), None)
-    yield _lead(full, beside)
+    first = [_lead(full, beside)]
     for key in UNDER:
         if key in parts:
-            yield _joined([_space(4), *DRAW[parts[key].picture](full, parts[key])])
-    for line in digest.left:
-        yield _note(full, line)
+            first.append(_joined([_space(4), *DRAW[parts[key].picture](full, parts[key])]))
+    yield [*first, *(_note(full, line) for line in digest.left)]
     yield from _parts(canvas, digest, say)
 
 
-def _parts(canvas: Canvas, digest: Digest, say: Say) -> Iterator[Block]:
+def _parts(canvas: Canvas, digest: Digest, say: Say) -> Iterator[list[Block]]:
     """The parts under each other; two that need half the width stand side by side."""
     rest = [part for part in digest.parts if part.key not in BESIDE and part.key not in UNDER]
     half = (FULL - BETWEEN) / 2
@@ -73,9 +69,9 @@ def _parts(canvas: Canvas, digest: Digest, say: Say) -> Iterator[Block]:
         if is_half(part) and rest and is_half(rest[0]):
             left = _joined(_titled(Room(canvas, say, digest, SIDE, half), part))
             right = _joined(_titled(Room(canvas, say, digest, SIDE + half + BETWEEN, half), rest.pop(0)))
-            yield _beside(left, right)
+            yield [_beside(left, right)]
         else:
-            yield from _titled(Room(canvas, say, digest, SIDE, FULL), part)
+            yield _titled(Room(canvas, say, digest, SIDE, FULL), part)
 
 
 def _beside(left: Block, right: Block) -> Block:

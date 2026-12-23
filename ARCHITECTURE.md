@@ -106,29 +106,48 @@ flowchart TB
 
 | Item | Marks | Must | Tool | Passes when |
 |---|---|---|---|---|
-| AI-DLC and docs | 15 | yes | `aidlc_check.py` | Every document is there and filled in, `[Answer]:` tags too; enough stories with Given, When, Then; a README with Setup, Usage and Tests; ignore files that cover `.env` and AI tool folders |
-| BMAD | 5 | yes | `aidlc_check.py` | `_bmad/` or `.bmad-core/` is there, and each business document names its agent |
+| AI-DLC and docs | 15 | yes | `aidlc_check.py` | Every document is there and filled in, by its [usual name](#where-a-document-is-found), `[Answer]:` tags too; enough stories with Given, When, Then; a README with Setup, Usage and Tests; ignore files that cover `.env` and AI tool folders |
+| BMAD | 5 | yes | `aidlc_check.py` | `_bmad/` or `.bmad-core/` is in the project or at the top of its repo, and each business document names its agent |
 | Lint | 10 | yes | MegaLinter | No linter finds an error |
 | Architecture and implementation | 15 | yes | `architecture_check.py` | See below |
-| Unit tests | 20 | yes | the stack's own command | Every part passes, and coverage reaches `MIN_COVERAGE` |
-| No secrets | 5 | yes | Gitleaks | None in the whole history |
+| Unit tests | 20 | yes | the stack's own command | Every part passes, at once or in its second try, and coverage reaches `MIN_COVERAGE` |
+| No secrets | 5 | yes | Gitleaks | None in the history of the checked branch. Values made up for tests are left out (`config/gitleaks.toml`) |
 | Dependencies and risky code | 10 | no | Trivy, Semgrep | No HIGH or CRITICAL hole that has a fix, no risky pattern |
 | Code quality | 10 | no | CodeQL, lizard, jscpd | No CodeQL error, few functions over 15, copied code under 5% |
-| Docker | 5 | no | `docker compose`, `docker build` | The files are valid and build. No Docker earns 0 and fails nobody, unless `DOCKER_REQUIRED=true` |
+| Docker | 5 | no | `docker compose`, `docker build` | The files are valid and build; a build that fails is tried once more and its reason is named. No Docker earns 0 and fails nobody, unless `DOCKER_REQUIRED=true` |
 | SonarCloud | 5 | no | SonarCloud | Its quality gate passes |
 
 **Architecture**: the design has its headings, an architecture diagram and an ERD; every part exists and is named in it; a
-backend part keeps at least `ARCHITECTURE_LAYERS_MIN` of entry points, logic and data in folders of their own and commits an
-OpenAPI document. A stack with `layers:` in `stacks.yml` uses its own.
+backend part keeps at least `ARCHITECTURE_LAYERS_MIN` of entry points, logic and data in folders or projects of their own
+(`Shop.Api`, `Shop.Domain`) and commits an OpenAPI document. A stack with `layers:` in `stacks.yml` uses its own.
 
 **Implementation**: a compose file is started and every service must stay up and answer. Without one, each part's `run`
 command must answer on `$PORT` at one of `RUN_PATHS`, and a web or mobile part must build. A start cut off by the time limit
-gives no result and is tried again.
+gives no result and is tried again. `.env` is made from the example the repo ships; when the project does not start and that
+still says `CHANGE_ME`, it is started once more with one made-up value in every such place (`env_files.py`).
+
+**Second try of the tests** (`second_try.py`): a part whose install or tests failed on the bare clone runs once more the way
+its README tells a person to: with `.env`, and with the compose file's ready-made services (a database, a queue) up. `make
+test` stops at its first failing part, so when it fails each part is also tested on its own. The better result counts.
+
+**Why something failed** (`causes.py`, `findings.py`): a failed build, install or test names its reason, read from the output
+by the signs in `config/rules.yml` (`causes`). A sign marked `ours: true` (a download server that did not answer, a full disk)
+gives no result instead of a fail, and the check runs again. A security tool names what it found and where, never the secret.
 
 **Which test command**: the entry's `install:` and `test:`, else the repo's `Makefile` targets of these names, else the
 stack's commands. Test counts come from the tool's own output (Jest, Vitest, pytest, dotnet test, PHPUnit, Go, Cargo, Maven,
-Flutter, Playwright, Cypress, Karma, xcodebuild) or JUnit XML. Coverage is read from lcov, Cobertura, JaCoCo, Clover,
+Flutter, Playwright, Cypress, Karma, xcodebuild, `node --test`), added up when one command runs several, or JUnit XML. Coverage is read from lcov, Cobertura, JaCoCo, Clover,
 OpenCover and Go.
+
+### Where a document is found
+
+A document counts wherever it lies in `aidlc-docs/`, `aidlc/`, `docs/` or `_bmad-output/` (`AIDLC_DOCS_DIR`, `AIDLC_OWN_DIR`,
+`DOCS_DIRS`), at the starter's path, under the starter's name, or under a usual one from `aidlc.other_names` in
+`config/rules.yml`: `docs/02_Product Requirements.md` is the PRD. Epics, stories and personas may be a folder with one file each.
+
+When an entry has `folder:`, the rest of the repo is taken away, but what a repo keeps once at its top stays: the BMAD install,
+`.gitignore`, and the documents written or changed since that folder's first commit. Older ones belong to the module before;
+`docs:` in the entry says otherwise. The rules are in `one_folder.py`.
 
 | Track | For | Checks |
 |---|---|---|
@@ -350,8 +369,11 @@ aidlc-docs/<change>/     requirements, plan and verification of each change
 | `submissions.py`, `config.py`, `rules.py` | Read modules, people, stacks, settings and rules; name every mistake |
 | `matrix.py`, `state.py` | Job lists; fingerprints, newest commits, locks, saved results |
 | `checks.py` | Runs one check for one learner, and picks the commit |
-| `aidlc_check.py`, `docker_check.py`, `architecture_check.py`, `scan_tools.py`, `sonar.py` | One kind of check each |
-| `test_check.py`, `test_report.py`, `coverage.py` | Tests of each part, their counts and coverage |
+| `aidlc_check.py`, `ignore_check.py`, `docker_check.py`, `architecture_check.py`, `scan_tools.py`, `sonar.py` | One kind of check each |
+| `documents.py`, `one_folder.py` | Finds the documents; keeps one project's folder of a repo with several |
+| `test_check.py`, `second_try.py`, `test_report.py`, `coverage.py` | Tests of each part, their second try, counts and coverage |
+| `causes.py`, `findings.py` | Why something failed, and what a security or lint tool found |
+| `env_files.py` | The `.env` a project needs to start |
 | `scoring.py`, `scoreboard.py`, `report.py` | Marks, scoreboards, one report for each learner |
 | `site_data.py` | `site.json`, `docs/data/site.js` and each `problem-statements.md` |
 | `summary.py`, `report_*.py`, `web/` | The trainer's pages |
@@ -478,6 +500,7 @@ Leave MegaLinter to GitHub: its full image is several GB.
 | "test count not read" | The test tool printed no summary | It still counts; a JUnit XML report brings the numbers |
 | AI-DLC: template lines left | The starter is not filled in | Replace every `<...>` line |
 | AI-DLC: BMAD not installed | `_bmad/` is not committed | `npx bmad-method install`, then commit it |
+| AI-DLC: the documents at the top are older than the folder | They were written for the module before | Write this project's, or `docs: aidlc-docs` in the entry if they are its own |
 | AI-DLC: ignore files | One is missing, or an AI tool folder is committed | Copy the starter's files, then `git rm -r --cached .claude` |
 | A secret was found | It was committed once | Change the secret; deleting the file is not enough |
 | `git push` rejected | The bot committed | `git pull --rebase`, then push |

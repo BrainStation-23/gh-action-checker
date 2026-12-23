@@ -32,6 +32,12 @@ checked is in `verification.md`. Nothing is committed yet.
 | 23 | One pass number for the marks, read live by the app | RA-43 | built |
 | 24 | Sync off by default, one switch and a new menu | RA-44 | built |
 | 25 | A look-up that breaks, or an entry typed wrong, costs only that person | RA-45 | built |
+| 26 | The branch in every row of the results, on a phone too, and a filter for it | RA-46 | built |
+| 27 | A limit on the answers a page keeps | RA-47 | built |
+| 28 | Two CRM branches checked by hand against the rules: why their documents were not seen; the checker, the settings and the rule texts put in line | RA-48, RA-49 | built; the marks change with the next run |
+| 29 | Project and branch as capsules everywhere, with links and filters | RA-50, RA-52 | built |
+| 30 | Project and branch chosen on a learner's page; one branch counted by itself | RA-51, RA-54 | built |
+| 31 | Parts of the guide, the paper and the reports in the floating bar; the rules searched | RA-53 | built |
 
 ## Where each part is
 
@@ -52,6 +58,8 @@ checked is in `verification.md`. Nothing is committed yet.
 | Breakdown of the checker | `resources/config/how.yml`, `app/modules/site/how.py`, `src/modules/how/` |
 | Two modules in one repo | `scripts/{submissions,checks}.py`, `app/modules/site/shares.py`, `runs_of` in `app/modules/host/facts.py` |
 | Averages | `src/lib/joined.ts`, `src/modules/results/components/Averages.tsx`, `src/modules/learner/components/InModules.tsx` |
+| Project and branch | `src/lib/{uses,branch,scope}.ts`, `src/components/ui/{work-tags,work-filters}.tsx`, `src/modules/learner/components/{Marked,Scope}.tsx` |
+| What the checker takes for a project's documents, second tries | `scripts/{documents,one_folder,ignore_check,env_files,second_try}.py`, `config/{rules.yml,settings.conf}` |
 | Slider, open lists | `app/modules/reports/scale.py`, `src/lib/{range,over}.ts`, `src/components/ui/range.tsx` |
 | Terms and words | `resources/config/glossary.yml`, `resources/lang/` |
 | Pages | `src/app/routes.tsx` lists them, `src/modules/<page>/` holds each, `build/page-css.ts` keeps its CSS to itself |

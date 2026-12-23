@@ -8,10 +8,10 @@ from functools import partial
 from typing import Final
 
 from app.enums import Picture
-from app.modules.reports.digests.files.canvas import LEADING, POINT, WHITE, Block, Canvas
-from app.modules.reports.digests.files.paint import color, color_of, soft
+from app.modules.reports.draw.canvas import LEADING, POINT, WHITE, Block, Canvas
+from app.modules.reports.draw.paint import color, color_of, soft
 from app.modules.reports.digests.model import Digest, Mark, Part
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 
 WASH: Final = 0.13
 GAP: Final = 3.0

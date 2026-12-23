@@ -8,16 +8,16 @@ from html import escape
 from typing import Final
 
 from app.enums import Picture
-from app.modules.reports.digests.files.paint import DAWN, HUES, SKY, WARM
+from app.modules.reports.draw.paint import DAWN, HUES, SKY, WARM
 from app.modules.reports.digests.files.pictures import is_half
 from app.modules.reports.digests.model import Digest, Mark, Part
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 
 LEAD: Final = ("next", "well", "people", "place", "facts")
 STYLE: Final = """
 :root { color-scheme: light dark; --ink: light-dark(#1b1d23, #eceef2); --soft: light-dark(#565b67, #b0b6c2); --line: light-dark(#e4e6ea, #33363e); --sunk: light-dark(#eff0f2, #2b2e35); --ground: light-dark(#fff, #17191e); }
 * { box-sizing: border-box; margin: 0; padding: 0; } ul, ol { list-style: none; }
-body { padding: 40px 24px 56px; font: 15px/1.5 system-ui, "Noto Sans Bengali", sans-serif; color: var(--ink); background: var(--ground); }
+body { padding: 40px 24px 56px; font: 15px/1.5 Geist, system-ui, "Noto Sans Bengali", sans-serif; color: var(--ink); background: var(--ground); }
 main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin: 0 auto; max-width: 980px; } main > * { grid-column: 1 / -1; } main > .half { grid-column: auto; }
 h1 { font-size: 1.5rem; font-weight: 620; line-height: 1.2; } h2 { font-size: 1.22rem; font-weight: 620; } b { font-weight: 620; } small, .soft { color: var(--soft); font-size: 0.86rem; } small { display: block; line-height: 1.35; }
 section { margin-top: 30px; padding-top: 24px; border-top: 1px solid var(--line); break-inside: avoid; } section > p { margin-top: 3px; color: var(--soft); } section > :last-child { margin-top: 16px; }

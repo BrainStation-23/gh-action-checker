@@ -58,6 +58,12 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
       ArrowUp: () => keys.current?.move(-1),
       Enter: () => keys.current?.pick(),
     }
+    /* a button that has the focus is pressed by its own Enter */
+    if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) return
+    if (event.key === 'Delete' && event.target === field.current && !query) {
+      if (keys.current?.forget()) event.preventDefault()
+      return
+    }
     const move = moves[event.key]
     if (!move) return
     event.preventDefault()
@@ -110,6 +116,9 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
             onActive={setActive}
             onAct={onAct}
             onClose={onClose}
+            onGone={() => {
+              field.current?.focus()
+            }}
             onQuery={next => {
               setQuery(next)
               field.current?.focus()

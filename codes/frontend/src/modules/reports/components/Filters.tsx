@@ -5,10 +5,11 @@ import { DateRange } from '@/components/ui/date-range'
 import { Icon } from '@/components/ui/icon'
 import { Popover } from '@/components/ui/popover'
 import { Range } from '@/components/ui/range'
-import { Select } from '@/components/ui/select'
-import type { ReportColumn, ReportPage } from '@/lib/dto'
+import { Select, type Option } from '@/components/ui/select'
+import type { Module, ReportColumn, ReportPage } from '@/lib/dto'
 import { isOpen, type Bounds, type Step } from '@/lib/range'
 import { moduleKeyOf } from '@/lib/results'
+import { branchOption, peopleOf, projectKey } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 import { columnIcon, optionIcon, toneClass } from '@/modules/reports/lib/looks'
 import { filtersIn } from '@/modules/reports/lib/query'
@@ -140,7 +141,29 @@ function Numbers({ data, view }: { data: ReportPage; view: View }) {
   )
 }
 
-export function Filters({ data, view }: { data: ReportPage; view: View }) {
+/** The module a value belongs to, for the two kinds that have the same names in each. */
+const MODULE_OF: Readonly<Record<string, (value: string) => string>> = {
+  learner: moduleKeyOf,
+  project: value => value.split('/', 1)[0] ?? '',
+}
+/** Whose a project or a branch is: the rows of a report do not say it. */
+function whoseOf(column: ReportColumn, value: string, modules: readonly Module[]): Partial<Option> {
+  if (column.key !== 'project' && column.key !== 'checked') return {}
+  const learners = modules.flatMap(module => module.learners)
+  if (column.key === 'project') return peopleOf(learners.filter(learner => projectKey(learner) === value))
+  /* a report asks for a branch by its whole name */
+  return {
+    ...branchOption(
+      value,
+      learners.filter(({ branch }) => branch === value),
+      { modules, learners },
+    ),
+    value,
+  }
+}
+
+/** `known`: the modules with their people, none while the results are away */
+export function Filters({ data, view, known }: { data: ReportPage; view: View; known: readonly Module[] }) {
   const { t, site } = useWords()
   const facets = data.columns.filter(column => (data.facets[column.key]?.length ?? 0) > 1 || view.picked(column.key).length > 0)
   const asked = filtersIn(view.query)
@@ -161,9 +184,10 @@ export function Filters({ data, view }: { data: ReportPage; view: View }) {
       {facets.map(column => {
         const counts = new Map(data.facets[column.key])
         const values = [...new Set([...counts.keys(), ...view.picked(column.key)])]
-        /* the same person in two modules is told apart by the heading over the name */
-        const headings = column.key === 'learner' && Object.keys(modules).length > 1 ? modules : null
-        if (headings) values.sort((one, two) => (headings[moduleKeyOf(one)] ?? '').localeCompare(headings[moduleKeyOf(two)] ?? ''))
+        /* the same person, or a project of the same number, is told apart by the heading over the name */
+        const moduleOf = Object.keys(modules).length > 1 ? MODULE_OF[column.key] : undefined
+        const headingOf = (value: string) => (moduleOf && modules[moduleOf(value)]) ?? ''
+        if (moduleOf) values.sort((one, two) => headingOf(one).localeCompare(headingOf(two)))
         return (
           <Select
             key={column.key}
@@ -173,7 +197,7 @@ export function Filters({ data, view }: { data: ReportPage; view: View }) {
             value={view.picked(column.key)}
             testid={`reports-is-${column.key}`}
             options={values.map(value => {
-              const heading = headings?.[moduleKeyOf(value)]
+              const heading = headingOf(value)
               const label = column.labels[value] ?? value
               const repo = column.repos[value]
               return {
@@ -182,6 +206,7 @@ export function Filters({ data, view }: { data: ReportPage; view: View }) {
                 icon: optionIcon(site, column, value),
                 tone: toneClass(column, value),
                 count: counts.get(value) ?? 0,
+                ...whoseOf(column, value, known),
                 ...(repo ? { face: { name: label, repo } } : {}),
                 ...(heading ? { group: heading } : {}),
               }

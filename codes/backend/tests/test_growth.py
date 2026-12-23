@@ -8,7 +8,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from app.contracts import BadQuestion, Json, RepoRef
+from app.contracts import BadQuestion, Json, RepoRef, Share
 from app.enums import FileKind, GrowthSign, Milestone
 from app.modules.activity.history import old_path
 from app.modules.activity.reader import RepoReader
@@ -28,14 +28,14 @@ class GrowthTest(unittest.TestCase):
         self.repo = Repo(self.folder)
         self.reader = RepoReader.from_files()
 
-    def service(self, checked: str = "", until: str = "") -> Activity:
+    def service(self, checked: str = "", until: str = "", own: str = "") -> Activity:
         service = Activity(replace(Settings.read({}), activity_dir=self.folder), self.reader)
-        service.follow([RepoRef(ONE, REPO, checked, until)])
+        service.follow([RepoRef(ONE, REPO, checked, until, Share(own))])
         service.read_kept()
         return service
 
-    def grown(self, checked: str = "", until: str = "", branch: str = "") -> Json:
-        answer = self.service(checked, until).grown(ONE, branch)
+    def grown(self, checked: str = "", until: str = "", branch: str = "", own: str = "") -> Json:
+        answer = self.service(checked, until, own).grown(ONE, branch)
         assert answer
         found: Json = json.loads(answer.body)
         return found
@@ -91,7 +91,7 @@ class GrowthTest(unittest.TestCase):
         early = self.grown(until="2026-03-01T00:00:00+06:00")
         self.assertEqual((early["locked"], set(early["signs"].values())), (0, {None}))
 
-    def test_the_fullest_branch_comes_first(self) -> None:
+    def test_the_marked_branch_comes_first_then_the_fullest(self) -> None:
         self.repo.commit("docs: a", {"README.md": "a\n"}, "2026-03-02T09:00:00+06:00")
         checked = self.head()
         self.repo.git("switch", "--quiet", "-c", "work")
@@ -100,6 +100,8 @@ class GrowthTest(unittest.TestCase):
         branches = [{"name": "work", "commits": 2, "checked": True}, {"name": "main", "commits": 1, "checked": True}]
         self.assertEqual((found["branch"], found["branches"], found["checked"]), ("work", branches, 0))
         self.assertEqual(len(self.grown(checked, branch="main")["steps"]), 1)
+        found = self.grown(checked, own="main")
+        self.assertEqual((found["branch"], [(one["name"], one["checked"]) for one in found["branches"]]), ("main", [("main", True), ("work", False)]))
         with self.assertRaises(BadQuestion):
             self.service().grown(ONE, "nowhere")
 

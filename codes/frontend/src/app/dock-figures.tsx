@@ -10,6 +10,7 @@ import { flipFigure, useFigures } from '@/lib/dock'
 import { DOCK_FIGURE, type DockFigure } from '@/lib/enums.generated'
 import { standOver } from '@/lib/over'
 import { Link } from '@/lib/router'
+import { useWayTo } from '@/lib/scope'
 import { CHECKER, useNewestRuns } from '@/lib/runs'
 import { useWords, type Words } from '@/lib/words'
 
@@ -59,6 +60,7 @@ export function Figures({ named = false }: { named?: boolean }) {
   const chosen = useFigures()
   const now = useMinute()
   const { data } = useNewestRuns(words.site.news ? CHECKER : '')
+  const wayTo = useWayTo()
   const running = data?.runs?.filter(run => run.result === 'running').map(run => String(run.id))
   return (
     <ul className={named ? 'dock-facts named' : 'dock-facts'}>
@@ -67,7 +69,7 @@ export function Figures({ named = false }: { named?: boolean }) {
         const name = words.t(`dock.${figure}`)
         return (
           <li key={figure}>
-            <Link href={href} data-tip={`${name}: ${tip}`} data-live={live || undefined} data-testid={`dock-${figure}`}>
+            <Link href={wayTo(href)} data-tip={`${name}: ${tip}`} data-live={live || undefined} data-testid={`dock-${figure}`}>
               <Icon name={ICON[figure]} />
               <small>{name}</small>
               <b>

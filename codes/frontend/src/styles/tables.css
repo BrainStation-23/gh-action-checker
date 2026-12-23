@@ -1,0 +1,73 @@
+/* Every table wears one look: the names of the columns lie in a quiet band with round ends, the lines between the rows
+   stop where the band does, and the row under the pointer is a round pane of its own. */
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) thead :is(th, td) {
+  padding-block: 10px;
+  border: 0;
+  background: color-mix(in oklab, var(--ink) 4.5%, transparent);
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  font-weight: var(--weight-label);
+}
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) :is(th, td):first-child {
+  padding-left: 14px;
+}
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) :is(th, td):last-child {
+  padding-right: 14px;
+}
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) :is(thead, tbody) :is(th, td):first-child {
+  border-radius: 14px 0 0 14px;
+}
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) :is(thead, tbody) :is(th, td):last-child {
+  border-radius: 0 14px 14px 0;
+}
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) :is(thead, tbody) :is(th, td):only-child {
+  border-radius: 14px;
+}
+/* the line is drawn in the cell, so that it neither bends with the round ends nor adds to the height */
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) tbody :is(th, td) {
+  border: 0;
+  background-image: linear-gradient(var(--line), var(--line));
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 1px;
+  transition: background-color 130ms ease-out;
+}
+:root :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk) tbody tr {
+  border: 0;
+}
+:root
+  :is(.board table, .report-table, .matrix, table.plain, .amounts, .talk)
+  tbody
+  tr:is(:first-child, :hover, [aria-current], .picked, :hover + tr, [aria-current] + tr, .picked + tr)
+  > :is(th, td) {
+  background-size: 100% 0;
+}
+@media (hover: hover) {
+  :root :is(.report-table, .matrix, table.plain, .amounts, .talk) tbody tr:hover {
+    background: none;
+  }
+  :root :is(.report-table, .matrix, table.plain, .amounts, .talk) tbody tr:hover > :is(th, td) {
+    background-color: color-mix(in oklab, var(--ink) 4%, transparent);
+  }
+}
+/* the results board is the widest: its box to tick and its last button keep their own narrow edges */
+:root .board table :is(thead, tbody) .tick.tick {
+  padding: 0 0 0 2px;
+}
+:root .board table .acts.acts {
+  padding: 0 6px 0 2px;
+}
+/* on a phone a row of the board is a card: one line above it, none in its cells */
+@media (max-width: 760px) {
+  :root .board table tbody > tr > td {
+    border-radius: 0;
+    background-image: none;
+  }
+  :root .board table tbody tr + tr {
+    border-top: 1px solid var(--line);
+  }
+}

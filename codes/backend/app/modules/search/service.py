@@ -21,10 +21,10 @@ GROUP: Final = "search"
 
 
 def _say(words: dict[str, str], lang: Lang) -> Say:
-    def say(key: str, count: float | None = None) -> str:
+    def say(key: str, n: float | None = None, name: str = "") -> str:
         one, _, many = words.get(key, key).partition("|")
-        text = one if count == 1 or not many else many
-        return text if count is None else text.replace("{n}", numerals(lang, f"{count:g}"))
+        text = one if n == 1 or not many else many
+        return (text if n is None else text.replace("{n}", numerals(lang, f"{n:g}"))).replace("{name}", name)
 
     return say
 

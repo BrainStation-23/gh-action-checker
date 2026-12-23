@@ -2,7 +2,20 @@
 import { groupBy } from '@/lib/group'
 import { memo } from 'react'
 import { isJoined } from '@/lib/joined'
-import { average, BAND_ICON, bandsOf, bucketOf, categoryOf, itemIcon, levelsOf, markOf, meanOf, statusWord, toneOf, weighed } from '@/lib/results'
+import {
+  average,
+  BAND_ICON,
+  bandsOf,
+  bucketOf,
+  categoryOf,
+  itemIcon,
+  levelsOf,
+  markOf,
+  meanOf,
+  statusWord,
+  toneOf,
+  weighed,
+} from '@/lib/results'
 import { techLook } from '@/lib/tech'
 import type { Status } from '@/lib/dto'
 import { useWords } from '@/lib/words'
@@ -136,7 +149,7 @@ function BandsCard({ module, onFilter }: ChartProps) {
   }))
   const all = module.learners.length || 1
   return (
-    <Panel icon="medal" title={t('chart.bands')} note={t('chart.bands.text')}>
+    <Panel hint="bands" icon="medal" title={t('chart.bands')} note={t('chart.bands.text')}>
       <div className="bands-chart">
         <RingParts
           parts={list
@@ -187,7 +200,7 @@ function LevelsCard({ module, onFilter }: ChartProps) {
   const levels = levelsOf(module)
   if (!levels.length) return null
   return (
-    <Panel icon="level-3" title={t('chart.levels')} note={t('chart.levels.text')}>
+    <Panel hint="levels" icon="level-3" title={t('chart.levels')} note={t('chart.levels.text')}>
       <ul className="bars slim">
         {levels.map((level, at) => {
           const inside = module.learners.filter(learner => learner.level === level)

@@ -1,37 +1,38 @@
-// The two filters every list of repos shares: what a repo is built with, and what it is worked on with.
+// The filters every list of repos shares: whose they are, the project, the branch, what they are built with and worked on with.
 import { Select } from '@/components/ui/select'
-import type { Learner, Tool } from '@/lib/dto'
-import { stackOptions, toolOptions, type Asked } from '@/lib/uses'
+import type { Learner, Module, Tool } from '@/lib/dto'
+import { WORK, WORK_ICON, workOptions, type Asked, type WorkKind } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 
 interface WorkFiltersProps {
+  /** the modules whose people and projects can be picked */
+  modules: readonly Module[]
   learners: readonly Learner[]
   tools: readonly Tool[]
   asked: Asked
+  kinds?: readonly WorkKind[]
   /** where the filters are, for the names of their buttons */
   from: string
   onSet: (changes: Record<string, string | null>) => void
 }
-export function WorkFilters({ learners, tools, asked, from, onSet }: WorkFiltersProps) {
+export function WorkFilters({ modules, learners, tools, asked, kinds = WORK, from, onSet }: WorkFiltersProps) {
   const words = useWords()
-  const filters = [
-    { name: 'stack', icon: 'cube', options: stackOptions(words, learners) },
-    { name: 'uses', icon: 'spark', options: toolOptions(words, learners, tools) },
-  ] as const
-  return filters.map(({ name, icon, options }) =>
-    options.length < 2 && !asked[name].length ? null : (
+  return kinds.map(kind => {
+    const options = workOptions(words, kind, { modules, learners, tools }, asked)
+    if (options.length < 2 && !asked[kind].length) return null
+    return (
       <Select
-        key={name}
+        key={kind}
         multiple
-        label={words.t(`facet.${name}`)}
-        icon={icon}
-        value={[...asked[name]]}
+        label={words.t(`facet.${kind}`)}
+        icon={WORK_ICON[kind]}
+        value={[...asked[kind]]}
         options={options}
-        testid={`${from}-${name}`}
+        testid={`${from}-${kind}`}
         onPick={list => {
-          onSet({ [name]: list.join(',') || null })
+          onSet({ [kind]: list.join(',') || null })
         }}
       />
-    ),
-  )
+    )
+  })
 }

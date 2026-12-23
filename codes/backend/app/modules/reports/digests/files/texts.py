@@ -14,7 +14,7 @@ import yaml
 from app.contracts import Json
 from app.modules.reports.digests.files.rows import Cell, Laid, tables
 from app.modules.reports.digests.model import Digest, plain
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 from app.modules.reports.files.texts import escaped, safe
 
 BAR: Final = 10

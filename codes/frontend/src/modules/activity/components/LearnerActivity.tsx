@@ -6,7 +6,7 @@ import { Fact } from '@/components/charts/Fact'
 import { Panel } from '@/components/charts/panel'
 import { Empty } from '@/components/ui/feedback'
 import { guarded } from '@/components/ui/safe'
-import { ask } from '@/lib/api'
+import { ask, askWork } from '@/lib/api'
 import type { Learner, RepoActivity } from '@/lib/dto'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
@@ -78,7 +78,7 @@ function PeopleCard({ repo }: { repo: RepoActivity }) {
   const { t, full, short, date } = useWords()
   const most = Math.max(1, ...repo.people.map(person => person.commits))
   return (
-    <Panel icon="people" title={t('act.people')} note={t('act.people.text')}>
+    <Panel hint="people" icon="people" title={t('act.people')} note={t('act.people.text')}>
       <ul className="ranks">
         {repo.people.map(person => (
           <li key={person.name}>
@@ -106,7 +106,7 @@ function TouchedCard({ repo, href }: RepoProps) {
   const most = Math.max(1, ...repo.touched.map(([, count]) => count))
   if (repo.touched.length < BUSY) return null
   return (
-    <Panel icon="file" title={t('act.touched')} note={t('act.touched.text')}>
+    <Panel hint="touched" icon="file" title={t('act.touched')} note={t('act.touched.text')}>
       <ul className="ranks">
         {repo.touched.map(([path, count, kept]) => (
           <li key={path}>
@@ -131,10 +131,11 @@ function TouchedCard({ repo, href }: RepoProps) {
 }
 const Touched = guarded({ id: 'touched', icon: 'file', title: 'act.touched' }, TouchedCard)
 
-export default function LearnerActivity({ learner, href }: { learner: Learner; href: Href }) {
+export default function LearnerActivity({ learner, branch, href }: { learner: Learner; branch: string; href: Href }) {
   const { t, lang } = useWords()
   const activity = use(ask('activity', lang))
-  const repo = activity.learners[learner.id]
+  const whole = activity.learners[learner.id]
+  const repo = (branch && isRead(whole) ? use(askWork(learner.id, branch)) : null) ?? whole
   if (!isRead(repo))
     return (
       <Empty icon="pulse" title={t(emptyWord(repo, learner.lock))}>

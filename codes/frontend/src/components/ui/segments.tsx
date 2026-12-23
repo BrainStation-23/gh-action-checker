@@ -1,10 +1,13 @@
 import { Icon } from '@/components/ui/icon'
 import { useMiddle } from '@/lib/dom'
+import { useWords } from '@/lib/words'
 
 export interface Choice<Value extends string> {
   value: Value
   label: string
   icon: string
+  /** how many it would show */
+  amount?: number
 }
 
 /** One choice out of a few, side by side. */
@@ -25,6 +28,7 @@ export function Segments<Value extends string>({
   bare?: boolean
 }) {
   const track = useMiddle<HTMLDivElement>(value)
+  const { digits } = useWords()
   if (options.length < 2) return null
   return (
     <div className={`seg ${bare ? 'bare' : ''}`} ref={track} role="group" aria-label={label}>
@@ -42,6 +46,7 @@ export function Segments<Value extends string>({
         >
           <Icon name={option.icon} />
           {!bare && <span>{option.label}</span>}
+          {option.amount !== undefined && <small>{digits(option.amount)}</small>}
         </button>
       ))}
     </div>

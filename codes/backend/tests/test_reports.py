@@ -118,7 +118,7 @@ class ReportsTest(unittest.TestCase):
         found = json.loads(reports.page(ReportName.LEARNERS, Lang.EN, ()).body)
         columns = {column["key"]: column for column in found["columns"]}
         self.assertTrue(columns["module"]["shown"])
-        self.assertEqual(columns["project"]["labels"], {"hr/project-1": "Leave", "crm/project-1": "Leads"})
+        self.assertEqual(columns["project"]["labels"], {"hr/project-1": "Project 1 (Leave)", "crm/project-1": "Project 1 (Leads)"})
         found = json.loads(reports.page(ReportName.LEARNERS, Lang.EN, (("is.project", "crm/project-1"),)).body)
         self.assertEqual({row["module"] for row in found["rows"]}, {"crm"})
 

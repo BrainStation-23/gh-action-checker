@@ -13,6 +13,8 @@ from app.modules.reports.query import Question, values_of
 from app.support.answers import numerals
 
 BLANK: Final = "–"
+YES: Final = "yes"
+NO: Final = "no"
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,11 +39,14 @@ class Sheet:
         return self.say(f"rep.{self.table.name}")
 
     @property
+    def when(self) -> str:
+        return self.digits(f"{self.made:%Y-%m-%d %H:%M %Z}")
+
+    @property
     def about(self) -> str:
         if self.question.group:
-            return self.digits(self.say("rep.file.grouped", n=len(self.rows), by=self.head(self.question.group), when=f"{self.made:%Y-%m-%d %H:%M %Z}"))
-        when = f"{self.made:%Y-%m-%d %H:%M %Z}"
-        return self.digits(self.say("rep.file.about", n=len(self.rows), all=len(self.table.rows), when=when))
+            return self.digits(self.say("rep.file.grouped", n=len(self.rows), by=self.head(self.question.group), when=self.when))
+        return self.digits(self.say("rep.file.about", n=len(self.rows), all=len(self.table.rows), when=self.when))
 
     def head(self, key: str) -> str:
         """A column's heading; one that stands for a value, as in "result:passed", is that value."""

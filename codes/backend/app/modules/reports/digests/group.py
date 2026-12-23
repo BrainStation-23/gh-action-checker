@@ -20,10 +20,10 @@ from app.modules.reports.digests.read import (
     mark_of,
     mean_of,
     name_of,
-    project_name,
     was_run,
 )
-from app.modules.reports.digests.say import Say
+from app.support.projects import project_name
+from app.support.say import Say
 from app.modules.reports.digests.work import Pair, ai_dials, by_project, not_read, read_ones, tools, with_ai
 
 STEPS: Final = 3
@@ -216,7 +216,7 @@ def _projects(say: Say, module: Json, learners: Sequence[Json]) -> Part | None:
         share = mean_of(people)
         faces = tuple(Mark(one["id"], name_of(one), repo=one["repo"]) for one in people)
         note = say("dig.people.n", n=len(people))
-        marks.append(Mark(key, project_name(module, key), say.number(share * 100), share, note=note, icon="folder", parts=faces, heat=1 - share))
+        marks.append(Mark(key, project_name(say, module, key), say.number(share * 100), share, note=note, icon="folder", parts=faces, heat=1 - share))
     if not marks:
         return None
     marks.sort(key=lambda mark: -(mark.value or 0))

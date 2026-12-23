@@ -1,8 +1,11 @@
 // Shared by the learner page's tabs: the visitor's own choices, asking the code host, and the small pieces they all draw.
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { isCommit } from '@/lib/branch'
 import { allowance, HostError, linkTo, type Branch, type CodeHost, type Trouble } from '@/lib/host'
 import { kindOf } from '@/lib/highlight'
+import { callout } from '@/lib/callout'
 import type { Learner } from '@/lib/dto'
+import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Waits } from '@/components/shapes/tabs'
 import { Avatar } from '@/components/ui/avatar'
@@ -17,6 +20,7 @@ export const FIELDS = [
   { key: 'size', values: ['m', 's', 'l'], icons: ['level-2', 'level-1', 'level-3'] },
   { key: 'wrap', values: ['off', 'on'], icons: ['across', 'wrap'] },
   { key: 'numbers', values: ['on', 'off'], icons: ['hash', 'ignore'] },
+  { key: 'side', values: ['on', 'off'], icons: ['columns', 'ignore'] },
   { key: 'motion', values: ['full', 'off'], icons: ['play', 'pause'] },
 ] as const
 export type Choices = Record<(typeof FIELDS)[number]['key'], string>
@@ -158,8 +162,28 @@ export const FileIcon = ({ path }: { path: string }) => {
     </span>
   )
 }
+/** A name or a number that says in a callout what it means and how to read it. */
+export const Hint = ({ title, note, children }: { title: string; note: string; children: ReactNode }) => (
+  <span className="term" tabIndex={0} {...callout({ title, note, icon: 'help' })}>
+    {children}
+  </span>
+)
+/** The way out of a row to the same thing on the code host. */
+export function OutLink({ href, label, note }: { href: string; label: string; note: string }) {
+  const { site } = useWords()
+  return (
+    <Link
+      className="btn quiet square"
+      href={href}
+      aria-label={`${label}: ${note}`}
+      {...callout({ title: label, note, icon: site.host.icon })}
+    >
+      <Icon name="out" />
+    </Link>
+  )
+}
 export const isMarked = (learner: Learner, sha: string) => Boolean(learner.commit) && sha.startsWith(learner.commit)
-export const short = (ref: string) => (/^[0-9a-f]{40}$/.test(ref) ? ref.slice(0, 7) : ref)
+export const short = (ref: string) => (isCommit(ref) ? ref.slice(0, 7) : ref)
 export function MarkedFlag() {
   const { t } = useWords()
   return (
@@ -181,17 +205,15 @@ export function RefMenu({
   branches,
   value,
   onPick,
-  marked = true,
 }: {
   learner: Learner
   branches: Branch[]
   value: string
   onPick: (ref: string) => void
-  marked?: boolean
 }) {
   const { t } = useWords()
   const options = branches.map(branch => ({ value: branch.name, label: branch.name, icon: 'branch' }))
-  if (marked) options.unshift({ value: learner.commit, label: `${t('gh.version')}, ${learner.commit.slice(0, 7)}`, icon: 'medal' })
+  options.unshift({ value: learner.commit, label: `${t('gh.version')}, ${learner.commit.slice(0, 7)}`, icon: 'medal' })
   if (!options.some(one => one.value === value)) options.push({ value, label: short(value), icon: 'commit' })
   return (
     <Select

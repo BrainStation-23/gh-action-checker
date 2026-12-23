@@ -189,7 +189,7 @@ def _stood(copy: GitCopy, commits: Sequence[Commit]) -> dict[str, int]:
 
 
 def _branches(copy: GitCopy, heads: dict[str, str], commits: Sequence[Commit], mark: Mark, rules: GrowthRules) -> list[Branch]:
-    """The branch with the most in it first: that is where the work is, also when another one was checked."""
+    """The branch that is marked first, then the ones with the most in them."""
     known = {commit.sha: commit for commit in commits}
     newest = {commit.sha: place for place, commit in enumerate(commits)}
     names = sorted(heads, key=lambda name: newest.get(heads[name], len(newest)))[:MOST_HEADS]
@@ -200,7 +200,7 @@ def _branches(copy: GitCopy, heads: dict[str, str], commits: Sequence[Commit], m
         branch = _branch(name, heads[name], mine, mark, rules, _stood(copy, mine))
         if branch.steps:
             found.append(branch)
-    found.sort(key=lambda one: (-one.lines, one.checked is None, -len(one.steps), one.name))
+    found.sort(key=lambda one: (one.name != copy.share.branch, -one.lines, one.checked is None, -len(one.steps), one.name))
     return [_ending_true(branch, copy, rules) for branch in found[: rules.branches]]
 
 
@@ -271,18 +271,25 @@ def _row(step: Step, people: dict[str, int], signed: frozenset[str]) -> Json:
     }
 
 
-def _whole(branch: Branch, beside: Sequence[Branch], signed: frozenset[str], mark: Mark, rules: GrowthRules) -> Json:
+def _marked(branches: Sequence[Branch], own: str) -> frozenset[str]:
+    """The branch the marks are for; when it is unknown, every one that holds the checked commit."""
+    names = {branch.name for branch in branches}
+    return frozenset({own} if own in names else {branch.name for branch in branches if branch.checked is not None})
+
+
+def _whole(branch: Branch, beside: Sequence[Branch], own: str, signed: frozenset[str], mark: Mark, rules: GrowthRules) -> Json:
     """Every step of a branch. Of a very long one the first steps are left out; what they built stands in the first one shown."""
     skipped = max(0, len(branch.steps) - rules.steps)
     people: dict[str, int] = {}
     steps = [_row(step, people, signed) for step in branch.steps[skipped:]]
+    marked = _marked(beside, own)
 
     def place(at: int | None) -> int | None:
         return None if at is None else max(0, at - skipped)
 
     return {
         "branch": branch.name,
-        "branches": [{"name": one.name, "commits": len(one.steps), "checked": one.checked is not None} for one in beside],
+        "branches": [{"name": one.name, "commits": len(one.steps), "checked": one.name in marked} for one in beside],
         "checked": place(branch.checked),
         "locked": place(branch.locked),
         "until": mark.until,
@@ -304,5 +311,5 @@ def grow(
         return {}
     return {
         "growth": _short(branches[0], mark, rules),
-        "grown": {branch.name: pack(_whole(branch, branches, signed, mark, rules)) for branch in branches},
+        "grown": {branch.name: pack(_whole(branch, branches, copy.share.branch, signed, mark, rules)) for branch in branches},
     }

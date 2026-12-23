@@ -18,6 +18,7 @@ import { remember, useDismiss } from '@/lib/dom'
 import { standOver } from '@/lib/over'
 import { followPointer } from '@/lib/glint'
 import { arrive, Link, useRoute } from '@/lib/router'
+import { useKeptScope, useWayTo } from '@/lib/scope'
 import { flipTheme } from '@/lib/theme'
 import { useWords } from '@/lib/words'
 
@@ -46,8 +47,9 @@ function Travel() {
 function Tab({ href, icon, short = false }: Place & { short?: boolean }) {
   const { t, has } = useWords()
   const { path } = useRoute()
+  const wayTo = useWayTo()
   return (
-    <Link href={href} aria-current={isHere(href, path) ? 'page' : undefined} data-testid={`nav-${icon}`}>
+    <Link href={wayTo(href)} aria-current={isHere(href, path) ? 'page' : undefined} data-testid={`nav-${icon}`}>
       <Icon name={icon} />
       <span>{t(short && has(`nav.${icon}.short`) ? `nav.${icon}.short` : `nav.${icon}`)}</span>
     </Link>
@@ -184,6 +186,7 @@ export function Shell({ children }: { children: ReactNode }) {
     setMenu(true)
   }
   useWarmLinks(lang)
+  useKeptScope()
   useEffect(followPointer, [])
   const other = lang === 'en' ? 'bn' : 'en'
   const swap = () => {

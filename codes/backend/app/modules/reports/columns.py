@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from app.contracts import Json
-from app.enums import ColumnKind, ColumnTotal, ReportName
+from app.enums import ColumnKind, ColumnTotal, Lang, ReportName
 
 type Value = str | int | float | list[str] | None
 type Row = dict[str, Value]
@@ -57,6 +57,7 @@ class Facts:
     pictures: Json
     """The icons of site.yml."""
     words: Mapping[str, str]
+    lang: Lang = Lang.EN
     makers: Mapping[str, Json] = field(default_factory=dict)
     """Who makes the models."""
     instructions: tuple[str, ...] = ()

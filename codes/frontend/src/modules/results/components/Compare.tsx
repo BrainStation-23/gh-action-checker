@@ -1,4 +1,5 @@
 // Two or more learners side by side.
+import { isJoined } from '@/lib/joined'
 import { isWeighed, itemIcon, markOf, shortName } from '@/lib/results'
 import type { Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
@@ -8,6 +9,31 @@ import { Avatar } from '@/components/ui/avatar'
 import { callout } from '@/lib/callout'
 import { Icon } from '@/components/ui/icon'
 import { Logos } from '@/components/ui/logos'
+import { RepoLink } from '@/components/ui/repo-link'
+import { BranchTag, ProjectTag } from '@/components/ui/work-tags'
+
+/** What each one's marks are for, over the marks. */
+function Work({ learners }: { learners: readonly Learner[] }) {
+  const { t } = useWords()
+  const rows = [
+    { key: 'project', icon: 'folder', title: t('project'), draw: (learner: Learner) => <ProjectTag learner={learner} /> },
+    { key: 'branch', icon: 'branch', title: t('run.branch'), draw: ({ branch }: Learner) => (branch ? <BranchTag name={branch} /> : '-') },
+    { key: 'repo', icon: 'fork', title: t('repo'), draw: (learner: Learner) => <RepoLink learner={learner} from="compare" bare /> },
+  ]
+  return rows.map(({ key, icon, title, draw }) => (
+    <tr key={key}>
+      <th scope="row" className="stays">
+        <span className="with-icon">
+          <Icon name={icon} />
+          {title}
+        </span>
+      </th>
+      {learners.map(learner => (
+        <td key={learner.id}>{draw(learner)}</td>
+      ))}
+    </tr>
+  ))
+}
 
 export function Compare({ module, learners, onOpen }: { module: Module; learners: Learner[]; onOpen: (id: string) => void }) {
   const words = useWords()
@@ -46,6 +72,7 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
             </tr>
           </thead>
           <tbody>
+            {!isJoined(module) && <Work learners={learners} />}
             {module.scoring.items.map(item => (
               <tr key={item.key}>
                 <th scope="row" className="stays">
@@ -59,7 +86,10 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
                   const mark = markOf(module, learner, item.key)
                   return (
                     <td key={learner.id}>
-                      <span className={`cell ${mark.status}`} {...callout(cardOf(module, item, mark, words, shortName(learner.name, learners)))}>
+                      <span
+                        className={`cell ${mark.status}`}
+                        {...callout(cardOf(module, item, mark, words, shortName(learner.name, learners)))}
+                      >
                         {isWeighed(mark) ? num(mark.earned) : '-'}
                       </span>
                     </td>

@@ -1,31 +1,116 @@
 /* Soft solids (components/charts/Solid.tsx): milk glass by the light of dawn. What has a share wears its hue, the higher the
    warmer; what only carries something is plain. */
-.solids { display: block; width: 100%; overflow: visible; color: var(--ink-2); }
-.solids use { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.solids text { fill: currentColor; font: var(--weight-title) 12px var(--sans); font-variant-numeric: tabular-nums; text-anchor: middle; dominant-baseline: central; }
-:where(html:lang(bn)) .solids text { font-size: 15px; }
-.solids { --near: oklch(0.985 0.003 265); --far: oklch(0.885 0.012 268); --face: oklch(0.993 0.002 265); }
-.solids .tint { color: oklch(0.36 0.07 var(--hue)); --near: oklch(0.93 0.05 var(--hue)); --far: oklch(0.83 0.09 var(--hue)); --face: oklch(0.955 0.03 var(--hue)); }
-.solids .tint:is(:hover, :focus-visible) { --near: oklch(0.89 0.075 var(--hue)); --far: oklch(0.78 0.12 var(--hue)); --face: oklch(0.92 0.055 var(--hue)); }
-.solids .shade { stop-color: color-mix(in oklab, var(--near) var(--light), var(--far)); transition: stop-color 320ms; }
-.solids .top { fill: var(--face); transition: fill 320ms; }
-.solids .edge { stroke-width: 1; stroke-linejoin: round; }
-.rim-far { stop-color: oklch(1 0 0 / 0.7); }
-.rim-near { stop-color: oklch(1 0 0 / 0.95); }
-.fall-high { stop-color: oklch(1 0 0 / 0.62); }
-.fall-mid { stop-color: oklch(1 0 0 / 0.2); }
-.fall-low { stop-color: oklch(1 0 0 / 0); }
-.shine-high { stop-color: oklch(1 0 0 / 0.95); }
-.shine-low { stop-color: oklch(1 0 0 / 0.1); }
-[data-theme="dark"] .solids { --near: oklch(0.41 0.012 268); --far: oklch(0.285 0.012 268); --face: oklch(0.345 0.012 268); color: var(--ink); }
-[data-theme="dark"] .solids .tint { color: oklch(0.985 0.02 var(--hue)); --near: oklch(0.52 0.08 var(--hue)); --far: oklch(0.4 0.08 var(--hue)); --face: oklch(0.49 0.072 var(--hue)); }
-[data-theme="dark"] .solids .tint:is(:hover, :focus-visible) { --near: oklch(0.55 0.09 var(--hue)); --far: oklch(0.44 0.095 var(--hue)); --face: oklch(0.51 0.085 var(--hue)); }
-[data-theme="dark"] .rim-far { stop-color: oklch(1 0 0 / 0.05); }
-[data-theme="dark"] .rim-near { stop-color: oklch(1 0 0 / 0.36); }
-[data-theme="dark"] .fall-high { stop-color: oklch(0.17 0.03 280 / 0); }
-[data-theme="dark"] .fall-mid { stop-color: oklch(0.17 0.03 280 / 0.2); }
-[data-theme="dark"] .fall-low { stop-color: oklch(0.17 0.03 280 / 0.46); }
-[data-theme="dark"] .shine-high { stop-color: oklch(1 0 0 / 0.2); }
-[data-theme="dark"] .shine-low { stop-color: oklch(1 0 0 / 0); }
+.solids {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  color: var(--ink-2);
+}
+.solids use {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.solids text {
+  fill: currentColor;
+  font: var(--weight-title) 12px var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+:where(html:lang(bn)) .solids text {
+  font-size: 15px;
+}
+.solids {
+  --near: oklch(0.985 0.003 265);
+  --far: oklch(0.885 0.012 268);
+  --face: oklch(0.993 0.002 265);
+}
+.solids .tint {
+  color: oklch(0.36 0.07 var(--hue));
+  --near: oklch(0.93 0.05 var(--hue));
+  --far: oklch(0.83 0.09 var(--hue));
+  --face: oklch(0.955 0.03 var(--hue));
+}
+.solids .tint:is(:hover, :focus-visible) {
+  --near: oklch(0.89 0.075 var(--hue));
+  --far: oklch(0.78 0.12 var(--hue));
+  --face: oklch(0.92 0.055 var(--hue));
+}
+.solids .shade {
+  stop-color: color-mix(in oklab, var(--near) var(--light), var(--far));
+  transition: stop-color 320ms;
+}
+.solids .top {
+  fill: var(--face);
+  transition: fill 320ms;
+}
+.solids .edge {
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.rim-far {
+  stop-color: oklch(1 0 0 / 0.7);
+}
+.rim-near {
+  stop-color: oklch(1 0 0 / 0.95);
+}
+.fall-high {
+  stop-color: oklch(1 0 0 / 0.62);
+}
+.fall-mid {
+  stop-color: oklch(1 0 0 / 0.2);
+}
+.fall-low {
+  stop-color: oklch(1 0 0 / 0);
+}
+.shine-high {
+  stop-color: oklch(1 0 0 / 0.95);
+}
+.shine-low {
+  stop-color: oklch(1 0 0 / 0.1);
+}
+[data-theme='dark'] .solids {
+  --near: oklch(0.41 0.012 268);
+  --far: oklch(0.285 0.012 268);
+  --face: oklch(0.345 0.012 268);
+  color: var(--ink);
+}
+[data-theme='dark'] .solids .tint {
+  color: oklch(0.985 0.02 var(--hue));
+  --near: oklch(0.52 0.08 var(--hue));
+  --far: oklch(0.4 0.08 var(--hue));
+  --face: oklch(0.49 0.072 var(--hue));
+}
+[data-theme='dark'] .solids .tint:is(:hover, :focus-visible) {
+  --near: oklch(0.55 0.09 var(--hue));
+  --far: oklch(0.44 0.095 var(--hue));
+  --face: oklch(0.51 0.085 var(--hue));
+}
+[data-theme='dark'] .rim-far {
+  stop-color: oklch(1 0 0 / 0.05);
+}
+[data-theme='dark'] .rim-near {
+  stop-color: oklch(1 0 0 / 0.36);
+}
+[data-theme='dark'] .fall-high {
+  stop-color: oklch(0.17 0.03 280 / 0);
+}
+[data-theme='dark'] .fall-mid {
+  stop-color: oklch(0.17 0.03 280 / 0.2);
+}
+[data-theme='dark'] .fall-low {
+  stop-color: oklch(0.17 0.03 280 / 0.46);
+}
+[data-theme='dark'] .shine-high {
+  stop-color: oklch(1 0 0 / 0.2);
+}
+[data-theme='dark'] .shine-low {
+  stop-color: oklch(1 0 0 / 0);
+}
 /* an icon with a colour of its own is paler on the dark tops */
-[data-theme="dark"] .solids .tint use { filter: saturate(0.5) brightness(1.5); }
+[data-theme='dark'] .solids .tint use {
+  filter: saturate(0.5) brightness(1.5);
+}

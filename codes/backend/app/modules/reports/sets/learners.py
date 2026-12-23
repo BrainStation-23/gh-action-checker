@@ -89,7 +89,8 @@ def _part_labels(facts: Facts) -> dict[str, Labels]:
 LEARNERS: Final = Report(
     (
         *WHO,
-        choice("project", shown=False),
+        choice("project"),
+        choice("checked"),
         choice("stack"),
         choice("passed"),
         choice("band"),

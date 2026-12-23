@@ -57,7 +57,13 @@ function GitTile({ module }: { module: Module }) {
   const buckets = bucketsOf(repos)
   const [first, last] = [buckets[0]?.from ?? '', buckets.at(-1)?.to ?? '']
   return (
-    <Tile href={`/activity?module=${module.key}`} icon="pulse" size="w4" figure={full(sumOf(repos, repo => repo.commits))} unit={t('home.commits')}>
+    <Tile
+      href={`/activity?module=${module.key}`}
+      icon="pulse"
+      size="w4"
+      figure={full(sumOf(repos, repo => repo.commits))}
+      unit={t('home.commits')}
+    >
       <MiniLine values={buckets.map(bucket => amountIn(days, bucket, 'commits'))} ends={[date(first, 'short'), date(last, 'short')]} />
     </Tile>
   )
@@ -69,7 +75,13 @@ function AiTile({ module }: { module: Module }) {
   const [signed, commits] = [sumOf(repos, repo => repo.signed), sumOf(repos, repo => repo.commits)]
   const { seen } = toolsSeen(activity, repos)
   return (
-    <Tile href={`/activity?module=${module.key}#ai`} icon="spark" size="w4" figure={`${num(commits ? (signed / commits) * 100 : 0)}%`} unit={t('home.signed')}>
+    <Tile
+      href={`/activity?module=${module.key}#ai`}
+      icon="spark"
+      size="w4"
+      figure={`${num(commits ? (signed / commits) * 100 : 0)}%`}
+      unit={t('home.signed')}
+    >
       <span className="icon-row small">
         {seen.map(tool => (
           <span key={tool.key}>
@@ -91,7 +103,13 @@ function RunsTile({ module }: { module: Module }) {
   const most = Math.max(1, ...runs.map(run => run.seconds ?? 0))
   const dayOf = (run?: Run) => (run ? date(run.at.slice(0, 10), 'short') : '')
   return (
-    <Tile href={`/runs?module=${module.key},${CHECKER}`} icon="play" size="w3" figure={ended.length ? `${num((passed / ended.length) * 100)}%` : '–'} unit={t('home.runs')}>
+    <Tile
+      href={`/runs?module=${module.key},${CHECKER}`}
+      icon="play"
+      size="w3"
+      figure={ended.length ? `${num((passed / ended.length) * 100)}%` : '–'}
+      unit={t('home.runs')}
+    >
       <MiniBars
         ends={[dayOf(runs[0]), dayOf(runs.at(-1))]}
         bars={runs.map((run, at) => ({

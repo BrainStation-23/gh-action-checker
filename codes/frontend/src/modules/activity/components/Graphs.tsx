@@ -45,7 +45,7 @@ function GrowthCard({ repos }: GraphProps) {
     says: t('act.growth.says', { when: text(bucket), total: t(`act.${metric}.n`, { n: total, count: full(total) }), count: full(fresh) }),
   }))
   return (
-    <Panel icon="trend" title={t('act.growth')} note={t('act.growth.text')}>
+    <Panel hint="sum" icon="trend" title={t('act.growth')} note={t('act.growth.text')}>
       <Segments
         label={t('act.show')}
         testid="activity-growth"
@@ -74,7 +74,7 @@ function DayKindsCard({ repos }: GraphProps) {
   })
   const used = COMMIT_KINDS.values.filter(kind => repos.some(repo => repo.kinds[kind]))
   return (
-    <Panel icon="layers" title={t('act.daykinds')} note={t('act.daykinds.text')}>
+    <Panel hint="daykinds" icon="layers" title={t('act.daykinds')} note={t('act.daykinds.text')}>
       <StackColumns columns={columns} label={t('act.daykinds')} />
       <Legend parts={used.map(kind => ({ key: kind, label: name(kind), hue: COMMIT_HUE[kind] }))} />
     </Panel>
@@ -91,19 +91,22 @@ function ClockCard({ repos }: GraphProps) {
   const name = (hour: number) => digits(`${String(hour).padStart(2, '0')}:00`)
   const commits = (hour: number) => t('act.commits.n', { n: day[hour] ?? 0 })
   return (
-    <Panel icon="clock" title={t('act.clock')} note={t('act.clock.text')}>
+    <Panel hint="clock" icon="clock" title={t('act.clock')} note={t('act.clock.text')}>
       <p className="chart-says">{t('act.clock.peak', { hour: name(peak), commits: commits(peak) })}</p>
-      <Ticks
-        label={t('act.clock')}
-        ticks={HOURS.map(hour => ({
-          key: hour,
-          label: hour % 3 ? '' : digits(hour),
-          value: day[hour] ?? 0,
-          text: digits(day[hour] ?? 0),
-          says: `${name(hour)}: ${commits(hour)}`,
-          card: { title: name(hour), note: commits(hour), hue: 'var(--chart-1)' },
-        }))}
-      />
+      <div>
+        <Ticks
+          label={t('act.clock')}
+          ticks={HOURS.map(hour => ({
+            key: hour,
+            label: hour % 3 ? '' : digits(hour),
+            value: day[hour] ?? 0,
+            text: digits(day[hour] ?? 0),
+            says: `${name(hour)}: ${commits(hour)}`,
+            card: { title: name(hour), note: commits(hour), hue: 'var(--chart-1)' },
+          }))}
+        />
+        <p className="axis-name">{t('act.axis.hour')}</p>
+      </div>
     </Panel>
   )
 }
@@ -144,7 +147,7 @@ function MovesCard({ repos }: GraphProps) {
   const moves = movesOf(repos)
   if (!moves.length) return null
   return (
-    <Panel wide icon="route" title={t('act.moves')} note={t('act.moves.text')}>
+    <Panel wide hint="moves" icon="route" title={t('act.moves')} note={t('act.moves.text')}>
       <Ribbons
         moves={moves}
         order={{ from: COMMIT_KINDS.values, to: FILE_KINDS.values }}
@@ -168,7 +171,7 @@ function SizesCard({ repos, sizes }: GraphProps & { sizes: Activity['sizes'] }) 
     return typeof most === 'number' ? t('act.size.upto', { n: full(most) }) : t('act.size.above', { n: full(sizes[at - 1]?.[1] ?? 0) })
   }
   return (
-    <Panel icon="rows" title={t('act.sizes')} note={t('act.sizes.text')}>
+    <Panel hint="sizes" icon="rows" title={t('act.sizes')} note={t('act.sizes.text')}>
       <Pills
         hue="var(--chart-2)"
         share={useShare()}
@@ -186,7 +189,7 @@ function HabitsCard({ repos }: GraphProps) {
   const { t } = useWords()
   const all = sumOf(repos, repo => repo.written)
   return (
-    <Panel icon="medal" title={t('act.habits')} note={t('act.habits.text')}>
+    <Panel hint="habits" icon="medal" title={t('act.habits')} note={t('act.habits.text')}>
       <Rings
         label={t('act.habits')}
         share={useShare()}

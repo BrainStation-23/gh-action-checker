@@ -1,5 +1,6 @@
 // The frame every chart sits in: a title, a line of what it shows, the chart.
 import { type ReactNode } from 'react'
+import { Hint } from '@/components/charts/Hint'
 import { Icon } from '@/components/ui/icon'
 import { whenQuiet } from '@/lib/quiet'
 
@@ -52,6 +53,7 @@ export function Panel({
   icon,
   title,
   note,
+  hint = id,
   wide = false,
   children,
 }: {
@@ -59,6 +61,8 @@ export function Panel({
   icon: string
   title: string
   note: string
+  /** the name of its explanation, its id when it has one */
+  hint?: string | undefined
   wide?: boolean
   children: ReactNode
 }) {
@@ -70,6 +74,7 @@ export function Panel({
             <Icon name={icon} />
           </span>
           {title}
+          <Hint name={hint} title={title} />
         </h2>
         <p>{note}</p>
       </header>

@@ -1,13 +1,18 @@
 // Every learner of the module in small, all on one time axis: to see who grew when, and to pick from.
-import { useEffect, useId } from 'react'
+import { useEffect, useId, type ReactNode } from 'react'
+import { Hint } from '@/components/charts/Hint'
+import { Legend } from '@/components/charts/StackBar'
 import { Avatar } from '@/components/ui/avatar'
+import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
+import { RepoLink } from '@/components/ui/repo-link'
 import { Rolling } from '@/components/ui/rolling'
 import { Select, type Option } from '@/components/ui/select'
+import { WorkTags } from '@/components/ui/work-tags'
 import { askGrown, checkSoon } from '@/lib/api'
 import type { Growth, GrowthRow, Learner } from '@/lib/dto'
 import { scrollTo } from '@/lib/dom'
-import { closed, FILE_HUE, GROWTH_LOOK } from '@/lib/enums'
+import { closed, FILE_HUE, FILE_KINDS, GROWTH_LOOK } from '@/lib/enums'
 import { nameParts } from '@/lib/results'
 import { isPlain, Link } from '@/lib/router'
 import { useShuffle } from '@/lib/shuffle'
@@ -17,6 +22,8 @@ import { isSign, layersOf, placeIn, SORTS, spanOf, TALL, valueOf, WIDE, type Sor
 
 interface EveryoneProps {
   learners: readonly Learner[]
+  /** what they are narrowed by, drawn beside the order */
+  filters: ReactNode
   growth: Growth
   here: string
   sort: string | null
@@ -114,12 +121,14 @@ function Card({ learner, row, span, isHere, sort, linkTo }: CardProps) {
         ) : (
           <span className="small-says">{t(`grow.${state}`)}</span>
         )}
+        <WorkTags learner={learner} />
       </Link>
+      <RepoLink learner={learner} from="grow-pick" bare />
     </li>
   )
 }
 
-export function Everyone({ learners, growth, here, sort: asked, linkTo, onSort }: EveryoneProps) {
+export function Everyone({ learners, filters, growth, here, sort: asked, linkTo, onSort }: EveryoneProps) {
   const { t, date } = useWords()
   const sort = closed(SORTS).or(asked, 'name')
   const rows = learners.flatMap(learner => {
@@ -156,19 +165,24 @@ export function Everyone({ learners, growth, here, sort: asked, linkTo, onSort }
             <Icon name="people" />
           </span>
           {t('grow.everyone')}
+          <Hint name="everyone" title={t('grow.everyone')} />
         </h2>
         {rows.length > 0 && <p>{t('grow.everyone.text', { a: from ?? '', b: to ?? '' })}</p>}
-        <Select
-          label={t('sort')}
-          icon="sort"
-          options={options}
-          value={[sort]}
-          testid="grow-sort"
-          onPick={([next]) => {
-            onSort(next && next !== 'name' ? next : null)
-          }}
-        />
+        <div className="filters">
+          {filters}
+          <Select
+            label={t('sort')}
+            icon="sort"
+            options={options}
+            value={[sort]}
+            testid="grow-sort"
+            onPick={([next]) => {
+              onSort(next && next !== 'name' ? next : null)
+            }}
+          />
+        </div>
       </header>
+      {!list.length && <Empty icon="search" title={t('empty.filter')} />}
       <ul ref={box}>
         {list.map(learner => (
           <Card
@@ -182,6 +196,9 @@ export function Everyone({ learners, growth, here, sort: asked, linkTo, onSort }
           />
         ))}
       </ul>
+      {rows.length > 0 && (
+        <Legend parts={FILE_KINDS.values.map(kind => ({ key: kind, label: t(`act.file.${kind}`), hue: FILE_HUE[kind] }))} />
+      )}
     </section>
   )
 }

@@ -10,6 +10,8 @@
   } catch { /* private mode */ }
   const dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   root.dataset.theme = dark ? "dark" : "light";
+  // The bar of a phone's browser wears the ground of the page: --ground in styles/tokens.css.
+  if (dark) document.querySelector('meta[name="theme-color"]').content = "#090b0f";
   root.lang = (lang ?? navigator.language).startsWith("bn") ? "bn" : "en";
   // What every page needs first and what this one needs too, asked for while the code is still on its way.
   const pages = JSON.parse(document.currentScript.dataset.pages ?? "{}");

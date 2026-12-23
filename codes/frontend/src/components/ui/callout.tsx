@@ -63,7 +63,7 @@ export function Bubble({ mark, open, glides, placer, children }: BubbleProps) {
 }
 
 export function CalloutBody({ card, hue }: { card: Callout; hue: string }) {
-  const { title, value, note, icon, tone = '', share, rows = [] } = card
+  const { title, value, note, icon, tone = '', share, rows = [], lines = [] } = card
   const style: CSSProperties = hue ? { '--b': hue } : {}
   return (
     <div className={tone} style={style}>
@@ -73,6 +73,11 @@ export function CalloutBody({ card, hue }: { card: Callout; hue: string }) {
         {value && <span className="figure">{value}</span>}
       </p>
       {note && <p className="callout-note">{note}</p>}
+      {lines.map(line => (
+        <p key={line.label} className="callout-note callout-line">
+          <b>{line.label}</b> {line.text}
+        </p>
+      ))}
       {share !== undefined && (
         <span className="meter" aria-hidden="true">
           <i style={{ '--v': Math.min(1, share) }} />

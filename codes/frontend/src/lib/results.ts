@@ -21,11 +21,24 @@ export function markOf(module: Module, learner: Learner, key: string): Mark {
 }
 export const statusOf = (learner: Learner, check: string): Status => learner.checks[check]?.status ?? 'na'
 
-export const projectTitle = (module: Module, key: string) => (module.projects[key] ?? key).replace(/^[^:]+:\s*/, '')
-export const projectShort = (module: Module, key: string) =>
-  projectTitle(module, key)
-    .split(' (')[0]
-    ?.split(/ with |, /)[0] ?? key
+/** The name of a project alone: without its level before it, and without a bracket, "with" or comma after it. */
+const shortTitle = (title: string) => title.replace(/^[^:]+:\s*/, '').split(/ \(| with |, /, 1)[0] ?? title
+export const projectShort = (module: Module, key: string) => shortTitle(module.projects[key] ?? key)
+type Counting = Pick<Words, 't' | 'num'>
+/** "Project 1", by its place in the module. Nothing for one the module does not list. */
+export function projectNumber({ t, num }: Counting, module: Pick<Module, 'projects'>, key: string): string {
+  const at = Object.keys(module.projects).indexOf(key)
+  return at < 0 ? '' : t('project.number', { n: num(at + 1) })
+}
+/** "Project 1 (Leads and Pipeline)", from its place, counted from 0, and its title. */
+export const projectAt = ({ t, num }: Counting, at: number, title: string): string =>
+  t('project.n', { n: num(at + 1), name: shortTitle(title) })
+/** How people are shown a project everywhere. */
+export function projectName(words: Counting, module: Pick<Module, 'projects'>, key: string): string {
+  const at = Object.keys(module.projects).indexOf(key)
+  const title = module.projects[key] ?? key
+  return at < 0 ? shortTitle(title) : projectAt(words, at, title)
+}
 export const levelsOf = (module: Module) =>
   [...new Set([...Object.values(module.levels), ...module.learners.map(learner => learner.level)])].filter(Boolean)
 /** With every module joined to one, the modules are its items. */

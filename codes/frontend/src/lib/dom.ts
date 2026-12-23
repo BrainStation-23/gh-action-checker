@@ -61,7 +61,8 @@ export function useStuck<Bar extends HTMLElement>(moves = '') {
     const watch = () => {
       eye?.disconnect()
       const { top, marginTop } = getComputedStyle(one)
-      const line = Math.max(0, Math.round(parseFloat(top) - parseFloat(marginTop)))
+      /* "auto" while the bar does not stick, and nothing at all once it has left the page */
+      const line = Math.max(0, Math.round((parseFloat(top) || 0) - (parseFloat(marginTop) || 0)))
       eye = new IntersectionObserver(
         entries => {
           const seen = entries.at(-1)

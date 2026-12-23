@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/icon'
 import { Refusal } from '@/components/ui/refusal'
 import { Rolling } from '@/components/ui/rolling'
 import { Safe } from '@/components/ui/safe'
+import { BranchTag } from '@/components/ui/work-tags'
 import { callout } from '@/lib/callout'
 import type { Job, JobNote, OneRun } from '@/lib/dto'
 import { RUN_HUE, RUN_ICON } from '@/lib/enums'
@@ -28,6 +29,10 @@ export interface RunViewProps {
   /** the list it was opened from; none where the trail leads there */
   back?: { href: string; text: string }
   hrefOf: (job: number) => string
+  /** what the repo is about, beside the result */
+  about?: ReactNode
+  /** the work on a branch */
+  branchHref?: (name: string) => string
   /** the page of a commit, of a file with its line; none for a repo this site does not show */
   commitHref?: (sha: string) => string
   fileHref?: (path: string, line: number) => string
@@ -135,8 +140,9 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
   const [length, eventName] = [useLength(), useEventName()]
   const { run } = data
   if (!run) return null
+  const branchHref = props.branchHref?.(run.branch)
   const facts: [icon: string, label: string, value: ReactNode][] = [
-    ['branch', t('run.branch'), run.branch],
+    ['branch', t('run.branch'), <BranchTag key="branch" name={run.branch} title={t('run.branch')} href={branchHref} testid="run-branch" />],
     [
       'commit',
       t('run.commit'),
@@ -153,7 +159,10 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
         <h2>
           {run.name} <span>#{digits(run.number)}</span>
         </h2>
-        <p>{t(`gh.result.${run.result}`)}</p>
+        <p>
+          <span>{t(`gh.result.${run.result}`)}</span>
+          {props.about}
+        </p>
       </div>
       <div className="right">
         <LiveMark moving={live.moving} seconds={data.again} onAgain={live.again} />

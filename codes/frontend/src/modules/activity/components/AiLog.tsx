@@ -86,7 +86,7 @@ export function Talk({ rows }: { rows: readonly Row[] }) {
     }
   })
   return (
-    <Panel icon="chat" title={t('ai.talk')} note={t('ai.talk.text')}>
+    <Panel hint="talk" icon="chat" title={t('ai.talk')} note={t('ai.talk.text')}>
       <p className="chart-says">
         {columns.length ? t('ai.talk.says', { n: totalOf(talk), all: full(entries) }) : t('ai.talk.none', { n: full(entries) })}
       </p>
@@ -118,7 +118,7 @@ export function Papers({ rows }: { rows: readonly Row[] }) {
   if (!papers) return null
   const of = (part: number, all: number) => t('act.papers.n', { part: full(part), all: full(all) })
   return (
-    <Panel icon="papers" title={t('act.papers')} note={t('act.papers.text')}>
+    <Panel hint="papers" icon="papers" title={t('act.papers')} note={t('act.papers.text')}>
       <Gauge
         share={papers / lines}
         figure={share(papers / lines)}

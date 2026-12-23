@@ -118,7 +118,7 @@ export function Scale({ part, mean }: { part: DigestPart; mean?: DigestMark | un
       <div className="stand-field" ref={field} style={{ '--rows': rowsOf(people), '--rows-printed': rowsOf(printed) }}>
         <Bands bands={bands} />
         {mean && !only && (
-          <span className="stand-mean" style={{ left: at(mean.value) }}>
+          <span className="stand-mean" style={{ left: at(mean.value), '--at': mean.value ?? 0 }}>
             <small>
               {mean.name}{' '}
               <b>

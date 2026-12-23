@@ -46,11 +46,7 @@ export function Honeycomb({ cells, label }: { cells: readonly Cell[]; label: str
                 style={{ translate: `${x}px ${y}px` }}
                 {...callout({ hue: cell.hue, ...cell.card })}
               >
-                <polygon
-                  points={CELL}
-                  strokeWidth={SOFT}
-                  style={{ '--b': `color-mix(in oklab, ${cell.hue} ${share}%, var(--panel))` }}
-                />
+                <polygon points={CELL} strokeWidth={SOFT} style={{ '--b': `color-mix(in oklab, ${cell.hue} ${share}%, var(--panel))` }} />
               </Link>
             )
           })}

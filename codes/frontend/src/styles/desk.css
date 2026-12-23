@@ -1,95 +1,433 @@
 /* The repo in one frame: a bar that says where you are, the files at the side, and what is open. Each side scrolls on its
-   own, so neither the tabs nor the bar ever covers a file. */
-.desk { display: grid; grid-template: auto auto minmax(0, 1fr) auto / 290px minmax(0, 1fr); height: calc(100dvh - var(--bar) - var(--row) - 38px); min-height: 480px; border: 1px solid var(--pane-edge); border-radius: var(--round-well); background: var(--pane); box-shadow: var(--lens), var(--rest); }
-.desk > * { min-width: 0; }
-.desk > :is(header, .notice, footer) { grid-column: 1 / -1; }
-.desk > header { grid-row: 1; display: flex; align-items: center; gap: 8px 14px; padding: 9px 9px 9px 10px; border-bottom: 1px solid var(--line); }
-.desk > header > .btn { flex: none; margin-left: auto; }
-.desk > header .select { flex: none; max-width: 60%; }
-.desk > .notice { grid-row: 2; margin: 0; border-radius: 0; border-bottom: 1px solid var(--line); }
-.desk > aside { grid-row: 3; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: color-mix(in oklab, var(--sunk) 38%, transparent); }
-.desk > aside > .field { flex: none; margin: 10px 10px 4px; }
-.desk-main { grid-row: 3; min-height: 0; overflow: auto; scrollbar-width: thin; }
-.desk > footer { grid-row: 4; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; padding: 7px 16px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--text-2); }
-.desk > footer .note { margin: 0; font-size: inherit; }
-.desk > footer .note:only-child { margin-left: auto; }
+   own, so neither the tabs nor the bar ever covers a file. It is wider than the page where the window has the room. */
+.desk {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / 290px minmax(0, 1fr);
+  height: calc(100dvh - var(--bar) - var(--row) - 38px);
+  min-height: 480px;
+  border: 1px solid var(--pane-edge);
+  border-radius: var(--round-well);
+  background: var(--pane);
+  box-shadow: var(--lens), var(--rest);
+}
+/* the list of files is put away: the open one has it all */
+[data-files='off'] .desk {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-files='off'] .desk > aside {
+  display: none;
+}
+.desk > * {
+  min-width: 0;
+}
+.desk > :is(header, .notice, footer) {
+  grid-column: 1 / -1;
+}
+.desk > header {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 9px 9px 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.desk > header > .btn {
+  flex: none;
+}
+.desk > header > .way-out {
+  margin-left: auto;
+}
+.desk > header > .side-switch {
+  margin-right: -6px;
+}
+.desk > header .select {
+  flex: none;
+  max-width: 60%;
+}
+.desk > .notice {
+  grid-row: 2;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.desk > aside {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: color-mix(in oklab, var(--sunk) 38%, transparent);
+}
+.desk > aside > .field {
+  flex: none;
+  margin: 10px 10px 4px;
+}
+.desk-main {
+  grid-row: 3;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.desk > footer {
+  grid-row: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 20px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.desk > footer .note {
+  margin: 0;
+  font-size: inherit;
+}
+.desk > footer .note:only-child {
+  margin-left: auto;
+}
 
-.crumbs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
-.crumbs ol { display: flex; align-items: center; }
-.crumbs li { display: flex; align-items: center; white-space: nowrap; }
-.crumbs li + li::before { content: "/"; margin-inline: 3px; color: var(--ink-3); }
-.crumbs :is(a, b) { padding: 4px 5px; border-radius: var(--round-small); }
-.crumbs a { color: var(--ink-2); text-decoration: none; }
-.crumbs a:hover { background: var(--sunk); color: var(--ink); }
-.crumbs b { font-weight: var(--weight-title); }
+.crumbs {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.crumbs ol {
+  display: flex;
+  align-items: center;
+}
+.crumbs li {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.crumbs li + li::before {
+  content: '/';
+  margin-inline: 3px;
+  color: var(--ink-3);
+}
+.crumbs :is(a, b) {
+  padding: 4px 5px;
+  border-radius: var(--round-small);
+}
+.crumbs a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.crumbs a:hover {
+  background: var(--sunk);
+  color: var(--ink);
+}
+.crumbs b {
+  font-weight: var(--weight-title);
+}
 
-.tree { flex: 1; min-height: 0; padding: 4px 10px 14px; overflow: auto; font-size: var(--text-3); scrollbar-width: thin; }
-.tree :is(a, summary) { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 2px 8px; border-radius: var(--round-small); color: var(--ink-2); text-decoration: none; list-style: none; white-space: nowrap; }
-.tree :is(a, summary) > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.tree :is(a, summary):hover { background: var(--sunk); color: var(--ink); }
-.tree [aria-current] { background: var(--accent-soft); color: var(--ink); font-weight: var(--weight-label); }
-.tree ul ul { margin-left: 13px; padding-left: 6px; border-left: 1px solid var(--line); }
-.tree li > a { padding-left: 27px; }
-.tree .found a { padding-left: 8px; white-space: normal; overflow-wrap: anywhere; }
+.tree {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px 14px;
+  overflow: auto;
+  font-size: var(--text-3);
+  scrollbar-width: thin;
+}
+.tree :is(a, summary) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: var(--round-small);
+  color: var(--ink-2);
+  text-decoration: none;
+  list-style: none;
+  white-space: nowrap;
+}
+.tree :is(a, summary) > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree :is(a, summary):hover {
+  background: var(--sunk);
+  color: var(--ink);
+}
+.tree [aria-current] {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: var(--weight-label);
+}
+.tree ul ul {
+  margin-left: 13px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+}
+.tree li > a {
+  padding-left: 27px;
+}
+.tree .found a {
+  padding-left: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
-.about { display: grid; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
-.about :is(ul, .facts) { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--ink-2); font-size: var(--text-3); }
-.about li { display: flex; align-items: center; gap: 6px; }
-.about li i { width: 9px; height: 9px; border-radius: var(--round-dot); background: oklch(0.65 0.13 var(--hue)); }
-.about li .i { width: 16px; height: 16px; }
-.about small { color: var(--ink-3); font-size: inherit; }
-.langs { display: flex; gap: 2px; height: 8px; }
-.langs i { flex-basis: 0; min-width: 2px; border-radius: var(--round-dot); background: oklch(0.65 0.13 var(--hue)); }
+.about {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.about :is(ul, .facts) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--ink-2);
+  font-size: var(--text-3);
+}
+.about li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.about li i {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--round-dot);
+  background: oklch(0.65 0.13 var(--hue));
+}
+.about li .i {
+  width: 16px;
+  height: 16px;
+}
+.about small {
+  color: var(--ink-3);
+  font-size: inherit;
+}
+.langs {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+.langs i {
+  flex-basis: 0;
+  min-width: 2px;
+  border-radius: var(--round-dot);
+  background: oklch(0.65 0.13 var(--hue));
+}
 
 /* What a folder holds: a name, and the commit that touched it last. The whole row opens the entry. */
-.listing :is(.listing-head, .entry) { display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 0 18px; padding-inline: 18px; border-bottom: 1px solid var(--line); }
-.listing[data-told] :is(.listing-head, .entry) { grid-template-columns: minmax(150px, 5fr) minmax(0, 7fr) 104px 84px; }
-.listing:not([data-told]) :is(.listing-head > :is(:nth-child(2), :nth-child(3)), .last, .last + small) { display: none; }
-.listing-head { position: sticky; z-index: 2; top: 0; min-height: 34px; background: var(--sheet); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--ink-3); font-size: var(--text-2); }
-.entry { position: relative; min-height: 42px; }
-.entry:last-child { border-bottom: 0; }
-.entry:not(:last-child):has(+ .file) { border-bottom: 0; }
-.entry:hover { background: color-mix(in oklab, var(--sunk) 60%, transparent); }
-.entry > a { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ink); font-weight: var(--weight-label); text-decoration: none; }
-.entry > a::after { content: ""; position: absolute; inset: 0; }
-.entry > a:focus-visible { outline: 0; }
-.entry > a:focus-visible::after { outline: 1px solid var(--accent); outline-offset: -1px; }
-.entry > a > span:not(.file-ico) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.entry.up > a { color: var(--ink-2); font-weight: var(--weight-text); }
-.entry .last { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.entry .last a { position: relative; z-index: 1; color: var(--ink-2); text-decoration: none; }
-.entry .last a:hover { color: var(--accent); text-decoration: underline; }
-.entry small { color: var(--ink-3); font-size: var(--text-2); white-space: nowrap; }
-.listing :is(.listing-head, .entry) > :last-child:not(a) { text-align: right; }
+.listing :is(.listing-head, .entry) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 0 18px;
+  padding-inline: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.listing[data-told] :is(.listing-head, .entry) {
+  grid-template-columns: minmax(150px, 5fr) minmax(0, 7fr) 104px 84px;
+}
+.listing:not([data-told]) :is(.listing-head > :is(:nth-child(2), :nth-child(3)), .last, .last + small) {
+  display: none;
+}
+.listing-head {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  min-height: 36px;
+  background: var(--panel);
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.entry {
+  position: relative;
+  min-height: 42px;
+}
+.entry:last-child {
+  border-bottom: 0;
+}
+.entry:hover {
+  background: color-mix(in oklab, var(--sunk) 60%, transparent);
+}
+.entry > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  font-weight: var(--weight-label);
+  text-decoration: none;
+}
+.entry > a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.entry > a:focus-visible {
+  outline: 0;
+}
+.entry > a:focus-visible::after {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.entry > a > span:not(.file-ico) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry.up > a {
+  color: var(--ink-2);
+  font-weight: var(--weight-text);
+}
+.entry .last {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.entry .last a {
+  position: relative;
+  z-index: 1;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.entry .last a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.entry small {
+  color: var(--ink-3);
+  font-size: var(--text-2);
+  white-space: nowrap;
+}
+.listing :is(.listing-head, .entry) > :last-child:not(a) {
+  text-align: right;
+}
 
-.desk .file { border: 0; border-radius: 0; background: none; overflow: visible; }
-.desk .listing + .file { border-top: 1px solid var(--line); }
-.desk .file > header { position: sticky; z-index: 3; top: 0; background: var(--sheet); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.desk .file {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+/* the readme of a folder stands under the list, apart from it, with its own name on top */
+.listing:has(+ .file) {
+  border-bottom: 1px solid var(--line);
+}
+.desk .listing + .file {
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.desk .file > header a {
+  color: inherit;
+  text-decoration: none;
+}
+.desk .file > header b a:hover {
+  color: var(--accent);
+}
+/* what stays at the top has a ground of its own: nothing shows through it */
+.desk .file > header {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  background: var(--panel);
+}
+.desk .code {
+  background: var(--panel);
+}
+.desk .ln.here::before {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--panel);
+}
+.desk .md .picture {
+  max-width: none;
+}
 
 @media (max-width: 1180px) {
-  .desk { grid-template-columns: 240px minmax(0, 1fr); }
-  .listing[data-told] :is(.listing-head, .entry) { grid-template-columns: minmax(0, 1fr) 104px 84px; }
-  .listing[data-told] :is(.listing-head > :nth-child(2), .last) { display: none; }
+  .desk:not([data-files='off'] *) {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .listing[data-told] :is(.listing-head, .entry) {
+    grid-template-columns: minmax(0, 1fr) 104px 84px;
+  }
+  .listing[data-told] :is(.listing-head > :nth-child(2), .last) {
+    display: none;
+  }
 }
 /* No room for two sides: the list is the way through the folders, the field finds a file by name. */
 @media (max-width: 900px) {
-  .desk { display: block; height: auto; min-height: 0; }
-  .desk > header { flex-wrap: wrap; }
-  .desk > header .crumbs { order: 1; flex: 1 0 100%; }
-  .desk > header > .btn { padding-inline: 11px; }
-  .desk > header > .btn > span:not(.i) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .desk > aside { border: 0; border-bottom: 1px solid var(--line); }
-  .desk > aside > .field { margin: 10px; }
-  .tree { max-height: 320px; padding-block: 0 10px; }
-  .tree > ul:not(.found) { display: none; }
-  .tree:not(:has(.found, .note)) { padding: 0; }
-  .desk-main { overflow: visible; }
-  .listing-head, .desk .file > header { position: static; }
+  .desk {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    margin-inline: 0;
+  }
+  /* the field that finds a file stays: there is no list to put away */
+  [data-files='off'] .desk > aside {
+    display: flex;
+  }
+  .desk > header > .side-switch {
+    display: none;
+  }
+  .desk > header {
+    flex-wrap: wrap;
+  }
+  .desk > header .crumbs {
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .desk > header > .btn {
+    padding-inline: 11px;
+  }
+  .desk > header > .btn > span:not(.i) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .desk > aside {
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .desk > aside > .field {
+    margin: 10px;
+  }
+  .tree {
+    max-height: 320px;
+    padding-block: 0 10px;
+  }
+  .tree > ul:not(.found) {
+    display: none;
+  }
+  .tree:not(:has(.found, .note)) {
+    padding: 0;
+  }
+  .desk-main {
+    overflow: visible;
+  }
+  .listing-head,
+  .desk .file > header {
+    position: static;
+  }
 }
 @media (max-width: 560px) {
-  .desk .file > header .right { display: contents; }
-  .desk .file > header .seg { display: flex; order: 1; flex: 1 0 100%; }
-  .desk .file > header .seg button { flex: 1; justify-content: center; }
-  .listing :is(.listing-head, .entry), .listing[data-told] :is(.listing-head, .entry) { grid-template-columns: minmax(0, 1fr) auto; padding-inline: 14px; }
-  .listing[data-told] :is(.listing-head > :nth-child(3), .last + small) { display: none; }
+  .desk .file > header .right {
+    display: contents;
+  }
+  .desk .file > header .seg {
+    display: flex;
+    order: 1;
+    flex: 1 0 100%;
+  }
+  .desk .file > header .seg button {
+    flex: 1;
+    justify-content: center;
+  }
+  .listing :is(.listing-head, .entry),
+  .listing[data-told] :is(.listing-head, .entry) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 14px;
+  }
+  .listing[data-told] :is(.listing-head > :nth-child(3), .last + small) {
+    display: none;
+  }
 }

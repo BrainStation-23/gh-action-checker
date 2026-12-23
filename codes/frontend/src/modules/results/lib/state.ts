@@ -1,29 +1,17 @@
 // What the results page shows, read from the address so a filtered view can be shared. Bands and levels go in by
 // place, not by title: titles change with the language.
 import { go, useRoute, withQuery } from '@/lib/router'
-import {
-  BAND_ICON,
-  bandsOf,
-  bucketOf,
-  itemIcon,
-  levelsOf,
-  lostOf,
-  markOf,
-  projectShort,
-  projectTitle,
-  statusWord,
-  toneOf,
-} from '@/lib/results'
-import { projectIcon } from '@/lib/signs'
+import { BAND_ICON, bandsOf, bucketOf, itemIcon, levelsOf, lostOf, markOf, projectName, statusWord, toneOf } from '@/lib/results'
 import { builtKeys, techLook } from '@/lib/tech'
+import { hasAll } from '@/lib/has-all'
 import type { Bounds, Step } from '@/lib/range'
-import { fits, stackOptions, toolOptions, usesOf } from '@/lib/uses'
-import type { Learner, Module, Site } from '@/lib/dto'
+import { ANY_WORK, countedIn, fits, WORK, workChoices, workValues } from '@/lib/uses'
+import type { Learner, Module } from '@/lib/dto'
 import type { Words } from '@/lib/words'
 import type { Option } from '@/components/ui/select'
-import { MISSING, type Missing } from '@/lib/joined'
+import { isJoined, MISSING, type Missing } from '@/lib/joined'
 
-export const FACETS = ['level', 'stack', 'uses', 'project', 'band', 'needs'] as const
+export const FACETS = [...WORK, 'level', 'band', 'needs'] as const
 export type Facet = (typeof FACETS)[number]
 /** Typed, or picked in a list that stays open: rows on their way would be drawn over it. */
 const AT_ONCE = ['q', 'open', 'marks', ...FACETS]
@@ -69,6 +57,7 @@ export function useView(): View {
       stack: listOf(query, 'stack'),
       uses: listOf(query, 'uses'),
       project: listOf(query, 'project'),
+      branch: listOf(query, 'branch'),
       band: listOf(query, 'band'),
       needs: listOf(query, 'needs'),
     },
@@ -84,10 +73,8 @@ export function useView(): View {
 export const CLEAR = {
   q: null,
   show: null,
+  ...ANY_WORK,
   level: null,
-  stack: null,
-  uses: null,
-  project: null,
   band: null,
   needs: null,
   mark: null,
@@ -100,12 +87,11 @@ function valuesOf(module: Module, learner: Learner, facet: Facet): string[] {
   switch (facet) {
     case 'level':
       return [String(levelsOf(module).indexOf(learner.level))]
-    case 'stack':
-      return builtKeys(learner)
-    case 'uses':
-      return usesOf(learner)
     case 'project':
-      return [learner.project]
+    case 'branch':
+    case 'stack':
+    case 'uses':
+      return workValues(learner, facet)
     case 'band':
       return [String(bandsOf(module).findIndex(band => band.title === learner.band))]
     case 'needs':
@@ -118,50 +104,53 @@ function valuesOf(module: Module, learner: Learner, facet: Facet): string[] {
   }
 }
 
-export function facetOptions(module: Module, facet: Facet, words: Words): Option[] {
-  const { site } = words
-  const levels = levelsOf(module)
-  const all: Record<Facet, () => Option[]> = {
-    level: () => levels.map((level, at) => ({ value: String(at), label: level, icon: `level-${Math.min(3, at + 1)}` })),
-    stack: () => stackOptions(words, module.learners),
-    uses: () => toolOptions(words, module.learners, module.tools ?? []),
-    project: () => Object.keys(module.projects).map((key, at) => ({ value: key, label: projectShort(module, key), icon: projectIcon(at) })),
-    band: () =>
-      bandsOf(module).map((band, at) => ({
+/** The modules drawn as one have several projects and branches a person, so they are not asked for there. */
+export const isOffered = (module: Module, facet: Facet): boolean => !isJoined(module) || (facet !== 'project' && facet !== 'branch')
+
+function choicesOf(module: Module, facet: Facet, words: Words): Option[] {
+  switch (facet) {
+    case 'level':
+      return levelsOf(module).map((level, at) => ({ value: String(at), label: level, icon: `level-${Math.min(3, at + 1)}` }))
+    case 'band':
+      return bandsOf(module).map((band, at) => ({
         value: String(at),
         label: band.title,
         icon: BAND_ICON[band.tone ?? 'grey'],
         tone: toneOf(band.tone),
-      })),
-    needs: () => module.scoring.items.map(item => ({ value: item.key, label: item.title, icon: itemIcon(site, item.key) })),
+      }))
+    case 'needs':
+      return module.scoring.items.map(item => ({ value: item.key, label: item.title, icon: itemIcon(words.site, item.key) }))
+    case 'project':
+    case 'branch':
+    case 'stack':
+    case 'uses':
+      return workChoices(words, facet, { modules: [module], learners: module.learners, tools: module.tools ?? [] })
   }
-  return all[facet]()
-    .map(option => ({
-      ...option,
-      count: module.learners.filter(learner => valuesOf(module, learner, facet).includes(option.value)).length,
-    }))
-    .filter(option => option.count)
+}
+/** Each choice is counted among the learners the other filters leave. */
+export function facetOptions(module: Module, view: View, facet: Facet, words: Words): Option[] {
+  if (!isOffered(module, facet)) return []
+  const others = FACETS.filter(other => other !== facet && isOffered(module, other))
+  const left = module.learners.filter(learner => others.every(other => fits(valuesOf(module, learner, other), view.facets[other])))
+  return countedIn(choicesOf(module, facet, words), module.learners, left, learner => valuesOf(module, learner, facet))
 }
 
 /** What typing finds a learner by. */
-function textOf(module: Module, learner: Learner, site: Site): string {
+function textsOf(module: Module, learner: Learner, words: Words): string[] {
+  const { site } = words
   const built = builtKeys(learner).flatMap(key => [techLook(site, key).name, techLook(site, key).also])
-  return [learner.name, learner.repo, projectTitle(module, learner.project), learner.band, learner.level, ...built].join(' ').toLowerCase()
+  const project = [projectName(words, module, learner.project), module.projects[learner.project] ?? '']
+  return [learner.name, learner.repo, ...project, learner.branch, learner.band, learner.level, ...built]
 }
-export function matches(module: Module, learner: Learner, find: string, site: Site): boolean {
-  const text = textOf(module, learner, site)
-  return find
-    .toLowerCase()
-    .split(/\s+/)
-    .every(word => text.includes(word))
-}
+export const matches = (module: Module, learner: Learner, find: string, words: Words): boolean =>
+  hasAll(find, ...textsOf(module, learner, words))
 
 function isShown(module: Module, learner: Learner, view: View, words: Words): boolean {
   const [item = '', status = ''] = view.mark.split(':')
   return (
-    matches(module, learner, view.find, words.site) &&
+    matches(module, learner, view.find, words) &&
     (view.show === 'all' || (view.show === 'yes') === learner.passed) &&
-    FACETS.every(facet => fits(valuesOf(module, learner, facet), view.facets[facet])) &&
+    FACETS.every(facet => !isOffered(module, facet) || fits(valuesOf(module, learner, facet), view.facets[facet])) &&
     (!view.mark || markOf(module, learner, item).status === status) &&
     (!view.bucket || bucketOf(words.site, learner) === Number(view.bucket)) &&
     learner.percent >= (view.marks.low ?? 0) &&

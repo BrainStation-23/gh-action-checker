@@ -68,7 +68,7 @@ export function TimeChart({ how }: { how: How }) {
           )
         })}
         <li className="minutes" aria-hidden="true">
-          <span />
+          <small className="unit">{t('how.time.axis')}</small>
           <span className="scale-line">
             {Array.from({ length: Math.floor(most / TICK) + 1 }, (_, at) => (
               <small key={at} style={{ left: share(at * TICK) }}>

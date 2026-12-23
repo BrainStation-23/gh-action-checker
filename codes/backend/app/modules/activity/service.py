@@ -150,7 +150,7 @@ class Activity:
         return {"learners": {learner: {"state": one.get("state", RepoState.WAITING.value), **one.get("growth", {})} for learner, one in found.items()}}
 
     def grown(self, learner: str, branch: str) -> Answer | None:
-        """Every commit of a branch and what stood after it; without a name, of the branch with the most in it."""
+        """Every commit of a branch and what stood after it; without a name, of the branch that is marked."""
         with self._lock:
             grown: dict[str, Answer] = self._found.get(learner, {}).get("grown", {})
         if branch and grown and branch not in grown:
@@ -165,9 +165,22 @@ class Activity:
         found = self._looked.get(key)
         if found is None:
             with self._turn():
-                found = pack(PARTS[part](copy, asked))
+                found = pack(self._work(learner, copy, asked) if part is RepoPart.WORK else PARTS[part](copy, asked))
             self._looked.put(key, found)
         return found
+
+    def _work(self, learner: str, copy: GitCopy, asked: Asking) -> Json:
+        """One branch counted the way the repo is: up to the lock date, and without the modules before this one."""
+        ref = next(ref for ref in self._repos if ref.learner == learner)
+        if self._reader is None:
+            raise NoAnswer("the rules are broken")
+        if asked.ref not in copy.branches():
+            raise BadQuestion("ref")
+        copy.share = ref.share
+        tip = copy.narrow(asked.ref)
+        found = self._reader.count(copy, ref.commit if asked.ref == ref.share.branch else tip, ref.until)
+        kept = {key: value for key, value in found.items() if key not in HELD}
+        return {"state": RepoState.READY.value, "folder": copy.share.folder, **kept}
 
     def picture(self, learner: str, asked: Asking) -> File | None:
         media = PICTURES.get(PurePosixPath(asked.path).suffix.lower())

@@ -1,6 +1,7 @@
 // One item explained part by part: what each part is worth, what was found, and what the total would be with it fixed.
 import { useState, type ReactNode } from 'react'
-import { average, categoryOf, isLost, itemIcon, markOf, partId, partsOf, statusWord, toneOf, type Worth } from '@/lib/results'
+import { callout } from '@/lib/callout'
+import { average, categoryOf, isLost, itemIcon, keyOf, markOf, partId, partsOf, statusWord, toneOf, type Worth } from '@/lib/results'
 import { Link } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
@@ -9,8 +10,10 @@ import { Icon, PartIcon, StatusIcon } from '@/components/ui/icon'
 import { Reasons } from '@/components/ui/reasons'
 import { Segments } from '@/components/ui/segments'
 import { Gloss } from '@/components/ui/tip'
+import { ItemCause, PartCause } from '@/modules/learner/components/Cause'
 import { Everyone } from '@/modules/learner/components/Everyone'
 import { ItemList } from '@/modules/learner/components/ItemList'
+import { Hint } from '@/modules/learner/components/kit'
 
 const PATHS =
   /`[^`]+`|(?:[\w.@-]+\/)+[\w.@-]*[\w@-]|\b[\w-]+\.(?:md|ya?ml|json|toml|lock|cs|ts|tsx|js|jsx|py|java|kt|go|php|css|scss|html|sql|sh|xml|csproj|sln)\b/g
@@ -19,6 +22,8 @@ interface Tools {
   onTry: (id: string) => void
   codeLink: (path: string) => string
 }
+/** With more parts than this only the lost ones are shown at first; fewer are all there, the lost ones first. */
+const FEW = 6
 
 /* A file named as evidence opens in the Code tab; a file reported missing stays plain text. */
 function withFiles(text: string, codeLink: Tools['codeLink']): ReactNode {
@@ -48,8 +53,9 @@ function withFiles(text: string, codeLink: Tools['codeLink']): ReactNode {
 }
 const twoPlaces = (value: number) => String(Number(value.toFixed(2)))
 
-function Point({ item, part, tools, scoring }: { item: Item; part: Worth; tools: Tools; scoring: Module['scoring'] }) {
-  const { t, num, digits } = useWords()
+function Point({ item, part, tools, module }: { item: Item; part: Worth; tools: Tools; module: Module }) {
+  const { t, has, num, digits } = useWords()
+  const named = `cause.name.${keyOf(part)}`
   const id = partId(item, part)
   const lost = isLost(part)
   /* With the counts read, the detail and the command only repeat the numbers below. */
@@ -65,11 +71,14 @@ function Point({ item, part, tools, scoring }: { item: Item; part: Worth; tools:
       <div>
         <b className="part-name">
           <PartIcon part={part} />
-          {part.name}
+          {has(named) ? t(named) : part.name}
+          {lost && <small>{statusWord(module, part.status)}</small>}
         </b>
-        {!counted && (
-          <Reasons detail={part.detail} draw={text => (part.absent ? <Gloss>{text}</Gloss> : withFiles(text, tools.codeLink))} />
-        )}
+        <PartCause part={part} log={module.run}>
+          {!counted && (
+            <Reasons detail={part.detail} draw={text => (part.absent ? <Gloss>{text}</Gloss> : withFiles(text, tools.codeLink))} />
+          )}
+        </PartCause>
         {counted && (
           <p className="nums">
             {numbers.map(
@@ -98,7 +107,7 @@ function Point({ item, part, tools, scoring }: { item: Item; part: Worth; tools:
       </div>
       <div className="worth">
         <strong className={part.status}>
-          {lost ? `−${digits(twoPlaces(part.worth))}` : part.worth ? `+${digits(twoPlaces(part.worth))}` : statusWord({ scoring }, 'na')}
+          {part.worth ? `${lost ? '−' : '+'}${digits(twoPlaces(part.worth))}` : statusWord(module, part.status)}
         </strong>
         {lost && (
           <Button
@@ -120,8 +129,9 @@ function Point({ item, part, tools, scoring }: { item: Item; part: Worth; tools:
 type Show = 'lost' | 'won' | 'all'
 function ItemPanel({ module, learner, item, tools }: { module: Module; learner: Learner; item: Item; tools: Tools }) {
   const { t, num, digits, site } = useWords()
-  const [show, setShow] = useState<Show>('lost')
+  const [show, setShow] = useState<Show | null>(null)
   const { mark, even, passed, parts, seen } = partsOf(module, learner, item)
+  const showing = show ?? (parts.length > FEW ? 'lost' : 'all')
   const kind = categoryOf(module, item.category)
   const lost = parts.filter(isLost)
   const won = parts.filter(part => !isLost(part))
@@ -135,9 +145,7 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
     : count === 1
       ? t('item.single', { n: mark.marks })
       : t('item.parts', { a: passed, b: count, each, earned: mark.earned })
-  const point = (part: Worth, at: number) => (
-    <Point key={`${part.name}${at}`} item={item} part={part} tools={tools} scoring={module.scoring} />
-  )
+  const point = (part: Worth, at: number) => <Point key={`${part.name}${at}`} item={item} part={part} tools={tools} module={module} />
   return (
     <section className={`item ${toneOf(kind.tone)}`} aria-label={item.title}>
       <header>
@@ -151,20 +159,22 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
           </p>
         </div>
         <p className="of">
-          <b>{num(mark.earned)}</b>/ {num(mark.marks)}
+          <Hint title={item.title} note={t('hint.mark')}>
+            <b>{num(mark.earned)}</b>/ {num(mark.marks)}
+          </Hint>
         </p>
       </header>
-      <div className="scale" aria-hidden="true">
+      <div className="scale" aria-hidden="true" {...callout({ title: t('of', { a: mark.earned, b: mark.marks }), note: t('hint.scale') })}>
         <i className={mark.status} style={{ '--v': shareOf(mark.earned) }} />
         <u style={{ '--at': shareOf(mean) }} />
       </div>
-      <p className="says">{says}</p>
+      <ItemCause item={item} parts={parts} found={says} />
       <p className="note">{t('item.average', { mean, b: mark.marks })}</p>
       {lost.length > 0 && won.length > 0 && (
         <Segments<Show>
           label={t('item.show')}
           testid={`learner-parts-${item.key}`}
-          value={show}
+          value={showing}
           onPick={setShow}
           options={[
             { value: 'lost', label: `${t('lost')} ${digits(lost.length)}`, icon: 's-fail' },
@@ -173,9 +183,9 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
           ]}
         />
       )}
-      <ol className="points">{(views[show].length ? views[show] : views.all).map(point)}</ol>
+      <ol className="points">{(views[showing].length ? views[showing] : views.all).map(point)}</ol>
       {seen.length > 0 && (
-        <details>
+        <details open={lost.length > 0}>
           <summary>
             <Icon name="eye" />
             {t('item.seen', { n: seen.length })}

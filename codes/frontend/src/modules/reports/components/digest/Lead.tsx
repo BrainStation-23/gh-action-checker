@@ -1,10 +1,14 @@
 // The first screen of a drawn report: who it is about, the marks as one ring and one sentence, where that stands, and
 // what comes next for a group or what went well for a person.
-import type { CSSProperties, ReactNode } from 'react'
+import { use, type CSSProperties, type ReactNode } from 'react'
 import { Avatar } from '@/components/ui/avatar'
+import { Icon } from '@/components/ui/icon'
 import { PageSign } from '@/components/ui/page-head'
+import { WorkTags } from '@/components/ui/work-tags'
+import { ask } from '@/lib/api'
 import { callout } from '@/lib/callout'
 import type { Digest, DigestPart } from '@/lib/dto'
+import { moduleIcon } from '@/lib/signs'
 import { useWords } from '@/lib/words'
 import { PaperRing } from '@/modules/reports/components/digest/PaperRing'
 import { Facts } from '@/modules/reports/components/digest/Parts'
@@ -50,6 +54,22 @@ const Side = ({ part, children }: { part: DigestPart; children: ReactNode }) => 
   </section>
 )
 
+/** A person's work with its signs, as everywhere else; a file says the same as one line of text. */
+function Work({ digest }: { digest: Digest }) {
+  const { lang } = useWords()
+  const module = use(ask('results', lang)).modules.find(one => one.learners.some(learner => learner.id === digest.key))
+  const learner = module?.learners.find(one => one.id === digest.key)
+  if (!module || !learner) return <p>{digest.about}</p>
+  return (
+    <WorkTags learner={learner} from="digest" repo>
+      <span className="with-icon">
+        <Icon name={moduleIcon(module.key)} />
+        {[module.title, module.week].filter(Boolean).join(' · ')}
+      </span>
+    </WorkTags>
+  )
+}
+
 export function Lead({ digest }: { digest: Digest }) {
   const part = (key: string) => digest.parts?.find(one => one.key === key)
   const [scale, next, well, facts] = [part('people') ?? part('place'), part('next'), part('well'), part('facts')]
@@ -60,7 +80,7 @@ export function Lead({ digest }: { digest: Digest }) {
           {digest.repo === undefined ? <PageSign icon="report" /> : <Avatar name={digest.title} repo={digest.repo} size="lg" />}
           <div>
             <h1>{digest.title}</h1>
-            <p>{digest.about}</p>
+            <Work digest={digest} />
           </div>
         </div>
         <p className="lead-says">{digest.says}</p>

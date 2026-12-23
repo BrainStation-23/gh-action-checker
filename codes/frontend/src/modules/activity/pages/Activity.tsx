@@ -13,6 +13,7 @@ import { guarded, Quiet, Safe, With } from '@/components/ui/safe'
 import { ModulePick } from '@/components/ui/module-pick'
 import { NoLearners } from '@/components/ui/no-learners'
 import { Settle } from '@/components/ui/settle'
+import { FilterBar } from '@/components/ui/filter-bar'
 import { WorkFilters } from '@/components/ui/work-filters'
 import { ask, useMaybe } from '@/lib/api'
 import type { Module } from '@/lib/dto'
@@ -20,7 +21,7 @@ import { useTitle } from '@/lib/dom'
 import { useModule } from '@/lib/module'
 import { go, useRoute, withQuery } from '@/lib/router'
 import { withBuilt } from '@/lib/tech'
-import { askedOf, isAsked } from '@/lib/uses'
+import { ANY_WORK, askedOf, isAsked, KINDS } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 import { Papers, Talk } from '@/modules/activity/components/AiLog'
 import { AiDials } from '@/modules/activity/components/AiDials'
@@ -107,10 +108,10 @@ function Lead({ module, rows }: { module: Module; rows: readonly Row[] }) {
     <section className="stage lead">
       <header data-lock={module.lock && ''}>
         <PageSign icon="pulse" />
-        <h1>
-          <Rolling text={t('act.lead', { commits: full(commits), n: rows.length })} />
-        </h1>
+        <h1>{t('nav.pulse')}</h1>
+        <p>{t('act.lede')}</p>
         <p>
+          <Rolling text={t('act.lead', { commits: full(commits), n: rows.length })} />{' '}
           <Rolling text={t('act.lead.ai', { n: helped, all: rows.length, module: module.title })} />
         </p>
         <LockChip lock={module.lock && { ...module.lock, later }} />
@@ -141,13 +142,19 @@ const PARTS: readonly PagePart[] = [
 /* without the code host, and while no repo is on the page */
 const QUIET = PARTS.slice(0, -1)
 
+/** What the cards under it are about, in plain words. */
+function PartName({ of }: { of: 'when' | 'work' | 'repos' | 'ai' | 'host' }) {
+  const { t } = useWords()
+  return <h2 className="group-name">{t(`act.part.${of}`)}</h2>
+}
+
 function Counted() {
   const { t, lang, site } = useWords()
   const [results, tech] = [use(ask('results', lang)), useMaybe('tech', lang)]
   const modules = useMemo(() => withBuilt(results, tech), [results, tech])
   const activity = useMaybe('activity', lang)
   const { query } = useRoute()
-  const [module, onModule] = useModule(modules, { without: { stack: null, uses: null } })
+  const [module, onModule] = useModule(modules, { without: ANY_WORK })
   const asked = askedOf(query)
   const all = module && activity ? rowsOf(activity, module.learners) : []
   const rows = all.filter(row => isAsked(row.learner, asked))
@@ -159,27 +166,32 @@ function Counted() {
         <NoLearners icon="pulse" />
       </main>
     )
+  const set = (changes: Record<string, string | null>) => {
+    go(withQuery('/activity', query, changes), { replace: true, keepScroll: true })
+  }
   const repos = rows.map(row => row.repo)
   const isFirst = activity !== null && !all.length && module.learners.some(learner => isWaiting(activity.learners[learner.id]))
   return (
     <main className="wrap activity" id="page">
-      <div className="filters page-filters">
+      <FilterBar
+        from="activity"
+        narrowed={rows.length < all.length}
+        count={t('repos.of', { a: rows.length, b: all.length })}
+        onClear={() => {
+          set(ANY_WORK)
+        }}
+      >
         <ModulePick modules={modules} value={module.key} onPick={onModule} testid="activity-module" />
         <WorkFilters
+          modules={[module]}
           learners={all.map(row => row.learner)}
           tools={tech?.tools ?? []}
           asked={asked}
+          kinds={KINDS}
           from="activity"
-          onSet={changes => {
-            go(withQuery('/activity', query, changes), { replace: true, keepScroll: true })
-          }}
+          onSet={set}
         />
-        {rows.length < all.length && (
-          <span className="count" role="status">
-            <Rolling text={t('repos.of', { a: rows.length, b: all.length })} />
-          </span>
-        )}
-      </div>
+      </FilterBar>
       {!activity && (
         <>
           <PageHead icon="pulse" title={t('nav.pulse')} lede={t('seek.page.pulse')} />
@@ -199,19 +211,23 @@ function Counted() {
         <>
           <Lead module={module} rows={rows} />
           <Settle className="act-grid">
+            <PartName of="when" />
             <Timeline rows={rows} />
             <Growth repos={repos} />
-            <DayKinds repos={repos} />
+            <Lines repos={repos} />
             <Hours repos={repos} />
             <Clock repos={repos} />
+            <PartName of="work" />
             <Comb rows={rows} />
+            <DayKinds repos={repos} />
+            <CommitKinds repos={repos} />
             <Moves repos={repos} />
             <Habits repos={repos} />
             <Sizes repos={repos} sizes={activity.sizes} />
-            <Lines repos={repos} />
-            <CommitKinds repos={repos} />
+            <PartName of="repos" />
             <Repos rows={rows} />
             <Languages repos={repos} />
+            <PartName of="ai" />
             <SafeDials rows={rows} />
             <SafeWays activity={activity} rows={rows} />
             <SafeMatrix activity={activity} rows={rows} />
@@ -219,6 +235,7 @@ function Counted() {
             <SafeTalk rows={rows} />
             <SafePapers rows={rows} />
             <SafeTable activity={activity} rows={rows} />
+            {site.news && <PartName of="host" />}
             {site.news && <HostNews learners={module.learners} />}
           </Settle>
           <p className="note">{t(activity.minutes ? 'act.source' : 'act.source.asked', { n: activity.minutes })}</p>

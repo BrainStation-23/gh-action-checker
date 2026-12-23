@@ -1,58 +1,151 @@
-// Asking for repos by what they are made of and worked on with: stacks, AI tools and methods, models, languages.
+// Asking for repos by what they are about: whose they are, the project and the branch that is checked, what they are built
+// with, and the AI tools, methods, models and languages they are worked on with.
+import { branchKey, branchParts } from '@/lib/branch'
 import { groupBy } from '@/lib/group'
-import type { Learner, Tool, Uses } from '@/lib/dto'
-import { modelIcon } from '@/lib/signs'
+import type { Learner, Module, Tool, Uses } from '@/lib/dto'
+import { moduleKeyOf, nameParts, projectName, shortName } from '@/lib/results'
+import { modelIcon, projectIcon } from '@/lib/signs'
 import { builtKeys, languageLook, techGroups } from '@/lib/tech'
 import type { Words } from '@/lib/words'
 import type { Option } from '@/components/ui/select'
 
+/** What every list of repos can be narrowed by, under one name in the address of every page. */
+export const WORK = ['project', 'branch', 'stack', 'uses'] as const
+export const KINDS = ['who', ...WORK] as const
+export type WorkKind = (typeof KINDS)[number]
+export const WORK_ICON: Readonly<Record<WorkKind, string>> = {
+  who: 'people',
+  project: 'folder',
+  branch: 'branch',
+  stack: 'cube',
+  uses: 'spark',
+}
+export type Asked = Readonly<Record<WorkKind, readonly string[]>>
+/** Takes every one of these filters out of the address. */
+export const ANY_WORK: Readonly<Record<WorkKind, null>> = { who: null, project: null, branch: null, stack: null, uses: null }
+
 const USE_KINDS = ['assistant', 'method', 'model', 'language'] as const satisfies readonly (keyof Uses)[]
-const KIND_ICON: Readonly<Record<Exclude<keyof Uses, 'model'>, string>> = { assistant: 'spark', method: 'it-aidlc', language: 'code' }
+const USE_ICON: Readonly<Record<Exclude<keyof Uses, 'model'>, string>> = { assistant: 'spark', method: 'it-aidlc', language: 'code' }
 
 /** Each thing a repo uses as `kind:name`, so one filter can ask for several kinds. */
-export const usesOf = ({ uses }: Learner): string[] => (uses ? USE_KINDS.flatMap(kind => uses[kind].map(name => `${kind}:${name}`)) : [])
+const usesOf = ({ uses }: Learner): string[] => (uses ? USE_KINDS.flatMap(kind => uses[kind].map(name => `${kind}:${name}`)) : [])
+/** Every module has a project-1, so a project is told with its module. */
+export const projectKey = ({ id, project }: Pick<Learner, 'id' | 'project'>): string => `${moduleKeyOf(id)}/${project}`
+
+const VALUES: Readonly<Record<WorkKind, (learner: Learner) => string[]>> = {
+  who: learner => [learner.id],
+  /* a link from before has the project alone */
+  project: learner => [projectKey(learner), learner.project],
+  branch: learner => [branchKey(learner.branch)],
+  stack: builtKeys,
+  uses: usesOf,
+}
+export const workValues = (learner: Learner, kind: WorkKind): string[] => VALUES[kind](learner)
 
 const kindOf = (value: string) => (value.includes(':') ? (value.split(':', 1)[0] ?? '') : '')
 /** Values of one kind widen what fits; another kind narrows it. */
 export const fits = (has: readonly string[], wanted: readonly string[]): boolean =>
   [...groupBy(wanted, kindOf).values()].every(group => group.some(value => has.includes(value)))
 
-export function stackOptions({ site, t }: Words, learners: readonly Learner[]): Option[] {
-  const counts = new Map<string, number>()
-  for (const key of learners.flatMap(learner => [...new Set(builtKeys(learner))])) counts.set(key, (counts.get(key) ?? 0) + 1)
-  return techGroups(site, [...counts.keys()]).flatMap(({ kind, list }) =>
-    list.map(({ key, name, icon }) => ({
-      value: key,
-      label: name,
-      icon,
-      group: t(`tech.${kind}`),
-      count: counts.get(key) ?? 0,
-    })),
-  )
+export function askedOf(query: URLSearchParams): Asked {
+  const list = (kind: WorkKind) => (query.get(kind) ?? '').split(',').filter(Boolean)
+  return { who: list('who'), project: list('project'), branch: list('branch'), stack: list('stack'), uses: list('uses') }
+}
+export const isAsked = (learner: Learner, asked: Asked): boolean => KINDS.every(kind => fits(workValues(learner, kind), asked[kind]))
+
+interface Pool {
+  modules: readonly Module[]
+  learners: readonly Learner[]
+  tools: readonly Tool[]
+}
+/** Each value with how many have it, the most used first. */
+const ranked = (values: readonly string[]) => [...groupBy(values, value => value)].toSorted(([, one], [, two]) => two.length - one.length)
+const underModule = ({ modules }: Pool, { title }: Module) => (modules.length > 1 ? { group: title } : {})
+
+/** Each person once: somebody may have work in several modules. */
+const facesOf = (learners: readonly Learner[]) =>
+  [...groupBy(learners, learner => learner.name)].flatMap(([, [one]]) => (one ? [{ name: one.name, repo: one.repo }] : []))
+/** Who has a value, for an option that is not a person itself. */
+export const peopleOf = (learners: readonly Learner[]): Pick<Option, 'people'> => (learners.length ? { people: facesOf(learners) } : {})
+/** A branch says little by its name: everybody can have a `main`. So it comes with whose it is, and in which module. */
+export function branchOption(name: string, whose: readonly Learner[], { modules, learners }: Omit<Pool, 'tools'>): Option {
+  const people = facesOf(whose)
+  const [only] = people
+  const [, own] = branchParts(name)
+  const inside = modules.length > 1 ? modules.filter(({ key }) => whose.some(({ id }) => moduleKeyOf(id) === key)) : []
+  return {
+    value: branchKey(name),
+    label: name,
+    short: only && people.length === 1 ? `${shortName(only.name, learners)} · ${own}` : own,
+    icon: 'branch',
+    ...(people.length > 0 && { people }),
+    ...(inside.length > 0 && { note: inside.map(({ title }) => title).join(', ') }),
+  }
 }
 
-export function toolOptions({ site, t }: Words, learners: readonly Learner[], tools: readonly Tool[]): Option[] {
-  const counts = new Map<string, number>()
-  for (const value of learners.flatMap(usesOf)) counts.set(value, (counts.get(value) ?? 0) + 1)
-  return USE_KINDS.flatMap(kind =>
-    [...counts]
-      .filter(([value]) => kindOf(value) === kind)
-      .toSorted((one, two) => two[1] - one[1])
-      .map(([value, count]) => {
-        const name = value.slice(kind.length + 1)
-        const look = kind === 'language' ? languageLook(site, name) : tools.find(one => one.key === name)
-        const icon = look?.icon ?? (kind === 'model' ? modelIcon(name) : KIND_ICON[kind])
-        return { value, count, label: look?.name ?? name, icon, group: t(`uses.${kind}`) }
-      }),
-  )
+const OPTIONS: Readonly<Record<WorkKind, (words: Words, pool: Pool) => Option[]>> = {
+  who: (words, pool) =>
+    pool.modules.flatMap(module =>
+      module.learners.map(({ id, name, repo, project }) => ({
+        value: id,
+        label: nameParts(name).name,
+        face: { name, repo },
+        note: projectName(words, module, project),
+        ...underModule(pool, module),
+      })),
+    ),
+  project: (words, pool) =>
+    pool.modules.flatMap(module =>
+      Object.keys(module.projects).map((key, at) => ({
+        value: `${module.key}/${key}`,
+        label: projectName(words, module, key),
+        icon: projectIcon(at),
+        ...peopleOf(module.learners.filter(({ project }) => project === key)),
+        ...underModule(pool, module),
+      })),
+    ),
+  branch: (_, pool) =>
+    [...groupBy(pool.learners, learner => learner.branch)]
+      .filter(([name]) => name)
+      .toSorted(([, one], [, two]) => two.length - one.length)
+      .map(([name, whose]) => branchOption(name, whose, pool)),
+  stack: ({ site, t }, { learners }) =>
+    techGroups(site, [...new Set(learners.flatMap(builtKeys))]).flatMap(({ kind, list }) =>
+      list.map(({ key, name, icon }) => ({ value: key, label: name, icon, group: t(`tech.${kind}`) })),
+    ),
+  uses({ site, t }, { learners, tools }) {
+    const all = ranked(learners.flatMap(usesOf))
+    return USE_KINDS.flatMap(kind =>
+      all
+        .filter(([value]) => kindOf(value) === kind)
+        .map(([value]) => {
+          const name = value.slice(kind.length + 1)
+          const look = kind === 'language' ? languageLook(site, name) : tools.find(one => one.key === name)
+          const icon = look?.icon ?? (kind === 'model' ? modelIcon(name) : USE_ICON[kind])
+          return { value, label: look?.name ?? name, icon, group: t(`uses.${kind}`) }
+        }),
+    )
+  },
 }
 
-export interface Asked {
-  stack: readonly string[]
-  uses: readonly string[]
+/** The options any row has, each counted among the rows the other filters leave: one that none of them has stays, at 0. */
+export function countedIn<Row>(
+  options: readonly Option[],
+  all: readonly Row[],
+  left: readonly Row[],
+  valuesOf: (row: Row) => readonly string[],
+): Option[] {
+  const held = new Set(all.flatMap(valuesOf))
+  const counts = new Map<string, number>()
+  for (const value of left.flatMap(row => [...new Set(valuesOf(row))])) counts.set(value, (counts.get(value) ?? 0) + 1)
+  return options.filter(({ value }) => held.has(value)).map(option => ({ ...option, count: counts.get(option.value) ?? 0 }))
 }
-export const askedOf = (query: URLSearchParams): Asked => {
-  const list = (name: string) => (query.get(name) ?? '').split(',').filter(Boolean)
-  return { stack: list('stack'), uses: list('uses') }
+/** Every option of a kind, not counted yet. */
+export const workChoices = (words: Words, kind: WorkKind, pool: Pool): Option[] => OPTIONS[kind](words, pool)
+export function workOptions(words: Words, kind: WorkKind, pool: Pool, asked: Asked): Option[] {
+  const { learners } = pool
+  const left = learners.filter(learner => isAsked(learner, { ...asked, [kind]: [] }))
+  const options = countedIn(workChoices(words, kind, pool), learners, left, learner => workValues(learner, kind))
+  /* a person is one, so only a 0 says something */
+  return kind === 'who' ? options.map(({ count, ...option }) => (count ? option : { ...option, count: 0 })) : options
 }
-export const isAsked = (learner: Learner, { stack, uses }: Asked): boolean => fits(builtKeys(learner), stack) && fits(usesOf(learner), uses)

@@ -10,7 +10,7 @@ import { StackBar } from '@/components/charts/StackBar'
 import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
-import { ask } from '@/lib/api'
+import { ask, askWork } from '@/lib/api'
 import type { Activity, Learner, RepoActivity } from '@/lib/dto'
 import { CLAIM_ICON, PROOF_ICON } from '@/lib/enums'
 import { Link } from '@/lib/router'
@@ -99,7 +99,7 @@ function Tools({ activity, repo, href }: AiProps) {
   })
   const unseen = activity.tools.filter(tool => !found.some(one => one.tool.key === tool.key)).map(tool => tool.name)
   return (
-    <Panel wide icon="spark" title={t('act.ai.this')} note={t('act.ai.one')}>
+    <Panel wide hint="tools-one" icon="spark" title={t('act.ai.this')} note={t('act.ai.one')}>
       <ul className="proofs">
         {found.map(({ tool, proofs, strength }) => (
           <li key={tool.key}>
@@ -147,7 +147,7 @@ function TokenGuess({ activity, repo }: Omit<AiProps, 'href'>) {
   if (!tokens.most) return null
   const parts = tokenParts(tokens, part => t(`ai.tokens.${part}`)).filter(part => part.value > 0)
   return (
-    <Panel icon="chip" title={t('ai.tokens')} note={t('ai.tokens.text')}>
+    <Panel hint="tokens" icon="chip" title={t('ai.tokens')} note={t('ai.tokens.text')}>
       <p className="token-range">
         {short(tokens.least) !== short(tokens.most) && (
           <>
@@ -185,7 +185,7 @@ function Rules({ rules }: { rules: readonly Rule[] }) {
   const [missed, kept] = [rules.filter(rule => !rule.kept), rules.filter(rule => rule.kept)]
   if (!rules.length) return null
   return (
-    <Panel wide icon="rule" title={t('ai.rules')} note={t('ai.rules.text')}>
+    <Panel wide hint="kept" icon="rule" title={t('ai.rules')} note={t('ai.rules.text')}>
       <div className="kept-missed">
         <section className="fail">
           <h3>
@@ -227,7 +227,7 @@ function WrongClaims({ repo, href }: Pick<AiProps, 'repo' | 'href'>) {
   if (!claims.checked) return null
   const shown = all ? claims.list : claims.list.slice(0, FIRST_CLAIMS)
   return (
-    <Panel wide icon="target" title={t('ai.wrong')} note={t('ai.wrong.text', { n: claims.documents })}>
+    <Panel wide hint="claims" icon="target" title={t('ai.wrong')} note={t('ai.wrong.text', { n: claims.documents })}>
       {!claims.wrong && <p className="all-right">{t('ai.wrong.none', { n: claims.checked })}</p>}
       <ul className="claims">
         {shown.map(claim => (
@@ -259,10 +259,11 @@ function WrongClaims({ repo, href }: Pick<AiProps, 'repo' | 'href'>) {
   )
 }
 
-export default function LearnerAi({ learner, href }: { learner: Learner; href: Href }) {
+export default function LearnerAi({ learner, branch, href }: { learner: Learner; branch: string; href: Href }) {
   const { t, lang, site } = useWords()
   const activity = use(ask('activity', lang))
-  const repo = activity.learners[learner.id]
+  const whole = activity.learners[learner.id]
+  const repo = (branch && isRead(whole) ? use(askWork(learner.id, branch)) : null) ?? whole
   if (!isRead(repo))
     return (
       <Empty icon="spark" title={t(emptyWord(repo, learner.lock))}>

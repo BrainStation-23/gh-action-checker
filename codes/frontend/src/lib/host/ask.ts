@@ -1,5 +1,6 @@
 // Public answers of the code host, read by the visitor's browser: no token, nothing sent but the repo's name. Answers are
 // kept for a while (site.yml), because a host allows only so many unsigned questions an hour.
+import { keepFew } from '@/lib/few'
 import { HostError } from '@/lib/host/types'
 
 let left: { rest: number; of: number } | null = null
@@ -35,7 +36,11 @@ interface Entry {
   data: unknown
 }
 const KEY = 'gac-host:'
+const MOST = 80
 const memory = new Map<string, Entry>()
+const forget = (url: string) => {
+  sessionStorage.removeItem(KEY + url)
+}
 function stored(url: string): Entry | null {
   const found = memory.get(url)
   if (found) return found
@@ -46,8 +51,8 @@ function stored(url: string): Entry | null {
   }
 }
 function store(url: string, entry: Entry): void {
-  memory.set(url, entry)
   try {
+    keepFew(memory, url, entry, MOST, forget)
     sessionStorage.setItem(KEY + url, JSON.stringify(entry))
   } catch {
     /* full or private: memory is enough */

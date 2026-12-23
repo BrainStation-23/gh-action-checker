@@ -1,72 +1,258 @@
 /* What moves, and why: a page takes the place of another, a row goes to its new place, a face goes with you to its page,
    the other theme opens from its button. Only opacity, transform and clip-path. */
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: 0; translate: 0 12px; } }
-@keyframes turn-in { from { clip-path: circle(0 at var(--turn-at)); } to { clip-path: circle(150vmax at var(--turn-at)); } }
-::view-transition { pointer-events: none; }
-:root:not(.turning)::view-transition-old(root) { display: none; }
-:root:not(.turning)::view-transition-new(root) { animation: none; }
-.fading::view-transition-old(root) { display: block; animation: words-out 200ms var(--ease) both; }
-.fading::view-transition-new(root) { animation: words-in 320ms var(--ease) both; }
-@keyframes words-out { to { opacity: 0; filter: blur(3px); } }
-@keyframes words-in { from { opacity: 0; filter: blur(3px); } }
-::view-transition-old(.page) { animation: page-out 110ms ease-in both; }
-::view-transition-new(.page) { animation: page-in 300ms var(--ease) both; }
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes turn-in {
+  from {
+    clip-path: circle(0 at var(--turn-at));
+  }
+  to {
+    clip-path: circle(150vmax at var(--turn-at));
+  }
+}
+::view-transition {
+  pointer-events: none;
+}
+:root:not(.turning)::view-transition-old(root) {
+  display: none;
+}
+:root:not(.turning)::view-transition-new(root) {
+  animation: none;
+}
+.fading::view-transition-old(root) {
+  display: block;
+  animation: words-out 200ms var(--ease) both;
+}
+.fading::view-transition-new(root) {
+  animation: words-in 320ms var(--ease) both;
+}
+@keyframes words-out {
+  to {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes words-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+::view-transition-old(.page) {
+  animation: page-out 110ms ease-in both;
+}
+::view-transition-new(.page) {
+  animation: page-in 300ms var(--ease) both;
+}
 /* a neighbour comes in from the side it stands on, and this page leaves by the other */
-@keyframes side-out { to { opacity: 0; translate: calc(var(--side) * -24px) 0; } }
-@keyframes side-in { from { opacity: 0; translate: calc(var(--side) * 44px) 0; } }
-[data-side="after"] { --side: 1; } [data-side="before"] { --side: -1; }
-[data-side]::view-transition-old(.page) { animation: side-out 150ms ease-in both; }
-[data-side]::view-transition-new(.page) { animation: side-in 420ms var(--spring) both; }
-::view-transition-group(.face) { animation-duration: 380ms; animation-timing-function: var(--spring); z-index: 2; }
-::view-transition-group(.row) { animation-duration: 340ms; animation-timing-function: var(--spring); }
-::view-transition-old(.row) { display: none; }
-::view-transition-new(.row) { animation: none; }
+@keyframes side-out {
+  to {
+    opacity: 0;
+    translate: calc(var(--side) * -24px) 0;
+  }
+}
+@keyframes side-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--side) * 44px) 0;
+  }
+}
+[data-side='after'] {
+  --side: 1;
+}
+[data-side='before'] {
+  --side: -1;
+}
+[data-side]::view-transition-old(.page) {
+  animation: side-out 150ms ease-in both;
+}
+[data-side]::view-transition-new(.page) {
+  animation: side-in 420ms var(--spring) both;
+}
+::view-transition-group(.face) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--spring);
+  z-index: 2;
+}
+::view-transition-group(.row) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--spring);
+}
+::view-transition-old(.row) {
+  display: none;
+}
+::view-transition-new(.row) {
+  animation: none;
+}
 /* the bar stays over what changes under it; it is solid for that moment (lib/router.tsx) */
-.moving .top { view-transition-name: top; }
-.moving .tabbar { view-transition-name: tabs; }
-.moving .foot { view-transition-name: foot; }
-.moving .dock { view-transition-name: dock; }
-.moving .pocket { view-transition-name: pocket; }
-.moving .tab-row[data-stuck] { view-transition-name: tab-row; }
-::view-transition-group(top), ::view-transition-group(tabs), ::view-transition-group(foot), ::view-transition-group(dock), ::view-transition-group(pocket), ::view-transition-group(tab-row) { z-index: 3; }
-::view-transition-old(tab-row), ::view-transition-new(tab-row) { animation-duration: 260ms; }
-::view-transition-old(top), ::view-transition-old(tabs) { display: none; }
-::view-transition-group(foot), ::view-transition-group(dock), ::view-transition-group(pocket) { animation: none; }
-::view-transition-old(foot), ::view-transition-old(dock), ::view-transition-old(pocket) { display: none; }
-::view-transition-new(top), ::view-transition-new(tabs), ::view-transition-new(foot), ::view-transition-new(dock), ::view-transition-new(pocket) { animation: none; }
-.turning::view-transition-old(root) { animation: none; }
-.turning::view-transition-new(root) { animation: turn-in 620ms cubic-bezier(0.4, 0, 0.1, 1); }
+.moving .top {
+  view-transition-name: top;
+}
+.moving .tabbar {
+  view-transition-name: tabs;
+}
+.moving .foot {
+  view-transition-name: foot;
+}
+.moving .dock {
+  view-transition-name: dock;
+}
+.moving .pocket {
+  view-transition-name: pocket;
+}
+.moving .tab-row[data-stuck] {
+  view-transition-name: tab-row;
+}
+::view-transition-group(top),
+::view-transition-group(tabs),
+::view-transition-group(foot),
+::view-transition-group(dock),
+::view-transition-group(pocket),
+::view-transition-group(tab-row) {
+  z-index: 3;
+}
+::view-transition-old(tab-row),
+::view-transition-new(tab-row) {
+  animation-duration: 260ms;
+}
+::view-transition-old(top),
+::view-transition-old(tabs) {
+  display: none;
+}
+::view-transition-group(foot),
+::view-transition-group(dock),
+::view-transition-group(pocket) {
+  animation: none;
+}
+::view-transition-old(foot),
+::view-transition-old(dock),
+::view-transition-old(pocket) {
+  display: none;
+}
+::view-transition-new(top),
+::view-transition-new(tabs),
+::view-transition-new(foot),
+::view-transition-new(dock),
+::view-transition-new(pocket) {
+  animation: none;
+}
+.turning::view-transition-old(root) {
+  animation: none;
+}
+.turning::view-transition-new(root) {
+  animation: turn-in 620ms cubic-bezier(0.4, 0, 0.1, 1);
+}
 
 /* the next page is late */
-.travel { position: fixed; inset: 0 0 auto; z-index: 40; height: 2px; background: var(--accent); transform-origin: left; opacity: 0; pointer-events: none; }
-[data-travelling] .travel { opacity: 1; animation: fill 8s 180ms var(--ease) backwards; transition: opacity 1ms 180ms; }
+.travel {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-travelling] .travel {
+  opacity: 1;
+  animation: fill 8s 180ms var(--ease) backwards;
+  transition: opacity 1ms 180ms;
+}
 
 /* a chart draws itself when it is reached, not before */
-.panel[data-seen="false"] * { animation-play-state: paused; }
-.meter i { animation: grow 700ms var(--ease) backwards; }
-@keyframes grow { from { scale: 0 1; } }
+.panel[data-seen='false'] * {
+  animation-play-state: paused;
+}
+.meter i {
+  animation: grow 700ms var(--ease) backwards;
+}
+@keyframes grow {
+  from {
+    scale: 0 1;
+  }
+}
 
 /* light on a card, where the pointer is */
 @media (hover: hover) and (pointer: fine) {
-  :is(.panel, .fact) { position: relative; }
-  :is(.panel, .fact, .stage, .learner-head)::after { --mx: inherit; --my: inherit; content: ""; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; pointer-events: none; opacity: 0; transition: opacity 260ms;
-    background: radial-gradient(300px circle at var(--mx) var(--my), color-mix(in oklab, var(--b, var(--light, var(--accent))) 7%, transparent), transparent 72%); }
-  :is(.panel, .fact, .stage, .learner-head):hover::after { opacity: 1; }
+  :is(.panel, .fact) {
+    position: relative;
+  }
+  :is(.panel, .fact, .stage, .learner-head)::after {
+    --mx: inherit;
+    --my: inherit;
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 260ms;
+    background: radial-gradient(
+      300px circle at var(--mx) var(--my),
+      color-mix(in oklab, var(--b, var(--light, var(--accent))) 7%, transparent),
+      transparent 72%
+    );
+  }
+  :is(.panel, .fact, .stage, .learner-head):hover::after {
+    opacity: 1;
+  }
 }
 
 /* the rim of the glass bends the page behind it (components/ui/lens.tsx) */
-.lens:not(.flowing, .moving) :is(.top, .foot, .dock, .tab-row, .digest-bar, .pickbar, .tabbar).glass::before { -webkit-backdrop-filter: blur(7px) saturate(1.9) brightness(1.03) url(#lens-bar); backdrop-filter: blur(7px) saturate(1.9) brightness(1.03) url(#lens-bar); }
-.lens:not(.flowing) .finder.glass::before { -webkit-backdrop-filter: blur(22px) saturate(1.9) url(#lens-sheet); backdrop-filter: blur(22px) saturate(1.9) url(#lens-sheet); }
+.lens:not(.flowing, .moving) :is(.top, .foot, .dock, .tab-row, .filter-bar, .digest-bar, .pickbar, .tabbar).glass::before {
+  -webkit-backdrop-filter: blur(7px) saturate(1.9) brightness(1.03) url(#lens-bar);
+  backdrop-filter: blur(7px) saturate(1.9) brightness(1.03) url(#lens-bar);
+}
+.lens:not(.flowing) .finder.glass::before {
+  -webkit-backdrop-filter: blur(22px) saturate(1.9) url(#lens-sheet);
+  backdrop-filter: blur(22px) saturate(1.9) url(#lens-sheet);
+}
 /* no glass at all: solid panes */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root:root { --pane-lead: var(--panel); }
-  .finder.glass::before, .menu-box, .callout-frost.callout-frost { background: var(--panel); }
+  :root:root {
+    --pane-lead: var(--panel);
+  }
+  .finder.glass::before,
+  .menu-box,
+  .callout-frost.callout-frost {
+    background: var(--panel);
+  }
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .finder.finder.glass::before { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; } :is(.panel, .fact, .stage, .learner-head)::after { content: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .finder.finder.glass::before {
+    background: var(--panel);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :is(.panel, .fact, .stage, .learner-head)::after {
+    content: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-new(.page) { animation-duration: 1ms !important; }
-  :root::view-transition-old(.page) { animation: page-out 1ms both !important; }
-  :root::view-transition-new(.page) { animation: page-out 120ms reverse both !important; }
+  ::view-transition-group(*),
+  ::view-transition-new(.page) {
+    animation-duration: 1ms !important;
+  }
+  :root::view-transition-old(.page) {
+    animation: page-out 1ms both !important;
+  }
+  :root::view-transition-new(.page) {
+    animation: page-out 120ms reverse both !important;
+  }
 }
-@media print { .panel * { animation: none !important; } }
+@media print {
+  .panel * {
+    animation: none !important;
+  }
+}

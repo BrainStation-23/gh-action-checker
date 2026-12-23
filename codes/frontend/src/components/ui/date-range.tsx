@@ -83,7 +83,7 @@ function Pane({ range, counts, onPick, testid, close }: Props & { close: () => v
       <div className="pane">
         <div className="ends">
           {(['from', 'to'] as const).map(end => (
-            <div key={end} className="end" data-next={(end === 'to') === ends || undefined}>
+            <div key={end} className="day-end" data-next={(end === 'to') === ends || undefined}>
               <p>
                 {t(`cal.${end}`)}
                 <b>{draft[end] ? date(dayOf(draft[end]), 'short') : '–'}</b>

@@ -2,32 +2,62 @@
    vermilion accent, Apple's status colours, white glass cards. A component names a role, never a colour. */
 :root {
   color-scheme: light;
-  --ground: oklch(0.95 0.012 258); --panel: oklch(0.992 0.001 265); --sunk: oklch(0.38 0.05 268 / 0.075);
-  --ink: oklch(0.2 0.015 265); --ink-2: oklch(0.4 0.012 265); --ink-3: oklch(0.46 0.016 265);
-  --line: oklch(0.35 0.012 265 / 0.12); --line-2: oklch(0.35 0.012 265 / 0.2);
-  --accent: oklch(0.535 0.186 38); --accent-soft: oklch(0.955 0.03 48);
+  --ground: oklch(0.95 0.012 258);
+  --panel: oklch(0.992 0.001 265);
+  --sunk: oklch(0.38 0.05 268 / 0.075);
+  --ink: oklch(0.2 0.015 265);
+  --ink-2: oklch(0.4 0.012 265);
+  --ink-3: oklch(0.46 0.016 265);
+  --line: oklch(0.35 0.012 265 / 0.12);
+  --line-2: oklch(0.35 0.012 265 / 0.2);
+  --accent: oklch(0.535 0.186 38);
+  --accent-soft: oklch(0.955 0.03 48);
   /* The accent as a ground: the same soft peach in both themes, under a dark ink. As a line or a text it is --accent. */
-  --peach: linear-gradient(oklch(0.845 0.11 62), oklch(0.765 0.145 50)); --on-peach: oklch(0.25 0.055 40);
-  --green: oklch(0.72 0.15 158); --green-ink: oklch(0.487 0.113 157); --green-soft: oklch(0.95 0.04 155);
-  --amber: oklch(0.83 0.145 84); --amber-ink: oklch(0.5 0.105 70); --amber-soft: oklch(0.955 0.05 86);
-  --red: oklch(0.68 0.165 20); --red-ink: oklch(0.505 0.178 18); --red-soft: oklch(0.95 0.028 15);
-  --blue: oklch(0.67 0.14 248); --blue-ink: oklch(0.49 0.17 257); --blue-soft: oklch(0.95 0.025 250);
-  --orange: oklch(0.76 0.135 56); --orange-ink: oklch(0.5 0.14 48);
-  --grey: oklch(0.8 0.004 265); --grey-ink: oklch(0.42 0.01 265); --grey-soft: oklch(0.945 0.004 265);
+  --peach: linear-gradient(oklch(0.845 0.11 62), oklch(0.765 0.145 50));
+  --on-peach: oklch(0.25 0.055 40);
+  --green: oklch(0.72 0.15 158);
+  --green-ink: oklch(0.487 0.113 157);
+  --green-soft: oklch(0.95 0.04 155);
+  --amber: oklch(0.83 0.145 84);
+  --amber-ink: oklch(0.5 0.105 70);
+  --amber-soft: oklch(0.955 0.05 86);
+  --red: oklch(0.68 0.165 20);
+  --red-ink: oklch(0.505 0.178 18);
+  --red-soft: oklch(0.95 0.028 15);
+  --blue: oklch(0.67 0.14 248);
+  --blue-ink: oklch(0.49 0.17 257);
+  --blue-soft: oklch(0.95 0.025 250);
+  --orange: oklch(0.76 0.135 56);
+  --orange-ink: oklch(0.5 0.14 48);
+  --grey: oklch(0.8 0.004 265);
+  --grey-ink: oklch(0.42 0.01 265);
+  --grey-soft: oklch(0.945 0.004 265);
   /* series, in the order they are given out: neighbours stay apart for colour-blind eyes too. The rest wears chart-rest. */
-  --chart-1: oklch(0.71 0.15 42); --chart-2: oklch(0.68 0.105 195); --chart-3: oklch(0.78 0.135 82);
-  --chart-4: oklch(0.655 0.135 264); --chart-5: oklch(0.71 0.15 6); --chart-6: oklch(0.65 0.145 303); --chart-rest: oklch(0.78 0.008 265);
+  --chart-1: oklch(0.71 0.15 42);
+  --chart-2: oklch(0.68 0.105 195);
+  --chart-3: oklch(0.78 0.135 82);
+  --chart-4: oklch(0.655 0.135 264);
+  --chart-5: oklch(0.71 0.15 6);
+  --chart-6: oklch(0.65 0.145 303);
+  --chart-rest: oklch(0.78 0.008 265);
   /* lightness and strength of the colours that go by a share, see lib/warmth.ts */
   --warm: 0.76 0.115;
-  --tile-sky: oklch(0.72 0.125 230); --tile-violet: oklch(0.66 0.17 305); --tile-pink: oklch(0.7 0.16 355); --tile-peach: oklch(0.76 0.13 56);
+  --tile-sky: oklch(0.72 0.125 230);
+  --tile-violet: oklch(0.66 0.17 305);
+  --tile-pink: oklch(0.7 0.16 355);
+  --tile-peach: oklch(0.76 0.13 56);
   /* peach that stays a dawn on either ground: a pure one turns brown on the dark one */
   --dawn: color-mix(in oklab, var(--tile-peach) 84%, var(--tile-pink));
 
-  --bone: color-mix(in oklab, oklch(0.42 0.03 258) 11%, transparent); --bone-light: oklch(1 0 0 / 0.8);
+  --bone: color-mix(in oklab, oklch(0.42 0.03 258) 11%, transparent);
+  --bone-light: oklch(1 0 0 / 0.8);
   --glass-solid: oklch(0.99 0.002 265);
   --blur: blur(28px) saturate(1.9) brightness(1.04);
   /* the light a thick pane catches: bright along the top, softer down the left, a bounce along the bottom */
-  --lens: inset 0 1.5px 1px -0.5px oklch(1 0 0 / 0.95), inset 1.5px 0 1px -0.5px oklch(1 0 0 / 0.6), inset 0 -1.5px 1px -0.5px oklch(1 0 0 / 0.6), inset 0 0 22px -5px oklch(1 0 0 / 0.75), inset 4px 5px 14px -8px oklch(0.76 0.12 236 / 0.4), inset -4px -5px 14px -8px oklch(0.8 0.12 40 / 0.42);
+  --lens:
+    inset 0 1.5px 1px -0.5px oklch(1 0 0 / 0.95), inset 1.5px 0 1px -0.5px oklch(1 0 0 / 0.6), inset 0 -1.5px 1px -0.5px oklch(1 0 0 / 0.6),
+    inset 0 0 22px -5px oklch(1 0 0 / 0.75), inset 4px 5px 14px -8px oklch(0.76 0.12 236 / 0.4),
+    inset -4px -5px 14px -8px oklch(0.8 0.12 40 / 0.42);
   --pane: linear-gradient(168deg, oklch(1 0 0 / 0.74), oklch(1 0 0 / 0.44) 54%, oklch(1 0 0 / 0.6));
   --pane-lead: linear-gradient(168deg, oklch(1 0 0 / 0.64), oklch(1 0 0 / 0.34) 54%, oklch(1 0 0 / 0.5));
   --pane-edge: oklch(1 0 0 / 0.62);
@@ -42,88 +72,226 @@
   --chosen: linear-gradient(180deg, oklch(1 0 0), oklch(1 0 0 / 0.88));
   --thumb: inset 0 1px 0 oklch(1 0 0), 0 1px 2px oklch(0.3 0.02 265 / 0.12), 0 4px 12px -4px oklch(0.3 0.03 265 / 0.2);
   /* the light behind the glass: a sky on the left, a dawn on the right, and ribbons that carry one into the other */
-  --light-1: oklch(0.915 0.055 50); --light-2: oklch(0.905 0.046 238); --light-3: oklch(0.915 0.04 316);
-  --ribbon: linear-gradient(104deg, oklch(0.88 0.062 234), oklch(0.88 0.056 268) 34%, oklch(0.89 0.058 322) 62%, oklch(0.9 0.066 36)); --ribbon-share: 0.66;
+  --light-1: oklch(0.915 0.055 50);
+  --light-2: oklch(0.905 0.046 238);
+  --light-3: oklch(0.915 0.04 316);
+  --ribbon: linear-gradient(104deg, oklch(0.88 0.062 234), oklch(0.88 0.056 268) 34%, oklch(0.89 0.058 322) 62%, oklch(0.9 0.066 36));
+  --ribbon-share: 0.66;
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
   /* corners by role, each smaller than what it sits in: a card, a box in it, a menu or a list, a row, a part, a tag, a mark */
-  --round: 28px; --round-well: 20px; --round-box: 18px; --round-row: 12px; --round-part: 10px; --round-small: 8px; --round-dot: 4px;
-  --bar: 80px; --gutter: 24px;
+  --round: 28px;
+  --round-well: 20px;
+  --round-box: 18px;
+  --round-row: 12px;
+  --round-part: 10px;
+  --round-small: 8px;
+  --round-dot: 4px;
+  --bar: 80px;
+  --gutter: 24px;
 
   /* Type: nine sizes, each with its tracking and leading. Rank comes from weight and colour first. styles/fonts.css has the faces. */
   --text-root: 15px;
-  --text-1: 0.78rem; --text-2: 0.86rem; --text-3: 0.94rem; --text-4: 1.04rem; --text-5: 1.22rem; --text-6: 1.5rem; --text-7: 2rem;
+  --text-1: 0.78rem;
+  --text-2: 0.86rem;
+  --text-3: 0.94rem;
+  --text-4: 1.04rem;
+  --text-5: 1.22rem;
+  --text-6: 1.5rem;
+  --text-7: 2rem;
   --text-8: clamp(2.1rem, 4.4vw, 2.9rem);
   /* the headline keeps its two lines beside the ring, and on a phone */
   --text-9: clamp(min(2.7rem, 11vw), 5.2vw, 4.9rem);
   /* a unit beside its figure, a note or code inside any text, the letters in a small face, a field (iOS zooms in under 16px) */
-  --text-unit: 0.5em; --text-less: 0.88em; --text-face: 0.62rem; --text-field: 16px;
-  --track-small: 0.006em; --track-text: 0em; --track-title: -0.014em; --track-figure: -0.032em; --track-display: -0.04em;
-  --lead-display: 1.02; --lead-figure: 1.1; --lead-title: 1.24; --lead-row: 1.4; --lead-text: 1.58;
-  --weight-text: 400; --weight-figure: 430; --weight-label: 540; --weight-title: 620;
+  --text-unit: 0.5em;
+  --text-less: 0.88em;
+  --text-face: 0.62rem;
+  --text-field: 16px;
+  --track-small: 0em;
+  --track-text: -0.006em;
+  --track-title: -0.021em;
+  --track-figure: -0.038em;
+  --track-display: -0.048em;
+  --lead-display: 1.02;
+  --lead-figure: 1.1;
+  --lead-title: 1.25;
+  --lead-row: 1.4;
+  --lead-text: 1.58;
+  --weight-text: 400;
+  --weight-figure: 460;
+  --weight-label: 500;
+  --weight-title: 600;
 }
 /* Bangla letters hang from one joined line: no tracking, more leading, and the two weights its font has. */
 html:lang(bn) {
-  --text-root: 16px; --text-8: clamp(1.85rem, 4vw, 2.6rem); --text-9: clamp(2.1rem, 4.5vw, 3.6rem);
-  --track-small: 0em; --track-title: 0em; --track-figure: 0em; --track-display: 0em;
-  --lead-display: 1.2; --lead-figure: 1.24; --lead-title: 1.42; --lead-row: 1.56; --lead-text: 1.72;
-  --weight-figure: 400; --weight-label: 600; --weight-title: 600;
+  --text-root: 16px;
+  --text-8: clamp(1.85rem, 4vw, 2.6rem);
+  --text-9: clamp(2.1rem, 4.5vw, 3.6rem);
+  --track-text: 0em;
+  --track-title: 0em;
+  --track-figure: 0em;
+  --track-display: 0em;
+  --lead-display: 1.2;
+  --lead-figure: 1.24;
+  --lead-title: 1.42;
+  --lead-row: 1.56;
+  --lead-text: 1.72;
+  --weight-figure: 400;
+  --weight-label: 600;
+  --weight-title: 600;
 }
-:root[data-theme="dark"] {
+:root[data-theme='dark'] {
   color-scheme: dark;
-  --ground: oklch(0.17 0.022 268); --panel: oklch(0.218 0.006 265); --sunk: oklch(1 0 0 / 0.08);
-  --ink: oklch(0.955 0.003 265); --ink-2: oklch(0.83 0.006 265); --ink-3: oklch(0.775 0.014 265);
-  --line: oklch(1 0 0 / 0.09); --line-2: oklch(1 0 0 / 0.16);
-  --accent: oklch(0.74 0.15 47); --accent-soft: oklch(0.29 0.037 45);
-  --green: oklch(0.75 0.15 158); --green-ink: oklch(0.83 0.13 157); --green-soft: oklch(0.295 0.045 158);
-  --amber: oklch(0.82 0.13 84); --amber-ink: oklch(0.87 0.11 84); --amber-soft: oklch(0.31 0.045 76);
-  --red: oklch(0.69 0.165 20); --red-ink: oklch(0.79 0.115 18); --red-soft: oklch(0.3 0.06 16);
-  --blue: oklch(0.7 0.13 248); --blue-ink: oklch(0.8 0.1 250); --blue-soft: oklch(0.3 0.05 250);
-  --orange: oklch(0.78 0.13 58); --orange-ink: oklch(0.83 0.12 60);
-  --grey: oklch(0.46 0.006 265); --grey-ink: oklch(0.74 0.006 265); --grey-soft: oklch(0.27 0.006 265);
-  --chart-1: oklch(0.7 0.15 45); --chart-2: oklch(0.68 0.105 192); --chart-3: oklch(0.695 0.125 84);
-  --chart-4: oklch(0.65 0.14 262); --chart-5: oklch(0.69 0.155 6); --chart-6: oklch(0.64 0.15 303); --chart-rest: oklch(0.52 0.008 265);
+  --ground: oklch(0.15 0.01 265);
+  --panel: oklch(0.205 0.008 265);
+  --sunk: oklch(1 0 0 / 0.07);
+  --ink: oklch(0.955 0.003 265);
+  --ink-2: oklch(0.82 0.006 265);
+  --ink-3: oklch(0.735 0.012 265);
+  --line: oklch(1 0 0 / 0.08);
+  --line-2: oklch(1 0 0 / 0.14);
+  --accent: oklch(0.74 0.15 47);
+  --accent-soft: oklch(0.275 0.035 45);
+  --green: oklch(0.75 0.15 158);
+  --green-ink: oklch(0.83 0.13 157);
+  --green-soft: oklch(0.28 0.042 158);
+  --amber: oklch(0.82 0.13 84);
+  --amber-ink: oklch(0.87 0.11 84);
+  --amber-soft: oklch(0.295 0.042 76);
+  --red: oklch(0.69 0.165 20);
+  --red-ink: oklch(0.79 0.115 18);
+  --red-soft: oklch(0.285 0.055 16);
+  --blue: oklch(0.7 0.13 248);
+  --blue-ink: oklch(0.8 0.1 250);
+  --blue-soft: oklch(0.285 0.048 250);
+  --orange: oklch(0.78 0.13 58);
+  --orange-ink: oklch(0.83 0.12 60);
+  --grey: oklch(0.46 0.006 265);
+  --grey-ink: oklch(0.74 0.006 265);
+  --grey-soft: oklch(0.26 0.006 265);
+  --chart-1: oklch(0.7 0.15 45);
+  --chart-2: oklch(0.68 0.105 192);
+  --chart-3: oklch(0.695 0.125 84);
+  --chart-4: oklch(0.65 0.14 262);
+  --chart-5: oklch(0.69 0.155 6);
+  --chart-6: oklch(0.64 0.15 303);
+  --chart-rest: oklch(0.52 0.008 265);
   --warm: 0.7 0.125;
-  --tile-sky: oklch(0.72 0.12 232); --tile-violet: oklch(0.68 0.16 305); --tile-pink: oklch(0.7 0.155 355); --tile-peach: oklch(0.75 0.13 56);
+  --tile-sky: oklch(0.72 0.12 232);
+  --tile-violet: oklch(0.68 0.16 305);
+  --tile-pink: oklch(0.7 0.155 355);
+  --tile-peach: oklch(0.75 0.13 56);
   --dawn: color-mix(in oklab, var(--tile-peach) 45%, var(--tile-pink));
 
-  --bone: color-mix(in oklab, oklch(0.88 0.02 258) 11%, transparent); --bone-light: oklch(1 0 0 / 0.13);
-  --glass-solid: oklch(0.225 0.007 265);
-  --blur: blur(26px) saturate(1.8);
-  --lens: inset 0 1.5px 1px -0.5px oklch(1 0 0 / 0.26), inset 1.5px 0 1px -0.5px oklch(1 0 0 / 0.1), inset 0 -1.5px 1px -0.5px oklch(1 0 0 / 0.08), inset 0 0 26px -12px oklch(1 0 0 / 0.12), inset 4px 5px 14px -10px oklch(0.78 0.12 236 / 0.3), inset -4px -5px 14px -10px oklch(0.78 0.12 20 / 0.3);
-  --pane: linear-gradient(168deg, oklch(0.4 0.02 268 / 0.46), oklch(0.27 0.018 268 / 0.42) 54%, oklch(0.32 0.02 268 / 0.44));
-  --pane-lead: linear-gradient(168deg, oklch(0.42 0.022 268 / 0.4), oklch(0.27 0.02 268 / 0.32) 54%, oklch(0.33 0.022 268 / 0.38));
-  --pane-edge: oklch(1 0 0 / 0.11);
-  --lit-share: 15%;
-  --gleam: oklch(1 0 0 / 0.13);
-  --well: oklch(1 0 0 / 0.055);
-  --key: linear-gradient(180deg, oklch(1 0 0 / 0.13), oklch(1 0 0 / 0.07));
-  --sheet: oklch(0.255 0.02 268 / 0.7);
-  --rest: 0 1px 2px oklch(0.08 0.02 268 / 0.3), 0 16px 34px -18px oklch(0.08 0.03 268 / 0.7);
-  --lift: 0 1px 2px oklch(0.08 0.02 268 / 0.3), 0 28px 58px -24px oklch(0.08 0.03 268 / 0.9);
-  --chosen: linear-gradient(180deg, oklch(1 0 0 / 0.19), oklch(1 0 0 / 0.12));
-  --thumb: inset 0 1px 0 oklch(1 0 0 / 0.16), 0 2px 8px -2px oklch(0 0 0 / 0.5);
-  --light-1: oklch(0.36 0.075 12 / 0.5); --light-2: oklch(0.35 0.075 250 / 0.66); --light-3: oklch(0.31 0.075 300 / 0.5);
-  --ribbon: linear-gradient(104deg, oklch(0.5 0.1 240), oklch(0.44 0.11 276) 34%, oklch(0.46 0.105 322) 62%, oklch(0.52 0.095 18)); --ribbon-share: 0.36;
+  --bone: color-mix(in oklab, oklch(0.88 0.02 258) 11%, transparent);
+  --bone-light: oklch(1 0 0 / 0.15);
+  --glass-solid: oklch(0.23 0.009 265);
+  --blur: blur(24px) saturate(1.5);
+  --lens: inset 0 1px 0 oklch(1 0 0 / 0.06);
+  --pane: linear-gradient(180deg, oklch(0.285 0.01 265 / 0.62), oklch(0.24 0.01 265 / 0.6) 180px);
+  --pane-lead: linear-gradient(180deg, oklch(0.29 0.01 265 / 0.58), oklch(0.25 0.01 265 / 0.55) 220px);
+  --pane-edge: oklch(1 0 0 / 0.09);
+  --lit-share: 7%;
+  --gleam: oklch(1 0 0 / 0.08);
+  --well: oklch(1 0 0 / 0.05);
+  --key: linear-gradient(180deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.06));
+  --sheet: oklch(0.215 0.009 265 / 0.8);
+  --rest: 0 1px 2px oklch(0 0 0 / 0.3), 0 14px 30px -18px oklch(0 0 0 / 0.6);
+  --lift: 0 1px 2px oklch(0 0 0 / 0.3), 0 26px 54px -24px oklch(0 0 0 / 0.75);
+  --chosen: linear-gradient(180deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.09));
+  --thumb: inset 0 1px 0 oklch(1 0 0 / 0.08), 0 2px 8px -2px oklch(0 0 0 / 0.5);
+  /* the ground is dark first: one quiet warm wash from the top, one cool light low on the left, and ribbons one can only just see */
+  --light-1: oklch(0.5 0.07 45 / 0.1);
+  --light-2: oklch(0.42 0.05 265 / 0.18);
+  --light-3: transparent;
+  --ribbon: linear-gradient(104deg, oklch(0.5 0.05 250), oklch(0.48 0.04 280) 50%, oklch(0.5 0.05 40));
+  --ribbon-share: 0.05;
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { :root:root { --blur: none; --pane: var(--panel); --pane-lead: var(--panel); --key: var(--panel); --sheet: var(--panel); --ribbon: none; --light-1: var(--ground); --light-2: var(--ground); --light-3: var(--ground); --pane-edge: var(--line-2); } }
-@media (prefers-contrast: more) { :root:root { --pane-edge: var(--ink-3); --line: var(--line-2); } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root:root {
+    --blur: none;
+    --pane: var(--panel);
+    --pane-lead: var(--panel);
+    --key: var(--panel);
+    --sheet: var(--panel);
+    --ribbon: none;
+    --light-1: var(--ground);
+    --light-2: var(--ground);
+    --light-3: var(--ground);
+    --pane-edge: var(--line-2);
+  }
+}
+@media (prefers-contrast: more) {
+  :root:root {
+    --pane-edge: var(--ink-3);
+    --line: var(--line-2);
+  }
+}
 
 /* A status as an area. Good is solid; what is lost is a pale area of its own colour, so a chart full of losses still
    reads calmly and the solid part is what was earned. --on-fill is the text on it. */
-:is(.pass, .partial, .fail, .missing, .na, [class*="tone-"]) { --fill: color-mix(in oklab, var(--tone) var(--fill-share, 100%), var(--panel)); --on-fill: oklch(0.17 0.02 265); }
-:is(.pass, .tone-green, .partial, .tone-amber) { --fill-share: 86%; }
-:is(.fail, .tone-red, .missing) { --fill-share: 62%; }
-:is(.na, .tone-grey) { --fill-share: 45%; }
-[data-theme="dark"] :is(.partial, .tone-amber) { --fill: oklch(0.73 0.105 82); }
-[data-theme="dark"] :is(.fail, .tone-red) { --fill: oklch(0.52 0.115 16); }
-[data-theme="dark"] :is(.pass, .tone-green) { --fill: oklch(0.7 0.125 160); }
-[data-theme="dark"] :is(.fail, .tone-red, .missing, .na, .tone-grey) { --on-fill: var(--ink); }
-[data-theme="dark"] .missing { --fill-share: 46%; }
+:is(.pass, .partial, .fail, .missing, .na, [class*='tone-']) {
+  --fill: color-mix(in oklab, var(--tone) var(--fill-share, 100%), var(--panel));
+  --on-fill: oklch(0.17 0.02 265);
+}
+:is(.pass, .tone-green, .partial, .tone-amber) {
+  --fill-share: 86%;
+}
+:is(.fail, .tone-red, .missing) {
+  --fill-share: 62%;
+}
+:is(.na, .tone-grey) {
+  --fill-share: 45%;
+}
+[data-theme='dark'] :is(.partial, .tone-amber) {
+  --fill: oklch(0.73 0.105 82);
+}
+[data-theme='dark'] :is(.fail, .tone-red) {
+  --fill: oklch(0.52 0.115 16);
+}
+[data-theme='dark'] :is(.pass, .tone-green) {
+  --fill: oklch(0.7 0.125 160);
+}
+[data-theme='dark'] :is(.fail, .tone-red, .missing, .na, .tone-grey) {
+  --on-fill: var(--ink);
+}
+[data-theme='dark'] .missing {
+  --fill-share: 46%;
+}
 
-.pass, .tone-green { --tone: var(--green); --tone-ink: var(--green-ink); --tone-soft: var(--green-soft); }
-.partial, .tone-amber { --tone: var(--amber); --tone-ink: var(--amber-ink); --tone-soft: var(--amber-soft); }
-.fail, .tone-red { --tone: var(--red); --tone-ink: var(--red-ink); --tone-soft: var(--red-soft); }
-.missing { --tone: var(--orange); --tone-ink: var(--orange-ink); --tone-soft: var(--amber-soft); }
-.tone-blue { --tone: var(--blue); --tone-ink: var(--blue-ink); --tone-soft: var(--blue-soft); }
-.na, .tone-grey { --tone: var(--grey); --tone-ink: var(--grey-ink); --tone-soft: var(--grey-soft); }
+.pass,
+.tone-green {
+  --tone: var(--green);
+  --tone-ink: var(--green-ink);
+  --tone-soft: var(--green-soft);
+}
+.partial,
+.tone-amber {
+  --tone: var(--amber);
+  --tone-ink: var(--amber-ink);
+  --tone-soft: var(--amber-soft);
+}
+.fail,
+.tone-red {
+  --tone: var(--red);
+  --tone-ink: var(--red-ink);
+  --tone-soft: var(--red-soft);
+}
+.missing {
+  --tone: var(--orange);
+  --tone-ink: var(--orange-ink);
+  --tone-soft: var(--amber-soft);
+}
+.tone-blue {
+  --tone: var(--blue);
+  --tone-ink: var(--blue-ink);
+  --tone-soft: var(--blue-soft);
+}
+.na,
+.tone-grey {
+  --tone: var(--grey);
+  --tone-ink: var(--grey-ink);
+  --tone-soft: var(--grey-soft);
+}

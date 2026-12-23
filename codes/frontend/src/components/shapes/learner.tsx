@@ -1,29 +1,24 @@
+import { ITEMS } from '@/components/shapes/marks'
 import { Named } from '@/components/shapes/parts'
-import { Bone, Ink, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
+import { TabShape } from '@/components/shapes/tabs'
+import { Bone, Ink, Pill, Say, type Size } from '@/components/ui/bones'
 
-/** The items of the marks: how wide each stands in the strip, and how long its name is. */
-const ITEMS: readonly (readonly [grow: number, name: Size])[] = [
-  [15, [15, 21]],
-  [5, [4, 7]],
-  [10, [4, 5]],
-  [15, [31, 24]],
-  [20, [10, 11]],
-  [5, [10, 16]],
-  [10, [27, 25]],
-  [10, [12, 9]],
-  [5, [6, 4]],
-  [5, [10, 11]],
+/** The tabs in their order, and how long the name of each is. */
+const TABS: readonly (readonly [tab: string, name: Size])[] = [
+  ['marks', [5, 5]],
+  ['activity', [8, 11]],
+  ['ai', [2, 3]],
+  ['code', [4, 3]],
+  ['commits', [7, 5]],
+  ['branches', [8, 6]],
+  ['runs', [4, 3]],
+  ['pulls', [13, 14]],
 ]
-const TABS: readonly Size[] = [
-  [5, 5],
-  [8, 11],
-  [2, 3],
-  [4, 3],
-  [7, 5],
-  [8, 6],
-  [4, 3],
-  [13, 14],
-]
+/** The tab the address asks for. */
+function tabHere(): string {
+  const wanted = new URLSearchParams(location.search).get('tab')
+  return TABS.some(([tab]) => tab === wanted) && wanted ? wanted : 'marks'
+}
 const BUILT: readonly (readonly Size[])[] = [
   [[23, 19], 6, 8],
   [[9, 9], 9],
@@ -32,106 +27,6 @@ const BUILT: readonly (readonly Size[])[] = [
   [[5, 5], 7],
   [[12, 9], 10, 5],
 ]
-
-const ItemShape = () => (
-  <section className="item">
-    <header>
-      <Bone className="item-sign" />
-      <div>
-        <Say as="h2" size={[10, 14]} />
-        <Say as="p" size={[44, 36]} />
-      </div>
-      <p className="of">
-        <Say as="b" size={2} />
-      </p>
-    </header>
-    <Bone className="scale" width="100%" />
-    <Say as="p" className="says" size={[42, 30]} />
-    <Say as="p" className="note" size={[58, 55]} />
-    <ol className="points">
-      {[1, 2, 3].map(at => (
-        <li key={at}>
-          <Bone className="i" />
-          <div>
-            <b className="part-name">
-              <Named size={9} />
-            </b>
-            <Say as="p" size={28 + at * 6} />
-          </div>
-          <Say size={3} />
-        </li>
-      ))}
-    </ol>
-  </section>
-)
-
-/** How many people each result has. */
-const RESULTS = [6, 3, 2] as const
-const EveryoneShape = () => (
-  <section className="panel everyone">
-    <header>
-      <h2 className="with-icon">
-        <Named size={[8, 5]} />
-      </h2>
-      <Say as="p" size={[60, 54]} />
-    </header>
-    <ul className="by-result">
-      {RESULTS.map(count => (
-        <li key={count} style={{ '--n': count }}>
-          <p>
-            <Named size={[7, 6]} />
-            <Say as="b" size={1} />
-          </p>
-          <ul>
-            {times(count, at => (
-              <li key={at}>
-                <a>
-                  <Named sign="ava sm" size={uneven(at + count, 8, 16)} />
-                  <em>
-                    <Say size={2} />
-                  </em>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </li>
-      ))}
-    </ul>
-  </section>
-)
-
-const Group = ({ items }: { items: typeof ITEMS }) => (
-  <div>
-    <h3>
-      <Named size={[9, 7]} />
-      <Say as="small" size={7} />
-    </h3>
-    {items.map(([worth, name]) => (
-      <a key={`${worth}${String(name)}`}>
-        <Bone className="sign-ring" hole={0.86} />
-        <Say size={name} />
-        <em>
-          <Say size={4} />
-        </em>
-      </a>
-    ))}
-  </div>
-)
-
-export const MarksShape = () => (
-  <div className="marks-grid">
-    <nav className="item-list">
-      <div className="item-track slides strip" data-cut>
-        <Group items={ITEMS.slice(0, 6)} />
-        <Group items={ITEMS.slice(6)} />
-      </div>
-    </nav>
-    <div className="items">
-      <ItemShape />
-      <EveryoneShape />
-    </div>
-  </div>
-)
 
 const Head = () => (
   <header className="learner-head lit-tone-rest">
@@ -188,8 +83,8 @@ export const Learner = () => (
     <div className="tab-row glass bones" inert>
       <i className="rim" />
       <nav className="seg tabs">
-        {TABS.map((size, at) => (
-          <a key={at} aria-current={at ? undefined : 'page'}>
+        {TABS.map(([tab, size]) => (
+          <a key={tab} aria-current={tab === tabHere() ? 'page' : undefined}>
             <Named size={size} />
           </a>
         ))}
@@ -200,7 +95,7 @@ export const Learner = () => (
       <Ink of="tabs" />
     </div>
     <div className="tab-body">
-      <MarksShape />
+      <TabShape tab={tabHere()} />
     </div>
   </main>
 )

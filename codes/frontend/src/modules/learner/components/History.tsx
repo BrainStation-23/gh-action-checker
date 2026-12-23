@@ -1,7 +1,7 @@
 // Commits (with the marked one flagged), one commit's changes, and pull requests.
 import { groupBy } from '@/lib/group'
 import { useState } from 'react'
-import { linkTo, type Change, type Commit, type FullCommit } from '@/lib/host'
+import { linkTo, type Change, type Commit, type FullCommit, type Pull } from '@/lib/host'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { CommitShape, CommitsShape, TabShape } from '@/components/shapes/tabs'
@@ -9,6 +9,7 @@ import { Button, CopyButton } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import { Segments } from '@/components/ui/segments'
+import { Tag } from '@/components/ui/work-tags'
 import { Branches } from '@/modules/learner/components/Branches'
 import { Graph } from '@/modules/learner/components/Graph'
 import {
@@ -19,7 +20,8 @@ import {
   isMarked,
   Loaded,
   MarkedFlag,
-  RefMenu,
+  OutLink,
+  short,
   useAsked,
   type TabProps,
 } from '@/modules/learner/components/kit'
@@ -29,7 +31,7 @@ const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/
 const nameOf = (person: { name: string; login: string }) => person.login || person.name || '?'
 
 function Row({ learner, commit, href }: Pick<TabProps, 'learner' | 'href'> & { commit: Commit }) {
-  const { t } = useWords()
+  const { t, site } = useWords()
   const [title = '', ...rest] = commit.message.split('\n')
   return (
     <li className={isMarked(learner, commit.sha) ? 'marked' : ''}>
@@ -53,6 +55,7 @@ function Row({ learner, commit, href }: Pick<TabProps, 'learner' | 'href'> & { c
       >
         <Icon name="code" />
       </Link>
+      <OutLink href={linkTo(site.host, 'commit', learner.repo, commit.sha)} label={t('gh.open.commit')} note={title} />
     </li>
   )
 }
@@ -104,39 +107,41 @@ function More({
     </>
   )
 }
-function Commits({ learner, host, at, href, go }: TabProps) {
-  const { t } = useWords()
+function Commits({ learner, host, at, href }: TabProps) {
+  const { t, site } = useWords()
   const path = at('path')
-  const asked = useAsked(`${at('ref')}:${path}`, async () => {
-    const [branches, main] = await Promise.all([host.branches(), host.main()])
-    const reference = at('ref') || main
-    return { branches, reference, path, first: await host.commits(reference, 1, path) }
+  const known = at('ref') || learner.branch
+  const asked = useAsked(`${known}:${path}`, async () => {
+    const reference = known || (await host.main())
+    return { reference, path, first: await host.commits(reference, 1, path) }
   })
   return (
     <Loaded asked={asked} repo={learner.repo} wait={<CommitsShape />}>
-      {({ branches, reference, first, path: used }) => {
+      {({ reference, first, path: used }) => {
         const after = first.findIndex(commit => isMarked(learner, commit.sha))
+        const from = short(reference)
+        const says = used
+          ? [
+              t('commit.path', { path: used }),
+              ' ',
+              <Link key="all" href={href({ tab: 'commits', ref: at('ref') })} children={t('show.all')} />,
+            ]
+          : after > 0 && t('commit.after', { n: after })
         return (
           <div className="history">
             <div className="gh-bar">
-              <RefMenu
-                learner={learner}
-                branches={branches}
-                value={reference}
-                marked={false}
-                onPick={ref => {
-                  go({ tab: 'commits', ref, path })
-                }}
-              />
-              <p>
-                {used ? (
-                  <>
-                    {t('commit.path', { path: used })} <Link href={href({ tab: 'commits', ref: at('ref') })}>{t('show.all')}</Link>
-                  </>
-                ) : (
-                  after > 0 && t('commit.after', { n: after })
-                )}
-              </p>
+              {/* a branch stands in the row of choices already */}
+              {from !== reference && (
+                <Tag icon="commit" title={t('gh.at')} name={reference}>
+                  <b>{from}</b>
+                </Tag>
+              )}
+              {says && <p>{says}</p>}
+              <Link className="btn quiet" href={linkTo(site.host, 'folder', learner.repo, reference)}>
+                <Icon name={site.host.icon} />
+                <span>{t(from === reference ? 'gh.open.branch' : 'gh.open.repo')}</span>
+                <Icon name="out" />
+              </Link>
             </div>
             <More key={`${reference}:${used}`} host={host} learner={learner} href={href} reference={reference} path={used} first={first} />
             <Allowance host={host} />
@@ -255,8 +260,11 @@ function One({ learner, host, at, href }: TabProps) {
                 </p>
                 <p>
                   {t('files.n', { n: commit.files.length })} <Count change={commit} />{' '}
-                  <Link href={href({ tab: 'code', ref: commit.sha })}>{t('commit.code')}</Link>{' '}
-                  <Link href={linkTo(site.host, 'commit', learner.repo, commit.sha)}>{site.host.name}</Link>
+                  <Link href={href({ tab: 'code', ref: commit.sha })}>{t('commit.code')}</Link>
+                  <Link className="with-icon" href={linkTo(site.host, 'commit', learner.repo, commit.sha)}>
+                    <Icon name={site.host.icon} />
+                    {t('gh.open.commit')}
+                  </Link>
                 </p>
               </header>
               {commit.files.map((file, index) => (
@@ -272,19 +280,44 @@ function One({ learner, host, at, href }: TabProps) {
 }
 
 const PULL = { open: ['pull', 'pass'], merged: ['merged', 'tone-blue'], closed: ['close', 'fail'] } as const
-function Pulls({ learner, host }: TabProps) {
+const STATES = ['open', 'merged', 'closed'] as const
+function Pulls({ learner, host, at, go }: TabProps) {
   const { t, site } = useWords()
+  /* the branch the page shows, from it or into it */
+  const isAbout = ({ head, base }: Pull) => !at('ref') || [head, base].some(name => name === at('ref') || name.endsWith(`:${at('ref')}`))
   const asked = useAsked('pulls', () => host.pulls())
   return (
     <Loaded asked={asked} repo={learner.repo} wait={<TabShape tab="pulls" />}>
-      {pulls =>
-        pulls.length === 0 ? (
+      {every => {
+        const [state, of] = [at('state'), every.filter(isAbout)]
+        const pulls = of.filter(pull => !state || pull.state === state)
+        return every.length === 0 ? (
           <Empty icon="pull" title={t('pull.none')}>
             <p>{t('pull.none.text')}</p>
           </Empty>
         ) : (
           <div className="history">
-            <p className="says">{t('pull.lead', { n: pulls.length })}</p>
+            <div className="gh-bar">
+              <p className="says">{t('pull.lead', { n: pulls.length })}</p>
+              <Segments
+                label={t('result')}
+                testid="learner-pulls-state"
+                value={state || 'all'}
+                onPick={next => {
+                  go({ tab: 'pulls', state: next === 'all' ? '' : next }, true)
+                }}
+                options={[
+                  { value: 'all', label: t('show.all'), icon: 'all', amount: of.length },
+                  ...STATES.map(one => ({
+                    value: one,
+                    label: t(`pull.${one}`),
+                    icon: PULL[one][0],
+                    amount: of.filter(pull => pull.state === one).length,
+                  })).filter(({ amount }) => amount),
+                ]}
+              />
+            </div>
+            {!pulls.length && <Empty icon="search" title={t('select.none')} />}
             <ul className="rows">
               {pulls.map(pull => (
                 <li key={pull.number}>
@@ -303,13 +336,18 @@ function Pulls({ learner, host }: TabProps) {
                     <Icon name="next" />
                     <code>{pull.base}</code>
                   </small>
+                  <OutLink
+                    href={linkTo(site.host, 'pull', learner.repo, pull.number)}
+                    label={t('gh.open.pull')}
+                    note={`#${pull.number} ${pull.title}`}
+                  />
                 </li>
               ))}
             </ul>
             <Allowance host={host} />
           </div>
         )
-      }
+      }}
     </Loaded>
   )
 }

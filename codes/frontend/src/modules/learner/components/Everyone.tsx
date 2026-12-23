@@ -6,6 +6,7 @@ import type { Item, Learner, Module, Status } from '@/lib/dto'
 import { markOf, nameParts, statusWord } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
+import { Hint } from '@/modules/learner/components/kit'
 
 const ORDER: readonly Status[] = ['pass', 'partial', 'fail', 'missing', 'na']
 /** more people than this in one tile are counted, not drawn */
@@ -20,14 +21,18 @@ interface Props {
 function EveryoneCard({ module, learner, item, linkTo }: Props) {
   const { t, num, digits } = useWords()
   const people = module.learners.map(one => ({ one, mark: markOf(module, one, item.key) })).sort((a, b) => b.mark.earned - a.mark.earned)
-  const tiles = ORDER.map(status => ({ status, found: people.filter(({ mark }) => mark.status === status) })).filter(tile => tile.found.length)
+  const tiles = ORDER.map(status => ({ status, found: people.filter(({ mark }) => mark.status === status) })).filter(
+    tile => tile.found.length,
+  )
   if (people.length < 2) return null
   return (
     <section className="panel everyone" aria-labelledby="everyone">
       <header>
         <h2 id="everyone" className="with-icon">
           <Icon name="people" />
-          {t('item.everyone')}
+          <Hint title={t('item.everyone')} note={t('hint.everyone')}>
+            {t('item.everyone')}
+          </Hint>
         </h2>
         <p>{t('item.everyone.text')}</p>
       </header>

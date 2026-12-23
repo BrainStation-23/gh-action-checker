@@ -1,12 +1,14 @@
 // The guide for learners, one section at a time: the stories, the path, how it is marked, and what to do.
 import '@/styles/guide.css'
-import { use, useEffect, useState } from 'react'
+import { use, useEffect, useMemo } from 'react'
 import { ask } from '@/lib/api'
 import { lineOf, marking } from '@/lib/files/paper'
-import { toneOf } from '@/lib/results'
+import { projectAt, toneOf } from '@/lib/results'
 import { Link } from '@/lib/router'
 import type { Guide as GuideData, GuideLink, GuideModule, Line, PathStep, RuleKey, Story } from '@/lib/dto'
+import { projectIcon } from '@/lib/signs'
 import { useWords } from '@/lib/words'
+import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
 import { calm, useTitle } from '@/lib/dom'
 import { Band } from '@/components/ui/band'
 import { Icon } from '@/components/ui/icon'
@@ -62,15 +64,16 @@ function PathCard({ steps }: { steps: PathStep[] }) {
 const Path = guarded({ id: 'path-steps', icon: 'route', title: 'guide.path', look: 'line' }, PathCard)
 
 function StorySlide({ story, at, module }: { story: Story; at: number; module: string }) {
-  const { t } = useWords()
+  const words = useWords()
+  const { t } = words
   const done = (story.needs ?? story.done ?? []).map(lineOf)
   const decide = (story.decide ?? []).map(lineOf)
   return (
     <section className="slide story" id={`story-${at + 1}`} aria-labelledby={`story-${at + 1}-title`}>
       <div>
         <h2 id={`story-${at + 1}-title`}>
-          <Icon name="folder" />
-          {story.title}
+          <Icon name={projectIcon(at)} />
+          {projectAt(words, at, story.title)}
         </h2>
         {story.who && (
           <p className="with-icon who">
@@ -203,56 +206,31 @@ function RuleListCard({ guide, module, parts }: { guide: GuideData; module: Guid
 }
 const RuleList = guarded({ id: 'rule-list', icon: 'shield', title: 'guide.rules', look: 'line' }, RuleListCard)
 
-interface Slide {
-  id: string
-  title: string
-}
-function Rail({ slides }: { slides: Slide[] }) {
-  const { t } = useWords()
-  const [now, setNow] = useState(slides[0]?.id)
-  const ids = slides.map(slide => slide.id).join(' ')
+const ONWARD: readonly string[] = ['ArrowRight', 'ArrowDown', 'PageDown', 'j']
+const BACK: readonly string[] = ['ArrowLeft', 'ArrowUp', 'PageUp', 'k']
+/** Where the keys belong to something else. */
+const BUSY = "input, select, textarea, [aria-expanded='true'], .menu-box"
+/** px under the top edge from where a part counts as the one that is read */
+const TOP = 120
+
+/** The arrow keys go from one part to the next. */
+function useKeys(parts: readonly PagePart[]): void {
   useEffect(() => {
-    const nodes = ids.split(' ').flatMap(id => document.getElementById(id) ?? [])
-    const seen = new IntersectionObserver(
-      entries => {
-        for (const entry of entries) if (entry.isIntersecting) setNow(entry.target.id)
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    for (const node of nodes) seen.observe(node)
     const move = (event: KeyboardEvent) => {
-      if (
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        (event.target instanceof Element && event.target.closest("input, select, textarea, [aria-expanded='true'], .menu-box"))
-      )
-        return
-      const by = ['ArrowRight', 'ArrowDown', 'PageDown', 'j'].includes(event.key)
-        ? 1
-        : ['ArrowLeft', 'ArrowUp', 'PageUp', 'k'].includes(event.key)
-          ? -1
-          : 0
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.target instanceof Element && event.target.closest(BUSY)) return
+      const by = Number(ONWARD.includes(event.key)) - Number(BACK.includes(event.key))
       if (!by) return
       event.preventDefault()
-      const at = nodes.findIndex(node => node.getBoundingClientRect().bottom > 120)
+      const nodes = parts.flatMap(([id]) => document.getElementById(id) ?? [])
+      const at = nodes.findIndex(node => node.getBoundingClientRect().bottom > TOP)
       nodes[Math.min(nodes.length - 1, Math.max(0, at + by))]?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' })
     }
     document.addEventListener('keydown', move)
     return () => {
-      seen.disconnect()
       document.removeEventListener('keydown', move)
     }
-  }, [ids])
-  return (
-    <nav className="rail" aria-label={t('onpage')}>
-      {slides.map(slide => (
-        <a key={slide.id} href={`#${slide.id}`} aria-current={slide.id === now ? 'true' : undefined}>
-          <span>{slide.title}</span>
-        </a>
-      ))}
-    </nav>
-  )
+  }, [parts])
 }
 
 export default function Guide() {
@@ -260,6 +238,22 @@ export default function Guide() {
   const { t, lang } = words
   const guide = use(ask('guide', lang))
   const [module, onModule] = useModule(guide.modules, { replace: true })
+  const parts = useMemo(
+    (): readonly PagePart[] =>
+      module
+        ? [
+            ['start', 'sign'],
+            ['path', 'route'],
+            ...module.stories.map(({ title }, at): PagePart => [`story-${at + 1}`, projectIcon(at), projectAt(words, at, title)]),
+            ['marks', 'medal'],
+            ['rules', 'shield'],
+            ['yours', 'bulb'],
+          ]
+        : NO_PARTS,
+    [module, words],
+  )
+  usePageParts('guide', parts)
+  useKeys(parts)
   useTitle(`${t('nav.sign')} · ${t('app')}`)
   if (!module)
     return (
@@ -268,17 +262,8 @@ export default function Guide() {
       </main>
     )
   const focal = guide.path.find(step => step.focal)
-  const slides: Slide[] = [
-    { id: 'start', title: t('guide.start') },
-    { id: 'path', title: t('guide.path') },
-    ...module.stories.map((story, at) => ({ id: `story-${at + 1}`, title: story.title })),
-    { id: 'marks', title: t('guide.marks') },
-    { id: 'rules', title: t('guide.rules') },
-    { id: 'yours', title: t('guide.yours') },
-  ]
   return (
     <main className="wrap guide" id="page">
-      <Rail key={module.key} slides={slides} />
       <section className="slide cover" id="start">
         <div>
           <ModuleName modules={guide.modules} module={module} onPick={onModule} testid="guide-module" />
@@ -293,8 +278,8 @@ export default function Guide() {
           {module.stories.map((story, at) => (
             <a key={story.project} href={`#story-${at + 1}`} data-testid={`guide-story-${at + 1}`}>
               <b className="with-icon">
-                <Icon name="paper" />
-                {story.title}
+                <Icon name={projectIcon(at)} />
+                {projectAt(words, at, story.title)}
               </b>
               {story.who && <span>{story.who}</span>}
               <Icon name="next" />
@@ -313,7 +298,7 @@ export default function Guide() {
         <Path steps={guide.path} />
       </section>
       {module.stories.map((story, at) => (
-        <Safe key={story.project} id={`story-${at + 1}`} icon="paper" title={story.title} look="part">
+        <Safe key={story.project} id={`story-${at + 1}`} icon="paper" title={projectAt(words, at, story.title)} look="part">
           <StorySlide story={story} at={at} module={module.key} />
         </Safe>
       ))}

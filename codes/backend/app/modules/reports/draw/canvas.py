@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from math import cos, radians, sin
 from typing import Any, Final
 
-from app.modules.reports.digests.files.paint import Color, color, hexed, soft
-from app.modules.reports.files.pdf import FONTS
+from app.modules.reports.draw.paint import Color, color, hexed, soft
+from app.modules.reports.draw import FONTS
 
 HIGH: Final = 297.0
 SIDE: Final = 14.0
@@ -21,6 +21,26 @@ WHITE: Final[Color] = (255, 255, 255)
 OPEN: Final = 135
 TURN: Final = 270
 """A ring starts at the lower left, and goes this far around."""
+
+
+@dataclass(frozen=True, slots=True)
+class Size:
+    """A sheet of paper."""
+
+    wide: float
+    high: float
+
+    @property
+    def full(self) -> float:
+        return self.wide - 2 * SIDE
+
+    @property
+    def end(self) -> float:
+        return self.high - 17.0
+
+
+TALL: Final = Size(210.0, HIGH)
+LYING: Final = Size(HIGH, 210.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,7 +62,7 @@ class Margins:
     page: Callable[[int], str]
 
 
-def paper_of(margins: Margins, title: str, lang: str) -> Any:
+def paper_of(margins: Margins, title: str, lang: str, size: Size = TALL) -> Any:
     from fpdf import FPDF
 
     class Paper(FPDF):
@@ -50,20 +70,20 @@ def paper_of(margins: Margins, title: str, lang: str) -> Any:
             self.set_text_color(*color("ink"))
             self.set_font("latin", "B", 8.2)
             self.set_xy(SIDE, 9)
-            self.cell(FULL * 0.64, 4, margins.left)
+            self.cell(size.full * 0.64, 4, margins.left)
             self.set_text_color(*color("ink-3"))
             self.set_font("latin", size=8.2)
-            self.set_xy(SIDE + FULL * 0.66, 9)
-            self.cell(FULL * 0.34, 4, margins.right, align="R")
+            self.set_xy(SIDE + size.full * 0.66, 9)
+            self.cell(size.full * 0.34, 4, margins.right, align="R")
 
         def footer(self) -> None:
             self.set_text_color(*color("ink-3"))
             self.set_font("latin", size=8.2)
-            self.set_xy(SIDE, HIGH - 12)
-            self.cell(FULL / 2, 4, margins.foot)
-            self.cell(FULL / 2, 4, margins.page(self.page_no()), align="R")
+            self.set_xy(SIDE, size.high - 12)
+            self.cell(size.full / 2, 4, margins.foot)
+            self.cell(size.full / 2, 4, margins.page(self.page_no()), align="R")
 
-    paper = Paper(orientation="P", format="A4")
+    paper = Paper(orientation="L" if size.wide > size.high else "P", format="A4")
     for family in ("latin", "bangla"):
         paper.add_font(family, "", FONTS / f"{family}-400.ttf")
         paper.add_font(family, "B", FONTS / f"{family}-600.ttf")
@@ -77,6 +97,26 @@ def paper_of(margins: Margins, title: str, lang: str) -> Any:
     paper.set_lang(lang)
     paper.add_page()
     return paper
+
+
+def placed(blocks: Sequence[Block], end: float = END, page: int = 1) -> list[tuple[int, float]]:
+    """The page of each block, from the given one on, and how far down it stands there."""
+    at, found = TOP, []
+    for block in blocks:
+        if at > TOP and at + block.height > end:
+            page, at = page + 1, TOP + (block.head.height if block.head else 0)
+        found.append((page, at))
+        at += block.height
+    return found
+
+
+def drawn(paper: Any, blocks: Sequence[Block], places: Sequence[tuple[int, float]]) -> None:
+    for block, (page, at) in zip(blocks, places, strict=True):
+        if page > paper.page_no():
+            paper.add_page()
+            if block.head and at > TOP:
+                block.head.draw(TOP)
+        block.draw(at)
 
 
 class Canvas:

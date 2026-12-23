@@ -4,6 +4,10 @@ export interface CalloutRow {
   value: string
   hue?: string
 }
+export interface CalloutLine {
+  label: string
+  text: string
+}
 export interface Callout {
   title: string
   value?: string
@@ -16,6 +20,8 @@ export interface Callout {
   /** 0 to 1, drawn as a bar */
   share?: number
   rows?: readonly CalloutRow[]
+  /** whole sentences, each under its own name */
+  lines?: readonly CalloutLine[]
 }
 
 export const callout = (card: Callout) => ({ 'data-card': JSON.stringify(card) })

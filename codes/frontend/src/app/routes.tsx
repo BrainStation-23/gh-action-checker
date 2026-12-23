@@ -9,6 +9,7 @@ import { REPORT_NAME, type Lang, type PageName } from '@/lib/enums.generated'
 import { late } from '@/lib/late'
 import { moduleOf } from '@/lib/module'
 import { Link, useRoute } from '@/lib/router'
+import { useWayTo } from '@/lib/scope'
 import { useWords } from '@/lib/words'
 import { isGrown, learnerOf } from '@/modules/growth/lib/place'
 import { DIGESTS, digestOf } from '@/modules/reports/lib/digest'
@@ -28,9 +29,9 @@ function page(get: Load, css: string, ...reads: PageName[]) {
 const PAGES: Readonly<Record<string, ReturnType<typeof page>>> = {
   '': page(() => import('@/modules/home/pages/Home'), 'home solids', 'results', 'activity', 'host'),
   results: page(() => import('@/modules/results/pages/Results'), 'results range', 'results', 'tech'),
-  learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs', 'results', 'tech'),
+  learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs calendar', 'results', 'tech'),
   activity: page(() => import('@/modules/activity/pages/Activity'), 'activity graphs ai', 'results', 'activity', 'host', 'tech'),
-  runs: page(() => import('@/modules/runs/pages/Runs'), 'runs graphs', 'results', 'host', 'tech'),
+  runs: page(() => import('@/modules/runs/pages/Runs'), 'runs graphs calendar', 'results', 'host', 'tech'),
   growth: page(() => import('@/modules/growth/pages/Growth'), 'growth', 'results', 'growth'),
   reports: page(() => import('@/modules/reports/pages/Reports'), 'activity reports calendar graphs digests range', 'results'),
   how: page(() => import('@/modules/how/pages/How'), 'how how-rules rule-book solids graphs', 'how'),
@@ -120,13 +121,14 @@ export const isHere = (href: string, path: string): boolean =>
 
 export function Missing() {
   const { t, site } = useWords()
+  const wayTo = useWayTo()
   return (
     <main className="wrap" id="page">
       <Empty icon="map" title={t('missing.title')}>
         <p>{t('missing.text')}</p>
         <nav className="places" aria-label={t('missing.text')}>
           {tabsOf(site).map(({ href, icon }) => (
-            <Link key={href} className="btn plain" href={href} data-testid={`missing-${icon}`}>
+            <Link key={href} className="btn plain" href={wayTo(href)} data-testid={`missing-${icon}`}>
               <Icon name={icon} />
               <span>{t(`nav.${icon}`)}</span>
             </Link>

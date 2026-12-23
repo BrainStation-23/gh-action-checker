@@ -18,7 +18,7 @@ function Kinds({ module, onFilter }: ChartProps) {
   const groups = techGroups(site, learners.flatMap(builtKeys))
   if (!groups.length) return null
   return (
-    <Panel id="built" icon="cube" wide title={t('tech.title')} note={t('tech.text')}>
+    <Panel id="built" icon="cube" wide title={t('chart.built')} note={t('tech.text')}>
       <div className="built" style={{ '--columns': Math.min(COLUMNS, groups.length) }}>
         {groups.map(({ kind, list }) => (
           <section key={kind}>
@@ -63,7 +63,7 @@ function Kinds({ module, onFilter }: ChartProps) {
 export function BuiltWith(props: ChartProps) {
   const { t } = useWords()
   return (
-    <Safe id="built" icon="cube" title={t('tech.title')} wide>
+    <Safe id="built" icon="cube" title={t('chart.built')} wide>
       <With answer="tech">
         <Kinds {...props} />
       </With>

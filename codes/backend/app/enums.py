@@ -182,6 +182,7 @@ class RepoPart(StrEnum):
     GRAPH = "graph"
     BLAME = "blame"
     SEARCH = "search"
+    WORK = "work"
 
 
 class FileKind(StrEnum):

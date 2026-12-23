@@ -4,8 +4,10 @@ import { Legend, StackBar } from '@/components/charts/StackBar'
 import { Avatar } from '@/components/ui/avatar'
 import { Rolling } from '@/components/ui/rolling'
 import { guarded } from '@/components/ui/safe'
+import { WorkTags } from '@/components/ui/work-tags'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
+import { useOnlyWith } from '@/lib/scope'
 import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
 import { useShare } from '@/modules/activity/components/Panels'
@@ -18,16 +20,22 @@ function ReposCard({ rows }: { rows: readonly Row[] }) {
   const box = useShuffle<HTMLUListElement>(list.map(row => row.learner.id).join())
   const most = Math.max(1, ...rows.map(({ repo }) => repo.lines))
   const kinds = fileKinds([], kind => t(`act.file.${kind}`))
+  const onlyWith = useOnlyWith()
   return (
     <Panel id="repos" wide icon="layers" title={t('act.repos')} note={t('act.repos.text')}>
       <ul className="repo-bars" ref={box}>
         {list.map(({ learner, repo }) => (
           <li key={learner.id} data-row={learner.id}>
-            <Link href={`/learner/${learner.id}?tab=activity`} data-testid={`activity-repo-${learner.id}`}>
-              <Avatar name={learner.name} repo={learner.repo} size="sm" />
-              <span>{nameParts(learner.name).name}</span>
-            </Link>
-            <div style={{ width: `${Math.max(1, (repo.lines / most) * 100)}%` }}>
+            <div className="whose">
+              <Link href={`/learner/${learner.id}?tab=activity`} data-testid={`activity-repo-${learner.id}`}>
+                <Avatar name={learner.name} repo={learner.repo} size="sm" />
+                <span>{nameParts(learner.name).name}</span>
+              </Link>
+              <div className="whose-tags">
+                <WorkTags learner={learner} linkTo={onlyWith} from="activity-size" repo />
+              </div>
+            </div>
+            <div className="lines" style={{ width: `${Math.max(1, (repo.lines / most) * 100)}%` }}>
               <StackBar
                 parts={fileKinds([repo], kind => t(`act.file.${kind}`))}
                 says={(part, size) => `${part.label}: ${t('act.lines.n', { n: part.value, count: full(part.value) })}, ${share(size)}`}

@@ -1,0 +1,172 @@
+/* What a result is about. A project is a sign in its own colour beside its name; where the code lies, the branch, the
+   commit and the way out to the host, stands in one quiet capsule, in the letters of code. */
+.work-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.work-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--text-2);
+  font-weight: var(--weight-text);
+  letter-spacing: 0;
+  line-height: 28px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    color 140ms ease-out,
+    background-color 140ms ease-out;
+}
+.work-tag > .i {
+  flex: none;
+}
+.work-tag > :is(i, b) {
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.work-tag > b {
+  font-weight: var(--weight-label);
+}
+/* the folders of a branch, or the name beside a project's number: the first to give way */
+.work-tag > i {
+  flex-shrink: 1000;
+  color: var(--ink-2);
+}
+.work-tag > b + i {
+  margin-left: 6px;
+}
+
+.work-tag.of-project > .i {
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  padding: 4px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--b) 20%, transparent);
+  color: color-mix(in oklab, var(--b) 62%, var(--ink));
+}
+
+.git-ref,
+.work-tag.of-git {
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.git-ref {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.work-tag.of-git {
+  padding: 0 10px 0 8px;
+  font-family: var(--mono);
+  font-size: calc(var(--text-2) * 0.96);
+}
+.work-tag.of-git > .i {
+  width: 14px;
+  height: 14px;
+  margin-right: 7px;
+  color: var(--ink-3);
+}
+.git-ref > * {
+  flex-shrink: 0;
+  border-radius: 0 !important;
+}
+.git-ref > .branch-tag {
+  flex-shrink: 1;
+}
+.git-ref > .work-tag.of-git {
+  background: none;
+}
+/* the line between two parts stops short of the edge */
+.git-ref > * + * {
+  background: linear-gradient(var(--line-2), var(--line-2)) 0 50% / 1px 14px no-repeat;
+}
+.git-ref > .work-tag.of-git + .work-tag.of-git {
+  background: linear-gradient(var(--line-2), var(--line-2)) 0 50% / 1px 14px no-repeat;
+}
+.git-ref.git-ref > .repo-link {
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  color: var(--ink-2);
+}
+@media (hover: hover) {
+  a.work-tag.of-project:hover {
+    color: var(--accent);
+  }
+  a.work-tag.of-git:hover,
+  .git-ref > a.work-tag.of-git:hover,
+  .git-ref.git-ref > .repo-link:hover {
+    background-color: color-mix(in oklab, var(--ink) 9%, transparent);
+    color: var(--ink);
+  }
+  a.work-tag.of-git:hover > .i {
+    color: var(--accent);
+  }
+}
+a.work-tag:active {
+  opacity: 0.7;
+}
+
+.work-tags.large {
+  gap: 10px 16px;
+}
+.work-tags.large .work-tag {
+  height: 34px;
+  font-size: var(--text-3);
+  line-height: 34px;
+}
+.work-tags.large .of-git {
+  padding: 0 13px 0 11px;
+  font-size: calc(var(--text-3) * 0.95);
+}
+.work-tags.large .git-ref {
+  border-radius: 11px;
+}
+.work-tags.large .git-ref.git-ref > .repo-link {
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 13px;
+  color: var(--ink);
+  font-size: var(--text-3);
+}
+
+/* a finger gets more room than the eye sees; a capsule cannot let it out, so it is taller there */
+@media (pointer: coarse) {
+  a.work-tag.of-project::after {
+    position: absolute;
+    inset: -8px -4px;
+    content: '';
+  }
+  .git-ref > :is(a.work-tag, .repo-link).of-git,
+  .git-ref.git-ref > .repo-link {
+    height: 36px;
+    min-height: 36px;
+    min-width: 40px;
+    justify-content: center;
+    line-height: 36px;
+  }
+}
+@media (max-width: 760px) {
+  .work-tags.large .git-ref {
+    display: grid;
+    justify-items: start;
+  }
+  .work-tags.large .git-ref > * + * {
+    background: none;
+  }
+}

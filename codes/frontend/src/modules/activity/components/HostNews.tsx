@@ -98,8 +98,13 @@ function RunDaysCard({ runs }: { runs: Runs }) {
     return { key: day, label: date(day, 'short'), total, parts, says, card: { title: date(day, 'full'), value: total, rows } }
   })
   return (
-    <Panel icon="calendar" title={t('news.days')} note={t('news.days.text')}>
+    <Panel hint="run-days" icon="calendar" title={t('news.days')} note={t('news.days.text')}>
       <StackColumns columns={columns} label={t('news.days')} />
+      <Legend
+        parts={RUN_RESULTS.values
+          .filter((_, at) => runs.days.some(([, ...counts]) => counts[at]))
+          .map(result => ({ key: result, label: t(`gh.result.${result}`), hue: RUN_HUE[result] }))}
+      />
     </Panel>
   )
 }
@@ -111,7 +116,7 @@ function EventsCard({ runs }: { runs: Runs }) {
   const share = useShare()
   const name = (event: string) => (has(`news.event.${event}`) ? t(`news.event.${event}`) : event)
   return (
-    <Panel icon="play" title={t('news.events')} note={t('news.events.text')}>
+    <Panel hint="events" icon="play" title={t('news.events')} note={t('news.events.text')}>
       <Donut
         parts={runs.events.map(([event, value], at) => ({ key: event, label: name(event), value, hue: hueAt(at) }))}
         center={full(runs.read)}
@@ -130,7 +135,7 @@ function WorkflowsCard({ runs }: { runs: Runs }) {
   const [share, length] = [useShare(), useLength()]
   const box = useShuffle<HTMLUListElement>(runs.workflows.map(flow => flow.name).join())
   return (
-    <Panel wide icon="diagram" title={t('news.workflows')} note={t('news.workflows.text')}>
+    <Panel wide hint="workflows" icon="diagram" title={t('news.workflows')} note={t('news.workflows.text')}>
       <ul className="meters flows" ref={box}>
         {runs.workflows.map(flow => {
           const ended = flow.passed + flow.failed
@@ -173,7 +178,7 @@ function Basics({ told, every }: { told: readonly Told[]; every: string }) {
     return { key, icon, label: t(`news.basic.${key}`), hue: hueAt(at), text, parts }
   })
   return (
-    <Panel wide icon={site.host.icon} title={t('news.basics')} note={t('news.basics.text')}>
+    <Panel wide hint="basics" icon={site.host.icon} title={t('news.basics')} note={t('news.basics.text')}>
       <SegmentRings rings={rings} label={t('news.basics')} names={list} />
       <p className="note">{t(every ? 'news.source' : 'news.source.asked', { n: every })}</p>
     </Panel>

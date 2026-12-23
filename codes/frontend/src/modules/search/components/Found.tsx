@@ -13,6 +13,8 @@ import { askedFor, find } from '@/modules/search/lib/match'
 
 const RECENT = 'gac-recent'
 const MOST_RECENT = 4
+/** the panel is out of sight by then */
+const LEAVES_MS = 300
 const MOST = 60
 /* With everything asked for, a group shows this many; its own scope shows them all. */
 const MOST_EACH = 5
@@ -21,6 +23,8 @@ const recentKeys = () => recall(RECENT).split('\n').filter(Boolean)
 export interface Keys {
   move: (by: number) => void
   pick: () => void
+  /** takes the row in reach off the list of what was opened; false where it is not on it */
+  forget: () => boolean
 }
 interface FoundProps {
   query: string
@@ -30,13 +34,13 @@ interface FoundProps {
   onAct: (action: Action) => void
   onClose: () => void
   onActive: (id: string) => void
+  /** the button in focus is about to go: the field takes it */
+  onGone: () => void
 }
 
 /** With nothing asked: what was opened last, the pages and the actions. */
-function atRest(entries: readonly Entry[]): Entry[] {
-  const recent = recentKeys().flatMap(key =>
-    entries.filter(entry => entry.key === key).map(entry => ({ ...entry, group: 'recent' as const })),
-  )
+function atRest(entries: readonly Entry[], keys: readonly string[]): Entry[] {
+  const recent = keys.flatMap(key => entries.filter(entry => entry.key === key).map(entry => ({ ...entry, group: 'recent' as const })))
   return [...recent, ...entries.filter(entry => entry.group === 'pages' || entry.group === 'actions')]
 }
 
@@ -47,7 +51,62 @@ function ranked(best: readonly Entry[], scope: Group | null): Entry[] {
   return order.flatMap(group => best.filter(entry => entry.group === group).slice(0, MOST_EACH))
 }
 
-export function Found({ query, id, keys, onQuery, onAct, onClose, onActive }: FoundProps) {
+/** What was opened last, kept from one visit to the next. */
+function useRecent() {
+  const [recent, setRecent] = useState<readonly string[]>(recentKeys)
+  const keep = (next: readonly string[]) => {
+    remember(RECENT, next.join('\n'))
+    setRecent(next)
+  }
+  return {
+    recent,
+    /* its row goes to the top only once the panel has closed: before that the list would jump under the pointer */
+    add: (key: string) => {
+      const next = [key, ...recent.filter(one => one !== key)].slice(0, MOST_RECENT)
+      remember(RECENT, next.join('\n'))
+      window.setTimeout(setRecent, LEAVES_MS, next)
+    },
+    forget: (key: string) => {
+      keep(recent.filter(one => one !== key))
+    },
+    clear: () => {
+      keep([])
+    },
+  }
+}
+
+interface HeadingProps {
+  group: Group
+  /** how many more there are than are shown */
+  more: number
+  onMore: () => void
+  onClear: () => void
+}
+function Heading({ group, more, onMore, onClear }: HeadingProps) {
+  const { t } = useWords()
+  const name = t(`seek.group.${group}`)
+  if (group === 'recent')
+    return (
+      <p>
+        <span aria-hidden="true">{name}</span>
+        <button type="button" data-testid="search-recent-clear" aria-label={`${t('seek.recent.clear')}: ${name}`} onClick={onClear}>
+          {t('seek.recent.clear')}
+        </button>
+      </p>
+    )
+  return (
+    <p aria-hidden="true">
+      {name}
+      {more > 0 && (
+        <button type="button" tabIndex={-1} onClick={onMore}>
+          {t('seek.more.n', { n: more })}
+        </button>
+      )}
+    </p>
+  )
+}
+
+export function Found({ query, id, keys, onQuery, onAct, onClose, onActive, onGone }: FoundProps) {
   const words = useWords()
   const { t, lang, site } = words
   const { lines } = use(ask('search', lang))
@@ -55,9 +114,10 @@ export function Found({ query, id, keys, onQuery, onAct, onClose, onActive }: Fo
   const late = useDeferredValue(query)
   const best = useMemo(() => (askedFor(late).length ? find(entries, late).map(found => found.entry) : []), [entries, late])
   const counts = useMemo(() => groupBy(best, entry => entry.group), [best])
+  const { recent, add, forget, clear } = useRecent()
   const [asked, setScope] = useState<Group | null>(null)
   const scope = asked && counts.has(asked) ? asked : null
-  const rows = useMemo(() => (askedFor(late).length ? ranked(best, scope) : atRest(entries)), [entries, best, scope, late])
+  const rows = useMemo(() => (askedFor(late).length ? ranked(best, scope) : atRest(entries, recent)), [entries, best, scope, late, recent])
   const [picked, setPicked] = useState({ query: late, at: 0 })
   const at = picked.query === late ? Math.min(picked.at, rows.length - 1) : 0
   const list = useRef<HTMLDivElement>(null)
@@ -85,6 +145,12 @@ export function Found({ query, id, keys, onQuery, onAct, onClose, onActive }: Fo
       pick: () => {
         document.getElementById(rowId(at))?.click()
       },
+      forget: () => {
+        const row = rows[at]
+        if (row?.group !== 'recent') return false
+        forget(row.key)
+        return true
+      },
     }
   })
 
@@ -93,7 +159,7 @@ export function Found({ query, id, keys, onQuery, onAct, onClose, onActive }: Fo
       onQuery(entry.title)
       return
     }
-    remember(RECENT, [entry.key, ...recentKeys().filter(key => key !== entry.key)].slice(0, MOST_RECENT).join('\n'))
+    add(entry.key)
     onClose()
     if (entry.action) onAct(entry.action)
     if (entry.sought) reveal(entry.sought)
@@ -123,20 +189,17 @@ export function Found({ query, id, keys, onQuery, onAct, onClose, onActive }: Fo
           .sort((one, two) => rows.findIndex(row => row.group === one) - rows.findIndex(row => row.group === two))
           .map(group => (
             <div key={group} role="group" aria-label={t(`seek.group.${group}`)}>
-              <p aria-hidden="true">
-                {t(`seek.group.${group}`)}
-                {!scope && (counts.get(group)?.length ?? 0) > MOST_EACH && (
-                  <button
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => {
-                      setScope(group)
-                    }}
-                  >
-                    {t('seek.more.n', { n: (counts.get(group)?.length ?? 0) - MOST_EACH })}
-                  </button>
-                )}
-              </p>
+              <Heading
+                group={group}
+                more={scope ? 0 : (counts.get(group)?.length ?? 0) - MOST_EACH}
+                onMore={() => {
+                  setScope(group)
+                }}
+                onClear={() => {
+                  clear()
+                  onGone()
+                }}
+              />
               {rows.map(
                 (entry, place) =>
                   entry.group === group && (
@@ -152,6 +215,14 @@ export function Found({ query, id, keys, onQuery, onAct, onClose, onActive }: Fo
                       onPick={() => {
                         pick(entry)
                       }}
+                      onForget={
+                        group === 'recent'
+                          ? () => {
+                              forget(entry.key)
+                              onGone()
+                            }
+                          : undefined
+                      }
                     />
                   ),
               )}

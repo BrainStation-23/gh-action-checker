@@ -16,6 +16,7 @@ import { reportsOf } from '@/lib/reports'
 import { moduleOf } from '@/lib/module'
 import { nameParts } from '@/lib/results'
 import { Link, useRoute, withQuery, type Route } from '@/lib/router'
+import { useWayTo } from '@/lib/scope'
 import { documentIcon, moduleIcon } from '@/lib/signs'
 import { titleOf } from '@/lib/title'
 import { CHECKER, newestRuns } from '@/lib/runs'
@@ -41,17 +42,18 @@ interface Step {
 /** So many runs a step names beside its own. */
 const MOST_RUNS = 60
 
+type WayTo = (href: string) => string
 const placeOption =
-  ({ t }: Words) =>
-  ({ href, icon }: Place): Option => ({ value: href, label: t(`nav.${icon}`), icon })
+  ({ t }: Words, wayTo: WayTo) =>
+  ({ href, icon }: Place): Option => ({ value: wayTo(href), label: t(`nav.${icon}`), icon })
 
 /** The step of a page that has a tab of its own, with the other tabs beside it. */
-function tabStep(words: Words, path: string): Step[] {
-  const beside = tabsOf(words.site)
-    .filter(place => place.href !== '/')
-    .map(placeOption(words))
-  const here = beside.find(place => isHere(place.value, path))
-  return here ? [{ key: here.value, label: here.label, icon: here.icon ?? 'file', href: here.value, beside }] : []
+function tabStep(words: Words, path: string, wayTo: WayTo): Step[] {
+  const places = tabsOf(words.site).filter(place => place.href !== '/')
+  const beside = places.map(placeOption(words, wayTo))
+  const at = places.findIndex(place => isHere(place.href, path))
+  const [place, here] = [places[at], beside[at]]
+  return place && here ? [{ key: place.href, label: here.label, icon: place.icon, href: here.value, beside }] : []
 }
 
 function learnerSteps({ path, query }: Route, modules: readonly Module[]): Step[] {
@@ -164,15 +166,18 @@ function docSteps({ t, has, site }: Words, { query }: Route, key: string, doc: D
   return [{ key: 'doc', label, icon: documentIcon(key), href: linkTo(key), beside, turns: true }]
 }
 
-function helpSteps(words: Words, { path }: Route): Step[] {
+function helpSteps(words: Words, { path }: Route, wayTo: WayTo): Step[] {
   const help = { key: 'help', label: words.t('nav.help'), icon: 'help' }
-  const beside = helpOf(words.site).map(placeOption(words))
-  const here = beside.find(place => isHere(place.value, path))
-  return here ? [help, { key: 'page', label: here.label, icon: here.icon ?? 'file', href: here.value, beside }] : [help]
+  const places = helpOf(words.site)
+  const beside = places.map(placeOption(words, wayTo))
+  const at = places.findIndex(place => isHere(place.href, path))
+  const [place, here] = [places[at], beside[at]]
+  return place && here ? [help, { key: 'page', label: here.label, icon: place.icon, href: here.value, beside }] : [help]
 }
 
 /** The steps to the page; none on the first page, nor where the address leads nowhere. */
 function useSteps(words: Words, route: Route): Step[] {
+  const wayTo = useWayTo()
   const [, name = '', id = ''] = route.path.split('/')
   const isRun = name === 'runs' && Boolean(id)
   const isGrowth = name === 'growth' && words.site.activity
@@ -182,9 +187,9 @@ function useSteps(words: Words, route: Route): Step[] {
   const doc = name === 'docs' ? use(askDoc(id, words.lang)) : null
   const home = { key: '/', label: words.t('nav.home'), icon: 'home', href: '/' }
   if (!name) return []
-  if (name === 'docs') return [home, ...helpSteps(words, route), ...docSteps(words, route, id, doc)]
-  const tab = tabStep(words, route.path)
-  if (!tab.length) return isHelp(words, route.path) ? [home, ...helpSteps(words, route)] : []
+  if (name === 'docs') return [home, ...helpSteps(words, route, wayTo), ...docSteps(words, route, id, doc)]
+  const tab = tabStep(words, route.path, wayTo)
+  if (!tab.length) return isHelp(words, route.path) ? [home, ...helpSteps(words, route, wayTo)] : []
   if (name === 'learner') return [home, ...tab, ...learnerSteps(route, modules)]
   if (growth) return [home, ...tab, ...growthSteps(route, modules, growth)]
   if (news)
@@ -291,9 +296,10 @@ function Steps() {
 function PlainSteps() {
   const words = useWords()
   const route = useRoute()
-  const tab = tabStep(words, route.path)
+  const wayTo = useWayTo()
+  const tab = tabStep(words, route.path, wayTo)
   const home = { key: '/', label: words.t('nav.home'), icon: 'home', href: '/' }
-  return <Row steps={[home, ...(tab.length ? tab : helpSteps(words, route))]} />
+  return <Row steps={[home, ...(tab.length ? tab : helpSteps(words, route, wayTo))]} />
 }
 
 export function Trail() {

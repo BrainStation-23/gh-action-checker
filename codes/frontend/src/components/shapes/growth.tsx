@@ -1,4 +1,4 @@
-import { Bars, Choose, Named, Title } from '@/components/shapes/parts'
+import { Bars, Choose, Named, PageHead, Title } from '@/components/shapes/parts'
 import { Bone, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
 
 const KINDS: readonly Size[] = [[4, 7], [5, 4], [8, 5], [4, 3], 5]
@@ -38,7 +38,7 @@ export const GrowthStage = () => (
     <header>
       <Bone className="ava lg" />
       <div>
-        <Say as="h1" size={16} />
+        <Say as="h2" size={16} />
         <Say as="p" size={[30, 30]} />
       </div>
       <div className="grow-tools">
@@ -127,6 +127,7 @@ export const GrowthStage = () => (
 
 export const Growth = () => (
   <main className="wrap growth">
+    <PageHead title={[7, 6]} lede={[60, 54]} />
     <GrowthStage />
     <section className="grow-checks">
       <header>

@@ -110,7 +110,12 @@ function ShapeCard({ module, open }: ChartProps) {
   const shares = marks?.map(mark => mark.share)
   const one = learner && shares && { key: 'picked', label: nameParts(learner.name).name, hue: 'var(--chart-1)', shares, text: says }
   return (
-    <Panel icon="map" title={t('chart.shape')} note={learner ? t('chart.shape.with', { name: learner.name }) : t('chart.shape.text')}>
+    <Panel
+      hint="shape"
+      icon="map"
+      title={t('chart.shape')}
+      note={learner ? t('chart.shape.with', { name: learner.name }) : t('chart.shape.text')}
+    >
       <Radar
         label={items.map((item, at) => `${item.title} ${text(group[at] ?? 0)}`).join(', ')}
         axes={items.map(item => ({ key: item.key, label: item.title, says: item.title }))}

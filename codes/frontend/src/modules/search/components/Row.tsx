@@ -14,9 +14,11 @@ interface RowProps {
   active: boolean
   onReach: () => void
   onPick: () => void
+  /** for what was opened before: takes it off the list */
+  onForget: (() => void) | undefined
 }
-export function Row({ entry, id, query, active, onReach, onPick }: RowProps) {
-  const { num } = useWords()
+export function Row({ entry, id, query, active, onReach, onPick, onForget }: RowProps) {
+  const { t, num } = useWords()
   const inside: ReactNode = (
     <>
       {entry.face ? (
@@ -44,7 +46,7 @@ export function Row({ entry, id, query, active, onReach, onPick }: RowProps) {
     onPointerMove: active ? undefined : onReach,
     onClick: onPick,
   }
-  return entry.href ? (
+  const row = entry.href ? (
     <Link href={entry.href} {...shared}>
       {inside}
     </Link>
@@ -52,5 +54,20 @@ export function Row({ entry, id, query, active, onReach, onPick }: RowProps) {
     <button type="button" {...shared}>
       {inside}
     </button>
+  )
+  if (!onForget) return row
+  return (
+    <div className="opened" role="presentation">
+      {row}
+      <button
+        type="button"
+        className="forget"
+        aria-label={t('seek.recent.forget', { name: entry.title })}
+        data-testid={`search-forget-${entry.key}`}
+        onClick={onForget}
+      >
+        <Icon name="close" />
+      </button>
+    </div>
   )
 }

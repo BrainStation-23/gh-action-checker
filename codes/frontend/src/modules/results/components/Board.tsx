@@ -1,19 +1,21 @@
 // The table of learners.
-import { Fragment, ViewTransition, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { isJoined } from '@/lib/joined'
-import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectShort, toneOf, toneOfBand, levelsOf } from '@/lib/results'
+import { Fragment, ViewTransition, use, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { ask } from '@/lib/api'
+import { elsewhere, isJoined } from '@/lib/joined'
+import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectName, toneOf, toneOfBand, levelsOf } from '@/lib/results'
 import { callout } from '@/lib/callout'
 import { PAGE_ICON } from '@/lib/enums'
-import { homeOf } from '@/lib/host'
-import { go, Link } from '@/lib/router'
+import { go, Link, withQuery } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 import { Avatar } from '@/components/ui/avatar'
 import { Band } from '@/components/ui/band'
+import { WorkTags } from '@/components/ui/work-tags'
 import { Button } from '@/components/ui/button'
 import { Empty, Meter } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import { Logos } from '@/components/ui/logos'
+import { RepoLink } from '@/components/ui/repo-link'
 import { Rolling } from '@/components/ui/rolling'
 import { Segments } from '@/components/ui/segments'
 import { cardOf } from '@/modules/results/lib/card'
@@ -25,15 +27,29 @@ const LOGOS = 8
 /** So few columns of marks share the room they have. */
 const FEW = 4
 
+/** Where all modules are one, a tile is a whole result: the project and the branch it is for. */
+function useWork(module: Module, learner: Learner, key: string) {
+  const words = useWords()
+  const { t, lang } = words
+  const { modules } = use(ask('results', lang))
+  const turn = isJoined(module) ? elsewhere(modules, learner).find(one => one.module.key === key) : undefined
+  if (!turn) return []
+  return [
+    { label: t('place.project'), value: projectName(words, turn.module, turn.learner.project) },
+    { label: t('place.branch'), value: turn.learner.branch },
+  ].filter(row => row.value)
+}
+
 function Tile({ module, learner, item }: { module: Module; learner: Learner; item: Item }) {
   const words = useWords()
   const mark = markOf(module, learner, item.key)
-  const card = cardOf(module, item, mark, words)
+  const card = { ...cardOf(module, item, mark, words), rows: useWork(module, learner, item.key) }
   const says = [`${card.title}: ${card.note}`, card.value].filter(Boolean).join(', ')
   return (
     <span className={`tile ${mark.status}`} {...callout(card)}>
       <Icon name={`s-${mark.status}`} />
       {mark.earned > 0 && mark.earned < mark.marks && <b aria-hidden="true">{words.num(mark.earned)}</b>}
+      {mark.status !== 'na' && <i className="level" style={{ '--v': mark.marks ? mark.earned / mark.marks : 0 }} />}
       <small aria-hidden="true">{item.title.replace(/([a-z])(?=[A-Z])/g, '$1\u200b')}</small>
       <span className="sr">{says}</span>
     </span>
@@ -45,12 +61,14 @@ interface RowProps {
   learner: Learner
   open: boolean
   picked: boolean
+  /** the same list with only this project or branch in it */
+  onlyWith: (filter: Record<string, string>) => string
   onOpen: (id: string) => void
   onPick: (ids: string[], on: boolean) => void
 }
 
-function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
-  const { t, num, site } = useWords()
+function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowProps) {
+  const { t, num } = useWords()
   const { name, code } = nameParts(learner.name)
   const visit = (event: MouseEvent) => {
     if ((event.target instanceof Element && event.target.closest('a, button, label, input')) || String(getSelection())) return
@@ -81,7 +99,16 @@ function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
             <Link href={pageOf(learner)} data-row-link data-testid={`results-open-${learner.id}`}>
               {name}
             </Link>
-            <small>{[code, learner.level, projectShort(module, learner.project)].filter(Boolean).join(' · ')}</small>
+            {isJoined(module) ? (
+              <span className="work-tags">
+                <small>{[code, learner.project].filter(Boolean).join(' · ')}</small>
+                <RepoLink learner={learner} from="results" bare />
+              </span>
+            ) : (
+              <WorkTags learner={learner} from="results" linkTo={onlyWith} repo>
+                {(code || learner.level) && <small>{[code, learner.level].filter(Boolean).join(' · ')}</small>}
+              </WorkTags>
+            )}
             <Logos learner={learner} most={LOGOS} />
           </div>
         </div>
@@ -122,15 +149,6 @@ function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
             onOpen(learner.id)
           }}
         />
-        <Link
-          className="btn quiet square"
-          href={homeOf(site.host, learner)}
-          aria-label={t('repo.of', { name })}
-          data-tip={learner.repo}
-          data-testid={`results-repo-${learner.id}`}
-        >
-          <Icon name="fork" />
-        </Link>
       </td>
     </tr>
   )
@@ -255,6 +273,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                       learner={learner}
                       open={view.open === learner.id}
                       picked={picks.has(learner.id)}
+                      onlyWith={filter => withQuery('/results', view.query, filter)}
                       onOpen={onOpen}
                       onPick={onPick}
                     />

@@ -1,6 +1,6 @@
 // The loading shapes of what opens inside a page: a tab of a learner, a file, an opened run.
 import type { ReactNode } from 'react'
-import { MarksShape } from '@/components/shapes/learner'
+import { MarksShape } from '@/components/shapes/marks'
 import { Bars, Choose, Facts, Lines, Named, Title, Track } from '@/components/shapes/parts'
 import { RunRowsShape } from '@/components/shapes/work'
 import { Bone, Ink, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
@@ -76,6 +76,23 @@ const WaysShape = () => (
   </div>
 )
 
+/** What the repo is and what it is written in. `alone`: the files under it are there already. */
+export const AboutShape = ({ alone = false }: { alone?: boolean }) => (
+  <div className={`about ${alone ? 'bones' : ''}`} inert={alone}>
+    <Say as="p" size={53} />
+    <Bone className="langs" width="100%" />
+    <ul>
+      {times(4, at => (
+        <li key={at}>
+          <Named size={13} />
+        </li>
+      ))}
+    </ul>
+    <Say as="p" size={44} />
+    {alone && <Ink />}
+  </div>
+)
+
 const DeskShape = () => (
   <div className="desk">
     <header>
@@ -104,18 +121,7 @@ const DeskShape = () => (
       </div>
     </aside>
     <div className="desk-main">
-      <div className="about">
-        <Say as="p" size={53} />
-        <Bone className="langs" width="100%" />
-        <ul>
-          {times(4, at => (
-            <li key={at}>
-              <Named size={13} />
-            </li>
-          ))}
-        </ul>
-        <Say as="p" size={44} />
-      </div>
+      <AboutShape />
       <div className="listing" data-told="">
         <p className="listing-head">
           <Say size={4} />

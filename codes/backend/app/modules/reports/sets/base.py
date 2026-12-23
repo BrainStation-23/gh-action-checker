@@ -8,9 +8,9 @@ from typing import Final
 from app.contracts import Json
 from app.enums import ModelSource, Strength, ToolKind
 from app.modules.reports.columns import Facts, Labels, Row, choice, number, text
-
-YES: Final = "yes"
-NO: Final = "no"
+from app.modules.reports.files.sheet import NO, YES
+from app.support.projects import project_name
+from app.support.say import Say
 
 
 def yes(value: object) -> str:
@@ -79,11 +79,12 @@ def models_of(repo: Json) -> list[str]:
 
 
 def about_learners(facts: Facts) -> dict[str, Row]:
-    """What a report can be narrowed by whatever its rows are: the learner's project, stack, tools and outcome. Every
-    module has a project-1, so a project is told with its module."""
+    """What a report can be narrowed by whatever its rows are: the learner's project, branch, stack, tools and outcome.
+    Every module has a project-1, so a project is told with its module."""
     return {
         learner["id"]: {
             "project": f"{module['key']}/{learner['project']}",
+            "checked": learner.get("branch") or None,
             "stack": list(dict.fromkeys([*(one["stack"] for one in learner["stacks"]), *(one["key"] for one in facts.built.get(learner["id"], []))])),
             "assistant": tools_of(repo, facts.tools, ToolKind.ASSISTANT),
             "method": tools_of(repo, facts.tools, ToolKind.METHOD),
@@ -96,10 +97,11 @@ def about_learners(facts: Facts) -> dict[str, Row]:
 
 
 def about_labels(facts: Facts) -> dict[str, Labels]:
+    say = Say(facts.words, facts.lang)
     return {
         **who(facts),
         **yes_no(facts, "passed"),
-        "project": {f"{module['key']}/{key}": title for module in facts.modules for key, title in module["projects"].items()},
+        "project": {f"{module['key']}/{key}": project_name(say, module, key) for module in facts.modules for key in module["projects"]},
         "band": {band["title"]: band["title"] for module in facts.modules for band in module["scoring"]["bands"]},
         "stack": stack_names(facts),
         "assistant": tool_names(facts),
@@ -110,4 +112,4 @@ def about_labels(facts: Facts) -> dict[str, Labels]:
 WHO: Final = (choice("learner"), choice("module", shown=False))
 REPO: Final = text("repo", shown=False)
 CHANGED: Final = (number("added"), number("removed"))
-ABOUT: Final = tuple(choice(key, shown=False) for key in ("project", "stack", "assistant", "method", "model", "band", "passed"))
+ABOUT: Final = tuple(choice(key, shown=False) for key in ("project", "checked", "stack", "assistant", "method", "model", "band", "passed"))

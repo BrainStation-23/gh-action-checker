@@ -134,6 +134,7 @@ class PersonTest(unittest.TestCase):
     def test_a_repos_name_is_not_part_of_a_persons(self) -> None:
         self.assertEqual(person("অনন্যা রায় (L-1) Shop App", "acme/shop-app"), "অনন্যা রায় (L-1)")
         self.assertEqual(person("Babul (L-2)", "acme/shop"), "Babul (L-2)")
+        self.assertEqual(person("Babul (L-2) old-shop", "acme/new-crm"), "Babul (L-2)")
         self.assertEqual(person("Chitra (L-3) Roy", "acme/shop"), "Chitra (L-3) Roy")
 
 

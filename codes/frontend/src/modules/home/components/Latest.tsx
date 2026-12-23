@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { guarded } from '@/components/ui/safe'
+import { ProjectTag } from '@/components/ui/work-tags'
 import { ask } from '@/lib/api'
 import type { Learner, Module } from '@/lib/dto'
 import { COMMIT_HUE, COMMIT_ICON } from '@/lib/enums'
@@ -67,6 +68,7 @@ export function Pushes({ learners }: { learners: readonly Learner[] }) {
               <span>
                 <b>{nameParts(learner.name).name}</b>
                 <small>
+                  <ProjectTag learner={learner} />
                   <span className="chip" style={{ '--b': COMMIT_HUE[kind] }}>
                     <Icon name={COMMIT_ICON[kind]} />
                     {t(`act.kind.${kind}`)}

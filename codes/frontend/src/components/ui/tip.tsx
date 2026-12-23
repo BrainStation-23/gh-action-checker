@@ -66,7 +66,11 @@ function useSpot() {
       }
       window.clearTimeout(timer)
       timer = 0
-      if (mark === current) return
+      if (mark === current) {
+        /* a second tap on the same mark closes it */
+        if (event instanceof PointerEvent && event.pointerType === 'touch') hide()
+        return
+      }
       current = mark
       const card = calloutOf(mark) ?? { title: mark.textContent.trim() }
       const hue = card.hue ?? (card.tone ? '' : mark.style.getPropertyValue('--b'))
@@ -89,8 +93,17 @@ function useSpot() {
         if (current) placer.current?.(pointOf(event))
       })
     }
-    const press = (event: Event) => {
-      if (event.target instanceof Element && event.target.closest('a, button')) hide()
+    const press = (event: MouseEvent) => {
+      const button = event.target instanceof Element ? event.target.closest<HTMLElement>('a, button') : null
+      if (!button) return
+      if (!('stays' in button.dataset)) hide()
+      /* a click of the keyboard, which has no count, closes an explanation and opens it again */
+      else if (!event.detail && current) hide()
+      else if (!event.detail) show(event)
+    }
+    /* a finger that lifts has not gone elsewhere: the callout stays until the next tap or a scroll */
+    const leave = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') hide()
     }
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') hide()
@@ -103,7 +116,7 @@ function useSpot() {
     document.addEventListener('focusout', hide, options)
     document.addEventListener('click', press, options)
     document.addEventListener('keydown', key, options)
-    document.documentElement.addEventListener('pointerleave', hide, options)
+    document.documentElement.addEventListener('pointerleave', leave, options)
     window.addEventListener('scroll', hide, { ...options, capture: true })
     return () => {
       stop.abort()

@@ -10,6 +10,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { calm } from '@/lib/dom'
 import { warm } from '@/lib/warmth'
+import { Hint } from '@/components/charts/Hint'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { Dots, type Lane } from '@/modules/results/components/Dots'
@@ -100,7 +101,12 @@ function plan(module: Module, width: number) {
   const small = width < 620
   const weights = sources.map(source => sum(source.learners.map(learner => learner.total)))
   const lightest = GAP * (sources.length - 1) + (sum(weights) / Math.min(...weights)) * (FACE - GAP)
-  const height = Math.max(small ? 440 : 400, sources.length * (small ? 46 : 44), items.length * 43, Math.min(lightest, sources.length * MOST_TALL))
+  const height = Math.max(
+    small ? 440 : 400,
+    sources.length * (small ? 46 : 44),
+    items.length * 43,
+    Math.min(lightest, sources.length * MOST_TALL),
+  )
   const [before, after] = small ? [84, 58] : [Math.min(256, Math.max(176, width * 0.22)), 124]
   const x = [before, Math.round(before + (width - before - after) * 0.44), width - after] as const
   const pieces = sources.flatMap((source, row) =>
@@ -220,6 +226,7 @@ export const MarkFlow = memo(function MarkFlow({ module, open, onOpen }: { modul
               <Icon name="route" />
             </span>
             {t('flow.title')}
+            <Hint name="flow" title={t('flow.title')} />
           </h2>
           <p>{t(isJoined(module) ? 'flow.text.all' : 'flow.text')}</p>
         </div>

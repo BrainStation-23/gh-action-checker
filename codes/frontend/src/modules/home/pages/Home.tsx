@@ -17,6 +17,7 @@ import { useModule } from '@/lib/module'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Blockers, Pushes } from '@/modules/home/components/Latest'
+import { Orb } from '@/modules/home/components/Orb'
 import { Places } from '@/modules/home/components/Places'
 
 /** What is checked and what each check is worth: the rules, and nobody's marks. */
@@ -72,7 +73,7 @@ interface HeroProps {
   onModule: (key: string) => void
 }
 function Hero({ modules, module, onModule }: HeroProps) {
-  const { t, ago, site } = useWords()
+  const { t } = useWords()
   return (
     <section className="hero">
       <div className="hero-says">
@@ -94,10 +95,7 @@ function Hero({ modules, module, onModule }: HeroProps) {
             <span>{t('nav.route')}</span>
           </Link>
         </nav>
-        <p className="hero-when">
-          <Icon name="clock" />
-          {t('home.checked', { ago: ago(site.updated) })}
-        </p>
+        <Orb />
       </div>
       <div className="hero-ring">
         <ModulePick modules={modules} value={module.key} onPick={onModule} testid="home-module" />

@@ -1,83 +1,403 @@
 /* Days and times to choose from: months, the two dials of a clock, and the panes they sit in. */
-.menu-box.range-box { --whole: 1; flex-direction: row; width: max-content; max-width: min(840px, calc(100vw - 32px)); padding: 10px; }
-.range-box { background: var(--panel); }
-.range-box .quick { flex: none; width: 148px; max-height: none; padding-right: 10px; border-right: 1px solid var(--line); }
-.range-box .quick li { min-height: 0; padding: 0; }
-.quick button { width: 100%; min-height: 36px; padding: 0 12px; border-radius: var(--round-row); text-align: left; }
-.quick button:hover { background: var(--sunk); }
-.quick button:active { scale: 0.98; }
-.range-box .pane { flex: none; padding-left: 14px; }
-.range-box .ends { display: flex; flex-wrap: wrap; gap: 8px; }
-.months { display: grid; grid-template-columns: auto auto auto auto; align-items: start; gap: 0 6px; margin-top: 12px; }
-.month { border-collapse: separate; border-spacing: 0 2px; }
-.month caption { height: 38px; font-weight: var(--weight-title); line-height: 38px; }
-.month th { height: 28px; color: var(--ink-3); font-size: var(--text-1); font-weight: var(--weight-label); }
-.month td { width: 38px; height: 38px; padding: 0; }
-.month td[data-in] { background: var(--accent-soft); }
-.month td[data-first] { border-radius: 999px 0 0 999px; }
-.month td[data-last] { border-radius: 0 999px 999px 0; }
-.month td[data-first][data-last] { border-radius: 999px; }
-.month button { position: relative; width: 38px; height: 38px; border-radius: 50%; font-variant-numeric: tabular-nums; transition: background-color 120ms; }
-.month button:hover { background: color-mix(in oklab, var(--ink) 9%, transparent); }
-.month button:active { scale: 0.94; }
-.month button[aria-current] { color: var(--accent); font-weight: var(--weight-title); }
-.month button[aria-pressed="true"] { background: var(--peach); color: var(--on-peach); font-weight: var(--weight-title); }
-.month button::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: calc(4px + 4px * var(--level, 0)); height: 3px; translate: -50% 0; border-radius: var(--round-dot); background: var(--chart-1); }
-.month button[data-level="0"]::after { display: none; }
-.month button[data-level="2"] { --level: 1; }
-.month button[data-level="3"] { --level: 2; }
-.month button[data-level="4"] { --level: 3; }
-.month button[aria-pressed="true"]::after { background: currentColor; }
-.range-box footer { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--ink-3); font-size: var(--text-2); }
-.range-box footer p { flex: 1; }
-@media (max-width: 880px) {
-  .months:not(.one) { position: relative; display: block; }
-  .months:not(.one) .month:first-of-type { display: none; }
-  .months:not(.one) > .btn { position: absolute; top: 0; left: 0; }
-  .months:not(.one) > .btn:last-child { right: 0; left: auto; }
-  .months:not(.one) .month { width: 100%; }
-  .months:not(.one) .month td { width: auto; text-align: center; }
-  .months:not(.one) .month td[data-in] button { margin-inline: auto; }
-  .menu-box.range-box { flex-direction: column; }
-  .range-box .pane { min-width: 0; }
-  .range-box .quick { display: flex; width: auto; padding: 0 0 10px; border: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
-  .quick button { width: auto; white-space: nowrap; }
-  .range-box .pane { flex: auto; padding: 12px 0 0; }
+.menu-box.range-box {
+  --whole: 1;
+  flex-direction: row;
+  width: max-content;
+  max-width: min(840px, calc(100vw - 32px));
+  padding: 10px;
 }
-.end { display: flex; flex: 1 1 220px; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 6px 4px 14px; border: 1px solid var(--line-2); border-radius: var(--round-row); transition: border-color 160ms; }
-.end[data-next] { border-color: var(--accent); }
-.end p { color: var(--ink-3); font-size: var(--text-2); }
-.end p b { display: block; color: var(--ink); font-size: var(--text-4); font-weight: var(--weight-title); }
-.months.one { grid-template-columns: auto auto auto; margin-top: 0; }
+.range-box {
+  background: var(--panel);
+}
+.range-box .quick {
+  flex: none;
+  width: 148px;
+  max-height: none;
+  padding-right: 10px;
+  border-right: 1px solid var(--line);
+}
+.range-box .quick li {
+  min-height: 0;
+  padding: 0;
+}
+.quick button {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--round-row);
+  text-align: left;
+}
+.quick button:hover {
+  background: var(--sunk);
+}
+.quick button:active {
+  scale: 0.98;
+}
+.range-box .pane {
+  flex: none;
+  padding-left: 14px;
+}
+.range-box .ends {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.months {
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  align-items: start;
+  gap: 0 6px;
+  margin-top: 12px;
+}
+.month {
+  border-collapse: separate;
+  border-spacing: 0 2px;
+}
+.month caption {
+  height: 38px;
+  font-weight: var(--weight-title);
+  line-height: 38px;
+}
+.month th {
+  height: 28px;
+  color: var(--ink-3);
+  font-size: var(--text-1);
+  font-weight: var(--weight-label);
+}
+.month td {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.month td[data-in] {
+  background: var(--accent-soft);
+}
+.month td[data-first] {
+  border-radius: 999px 0 0 999px;
+}
+.month td[data-last] {
+  border-radius: 0 999px 999px 0;
+}
+.month td[data-first][data-last] {
+  border-radius: 999px;
+}
+.month button {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms;
+}
+.month button:hover {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+}
+.month button:active {
+  scale: 0.94;
+}
+.month button[aria-current] {
+  color: var(--accent);
+  font-weight: var(--weight-title);
+}
+.month button[aria-pressed='true'] {
+  background: var(--peach);
+  color: var(--on-peach);
+  font-weight: var(--weight-title);
+}
+.month button::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  width: calc(4px + 4px * var(--level, 0));
+  height: 3px;
+  translate: -50% 0;
+  border-radius: var(--round-dot);
+  background: var(--chart-1);
+}
+.month button[data-level='0']::after {
+  display: none;
+}
+.month button[data-level='2'] {
+  --level: 1;
+}
+.month button[data-level='3'] {
+  --level: 2;
+}
+.month button[data-level='4'] {
+  --level: 3;
+}
+.month button[aria-pressed='true']::after {
+  background: currentColor;
+}
+.range-box footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.range-box footer p {
+  flex: 1;
+}
+@media (max-width: 880px) {
+  .months:not(.one) {
+    position: relative;
+    display: block;
+  }
+  .months:not(.one) .month:first-of-type {
+    display: none;
+  }
+  .months:not(.one) > .btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .months:not(.one) > .btn:last-child {
+    right: 0;
+    left: auto;
+  }
+  .months:not(.one) .month {
+    width: 100%;
+  }
+  .months:not(.one) .month td {
+    width: auto;
+    text-align: center;
+  }
+  .months:not(.one) .month td[data-in] button {
+    margin-inline: auto;
+  }
+  .menu-box.range-box {
+    flex-direction: column;
+  }
+  .range-box .pane {
+    min-width: 0;
+  }
+  .range-box .quick {
+    display: flex;
+    width: auto;
+    padding: 0 0 10px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .quick button {
+    width: auto;
+    white-space: nowrap;
+  }
+  .range-box .pane {
+    flex: auto;
+    padding: 12px 0 0;
+  }
+}
+.day-end {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 6px 4px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--round-row);
+  transition: border-color 160ms;
+}
+.day-end[data-next] {
+  border-color: var(--accent);
+}
+.day-end p {
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.day-end p b {
+  display: block;
+  color: var(--ink);
+  font-size: var(--text-4);
+  font-weight: var(--weight-title);
+}
+.months.one {
+  grid-template-columns: auto auto auto;
+  margin-top: 0;
+}
 
 /* two dials behind one pane of glass: the number in the middle is the time */
-.clock { --rows: 5; position: relative; display: inline-grid; grid-template-columns: 46px 8px 46px; align-items: center; height: calc(var(--rows) * 30px); font-variant-numeric: tabular-nums; }
-.end .clock { --rows: 3; }
-.clock::before { content: ""; position: absolute; inset: calc(50% - 17px) 0; border-radius: 11px; background: color-mix(in oklab, var(--accent) 12%, transparent); pointer-events: none; }
-.clock > i { z-index: 1; color: var(--ink); font-style: normal; font-weight: var(--weight-title); text-align: center; }
-.clock[data-off] { opacity: 0.4; pointer-events: none; }
-.dial { position: relative; height: 100%; padding-block: calc((var(--rows) - 1) * 15px); border-radius: 11px; overflow-y: scroll; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; cursor: ns-resize; -webkit-mask: linear-gradient(transparent, #000 38%, #000 62%, transparent); mask: linear-gradient(transparent, #000 38%, #000 62%, transparent); }
-.dial::-webkit-scrollbar { display: none; }
-.dial span { display: grid; place-items: center; height: 30px; color: var(--ink-3); scroll-snap-align: center; transition: color 140ms, scale 180ms var(--spring); }
-.dial [data-on] { color: var(--ink); font-weight: var(--weight-title); scale: 1.12; }
-.dial:focus-visible { outline: 0; }
-.dial:focus-visible [data-on] { color: var(--accent); }
+.clock {
+  --rows: 5;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 46px 8px 46px;
+  align-items: center;
+  height: calc(var(--rows) * 30px);
+  font-variant-numeric: tabular-nums;
+}
+.day-end .clock {
+  --rows: 3;
+}
+.clock::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 17px) 0;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  pointer-events: none;
+}
+.clock > i {
+  z-index: 1;
+  color: var(--ink);
+  font-style: normal;
+  font-weight: var(--weight-title);
+  text-align: center;
+}
+.clock[data-off] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.dial {
+  position: relative;
+  height: 100%;
+  padding-block: calc((var(--rows) - 1) * 15px);
+  border-radius: 11px;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  cursor: ns-resize;
+  -webkit-mask: linear-gradient(transparent, #000 38%, #000 62%, transparent);
+  mask: linear-gradient(transparent, #000 38%, #000 62%, transparent);
+}
+.dial::-webkit-scrollbar {
+  display: none;
+}
+.dial span {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  color: var(--ink-3);
+  scroll-snap-align: center;
+  transition:
+    color 140ms,
+    scale 180ms var(--spring);
+}
+.dial [data-on] {
+  color: var(--ink);
+  font-weight: var(--weight-title);
+  scale: 1.12;
+}
+.dial:focus-visible {
+  outline: 0;
+}
+.dial:focus-visible [data-on] {
+  color: var(--accent);
+}
 @supports (animation-timeline: view()) {
-  .dial span { animation: roll linear both; animation-timeline: view(block); }
-  @keyframes roll { from { transform: perspective(170px) rotateX(-62deg); opacity: 0.2; } 50% { transform: none; opacity: 1; } to { transform: perspective(170px) rotateX(62deg); opacity: 0.2; } }
+  .dial span {
+    animation: roll linear both;
+    animation-timeline: view(block);
+  }
+  @keyframes roll {
+    from {
+      transform: perspective(170px) rotateX(-62deg);
+      opacity: 0.2;
+    }
+    50% {
+      transform: none;
+      opacity: 1;
+    }
+    to {
+      transform: perspective(170px) rotateX(62deg);
+      opacity: 0.2;
+    }
+  }
 }
 
-.menu-box.moment-box { --whole: 1; width: max-content; max-width: calc(100vw - 16px); padding: 14px; }
-.moment-box { background: color-mix(in oklab, var(--panel) 92%, transparent); }
-.ahead { display: flex; flex: none; flex-wrap: wrap; gap: 6px; max-height: none !important; margin-bottom: 8px; }
-.menu-box .ahead li { min-height: 0; padding: 0; }
-.ahead button { min-height: 32px; padding: 0 13px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 6%, transparent); font-size: var(--text-2); font-weight: var(--weight-label); transition: background-color 140ms, scale 100ms ease-out; }
-.ahead button:hover { background: color-mix(in oklab, var(--ink) 11%, transparent); }
-.ahead button:active { scale: 0.96; }
-.ahead button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-.when { display: flex; align-items: center; gap: 18px; }
-.moment-box footer { display: flex; align-items: center; gap: 6px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: var(--text-3); }
-.moment-box footer p { flex: 1; margin-right: 8px; }
-.moment-box .months > .btn { min-height: 38px; width: 34px; padding: 0; }
-@media (max-width: 480px) { .menu-box.moment-box { padding: 10px; } .when { flex-direction: column; gap: 4px; } .clock { --rows: 3; } .months.one { grid-template-columns: 34px auto 34px; } .month td, .month button { width: 34px; height: 36px; } }
-@media (prefers-reduced-motion: reduce) { .dial span { animation: none !important; } }
+.menu-box.moment-box {
+  --whole: 1;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 14px;
+}
+.moment-box {
+  background: color-mix(in oklab, var(--panel) 92%, transparent);
+}
+.ahead {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: none !important;
+  margin-bottom: 8px;
+}
+.menu-box .ahead li {
+  min-height: 0;
+  padding: 0;
+}
+.ahead button {
+  min-height: 32px;
+  padding: 0 13px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  font-size: var(--text-2);
+  font-weight: var(--weight-label);
+  transition:
+    background-color 140ms,
+    scale 100ms ease-out;
+}
+.ahead button:hover {
+  background: color-mix(in oklab, var(--ink) 11%, transparent);
+}
+.ahead button:active {
+  scale: 0.96;
+}
+.ahead button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.when {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.moment-box footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-3);
+}
+.moment-box footer p {
+  flex: 1;
+  margin-right: 8px;
+}
+.moment-box .months > .btn {
+  min-height: 38px;
+  width: 34px;
+  padding: 0;
+}
+@media (max-width: 480px) {
+  .menu-box.moment-box {
+    padding: 10px;
+  }
+  .when {
+    flex-direction: column;
+    gap: 4px;
+  }
+  .clock {
+    --rows: 3;
+  }
+  .months.one {
+    grid-template-columns: 34px auto 34px;
+  }
+  .month td,
+  .month button {
+    width: 34px;
+    height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial span {
+    animation: none !important;
+  }
+}

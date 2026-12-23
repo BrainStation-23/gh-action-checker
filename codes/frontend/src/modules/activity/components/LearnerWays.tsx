@@ -47,7 +47,7 @@ export function LearnerWays({ activity, repo, href }: WaysProps) {
   const { found, missed } = waysOf(activity, repo)
   const { branch } = repo.place
   return (
-    <Panel wide icon="search" title={t('ai.ways.this')} note={t('ai.ways.this.text')}>
+    <Panel wide hint="ways-one" icon="search" title={t('ai.ways.this')} note={t('ai.ways.this.text')}>
       <div className="verdict">
         {repo.surest && <StrengthMark strength={repo.surest} />}
         <Conclusion activity={activity} repo={repo} />

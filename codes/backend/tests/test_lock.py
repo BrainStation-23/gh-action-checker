@@ -353,10 +353,10 @@ class JobTest(LockTest):
         self.write(f"lock: {DAY}")
         self.assertIn("--before=2026-03-10T23:59:59+06:00", self.secret_scan())
         self.write()
-        self.assertNotIn("--log-opts", self.secret_scan())
+        self.assertNotIn("--before", self.secret_scan())
 
     def secret_scan(self) -> str:
-        return scan_tools._security_commands(self.entry(), self.root)["gitleaks"][0]
+        return scan_tools._security_commands(self.entry(), self.root, self.root)["gitleaks"][0]
 
     def test_it_writes_nothing_without_a_commit_in_time(self) -> None:
         self.repo.commit("2026-03-12T09:00:00+06:00")

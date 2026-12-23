@@ -5,7 +5,9 @@ import type { RunResult } from '@/lib/enums.generated'
 import { moduleKeyOf } from '@/lib/results'
 import { CHECKER } from '@/lib/runs'
 import { eventIcon, moduleIcon, workflowIcon } from '@/lib/signs'
-import { isAsked, type Asked } from '@/lib/uses'
+import { branchKey } from '@/lib/branch'
+import { fits, WORK_ICON, workValues, type WorkKind } from '@/lib/uses'
+import type { Range } from '@/components/ui/date-range'
 
 export interface RunItem {
   /** the repo's name on the server: a learner's id, or the checker */
@@ -26,49 +28,76 @@ export function itemsOf(news: News | null, learners: readonly Learner[], own: st
   )
 }
 
-export const FILTERS = ['module', 'repo', 'workflow', 'event', 'branch'] as const
+export const FILTERS = ['module', 'project', 'repo', 'branch', 'workflow', 'event', 'stack', 'uses'] as const
 export type Filter = (typeof FILTERS)[number]
 export const FILTER_ICON: Readonly<Record<Filter, string>> = {
-  module: 'folder',
+  ...WORK_ICON,
+  module: 'layers',
   repo: 'fork',
   workflow: 'diagram',
   event: 'play',
-  branch: 'branch',
 }
-const VALUE: Readonly<Record<Filter, (item: RunItem) => string>> = {
-  /* the checker's own runs are of no module, and stand under its own name */
-  module: item => moduleKeyOf(item.id),
-  repo: item => item.id,
-  workflow: item => item.run.name,
-  event: item => item.run.event,
-  branch: item => item.run.branch,
+/* the checker's own runs belong to no learner: they leave when a project, a stack or a tool is asked for */
+const about = (kind: WorkKind) => (item: RunItem) => (item.learner ? workValues(item.learner, kind) : [])
+const VALUES: Readonly<Record<Filter, (item: RunItem) => string[]>> = {
+  /* they are of no module either, and stand under their own name */
+  module: item => [moduleKeyOf(item.id)],
+  project: about('project'),
+  repo: item => [item.id],
+  branch: item => [branchKey(item.run.branch)],
+  workflow: item => [item.run.name],
+  event: item => [item.run.event],
+  stack: about('stack'),
+  uses: about('uses'),
 }
-export const valueOf = (item: RunItem, filter: Filter): string => VALUE[filter](item)
+export const valuesOf = (item: RunItem, filter: Filter): string[] => VALUES[filter](item)
 const SIGN: Readonly<Partial<Record<Filter, (value: string) => string>>> = { module: moduleIcon, workflow: workflowIcon, event: eventIcon }
 export const signOf = (value: string, filter: Filter): string => SIGN[filter]?.(value) ?? FILTER_ICON[filter]
 
 /** What belongs to one module: only the picked ones' is offered, and another module drops it from the address. */
-export const OF_ONE_MODULE: Readonly<Partial<Record<Filter, null>>> = { repo: null, branch: null }
-export const isInModules = (item: RunItem, picked: readonly string[]) => !picked.length || picked.includes(valueOf(item, 'module'))
+export const OF_ONE_MODULE: Readonly<Partial<Record<Filter, null>>> = { project: null, repo: null, branch: null, stack: null, uses: null }
+/** Takes every filter out of the address. */
+export const ANY_RUN = { result: null, from: null, to: null, module: null, workflow: null, event: null, ...OF_ONE_MODULE }
 
 export interface Wanted {
   result: string
   picked: Readonly<Record<Filter, readonly string[]>>
+  /** the first and the last moment, YYYY-MM-DDTHH:MM; an open end is empty */
+  range: Range
 }
-export function wantedOf(query: URLSearchParams): Wanted {
-  const list = (name: Filter) => (query.get(name) ?? '').split(',').filter(Boolean)
+export function wantedOf(read: (name: string) => string): Wanted {
+  const list = (name: Filter) => read(name).split(',').filter(Boolean)
   return {
-    result: query.get('result') ?? 'all',
-    picked: { module: list('module'), repo: list('repo'), workflow: list('workflow'), event: list('event'), branch: list('branch') },
+    result: read('result') || 'all',
+    picked: {
+      module: list('module'),
+      project: list('project'),
+      repo: list('repo'),
+      branch: list('branch'),
+      workflow: list('workflow'),
+      event: list('event'),
+      stack: list('stack'),
+      uses: list('uses'),
+    },
+    range: { from: read('from'), to: read('to') },
   }
 }
-export const isWanted = (item: RunItem, { result, picked }: Wanted): boolean =>
-  (result === 'all' || item.run.result === result) &&
-  FILTERS.every(filter => !picked[filter].length || picked[filter].includes(valueOf(item, filter)))
 
-/** The checker's own runs belong to no learner, so they leave when a stack or a tool is asked for. */
-export const isMadeWith = ({ learner }: RunItem, asked: Asked): boolean =>
-  learner ? isAsked(learner, asked) : !asked.stack.length && !asked.uses.length
+const MOMENT = 16
+function isPicked(item: RunItem, filter: Filter, picked: readonly string[]): boolean {
+  const has = valuesOf(item, filter)
+  return !picked.length || (filter === 'uses' ? fits(has, picked) : picked.some(value => has.includes(value)))
+}
+/** `but`: the filter whose own choices are being counted. */
+export function isWanted(item: RunItem, { picked, range }: Wanted, but?: Filter): boolean {
+  const moment = item.run.at.slice(0, MOMENT)
+  if ((range.from && moment < range.from) || (range.to && moment > range.to)) return false
+  return FILTERS.every(filter => filter === but || isPicked(item, filter, picked[filter]))
+}
+export const isOf = ({ run }: RunItem, result: string) => result === 'all' || run.result === result
+/** The runs a filter offers its choices from. */
+export const poolOf = (items: readonly RunItem[], filter: Filter, { picked }: Wanted): RunItem[] =>
+  filter in OF_ONE_MODULE ? items.filter(item => isPicked(item, 'module', picked.module)) : [...items]
 
 export const countBy = (items: readonly RunItem[], result: RunResult) => items.filter(item => item.run.result === result).length
 

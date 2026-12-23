@@ -61,7 +61,9 @@ export function Ribbons<From extends string, To extends string>(props: RibbonsPr
         <rect x={last ? right : 0} y={stand.top} width={BAR} height={Math.max(3, stand.size)} rx={BAR / 2} fill={look.hue} />
         <text x={last ? right - 10 : left + 10} y={stand.top + Math.max(3, stand.size) / 2} dy="0.35em" textAnchor={last ? 'end' : 'start'}>
           {look.label}
-          <tspan dx="7"><Counted value={standing.get(name) ?? 0} format={amount} /></tspan>
+          <tspan dx="7">
+            <Counted value={standing.get(name) ?? 0} format={amount} />
+          </tspan>
         </text>
       </g>
     )

@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import threading
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime
 from functools import cache
 from pathlib import Path
@@ -94,6 +95,14 @@ class GitCopy:
         if share.before:
             return {share.branch: every[share.branch]} if share.branch in every else every
         return {name: sha for name, sha in every.items() if name not in share.others} or every
+
+    def narrow(self, branch: str) -> str:
+        """Counts this branch alone from here on and names its last commit. One without the project's folder is counted whole."""
+        every, share = self.branches(), self.share
+        tip = every[branch]
+        folder = "" if share.folder and self._call("cat-file", "-e", f"{tip}:{share.folder}").returncode else share.folder
+        self.share = replace(share, branch=branch, folder=folder, others=tuple(name for name in every if name != branch))
+        return tip
 
     def log(self, *words: str) -> str:
         """The commits that are counted, the newest first. Work that was merged into the module before still counts."""

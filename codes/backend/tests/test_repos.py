@@ -107,6 +107,16 @@ class RepoTest(unittest.TestCase):
         first = self.look(RepoPart.COMMITS, ref="main")["commits"][-1]["sha"]
         self.assertEqual({one["status"] for one in self.look(RepoPart.COMMIT, ref=first)["files"]}, {"added"}, "the first commit has no parent")
 
+    def test_one_branch_is_counted_by_itself(self) -> None:
+        main, idea = (self.look(RepoPart.WORK, ref=name) for name in ("main", "idea"))
+        self.assertEqual((main["state"], main["commits"], main["branches"]), ("ready", 2, 1))
+        self.assertEqual((idea["commits"], idea["last"][:10]), (3, "2026-03-04"))
+        self.assertEqual({key: idea[key] for key in ("commits", "days", "people")}, {key: self.told()[key] for key in ("commits", "days", "people")})
+        self.assertFalse({"grown", "growth", "written_commits", "tech"} & main.keys(), "what other pages ask for is not sent along")
+        for name in ("no-such-branch", "v1", self.sha, ""):
+            with self.subTest(name), self.assertRaises(BadQuestion):
+                self.look(RepoPart.WORK, ref=name)
+
     def test_history_blame_graph_and_search(self) -> None:
         self.assertEqual(len(self.look(RepoPart.COMMITS, ref="idea", path="api/main.py")["commits"]), 2)
         blame = self.look(RepoPart.BLAME, ref="idea", path="api/main.py")

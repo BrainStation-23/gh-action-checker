@@ -151,9 +151,6 @@ export function File({ learner, host, reference, path, size, to, at, href, go }:
           >
             <Icon name="clock" />
           </Link>
-          <Link className="btn quiet square" href={page} aria-label={t('gh.open')} data-tip={t('gh.open')}>
-            <Icon name="out" />
-          </Link>
         </div>
       </header>
       <Loaded asked={asked} repo={learner.repo} wait={<CodeShape count={16} />}>

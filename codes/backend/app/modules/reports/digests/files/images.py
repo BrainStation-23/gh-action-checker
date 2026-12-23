@@ -10,10 +10,10 @@ from math import cos, radians, sin
 from typing import Any, Final
 
 from app.enums import Lang
-from app.modules.reports.digests.files.canvas import OPEN, TURN
-from app.modules.reports.digests.files.paint import Color, color, soft
+from app.modules.reports.draw.canvas import OPEN, TURN
+from app.modules.reports.draw.paint import Color, color, soft
 from app.modules.reports.digests.model import Mark
-from app.modules.reports.files.pdf import FONTS
+from app.modules.reports.draw import FONTS
 
 DOTS: Final = 9
 """Dots for a millimetre, of a picture that is drawn at three times its size and made small again: soft edges."""

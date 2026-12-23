@@ -6,7 +6,7 @@ export type Sizes = readonly number[]
 export type Tally = readonly [part: number, whole: number]
 export type Signs = Readonly<Record<GrowthSign, Tally | null>>
 
-/** A repo with commits, in small: up to sixty moments of its fullest branch. */
+/** A repo with commits, in small: up to sixty moments of the branch that is marked. */
 export interface GrowthRow {
   state: RepoState
   branch: string

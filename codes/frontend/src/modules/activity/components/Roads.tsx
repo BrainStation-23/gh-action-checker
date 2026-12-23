@@ -2,9 +2,11 @@
 import { DotMeter } from '@/components/charts/DotMeter'
 import { Panel } from '@/components/charts/panel'
 import { Avatar } from '@/components/ui/avatar'
+import { WorkTags } from '@/components/ui/work-tags'
 import { callout } from '@/lib/callout'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
+import { useOnlyWith } from '@/lib/scope'
 import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
 import type { Row } from '@/modules/activity/lib/activity'
@@ -35,6 +37,7 @@ function Phase({ part, from, all }: { part: PhasePart; from: number; all: number
 
 export function Roads({ rows }: { rows: readonly Row[] }) {
   const { t, full } = useWords()
+  const onlyWith = useOnlyWith()
   const box = useShuffle<HTMLUListElement>(rows.map(row => row.learner.id).join())
   if (!rows.some(({ repo }) => repo.stages.length || repo.boxes.of)) return null
   return (
@@ -46,10 +49,15 @@ export function Roads({ rows }: { rows: readonly Row[] }) {
           const before = (at: number) => parts.slice(0, at).reduce((sum, part) => sum + part.stages.length, 0)
           return (
             <li key={learner.id} data-row={learner.id}>
-              <Link href={`/learner/${learner.id}?tab=ai`} data-testid={`activity-road-${learner.id}`}>
-                <Avatar name={learner.name} repo={learner.repo} size="sm" />
-                <span>{nameParts(learner.name).name}</span>
-              </Link>
+              <div>
+                <Link href={`/learner/${learner.id}?tab=ai`} data-testid={`activity-road-${learner.id}`}>
+                  <Avatar name={learner.name} repo={learner.repo} size="sm" />
+                  <span>{nameParts(learner.name).name}</span>
+                </Link>
+                <div className="whose-tags">
+                  <WorkTags learner={learner} linkTo={onlyWith} from="activity-roads" repo />
+                </div>
+              </div>
               {road ? (
                 <ol className="phases">
                   {parts.map((part, at) => (

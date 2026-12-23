@@ -3,12 +3,23 @@ import { Avatar } from '@/components/ui/avatar'
 import { ModulePick } from '@/components/ui/module-pick'
 import { NoLearners } from '@/components/ui/no-learners'
 import { PageHead } from '@/components/ui/page-head'
+import { RepoLink } from '@/components/ui/repo-link'
+import { WorkTags } from '@/components/ui/work-tags'
 import type { Module } from '@/lib/dto'
 import { useModule } from '@/lib/module'
-import { nameParts, projectShort } from '@/lib/results'
+import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { digestLink } from '@/modules/reports/lib/digest'
+
+function Named({ name: whole }: { name: string }) {
+  const { name, code } = nameParts(whole)
+  return (
+    <b>
+      {name} {code && <small>{code}</small>}
+    </b>
+  )
+}
 
 export function People({ modules }: { modules: readonly Module[] }) {
   const { t } = useWords()
@@ -26,10 +37,11 @@ export function People({ modules }: { modules: readonly Module[] }) {
                 <Link href={digestLink('student', learner.id)} data-testid={`digest-of-${learner.id}`}>
                   <Avatar name={learner.name} repo={learner.repo} />
                   <span>
-                    {nameParts(learner.name).name}
-                    <small>{projectShort(module, learner.project)}</small>
+                    <Named name={learner.name} />
+                    <WorkTags learner={learner} />
                   </span>
                 </Link>
+                <RepoLink learner={learner} from="digest" bare />
               </li>
             ))}
           </ul>

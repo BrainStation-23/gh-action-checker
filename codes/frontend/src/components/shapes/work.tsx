@@ -7,8 +7,9 @@ export const ActivityCards = () => (
     <section className="stage lead">
       <header>
         <Sign />
-        <Say as="h1" size={[22, 21]} />
+        <Say as="h1" size={[10, 11]} />
         <Say as="p" size={[50, 64]} />
+        <Say as="p" size={[40, 44]} />
       </header>
       <div className="day-wave">
         <Bars count={18} height={176} />

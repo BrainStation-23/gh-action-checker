@@ -7,7 +7,7 @@ from app.enums import DigestName
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.group import group_digest
 from app.modules.reports.digests.model import Digest
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 from app.modules.reports.digests.student import student_digest
 
 

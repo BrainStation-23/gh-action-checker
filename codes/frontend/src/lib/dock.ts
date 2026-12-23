@@ -6,8 +6,9 @@ import { closed } from '@/lib/enums'
 import { DOCK_FIGURE, type DockFigure } from '@/lib/enums.generated'
 import { storeOf } from '@/lib/store'
 
-/** A part of a page: the id it has there, which is also the key of its name (jump.<id>), and its icon. */
-export type PagePart = readonly [id: string, icon: string]
+/** A part of a page: the id it has there, its icon, and its name where that comes from the data. Without one the id is the
+    key of its name (jump.<id>). */
+export type PagePart = readonly [id: string, icon: string, name?: string]
 /** A page with nothing to jump to: no floating bar. */
 export const NO_PARTS: readonly PagePart[] = []
 export interface PageParts {
@@ -53,7 +54,9 @@ export function useAtFoot<Element extends HTMLElement>(): RefObject<Element | nu
   const ref = useRef<Element>(null)
   useEffect(() => {
     if (!ref.current) return undefined
-    const watch = new IntersectionObserver(([seen]) => root.toggleAttribute('data-aside', !!seen?.isIntersecting), { rootMargin: '-86% 0px 0px 0px' })
+    const watch = new IntersectionObserver(([seen]) => root.toggleAttribute('data-aside', !!seen?.isIntersecting), {
+      rootMargin: '-86% 0px 0px 0px',
+    })
     watch.observe(ref.current)
     return () => {
       watch.disconnect()

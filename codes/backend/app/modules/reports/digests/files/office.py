@@ -8,7 +8,7 @@ from collections.abc import Iterable, Sequence
 from typing import Final
 from xml.sax.saxutils import escape, quoteattr
 
-from app.modules.reports.digests.files.paint import Color, color, hexed
+from app.modules.reports.draw.paint import Color, color, hexed
 from app.modules.reports.files.docx import FONTS, HEAD, KIND, SPACE
 
 TWIPS: Final = 56.693
@@ -149,5 +149,5 @@ def _styles(lang: str) -> str:
     tongue = f'<w:lang w:val="{lang}" w:bidi="{lang}"/>'
     return (
         f'{HEAD}<w:styles {SPACE}><w:docDefaults><w:rPrDefault><w:rPr>{FONTS}<w:sz w:val="18"/><w:szCs w:val="18"/>{tongue}</w:rPr></w:rPrDefault></w:docDefaults>'
-        f'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>{titles}</w:styles>'
+        f'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr>{FONTS}</w:rPr></w:style>{titles}</w:styles>'
     )

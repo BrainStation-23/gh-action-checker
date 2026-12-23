@@ -7,8 +7,10 @@ import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import { Quiet, Safe } from '@/components/ui/safe'
-import { askRows } from '@/lib/api'
+import { askRows, useMaybe } from '@/lib/api'
+import { usePageParts, type PagePart } from '@/lib/dock'
 import { useTitle } from '@/lib/dom'
+import type { Module } from '@/lib/dto'
 import { closed, REPORT_ICON } from '@/lib/enums'
 import type { ReportName } from '@/lib/enums.generated'
 import { FROM_HOST, reportsOf } from '@/lib/reports'
@@ -55,12 +57,16 @@ function Sets({ names, now }: { names: readonly ReportName[]; now: ReportName })
   )
 }
 
+const NONE: readonly Module[] = []
 function Report({ name }: { name: ReportName }) {
   const { t, lang } = useWords()
   const view = useView(name)
   const asked = forServer(view.query)
   const query = useDeferredValue(asked)
-  const data = use(askRows(name, lang, query))
+  /* both are asked for before either is waited for */
+  const asking = askRows(name, lang, query)
+  const results = useMaybe('results', lang)
+  const data = use(asking)
   if (!data)
     return (
       <Empty icon="filter" title={t('rep.wrong')}>
@@ -87,7 +93,7 @@ function Report({ name }: { name: ReportName }) {
       )}
       <section className="panel report-panel">
         <Bar data={data} columns={columns} view={view} />
-        <Filters data={data} view={view} />
+        <Filters data={data} view={view} known={results?.modules ?? NONE} />
         {data.total === 0 && (
           <Empty icon={unread ? 'fork' : 'search'} title={t(unread ? 'rep.unread' : 'rep.none')}>
             <p>{t(unread ? 'rep.unread.text' : 'rep.none.text')}</p>
@@ -107,10 +113,16 @@ function Report({ name }: { name: ReportName }) {
   )
 }
 
+const PARTS: readonly PagePart[] = [
+  ['choices', 'report'],
+  ['tables', 'table'],
+  ['table', 'list'],
+]
 function Tables({ id }: PageProps) {
   const { t, site } = useWords()
   const names = reportsOf(site)
   const name = closed(names).or(id, 'learners')
+  usePageParts('reports', PARTS)
   useTitle(`${t(`rep.${name}`)} · ${t('nav.report')} · ${t('app')}`)
   return (
     <main className="wrap reports" id="page" tabIndex={-1}>
@@ -119,19 +131,23 @@ function Tables({ id }: PageProps) {
           <Bundle key={name} names={names} now={name} />
         </Quiet>
       </PageHead>
-      <Safe id="choices" icon="report" title={t('dig.kind')}>
-        <Choices />
-      </Safe>
-      <h2 className="titled tables-title">
+      <div id="choices">
+        <Safe id="choices" icon="report" title={t('dig.kind')}>
+          <Choices />
+        </Safe>
+      </div>
+      <h2 className="titled tables-title" id="tables">
         <span className="well">
           <Icon name="table" />
         </span>
         {t('dig.tables')}
       </h2>
       <Sets names={names} now={name} />
-      <Safe id="report" icon={REPORT_ICON[name]} title={t(`rep.${name}`)} shape={<ReportShape />}>
-        <Report key={name} name={name} />
-      </Safe>
+      <div id="table">
+        <Safe id="report" icon={REPORT_ICON[name]} title={t(`rep.${name}`)} shape={<ReportShape />}>
+          <Report key={name} name={name} />
+        </Safe>
+      </div>
     </main>
   )
 }

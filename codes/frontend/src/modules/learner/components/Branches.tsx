@@ -1,12 +1,15 @@
 // Every branch against the default one, and the tags.
 import { useState } from 'react'
 import { TabShape } from '@/components/shapes/tabs'
+import { LoneBone } from '@/components/ui/bones'
 import { Button } from '@/components/ui/button'
+import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
-import type { Branch, Tag } from '@/lib/host'
+import { callout } from '@/lib/callout'
+import { linkTo, type Branch, type Tag } from '@/lib/host'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
-import { Ago, Allowance, isMarked, Loaded, MarkedFlag, useAsked, type TabProps } from '@/modules/learner/components/kit'
+import { Ago, Allowance, Loaded, MarkedFlag, OutLink, useAsked, type TabProps } from '@/modules/learner/components/kit'
 
 function Tags({ tags, href }: { tags: readonly Tag[]; href: TabProps['href'] }) {
   const { t } = useWords()
@@ -58,10 +61,10 @@ function Gap({ host, main, branch, now }: { host: TabProps['host']; main: string
       </Button>
     )
   if (asked.error) return <small>{t('gh.offline')}</small>
-  if (!asked.data) return <span className="bone" style={{ width: 160 }} />
+  if (!asked.data) return <LoneBone width={160} />
   const most = Math.max(asked.data.ahead, asked.data.behind, 1)
   return (
-    <span className="gap">
+    <span className="gap" tabIndex={0} {...callout({ title: branch.name, note: t('hint.gap'), icon: 'branch' })}>
       <span>
         <small>{t('branch.behind', { n: asked.data.behind })}</small>
         <i style={{ scale: `${asked.data.behind / most} 1` }} />
@@ -73,23 +76,47 @@ function Gap({ host, main, branch, now }: { host: TabProps['host']; main: string
     </span>
   )
 }
+/** So many branches are found by looking. */
+const FIND_FROM = 6
 export function Branches({ learner, host, href }: TabProps) {
   const { t, site } = useWords()
+  const [find, setFind] = useState('')
   const asked = useAsked('branches', () => Promise.all([host.branches(), host.main(), host.deep?.tags() ?? []]))
   return (
     <Loaded asked={asked} repo={learner.repo} wait={<TabShape tab="branches" />}>
       {([branches, main, tags]) => {
         const others = branches.filter(branch => branch.name !== main)
+        const inOrder = [...branches.filter(branch => branch.name === main), ...others]
+        const wanted = find.trim().toLowerCase()
+        const list = inOrder.filter(branch => branch.name.toLowerCase().includes(wanted))
         return (
           <div className="history">
-            <p className="says">{t('branch.lead', { n: branches.length, main })}</p>
+            <div className="gh-bar">
+              <p className="says">{t('branch.lead', { n: branches.length, main })}</p>
+              {branches.length > FIND_FROM && (
+                <label className="field">
+                  <Icon name="search" />
+                  <input
+                    type="search"
+                    data-testid="learner-branch-find"
+                    aria-label={t('branch.find')}
+                    placeholder={t('branch.find')}
+                    value={find}
+                    onChange={event => {
+                      setFind(event.target.value)
+                    }}
+                  />
+                </label>
+              )}
+            </div>
+            {!list.length && <Empty icon="search" title={t('select.none')} />}
             <ul className="rows">
-              {[...branches.filter(branch => branch.name === main), ...others].map(branch => (
+              {list.map(branch => (
                 <li key={branch.name}>
                   <Icon name="branch" />
                   <div>
                     <Link href={href({ tab: 'code', ref: branch.name })}>{branch.name}</Link>
-                    {isMarked(learner, branch.sha) && <MarkedFlag />}
+                    {branch.name === learner.branch && <MarkedFlag />}
                     <small>
                       {t('branch.latest')}{' '}
                       <Link href={href({ tab: 'commits', commit: branch.sha })}>
@@ -111,6 +138,7 @@ export function Branches({ learner, host, href }: TabProps) {
                     <Icon name="commit" />
                     <span>{t('tab.commits')}</span>
                   </Link>
+                  <OutLink href={linkTo(site.host, 'folder', learner.repo, branch.name)} label={t('gh.open.branch')} note={branch.name} />
                 </li>
               ))}
             </ul>

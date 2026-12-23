@@ -1,5 +1,6 @@
 // The rows as a table: heads that sort, more rows as pages or as the reader scrolls, and what the numbers add up to.
 import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
+import { LoneBone } from '@/components/ui/bones'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { askRows } from '@/lib/api'
@@ -16,11 +17,12 @@ const looks = (column: ReportColumn) => `${isNumber(column) ? 'n' : ''} is-${col
 
 const Lines = ({ rows, columns, from }: { rows: readonly ReportRow[]; columns: readonly ReportColumn[]; from: number }) => {
   const shares = useMemo(() => sharesOf(rows, columns), [rows, columns])
+  const inModule = columns.some(column => column.key === 'module')
   return rows.map((row, at) => (
     <tr key={from + at}>
       {columns.map(column => (
         <td key={column.key} className={looks(column)} style={shares?.(row, column)}>
-          <Value column={column} row={row} />
+          <Value column={column} row={row} inModule={inModule} />
         </td>
       ))}
     </tr>
@@ -33,7 +35,7 @@ const Coming = ({ columns, count }: { columns: readonly ReportColumn[]; count: n
     <tr key={at} aria-hidden="true">
       {columns.map((column, place) => (
         <td key={column.key} className={looks(column)}>
-          <span className="bone" style={{ width: `${isNumber(column) ? 44 : 58 + ((at * 13 + place * 29) % 38)}%` }} />
+          <LoneBone width={`${isNumber(column) ? 44 : 58 + ((at * 13 + place * 29) % 38)}%`} />
         </td>
       ))}
     </tr>
@@ -151,7 +153,11 @@ export function Rows({
                       {total === undefined ? (
                         at === 0 && t('total')
                       ) : (
-                        <Rolling text={column.total === 'mean' ? `${t('rep.mean')} ${num(total)}${column.kind === 'percent' ? '%' : ''}` : full(total)} />
+                        <Rolling
+                          text={
+                            column.total === 'mean' ? `${t('rep.mean')} ${num(total)}${column.kind === 'percent' ? '%' : ''}` : full(total)
+                          }
+                        />
                       )}
                     </td>
                   )

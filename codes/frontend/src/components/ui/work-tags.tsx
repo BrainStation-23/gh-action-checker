@@ -1,0 +1,109 @@
+// What a result is about: the project, by a sign in its own colour, and where its code lies, joined in one capsule.
+import { use, type ReactNode } from 'react'
+import { Icon } from '@/components/ui/icon'
+import { RepoLink } from '@/components/ui/repo-link'
+import { ask } from '@/lib/api'
+import { branchKey, branchParts } from '@/lib/branch'
+import { callout } from '@/lib/callout'
+import type { Learner } from '@/lib/dto'
+import { moduleKeyOf, projectName, projectNumber, projectShort } from '@/lib/results'
+import { Link } from '@/lib/router'
+import { projectHue, projectIcon } from '@/lib/signs'
+import { projectKey } from '@/lib/uses'
+import { useWords } from '@/lib/words'
+
+interface TagProps {
+  /** a branch, a commit or a folder reads as code; a project as a name */
+  of?: 'project' | 'git'
+  className?: string
+  icon: string
+  /** what it is, and the whole of its name */
+  title: string
+  name: string
+  hue?: string
+  /** none in a row that is a link already */
+  href?: string | undefined
+  testid?: string
+  children: ReactNode
+}
+export function Tag({ of = 'git', className = '', icon, title, name, hue, href, testid, children }: TagProps) {
+  const says = {
+    className: `work-tag of-${of} ${className}`,
+    ...callout({ title, note: name, icon }),
+    ...(hue && { style: { '--b': hue } }),
+    ...(testid && { 'data-testid': testid }),
+  }
+  const inside = (
+    <>
+      <Icon name={icon} />
+      {children}
+    </>
+  )
+  if (!href) return <span {...says}>{inside}</span>
+  return (
+    <Link href={href} aria-label={`${title}: ${name}`} {...says}>
+      {inside}
+    </Link>
+  )
+}
+
+interface OfLearner {
+  learner: Learner
+  href?: string | undefined
+  testid?: string
+}
+/** Nothing where all modules are one: there are several projects then. */
+export function ProjectTag({ learner, ...rest }: OfLearner) {
+  const words = useWords()
+  const { t, lang } = words
+  const module = use(ask('results', lang)).modules.find(one => one.key === moduleKeyOf(learner.id))
+  const at = module ? Object.keys(module.projects).indexOf(learner.project) : -1
+  if (!module || at < 0) return null
+  const name = projectName(words, module, learner.project)
+  return (
+    <Tag of="project" icon={projectIcon(at)} title={t('place.project')} name={name} hue={projectHue(at)} {...rest}>
+      <b>{projectNumber(words, module, learner.project)}</b> <i>{projectShort(module, learner.project)}</i>
+    </Tag>
+  )
+}
+
+/** The folders of its name stay quiet, the part that tells it apart reads first. */
+export function BranchTag({ name, title, ...rest }: Omit<OfLearner, 'learner'> & { name: string; title?: string }) {
+  const { t } = useWords()
+  const [folders, own] = branchParts(name)
+  return (
+    <Tag className="branch-tag" icon="branch" title={title ?? t('place.branch')} name={name} {...rest}>
+      {folders && <i>{folders}</i>}
+      <b>{own}</b>
+    </Tag>
+  )
+}
+
+/** The branch, the commit and the way out to the host as one thing: they are one place. */
+export const GitRef = ({ children }: { children: ReactNode }) => <span className="git-ref">{children}</span>
+
+interface WorkTagsProps {
+  learner: Learner
+  /** what comes before them on their line */
+  children?: ReactNode
+  /** where a press leads: to all that have the same project or branch */
+  linkTo?: (filter: { project: string } | { branch: string }) => string
+  from?: string
+  /** the way out to the repo after them; never in a row that is a link itself */
+  repo?: boolean
+}
+export function WorkTags({ learner, children, linkTo, from, repo = false }: WorkTagsProps) {
+  const testid = (what: string) => (from ? { testid: `${from}-${what}-${learner.id}` } : {})
+  return (
+    <span className="work-tags">
+      {children}
+      <ProjectTag learner={learner} href={linkTo?.({ project: projectKey(learner) })} {...testid('project')} />
+      {(learner.branch || repo) && (
+        <GitRef>
+          {learner.branch && <BranchTag name={learner.branch} href={linkTo?.({ branch: branchKey(learner.branch) })} {...testid('tag')} />}
+          {repo && <RepoLink learner={learner} from={from ?? 'work'} bare />}
+        </GitRef>
+      )}
+    </span>
+  )
+}

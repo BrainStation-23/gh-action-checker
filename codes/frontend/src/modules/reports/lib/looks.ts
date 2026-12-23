@@ -40,6 +40,7 @@ const COLUMN_ICON: Readonly<Record<string, string>> = {
   module: 'folder',
   repo: 'fork',
   project: 'folders',
+  checked: 'branch',
   stack: 'cube',
   passed: 'passed',
   band: 'medal',
@@ -154,6 +155,14 @@ export function toneClass(column: ReportColumn, value: string): string {
 /** The icon or picture the server gives a value. */
 export const iconOf = (column: ReportColumn, value: string): string | undefined => column.icons[value]
 
+/** The place of a project in its own module: a value is `<module>/<project>`, in the order the module has them. */
+function placeOf(labels: ReportColumn['labels'], value: string): number {
+  const module = `${value.split('/', 1)[0] ?? ''}/`
+  return Object.keys(labels)
+    .filter(one => one.startsWith(module))
+    .indexOf(value)
+}
+
 type Sign = (value: string, site: Site, column: ReportColumn) => string | undefined
 const outOf =
   (icons: Readonly<Record<string, string>>): Sign =>
@@ -164,7 +173,7 @@ const scored: Sign = (value, site) => itemIcon(site, value)
 /** By column, for the values the server has no picture for: of `tested` and `ai` that is the no. */
 const SIGNS: Readonly<Record<string, Sign>> = {
   module: moduleIcon,
-  project: (value, _, { labels }) => projectIcon(Object.keys(labels).indexOf(value)),
+  project: (value, _, { labels }) => projectIcon(placeOf(labels, value)),
   item: scored,
   check: scored,
   part: (value, site) => partIcon(site, value),

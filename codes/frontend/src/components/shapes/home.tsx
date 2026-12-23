@@ -79,9 +79,13 @@ export const Home = () => (
           <Pill className="btn solid" size={[15, 11]} />
           <Pill className="btn plain" size={[13, 11]} />
         </div>
-        <p className="hero-when">
-          <Named size={[18, 21]} />
-        </p>
+        <a className="orb-line">
+          <Bone width={76} height={76} style={{ flex: 'none', borderRadius: '50%' }} />
+          <span className="orb-says">
+            <Say as="b" size={[21, 18]} />
+            <Say as="small" size={[18, 21]} />
+          </span>
+        </a>
       </div>
       <Ring />
     </section>

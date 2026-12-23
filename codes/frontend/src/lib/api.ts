@@ -5,8 +5,9 @@ import { use, useSyncExternalStore } from 'react'
 import { noteBuild } from '@/lib/build'
 import { LANGS } from '@/lib/enums'
 import { suspect } from '@/lib/outage'
-import type { Answers, ApiList, Digest, Doc, Grown, Lang, ReportPage, Site } from '@/lib/dto'
+import type { Answers, ApiList, Digest, Doc, Grown, Lang, RepoActivity, ReportPage, Site } from '@/lib/dto'
 import type { DigestName, ReportName } from '@/lib/enums.generated'
+import { keepFew } from '@/lib/few'
 import { became, held } from '@/lib/held'
 import { kindOf, onNextPage, Trouble } from '@/lib/trouble'
 
@@ -113,6 +114,14 @@ function keep<Data>(url: string, get: Get<Data> = one => read<Data>(one)): Promi
   return found ? (found.asked as Promise<Data>) : hold(url, held(get(url)), get)
 }
 
+const RECENT = 40
+const recent = new Map<string, true>()
+/** Like `keep`, for answers there is no end of: every person, document and filter is another one. Only the latest stay. */
+function keepRecent<Data>(url: string, get: Get<Data>): Promise<Data> {
+  keepFew(recent, url, true, RECENT, oldest => kept.delete(oldest))
+  return keep(url, get)
+}
+
 export const ask = <Name extends keyof Answers>(name: Name, lang: Lang): Promise<Answers[Name]> => keep(`/api/${name}?lang=${lang}`)
 const absent = (error: unknown): null => {
   if (kindOf(error) === 'absent') return null
@@ -133,39 +142,43 @@ export function useMaybe<Name extends keyof Answers>(name: Name, lang: Lang): An
 export const askApi = (lang: Lang): Promise<ApiList> => keep(`/api/endpoints?lang=${lang}`)
 /** A document, or null when there is none by that name; with no name, the README. */
 export function askDoc(key: string, lang: Lang): Promise<Doc | null> {
-  return keep<Doc | null>(`/api/docs/${key || 'readme'}?lang=${lang}`, url => read<Doc>(url).catch(absent))
+  return keepRecent<Doc | null>(`/api/docs/${key || 'readme'}?lang=${lang}`, url => read<Doc>(url).catch(absent))
 }
-/** How one repo grew, commit by commit; without a branch, or with one that is gone, the one with the most in it. Null when
+/** How one repo grew, commit by commit; without a branch, or with one that is gone, the one that is marked. Null when
     there is nothing to show. */
 export const askGrown = (learner: string, branch = ''): Promise<Grown | null> =>
-  keep<Grown | null>(`/api/growth/${encodeURIComponent(learner)}${branch && `?ref=${encodeURIComponent(branch)}`}`, async url => {
+  keepRecent<Grown | null>(`/api/growth/${encodeURIComponent(learner)}${branch && `?ref=${encodeURIComponent(branch)}`}`, async url => {
     const grown = await read<Grown>(url).catch(absent)
     return grown ?? (branch ? askGrown(learner) : null)
   })
 
+/** One branch of a repo counted by itself, as the whole repo is. Null when there is no such branch. */
+export const askWork = (learner: string, branch: string): Promise<RepoActivity | null> =>
+  keepRecent<RepoActivity | null>(`/api/repos/${encodeURIComponent(learner)}/work?ref=${encodeURIComponent(branch)}`, url =>
+    read<RepoActivity>(url).catch(absent),
+  )
+
 /** A drawn report of a group or a person; the current group without one. Null when there is no such one. */
 export function askDigest(name: DigestName, of: string, lang: Lang): Promise<Digest | null> {
-  return keep<Digest | null>(`/api/digests/${name}?of=${encodeURIComponent(of)}&lang=${lang}`, url => read<Digest>(url).catch(absent))
+  return keepRecent<Digest | null>(`/api/digests/${name}?of=${encodeURIComponent(of)}&lang=${lang}`, url => read<Digest>(url).catch(absent))
 }
 
-const RECENT = 16
-const rows: string[] = []
-/** One page of a report, or null when its filters make no sense. Only the latest are kept: every filter is another one. */
+/** One page of a report, or null when its filters make no sense. */
 export function askRows(name: ReportName, lang: Lang, query: string): Promise<ReportPage | null> {
-  const url = `/api/reports/${name}?lang=${lang}${query && `&${query}`}`
-  if (!rows.includes(url)) rows.push(url)
-  if (rows.length > RECENT) kept.delete(rows.shift() ?? '')
-  return keep<ReportPage | null>(url, one => read<ReportPage>(one).catch(absent))
+  return keepRecent<ReportPage | null>(`/api/reports/${name}?lang=${lang}${query && `&${query}`}`, one =>
+    read<ReportPage>(one).catch(absent),
+  )
 }
 
 /** Loads the new answers first and shows them together, so nothing on the page blinks. What was good before stays. */
 export async function refresh(urls: readonly string[] = [...kept.keys()]): Promise<void> {
   const fresh = urls.map(url => {
-    const get = kept.get(url)?.get ?? read
-    return { url, get, asked: held(get(url)) }
+    const before = kept.get(url)
+    const get = before?.get ?? read
+    return { url, get, asked: held(get(url)), isGone: () => before !== undefined && !kept.has(url) }
   })
   await Promise.allSettled(fresh.map(({ asked }) => asked))
-  for (const { url, get, asked } of fresh)
+  for (const { url, get, asked } of fresh.filter(({ isGone }) => !isGone()))
     if (became(asked).status === 'fulfilled' || became(kept.get(url)?.asked).status !== 'fulfilled') void hold(url, asked, get)
   if (!fresh.some(({ asked }) => became(asked).status === 'fulfilled')) return
   round += 1

@@ -93,7 +93,7 @@ stops:
         icon: b-git
         run: git clone REPO work
         rules:
-          - note: "When a folder is given, only that folder is checked."
+          - note: "When a folder is given, only that folder is checked, with its documents from the top of the repo."
       - name: Picks the commit
         text: "The newest, or the last one up to the lock date."
         by: git
@@ -106,19 +106,19 @@ stops:
         by: aidlc_check.py
         icon: it-aidlc
         run: python3 scripts/checks.py aidlc
-        reads: [aidlc-docs/, README.md, .gitignore, .dockerignore]
+        reads: [aidlc-docs/, docs/, README.md, .gitignore, .dockerignore]
         items: [aidlc]
         limits: { files: AIDLC_FILES_CODE, requirement: AIDLC_REQUIREMENT_WORDS, design: AIDLC_DESIGN_WORDS, stories: AIDLC_MIN_STORIES, readme: README_MIN_WORDS }
         points:
           Folder: aidlc-docs/ is there
-          Documents: "{files} of them, each in its place"
+          Documents: "{files} of them, by their usual names"
           Progress: a stage done or started in aidlc-state.md
           Requirements: "{requirement} words or more"
           Questions: "no [Answer]: left empty"
           Design or plan: "{design} words or more"
           Stories: "{stories} or more, each with Given, When and Then"
           Construction: a record of what was built
-          Audit log: audit.md is there
+          Audit log: audit.md or an audit/ folder
           README: "{readme} words or more: setup, usage, tests"
           Ignore files: .env and AI tool folders stay out of git
         rules:
@@ -132,6 +132,7 @@ stops:
         items: [bmad]
         rules:
           - fail: One document without its agent line is enough.
+          - note: "One install at the top of the repo is enough for every project in it."
       - name: Simple functions
         text: "At most {allowed} functions may go over a complexity of {max}."
         by: Lizard
@@ -157,7 +158,7 @@ stops:
         run: "{GITLEAKS_IMAGE} detect --source /repo"
         items: [secrets]
         rules:
-          - fail: "One is enough, also in an old commit or on another branch."
+          - fail: "One is enough, also in an old commit of the checked branch. A made-up value in a test file is not counted; a provider's real key always is."
           - note: "Deleting it later does not help: change the key and clean the history."
       - name: Safe packages
         text: No package or setting with a known hole that has a fix.
@@ -198,6 +199,7 @@ stops:
         items: [docker]
         rules:
           - fail: "The file is wrong, or an image does not build."
+          - note: "A build that fails is tried once more, and the result names the reason. When a download server did not answer, there is no result and no fail: it runs again."
           - na: "No Docker files: no marks, and it never stops a pass."
   test:
     gets: The repo at that commit
@@ -222,16 +224,17 @@ stops:
         rules:
           - partial: "With several parts, each part that passes earns its share."
           - fail: One failing test fails its part.
+          - note: "A part whose install or tests fail runs once more, with .env and the database of the compose file. When make test fails, each part also runs alone. The better result counts."
           - note: "Coverage is shown. Needed to pass: {cover}%."
           - missing: "Stopped after {minutes} minutes: no result."
       - name: Draws the design
         text: Architecture and data model each have a heading and a diagram.
         by: architecture_check.py
         icon: design
-        reads: [inception/application-design/]
+        reads: [application-design.md, data-model.md]
         items: [architecture]
         rules:
-          - note: "Mermaid or a picture, in inception/application-design/."
+          - note: "Mermaid or a picture, in a design document or beside it."
       - name: Matches the design
         text: "Every part is named in the design, is in its folder and holds code."
         by: architecture_check.py
@@ -247,7 +250,7 @@ stops:
         limits: { min: ARCHITECTURE_LAYERS_MIN }
         items: [architecture]
         rules:
-          - note: "Told by folder names, like controllers, services and models."
+          - note: "Told by the names of folders and projects, like controllers, services and models."
           - na: Only for a backend.
       - name: Describes its API
         text: An OpenAPI document is in the repo.
@@ -270,6 +273,7 @@ stops:
           - partial: Each check of the architecture earns an equal share.
           - fail: "No answer, or only errors of 500 and above."
           - note: "With a compose file, every service has to stay up."
+          - note: "Where .env.example says CHANGE_ME, a made-up value goes in when the project needs one to start."
           - missing: "Stopped after {minutes} minutes: no result."
   quality:
     gets: The repo at that commit

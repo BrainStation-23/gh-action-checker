@@ -11,6 +11,7 @@ from typing import Final
 
 from app.contracts import Json
 from app.enums import SearchGroup
+from app.support.projects import project_name
 
 HEADING: Final = re.compile(r"(#{1,3})\s+(.+?)\s*#*")
 FENCE: Final = re.compile(r"\s*(```|~~~)")
@@ -67,11 +68,6 @@ def _built(data: Json, learner: Json) -> list[str]:
     return list(dict.fromkeys([*(part["stack"] for part in learner["stacks"]), *(one["key"] for one in data["built"].get(learner["id"], []))]))
 
 
-def _short(title: str) -> str:
-    """ "Level 1: Leave, with a calendar" is "Leave"."""
-    return re.split(r" \(| with |, ", title.split(": ", 1)[-1])[0]
-
-
 def _which(data: Json, module: Json) -> str:
     """The module's name, where there is more than one to tell apart."""
     return str(module["title"]) if len(data["modules"]) > 1 else ""
@@ -82,7 +78,7 @@ def _people(data: Json, say: Say) -> Iterator[Line]:
         for learner in module["learners"]:
             named = re.fullmatch(r"(.*?)\s*\(([^)]*)\)", learner["name"])
             name, code = named.groups() if named else (learner["name"], "")
-            project = _short(module["projects"].get(learner["project"], learner["project"]))
+            project = project_name(say, module, learner["project"])
             yield Line(
                 key=learner["id"],
                 group=SearchGroup.LEARNERS,
@@ -90,7 +86,7 @@ def _people(data: Json, say: Say) -> Iterator[Line]:
                 note=_joined(code, _which(data, module), project, say("passed" if learner["passed"] else "notyet")),
                 icon="people",
                 href=f"/learner/{learner['id']}",
-                more=" ".join([learner["repo"], learner["band"], module["title"], *(f"{key} {data['techs'][key]['name']}" for key in _built(data, learner))]),
+                more=" ".join([learner["repo"], learner.get("branch", ""), learner["band"], module["title"], *(f"{key} {data['techs'][key]['name']}" for key in _built(data, learner))]),
                 percent=learner["percent"],
                 face={"name": learner["name"], "repo": learner["repo"]},
             )

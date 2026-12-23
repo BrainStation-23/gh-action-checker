@@ -4,29 +4,140 @@
 
 /* The light: a sky, a dawn, and ribbons between them. Painted once, never moved. The ribbons are a file of their own, so
    they come with the page and not before it. */
-html::before, #site::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; transform: translateZ(0); }
-html::before { background: radial-gradient(64% 74% at 100% 0%, var(--light-1), transparent), radial-gradient(62% 78% at 0% 26%, var(--light-2), transparent), radial-gradient(70% 60% at 58% 104%, var(--light-3), transparent), var(--ground); }
+html::before,
+#site::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  transform: translateZ(0);
+}
+html::before {
+  background:
+    radial-gradient(64% 74% at 100% 0%, var(--light-1), transparent), radial-gradient(62% 78% at 0% 26%, var(--light-2), transparent),
+    radial-gradient(70% 60% at 58% 104%, var(--light-3), transparent), var(--ground);
+}
+html[data-theme='dark']::before {
+  background:
+    radial-gradient(100% 38% at 50% -8%, var(--light-1), transparent 72%),
+    radial-gradient(60% 50% at -6% 100%, var(--light-2), transparent 70%), var(--ground);
+}
 /* ribbons.svg drawn once: a browser that blurs its paths itself does so again at every paint */
-#site::before { z-index: -1; background: var(--ribbon); opacity: var(--ribbon-share); mask: url("./pictures/ribbons.webp") center / 100% 100% luminance; }
+#site::before {
+  z-index: -1;
+  background: var(--ribbon);
+  opacity: var(--ribbon-share);
+  mask: url('./pictures/ribbons.webp') center / 100% 100% luminance;
+}
 
-.panel, .board, .item, .stage, .learner-head, .sheet, .maker, .picks, .read-grid > article { border: 1px solid var(--pane-edge); border-radius: var(--round); corner-shape: squircle; background: var(--pane); box-shadow: var(--lens), var(--rest); }
-.stage, .learner-head { position: relative; isolation: isolate; background: none; box-shadow: var(--lift); }
-.stage::before, .learner-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--lit), var(--pane-lead); box-shadow: var(--lens); }
+.panel,
+.board,
+.item,
+.stage,
+.learner-head,
+.sheet,
+.maker,
+.picks,
+.read-grid > article {
+  border: 1px solid var(--pane-edge);
+  border-radius: var(--round);
+  corner-shape: squircle;
+  background: var(--pane);
+  box-shadow: var(--lens), var(--rest);
+}
+.stage,
+.learner-head {
+  position: relative;
+  isolation: isolate;
+  background: none;
+  box-shadow: var(--lift);
+}
+.stage::before,
+.learner-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--lit), var(--pane-lead);
+  box-shadow: var(--lens);
+}
 
 /* A lead card is lit from its corner: in the theme colour, or in the colour of the learner's band. */
-.stage, .learner-head { --lit: radial-gradient(ellipse 62% 340px at 0% 0%, color-mix(in oklab, var(--light, var(--accent)) var(--lit-share), transparent), transparent 100%); }
-.lit-tone-rest { --light: var(--grey); } .lit-tone-green { --light: var(--green); } .lit-tone-blue { --light: var(--blue); } .lit-tone-amber { --light: var(--amber); } .lit-tone-red { --light: var(--red); }
+.stage,
+.learner-head {
+  --lit: radial-gradient(
+    ellipse 62% 340px at 0% 0%,
+    color-mix(in oklab, var(--light, var(--accent)) var(--lit-share), transparent),
+    transparent 100%
+  );
+}
+.lit-tone-rest {
+  --light: var(--grey);
+}
+.lit-tone-green {
+  --light: var(--green);
+}
+.lit-tone-blue {
+  --light: var(--blue);
+}
+.lit-tone-amber {
+  --light: var(--amber);
+}
+.lit-tone-red {
+  --light: var(--red);
+}
 
 /* a note while something is still being read */
-.reading { display: flex; align-items: center; gap: 9px; padding: 12px 18px; border-radius: var(--round-well); background: var(--well); color: var(--ink-2); }
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border-radius: var(--round-well);
+  background: var(--well);
+  color: var(--ink-2);
+}
 /* what a choice brings comes in softly, and leaves at once */
-.empty, .reading, .filters .count { transition: opacity 200ms ease-out; }
-.filters > .btn.quiet, .report-filters > .btn.quiet { transition: opacity 200ms ease-out, background-color 150ms, border-color 150ms, color 150ms, scale 100ms ease-out; }
-@starting-style { .empty, .reading, .filters .count, :is(.filters, .report-filters) > .btn.quiet { opacity: 0; } }
+.empty,
+.reading,
+.filters .count {
+  transition: opacity 200ms ease-out;
+}
+.filters > .btn.quiet,
+.report-filters > .btn.quiet {
+  transition:
+    opacity 200ms ease-out,
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms,
+    scale 100ms ease-out;
+}
+@starting-style {
+  .empty,
+  .reading,
+  .filters .count,
+  :is(.filters, .report-filters) > .btn.quiet {
+    opacity: 0;
+  }
+}
 /* a state that changes goes over into its new colour */
-.chip { transition: background-color 260ms ease-out, color 260ms ease-out; }
-.reading.busy .i { animation: turn 1.4s linear infinite; }
+.chip {
+  transition:
+    background-color 260ms ease-out,
+    color 260ms ease-out;
+}
+.reading.busy .i {
+  animation: turn 1.4s linear infinite;
+}
 
 /* cards of one row are as high as the highest: what stands in a lower one shares the room that is left */
-:is(.act-grid, .charts, .digest-parts) > .panel { display: flex; flex-direction: column; }
-:is(.act-grid, .charts, .digest-parts) > .panel > :nth-last-child(1 of :not(header, .sr)) { margin-block: auto; }
+:is(.act-grid, .charts, .digest-parts) > .panel {
+  display: flex;
+  flex-direction: column;
+}
+:is(.act-grid, .charts, .digest-parts) > .panel > :nth-last-child(1 of :not(header, .sr)) {
+  margin-block: auto;
+}

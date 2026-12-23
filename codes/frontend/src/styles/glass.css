@@ -1,71 +1,240 @@
 /* Liquid glass: what floats over a page. The fill is thin enough to see what passes under, the rim is one hairline that is
    bright where light would strike it, and a soft glint follows the pointer (lib/glint.ts). */
 /* not inherited: what is written on a card at every move of the pointer must not restyle all that is in it */
-@property --sheen { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --mx { syntax: "<length-percentage>"; inherits: false; initial-value: 50%; }
-@property --my { syntax: "<length-percentage>"; inherits: false; initial-value: 0px; }
+@property --sheen {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --mx {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+@property --my {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
 :root {
-  --tint: oklch(0.99 0.002 265 / 0.58); --tint-2: oklch(0.99 0.002 265 / 0.26);
-  --rim-hi: oklch(1 0 0); --rim-mid: oklch(1 0 0 / 0.62); --rim-lo: oklch(0.5 0.012 265 / 0.2);
+  --tint: oklch(0.99 0.002 265 / 0.58);
+  --tint-2: oklch(0.99 0.002 265 / 0.26);
+  --rim-hi: oklch(1 0 0);
+  --rim-mid: oklch(1 0 0 / 0.62);
+  --rim-lo: oklch(0.5 0.012 265 / 0.2);
   --glint: 0.62;
   --deep: inset 0 -16px 28px -24px oklch(0.4 0.02 265 / 0.26), inset 0 0 24px -6px oklch(1 0 0 / 0.55);
   --float: 0 1px 2px oklch(0.3 0.02 265 / 0.08), 0 22px 48px -26px oklch(0.3 0.03 265 / 0.42);
 }
-:root[data-theme="dark"] {
-  --tint: oklch(0.29 0.008 265 / 0.56); --tint-2: oklch(0.24 0.008 265 / 0.3);
-  --rim-hi: oklch(1 0 0 / 0.5); --rim-mid: oklch(1 0 0 / 0.2); --rim-lo: oklch(1 0 0 / 0.06);
-  --glint: 0.13;
-  --deep: inset 0 -16px 28px -24px oklch(0 0 0 / 0.6), inset 0 0 24px -8px oklch(1 0 0 / 0.1);
+:root[data-theme='dark'] {
+  --tint: oklch(0.26 0.009 265 / 0.62);
+  --tint-2: oklch(0.225 0.009 265 / 0.46);
+  --rim-hi: oklch(1 0 0 / 0.24);
+  --rim-mid: oklch(1 0 0 / 0.13);
+  --rim-lo: oklch(1 0 0 / 0.07);
+  --glint: 0.06;
+  --deep: inset 0 1px 0 oklch(1 0 0 / 0.05);
   --float: 0 1px 2px oklch(0 0 0 / 0.3), 0 24px 52px -26px oklch(0 0 0 / 0.8);
 }
 /* The glass is on a layer of its own, so a fixed child is still placed by the window. */
-.glass { isolation: isolate; border-radius: 999px; box-shadow: var(--float); transition: --sheen 420ms var(--ease); }
-.glass:hover { --sheen: 1; }
-.glass::before { --mx: inherit; --my: inherit; --sheen: inherit; content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; box-shadow: var(--deep);
-  background: radial-gradient(340px circle at var(--mx) var(--my), oklch(1 0 0 / calc(var(--sheen) * var(--glint))), transparent 72%), linear-gradient(160deg, var(--tint), var(--tint-2) 55%, var(--tint));
-  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
-.rim { position: absolute; z-index: -1; inset: 0; padding: 1px; border-radius: inherit; corner-shape: inherit; pointer-events: none;
-  background: conic-gradient(from 300deg, var(--rim-hi), var(--rim-lo) 60deg, var(--rim-lo) 115deg, var(--rim-mid) 180deg, var(--rim-lo) 245deg, var(--rim-lo) 300deg, var(--rim-hi));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.glass {
+  isolation: isolate;
+  border-radius: 999px;
+  box-shadow: var(--float);
+  transition: --sheen 420ms var(--ease);
+}
+.glass:hover {
+  --sheen: 1;
+}
+.glass::before {
+  --mx: inherit;
+  --my: inherit;
+  --sheen: inherit;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: var(--deep);
+  background:
+    radial-gradient(340px circle at var(--mx) var(--my), oklch(1 0 0 / calc(var(--sheen) * var(--glint))), transparent 72%),
+    linear-gradient(160deg, var(--tint), var(--tint-2) 55%, var(--tint));
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.rim {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 300deg,
+    var(--rim-hi),
+    var(--rim-lo) 60deg,
+    var(--rim-lo) 115deg,
+    var(--rim-mid) 180deg,
+    var(--rim-lo) 245deg,
+    var(--rim-lo) 300deg,
+    var(--rim-hi)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
 
 /* The pill that is chosen in a track of glass: a drop of clearer glass. */
-.glass :is(.nav, .tabbar), .dock-parts, .nav, .seg { --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.98), oklch(1 0 0 / 0.7) 58%, oklch(1 0 0 / 0.5)); --thumb: 0 1px 2px oklch(0.3 0.02 265 / 0.12), 0 8px 18px -8px oklch(0.3 0.03 265 / 0.32); }
-[data-theme="dark"] :is(.glass .nav, .dock-parts, .nav, .seg) { --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.19), oklch(1 0 0 / 0.11) 58%, oklch(1 0 0 / 0.08)); --thumb: 0 1px 2px oklch(0 0 0 / 0.35), 0 8px 18px -8px oklch(0 0 0 / 0.6); }
+.glass :is(.nav, .tabbar),
+.dock-parts,
+.nav,
+.seg {
+  --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.98), oklch(1 0 0 / 0.7) 58%, oklch(1 0 0 / 0.5));
+  --thumb: 0 1px 2px oklch(0.3 0.02 265 / 0.12), 0 8px 18px -8px oklch(0.3 0.03 265 / 0.32);
+}
+[data-theme='dark'] :is(.glass .nav, .dock-parts, .nav, .seg) {
+  --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.09) 58%, oklch(1 0 0 / 0.08));
+  --thumb: 0 1px 2px oklch(0 0 0 / 0.35), 0 8px 18px -8px oklch(0 0 0 / 0.6);
+}
 
-.slides { --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.98), oklch(1 0 0 / 0.72) 58%, oklch(1 0 0 / 0.55)); --thumb: 0 0 0 1px oklch(0.34 0.012 265 / 0.07), 0 1px 2px oklch(0.3 0.02 265 / 0.08), 0 10px 22px -12px oklch(0.3 0.03 265 / 0.32); }
-[data-theme="dark"] .slides { --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.2), oklch(1 0 0 / 0.1) 58%, oklch(1 0 0 / 0.075)); --thumb: inset 0 1px 0 oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.3), 0 10px 22px -12px oklch(0 0 0 / 0.6); }
+.slides {
+  --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.98), oklch(1 0 0 / 0.72) 58%, oklch(1 0 0 / 0.55));
+  --thumb: 0 0 0 1px oklch(0.34 0.012 265 / 0.07), 0 1px 2px oklch(0.3 0.02 265 / 0.08), 0 10px 22px -12px oklch(0.3 0.03 265 / 0.32);
+}
+[data-theme='dark'] .slides {
+  --chosen: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.08) 58%, oklch(1 0 0 / 0.07));
+  --thumb: inset 0 1px 0 oklch(1 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.3), 0 10px 22px -12px oklch(0 0 0 / 0.6);
+}
 
 /* What passes under a bar melts away before it gets there. */
-body::before, :is(.tab-row, .grow-bar, .digest-bar)::after { content: ""; background: color-mix(in oklab, var(--ground) 26%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); -webkit-mask: linear-gradient(#000 calc(100% - 52px), transparent); mask: linear-gradient(#000 calc(100% - 52px), transparent); pointer-events: none; }
-:is(.tab-row, .grow-bar, .digest-bar)::after { inset-inline: calc(-1 * var(--gutter)); }
-.moving body::before, .flowing body::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body::before,
+:is(.tab-row, .filter-bar, .grow-bar, .digest-bar)::after {
+  content: '';
+  background: color-mix(in oklab, var(--ground) 26%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  -webkit-mask: linear-gradient(#000 calc(100% - 52px), transparent);
+  mask: linear-gradient(#000 calc(100% - 52px), transparent);
+  pointer-events: none;
+}
+:is(.tab-row, .filter-bar, .grow-bar, .digest-bar)::after {
+  inset-inline: calc(-1 * var(--gutter));
+}
+.moving body::before,
+.flowing body::before {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 
 /* The first cell of a row stays while the others scroll under it: its glass comes with the first step to the side. */
-.stays { position: sticky; left: 0; z-index: 1; }
-.stays::before { content: ""; position: absolute; z-index: -1; inset: -1px -10px -1px -4px; background: var(--sheet); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent); pointer-events: none; }
-@supports (animation-timeline: scroll()) { .stays::before { opacity: 0; animation: goes-under linear both; animation-timeline: scroll(nearest inline); animation-range: 0 16px; } }
-@supports not (animation-timeline: scroll()) { @media (min-width: 641px) { .stays::before { content: none; } } }
-@keyframes goes-under { to { opacity: 1; } }
+.stays {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.stays::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -1px -10px -1px -4px;
+  background: var(--sheet);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
+  mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
+  pointer-events: none;
+}
+@supports (animation-timeline: scroll()) {
+  .stays::before {
+    opacity: 0;
+    animation: goes-under linear both;
+    animation-timeline: scroll(nearest inline);
+    animation-range: 0 16px;
+  }
+}
+@supports not (animation-timeline: scroll()) {
+  @media (min-width: 641px) {
+    .stays::before {
+      content: none;
+    }
+  }
+}
+@keyframes goes-under {
+  to {
+    opacity: 1;
+  }
+}
 
 /* A pane over the page: thicker glass, so words stay easy to read. */
-.menu-box, .menu-sheet { --mx: 30%; --my: 0px; }
+.menu-box,
+.menu-sheet {
+  --mx: 30%;
+  --my: 0px;
+}
 /* on the box itself: a layer of its own would scroll away with what is in it */
-.menu-box { border: 0; outline: 1px solid var(--pane-edge); outline-offset: -1px; background: color-mix(in oklab, var(--panel) 72%, transparent); box-shadow: var(--deep), var(--lift); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.menu-box {
+  border: 0;
+  outline: 1px solid var(--pane-edge);
+  outline-offset: -1px;
+  background: color-mix(in oklab, var(--panel) 72%, transparent);
+  box-shadow: var(--deep), var(--lift);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+/* in the dark a menu is a step lighter than the card it opens over */
+[data-theme='dark'] .menu-box {
+  background: oklch(0.255 0.01 265 / 0.88);
+}
 
 /* a photo or a white label passing under a dark bar must not swallow its words */
-[data-theme="dark"] :is(.top, .tab-row, .digest-bar, .pickbar) { --tint: oklch(0.25 0.012 266 / 0.74); --tint-2: oklch(0.22 0.012 266 / 0.56); }
+[data-theme='dark'] :is(.top, .tab-row, .filter-bar, .digest-bar, .pickbar) {
+  --tint: oklch(0.225 0.009 265 / 0.8);
+  --tint-2: oklch(0.21 0.009 265 / 0.7);
+}
 
 /* Firefox on a computer without a graphics card says that it blurs and does not: its glass is thick enough to read on. */
 @supports (-moz-appearance: none) {
-  :root { --tint: oklch(0.99 0.002 265 / 0.9); --tint-2: oklch(0.99 0.002 265 / 0.84); }
-  :root[data-theme="dark"], [data-theme="dark"] :is(.top, .tab-row, .digest-bar, .pickbar) { --tint: oklch(0.29 0.008 265 / 0.93); --tint-2: oklch(0.24 0.008 265 / 0.89); }
-  .menu-box.menu-box, .report.report::before { background: color-mix(in oklab, var(--panel) 93%, transparent); }
+  :root {
+    --tint: oklch(0.99 0.002 265 / 0.9);
+    --tint-2: oklch(0.99 0.002 265 / 0.84);
+  }
+  :root[data-theme='dark'],
+  [data-theme='dark'] :is(.top, .tab-row, .filter-bar, .digest-bar, .pickbar) {
+    --tint: oklch(0.235 0.009 265 / 0.94);
+    --tint-2: oklch(0.22 0.009 265 / 0.91);
+  }
+  .menu-box.menu-box,
+  .report.report::before {
+    background: color-mix(in oklab, var(--glass-solid) 95%, transparent);
+  }
 }
 
 /* It turns solid while something moves under it: a live blur would be redrawn on every frame. */
-:is(.moving, .flowing) .glass::before, .flowing .report::before { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .glass.glass::before, .menu-box.menu-box { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .rim { background: var(--ink-3); }
+:is(.moving, .flowing) .glass::before,
+.flowing .report::before {
+  background: var(--glass-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-@media (prefers-reduced-motion: reduce) { .glass { transition: none; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .glass.glass::before,
+  .menu-box.menu-box {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .rim {
+    background: var(--ink-3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass {
+    transition: none;
+  }
+}

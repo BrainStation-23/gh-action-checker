@@ -4,7 +4,7 @@ import { languageLook } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 import { Link } from '@/lib/router'
 import { Markdown } from '@/lib/markdown'
-import { CodeShape } from '@/components/shapes/tabs'
+import { AboutShape, CodeShape } from '@/components/shapes/tabs'
 import { Icon } from '@/components/ui/icon'
 import { Ago, bytesOf, FileIcon, Loaded, useAsked, type TabProps } from '@/modules/learner/components/kit'
 import { DirIcon, type Dirs, type ToPath } from '@/modules/learner/components/CodeTree'
@@ -64,6 +64,7 @@ function Listing({ dirs, host, reference, path, to, href }: FolderProps) {
   )
 }
 
+/** Under the list, in a frame of its own with its name on top, as a code host shows it. */
 function Readme({ learner, host, reference, path, name, to }: Omit<FolderProps, 'dirs' | 'href'> & { name: string }) {
   const asked = useAsked(`${reference}:${path}`, () => host.text(reference, path))
   if (asked.error) return null
@@ -72,7 +73,9 @@ function Readme({ learner, host, reference, path, name, to }: Omit<FolderProps, 
       <header>
         <FileIcon path={path} />
         <div>
-          <b>{name}</b>
+          <b>
+            <Link href={to(path)}>{name}</Link>
+          </b>
         </div>
       </header>
       <Loaded asked={asked} repo={learner.repo} wait={<CodeShape count={6} />}>
@@ -85,7 +88,8 @@ function Readme({ learner, host, reference, path, name, to }: Omit<FolderProps, 
 function About({ host }: Pick<FolderProps, 'host'>) {
   const { t, num, site } = useWords()
   const asked = useAsked('about', () => Promise.all([host.repo(), host.languages()]))
-  if (!asked.data) return null
+  if (asked.error) return null
+  if (!asked.data) return <AboutShape alone />
   const [repo, languages] = asked.data
   const total = languages.reduce((sum, [, size]) => sum + size, 0)
   const top = languages.slice(0, 5).map(([name, size]) => ({ ...languageLook(site, name), share: size / total }))

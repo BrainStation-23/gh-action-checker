@@ -2,6 +2,22 @@ import { Lines, Named, PageHead, Sign, Track } from '@/components/shapes/parts'
 import { Bone, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
 import { SITE_PART } from '@/lib/enums.generated'
 
+/** An address without a page. */
+export const Missing = () => (
+  <main className="wrap">
+    <div className="empty">
+      <Bone className="i" />
+      <Say as="b" size={[12, 19]} />
+      <Say as="p" size={[42, 40]} />
+      <div className="places">
+        {times(5, at => (
+          <Pill key={at} className="btn plain" size={uneven(at, 5, 8)} />
+        ))}
+      </div>
+    </div>
+  </main>
+)
+
 /** The two parts of the course, as every page that shows one of them offers them. */
 const COURSE: readonly Size[] = [
   [9, 11],

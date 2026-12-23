@@ -1,5 +1,6 @@
 // What a job printed, with its seconds, searchable. While the job goes on the newest line stays in view when asked to.
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { LoneBone } from '@/components/ui/bones'
 import { Button, CopyButton } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import { Refusal } from '@/components/ui/refusal'
@@ -55,7 +56,7 @@ export function JobLogView({ id, job, moving, page }: { id: string; job: number;
     return every.filter(([, [, mark, said]]) => (show === 'all' || LOUD.has(mark)) && (!find || said.toLowerCase().includes(find)))
   }, [data, find, show])
   if (!data && log.error) throw log.error
-  if (!data) return <span className="bone log-wait" role="status" aria-label={t('log.wait')} />
+  if (!data) return <LoneBone className="log-wait" says={t('log.wait')} />
   if (!data.lines?.length) {
     const says = refusalKey(data.says, moving)
     return (

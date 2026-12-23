@@ -15,7 +15,7 @@ from app.modules.reports.columns import Column, Facts, Row, Table
 from app.modules.reports.digests import digest
 from app.modules.reports.digests.files import DRAWN
 from app.modules.reports.digests.model import Digest, plain
-from app.modules.reports.digests.say import Say
+from app.support.say import Say
 from app.modules.reports.files import WRITERS, ZIP
 from app.modules.reports.files.sheet import Sheet
 from app.modules.reports.groups import Grouped, group
@@ -108,6 +108,7 @@ class Reports:
         table = self._table(name, lang)
         question = Question.read(asked, table, REPORTS[name].sort)
         found = find(table, question)
+        table = _named_once(table, question)
         shown = replace(table, columns=question.columns)
         held = group(table, found.rows, question) if question.group else Grouped(shown, found.rows, totals(shown.columns, found.rows))
         return Sheet(
@@ -158,6 +159,7 @@ class Reports:
             checker=shown["repo"],
             pictures=shown["icons"],
             words=self._texts(lang),
+            lang=lang,
             makers=report.get("makers", {}),
             instructions=tuple(shown.get("instructions", ())),
         )
@@ -180,6 +182,16 @@ def _fitting(table: Table, asked: Asked) -> list[tuple[str, str]]:
         if part in {"q", "lang"} or (part == "is" and table.column(key)) or (part in {"from", "to"} and table.when):
             kept.append((name, value))
     return kept
+
+
+def _named_once(table: Table, question: Question) -> Table:
+    """In a file with a column for the module, the name beside it does without."""
+    if question.group or not {"learner", "module"} <= {column.key for column in question.columns}:
+        return table
+    names = table.labels["learner"]
+    for title in table.labels["module"].values():
+        names = {key: name.removesuffix(f" · {title}") for key, name in names.items()}
+    return replace(table, labels={**table.labels, "learner": names})
 
 
 def _counts(table: Table, found: Found) -> dict[str, list[tuple[str, int]]]:

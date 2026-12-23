@@ -244,6 +244,15 @@ class CountTest(SharedTest):
         first, _ = self.two_modules()
         self.assertEqual(self.counted(Share("feature/gone", "", ("main", first)), first)["branches"], 2)
 
+    def test_another_branch_is_counted_by_itself(self) -> None:
+        first, second = self.two_modules()
+        for name, folder, files in ((CRM, "week-2", ["README.md", "app.py"]), ("main", "", ["README.md", "leave/app.py"])):
+            with self.subTest(name):
+                copy = self.copy(Share(CRM, "week-2", ("main", first)))
+                tip = copy.narrow(name)
+                self.assertEqual((tip, copy.share.folder), (second if name == CRM else first, folder))
+                self.assertEqual((sorted(path for path, _ in copy.files(tip)), RepoReader.from_files().count(copy, tip)["commits"]), (files, 2))
+
     def test_both_projects_of_one_repo_are_answered(self) -> None:
         first, second = self.two_modules()
         refs = (

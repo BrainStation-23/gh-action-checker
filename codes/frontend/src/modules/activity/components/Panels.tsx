@@ -37,19 +37,22 @@ function HoursCard({ repos }: PanelProps) {
   const hours = hoursOf(repos)
   const name = (day: number, weekday: 'short' | 'long') => weekdayDate(day).toLocaleDateString(lang, { weekday, timeZone: 'UTC' })
   return (
-    <Panel icon="clock" title={t('act.hours')} note={t('act.hours.text')}>
-      <HeatGrid
-        label={t('act.hours')}
-        className="small"
-        rows={WEEKDAYS.map(day => ({ key: day, label: name(day, 'short'), says: name(day, 'long') }))}
-        columns={HOURS.map(hour => ({
-          key: hour,
-          label: hour % 3 ? '' : digits(hour),
-          says: `${digits(String(hour).padStart(2, '0'))}:${digits('00')}`,
-        }))}
-        value={(day, hour) => hours[day * 24 + hour] ?? 0}
-        says={value => t('act.commits.n', { n: value })}
-      />
+    <Panel hint="hours" icon="clock" title={t('act.hours')} note={t('act.hours.text')}>
+      <div>
+        <HeatGrid
+          label={t('act.hours')}
+          className="small"
+          rows={WEEKDAYS.map(day => ({ key: day, label: name(day, 'short'), says: name(day, 'long') }))}
+          columns={HOURS.map(hour => ({
+            key: hour,
+            label: hour % 3 ? '' : digits(hour),
+            says: `${digits(String(hour).padStart(2, '0'))}:${digits('00')}`,
+          }))}
+          value={(day, hour) => hours[day * 24 + hour] ?? 0}
+          says={value => t('act.commits.n', { n: value })}
+        />
+        <p className="axis-name">{t('act.axis.hour')}</p>
+      </div>
     </Panel>
   )
 }
@@ -86,7 +89,7 @@ function CommitKindsCard({ repos }: PanelProps) {
   const parts = commitKinds(repos, kind => t(`act.kind.${kind}`))
   const total = sumOf(parts, part => part.value)
   return (
-    <Panel icon="commit" title={t('act.kinds')} note={t('act.kinds.text')}>
+    <Panel hint="kinds" icon="commit" title={t('act.kinds')} note={t('act.kinds.text')}>
       <Donut parts={parts} center={full(total)} unit={t('act.commits')} amount={full} share={useShare()} />
     </Panel>
   )
@@ -97,7 +100,7 @@ function FileKindsCard({ repos }: PanelProps) {
   const { t, full, short } = useWords()
   const parts = fileKinds(repos, kind => t(`act.file.${kind}`))
   return (
-    <Panel icon="layers" title={t('act.files')} note={t('act.files.text')}>
+    <Panel hint="files" icon="layers" title={t('act.files')} note={t('act.files.text')}>
       <Donut parts={parts} center={short(sumOf(parts, part => part.value))} unit={t('act.lines')} amount={full} share={useShare()} />
     </Panel>
   )
@@ -129,7 +132,7 @@ function LinesCard({ repos }: PanelProps) {
     }
   })
   return (
-    <Panel icon="plusminus" title={t('act.change')} note={t('act.change.text')}>
+    <Panel hint="change" icon="plusminus" title={t('act.change')} note={t('act.change.text')}>
       <DayBars days={days} label={t('act.change')} every={Math.max(1, Math.ceil(days.length / LABELS))} />
       <Legend
         parts={[

@@ -31,7 +31,7 @@ export function Spent({ repo: { spent } }: { repo: RepoActivity }) {
     hue: HUES[at % HUES.length] ?? HUES[0],
   }))
   return (
-    <Panel icon="sigma" title={t('ai.spent')} note={t('ai.spent.text', { n: spent.stages })}>
+    <Panel hint="spent" icon="sigma" title={t('ai.spent')} note={t('ai.spent.text', { n: spent.stages })}>
       <p className="token-range">
         <b className="figure">{short(spent.output)}</b>
         <span>{t('ai.spent.output')}</span>

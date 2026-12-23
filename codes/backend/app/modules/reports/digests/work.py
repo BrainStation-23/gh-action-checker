@@ -9,8 +9,9 @@ from app.contracts import Json
 from app.enums import CommitKind, Picture, Strength, ToolKind
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Mark, Part
-from app.modules.reports.digests.read import HUES, REST, Work, columns, hue_at, name_of, project_name, work_of
-from app.modules.reports.digests.say import Say
+from app.modules.reports.digests.read import HUES, REST, Work, columns, hue_at, name_of, work_of
+from app.support.projects import project_name
+from app.support.say import Say
 from app.modules.reports.sets.ai import rules_kept
 from app.modules.reports.sets.base import tools_of
 
@@ -39,7 +40,7 @@ def by_project(say: Say, module: Json, pairs: Sequence[Pair]) -> Part | None:
         return None
     held = {learner["project"] for learner, _ in pairs}
     keys = [key for key in module["projects"] if key in held]
-    axes = [Mark(key, project_name(module, key), hue=hue_at(at)) for at, key in enumerate(keys)]
+    axes = [Mark(key, project_name(say, module, key), hue=hue_at(at)) for at, key in enumerate(keys)]
     days = len({day for _, repo in pairs for day, *_ in repo["days"]})
     title = "dig.weeks" if work.weeks else "dig.days"
     return Part("days", Picture.COLUMNS, "calendar", say(title), _busiest(say, work, days), columns(say, work, axes), tuple(axes))
