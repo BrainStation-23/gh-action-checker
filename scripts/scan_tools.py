@@ -118,9 +118,11 @@ def _security_commands(entry: Entry, work: Path) -> dict[str, tuple[str, str]]:
     settings = entry.settings
     run = f"docker run --rm -v {shlex.quote(str(work))}"
     rules = f"-v {shlex.quote(str(GITLEAKS_CONFIG))}:/cfg/gitleaks.toml:ro"
+    # What Gitleaks reads by itself, every branch, but with a lock no commit made after it.
+    span = f" --log-opts='--full-history --all --diff-filter=tuxdb --before={entry.lock}'" if entry.lock else ""
     return {
         "gitleaks": ((f"{run}:/repo {rules} {settings['GITLEAKS_IMAGE']} detect --source /repo "
-                      "--config /cfg/gitleaks.toml --exit-code 3 --redact --no-banner"),
+                      f"--config /cfg/gitleaks.toml --exit-code 3 --redact --no-banner{span}"),
                      "secrets in the whole git history"),
         "trivy": ((f"{run}:/repo {settings['TRIVY_IMAGE']} fs --scanners vuln,misconfig "
                   f"--severity {settings['TRIVY_SEVERITY']} --ignore-unfixed --exit-code 3 --no-progress /repo"),

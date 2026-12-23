@@ -89,12 +89,12 @@ def _rollup(statuses: list[str]) -> str:
     return "fail"
 
 
-def quality_parts(entry: Entry, results: Results) -> dict[str, dict[str, Any]]:
+def quality_parts(entry: Entry, results: Results, missing: dict[str, str]) -> dict[str, dict[str, Any]]:
     tools = entry.settings.items_of("QUALITY_TOOLS")
     wanted = [tool for tool in ("complexity", "duplication") if tool in tools]
     if "codeql" in tools:
         wanted += [f"codeql-{language}" for language in languages_of(entry, stacks())]
-    return {name: results.get(name, MISSING) for name in wanted}
+    return {name: results.get(name, missing) for name in wanted}
 
 
 def _quality(entry: Entry, parts: dict[str, dict[str, Any]]) -> tuple[str, str]:
@@ -106,8 +106,9 @@ def _quality(entry: Entry, parts: dict[str, dict[str, Any]]) -> tuple[str, str]:
     return _rollup([str(part["status"]) for part in parts.values()]), detail
 
 
-def row_of(entry: Entry, results: Results, rules: dict[str, Any]) -> Row:
-    row = Row(entry=entry, results=results, quality_parts=quality_parts(entry, results))
+def row_of(entry: Entry, results: Results, rules: dict[str, Any], held: str = "") -> Row:
+    missing = {**MISSING, "detail": held} if held else MISSING
+    row = Row(entry=entry, results=results, quality_parts=quality_parts(entry, results, missing))
     for check in CHECKS:
         if check == "quality":
             row.status[check], row.detail[check] = _quality(entry, row.quality_parts)
@@ -118,7 +119,7 @@ def row_of(entry: Entry, results: Results, rules: dict[str, Any]) -> Row:
         if check == "sonar" and not sonar_on(entry):
             row.status[check], row.detail[check] = "na", "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)"
             continue
-        result = results.get(check, MISSING)
+        result = results.get(check, missing)
         row.status[check], row.detail[check] = str(result["status"]), str(result["detail"])
     row.commit = next((str(result.get("commit", "")) for result in results.values() if result.get("commit")), "")
     row.marks = scoring.marks_of(row.checks(), rules)
@@ -313,6 +314,8 @@ def results_of(entry: Entry, folder: Path, fresh: set[str] | None, only: list[st
     if fresh is not None and entry.id not in fresh:
         return saved
     found = _read(folder / entry.id)
+    if not found and entry.lock:
+        return saved  # The commit could not be read: that never costs a locked learner the earlier result.
     if not only:
         return found
     kept = {key: value for key, value in saved.items() if _group(key) not in only}
@@ -327,17 +330,23 @@ def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, fu
     (target / "reports").mkdir(parents=True, exist_ok=True)
     valid = [entry for entry in mine if not entry.errors]
     rules = scoring.rules(module.scoring)
-    rows = sorted((row_of(entry, results_of(entry, folder, fresh, planned.get(entry.id, {}).get("checks")), rules)
-                   for entry in valid),
+    rows = sorted((row_of(entry, results_of(entry, folder, fresh, planned.get(entry.id, {}).get("checks")), rules,
+                          planned.get(entry.id, {}).get("held", "")) for entry in valid),
                   key=lambda row: (row.entry.project, not row.passed, -row.summary.percent, row.entry.name.lower()))
     for row in rows:
         text = learner_report(row.entry, row.status, row.detail, row.results, row.commit, row.marks, row.summary, rules)
         (target / "reports" / f"{row.entry.id}.md").write_text(text, encoding="utf-8")
+        plan = planned.get(row.entry.id, {})
         checked_now = fresh is None or row.entry.id in fresh
-        if checked_now and row.entry.id in planned and "missing" not in row.status.values():
-            state.save(row.entry, planned[row.entry.id], row.results)
+        # Not checked now, but the lock has passed: saved once more to say that the saved commit is final.
+        ready = (folder / row.entry.id).is_dir() if checked_now else bool(plan.get("lock"))
+        if plan and ready and "missing" not in row.status.values():
+            state.save(row.entry, plan, row.results)
+        elif plan.get("checks") and checked_now:
+            state.end_recheck(row.entry, plan)
     if full:
-        keep = {entry.id for entry in valid}
+        # An entry with a mistake keeps its files, so a typo never costs a saved result.
+        keep = {entry.id for entry in mine}
         state.prune(target / "reports", keep, ".md")
         state.prune(target / "results", keep, ".json")
     broken = [entry for entry in mine if entry.errors]

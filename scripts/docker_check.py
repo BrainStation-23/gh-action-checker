@@ -4,6 +4,7 @@ unless DOCKER_REQUIRED=true."""
 
 from __future__ import annotations
 
+import http.client
 import os
 import shlex
 import shutil
@@ -59,7 +60,7 @@ def _answers(url: str, wait: float) -> bool:
             with urllib.request.urlopen(url, timeout=5) as answer:  # nosec B310 - http(s) checked above
                 if answer.status < 500:
                     return True
-        except (urllib.error.URLError, OSError):
+        except (urllib.error.URLError, http.client.HTTPException, OSError):
             pass
         time.sleep(3)
     return False

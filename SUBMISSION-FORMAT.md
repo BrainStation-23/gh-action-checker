@@ -22,6 +22,7 @@ flowchart LR
 7. [Mistakes the checker reports](#7-mistakes-the-checker-reports)
 8. [Several repos or branches, one project](#8-several-repos-or-branches-one-project)
 9. [Check only some sections again (recheck)](#9-check-only-some-sections-again-recheck)
+10. [Two modules in one repo (`ref`, `folder`)](#10-two-modules-in-one-repo-ref-folder)
 
 ---
 
@@ -43,15 +44,17 @@ flowchart LR
 |---|---|---|---|
 | `name` | yes | any text, Bangla allowed | Shown on the scoreboard; unique within the module |
 | `repo` | yes | `owner/name` or `https://github.com/owner/name` | Must be **public** |
-| `project` | yes | a key from the module's `module.yml` | HR: `project-1`, `project-2`, `project-3` |
+| `project` | yes | a key from the module's `module.yml` | HR and CRM: `project-1`, `project-2`, `project-3` |
 | `track` | no | `code`, `design`, `service-desk` | Default `code` |
 | `stack` | code track, one app | one name from [the list](#2-permitted-stack-names), or a list `[node, react]` | The app is at the repo root |
-| `parts` | code track, several apps | list of `{ path, stack }` | `path` is the folder from the repo root |
-| `ref` | no | branch or tag | Default: the repo's default branch |
+| `parts` | code track, several apps | list of `{ path, stack }` | `path` is the folder from the repo root, or from `folder` |
+| `ref` | no | branch or tag | Default: the repo's default branch. A second module in the same repo names its branch here |
+| `folder` | no | a folder of the repo | Only this folder is checked, as if it were the whole repo: for a repo that holds two modules |
 | `sources` | no | list of `{ folder, repo, ref }` | Other repos or branches of the same project ([section 8](#8-several-repos-or-branches-one-project)) |
 | `recheck` | no | `true`, a list `[lint, test]`, or `{ lint: true, test: false }` | Trainer only: the next run checks just these ([section 9](#9-check-only-some-sections-again-recheck)) |
 | `install`, `test` | no | shell commands | Replace the automatic commands ([own commands](#6-own-commands)) |
 | `env` | no | settings from `config/settings.conf` | Trainer only: an exception for one learner |
+| `lock` | no | a day or a time, e.g. `2026-12-20` | Trainer only: later commits never count or change the result. Wins over the module's own `lock` |
 | `skip` | no | `true` | Trainer only: leaves the entry out |
 
 Rules:
@@ -96,11 +99,14 @@ is not listed can be added there by the trainer.
 
 ## 3. Which projects need what
 
-| Project | Must include | Typical shape |
-|---|---|---|
-| `project-1` Leave Management | Back end with REST API and database; a simple web page is optional | `stack: node` or `parts: api + web` |
-| `project-2` Recruitment | Back end with REST API and database; public job pages and an HR screen | `parts: api + web` |
-| `project-3` Fleet Management | Back end with REST API, versioned mobile API, rules and letters; **no app** | `stack: go` (or any back end) |
+| Module | Project | Must include | Typical shape |
+|---|---|---|---|
+| HR | `project-1` Leave Management | Back end with REST API and database; a simple web page is optional | `stack: node` or `parts: api + web` |
+| HR | `project-2` Recruitment | Back end with REST API and database; public job pages and an HR screen | `parts: api + web` |
+| HR | `project-3` Fleet Management | Back end with REST API, versioned mobile API, rules and letters; **no app** | `stack: go` (or any back end) |
+| CRM | `project-1` Leads and Pipeline | Back end with REST API and database, with pages for the leads and their steps | `parts: api + web` |
+| CRM | `project-2` Sales Follow-ups | Back end with REST API and database, with pages for the calls to make | `parts: api + web` |
+| CRM | `project-3` Quotations | Back end with REST API and database, with pages for the deals and quotations | `parts: api + web` |
 
 Every code project also needs (checked automatically): BMAD installed, the `aidlc-docs/` documents filled in,
 `README.md`, tests, and an OpenAPI document for the back end.
@@ -305,4 +311,34 @@ alone:
   again. You can leave the line in place or delete it.
 - Learners waiting with a new commit are checked in full by the next run that has no pending `recheck:`
   (the daily run, or *Run workflow*). A learner with no saved result yet always gets a full check.
+- A recheck that leaves a check without a result is over too; the next run then checks that learner in full.
 - *Run workflow* with *force* on, or with *only* set to one learner, ignores `recheck:` and checks in full.
+
+---
+
+## 10. Two modules in one repo (`ref`, `folder`)
+
+The next module's work may stay in the same repo, on a branch of its own, in a folder of its own, or both. Each
+module's list then says where its work is:
+
+```yaml
+# modules/hr/submissions.yml
+  - name: Learner One
+    repo: learner-one/work
+    project: project-1
+    stack: node
+
+# modules/crm/submissions.yml
+  - name: Learner One
+    repo: learner-one/work
+    ref: feature/week-2-crm               # the branch of this module
+    folder: week-2-crm                    # only when the work is in a folder of that branch
+    project: project-1
+    parts:                                # seen from the folder
+      - { path: api, stack: node }
+      - { path: web, stack: react }
+```
+
+- With `folder`, nothing outside it is checked, except the commits: Gitleaks still reads the whole history.
+- A folder that is not on the branch stops that learner's check, and the saved result stays.
+- When the first module's branch is cleared for the next one, set the first module's `lock:` to the time before it.

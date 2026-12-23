@@ -6,7 +6,8 @@ A check may also write "items" (one per part, tool or linter) and the status "pa
 
 Usage: python3 checks.py <check> <submission-id>
   checks: aidlc, lint, architecture, security, docker, complexity, duplication, test, codeql, sonar
-Helpers: python3 checks.py deadline <id>      move the clone to its last commit before SUBMISSION_DEADLINE
+Helpers: python3 checks.py deadline <id>      move the clone to its last commit up to the lock or SUBMISSION_DEADLINE,
+                                              and with folder: keep only that folder
          python3 checks.py setting <id> <KEY>  print one of that learner's settings
          python3 checks.py images <id>         print the container images its scan uses (to pull ahead)
   env:    WORK (the cloned repo, default work), RESULTS (default results), SARIF_DIR (for codeql), LANGUAGE
@@ -21,12 +22,15 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import aidlc_check
 import scan_tools
+import state
 import test_check
 from architecture_check import check as check_architecture
 from docker_check import check_docker
@@ -34,6 +38,7 @@ from sonar import check_sonar
 from submissions import Entry, find_entry
 
 WORK = Path(os.environ.get("WORK", "work")).resolve()
+CUT = "only-folder"  # left in .git once the clone holds nothing but the learner's folder
 RESULTS = Path(os.environ.get("RESULTS", "results"))
 Item = dict[str, Any]
 Outcome = tuple[str, str] | tuple[str, str, list[Item]]
@@ -176,17 +181,28 @@ def write(entry: Entry, check: str, status: str, detail: str, items: list[Item] 
             handle.write(f"- **{entry.name}** · {name}: {status.upper()} · {detail}\n")
 
 
+def last_moment(entry: Entry) -> str:
+    return entry.lock or entry.settings.get("SUBMISSION_DEADLINE", "").strip()
+
+
+def in_time(entry: Entry) -> bool:
+    """With a lock only a commit up to it is checked: a clone that failed or stands later must not replace a result."""
+    if not entry.lock:
+        return True
+    made = subprocess.run(["git", "--git-dir", str(WORK / ".git"), "log", "-1", "--format=%ct", "HEAD"],
+                          capture_output=True, text=True, check=False).stdout.strip()
+    return made.isdigit() and int(made) <= datetime.fromisoformat(entry.lock).timestamp()
+
+
 def deadline(entry: Entry) -> int:
-    """The module's or learner's SUBMISSION_DEADLINE picks the last commit before it; empty keeps the latest."""
-    when = entry.settings.get("SUBMISSION_DEADLINE", "").strip()
+    """The lock, or SUBMISSION_DEADLINE, picks the last commit up to it; neither keeps the latest."""
+    when = last_moment(entry)
     if not when:
         return shell("git log -1 --format='Checking %h (%ci), the latest commit.'")
-    commit = subprocess.run(
-        ["git", "-C", str(WORK), "rev-list", "-1", f"--before={when}", "HEAD"],
-        capture_output=True,
-        text=True,
-        check=False,
-    ).stdout.strip()
+    commit = state.last_commit(WORK, when)
+    if not commit and entry.lock:
+        print(f"::error::{entry.name}: no commit up to the lock date {state.lock_text(entry)}; nothing is checked.")
+        return 1
     if not commit:
         print(f"::warning::{entry.name}: no commit before {when}; checking the latest one.")
         return 0
@@ -194,14 +210,45 @@ def deadline(entry: Entry) -> int:
     return shell(f"git log -1 --format='Checking %h (%ci), the last commit before {when}.'")
 
 
+def only_folder(entry: Entry) -> int:
+    """folder: the repo holds other work too. The clone keeps this one folder, as its root, so no check sees the rest."""
+    if not entry.folder:
+        return 0
+    inside = WORK / entry.folder
+    if not inside.is_dir() or WORK.resolve() not in inside.resolve().parents:
+        print(f"::error::{entry.name}: there is no folder {entry.folder} at this commit; nothing is checked.")
+        return 1
+    with tempfile.TemporaryDirectory(dir=WORK.parent) as aside:
+        kept = Path(shutil.move(inside, aside))
+        for path in WORK.iterdir():
+            if path.name == ".git":
+                continue
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+        for path in kept.iterdir():
+            shutil.move(path, WORK / path.name)
+    (WORK / ".git" / CUT).touch()
+    print(f"Only {entry.folder}/ of the repo is checked.")
+    return 0
+
+
+def ready(entry: Entry) -> bool:
+    """The clone stands at a commit that counts, and nothing but the learner's folder is left of it."""
+    return in_time(entry) and (not entry.folder or (WORK / ".git" / CUT).is_file())
+
+
 def _before(folder: Path, entry: Entry) -> None:
-    when = entry.settings.get("SUBMISSION_DEADLINE", "").strip()
+    when = last_moment(entry)
     if not when:
         return
-    found = subprocess.run(["git", "-C", str(folder), "rev-list", "-1", f"--before={when}", "HEAD"],
-                           capture_output=True, text=True, check=False).stdout.strip()
+    found = state.last_commit(folder, when)
     if found:
         subprocess.run(["git", "-C", str(folder), "checkout", "--quiet", found], check=False)
+    elif entry.lock:
+        shutil.rmtree(folder)
+        print(f"::warning::{entry.name}: {folder.name} has no commit up to the lock date; it is left out.")
 
 
 def fetch_sources(entry: Entry) -> int:
@@ -244,7 +291,7 @@ def main(argv: list[str]) -> int:
         print(entry.settings.get(argv[3], "") if len(argv) > 3 else "")
         return 0
     if check == "deadline":
-        return deadline(entry)
+        return deadline(entry) or only_folder(entry)
     if check == "sources":
         return fetch_sources(entry)
     selected = [word for word in os.environ.get("RUN_CHECKS", "").split(",") if word]
@@ -254,6 +301,9 @@ def main(argv: list[str]) -> int:
     if check == "images":
         print(" ".join(scan_tools.images(entry)))
         return 0
+    if not ready(entry):
+        print(f"::error::{entry.name} · {check}: the clone is not at a commit up to the lock date, or not cut to its folder; nothing is written.")
+        return 1
     if not applies(entry, check):
         write(entry, check, "na", f"not checked for track {entry.track}")
         return 0

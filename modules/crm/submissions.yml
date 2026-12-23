@@ -10,10 +10,109 @@
 #              - { path: api, stack: dotnet }
 #              - { path: web, stack: angular }
 #   ref:     branch or tag to check (default: the repo's default branch)
+#   folder:  the folder this project lives in, when the repo holds other modules too, e.g. week-2-crm
+#            (parts are then seen from that folder)
+#   sources: other repos or branches of this project, each cloned into its own folder, e.g.
+#              - { folder: web, repo: owner/crm-web, ref: develop }
+#              - { folder: mobile, ref: mobile }          (same repo, another branch)
+#   recheck: the next run checks only learners with this, only these sections; everything else is skipped and
+#            keeps its saved result. true (this learner, every check), [lint, test], or { lint: true, test: false }
+#            (aidlc, lint, architecture, test, security, docker, quality, sonar); runs once per list
 #   install / test: commands that replace the automatic ones (run at the repo root)
 #   env:     rule changes for this person only (beats module.yml env), e.g. { MIN_COVERAGE: "60" }
+#   lock:    the last day or moment that counts for this person only (beats module.yml), e.g. 2026-12-20T18:50:59+06:00
 #   skip:    true to leave this entry out
 #
 # Order of test commands: install/test here > the repo's Makefile (install, test) > config/stacks.yml defaults.
 
-submissions: []
+submissions:
+  - name: Fuad Hasan (BS0848)
+    repo: fuadwasi/ERP_net_23
+    ref: main
+    project: project-3
+    track: code
+    parts:
+      - { path: src/Erp.Api, stack: dotnet }
+      - { path: web, stack: angular }
+      - { path: e2e, stack: playwright }
+    # lock: 2026-12-20T22:38:59+06:00  (when it was handed in)
+
+  - name: Mahmudul Hassan Mafi (BS2180)
+    repo: mafiulululu/acme-leave-management
+    ref: feature/week-2-crm
+    folder: project-2-acme-blooms-crm
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: nestjs }
+      - { path: web, stack: nextjs }
+      - { path: e2e, stack: playwright }
+    # lock: 2026-12-20T23:54:59+06:00  (when it was handed in)
+
+  - name: Md. Mostafizur Rahman (BS2193)
+    repo: mostafiz2025/leave-management-system
+    ref: feature/crm-leads-pipeline
+    project: project-1
+    track: code
+    parts:
+      - { path: backend, stack: nestjs }
+      - { path: frontend, stack: nextjs }
+      - { path: e2e, stack: playwright }
+    # lock: 2026-12-21T12:58:59+06:00  (when it was handed in)
+
+  - name: Md Sefat Ahmed (BS2234) acme-leave
+    repo: SeFatAhMed1848/acme-blooms-crm
+    ref: main
+    project: project-1
+    track: code
+    parts:
+      - { path: api, stack: node }
+      - { path: web, stack: react }
+    # lock: 2026-12-20T18:50:59+06:00  (when it was handed in)
+
+  # Not handed in yet. Take the # away and fill in what is empty when it is.
+  # - name: Mohsina Tabassum Rifa (BS1704)
+  #   repo: mohsina-rifa/hr-recruitment-module
+  #   ref: feature/week-2-crm
+  #   folder: week-2-crm
+  #   project: project-2
+  #   track: code
+  #   parts:
+  #     - { path: ., stack: django }
+  #     - { path: e2e, stack: playwright }
+  #   env: { PYTHON_VERSION: "3.14" }
+
+  # - name: Kashfia Jashim (BS1315)
+  #   repo: JKashfia/acme-fleet-hr
+  #   ref: feature/week-2-crm
+  #   project: project-3
+  #   track: code
+  #   stack:
+
+  # - name: Mahmudul Amin (BS1323)
+  #   repo: mahmudul-bs23/RMGHRModule
+  #   ref:
+  #   project:
+  #   track: code
+  #   stack:
+
+  # - name: Md. Tareq Haider (BS1253)
+  #   repo: TareqHaider93/FleetManagement
+  #   ref:
+  #   project:
+  #   track: code
+  #   stack:
+
+  # - name: Rakibul Islam (BS1506)
+  #   repo:
+  #   ref:
+  #   project:
+  #   track: code
+  #   stack:
+
+  # - name: Md. Sazzad Hossain (BS0294)
+  #   repo:
+  #   ref:
+  #   project:
+  #   track: code
+  #   stack:

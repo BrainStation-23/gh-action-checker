@@ -69,6 +69,7 @@ def _learner(row: SiteRow) -> dict[str, Any]:
         "repo": entry.repo,
         "commit": row.commit,
         "branch": state.branch_of(entry),
+        "folder": entry.folder,
         "passed": summary.passed,
         "needs": summary.needs,
         "should": summary.should,

@@ -109,6 +109,7 @@ submissions:
   - name: Md Minhazur Rahman
     repo: minhazur-rahman250/hr-leave-project
     recheck: true
+    lock: 2026-12-23 # started after the module's own lock
     project: project-1
     track: code
     parts:

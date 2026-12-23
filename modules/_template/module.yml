@@ -3,6 +3,8 @@ title: MODULE_TITLE
 week: WEEK
 # Active modules run on the schedule; any module can still be run by hand.
 active: true
+# Lock (optional): commits after this day never count or change a result. One learner's own date: the same line in submissions.yml.
+# lock: 2026-12-22
 
 # The three project sets learners pick from: key → title.
 # Briefs live in projects/<key>/brief.md.

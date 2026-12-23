@@ -9,6 +9,7 @@ frontend or mobile part must build. Limits come from config/settings.conf (ARCHI
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -133,7 +134,7 @@ def _answers(port: int, paths: list[str], wait: float, alive: Any = None) -> str
             except urllib.error.HTTPError as error:
                 if error.code < 500:
                     return path
-            except (urllib.error.URLError, OSError):
+            except (urllib.error.URLError, http.client.HTTPException, OSError):  # a mail port answers, and not in HTTP
                 continue
         time.sleep(3)
     return ""

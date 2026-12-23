@@ -9,6 +9,7 @@ import hashlib
 import os
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,8 @@ from config import ROOT, Settings, load
 MODULES = ROOT / "modules"
 CHECKS = ("aidlc", "lint", "architecture", "test", "security", "docker", "quality", "sonar")
 REPO = re.compile(r"^(?:https?://github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?$")
+ZONE = r"Z|[+-]\d\d:\d\d"
+LOCK = re.compile(rf"(\d{{4}}-\d\d-\d\d)(?:[T ](\d\d:\d\d(?::\d\d)?) ?({ZONE})?)?")
 
 
 @dataclass
@@ -32,6 +35,8 @@ class Module:
     path: Path
     levels: dict[str, str] = field(default_factory=dict)
     scoring: dict[str, Any] = field(default_factory=dict)
+    lock: str = ""
+    problem: str = ""
 
     def level_of(self, project: str) -> str:
         return self.levels.get(project, "")
@@ -53,15 +58,44 @@ class Entry:
     errors: list[str] = field(default_factory=list)
     sources: list[dict[str, str]] = field(default_factory=list)
     recheck: list[str] = field(default_factory=list)
+    lock: str = ""
+    folder: str = ""
 
     @property
     def project_title(self) -> str:
         return self.module.projects.get(self.project, self.project or "-")
 
 
+class _Yaml(yaml.SafeLoader):
+    """Leaves a date as it was written, so one that does not exist is a mistake to report and not a crash."""
+
+
+_Yaml.yaml_implicit_resolvers = {
+    first: [(tag, pattern) for tag, pattern in found if tag != "tag:yaml.org,2002:timestamp"]
+    for first, found in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+
+
 def _yaml(path: Path) -> dict[str, Any]:
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    data = yaml.load(text, Loader=_Yaml)  # nosec B506 - a SafeLoader
     return data if isinstance(data, dict) else {}
+
+
+def lock_of(given: Any, zone: str) -> tuple[str, str]:
+    """The last moment that counts, as a time with its zone, and what is wrong with a `lock:` that is no date."""
+    text = "" if given is None else str(given).strip()
+    if not text:
+        return "", ""
+    found = LOCK.fullmatch(text)
+    day, clock, own = found.groups() if found else ("", "", "")
+    if found and not own and not re.fullmatch(ZONE, zone):
+        return "", f"LOCK_ZONE '{zone}' is not a zone like +06:00"
+    try:
+        last = datetime.fromisoformat(f"{day}T{clock or '23:59:59'}{own or zone}".replace("Z", "+00:00"))
+    except ValueError:
+        return "", f"lock '{text}' is not a day like 2026-12-22 or a time like 2026-12-22T17:00:00+06:00"
+    return last.isoformat(), ""
 
 
 def stacks() -> dict[str, dict[str, Any]]:
@@ -105,6 +139,7 @@ def read_modules() -> list[Module]:
             continue
         data = _yaml(folder / "module.yml")
         titles, levels = _projects(data.get("projects"))
+        lock, problem = lock_of(data.get("lock"), load(data.get("env"))[0]["LOCK_ZONE"])
         found.append(
             Module(
                 key=folder.name,
@@ -116,6 +151,8 @@ def read_modules() -> list[Module]:
                 path=folder,
                 levels=levels,
                 scoring=dict(data.get("scoring") or {}),
+                lock=lock,
+                problem=problem,
             )
         )
     return found
@@ -140,13 +177,28 @@ def _parts(raw: dict[str, Any], known: dict[str, str], errors: list[str]) -> lis
     return parts
 
 
+def _inside(folder: str) -> bool:
+    return bool(folder) and folder != "." and not folder.startswith("/") and ".." not in folder.split("/")
+
+
+def _folder(raw: dict[str, Any], errors: list[str]) -> str:
+    """The folder of the repo this project lives in, when the repo holds other work too; empty: the whole repo."""
+    folder = str(raw.get("folder") or "").strip().rstrip("/").removeprefix("./")
+    if folder in {"", "."}:
+        return ""
+    if _inside(folder):
+        return folder
+    errors.append(f"folder '{folder}' must be a folder inside the repo, e.g. week-2-crm")
+    return ""
+
+
 def _sources(raw: dict[str, Any], repo: str, errors: list[str]) -> list[dict[str, str]]:
     """Other repos or branches of the same project, each cloned into its own folder of the checked tree."""
     found: list[dict[str, str]] = []
     for given in raw.get("sources") or []:
         folder = str((given or {}).get("folder") or "").strip().strip("/")
         match = REPO.match(str(given.get("repo") or repo).strip()) if isinstance(given, dict) else None
-        if not folder or folder == "." or folder.startswith("/") or ".." in folder.split("/"):
+        if not _inside(folder):
             errors.append(f"sources: folder '{folder}' must be a folder inside the repo, e.g. web")
         elif match is None:
             errors.append(f"sources: repo of '{folder}' must be owner/name or a github.com link")
@@ -202,6 +254,8 @@ def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: s
     repo = f"{match.group(1)}/{match.group(2)}" if match else ""
     sources = _sources(raw, repo, errors)
     recheck = _recheck(raw, checks, errors)
+    lock, problem = lock_of(raw.get("lock"), settings["LOCK_ZONE"])
+    errors += [problem] if problem else []
     return Entry(
         id=_unique(f"{module.key}--{slug(name)}", seen),
         module=module,
@@ -217,6 +271,8 @@ def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: s
         errors=errors,
         sources=sources,
         recheck=recheck,
+        lock=lock or module.lock,
+        folder=_folder(raw, errors),
     )
 
 
