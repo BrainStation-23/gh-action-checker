@@ -27,6 +27,7 @@ from app.modules.activity.reader import RepoReader
 from app.modules.site.saved import lend_reader
 from app.support.locks import Locks
 
+READS = submissions._yaml  # the checker's own reader: the app lends it another one
 ZONE = "+06:00"
 DAY = "2026-03-10"
 LEARNER = "sample--learner-1"
@@ -71,7 +72,7 @@ class LockTest(unittest.TestCase):
             "GIT_CONFIG_KEY_0": f"url.file://{self.host}/.insteadOf",
             "GIT_CONFIG_VALUE_0": "https://github.com/",
         }
-        for patch in (mock.patch.object(submissions, "MODULES", self.root / "modules"), mock.patch.dict(os.environ, env)):
+        for patch in (mock.patch.object(submissions, "MODULES", self.root / "modules"), mock.patch.object(submissions, "_yaml", READS), mock.patch.dict(os.environ, env)):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -236,6 +237,42 @@ class PlanTest(LockTest):
         self.write(f"lock: {DAY}")
         self.assertEqual(self.plan()["run_head"], last)
 
+    def test_one_learner_that_breaks_the_look_up_stops_nobody(self) -> None:
+        self.repo.commit("2026-03-10T09:00:00+06:00")
+        other = Repo(self.host, "acme/two").commit("2026-03-10T09:00:00+06:00")
+        self.write(f"lock: {DAY}")
+        self.board(self.plan(), self.checked())
+        self.write(f"lock: {DAY}", "    ref: main\n  - { name: learner-2, repo: acme/two, project: project-1, track: design }")
+        look_up, said = state.last_head, io.StringIO()
+
+        def broken(repo: str, *rest: str) -> str:
+            if repo == "acme/one":
+                raise OSError(39, "Directory not empty")
+            return look_up(repo, *rest)
+
+        with mock.patch.object(state, "last_head", broken), contextlib.redirect_stdout(said):
+            planned = matrix.plan(read_entries(), force=False)
+        self.assertEqual((planned[LEARNER]["fresh"], planned[LEARNER]["held"]), ("false", "the repo cannot be read after the lock date"))
+        self.assertEqual((planned["sample--learner-2"]["fresh"], planned["sample--learner-2"]["run_head"]), ("true", other))
+        self.assertIn("::warning::modules/sample/submissions.yml, learner-1: the commit to check was not found (OSError: ", said.getvalue())
+
+    def test_an_entry_typed_wrong_stops_nobody(self) -> None:
+        self.repo.commit("2026-03-10T09:00:00+06:00")
+        Repo(self.host, "acme/two").commit("2026-03-10T09:00:00+06:00")
+        good = "  - { name: learner-2, repo: acme/two, project: project-1, track: design }"
+        for typed in ("    parts: api", "    parts: [api]", "    sources: web", "    env: [a]", "    on: 1", "  - only a name", "  -"):
+            self.write(f"lock: {DAY}", f"{typed}\n{good}")
+            entries = read_entries()
+            wrong = [entry.errors[0] for entry in entries if entry.errors]
+            self.assertEqual([said[:28] for said in wrong], [] if "on:" in typed else ["this entry is not written as"], typed)
+            self.assertEqual(matrix.plan(entries, force=False)["sample--learner-2"]["fresh"], "true", typed)
+
+    def test_git_leaves_nothing_running_in_a_folder_that_is_deleted(self) -> None:
+        last, trace = self.repo.commit("2026-03-10T09:00:00+06:00"), self.root / "trace"
+        with mock.patch.dict(os.environ, {"GIT_TRACE": str(trace)}):
+            self.assertEqual(state.last_head("acme/one", "", "2026-03-10T23:59:59+06:00", ""), last)
+        self.assertIn("git fetch", trace.read_text(encoding="utf-8"))
+        self.assertNotIn("maintenance run", trace.read_text(encoding="utf-8"))
 
     def test_the_plan_step_tells_the_workflow(self) -> None:
         last = self.repo.commit("2026-03-10T09:00:00+06:00")

@@ -6,7 +6,7 @@ State of 23 December 2026, on the code of that day. All of it is pushed.
 
 | Check | How | Result |
 |---|---|---|
-| Server tests | `make test` | 313 passed |
+| Server tests | `make test` | 316 passed |
 | Strict types, generated lists | `make types` | clean in 120 Python files and the whole frontend; the lists are up to date |
 | Lint, unused code | `make lint` | 0 errors, 20 warnings, nothing unused |
 | Secrets, history and files | `make secrets` | 67 commits and every file: no leak |
@@ -24,6 +24,7 @@ State of 23 December 2026, on the code of that day. All of it is pushed.
 | Rules of every step | 1440, 1024 and 390 px, light and dark, both languages; a test that every step has its rules in both languages | no sideways scroll, no error |
 | Repairs of the second reading | Chrome, invented people, 1440 and 390 px: a typed figure left by a press beside it, a filter nobody has, two modules in one list | as asked |
 | Pass number | the saved results read with 50, 60 and 70; the next run planned without starting it; the scoreboards rebuilt in a copy first | who passed follows the number, every mark stays, and nobody is checked again because of it |
+| One person's trouble | run 34 on GitHub stopped for all: git was still tidying a folder that was being deleted. The same error forced on the old and the new code; 32 entries typed wrong beside a good one; the plan step on a copy | the old code stops with that error, the new one goes on; the good one is checked beside 31 of them, and only a line that makes the whole file unreadable still stops the run; on the copy only the two people asked for are checked, and no real entry reads differently |
 | Container | `docker ps`, `docker stats` | healthy; 60 of its 192 MB in use |
 
 ## The run of 23 December

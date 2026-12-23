@@ -42,7 +42,8 @@ def fingerprint(entry: Entry, checker: str) -> str:
     raw = {key: value for key, value in entry.raw.items() if key not in {"recheck", "lock"}}
     settings = {key: value for key, value in entry.settings.items() if key != "LOCK_ZONE"}
     data = {"raw": raw, "settings": settings, "sonar": sonar_on(entry), "checker": checker}
-    return hashlib.sha256(json.dumps(data, sort_keys=True, default=str).encode()).hexdigest()
+    words = json.loads(json.dumps(data, default=str))  # a key like `on` or 1 becomes a word: only words can be sorted
+    return hashlib.sha256(json.dumps(words, sort_keys=True).encode()).hexdigest()
 
 
 def settled(entry: Entry, saved: dict[str, Any], asked: str) -> bool:
@@ -102,9 +103,11 @@ def last_commit(folder: Path, when: str, *starts: str) -> str:
 def last_head(repo: str, given: str, when: str, checked: str) -> str:
     """last_commit of a repo on the host: NO_COMMIT when there is none, empty when the repo cannot be read.
     The commit checked before counts too, so a branch rewritten after the lock does not take it away."""
-    with tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         def git(*words: str) -> bool:
-            return subprocess.run(["git", "-C", folder, *words], capture_output=True, timeout=HISTORY_TIMEOUT, check=False,
+            # By itself git goes on tidying the folder after a fetch, while the folder is being deleted.
+            return subprocess.run(["git", "-C", folder, "-c", "maintenance.auto=false", *words], capture_output=True,
+                                  timeout=HISTORY_TIMEOUT, check=False,
                                   env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}).returncode == 0
 
         # Only commits are fetched, none of their files.

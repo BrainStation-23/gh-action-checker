@@ -31,6 +31,7 @@ checked is in `verification.md`. Nothing is committed yet.
 | 22 | The rules of every step on the page that breaks the checker down; faults a second reading found | RA-38, RA-39, RA-42 | built |
 | 23 | One pass number for the marks, read live by the app | RA-43 | built |
 | 24 | Sync off by default, one switch and a new menu | RA-44 | built |
+| 25 | A look-up that breaks, or an entry typed wrong, costs only that person | RA-45 | built |
 
 ## Where each part is
 

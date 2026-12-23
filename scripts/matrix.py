@@ -59,6 +59,16 @@ def _heads(entry: Entry, checker: str) -> tuple[str, dict[str, str]]:
         for source in entry.sources}
 
 
+def _heads_or_none(entry: Entry, checker: str) -> tuple[str, dict[str, str]]:
+    """_heads, whatever goes wrong: it is said, this learner's repo counts as one that cannot be read, and the others go on."""
+    try:
+        return _heads(entry, checker)
+    except Exception as error:
+        print(f"::warning::modules/{entry.module.key}/submissions.yml, {entry.name}: "
+              f"the commit to check was not found ({type(error).__name__}: {error})")
+        return "", {}
+
+
 def _held(entry: Entry, head: str) -> str:
     """Why a learner is not checked after the lock, or empty. The newest commit is never checked instead."""
     if head == state.NO_COMMIT:
@@ -75,7 +85,7 @@ def plan(entries: list[Entry], force: bool) -> dict[str, dict[str, Any]]:
     valid = [entry for entry in entries if not entry.errors]
     checker = state.checker_hash()
     with ThreadPoolExecutor(max_workers=8) as pool:
-        heads = list(pool.map(lambda entry: _heads(entry, checker), valid))
+        heads = list(pool.map(lambda entry: _heads_or_none(entry, checker), valid))
     held = {entry.id: _held(entry, head) for entry, (head, _) in zip(valid, heads, strict=True)}
     pending = {entry.id for entry in valid if entry.recheck and not held[entry.id]
                and state.load(entry).get("recheck") != state.recheck_key(entry)}

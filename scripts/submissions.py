@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -276,6 +276,16 @@ def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: s
     )
 
 
+def _listed(given: Any, module: Module, known: dict[str, str], seen: set[str]) -> Entry:
+    """entry_of, and an entry that cannot be read at all is a mistake of that entry only."""
+    try:
+        return entry_of(given, module, known, seen)
+    except (AttributeError, TypeError, ValueError) as error:
+        name = given.get("name") if isinstance(given, dict) else given
+        wrong = f"this entry is not written as the top of the file shows ({type(error).__name__}: {error})"
+        return replace(entry_of({"name": name}, module, known, seen), errors=[wrong])
+
+
 def read_entries(module: str = "", only: str = "", active_only: bool = False) -> list[Entry]:
     """Learners of the named module (or every module; with active_only, only active ones), optionally one."""
     known = aliases(stacks())
@@ -286,7 +296,7 @@ def read_entries(module: str = "", only: str = "", active_only: bool = False) ->
         if (module and found.key != module) or (not module and active_only and not found.active):
             continue
         listed = _yaml(found.path / "submissions.yml").get("submissions") or []
-        entries += [entry_of(raw, found, known, seen) for raw in listed if not raw.get("skip")]
+        entries += [_listed(raw, found, known, seen) for raw in listed if not (isinstance(raw, dict) and raw.get("skip"))]
     return [entry for entry in entries if not wanted or wanted in {entry.id, entry.name.lower()}]
 
 

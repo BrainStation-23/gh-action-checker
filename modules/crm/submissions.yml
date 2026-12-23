@@ -21,7 +21,7 @@
 #   install / test: commands that replace the automatic ones (run at the repo root)
 #   env:     rule changes for this person only (beats module.yml env), e.g. { MIN_COVERAGE: "60" }
 #   lock:    the last day or moment that counts for this person only (beats module.yml), e.g. 2026-12-20T18:50:59+06:00
-#   skip:    true to leave this entry out
+#   skip:    true to leave this entry out; writing false, or any other change of an entry, checks that person again
 #
 # Order of test commands: install/test here > the repo's Makefile (install, test) > config/stacks.yml defaults.
 

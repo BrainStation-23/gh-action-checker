@@ -31,7 +31,7 @@ For people who change the checker or the app, or look after them. To use it, [RE
 | Rules are data | Limits, stacks, marks and modules are files. A change of a rule needs no code |
 | One result for each check | A check writes one small JSON file. The scoreboard is built from these files alone |
 | Learner code has no power | Its jobs get a read-only token and no secret. The one job that writes runs no learner code |
-| Say it and go on | A broken entry is named on the scoreboard, and the others still run |
+| Say it and go on | A broken entry is named on the scoreboard, a repo that cannot be looked up is named in the run, and the others still run |
 
 ## Inside one run
 
