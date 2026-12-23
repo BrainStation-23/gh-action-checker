@@ -6,7 +6,7 @@ From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-ac
 ## At a glance
 
 - Learners checked: **4**
-- Passed every must-pass item: **0 of 4**
+- Passed: **2 of 4** (to pass: at least 60% of the marks, and in full: No secrets)
 - Average score: **58.8%**
 - Bands: Good 2 · Needs work 2
 - Highest score: Md. Mostafizur Rahman (BS2193), 74.2% (Good)
@@ -24,18 +24,20 @@ From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-ac
 
 | Item | Category | Marks |
 |---|---|---|
-| AI-DLC and docs | Must pass | 15 |
-| BMAD | Must pass | 5 |
-| Lint | Must pass | 10 |
-| Architecture and implementation | Must pass | 15 |
-| Unit tests | Must pass | 20 |
+| AI-DLC and docs | Should pass | 15 |
+| BMAD | Should pass | 5 |
+| Lint | Should pass | 10 |
+| Architecture and implementation | Should pass | 15 |
+| Unit tests | Should pass | 20 |
 | No secrets | Must pass | 5 |
 | Dependencies and risky code | Good to have | 10 |
 | Code quality | Good to have | 10 |
 | Docker | Good to have | 5 |
 | SonarCloud | Good to have | 5 |
 
+- **To pass:** at least 60% of the marks, and in full: No secrets.
 - **Must pass:** Needed in full to pass.
+- **Should pass:** Not needed in full to pass; listed as next to fix.
 - **Good to have:** Never needed to pass; earns marks when it passes.
 - A passed item earns all its marks, a partial one the share that passed, a failed one none.
 - The total is always 100, each item worth its listed marks. An item that does not apply to the project (n/a) earns 0 and never fails anyone.
@@ -44,28 +46,28 @@ From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-ac
 
 ## Ranking
 
-| # | Learner | Project | Score | Band | On what was checked | Result | Must-pass items missing |
+| # | Learner | Project | Score | Band | On what was checked | Result | Still needed |
 |---|---|---|---|---|---|---|---|
-| 1 | Md. Mostafizur Rahman (BS2193) | Leads and Pipeline | 74.2/100 (74.2%) | Good | 74.2% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation |
-| 2 | Md Sefat Ahmed (BS2234) acme-leave | Leads and Pipeline | 70.5/100 (70.5%) | Good | 70.5% | ❌ not yet | AI-DLC and docs, BMAD, Lint |
-| 3 | Mahmudul Hassan Mafi (BS2180) | Leads and Pipeline | 45.4/100 (45.4%) | Needs work | 45.4% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests |
-| 4 | Fuad Hasan (BS0848) | Quotations | 45.1/100 (45.1%) | Needs work | 45.1% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests, No secrets |
+| 1 | Md. Mostafizur Rahman (BS2193) | Leads and Pipeline | 74.2/100 (74.2%) | Good | 74.2% | ✅ pass | - |
+| 2 | Md Sefat Ahmed (BS2234) acme-leave | Leads and Pipeline | 70.5/100 (70.5%) | Good | 70.5% | ✅ pass | - |
+| 3 | Mahmudul Hassan Mafi (BS2180) | Leads and Pipeline | 45.4/100 (45.4%) | Needs work | 45.4% | ❌ not yet | 60% of the marks |
+| 4 | Fuad Hasan (BS0848) | Quotations | 45.1/100 (45.1%) | Needs work | 45.1% | ❌ not yet | No secrets, 60% of the marks |
 
 ## Where the group is weak
 
 | Item | Category | Group average (checked only) | ✅ | 🟡 | ❌ | ⚠️ not checked |
 |---|---|---|---|---|---|---|
 | Dependencies and risky code | Good to have | 12% | 0 | 1 | 3 | 0 |
-| AI-DLC and docs | Must pass | 48% | 0 | 3 | 1 | 0 |
-| Unit tests | Must pass | 58% | 2 | 1 | 1 | 0 |
-| BMAD | Must pass | 67% | 2 | 0 | 1 | 0 |
-| Architecture and implementation | Must pass | 70% | 1 | 3 | 0 | 0 |
+| AI-DLC and docs | Should pass | 48% | 0 | 3 | 1 | 0 |
+| Unit tests | Should pass | 58% | 2 | 1 | 1 | 0 |
+| BMAD | Should pass | 67% | 2 | 0 | 1 | 0 |
+| Architecture and implementation | Should pass | 70% | 1 | 3 | 0 | 0 |
 | No secrets | Must pass | 75% | 3 | 0 | 1 | 0 |
-| Lint | Must pass | 76% | 0 | 4 | 0 | 0 |
+| Lint | Should pass | 76% | 0 | 4 | 0 | 0 |
 | Code quality | Good to have | 94% | 3 | 1 | 0 | 0 |
 | Docker | Good to have | 100% | 4 | 0 | 0 | 0 |
 
-**Teach next:** AI-DLC and docs, Unit tests, BMAD: the must-pass items the group scored lowest on.
+**Teach next:** Dependencies and risky code, AI-DLC and docs, Unit tests: the items the group scored lowest on.
 
 ## Marks by item
 

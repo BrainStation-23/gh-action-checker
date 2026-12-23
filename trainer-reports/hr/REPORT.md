@@ -6,7 +6,7 @@ From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-ac
 ## At a glance
 
 - Learners checked: **9**
-- Passed every must-pass item: **0 of 9**
+- Passed: **1 of 9** (to pass: at least 60% of the marks, and in full: No secrets)
 - Average score: **49.8%**
 - Bands: Good 1 · Fair 3 · Needs work 5
 - Highest score: Kashfia Jashim (BS1315), 73.9% (Good)
@@ -29,18 +29,20 @@ From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-ac
 
 | Item | Category | Marks |
 |---|---|---|
-| AI-DLC and docs | Must pass | 15 |
-| BMAD | Must pass | 5 |
-| Lint | Must pass | 10 |
-| Architecture and implementation | Must pass | 15 |
-| Unit tests | Must pass | 20 |
+| AI-DLC and docs | Should pass | 15 |
+| BMAD | Should pass | 5 |
+| Lint | Should pass | 10 |
+| Architecture and implementation | Should pass | 15 |
+| Unit tests | Should pass | 20 |
 | No secrets | Must pass | 5 |
 | Dependencies and risky code | Good to have | 10 |
 | Code quality | Good to have | 10 |
 | Docker | Good to have | 5 |
 | SonarCloud | Good to have | 5 |
 
+- **To pass:** at least 60% of the marks, and in full: No secrets.
 - **Must pass:** Needed in full to pass.
+- **Should pass:** Not needed in full to pass; listed as next to fix.
 - **Good to have:** Never needed to pass; earns marks when it passes.
 - A passed item earns all its marks, a partial one the share that passed, a failed one none.
 - The total is always 100, each item worth its listed marks. An item that does not apply to the project (n/a) earns 0 and never fails anyone.
@@ -49,33 +51,33 @@ From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-ac
 
 ## Ranking
 
-| # | Learner | Project | Score | Band | On what was checked | Result | Must-pass items missing |
+| # | Learner | Project | Score | Band | On what was checked | Result | Still needed |
 |---|---|---|---|---|---|---|---|
-| 1 | Kashfia Jashim (BS1315) | Fleet Management with rule-based HR letters and a mobile API | 73.9/100 (73.9%) | Good | 73.9% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, No secrets |
-| 2 | Mahmudul Hassan Mafi (BS2180) | Leave Management | 64.1/100 (64.1%) | Fair | 64.1% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests |
-| 3 | Md Sefat Ahmed (BS2234) acme-leave | Leave Management | 58.5/100 (58.5%) | Fair | 58.5% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests |
-| 4 | Md Minhazur Rahman | Leave Management | 53/100 (53.0%) | Fair | 53.0% | ❌ not yet | AI-DLC and docs, Architecture and implementation, Unit tests |
-| 5 | Md. Tareq Haider (BS1253) | Fleet Management with rule-based HR letters and a mobile API | 47.8/100 (47.8%) | Needs work | 47.8% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests, No secrets |
-| 6 | Fuad Hasan (BS0848) | Fleet Management with rule-based HR letters and a mobile API | 42.3/100 (42.3%) | Needs work | 42.3% | ❌ not yet | AI-DLC and docs, BMAD, Lint, Unit tests, No secrets |
-| 7 | Mahmudul Amin (BS1323) | Fleet Management with rule-based HR letters and a mobile API | 42.1/100 (42.1%) | Needs work | 42.1% | ❌ not yet | AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests |
-| 8 | Md. Mostafizur Rahman (BS2193) | Leave Management | 35/100 (35.0%) | Needs work | 35.0% | ❌ not yet | AI-DLC and docs, Architecture and implementation, Unit tests |
-| 9 | Mohsina Tabassum Rifa (BS1704) | Recruitment | 31.6/100 (31.6%) | Needs work | 31.6% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests, No secrets |
+| 1 | Kashfia Jashim (BS1315) | Fleet Management with rule-based HR letters and a mobile API | 73.9/100 (73.9%) | Good | 73.9% | ❌ not yet | No secrets |
+| 2 | Mahmudul Hassan Mafi (BS2180) | Leave Management | 64.1/100 (64.1%) | Fair | 64.1% | ✅ pass | - |
+| 3 | Md Sefat Ahmed (BS2234) acme-leave | Leave Management | 58.5/100 (58.5%) | Fair | 58.5% | ❌ not yet | 60% of the marks |
+| 4 | Md Minhazur Rahman | Leave Management | 53/100 (53.0%) | Fair | 53.0% | ❌ not yet | 60% of the marks |
+| 5 | Md. Tareq Haider (BS1253) | Fleet Management with rule-based HR letters and a mobile API | 47.8/100 (47.8%) | Needs work | 47.8% | ❌ not yet | No secrets, 60% of the marks |
+| 6 | Fuad Hasan (BS0848) | Fleet Management with rule-based HR letters and a mobile API | 42.3/100 (42.3%) | Needs work | 42.3% | ❌ not yet | No secrets, 60% of the marks |
+| 7 | Mahmudul Amin (BS1323) | Fleet Management with rule-based HR letters and a mobile API | 42.1/100 (42.1%) | Needs work | 42.1% | ❌ not yet | 60% of the marks |
+| 8 | Md. Mostafizur Rahman (BS2193) | Leave Management | 35/100 (35.0%) | Needs work | 35.0% | ❌ not yet | 60% of the marks |
+| 9 | Mohsina Tabassum Rifa (BS1704) | Recruitment | 31.6/100 (31.6%) | Needs work | 31.6% | ❌ not yet | No secrets, 60% of the marks |
 
 ## Where the group is weak
 
 | Item | Category | Group average (checked only) | ✅ | 🟡 | ❌ | ⚠️ not checked |
 |---|---|---|---|---|---|---|
-| Unit tests | Must pass | 19% | 1 | 2 | 6 | 0 |
-| AI-DLC and docs | Must pass | 46% | 0 | 7 | 2 | 0 |
+| Unit tests | Should pass | 19% | 1 | 2 | 6 | 0 |
+| AI-DLC and docs | Should pass | 46% | 0 | 7 | 2 | 0 |
 | No secrets | Must pass | 56% | 5 | 0 | 4 | 0 |
-| Architecture and implementation | Must pass | 62% | 1 | 7 | 1 | 0 |
+| Architecture and implementation | Should pass | 62% | 1 | 7 | 1 | 0 |
 | Dependencies and risky code | Good to have | 67% | 4 | 4 | 1 | 0 |
-| Lint | Must pass | 69% | 2 | 6 | 1 | 0 |
-| BMAD | Must pass | 71% | 5 | 0 | 2 | 0 |
+| Lint | Should pass | 69% | 2 | 6 | 1 | 0 |
+| BMAD | Should pass | 71% | 5 | 0 | 2 | 0 |
 | Code quality | Good to have | 84% | 5 | 4 | 0 | 0 |
 | Docker | Good to have | 100% | 4 | 0 | 0 | 0 |
 
-**Teach next:** Unit tests, AI-DLC and docs, No secrets: the must-pass items the group scored lowest on.
+**Teach next:** Unit tests, AI-DLC and docs, No secrets: the items the group scored lowest on.
 
 ## Marks by item
 
@@ -132,7 +134,7 @@ Leave Management · [SeFatAhMed1848/acme-leave](https://github.com/SeFatAhMed184
 
 ### Md Minhazur Rahman
 
-Leave Management · [minhazur-rahman250/hr-leave-project](https://github.com/minhazur-rahman250/hr-leave-project) `hr-project` `ce343a8` · **53.0%**, Fair · [full report](learners/hr--md-minhazur-rahman.md)
+Leave Management · [minhazur-rahman250/hr-leave-project](https://github.com/minhazur-rahman250/hr-leave-project) `main` `ce343a8` · **53.0%**, Fair · [full report](learners/hr--md-minhazur-rahman.md)
 
 - Done well: BMAD, Lint, No secrets, Dependencies and risky code, Code quality
 - To fix:

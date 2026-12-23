@@ -10,6 +10,7 @@
  },
  "levels": {},
  "scoring": {
+  "pass": 60,
   "statuses": {
    "pass": {
     "title": "Pass",
@@ -43,7 +44,7 @@
     "title": "Should pass",
     "required": false,
     "tone": "amber",
-    "note": "Never needed to pass; listed as next to fix."
+    "note": "Not needed in full to pass; listed as next to fix."
    },
    "good": {
     "title": "Good to have",
@@ -81,7 +82,7 @@
     "title": "AI-DLC and docs",
     "short": "AI-DLC",
     "check": "aidlc",
-    "category": "must",
+    "category": "should",
     "marks": 15,
     "except": [
      "BMAD",
@@ -95,7 +96,7 @@
     "title": "BMAD",
     "short": "BMAD",
     "check": "aidlc",
-    "category": "must",
+    "category": "should",
     "marks": 5,
     "only": [
      "BMAD"
@@ -106,7 +107,7 @@
     "title": "Lint",
     "short": "Lint",
     "check": "lint",
-    "category": "must",
+    "category": "should",
     "marks": 10
    },
    {
@@ -114,7 +115,7 @@
     "title": "Architecture and implementation",
     "short": "Arch",
     "check": "architecture",
-    "category": "must",
+    "category": "should",
     "marks": 15
    },
    {
@@ -122,7 +123,7 @@
     "title": "Unit tests",
     "short": "Tests",
     "check": "test",
-    "category": "must",
+    "category": "should",
     "marks": 20
    },
    {
@@ -173,7 +174,7 @@
    }
   ]
  },
- "updated": "2026-12-23T09:43:38Z",
+ "updated": "2026-12-23T10:12:33Z",
  "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/51299355827",
  "learners": [
   {
@@ -200,14 +201,14 @@
    "commit": "c1b65dd",
    "branch": "main",
    "folder": "",
-   "passed": false,
-   "needs": [
+   "passed": true,
+   "needs": [],
+   "should": [
     "AI-DLC and docs",
     "Lint",
     "Architecture and implementation",
     "Unit tests"
    ],
-   "should": [],
    "earned": 64.11,
    "total": 100.0,
    "percent": 64.1,
@@ -629,12 +630,14 @@
    "folder": "",
    "passed": false,
    "needs": [
+    "60% of the marks"
+   ],
+   "should": [
     "AI-DLC and docs",
     "Lint",
     "Architecture and implementation",
     "Unit tests"
    ],
-   "should": [],
    "earned": 58.54,
    "total": 100.0,
    "percent": 58.5,
@@ -1018,15 +1021,17 @@
    ],
    "repo": "minhazur-rahman250/hr-leave-project",
    "commit": "ce343a8",
-   "branch": "hr-project",
+   "branch": "main",
    "folder": "",
    "passed": false,
    "needs": [
+    "60% of the marks"
+   ],
+   "should": [
     "AI-DLC and docs",
     "Architecture and implementation",
     "Unit tests"
    ],
-   "should": [],
    "earned": 53.05,
    "total": 100.0,
    "percent": 53.0,
@@ -1365,11 +1370,13 @@
    "folder": "",
    "passed": false,
    "needs": [
+    "60% of the marks"
+   ],
+   "should": [
     "AI-DLC and docs",
     "Architecture and implementation",
     "Unit tests"
    ],
-   "should": [],
    "earned": 35.0,
    "total": 100.0,
    "percent": 35.0,
@@ -1653,13 +1660,15 @@
    "folder": "",
    "passed": false,
    "needs": [
+    "No secrets",
+    "60% of the marks"
+   ],
+   "should": [
     "AI-DLC and docs",
     "Lint",
     "Architecture and implementation",
-    "Unit tests",
-    "No secrets"
+    "Unit tests"
    ],
-   "should": [],
    "earned": 31.6,
    "total": 100.0,
    "percent": 31.6,
@@ -2061,12 +2070,13 @@
    "folder": "",
    "passed": false,
    "needs": [
-    "AI-DLC and docs",
-    "Lint",
-    "Architecture and implementation",
     "No secrets"
    ],
-   "should": [],
+   "should": [
+    "AI-DLC and docs",
+    "Lint",
+    "Architecture and implementation"
+   ],
    "earned": 73.91,
    "total": 100.0,
    "percent": 73.9,
@@ -2454,13 +2464,15 @@
    "folder": "",
    "passed": false,
    "needs": [
+    "No secrets",
+    "60% of the marks"
+   ],
+   "should": [
     "AI-DLC and docs",
     "Lint",
     "Architecture and implementation",
-    "Unit tests",
-    "No secrets"
+    "Unit tests"
    ],
-   "should": [],
    "earned": 47.79,
    "total": 100.0,
    "percent": 47.8,
@@ -2849,13 +2861,15 @@
    "folder": "",
    "passed": false,
    "needs": [
+    "No secrets",
+    "60% of the marks"
+   ],
+   "should": [
     "AI-DLC and docs",
     "BMAD",
     "Lint",
-    "Unit tests",
-    "No secrets"
+    "Unit tests"
    ],
-   "should": [],
    "earned": 42.31,
    "total": 100.0,
    "percent": 42.3,
@@ -3185,29 +3199,29 @@
      "detail": "5 architecture and run checks passed",
      "items": [
       {
+       "detail": "architecture and data model headings found; architecture, data-model drawn",
        "name": "architecture document",
-       "status": "pass",
-       "detail": "architecture and data model headings found; architecture, data-model drawn"
+       "status": "pass"
       },
       {
+       "detail": "3 part(s) present, with code, named in the design",
        "name": "parts match the design",
-       "status": "pass",
-       "detail": "3 part(s) present, with code, named in the design"
+       "status": "pass"
       },
       {
+       "detail": "found: entry points, logic, data",
        "name": "layers: dotnet (api)",
-       "status": "pass",
-       "detail": "found: entry points, logic, data"
+       "status": "pass"
       },
       {
+       "detail": "docs/api/openapi.yaml",
        "name": "API docs",
-       "status": "pass",
-       "detail": "docs/api/openapi.yaml"
+       "status": "pass"
       },
       {
+       "detail": "2 service(s) up; answers on :8025/",
        "name": "runs: docker-compose.yml",
-       "status": "pass",
-       "detail": "2 service(s) up; answers on :8025/"
+       "status": "pass"
       }
      ]
     },
@@ -3308,13 +3322,15 @@
    "folder": "",
    "passed": false,
    "needs": [
+    "60% of the marks"
+   ],
+   "should": [
     "AI-DLC and docs",
     "BMAD",
     "Lint",
     "Architecture and implementation",
     "Unit tests"
    ],
-   "should": [],
    "earned": 42.12,
    "total": 100.0,
    "percent": 42.1,
