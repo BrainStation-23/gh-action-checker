@@ -5,13 +5,16 @@ import { CopyButton } from '@/components/ui/button'
 import { Diagram } from '@/lib/diagram'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
+import { Icon } from '@/components/ui/icon'
 
 export type Resolve = (url: string) => string | null
 const INLINE =
-  /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(?<![\w*])\*(?![\s*])(.+?)\*(?![\w*])|(?<![\w_])_(?![\s_])(.+?)_(?![\w_])|<br\s*\/?>/g
+  /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(?<![\w*])\*(?![\s*])(.+?)\*(?![\w*])|(?<!\w)_(?![\s_])(.+?)_(?!\w)|<br\s*\/?>|<(https?:\/\/[^\s<>]+)>/g
 const FENCE = /^\s*(`{3,})\s*([\w-]*)\s*$/
 const HEADING = /^(#{1,4})\s+(.+?)\s*#*$/
 const ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/
+/** A picture of the app's own `public` folder, alone on its line; the server adds its size as the title. */
+const PICTURE = /^!\[([^\]]*)\]\(codes\/frontend\/public\/([\w-]+\.svg)(?: "(\d+)x(\d+)")?\)$/
 const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/
 const TABLE_RULE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
 const depthOf = (line: string) => line.length - line.trimStart().length
@@ -21,7 +24,8 @@ function inline(text: string, resolve: Resolve): ReactNode[] {
   let last = 0
   for (const match of text.matchAll(INLINE)) {
     out.push(text.slice(last, match.index))
-    const [whole, code, bold, label, url, starred, underlined] = match
+    const [whole, code, bold, named, given, starred, underlined, bare] = match
+    const [label, url] = [named ?? bare, given ?? bare]
     const key = match.index
     last = key + whole.length
     const leaning = starred ?? underlined
@@ -45,7 +49,7 @@ function inline(text: string, resolve: Resolve): ReactNode[] {
     out.push(
       href ? (
         <Link key={key} href={href}>
-          {inline(label, resolve)}
+          {bare ?? inline(label, resolve)}
         </Link>
       ) : (
         <span key={key}>{label}</span>
@@ -56,12 +60,12 @@ function inline(text: string, resolve: Resolve): ReactNode[] {
   return out
 }
 
-export const plain = (text: string) =>
+const plain = (text: string) =>
   text
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\*\*|__|[*_]/g, '')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-/* The id GitHub gives a heading, so links like #2-permitted-stack-names keep working. */
+/* The id a code host gives a heading, so links like #2-permitted-stack-names keep working. */
 function slugOf(text: string, used: Map<string, number>): string {
   const base = plain(text)
     .toLowerCase()
@@ -109,11 +113,27 @@ function Table({ rows, resolve }: { rows: string[]; resolve: Resolve }) {
     </div>
   )
 }
+const CODE_ICON: Readonly<Record<string, string>> = {
+  bash: 'b-bash',
+  sh: 'b-bash',
+  json: 'b-json',
+  yaml: 'b-yaml',
+  yml: 'b-yaml',
+  ts: 'b-ts',
+  tsx: 'b-ts',
+  js: 'b-js',
+  html: 'b-html',
+  css: 'b-css',
+  md: 'b-md',
+  python: '/logos/python.svg',
+  dockerfile: 'it-docker',
+}
 function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const { t } = useWords()
   return (
     <figure className="md-code">
       <figcaption>
+        <Icon name={CODE_ICON[lang] ?? 'code'} />
         {lang || 'text'}
         <CopyButton text={code} label={t('copy.code')} />
       </figcaption>
@@ -182,6 +202,14 @@ function blocks(lines: string[], resolve: Resolve, used = new Map<string, number
       const Tag = `h${heading[1]?.length ?? 1}` as 'h1' | 'h2' | 'h3' | 'h4'
       return [<Tag id={slugOf(heading[2] ?? '', used)}>{inline(heading[2] ?? '', resolve)}</Tag>, index + 1]
     }
+    const picture = PICTURE.exec(line)
+    if (picture)
+      return [
+        <div className="picture" tabIndex={0}>
+          <img src={`/${picture[2] ?? ''}`} alt={picture[1] ?? ''} width={picture[3]} height={picture[4]} loading="lazy" />
+        </div>,
+        index + 1,
+      ]
     if (RULE.test(line)) return [<hr />, index + 1]
     if (/^\s*\|/.test(line) && TABLE_RULE.test(lines[index + 1] ?? '')) {
       const end = endOf(lines, index + 1, later => /^\s*\|/.test(later))

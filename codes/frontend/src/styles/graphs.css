@@ -1,0 +1,169 @@
+/* The graphs of the git and AI views. A mark appears once, by a transform or a clip, and then stays still. */
+.drawn { animation: draw 900ms var(--ease) backwards; }
+@keyframes draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px); } }
+@keyframes rise { from { scale: 1 0; } }
+.chart-says { margin-bottom: 14px; color: var(--ink-2); font-size: var(--text-3); }
+:is(.area-chart, .day-wave, .ribbons, .comb) svg { display: block; overflow: visible; }
+:is(.area-chart, .day-wave, .ribbons) text { fill: var(--ink-3); font-size: 12px; }
+.day-wave .high { fill: var(--ink); font-size: 13px; font-weight: var(--weight-label); font-variant-numeric: tabular-nums; }
+.day-wave .line { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.area-chart .stands { fill: var(--ink); font-size: 13px; font-weight: var(--weight-title); }
+:is(.area-chart, .line-chart) .grid-line { stroke: var(--line); stroke-dasharray: 2 6; stroke-linecap: round; }
+:is(.area-chart, .line-chart) .grid-line[data-base] { stroke-dasharray: none; }
+:is(.area-chart, .line-chart) .line { fill: none; stroke: var(--b); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+
+/* one amount over time */
+.point rect { fill: transparent; }
+.point .cross { stroke: var(--ink-3); stroke-dasharray: 3 4; opacity: 0; }
+.point circle { fill: var(--panel); stroke: var(--b); stroke-width: 2.5; opacity: 0; }
+.point:hover :is(.cross, circle), .point:last-child circle { opacity: 1; }
+
+/* a column per day */
+.stack-columns { display: flex; align-items: flex-end; gap: 6px; height: 236px; padding: 22px 0 26px; }
+.stack-columns li { position: relative; display: flex; flex: 1 1 0; justify-content: center; align-items: flex-end; min-width: 0; height: 100%; }
+.pile { position: relative; display: flex; flex-direction: column; gap: 2px; width: min(100%, 22px); min-height: min-content; transform-origin: bottom; animation: rise 600ms var(--ease) calc(var(--i) * 25ms) backwards; }
+.pile > i { flex: 0 1 0; min-height: 4px; }
+.pile b { position: absolute; bottom: calc(100% + 4px); inset-inline: -8px; color: var(--ink-2); font-size: var(--text-1); font-weight: var(--weight-label); text-align: center; }
+.stack-columns:hover li:not(:hover) .pile { opacity: 0.45; }
+.stack-columns small { position: absolute; top: calc(100% + 6px); left: 50%; translate: -50% 0; color: var(--ink-3); font-size: var(--text-1); white-space: nowrap; }
+
+/* the hours as fine lines */
+.ticks { display: flex; align-items: flex-end; height: 196px; padding-block: 18px 24px; }
+.ticks li { position: relative; display: flex; flex: 1 1 0; justify-content: center; align-items: flex-end; height: 100%; }
+.ticks li > i { position: relative; width: 4px; border-radius: 99px; background: linear-gradient(color-mix(in oklab, var(--b) 80%, transparent), color-mix(in oklab, var(--b) 24%, transparent)); --b: var(--chart-rest); transform-origin: bottom; animation: rise 500ms var(--ease) calc(var(--i) * 12ms) backwards; }
+.ticks [data-peak="true"] > i, .ticks li:hover > i { --b: var(--chart-1); width: 6px; }
+.ticks i > b { font-style: normal; position: absolute; bottom: calc(100% + 3px); left: 50%; translate: -50% 0; color: var(--ink-3); font-size: var(--text-1); font-weight: var(--weight-label); line-height: var(--lead-title); }
+.ticks [data-peak="true"] i > b { color: var(--ink); font-weight: var(--weight-title); }
+.ticks small { position: absolute; top: calc(100% + 6px); color: var(--ink-3); font-size: var(--text-1); }
+
+/* every commit */
+.comb svg { margin-inline: auto; }
+.comb polygon { fill: var(--b); stroke: var(--b); stroke-linejoin: round; transform-box: fill-box; transform-origin: center; transition: scale 180ms var(--ease), fill 560ms var(--ease), stroke 560ms var(--ease); }
+.comb a:hover polygon { scale: 1.18; }
+.comb a:focus-visible polygon { scale: 1.18; fill: var(--ink); stroke: var(--ink); }
+.comb a { outline: none; transition: translate 560ms var(--ease); }
+
+/* what went where */
+.ribbons > p { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--ink-3); font-size: var(--text-2); }
+.ribbons .ribbon { fill-opacity: 0.26; transition: fill-opacity 200ms; }
+.ribbons .ribbon:hover { fill-opacity: 0.46; }
+.ribbons .ribbon[data-dim="true"] { fill-opacity: 0.07; }
+.ribbons .stand { transition: opacity 200ms; }
+.ribbons .stand[data-dim="true"] { opacity: 0.4; }
+.ribbons text { fill: var(--ink); font-size: 13px; font-weight: var(--weight-label); pointer-events: none; paint-order: stroke; stroke: var(--panel); stroke-width: 4.5px; stroke-linejoin: round; }
+.ribbons tspan { fill: var(--ink-2); font-weight: var(--weight-text); }
+
+/* shares of their own */
+.rings { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 30px; }
+.rings svg { flex: none; width: 190px; margin: auto; rotate: -90deg; }
+.rings circle { fill: none; stroke: var(--b); stroke-width: 9; }
+.rings .track { stroke-opacity: 0.15; }
+.rings .arc { stroke-linecap: round; animation: arc 900ms var(--ease) backwards; }
+@keyframes arc { from { stroke-dasharray: 0 100; } }
+.rings ul { flex: 1 1 230px; display: grid; }
+.rings li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.rings li:first-child { border: 0; }
+.rings li > i { width: 10px; height: 10px; border-radius: 50%; background: var(--b); }
+.rings small { display: block; color: var(--ink-3); font-size: var(--text-2); }
+.rings li b { font-size: var(--text-5); letter-spacing: var(--track-title); }
+
+/* steps of a whole */
+.pills { display: grid; gap: 13px; }
+.pills li { display: grid; grid-template-columns: 128px minmax(0, 1fr) 40px 44px; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+.pills small { display: block; color: var(--ink-3); font-size: var(--text-2); }
+.pills li > :is(b, small) { text-align: right; }
+.pills li > b { font-weight: var(--weight-label); }
+.pills .track { height: 20px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 6%, transparent); overflow: hidden; }
+.pills .track i { display: block; min-width: 20px; height: 100%; transform-origin: left; animation: grow 700ms var(--ease) calc(var(--i) * 60ms) backwards; }
+
+@media (max-width: 640px) {
+  .stack-columns { gap: 3px; }
+  .pills li { grid-template-columns: 96px minmax(0, 1fr) 32px 38px; gap: 8px; }
+  .ribbons text { font-size: 12px; }
+}
+
+/* a dial */
+.gauge { position: relative; width: min(100%, 330px); margin-inline: auto; }
+.gauge svg { display: block; width: 100%; overflow: visible; }
+.gauge line { stroke: color-mix(in oklab, var(--ink) 20%, transparent); stroke-width: 1.6; stroke-linecap: round; }
+.gauge line[data-lit] { stroke: var(--b); }
+.gauge path { fill: none; stroke-width: 9; stroke-linecap: round; }
+.gauge path:not(.reach) { stroke: color-mix(in oklab, var(--ink) 8%, transparent); }
+.gauge .reach { animation: reach 900ms var(--ease) backwards; }
+.gauge .bead { fill: var(--panel); stroke: var(--b); stroke-width: 3.6; transform-origin: 100px 100px; animation: swing 900ms var(--ease) backwards; }
+@keyframes swing { from { rotate: calc(var(--v) * -180deg); } }
+@keyframes reach { from { stroke-dasharray: 0 200; } }
+.gauge p { position: absolute; inset: auto 0 0; display: grid; justify-items: center; text-align: center; }
+.gauge .figure { font-size: var(--text-7); letter-spacing: var(--track-figure); line-height: var(--lead-figure); }
+.gauge small { color: var(--ink-3); font-size: var(--text-2); }
+.meters { display: grid; gap: 2px; margin-top: 20px; }
+.meters li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 4.2ch; align-items: center; gap: 10px; min-height: 36px; font-size: var(--text-3); }
+.meters li > span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meters b { font-weight: var(--weight-title); text-align: right; }
+.dot-meter { display: flex; gap: 2px; }
+.dot-meter i { width: 6px; height: 12px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 9%, transparent); animation: appear 260ms ease-out calc(var(--i) * 22ms) backwards; }
+.dot-meter i[data-on] { background: var(--b); }
+@keyframes appear { from { opacity: 0; } }
+@media (max-width: 480px) { .amounts :is(th, td) { padding-inline: 6px; } .amounts tbody th { white-space: normal; } .dot-meter i { width: 4px; } .meters li { padding-block: 4px; } .meters li > span:nth-child(2) { font-size: var(--text-2); line-height: var(--lead-title); white-space: normal; } }
+
+/* a run a bar, over lines that say how long */
+.run-chart { position: relative; margin-top: 26px; padding-left: 86px; }
+.run-lines { position: absolute; inset: 0 0 48px; }
+.run-lines span { position: absolute; inset-inline: 0; display: flex; align-items: center; gap: 12px; height: 0; color: var(--ink-3); font-size: var(--text-1); white-space: nowrap; }
+.run-lines span::after { content: ""; flex: 1; border-top: 1px dashed var(--line); }
+.run-bars { position: relative; display: flex; align-items: stretch; gap: clamp(2px, 0.6vw, 8px); height: 212px; }
+.run-bars li { flex: 1 1 0; min-width: 0; }
+.run-bars a { display: grid; grid-template-rows: minmax(0, 1fr) 20px; justify-items: center; align-items: end; gap: 8px; height: 100%; border-radius: var(--round-part); text-decoration: none; }
+.run-bars a:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.run-bars a > i { width: min(100%, 20px); transform-origin: bottom; animation: rise 620ms var(--ease) calc(var(--i) * 20ms) backwards; }
+.run-bars span { display: grid; place-items: center; height: 20px; color: color-mix(in oklab, var(--b) 60%, var(--ink)); }
+.run-bars .i { width: 15px; height: 15px; }
+.run-ends { display: flex; justify-content: space-between; height: 20px; color: var(--ink-3); font-size: var(--text-1); line-height: 20px; }
+
+/* rings cut into one part for each thing */
+.segment-rings { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 48px; }
+.segment-rings svg { flex: none; width: min(100%, 250px); margin-inline: auto; }
+.segment-rings g { transition: opacity 200ms; }
+.segment-rings path { fill: var(--b); fill-opacity: 0.15; transition: fill-opacity 420ms ease-out; animation: appear 420ms ease-out calc(var(--i) * 90ms) backwards; }
+.segment-rings path[data-has] { fill-opacity: 1; }
+.segment-rings [data-dim] { opacity: 0.35; }
+.segment-rings ul { flex: 1 1 300px; display: grid; }
+.segment-rings li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); transition: opacity 200ms; }
+.segment-rings li:first-child { border: 0; }
+.segment-rings li b { color: var(--ink-2); font-weight: var(--weight-label); }
+.flows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 6px 44px; margin-top: 0; }
+.meters.flows li { min-height: 54px; }
+.flows small { display: block; color: var(--ink-3); font-size: var(--text-2); }
+@media (max-width: 640px) { .run-bars .i { width: 11px; height: 11px; } .run-bars { height: 170px; } .run-chart { padding-left: 66px; } }
+
+/* several amounts on one scale */
+.line-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 14px; }
+.panel .line-tools .seg { margin: 0; }
+.switches { display: flex; flex-wrap: wrap; gap: 6px; }
+.switches button { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--ink-2); font-size: var(--text-2); cursor: pointer; transition: background-color 160ms, border-color 160ms, color 160ms, scale 100ms ease-out; }
+.switches button:active { scale: 0.97; }
+.switches button > :is(i, .i) { color: var(--b); }
+.switches button > i { width: 9px; height: 9px; border-radius: 50%; background: var(--b); }
+.switches [aria-pressed="true"] { border-color: color-mix(in oklab, var(--b) 42%, transparent); background: color-mix(in oklab, var(--b) 11%, transparent); color: var(--ink); }
+.switches [aria-pressed="false"] > :is(i, .i) { opacity: 0.4; }
+.line-chart svg:not(.i) { display: block; overflow: visible; }
+.line-chart text { fill: var(--ink-3); font-size: 12px; font-variant-numeric: tabular-nums; }
+.line-chart .bar { fill: var(--b); }
+.line-chart .last { fill: var(--panel); stroke: var(--b); stroke-width: 2.5; }
+.line-chart .point:last-child circle { opacity: 0; }
+.line-chart .point:hover circle { opacity: 1; }
+.amounts { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: var(--text-2); font-variant-numeric: tabular-nums; }
+.amounts :is(th, td) { padding: 7px 10px; font-weight: var(--weight-text); text-align: right; white-space: nowrap; }
+.amounts thead th { color: var(--ink-3); }
+.amounts tbody tr { border-top: 1px solid var(--line); }
+.amounts tbody th { padding-left: 0; text-align: left; }
+.amounts tbody th i { display: inline-block; width: 9px; height: 9px; margin-right: 9px; border-radius: 50%; background: var(--b); }
+.amounts tbody td { font-weight: var(--weight-label); }
+
+/* shares as rings beside each other (components/charts/Dial.tsx) */
+.ring-dials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.ring-dial { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px; border-radius: var(--round-well); }
+.ring-dial p { display: grid; gap: 3px; min-width: 0; }
+.ring-dial p > span { justify-self: start; font-weight: var(--weight-label); }
+.ring-dial small { color: var(--ink-3); font-size: var(--text-2); line-height: var(--lead-row); text-wrap: pretty; }
+@media (max-width: 1000px) { .ring-dials { grid-template-columns: minmax(0, 1fr); } .ring-face { width: 108px; height: 108px; } }

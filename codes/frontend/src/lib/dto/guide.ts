@@ -1,0 +1,109 @@
+import type { Rules } from '@/lib/dto/results'
+
+export interface Stop {
+  title: string
+  what: string
+  steps: string[]
+  /** its label, what it says, its icon */
+  facts: [string, string | string[], string][]
+  minutes: number | null
+  /** what comes in, who does the work (an icon and a name), and what goes out */
+  gets: string
+  who: [string, string]
+  gives: string
+  parts: StopPart[]
+}
+/** One thing a stop does. Its text may hold {limits} that the checker's settings say. */
+export interface StopPart {
+  name: string
+  text: string
+  by: string
+  icon: string
+  run: string
+  reads?: string[]
+  logos?: string[]
+  /** the page of this site that shows it */
+  href?: string
+  limits: Record<string, number>
+  /** the marks of the scored items it decides, alone or with other parts */
+  items: Record<string, number>
+  /** the marks of all items are added up here */
+  tally?: boolean
+}
+/** One setting as an example, and what each layer of settings says of it. */
+export interface Layers {
+  setting: string
+  says: Record<'conf' | 'repo' | 'module' | 'learner', string>
+}
+export interface How {
+  stops: Record<string, Stop>
+  scoring: Rules
+  layers: Layers
+}
+
+export interface Line {
+  text: string
+  example?: string
+  code?: string
+  table?: { head: string[]; rows: string[][] }
+}
+export type RawLine = string | Line
+export interface Story {
+  project: string
+  title: string
+  who?: string
+  problem?: string
+  story?: string[]
+  task?: string
+  start?: string
+  needs?: RawLine[]
+  done?: RawLine[]
+  ui?: RawLine[]
+  decide?: RawLine[]
+  out?: string
+  time?: string
+  brief?: string
+}
+export type RuleKey = 'must' | 'must_not' | 'should' | 'should_not' | 'good' | 'yours'
+export type RuleLists = Partial<Record<RuleKey, RawLine[]>>
+export interface Word {
+  term: string
+  means: string
+}
+export interface GuideModule {
+  key: string
+  title: string
+  week: string
+  active: boolean
+  scoring: Rules
+  stories: Story[]
+  common: RawLine[]
+  words: Word[]
+  rules: RuleLists
+}
+export interface GuideLink {
+  title: string
+  doc?: string
+  href?: string
+  icon?: string
+}
+export interface PathStep {
+  title: string
+  text: string
+  icon?: string
+  focal?: boolean
+}
+export interface Guide {
+  title: string
+  lede: string
+  path: PathStep[]
+  rules: RuleLists
+  links: GuideLink[]
+  paper: { title: string; lede: string; instructions: ({ group: string; items: RawLine[] } | { module: true })[]; words: Word[] }
+  modules: GuideModule[]
+}
+export interface Doc {
+  path: string
+  text: string
+  docs: Record<string, string>
+}

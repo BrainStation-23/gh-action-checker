@@ -1,6 +1,7 @@
 // Repos not read yet, or that could not be. While one is waiting the page asks again by itself.
 import { useEffect } from 'react'
 import { Icon } from '@/components/ui/icon'
+import { Rolling } from '@/components/ui/rolling'
 import { checkSoon } from '@/lib/api'
 import type { Activity, Learner } from '@/lib/dto'
 import { nameParts } from '@/lib/results'
@@ -24,7 +25,7 @@ export function Waiting({ activity, learners }: { activity: Activity; learners: 
   return (
     <p className={`reading ${busy ? 'busy' : ''}`} role="status">
       <Icon name={busy ? 'sync' : 's-missing'} />
-      {busy ? t('act.waiting', { n: waiting.length }) : t('act.failed', { names: list(failed) })}
+      {busy ? <Rolling text={t('act.waiting', { n: waiting.length })} /> : t('act.failed', { names: list(failed) })}
     </p>
   )
 }

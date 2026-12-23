@@ -1,13 +1,20 @@
 // What the results page shows, read from the address so a filtered view can be shared. Bands and levels go in by
 // place, not by title: titles change with the language.
 import { go, useRoute, withQuery } from '@/lib/router'
-import { bandsOf, bucketOf, itemIcon, levelsOf, lostOf, markOf, projectShort, stackName, statusWord } from '@/lib/results'
-import type { Learner, Module } from '@/lib/dto'
+import { BAND_ICON, bandsOf, bucketOf, itemIcon, levelsOf, lostOf, markOf, projectShort, projectTitle, statusWord, toneOf } from '@/lib/results'
+import { projectIcon } from '@/lib/signs'
+import { builtKeys, techLook } from '@/lib/tech'
+import type { Bounds, Step } from '@/lib/range'
+import { fits, stackOptions, toolOptions, usesOf } from '@/lib/uses'
+import type { Learner, Module, Site } from '@/lib/dto'
 import type { Words } from '@/lib/words'
 import type { Option } from '@/components/ui/select'
+import { MISSING, type Missing } from '@/lib/joined'
 
-export const FACETS = ['level', 'stack', 'project', 'band', 'needs'] as const
+export const FACETS = ['level', 'stack', 'uses', 'project', 'band', 'needs'] as const
 export type Facet = (typeof FACETS)[number]
+/** Typed, or picked in a list that stays open: rows on their way would be drawn over it. */
+const AT_ONCE = ['q', 'open', 'marks', ...FACETS]
 type Changes = Record<string, string | null>
 export interface View {
   query: URLSearchParams
@@ -19,8 +26,20 @@ export interface View {
   facets: Record<Facet, string[]>
   mark: string
   bucket: string
+  /** the marks to show, in per cent */
+  marks: Bounds
+  /** what a module somebody did not hand in counts for, with all modules together */
+  missing: Missing
   set: (changes: Changes, push?: boolean) => void
 }
+
+const numberIn = (text = '') => (text && Number.isFinite(Number(text)) ? Number(text) : null)
+/** In the address as `40-85`; an open end is left out. */
+function marksIn(text: string): Bounds {
+  const [low, high] = text.split('-')
+  return { low: numberIn(low), high: numberIn(high) }
+}
+export const marksAs = ({ low, high }: Bounds) => (low === null && high === null ? null : `${low ?? ''}-${high ?? ''}`)
 
 const listOf = (query: URLSearchParams, name: string) => (query.get(name) ?? '').split(',').filter(Boolean)
 export function useView(): View {
@@ -36,28 +55,33 @@ export function useView(): View {
     facets: {
       level: listOf(query, 'level'),
       stack: listOf(query, 'stack'),
+      uses: listOf(query, 'uses'),
       project: listOf(query, 'project'),
       band: listOf(query, 'band'),
       needs: listOf(query, 'needs'),
     },
     mark: get('mark'),
     bucket: get('bucket'),
+    marks: marksIn(get('marks')),
+    missing: MISSING.find(one => one === get('missing')) ?? 'out',
     set: (changes, push = false) => {
-      go(withQuery('/', query, changes), { replace: !push, keepScroll: true })
+      go(withQuery('/results', query, changes), { replace: !push, keepScroll: true, glide: !AT_ONCE.some(name => name in changes) })
     },
   }
 }
-export const CLEAR: Changes = {
+export const CLEAR = {
   q: null,
   show: null,
   level: null,
   stack: null,
+  uses: null,
   project: null,
   band: null,
   needs: null,
   mark: null,
   bucket: null,
-}
+  marks: null,
+} satisfies Changes
 
 /** The values a learner has for a filter. */
 function valuesOf(module: Module, learner: Learner, facet: Facet): string[] {
@@ -65,7 +89,9 @@ function valuesOf(module: Module, learner: Learner, facet: Facet): string[] {
     case 'level':
       return [String(levelsOf(module).indexOf(learner.level))]
     case 'stack':
-      return [...new Set(learner.stacks.map(part => part.stack))]
+      return builtKeys(learner)
+    case 'uses':
+      return usesOf(learner)
     case 'project':
       return [learner.project]
     case 'band':
@@ -80,17 +106,16 @@ function valuesOf(module: Module, learner: Learner, facet: Facet): string[] {
   }
 }
 
-export function facetOptions(module: Module, facet: Facet, { site }: Words): Option[] {
+export function facetOptions(module: Module, facet: Facet, words: Words): Option[] {
+  const { site } = words
   const levels = levelsOf(module)
   const all: Record<Facet, () => Option[]> = {
     level: () => levels.map((level, at) => ({ value: String(at), label: level, icon: `level-${Math.min(3, at + 1)}` })),
-    stack: () =>
-      [...new Set(module.learners.flatMap(learner => valuesOf(module, learner, 'stack')))]
-        .map(key => ({ value: key, label: stackName(site, key), image: `/stacks/${key}.svg` }))
-        .sort((one, two) => one.label.localeCompare(two.label)),
-    project: () => Object.keys(module.projects).map(key => ({ value: key, label: projectShort(module, key), icon: 'folder' })),
-    band: () => bandsOf(module).map((band, at) => ({ value: String(at), label: band.title, icon: 'medal' })),
-    needs: () => module.scoring.items.map(item => ({ value: item.key, label: item.short ?? item.title, icon: itemIcon(site, item.key) })),
+    stack: () => stackOptions(words, module.learners),
+    uses: () => toolOptions(words, module.learners, module.tools ?? []),
+    project: () => Object.keys(module.projects).map((key, at) => ({ value: key, label: projectShort(module, key), icon: projectIcon(at) })),
+    band: () => bandsOf(module).map((band, at) => ({ value: String(at), label: band.title, icon: BAND_ICON[band.tone ?? 'grey'], tone: toneOf(band.tone) })),
+    needs: () => module.scoring.items.map(item => ({ value: item.key, label: item.title, icon: itemIcon(site, item.key) })),
   }
   return all[facet]()
     .map(option => ({
@@ -100,25 +125,29 @@ export function facetOptions(module: Module, facet: Facet, { site }: Words): Opt
     .filter(option => option.count)
 }
 
-export const textOf = (learner: Learner) =>
-  [learner.name, learner.repo, learner.project, ...learner.stacks.map(part => part.stack)].join(' ').toLowerCase()
-export const matches = (learner: Learner, find: string) =>
-  find
+/** What typing finds a learner by. */
+function textOf(module: Module, learner: Learner, site: Site): string {
+  const built = builtKeys(learner).flatMap(key => [techLook(site, key).name, techLook(site, key).also])
+  return [learner.name, learner.repo, projectTitle(module, learner.project), learner.band, learner.level, ...built].join(' ').toLowerCase()
+}
+export function matches(module: Module, learner: Learner, find: string, site: Site): boolean {
+  const text = textOf(module, learner, site)
+  return find
     .toLowerCase()
     .split(/\s+/)
-    .filter(Boolean)
-    .every(word => textOf(learner).includes(word))
+    .every(word => text.includes(word))
+}
 
 function isShown(module: Module, learner: Learner, view: View, words: Words): boolean {
   const [item = '', status = ''] = view.mark.split(':')
   return (
-    matches(learner, view.find) &&
+    matches(module, learner, view.find, words.site) &&
     (view.show === 'all' || (view.show === 'yes') === learner.passed) &&
-    FACETS.every(
-      facet => !view.facets[facet].length || valuesOf(module, learner, facet).some(value => view.facets[facet].includes(value)),
-    ) &&
+    FACETS.every(facet => fits(valuesOf(module, learner, facet), view.facets[facet])) &&
     (!view.mark || markOf(module, learner, item).status === status) &&
-    (!view.bucket || bucketOf(words.site, learner) === Number(view.bucket))
+    (!view.bucket || bucketOf(words.site, learner) === Number(view.bucket)) &&
+    learner.percent >= (view.marks.low ?? 0) &&
+    learner.percent <= (view.marks.high ?? 100)
   )
 }
 
@@ -136,6 +165,14 @@ export function visible(module: Module, view: View, words: Words): Learner[] {
   return module.learners
     .filter(learner => isShown(module, learner, view, words))
     .sort((one, two) => (view.group ? levels.indexOf(one.level) - levels.indexOf(two.level) : 0) || sort(one, two))
+}
+
+/** The learners by their marks, five per cent to a step. */
+const STEP = 5
+export function markSteps({ learners }: Module): Step[] {
+  const stepOf = (learner: Learner) => Math.min(100 / STEP - 1, Math.floor(learner.percent / STEP))
+  const places = learners.map(stepOf)
+  return Array.from({ length: 100 / STEP }, (_, at) => [at * STEP, (at + 1) * STEP, places.filter(place => place === at).length])
 }
 
 /** The filter a chart set, in words. */

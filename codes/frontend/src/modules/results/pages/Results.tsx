@@ -1,22 +1,35 @@
 import '@/styles/results.css'
+import { groupBy } from '@/lib/group'
 import { use, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { reportPaper } from '@/lib/files/report'
-import { ask } from '@/lib/api'
+import { ask, useMaybe } from '@/lib/api'
 import { meanOf } from '@/lib/results'
-import type { Learner, Module } from '@/lib/dto'
-import { useReached } from '@/lib/width'
+import type { Learner, Module, Waiting } from '@/lib/dto'
+import { isJoined, joined, leftIn } from '@/lib/joined'
+import { withBuilt } from '@/lib/tech'
 import { useWords } from '@/lib/words'
+import { warm } from '@/lib/warmth'
 import { Button } from '@/components/ui/button'
-import { Empty } from '@/components/ui/feedback'
-import { Icon } from '@/components/ui/icon'
+import { NoLearners } from '@/components/ui/no-learners'
+import { Quiet, Safe } from '@/components/ui/safe'
+import { NO_PARTS, useBeside, usePageParts, type PagePart } from '@/lib/dock'
 import { scrollTo, useTitle } from '@/lib/dom'
-import { Segments } from '@/components/ui/segments'
+import { ModulePick } from '@/components/ui/module-pick'
 import { ExportMenu } from '@/components/ui/export'
+import { LockChip } from '@/components/ui/lock'
+import { Averages } from '@/modules/results/components/Averages'
 import { Board } from '@/modules/results/components/Board'
 import { Charts } from '@/modules/results/components/Charts'
 import { MarkFlow } from '@/modules/results/components/MarkFlow'
+import { Next } from '@/modules/results/components/Next'
 import { Report } from '@/modules/results/components/Report'
-import { CLEAR, useView, visible } from '@/modules/results/lib/state'
+import { CLEAR, useView, visible, type View } from '@/modules/results/lib/state'
+import { PageSign } from '@/components/ui/page-head'
+import { Icon } from '@/components/ui/icon'
+import { Rolling } from '@/components/ui/rolling'
+import { useModule } from '@/lib/module'
+import { Link } from '@/lib/router'
+import { digestLink } from '@/modules/reports/lib/digest'
 
 const TICKS = 50
 /* Stands for the module's title in the sentence, so the title can have its own colour in either word order. */
@@ -26,80 +39,96 @@ const KEEP = '-\u2060'
 
 const at100 = (percent: number) => Math.round((percent / 100) * TICKS)
 
-function Summary({ module }: { module: Module }) {
+interface SummaryProps {
+  module: Module
+  modules: readonly Module[]
+  all: Module | undefined
+  waiting: readonly Waiting[]
+  view: View
+  onModule: (key: string) => void
+}
+function Summary({ module, modules, all, waiting, view, onModule }: SummaryProps) {
   const { t, num, lang } = useWords()
   const { learners } = module
   const passed = learners.filter(learner => learner.passed).length
   const mean = meanOf(learners)
-  const blockers = Object.entries(
-    Object.groupBy(
+  const blockers = [
+    ...groupBy(
       learners.flatMap(learner => learner.needs),
       need => need,
     ),
-  )
-    .map(([need, list]) => ({ need, count: list?.length ?? 0 }))
+  ]
+    .map(([need, list]) => ({ need, count: list.length }))
     .sort((one, two) => two.count - one.count)
   const top = blockers[0]
-  const [before = '', after = ''] = t('lead', { a: passed, b: learners.length, module: MODULE }).replaceAll('-', KEEP).split(MODULE)
+  const isAll = isJoined(module)
+  const lead = t(isAll ? `lead.${view.missing}` : 'lead', { a: passed, b: learners.length, module: MODULE })
+  const [before = '', after = ''] = lead.replaceAll('-', KEEP).split(MODULE)
+  const results = learners.reduce((sum, { marks }) => sum + marks.filter(mark => mark.marks).length, 0)
   return (
     <header className="summary">
-      <div>
+      <div data-lock={module.lock && ''}>
+        <PageSign icon="results" />
         <h1>
-          {before}
-          <span className="soft">{module.title}</span>
-          {after}
+          <Rolling text={before} />
+          {!isAll && <span className="soft">{module.title}</span>}
+          <Rolling text={after} />
         </h1>
-        <p>{top ? t('lead.blocker', { need: top.need, n: top.count }) : t('lead.clear')}</p>
+        <p>
+          <Rolling text={top ? t('lead.blocker', { need: top.need, n: top.count }) : t('lead.clear')} />
+        </p>
+        <LockChip lock={module.lock} />
+        {!isAll && (
+          <Link className="btn plain" href={digestLink('group', module.key)} data-testid="results-digest">
+            <Icon name="report" />
+            <span>{t('dig.group')}</span>
+          </Link>
+        )}
       </div>
       <figure aria-label={t('average.n', { n: mean })}>
         <figcaption>
           <b>
-            {num(mean)}
+            <Rolling text={num(mean)} counts />
             <small>%</small>
           </b>
-          {t('average.of', { n: learners.length })}
+          <Rolling text={isAll ? t('average.all', { a: results, b: learners.length }) : t('average.of', { n: learners.length })} />
         </figcaption>
         <div className="ruler" lang={lang} aria-hidden="true">
           {Array.from({ length: TICKS }, (_, at) => (
-            <i key={at} className={at < at100(mean) ? 'on' : at === at100(mean) ? 'now' : ''} />
+            <i
+              key={at}
+              className={at === at100(mean) ? 'now' : undefined}
+              style={at < at100(mean) ? { '--b': warm(at / TICKS) } : undefined}
+            />
           ))}
         </div>
+        <Averages
+          module={module}
+          modules={modules}
+          all={all}
+          waiting={waiting}
+          missing={view.missing}
+          onMissing={missing => {
+            view.set({ missing: missing === 'out' ? null : missing })
+          }}
+          onPick={onModule}
+        />
       </figure>
     </header>
   )
 }
 
-const SECTIONS = [
+const PARTS: readonly PagePart[] = [
   ['overview', 'route'],
   ['learners', 'people'],
   ['standing', 'trend'],
   ['scored', 'list'],
   ['spread', 'results'],
   ['stacks', 'it-test'],
-] as const
-const IDS = SECTIONS.map(([id]) => id)
-function Jump() {
-  const { t } = useWords()
-  const here = useReached(IDS)
-  return (
-    <nav className="dock glass" aria-label={t('onpage')}>
-      {SECTIONS.map(([id, icon]) => (
-        <button
-          key={id}
-          type="button"
-          aria-current={id === here ? 'true' : undefined}
-          data-testid={`results-jump-${id}`}
-          onClick={() => {
-            scrollTo(id)
-          }}
-        >
-          <Icon name={icon} />
-          <span>{t(`jump.${id}`)}</span>
-        </button>
-      ))}
-    </nav>
-  )
-}
+  ['built', 'cube'],
+]
+/* the filters and the open report belong to one module */
+const OF_MODULE = { ...CLEAR, open: null }
 
 function PickBar({
   module,
@@ -116,10 +145,14 @@ function PickBar({
 }) {
   const words = useWords()
   const { t } = words
+  useBeside('picks', picks.length > 0)
   if (!picks.length) return null
   return (
     <div className="pickbar glass" role="region" aria-label={t('picked')}>
-      <b>{t('picked.n', { n: picks.length })}</b>
+      <i className="rim" aria-hidden="true" />
+      <b>
+        <Rolling text={t('picked.n', { n: picks.length })} />
+      </b>
       <Button look="quiet" icon="all" data-testid="results-pick-shown" onClick={onAll}>
         {t('pick.shown')}
       </Button>
@@ -135,11 +168,15 @@ function PickBar({
 export default function Results() {
   const words = useWords()
   const { t, lang } = words
-  const { modules } = use(ask('results', lang))
+  const [results, tech] = [use(ask('results', lang)), useMaybe('tech', lang)]
+  const modules = useMemo(() => withBuilt(results, tech), [results, tech])
   const view = useView()
-  const module = modules.find(one => one.key === view.query.get('module')) ?? modules.find(one => one.active) ?? modules[0]
+  const all = useMemo(() => joined(modules, view.missing, words), [modules, view.missing, words])
+  const choices = all ? [...modules, all] : modules
+  const [module, choose] = useModule(choices, { without: OF_MODULE, glide: true })
   const [picks, setPicks] = useState<ReadonlySet<string>>(new Set())
   const [comparing, setComparing] = useState(false)
+  usePageParts('results', module?.learners.length ? PARTS : NO_PARTS)
   const list = useMemo(() => (module ? visible(module, view, words) : []), [module, view, words])
   const { set } = view
   const later = useDeferredValue(view.open)
@@ -168,57 +205,64 @@ export default function Results() {
       return next
     })
   }
-  if (!module)
+  if (!module?.learners.length)
     return (
-      <main className="wrap" id="page">
-        <Empty icon="results" title={t('empty.module')} />
+      <main className="wrap results" id="page">
+        {module && <ModulePick modules={choices} value={module.key} onPick={choose} testid="results-module" />}
+        <NoLearners icon="results" />
       </main>
     )
 
   const picked = module.learners.filter(learner => picks.has(learner.id))
+  /* over once one of the last two is let go: it would open again by itself with the next one picked */
+  if (comparing && picked.length < 2) setComparing(false)
   const change = (key: string) => {
     setPicks(new Set())
     setComparing(false)
-    set({ ...CLEAR, module: key, open: null }, true)
+    choose(key)
   }
   return (
     <main className="wrap results" id="page">
-      <Segments
-        label={t('modules')}
-        testid="results-module"
-        value={module.key}
-        onPick={change}
-        options={modules.map(one => ({ value: one.key, label: one.title }))}
-      />
+      <ModulePick modules={choices} value={module.key} onPick={change} testid="results-module" />
       <section className="stage" id="overview">
-        <Summary module={module} />
-        <MarkFlow module={module} open={later} onOpen={open} />
+        <Safe id="summary" icon="results" title={module.title} look="line">
+          <Summary module={module} modules={modules} all={all} waiting={results.waiting} view={view} onModule={change} />
+        </Safe>
+        <Safe id="next" icon="flag" title={t('next.stops')} look="line">
+          <Next module={module} leftOf={learner => leftIn(module, modules, learner, view.missing)} onOpen={open} onFilter={filter} />
+        </Safe>
+        <Safe id="flow" icon="route" title={t('flow.title')} look="part">
+          <MarkFlow module={module} open={later} onOpen={open} />
+        </Safe>
       </section>
-      <Jump />
-      <Board module={module} view={view} list={list} picks={picks} onOpen={open} onPick={pick} />
+      <Safe id="learners" icon="people" title={t('learners')}>
+        <Board module={module} view={view} list={list} picks={picks} onOpen={open} onPick={pick} />
+      </Safe>
       <Charts module={module} open={later} onOpen={open} onFilter={filter} />
-      <PickBar
-        module={module}
-        picks={picked}
-        onAll={() => {
-          pick(
-            list.map(learner => learner.id),
-            true,
-          )
-        }}
-        onClear={() => {
-          setPicks(new Set())
-          setComparing(false)
-        }}
-        onCompare={() => {
-          setComparing(true)
-        }}
-      />
+      <Quiet id="picks">
+        <PickBar
+          module={module}
+          picks={picked}
+          onAll={() => {
+            pick(
+              list.map(learner => learner.id),
+              true,
+            )
+          }}
+          onClear={() => {
+            setPicks(new Set())
+            setComparing(false)
+          }}
+          onCompare={() => {
+            setComparing(true)
+          }}
+        />
+      </Quiet>
       <Report
         module={module}
         list={list}
         learner={module.learners.find(learner => learner.id === view.open)}
-        compare={comparing && picked.length > 1 ? picked : null}
+        compare={comparing ? picked : null}
         onOpen={open}
         onClose={() => {
           if (comparing) setComparing(false)

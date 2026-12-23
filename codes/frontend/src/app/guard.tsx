@@ -1,41 +1,38 @@
-// What shows while a page loads, and when the server does not answer.
-import { Component, type ReactNode } from 'react'
-import { Button } from '@/components/ui/button'
-import { Empty } from '@/components/ui/feedback'
-import { LANGS } from '@/lib/enums'
-import type { Lang } from '@/lib/enums.generated'
+// When a whole page cannot be shown: the server is asked first, and only a server that answers leaves the trouble here.
+import { useEffect, useState, type ReactNode } from 'react'
+import { Bones } from '@/app/bones'
+import { outageWords } from '@/app/outage'
+import { Catch } from '@/components/ui/safe'
+import { TroubleNote, type TroubleProps } from '@/components/ui/trouble'
+import { suspect } from '@/lib/outage'
+import { useRoute } from '@/lib/router'
+import { kindOf } from '@/lib/trouble'
 
-/* Shows before any words can load, so it cannot ask for them. */
-const DOWN: Record<Lang, readonly [title: string, text: string, again: string]> = {
-  en: ['The server did not answer', 'Start it again, then reload this page.', 'Reload'],
-  bn: ['সার্ভার সাড়া দেয়নি', 'সার্ভারটি আবার চালু করুন, তারপর পেজটি রিলোড করুন।', 'রিলোড'],
+function PageTrouble(trouble: TroubleProps) {
+  const [asking, setAsking] = useState(['offline', 'silent', 'server'].includes(kindOf(trouble.error)))
+  useEffect(() => {
+    if (!asking) return
+    void suspect().then(down => {
+      if (!down) setAsking(false)
+    })
+  }, [asking])
+  if (asking) return <Bones />
+  return (
+    <main className="wrap" id="page">
+      <section className="panel troubled whole">
+        <h1>{outageWords().t('broken')}</h1>
+        <TroubleNote {...trouble} />
+      </section>
+    </main>
+  )
 }
 
-export class Guard extends Component<{ children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  override render() {
-    if (!this.state.failed) return this.props.children
-    const [title, text, again] = DOWN[LANGS.or(document.documentElement.lang, 'en')]
-    return (
-      <main className="wrap">
-        <Empty icon="s-missing" title={title}>
-          <p>{text}</p>
-          <Button look="solid" icon="sync" onClick={() => location.reload()}>
-            {again}
-          </Button>
-        </Empty>
-      </main>
-    )
-  }
+/** Another address is another page: what broke on the last one is forgotten. */
+export function Guard({ children }: { children: ReactNode }) {
+  const { path } = useRoute()
+  return (
+    <Catch name="page" on={path} show={trouble => <PageTrouble {...trouble} />}>
+      {children}
+    </Catch>
+  )
 }
-
-export const Bones = () => (
-  <main className="wrap bones" aria-busy="true">
-    <span className="bone head" />
-    <span className="bone line" />
-    <span className="bone block" />
-  </main>
-)

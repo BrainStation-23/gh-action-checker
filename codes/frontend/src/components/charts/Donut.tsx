@@ -1,5 +1,7 @@
 // Shares of a whole as a ring, with the list that names them beside it.
+import { RingParts } from '@/components/charts/RingParts'
 import type { Amount } from '@/components/charts/types'
+import { Rolling } from '@/components/ui/rolling'
 
 interface DonutProps {
   parts: readonly Amount[]
@@ -9,48 +11,42 @@ interface DonutProps {
   amount: (value: number) => string
   share: (part: number) => string
 }
-const GAP = 0.022
+
+/** A figure longer than this needs smaller type to stay clear of the ring. */
+const SHORT = 6
 
 export function Donut({ parts, center, unit, amount, share }: DonutProps) {
   const list = parts.filter(part => part.value > 0)
   const total = list.reduce((sum, part) => sum + part.value, 0)
-  const gap = list.length > 1 ? GAP : 0
-  let from = 0
   return (
     <div className="donut">
-      <div className="ring">
-        <svg viewBox="0 0 120 120" aria-hidden="true">
-          {list.map(part => {
-            const size = part.value / total
-            const start = from
-            from += size
-            return (
-              <circle
-                key={part.key}
-                cx="60"
-                cy="60"
-                r="52"
-                pathLength="1"
-                stroke={part.hue}
-                strokeDasharray={`${Math.max(0.001, size - gap)} 1`}
-                strokeDashoffset={-start - gap / 2}
-                data-tip={`${part.label}: ${amount(part.value)}, ${share(size)}`}
-              />
-            )
-          })}
-        </svg>
-        <p>
-          <b className="figure">{center}</b>
-          <small>{unit}</small>
-        </p>
-      </div>
+      <RingParts
+        parts={list.map(part => {
+          const size = part.value / total
+          return {
+            key: part.key,
+            share: size,
+            hue: part.hue,
+            card: { title: part.label, value: share(size), note: `${amount(part.value)} ${unit}` },
+          }
+        })}
+      >
+        <b className="figure" data-long={center.length > SHORT || undefined}>
+          <Rolling text={center} />
+        </b>
+        <small>{unit}</small>
+      </RingParts>
       <ul>
         {list.map(part => (
           <li key={part.key}>
             <i style={{ '--b': part.hue }} />
             <span>{part.label}</span>
-            <b>{amount(part.value)}</b>
-            <small>{share(part.value / total)}</small>
+            <b>
+              <Rolling text={amount(part.value)} />
+            </b>
+            <small>
+              <Rolling text={share(part.value / total)} />
+            </small>
           </li>
         ))}
       </ul>

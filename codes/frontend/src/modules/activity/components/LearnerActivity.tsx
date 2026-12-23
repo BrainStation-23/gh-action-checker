@@ -1,29 +1,28 @@
-// One repo's history: the same charts as the module page, the proof of each AI tool, the people and the busiest files.
+// One repo's history: the same charts as the module page, the people and the busiest files.
 import '@/styles/activity.css'
+import '@/styles/graphs.css'
 import { use } from 'react'
 import { Fact } from '@/components/charts/Fact'
 import { Panel } from '@/components/charts/panel'
 import { Empty } from '@/components/ui/feedback'
-import { Icon } from '@/components/ui/icon'
+import { guarded } from '@/components/ui/safe'
 import { ask } from '@/lib/api'
-import type { Activity, Learner, Proof, RepoActivity } from '@/lib/dto'
-import { PROOF_ICON } from '@/lib/enums'
+import type { Learner, RepoActivity } from '@/lib/dto'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
-import { Models, useProofText } from '@/modules/activity/components/AiMatrix'
+import { Clock, Comb, DayKinds, Growth, Habits, Moves, Sizes } from '@/modules/activity/components/Graphs'
 import { CommitKinds, FileKinds, Hours, Languages, Lines } from '@/modules/activity/components/Panels'
 import { Waiting } from '@/modules/activity/components/Waiting'
-import { isRead } from '@/modules/activity/lib/activity'
+import { emptyWord, isRead } from '@/modules/activity/lib/activity'
 
 type Href = (changes: Record<string, string>) => string
 interface RepoProps {
   repo: RepoActivity
   href: Href
 }
-const SHORT = 7
 const BUSY = 3
 
-function Facts({ repo }: { repo: RepoActivity }) {
+function FactsCard({ repo }: { repo: RepoActivity }) {
   const { t, full, short, ago } = useWords()
   return (
     <ul className="facts">
@@ -64,7 +63,7 @@ function Facts({ repo }: { repo: RepoActivity }) {
       />
       <Fact
         icon="spark"
-        hue="var(--accent)"
+        hue="var(--chart-1)"
         label={t('act.signed')}
         value={full(repo.signed)}
         note={t('act.of.commits', { n: repo.commits })}
@@ -73,56 +72,9 @@ function Facts({ repo }: { repo: RepoActivity }) {
     </ul>
   )
 }
+const Facts = guarded({ id: 'facts', icon: 'pulse', title: 'tab.activity', look: 'line' }, FactsCard)
 
-function Samples({ proof, href }: { proof: Proof; href: Href }) {
-  const signed = proof.kind === 'signed'
-  return proof.samples.map(sample => (
-    <Link key={sample} href={href(signed ? { tab: 'commits', commit: sample } : { tab: 'code', path: sample })}>
-      <code>{signed ? sample.slice(0, SHORT) : sample}</code>
-    </Link>
-  ))
-}
-
-function AiProofs({ activity, repo, href }: RepoProps & { activity: Activity }) {
-  const { t, list, date } = useWords()
-  const text = useProofText()
-  const found = activity.tools.flatMap(tool => {
-    const proofs = repo.tools.find(one => one.key === tool.key)?.proofs
-    return proofs ? [{ tool, proofs }] : []
-  })
-  const unseen = activity.tools.filter(tool => !found.some(one => one.tool.key === tool.key)).map(tool => tool.name)
-  return (
-    <Panel wide icon="spark" title={t('act.ai.this')} note={t('act.ai.one')}>
-      <ul className="proofs">
-        {found.map(({ tool, proofs }) => (
-          <li key={tool.key}>
-            <p>
-              <b>{tool.name}</b>
-              <small>{t(`act.tool.${tool.kind}`)}</small>
-            </p>
-            {proofs.map(proof => (
-              <p key={proof.kind}>
-                <span className={`proof ${proof.kind}`}>
-                  <Icon name={PROOF_ICON[proof.kind]} />
-                </span>
-                {text(proof)}
-                {proof.since && <small>{t('act.since', { day: date(proof.since, 'short') })}</small>}
-                <Samples proof={proof} href={href} />
-              </p>
-            ))}
-          </li>
-        ))}
-      </ul>
-      <Models models={repo.models} />
-      <p className="note">
-        {unseen.length > 0 && `${t('act.unseen', { tools: list(unseen) })} `}
-        {t('act.ai.limit')}
-      </p>
-    </Panel>
-  )
-}
-
-function People({ repo }: { repo: RepoActivity }) {
+function PeopleCard({ repo }: { repo: RepoActivity }) {
   const { t, full, short, date } = useWords()
   const most = Math.max(1, ...repo.people.map(person => person.commits))
   return (
@@ -147,8 +99,9 @@ function People({ repo }: { repo: RepoActivity }) {
     </Panel>
   )
 }
+const People = guarded({ id: 'people', icon: 'people', title: 'act.people' }, PeopleCard)
 
-function Touched({ repo, href }: RepoProps) {
+function TouchedCard({ repo, href }: RepoProps) {
   const { t } = useWords()
   const most = Math.max(1, ...repo.touched.map(([, count]) => count))
   if (repo.touched.length < BUSY) return null
@@ -176,6 +129,7 @@ function Touched({ repo, href }: RepoProps) {
     </Panel>
   )
 }
+const Touched = guarded({ id: 'touched', icon: 'file', title: 'act.touched' }, TouchedCard)
 
 export default function LearnerActivity({ learner, href }: { learner: Learner; href: Href }) {
   const { t, lang } = useWords()
@@ -183,7 +137,7 @@ export default function LearnerActivity({ learner, href }: { learner: Learner; h
   const repo = activity.learners[learner.id]
   if (!isRead(repo))
     return (
-      <Empty icon="pulse" title={t('act.empty')}>
+      <Empty icon="pulse" title={t(emptyWord(repo, learner.lock))}>
         <Waiting activity={activity} learners={[learner]} />
       </Empty>
     )
@@ -192,9 +146,15 @@ export default function LearnerActivity({ learner, href }: { learner: Learner; h
     <div className="activity">
       <Facts repo={repo} />
       <div className="act-grid">
-        <AiProofs activity={activity} repo={repo} href={href} />
-        <Lines repos={repos} />
+        <Comb rows={[{ learner, repo }]} />
+        <Growth repos={repos} />
+        <DayKinds repos={repos} />
         <Hours repos={repos} />
+        <Clock repos={repos} />
+        <Moves repos={repos} />
+        <Habits repos={repos} />
+        <Sizes repos={repos} sizes={activity.sizes} />
+        <Lines repos={repos} />
         <CommitKinds repos={repos} />
         <FileKinds repos={repos} />
         <Languages repos={repos} />

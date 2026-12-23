@@ -1,0 +1,40 @@
+/* Where the page sits: steps on one row of glass, and the neighbours of the last one at the end of it. */
+.trail-row { position: relative; z-index: 14; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-block: 18px -4px; }
+.trail { min-width: 0; }
+.trail ol { display: flex; align-items: center; max-width: 100%; padding: 4px; border: 1px solid var(--pane-edge); border-radius: 999px; background: var(--pane-lead); box-shadow: var(--lens), 0 10px 24px -18px oklch(0.3 0.03 265 / 0.5); }
+.trail li { display: flex; align-items: center; min-width: 0; animation: step-in 360ms var(--spring) backwards; }
+.trail li:not(:last-child) { flex: none; }
+.trail li:nth-child(2) { animation-delay: 40ms; } .trail li:nth-child(3) { animation-delay: 70ms; } .trail li:nth-child(n + 4) { animation-delay: 95ms; }
+@keyframes step-in { from { opacity: 0; translate: -8px 0; } }
+.trail :is(a, .trail-group), .trail-here { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 34px; padding: 0 12px; border-radius: 999px; color: var(--ink-2); font-size: var(--text-3); font-weight: var(--weight-label); text-decoration: none; white-space: nowrap; transition: background-color 150ms, color 150ms, scale 120ms ease-out; }
+.trail a:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+:is(.trail a, button.trail-here):active { scale: 0.97; }
+.trail .i { color: var(--ink-3); }
+.trail a:hover .i { color: inherit; }
+.trail-here { max-width: 100%; background: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.98), oklch(1 0 0 / 0.7)); box-shadow: 0 1px 2px oklch(0.3 0.02 265 / 0.12), 0 8px 18px -8px oklch(0.3 0.03 265 / 0.32); color: var(--ink); }
+[data-theme="dark"] .trail-here { background: radial-gradient(130% 150% at 30% 0%, oklch(1 0 0 / 0.24), oklch(1 0 0 / 0.11)); box-shadow: 0 1px 2px oklch(0 0 0 / 0.35), 0 8px 18px -8px oklch(0 0 0 / 0.6); }
+.trail-here > .i:first-child { color: var(--accent); }
+.trail-here > span:not(.i, .ava) { overflow: hidden; max-width: 34ch; text-overflow: ellipsis; }
+.trail-here .ava { margin-left: -8px; }
+.trail :is(a, .trail-group) > span:not(.i) { overflow: hidden; max-width: 24ch; text-overflow: ellipsis; }
+.trail .select, .tab-who .select { min-width: 0; }
+.trail-arrow { display: grid; place-items: center; flex: none; width: 26px; height: 34px; border-radius: 999px; transition: background-color 150ms, scale 120ms ease-out; }
+.trail-arrow.trail-arrow .caret { rotate: -90deg; transition: rotate 260ms var(--spring); }
+.trail-arrow.trail-arrow[aria-expanded="true"] .caret { rotate: 0deg; }
+.trail-arrow:is(:hover, [aria-expanded="true"]) { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.trail-arrow:is(:hover, [aria-expanded="true"]) .caret { color: var(--ink); }
+.trail-arrow:active { scale: 0.92; }
+.trail-gap { width: 0.9em; height: 0.9em; margin-inline: 6px; }
+.turn { display: flex; flex: none; align-items: center; gap: 2px; }
+.turn small { min-width: 4.4ch; color: var(--ink-3); font-size: var(--text-2); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.turn span.btn { opacity: 0.35; }
+@media (pointer: coarse) { .trail :is(a, .trail-group), .trail-here { min-height: 40px; } .trail-arrow { width: 32px; height: 40px; } }
+@media (max-width: 760px) {
+  .trail-row { margin-block: 14px -6px; }
+  .trail-row .turn small { display: none; }
+  /* the steps above the page keep their signs only */
+  .trail :is(a, .trail-group) > span:not(.i) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .trail :is(a, .trail-group) { padding-inline: 9px; }
+}
+@media (max-width: 480px) { .trail-row .turn { display: none; } }
+@media print { .trail-row { display: none; } }

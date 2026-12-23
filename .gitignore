@@ -13,6 +13,11 @@
 credentials*.json
 *.jks
 *.keystore
+*.ppk
+*.kdbx
+.envrc
+secrets/
+service-account*.json
 id_rsa*
 id_ed25519*
 .npmrc
@@ -63,6 +68,7 @@ desktop.ini
 .vscode/
 *.code-workspace
 .history/
+.worktrees/
 *.swp
 *.swo
 *~
@@ -77,10 +83,20 @@ venv/
 .pytest_cache/
 .coverage
 htmlcov/
+.uv-cache/
+*.egg-info/
+.hypothesis/
 
 # Node (npx jscpd and other tools run locally)
 node_modules/
 npm-debug.log*
+.npm/
+.vite/
+.eslintcache
+*.tsbuildinfo
+playwright-report/
+test-results/
+.lighthouseci/
 
 # What a local or CI run leaves behind (CI cleans up by itself)
 /work/

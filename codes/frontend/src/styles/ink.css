@@ -1,0 +1,45 @@
+/* What is still on its way: the page's own cards, and one layer of grey shapes over them (lib/ink.ts), so a single light
+   crosses them all. */
+[data-bone][data-bone], [data-lines][data-lines] { visibility: hidden; }
+:where(.bit) { display: inline-block; flex: none; max-width: 100%; border-radius: var(--round-small); vertical-align: middle; }
+.ink { position: absolute; z-index: 5; inset: 0; clip-path: inset(50%); background: var(--bone); overflow: hidden; pointer-events: none; }
+body > .ink { z-index: 20; }
+.ink::after, .bone::after { content: ""; position: absolute; inset: 0 auto 0 0; width: min(34rem, 70vw); background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--bone-light) 30%, transparent) 28%, var(--bone-light) 50%, color-mix(in oklab, var(--bone-light) 30%, transparent) 72%, transparent); translate: calc(-100% - var(--x, 0px)) 0; animation: shimmer 1900ms var(--ago, 0ms) cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes shimmer { 82%, to { translate: calc(100vw - var(--x, 0px)) 0; } }
+/* One bar by itself, where a word of a row is missing. */
+.bone { position: relative; display: block; height: 12px; border-radius: 7px; background: var(--bone); overflow: hidden; }
+
+:where(.bones) { position: relative; }
+.bones:not([data-drawn]) { visibility: hidden; }
+/* A card comes in once: not as a shape and then again. And it has no colour before it has something to say. */
+.bones *:not(.ink), .bones *:not(.ink)::before, .bones *:not(.ink)::after { animation: none; }
+.bones .fact { --b: var(--ink-3); }
+.bones a, .bones button { cursor: default; }
+.bones li::marker { color: transparent !important; }
+.standing :is(.trail li, .item, .tab-body) { animation-duration: 1ms; animation-delay: 0s; }
+/* The bar's own rules for a narrow window still win over these sizes. */
+:where(.bones) .find-all { width: 77px; }
+:where(.bones .tools) .live-mark { width: 145px; min-height: 36px; }
+@media (max-width: 1330px) { :where(.bones .tools) .live-mark { width: 78px; } }
+
+/* Shapes of things the page draws itself. */
+.bit-bars { display: flex; align-items: flex-end; gap: clamp(5px, 1.1vw, 16px); width: 100%; }
+.bit-bars > * { flex: 1; min-width: 0; border-radius: 8px; }
+.bit-faces { width: 98px; height: 26px; border-radius: 99px; }
+.bit-rows > p { display: grid; grid-template-columns: auto minmax(0, 176px) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 44px; }
+.bit-lines { padding-top: 14px; }
+.bit-lines > p { display: grid; grid-template-columns: 1.6fr 1fr 1fr; align-items: center; min-height: 35px; }
+.bit-list > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; }
+.bit-code { padding: 20px 24px; font: var(--text-2)/var(--lead-text) var(--mono); }
+.bit-code p { overflow: hidden; white-space: nowrap; }
+
+.bones .block-ring { aspect-ratio: 360 / 214; }
+.ring-floor { position: absolute; top: 29.1%; left: 9.44%; width: 81.1%; height: 61.4%; }
+.bit-flow { display: grid; grid-template-columns: minmax(0, 24%) 12px minmax(0, 1fr) 12px; gap: clamp(8px, 1.4vw, 20px); height: 430px; padding-right: 9%; }
+.bit-flow > .bit { width: 12px; height: 100%; border-radius: 6px; }
+.bit-flow > div { display: grid; align-items: center; justify-items: center; min-width: 0; overflow: hidden; }
+.bit-flow > div:first-child { justify-items: start; }
+.bit-flow p { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.bit-city { fill: var(--ink); stroke: var(--ink); stroke-width: 18; stroke-linejoin: round; opacity: 0.05; }
+.bit-gauge { display: block; width: 270px; height: 150px; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .ink::after, .bone::after { content: none; } }

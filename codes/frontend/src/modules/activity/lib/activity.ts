@@ -1,8 +1,10 @@
 // The questions the activity views ask of the counts the server sends.
 import type { Amount } from '@/components/charts/types'
-import type { Activity, ActivityEntry, Day, Language, Learner, Proof, RepoActivity, Tool } from '@/lib/dto'
+import type { Activity, ActivityEntry, Day, Language, Learner, Lock, ModelFound, Proof, RepoActivity, Site, Tool } from '@/lib/dto'
 import { COMMIT_HUE, COMMIT_KINDS, FILE_HUE, FILE_KINDS, PROOF_KINDS } from '@/lib/enums'
-import type { CommitKind, FileKind } from '@/lib/enums.generated'
+import { MODEL_SOURCE, type CommitKind, type FileKind } from '@/lib/enums.generated'
+import type { Move } from '@/lib/ribbons'
+import { languageLook } from '@/lib/tech'
 
 export interface Row {
   learner: Learner
@@ -10,6 +12,9 @@ export interface Row {
 }
 
 export const isRead = (entry: ActivityEntry | undefined): entry is RepoActivity => entry?.state === 'ready' && entry.commits > 0
+/** What to say of a repo with nothing to show: with a lock date it is the date, not an empty repo. */
+export const emptyWord = (entry: ActivityEntry | undefined, lock: Lock | undefined): string =>
+  lock && entry?.state === 'ready' ? 'lock.none' : 'act.empty'
 export const isWaiting = (entry: ActivityEntry | undefined): boolean => !entry || entry.state === 'waiting'
 
 export function rowsOf(activity: Activity, learners: readonly Learner[]): Row[] {
@@ -30,9 +35,11 @@ export interface Bucket {
 }
 const dayText = (time: number) => new Date(time).toISOString().slice(0, 10)
 
-/** Every day from the first commit to the last, or every seven days when there are too many to draw. */
-export function bucketsOf(repos: readonly RepoActivity[]): Bucket[] {
-  const days = repos.flatMap(repo => repo.days.map(([day]) => day)).toSorted()
+export const bucketsOf = (repos: readonly RepoActivity[]): Bucket[] => bucketsBetween(repos.flatMap(repo => repo.days.map(([day]) => day)))
+
+/** Every day from the first to the last, or every seven days when there are too many to draw. */
+export function bucketsBetween(found: readonly string[]): Bucket[] {
+  const days = found.toSorted()
   const [first, last] = [days[0], days.at(-1)]
   if (!first || !last) return []
   const [start, end] = [Date.parse(first), Date.parse(last)]
@@ -46,6 +53,7 @@ export function bucketsOf(repos: readonly RepoActivity[]): Bucket[] {
 
 export const METRICS = ['commits', 'lines', 'signed'] as const
 export type Metric = (typeof METRICS)[number]
+export const METRIC_ICON: Readonly<Record<Metric, string>> = { commits: 'commit', lines: 'plusminus', signed: 'spark' }
 const METRIC_OF: Readonly<Record<Metric, (day: Day) => number>> = {
   commits: ([, commits]) => commits,
   lines: ([, , added, removed]) => added + removed,
@@ -54,6 +62,22 @@ const METRIC_OF: Readonly<Record<Metric, (day: Day) => number>> = {
 export const within = (days: readonly Day[], bucket: Bucket): Day[] => days.filter(([day]) => day >= bucket.from && day <= bucket.to)
 export const amountIn = (days: readonly Day[], bucket: Bucket, metric: Metric): number => sumOf(within(days, bucket), METRIC_OF[metric])
 export const totalOf = (repo: RepoActivity, metric: Metric): number => sumOf(repo.days, METRIC_OF[metric])
+
+/** What each bucket added and what stood at its end. */
+export function runningTotal(repos: readonly RepoActivity[], metric: Metric): { bucket: Bucket; fresh: number; total: number }[] {
+  const days = repos.flatMap(repo => repo.days)
+  let total = 0
+  return bucketsOf(repos).map(bucket => {
+    const fresh = amountIn(days, bucket, metric)
+    total += fresh
+    return { bucket, fresh, total }
+  })
+}
+
+/** Changed lines by kind of commit and kind of file, added up over the repos. */
+export function movesOf(repos: readonly RepoActivity[]): Move<CommitKind, FileKind>[] {
+  return repos.flatMap(repo => repo.moves.map(([from, to, amount]) => ({ from, to, amount })))
+}
 
 /** Counts of a closed list added up, in the list's own order and with its colours. */
 function totals<Kind extends string>(
@@ -71,6 +95,13 @@ export const commitKinds = (repos: readonly RepoActivity[], name: (kind: CommitK
     repos.map(repo => repo.kinds),
     name,
   )
+export const dayKindsIn = (repos: readonly RepoActivity[], bucket: Bucket, name: (kind: CommitKind) => string) =>
+  totals(
+    COMMIT_KINDS.values,
+    COMMIT_HUE,
+    repos.flatMap(repo => repo.dayKinds.filter(([day]) => day >= bucket.from && day <= bucket.to).map(([, kinds]) => kinds)),
+    name,
+  )
 export const fileKinds = (repos: readonly RepoActivity[], name: (kind: FileKind) => string) =>
   totals(
     FILE_KINDS.values,
@@ -79,9 +110,10 @@ export const fileKinds = (repos: readonly RepoActivity[], name: (kind: FileKind)
     name,
   )
 
-export const SERIES = 6
+/* from sky to dawn, then the two that stand apart from them */
+const LANGUAGE_HUES = ['var(--tile-sky)', 'var(--tile-violet)', 'var(--tile-pink)', 'var(--tile-peach)', 'var(--chart-2)', 'var(--chart-3)']
 /** Languages of all repos by lines, the largest first; the ones after the sixth share one quiet colour. */
-export function languagesOf(repos: readonly RepoActivity[]): Amount[] {
+export function languagesOf(site: Site, repos: readonly RepoActivity[]): Amount[] {
   const found = new Map<string, Language>()
   for (const one of repos.flatMap(repo => repo.languages)) {
     const before = found.get(one.name)
@@ -89,12 +121,10 @@ export function languagesOf(repos: readonly RepoActivity[]): Amount[] {
   }
   return [...found.values()]
     .toSorted((one, two) => two.lines - one.lines)
-    .map(({ name, lines }, at) => ({
-      key: name,
-      label: name,
-      value: lines,
-      hue: at < SERIES ? `var(--chart-${at + 1})` : 'var(--chart-rest)',
-    }))
+    .map(({ name, lines }, at) => {
+      const look = languageLook(site, name)
+      return { key: name, label: look.name, icon: look.icon, value: lines, hue: LANGUAGE_HUES[at] ?? 'var(--chart-rest)' }
+    })
 }
 
 export const proofsOf = (repo: RepoActivity, tool: string): Proof[] => repo.tools.find(one => one.key === tool)?.proofs ?? []
@@ -102,13 +132,19 @@ export const proofsOf = (repo: RepoActivity, tool: string): Proof[] => repo.tool
 export const surest = (proofs: readonly Proof[]): Proof | undefined =>
   proofs.toSorted((one, two) => PROOF_KINDS.values.indexOf(one.kind) - PROOF_KINDS.values.indexOf(two.kind))[0]
 export const toolsSeen = (activity: Activity, repos: readonly RepoActivity[]): { seen: Tool[]; unseen: Tool[] } => {
-  const { yes = [], no = [] } = Object.groupBy(activity.tools, tool => (repos.some(repo => proofsOf(repo, tool.key).length) ? 'yes' : 'no'))
-  return { seen: yes, unseen: no }
+  const isSeen = (tool: Tool) => repos.some(repo => proofsOf(repo, tool.key).length)
+  return { seen: activity.tools.filter(isSeen), unseen: activity.tools.filter(tool => !isSeen(tool)) }
 }
-export function modelsOf(repos: readonly RepoActivity[]): [name: string, commits: number][] {
-  const found = new Map<string, number>()
-  for (const [name, count] of repos.flatMap(repo => repo.models)) found.set(name, (found.get(name) ?? 0) + count)
-  return [...found].toSorted(([, one], [, two]) => two - one)
+/** Every model found, once, by its surest proof and with the counts of that proof added up. */
+export function modelsOf(repos: readonly RepoActivity[]): ModelFound[] {
+  const found = new Map<string, ModelFound>()
+  const rank = (one: ModelFound) => MODEL_SOURCE.indexOf(one.source)
+  for (const one of repos.flatMap(repo => repo.models).toSorted((first, second) => rank(first) - rank(second))) {
+    const before = found.get(one.model)
+    if (!before) found.set(one.model, one)
+    else if (before.source === one.source) found.set(one.model, { ...before, count: before.count + one.count })
+  }
+  return [...found.values()]
 }
 
 /** Commits by weekday and hour of all repos: 168 counts, Monday 0:00 first. */

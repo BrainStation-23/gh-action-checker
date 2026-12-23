@@ -1,0 +1,33 @@
+/* The callout: a glass box and a tail that touches its mark. The rim round both is one path, drawn by lib/bubble.ts. */
+.callout { --tint: linear-gradient(165deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.74)); --shade: rgb(28 32 46 / 0.3); --rim: rgb(28 32 46 / 0.13); --tail: rgb(255 255 255 / 0.84); --hi: 1; --mid: 0.62; --low: 0.18;
+  position: fixed; z-index: 50; inset: 0 auto auto 0; width: max-content; max-width: min(290px, 100vw - 16px); padding: 0; border: 0; background: none; color: inherit; overflow: visible; pointer-events: none; }
+[data-theme="dark"] .callout { --tint: linear-gradient(165deg, rgb(52 52 60 / 0.86), rgb(36 36 42 / 0.8)); --shade: rgb(0 0 0 / 0.72); --rim: rgb(0 0 0 / 0.5); --tail: rgb(40 40 46 / 0.88); --hi: 0.5; --mid: 0.2; --low: 0.05; }
+.callout[data-glides="true"] { transition: translate 140ms var(--ease-out); }
+.callout-pop { transform-origin: var(--from); transition: opacity 90ms, visibility 90ms; opacity: 0; visibility: hidden; }
+.callout[data-open="true"] .callout-pop { opacity: 1; visibility: visible; transition: none; }
+.callout[data-open="true"]:not([data-glides="true"]) .callout-pop { animation: pop 140ms var(--ease-out); }
+@keyframes pop { from { opacity: 0.35; scale: 0.94; } }
+.callout :is(.callout-frost, .callout-rim) { position: absolute; z-index: -1; }
+.callout-rim { inset: -16px; width: calc(100% + 32px); height: calc(100% + 32px); overflow: visible; }
+.callout-frost { inset: 0; border-radius: 17px; background: var(--tint); box-shadow: 0 8px 24px -4px var(--shade); -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(1.04); backdrop-filter: blur(16px) saturate(1.9) brightness(1.04); }
+.callout-rim path { fill: none; stroke-width: 0.75; }
+.callout-rim .tail { fill: var(--tail); stroke: none; }
+.callout-rim .edge { stroke: var(--rim); }
+.callout-rim stop { stop-color: #fff; stop-opacity: var(--mid); }
+.callout-rim .hi { stop-opacity: var(--hi); }
+.callout-rim .low { stop-opacity: var(--low); }
+.callout-body { position: relative; padding: 10px 14px 11px; color: var(--ink); font-size: var(--text-2); line-height: var(--lead-row); }
+.callout-head { display: flex; align-items: center; gap: 8px; }
+.callout-head > i, .callout-body li > i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--b); }
+.callout-head > .i { color: var(--tone-ink, var(--b, var(--ink-2))); }
+.callout-head > b { min-width: 0; font-weight: var(--weight-title); overflow-wrap: anywhere; }
+.callout-head > span { flex: none; margin-left: auto; padding-left: 14px; font-weight: var(--weight-label); letter-spacing: var(--track-title); }
+.callout-note { margin-top: 2px; color: var(--ink-2); overflow-wrap: anywhere; }
+.callout-body .meter { margin-top: 8px; height: 4px; background: color-mix(in oklab, var(--ink) 12%, transparent); }
+.callout-body ul { display: grid; gap: 3px; margin-top: 6px; }
+.callout-body li { display: flex; align-items: center; gap: 8px; min-width: 150px; color: var(--ink-2); }
+.callout-body li b { margin-left: auto; padding-left: 14px; color: var(--ink); font-weight: var(--weight-title); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .callout.callout { --tail: var(--panel); } .callout-frost.callout-frost { background: var(--panel); -webkit-backdrop-filter: none; backdrop-filter: none; } .callout .callout-rim .edge { stroke: var(--ink-3); } }
+:root.flowing .callout { --tail: var(--glass-solid); }
+:root.flowing .callout-frost { background: var(--glass-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-motion: reduce) { .callout-pop.callout-pop { animation-name: none !important; } }

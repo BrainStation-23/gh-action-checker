@@ -3,7 +3,7 @@ import { useWords } from '@/lib/words'
 import { Select } from '@/components/ui/select'
 import { say } from '@/components/ui/toast'
 
-const FORMATS = [
+export const FORMATS = [
   { value: 'pdf', icon: 'print' },
   { value: 'xlsx', icon: 'sheet' },
   { value: 'md', icon: 'md' },

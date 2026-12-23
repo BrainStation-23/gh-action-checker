@@ -1,12 +1,15 @@
 // One of the repo's Markdown files in the site's own look, with its sections on the side and a way back.
 import '@/styles/read.css'
-import { use, useEffect, useMemo, useRef, useState } from 'react'
+import { use, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Missing } from '@/app/routes'
 import { askDoc } from '@/lib/api'
+import { linkTo } from '@/lib/host'
 import { Markdown, pathFrom } from '@/lib/markdown'
 import { Link, useRoute } from '@/lib/router'
+import { titleOf } from '@/lib/title'
 import { useWords } from '@/lib/words'
-import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
+import { Quiet, Safe } from '@/components/ui/safe'
 import { useTitle } from '@/lib/dom'
 
 const ORIGINS: Record<string, [string, string]> = {
@@ -19,12 +22,17 @@ function Contents({ heads }: { heads: { id: string; text: string }[] }) {
   const { t } = useWords()
   const [now, setNow] = useState(heads[0]?.id)
   useEffect(() => {
+    /* the band reaches from far above the window to its upper third: a jump past a heading counts too */
+    const above = new Set<string>()
     const seen = new IntersectionObserver(
       entries => {
-        const top = entries.find(entry => entry.isIntersecting)
-        if (top) setNow(top.target.id)
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) above.add(target.id)
+          else above.delete(target.id)
+        }
+        setNow((heads.findLast(head => above.has(head.id)) ?? heads[0])?.id)
       },
-      { rootMargin: '-80px 0px -70% 0px' },
+      { rootMargin: '99999px 0px -70% 0px' },
     )
     for (const head of heads) {
       const node = document.getElementById(head.id)
@@ -36,7 +44,10 @@ function Contents({ heads }: { heads: { id: string; text: string }[] }) {
   }, [heads])
   return (
     <nav className="toc" aria-label={t('onpage')}>
-      <h2>{t('onpage')}</h2>
+      <h2>
+        <Icon name="list" />
+        {t('onpage')}
+      </h2>
       {heads.map(head => (
         <a key={head.id} href={`#${head.id}`} aria-current={head.id === now ? 'true' : undefined} data-testid="read-toc-link">
           {head.text}
@@ -48,16 +59,17 @@ function Contents({ heads }: { heads: { id: string; text: string }[] }) {
 
 export default function Read({ id: name = '' }: { id?: string }) {
   const { t, lang, site } = useWords()
-  const repo = `https://github.com/${site.repo}/blob/main/`
+  const repo = `${linkTo(site.host, 'file', site.repo, 'main')}/`
   const { query } = useRoute()
   const doc = use(askDoc(name, lang))
   const article = useRef<HTMLElement>(null)
   const [heads, setHeads] = useState<{ id: string; text: string }[]>([])
   const from = query.get('from') ?? ''
-  const [back, label] = ORIGINS[from] ?? ['/', 'read.results']
-  const title = /^#\s+(.+)$/m.exec(doc?.text ?? '')?.[1] ?? name
+  const [back, label] = ORIGINS[from] ?? ['/results', 'read.results']
+  const title = titleOf(doc?.text ?? '', name)
   useTitle(title.includes(t('app')) ? title : `${title} · ${t('app')}`)
-  useEffect(() => {
+  /* before the first picture, so the list never pushes the text down */
+  useLayoutEffect(() => {
     setHeads([...(article.current?.querySelectorAll('h2') ?? [])].map(head => ({ id: head.id, text: head.textContent })))
     if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
   }, [doc])
@@ -78,14 +90,7 @@ export default function Read({ id: name = '' }: { id?: string }) {
       ),
     [doc, from, repo],
   )
-  if (!doc)
-    return (
-      <main className="wrap" id="page">
-        <Empty icon="map" title={t('missing.title')}>
-          <p>{t('missing.text')}</p>
-        </Empty>
-      </main>
-    )
+  if (!doc) return <Missing />
   return (
     <main className="wrap" id="page">
       <div className="read-bar">
@@ -99,8 +104,12 @@ export default function Read({ id: name = '' }: { id?: string }) {
         </Link>
       </div>
       <div className="read-grid">
-        <article ref={article}>{body}</article>
-        {heads.length > 1 && <Contents heads={heads} />}
+        <article ref={article}>
+          <Safe id="document" icon="file" title={title} look="part">
+            {body}
+          </Safe>
+        </article>
+        <Quiet id="contents">{heads.length > 1 && <Contents heads={heads} />}</Quiet>
       </div>
     </main>
   )

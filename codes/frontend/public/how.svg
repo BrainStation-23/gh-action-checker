@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 770" width="1000" height="770" role="img" aria-labelledby="title desc">
+  <title id="title">How a commit gets its marks</title>
+  <desc id="desc">A run starts each day, after a change to the rules or by hand. It leaves out who has no new commit, picks the newest commit or the last one before the lock, then checks documents for 20 marks, clean and safe code for 30, tests and a start of the project for 35 and code quality for 15. The marks, 100 in all, are saved in this repo.</desc>
+  <style>
+    svg { --ink: #1d2438; --soft: #4a5571; --wire: #7583a6; --sky: #d9eeff; --mid: #ebe7ff; --dawn: #ffe8e2; --glass: #ffffff; --top: .86; --low: .52; --rim: #ffffff; --edge: .55; --shade: #6f82b8; --dim: .26; --zone: .34; --tile: .8; --a: #a9d3f7; --b: #c3bdf5; --c: #f6c3d3; --d: #fbd9b8; --far: .5; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --ink: #eef2ff; --soft: #b9c3dc; --wire: #8e9cc2; --sky: #0e1c30; --mid: #1b1a38; --dawn: #2e1c2c; --glass: #b9c8f5; --top: .17; --low: .08; --rim: #dfe7ff; --edge: .16; --shade: #03060f; --dim: .5; --zone: .05; --tile: .14; --a: #4d86b8; --b: #7469c4; --c: #a85f7d; --d: #a98274; --far: .3; } }
+    .s1 { stop-color: var(--sky); } .s2 { stop-color: var(--mid); } .s3 { stop-color: var(--dawn); }
+    .g1 { stop-color: var(--glass); stop-opacity: var(--top); } .g2 { stop-color: var(--glass); stop-opacity: var(--low); }
+    .r1 { stop-color: var(--rim); stop-opacity: calc(var(--edge) + .4); } .r2 { stop-color: var(--rim); stop-opacity: var(--edge); }
+    .shade { fill: var(--shade); opacity: var(--dim); filter: url(#blur); } .pane { fill: url(#glass); stroke: url(#rim); stroke-width: 1; }
+    .zone { fill: var(--glass); fill-opacity: var(--zone); } .tile { fill: var(--glass); fill-opacity: var(--tile); }
+    .glow { filter: url(#far); opacity: var(--far); } .a { fill: var(--a); } .b { fill: var(--b); } .c { fill: var(--c); } .d { fill: var(--d); }
+    .icon { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .name { fill: var(--ink); font-size: 18px; font-weight: 650; letter-spacing: -.2px; } .item { fill: var(--ink); font-size: 15.5px; font-weight: 600; }
+    .sub { fill: var(--soft); font-size: 15px; } .big { fill: var(--ink); font-size: 24px; font-weight: 650; letter-spacing: -.5px; }
+    .end { text-anchor: end; } .mid { text-anchor: middle; }
+    .wire { fill: none; stroke: var(--wire); stroke-width: 1.7; stroke-linecap: round; } .tip { fill: none; stroke: var(--wire); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .must { fill: var(--ink); } .more { fill: none; stroke: var(--soft); stroke-width: 1.5; }
+  </style>
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset=".55"/><stop class="s3" offset="1"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop class="g1" offset="0"/><stop class="g2" offset="1"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop class="r1" offset="0"/><stop class="r2" offset="1"/></linearGradient>
+    <filter id="blur" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="far" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="55"/></filter>
+    <clipPath id="page"><rect width="1000" height="770" rx="28"/></clipPath>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip" d="M3 1.5 8 5 3 8.5"/></marker>
+  </defs>
+  <g clip-path="url(#page)">
+    <rect width="1000" height="770" fill="url(#wash)"/>
+    <circle class="glow a" cx="140" cy="60" r="150"/><circle class="glow b" cx="670" cy="385" r="150"/><circle class="glow d" cx="940" cy="730" r="150"/>
+  </g>
+  <rect class="zone" x="40" y="192" width="920" height="378" rx="28"/>
+  <text class="name" x="62" y="224">Each learner, side by side</text>
+  <circle class="must" cx="738" cy="219" r="4"/>
+  <text class="sub" x="750" y="224">must pass</text>
+  <circle class="more" cx="850" cy="219" r="4"/>
+  <text class="sub" x="862" y="224">adds marks</text>
+  <path class="wire" d="M310 95H361" marker-end="url(#tip)"/>
+  <path class="wire" d="M635 95H686" marker-end="url(#tip)"/>
+  <path class="wire" d="M825 156V188" marker-end="url(#tip)"/>
+  <path class="wire" d="M320 570V604" marker-end="url(#tip)"/>
+  <path class="wire" d="M640 670H691" marker-end="url(#tip)"/>
+
+  <!-- 1. Start -->
+  <rect class="shade" y="46" x="40" width="270" height="120" rx="22"/>
+  <rect class="pane" y="36" x="40" width="270" height="120" rx="22"/>
+  <rect class="tile" x="58" y="52" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(65 59)"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/></g>
+  <text class="name" x="108" y="77">1. Start</text>
+  <text class="sub" x="60" y="114">18:00 UTC each day, a change</text>
+  <text class="sub" x="60" y="136">of rules or people, or by hand</text>
+
+  <!-- 2. Plan -->
+  <rect class="shade" y="46" x="365" width="270" height="120" rx="22"/>
+  <rect class="pane" y="36" x="365" width="270" height="120" rx="22"/>
+  <rect class="tile" x="383" y="52" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(390 59)"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10M4.5 6.5l1 1 1.7-2M4.5 12l1 1 1.7-2M4.7 17.5h2"/></g>
+  <text class="name" x="433" y="77">2. Plan</text>
+  <text class="sub" x="385" y="114">Who has a new commit?</text>
+  <text class="sub" x="385" y="136">The rest keep their marks</text>
+
+  <!-- 3. Pick the commit -->
+  <rect class="shade" y="46" x="690" width="270" height="120" rx="22"/>
+  <rect class="pane" y="36" x="690" width="270" height="120" rx="22"/>
+  <rect class="tile" x="708" y="52" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(715 59)"><circle cx="7" cy="5.8" r="2.2"/><circle cx="7" cy="18.2" r="2.2"/><circle cx="17" cy="8.8" r="2.2"/><path d="M7 8v8M17 11c0 3.2-3.5 3.3-6.5 3.7-2 .3-3.5.6-3.5 1.3"/></g>
+  <text class="name" x="758" y="77">3. Pick the commit</text>
+  <text class="sub" x="710" y="114">The newest one, or the last</text>
+  <text class="sub" x="710" y="136">one before the lock</text>
+
+  <!-- Documents -->
+  <rect class="shade" y="252" x="56" width="434" height="122" rx="22"/>
+  <rect class="pane" y="242" x="56" width="434" height="122" rx="22"/>
+  <rect class="tile" x="72" y="256" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(79 263)"><path d="M6 3.5h8l4.5 4.5v12.5H6zM14 3.5V8h4.5M9 12.5h6M9 16h6"/></g>
+  <text class="name" x="122" y="281">Documents</text>
+  <text class="big end" x="470" y="283">20</text>
+  <circle class="must" cx="81" cy="317" r="4"/>
+  <text class="item" x="94" y="322">AI-DLC, README</text>
+  <text class="sub" x="94" y="343">all filled in</text>
+  <text class="item end" x="264" y="322">15</text>
+  <circle class="must" cx="287" cy="317" r="4"/>
+  <text class="item" x="300" y="322">BMAD</text>
+  <text class="sub" x="300" y="343">its agents named</text>
+  <text class="item end" x="470" y="322">5</text>
+
+  <!-- It works -->
+  <rect class="shade" y="252" x="510" width="434" height="122" rx="22"/>
+  <rect class="pane" y="242" x="510" width="434" height="122" rx="22"/>
+  <rect class="tile" x="526" y="256" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(533 263)"><circle cx="12" cy="12" r="8.5"/><path d="m10.2 8.6 5.2 3.4-5.2 3.4z"/></g>
+  <text class="name" x="576" y="281">It works</text>
+  <text class="big end" x="924" y="283">35</text>
+  <circle class="must" cx="535" cy="317" r="4"/>
+  <text class="item" x="548" y="322">Unit tests</text>
+  <text class="sub" x="548" y="343">the learner’s own</text>
+  <text class="item end" x="718" y="322">20</text>
+  <circle class="must" cx="741" cy="317" r="4"/>
+  <text class="item" x="754" y="322">Design, start</text>
+  <text class="sub" x="754" y="343">app must answer</text>
+  <text class="item end" x="924" y="322">15</text>
+
+  <!-- Clean and safe -->
+  <rect class="shade" y="390" x="56" width="434" height="176" rx="22"/>
+  <rect class="pane" y="380" x="56" width="434" height="176" rx="22"/>
+  <rect class="tile" x="72" y="394" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(79 401)"><path d="M12 3.5 19 6v5.5c0 4.3-2.8 7.4-7 9-4.2-1.6-7-4.7-7-9V6z"/><path d="m9 11.8 2.2 2.2 3.9-4.2"/></g>
+  <text class="name" x="122" y="419">Clean and safe</text>
+  <text class="big end" x="470" y="421">30</text>
+  <circle class="must" cx="81" cy="455" r="4"/>
+  <text class="item" x="94" y="460">Lint</text>
+  <text class="sub" x="94" y="481">MegaLinter</text>
+  <text class="item end" x="264" y="460">10</text>
+  <circle class="must" cx="287" cy="455" r="4"/>
+  <text class="item" x="300" y="460">No secrets</text>
+  <text class="sub" x="300" y="481">Gitleaks</text>
+  <text class="item end" x="470" y="460">5</text>
+  <circle class="more" cx="81" cy="509" r="4"/>
+  <text class="item" x="94" y="514">Known holes</text>
+  <text class="sub" x="94" y="535">Trivy, Semgrep</text>
+  <text class="item end" x="264" y="514">10</text>
+  <circle class="more" cx="287" cy="509" r="4"/>
+  <text class="item" x="300" y="514">Docker</text>
+  <text class="sub" x="300" y="535">files build</text>
+  <text class="item end" x="470" y="514">5</text>
+
+  <!-- Code quality -->
+  <rect class="shade" y="390" x="510" width="434" height="176" rx="22"/>
+  <rect class="pane" y="380" x="510" width="434" height="176" rx="22"/>
+  <rect class="tile" x="526" y="394" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(533 401)"><path d="m8.5 7.5-5 4.5 5 4.5M15.5 7.5l5 4.5-5 4.5M13.5 5l-3 14"/></g>
+  <text class="name" x="576" y="419">Code quality</text>
+  <text class="big end" x="924" y="421">15</text>
+  <circle class="more" cx="535" cy="455" r="4"/>
+  <text class="item" x="548" y="460">Complexity</text>
+  <text class="sub" x="548" y="481">lizard, 15 at most</text>
+  <circle class="more" cx="741" cy="455" r="4"/>
+  <text class="item" x="754" y="460">Copied code</text>
+  <text class="sub" x="754" y="481">jscpd, under 5%</text>
+  <circle class="more" cx="535" cy="509" r="4"/>
+  <text class="item" x="548" y="514">CodeQL</text>
+  <text class="sub" x="548" y="535">with the two above</text>
+  <text class="item end" x="718" y="514">10</text>
+  <circle class="more" cx="741" cy="509" r="4"/>
+  <text class="item" x="754" y="514">SonarCloud</text>
+  <text class="sub" x="754" y="535">only with a token</text>
+  <text class="item end" x="924" y="514">5</text>
+
+  <!-- 4. Marks -->
+  <rect class="shade" y="618" x="40" width="600" height="122" rx="22"/>
+  <rect class="pane" y="608" x="40" width="600" height="122" rx="22"/>
+  <rect class="tile" x="58" y="624" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(65 631)"><path d="M4.5 19.5h15M7 16.5v-5M12 16.5v-10M17 16.5V9"/></g>
+  <text class="name" x="108" y="649">4. Marks</text>
+  <text class="sub" x="194" y="649">a part that passed earns its share</text>
+  <text class="big end" x="620" y="651">100</text>
+  <rect class="a" x="60" y="676" width="108" height="12" rx="6"/>
+  <text class="sub" x="60" y="711">Documents</text>
+  <rect class="c" x="172" y="676" width="192" height="12" rx="6"/>
+  <text class="sub" x="172" y="711">It works</text>
+  <rect class="b" x="368" y="676" width="164" height="12" rx="6"/>
+  <text class="sub" x="368" y="711">Clean and safe</text>
+  <rect class="d" x="536" y="676" width="80" height="12" rx="6"/>
+  <text class="sub" x="536" y="711">Quality</text>
+
+  <!-- 5. Saved here -->
+  <rect class="shade" y="618" x="695" width="265" height="122" rx="22"/>
+  <rect class="pane" y="608" x="695" width="265" height="122" rx="22"/>
+  <rect class="tile" x="713" y="624" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(720 631)"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.7l2.2 2.4h7.1a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></g>
+  <text class="name" x="763" y="649">5. Saved here</text>
+  <text class="sub" x="715" y="686">Scoreboard, reports and</text>
+  <text class="sub" x="715" y="708">site.json, for the app</text>
+</svg>

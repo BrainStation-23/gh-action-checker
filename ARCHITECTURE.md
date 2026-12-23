@@ -1,574 +1,497 @@
-# GitHub Action Checker · Architecture and journey
+# GitHub Action Checker · Architecture
 
-How the checker is built, how its files fit together, and what happens from the day a module is created to the
-moment a learner sees their result. For setup steps, see [README.md](README.md).
+For people who change the checker or the app, or look after them. To use it, [README.md](README.md) is enough.
 
 ## Contents
 
-1. [Design principles](#1-design-principles)
-2. [System context](#2-system-context)
-3. [Components](#3-components)
-4. [Project structure](#4-project-structure)
-5. [The full cycle](#5-the-full-cycle)
-6. [Inside one run](#6-inside-one-run)
-7. [Data flow and file formats](#7-data-flow-and-file-formats)
-8. [Settings resolution](#8-settings-resolution)
-9. [Results and scoring](#9-results-and-scoring)
-10. [Security architecture](#10-security-architecture)
-11. [Extension points](#11-extension-points)
+1. [The parts](#the-parts)
+2. [Inside one run](#inside-one-run)
+3. [The checks](#the-checks)
+4. [Marks](#marks)
+5. [The lock](#the-lock)
+6. [Settings and rules](#settings-and-rules)
+7. [The results app](#the-results-app)
+8. [Files and formats](#files-and-formats)
+9. [Project structure](#project-structure)
+10. [Set up the checker](#set-up-the-checker)
+11. [A module from start to end](#a-module-from-start-to-end)
+12. [Security and limits](#security-and-limits)
+13. [Work on the checker](#work-on-the-checker)
+14. [When something is wrong](#when-something-is-wrong)
+15. [What to change to add something](#what-to-change-to-add-something)
 
----
+## The parts
 
-## 1. Design principles
+![The parts: GitHub Actions clones the learners' repos, checks them by the rules in this repo and saves the marks here; the results app reads the marks and the git history and shows them in the browser](codes/frontend/public/app.svg)
 
-| Principle | What it means here |
+| Principle | Here |
 |---|---|
-| **No server** | Everything runs on GitHub-hosted runners, triggered by GitHub Actions. State lives in git. |
-| **Nothing in learner repos** | The checker clones learner repos read-only; learners add no workflow, token or file for it. |
-| **Configuration over code** | Every limit is a setting (`config/settings.conf`); every stack is data (`config/stacks.yml`); every mark and category is data (`config/scoring.yml`); every module is a folder. |
-| **One result per check** | Each check writes one small JSON file. The scoreboard is built only from those files. |
-| **Untrusted code stays powerless** | Jobs that run learner code have a read-only token and no secrets. Only the scoreboard job writes, and it runs no learner code. |
-| **Fail loudly, keep going** | A broken learner entry is reported on the scoreboard; the other learners still run. |
+| No server for the checks | They run on GitHub's machines. What is known lives in git |
+| Nothing in learner repos | They are cloned, never written to. Learners add no workflow, token or file for the checker |
+| Rules are data | Limits, stacks, marks and modules are files. A change of a rule needs no code |
+| One result for each check | A check writes one small JSON file. The scoreboard is built from these files alone |
+| Learner code has no power | Its jobs get a read-only token and no secret. The one job that writes runs no learner code |
+| Say it and go on | A broken entry is named on the scoreboard, and the others still run |
 
----
+## Inside one run
 
-## 2. System context
+![The steps: a run starts, the plan finds who has a new commit, the commit is picked, documents, tests, safety and code quality are checked side by side, and the marks are saved in this repo](codes/frontend/public/how.svg)
 
-```mermaid
-flowchart TB
-  trainer(["Trainer / admin"])
-  learner(["Learner"])
+### What starts it
 
-  subgraph github["GitHub"]
-    checker["Checker repo (public)<br/>modules · config · scripts · workflows"]
-    actions["GitHub Actions runners<br/>Ubuntu, macOS for iOS"]
-    lrepos["Learner repos (public)"]
-  end
+| Start | When | Who is checked |
+|---|---|---|
+| Schedule | 18:00 UTC each day | Every active module |
+| Push to `main` | A file in `modules/` or `config/` changed | Every active module |
+| By hand | Actions → check-all → Run workflow | `module` and `only` narrow it, `force` checks everyone again. With `only`, nothing is saved |
 
-  subgraph outside["Outside services"]
-    registries["Container registries<br/>MegaLinter, Gitleaks, Trivy, Semgrep images"]
-    sonar["SonarCloud<br/>(optional)"]
-    avatars["GitHub avatars<br/>repo owners' pictures"]
-  end
+One run at a time. A new one waits for the one in progress, and GitHub keeps only the newest that waits.
 
-  trainer -->|"creates modules, lists learners,<br/>reads scoreboards (browser)"| checker
-  learner -->|"pushes code and documents"| lrepos
-  checker -->|"workflow definitions,<br/>settings, learner list"| actions
-  actions -->|"clone read-only"| lrepos
-  actions -->|"pull tool images"| registries
-  actions -->|"scan, read quality gate<br/>(token only in this job)"| sonar
-  actions -->|"commit scoreboards"| checker
-  learner -->|"reads own result"| checker
-  checker -.->|"pages load owner pictures<br/>in the reader's browser"| avatars
-```
-
----
-
-## 3. Components
-
-### Workflows and scripts
+### The jobs
 
 ```mermaid
 flowchart LR
-  subgraph wf[".github/workflows"]
-    CA["check-all.yml<br/>plan → scan, test, codeql, sonar → scoreboard"]
-    NM["new-module.yml<br/>form → new module folder"]
-    SD["site.yml<br/>docs and guide changed → site data"]
-  end
-  TC[".github/actions/toolchain<br/>installs language runtimes"]
-
-  subgraph sc["scripts/"]
-    CFG["config.py<br/>settings layers"]
-    SUB["submissions.py<br/>modules, learners, stacks"]
-    MAT["matrix.py<br/>learners → job lists"]
-    STA["state.py<br/>saved results, fingerprints"]
-    CHK["checks.py<br/>one check, one learner"]
-    TST["test_check.py + test_report.py<br/>tests per part, counts"]
-    SCN["scan_tools.py<br/>lint per linter, security per tool"]
-    REP["report.py<br/>one report per learner"]
-    AID["aidlc_check.py<br/>AI-DLC, BMAD, docs, ignore files"]
-    DOC["docker_check.py"]
-    ARC["architecture_check.py<br/>design vs code, project runs"]
-    COV["coverage.py"]
-    SON["sonar.py"]
-    SCO["scoreboard.py"]
-    NEW["new_module.py"]
-    SIT["site_data.py<br/>site.js for docs/"]
-    RUL["rules.py<br/>config/rules.yml"]
-    SUM["summary.py<br/>report pages, home page,<br/>learner pages, shared combo + tables"]
-    SRV["serve.py<br/>local pages + Sync button"]
-  end
-
-  CA --> MAT
-  CA --> CHK
-  CA --> SCO
-  CA --> TC
-  NM --> NEW
-  SD --> SIT
-  SCO --> SIT
-  MAT --> SUB
-  CHK --> SUB
-  SCO --> SUB
-  NEW --> SUB
-  SUB --> CFG
-  MAT --> STA
-  SCO --> STA
-  SCO --> REP
-  CHK --> TST
-  CHK --> SCN
-  TST --> COV
-  CHK --> AID
-  CHK --> DOC
-  CHK --> ARC
-  CHK --> SON
-  SON --> COV
-  CA --> SUM
-  SRV --> SCO
-  SRV --> SUM
-  SRV --> SIT
-  MAT --> RUL
-  CHK --> RUL
-```
-
-| Component | Responsibility | Reads | Writes |
-|---|---|---|---|
-| `check-all.yml` | Orchestrates a run: triggers, jobs, permissions, artifacts | everything below | scoreboards (through `scoreboard.py`) |
-| `new-module.yml` | Creates a module from a browser form | `modules/_template/` | `modules/<key>/`, one commit |
-| `site.yml` | Rebuilds the site's data when a file it shows changes (guide, briefs, README, submission format...); checks nobody | `config/guide.yml`, each module's `guide.yml`, `config/site/`, the markdown files | `docs/data/site.js`, each `problem-statements.md`, one commit |
-| `toolchain` action | Installs only the runtimes a learner's stacks need | versions from `matrix.py` | the runner |
-| `config.py` | Merges the four settings layers; rejects unknown keys | `config/settings.conf`, repo Variables, env | nothing |
-| `submissions.py` | Reads modules and learner entries (with `sources:` and `recheck:`), validates them, resolves stacks | `modules/*/module.yml`, `submissions.yml`, `config/stacks.yml` | nothing |
-| `rules.py` | Reads the rules not tied to one stack: AI-DLC items per track, diagram kinds, default layers, skipped folders, toolchains, lint image pairs, security exit codes | `config/rules.yml` | nothing |
-| `matrix.py` | Turns learners into job lists; leaves out learners with no new commit and no rule change | `submissions.py`, `state.py` | `GITHUB_OUTPUT` (jobs, `fresh`, `state`) |
-| `state.py` | Fingerprint of everything that decides a result; latest remote commit by `git ls-remote`; saved results | `modules/*/results/` | `modules/*/results/<id>.json` |
-| `checks.py` | Runs one check for one learner; also the deadline, setting and image helpers | the cloned repo in `work/` | `results/<id>/<check>.json` with items |
-| `test_check.py` | Installs and tests every part, even after another failed; counts, coverage, time per part | `work/`, `config/stacks.yml` | items for the test result |
-| `test_report.py` | Reads passed, failed and skipped tests from each stack's output, or JUnit XML | test output | counts |
-| `scan_tools.py` | MegaLinter (flavour per stack, result per linter), Gitleaks, Trivy, Semgrep (result per tool) | `work/` | items for lint and security |
-| `report.py` | Writes one detailed report per learner | results | `modules/*/reports/<id>.md` |
-| `scoring.py` | Marks per item, categories, partial share, total, percent, band and passed or not | results, `config/scoring.yml`, module `scoring:` | marks and a summary per learner |
-| `site_data.py` | Writes each module's rows for the site and joins them with the scoring rules, glossary, steps and guide into one script; keeps the old time stamp when nothing changed, so a quiet run commits nothing; runs by hand too | scoreboard rows, `config/scoring.yml`, `config/guide.yml`, `config/site/`, module `guide.yml` | `modules/*/site.json`, `docs/data/site.js` |
-| `report_look.py`, `report_combo.py`, `report_home_filter.py`, `report_tools.py` | Shared look of the report pages: fonts, avatars (the repo owner's GitHub picture, initials when there is none), the searchable multi-select dropdowns (`docs/assets/js/combo.js`, `css/combo.css`), data tables with export (`js/datatable.js`, `css/datatable.css`, Excel through `js/paper/xlsx.js`), glass icon tiles and the frosted top bar (`css/tiles.css`, icons from `js/icons.js`) and the Sync button (`js/sync.js`), all inlined; filter bars | `docs/assets/` | nothing |
-| `serve.py` | Local server for the pages; its `/api/sync` pulls the saved results (fast-forward only) and reruns `scoreboard.py`, `summary.py` and `site_data.py`, one sync at a time | the repo folder | loopback only: host, origin and a page header checked; dot-files refused |
-| `summary.py` | Writes the trainer's report and the learner pages; a broken or missing file is reported on its own line and the exit code says so | `modules/*/site.json` | `index.html` (home: every module and learner), `trainer-reports/<key>/REPORT.md`, `REPORT.html`, `learner.html`, `learners/<id>.md`, `learners/<id>.json`, `learners/index.json` |
-| `report_html.py`, `report_tools.py`, `report_learner.py`, `report_look.py` | The report page, its filters and exports, the learner page and its JSON, and the look they share. The learner page is one file for every learner: its script reads `?id=`, checks the id, fetches `learners/<id>.json`, checks its fields and draws it; the report's cards fetch the same file when opened. Learner text is only ever set as text. The pages' scripts live in `scripts/web/learner/` and are joined into each page, so the pages need no outside script | `site.json`, `scripts/web/` | the pages above |
-| `docs/` | The site (results, how it works, candidate guide): static HTML, CSS and classic scripts, no build step, no outside script; works from disk too | `docs/data/site.js` | the pages GitHub Pages serves |
-| `aidlc_check.py` | Documents: AI-DLC files, template lines, BMAD, diagrams, stories, README, ignore files, OpenAPI | `work/aidlc-docs/`, `work/README.md` | a report |
-| `docker_check.py` | Compose and Dockerfile validity, build, optional start and URL check | `work/` | a report |
-| `architecture_check.py` | Architecture and implementation, in the test job: design headings and diagrams, every part present and named in the design, layers per stack (`layers:` in `config/stacks.yml`, else the back-end default in `config/rules.yml`), OpenAPI; then starts the project (compose, else each part's `run` on `$PORT`, or `build` for web and mobile) and calls it | `work/`, `config/stacks.yml` | items for the architecture result |
-| `coverage.py` | Finds and reads coverage reports (lcov, Cobertura, JaCoCo, Clover, OpenCover, Go) | `work/` | a percentage |
-| `sonar.py` | Optional SonarCloud project, scan and quality gate | `work/`, coverage files | a report |
-| `scoreboard.py` | Merges new and saved results; builds the scoreboards with a checks overview and results by stack | `results/`, `modules/*/results/`, `submissions.py` | `SCOREBOARD.md`, `modules/*/SCOREBOARD.md`, `scoreboard.csv`, reports, saved results |
-| `new_module.py` | Copies the template into a new module | `modules/_template/` | `modules/<key>/` |
-
-### Check tools
-
-| Check | Runs | Inside |
-|---|---|---|
-| AI-DLC, BMAD, docs | `aidlc_check.py` | the runner (Python) |
-| Lint | MegaLinter | Docker container |
-| Unit tests | the stack's own command | the runner, with the toolchain |
-| Architecture and implementation | `architecture_check.py`: the compose stack, or each part's `run` / `build` command | the test job's runner, after the unit tests |
-| Security | Gitleaks, Trivy, Semgrep | Docker containers |
-| Docker | `docker compose`, `docker build` | the runner's Docker |
-| Code quality | CodeQL (GitHub action), lizard, jscpd | the runner |
-| SonarCloud | SonarScanner CLI | Docker container |
-
----
-
-## 4. Project structure
-
-```
-gh-action-checker/
-├── README.md                         setup and daily use
-├── ARCHITECTURE.md                   this document
-├── SECURITY.md                       secrets, workflow controls, leak response
-├── SUBMISSION-FORMAT.md              learner entry fields, permitted stack names, examples
-├── SCOREBOARD.md                     index of every module (written by the bot)
-│
-├── modules/                          one folder per module (week or block)
-│   ├── _template/                    copied for a new module
-│   └── hr/
-│       ├── module.yml                title, week, active, project sets, module settings
-│       ├── projects/
-│       │   ├── project-1/brief.md    project 1 brief
-│       │   ├── project-2/brief.md    project 2 brief
-│       │   └── project-3/brief.md    project 3 brief
-│       ├── problem-statements.md     the question paper as markdown, written from guide.yml
-│       ├── guide.yml                 the stories for the candidate guide (no level, no stack)
-│       ├── submissions.yml           the learners of this module
-│       ├── SCOREBOARD.md             results (bot)
-│       ├── scoreboard.csv            results for a spreadsheet (bot)
-│       └── site.json                 this module's rows for the results site (bot)
-│
-├── docs/                             the results site (GitHub Pages, folder /docs)
-│   ├── index.html                    results page
-│   ├── how-it-works.html             visual map of a run
-│   ├── guide.html                    candidate guide
-│   ├── paper.html                    question paper with PDF, Excel, text and Markdown downloads
-│   ├── read.html                     reader for the repo's markdown files (briefs, submission format, guides)
-│   ├── data/site.js                  results, scoring, glossary, steps and guide in one script (bot)
-│   └── assets/                       css/ (base.css shared, one file per page), js/ (icons.js, site.js, dom.js and
-│                                     glossary.js shared, results/ modules, how-it-works.js, guide.js, markdown.js, diagram.js, read.js)
-│
-├── config/
-│   ├── settings.conf                 every rule and its default (public, no secrets)
-│   ├── stacks.yml                    per stack: aliases, toolchain, install, test, CodeQL language, runner
-│   ├── scoring.yml                   items, marks, categories (must, should, good), partial, bands
-│   ├── guide.yml                     candidate guide: the path, dos and don'ts for every module, links
-│   └── site/                         glossary.json and how-it-works.json for the site
-│
-├── scripts/                          the checker's logic (Python, standard library + PyYAML)
-│
-├── .github/
-│   ├── workflows/check-all.yml       the checking pipeline
-│   ├── workflows/new-module.yml      module creation from the browser
-│   ├── workflows/site.yml            site data after a docs or guide change
-│   └── actions/toolchain/            composite action for language runtimes
-│
-├── starter/                          what learners copy into their own repo
-│   ├── README.md                     project README template
-│   ├── GUIDE.md                      deliverables, BMAD and AI-DLC, how it is checked
-│   ├── ENGINEERING-RULES.md          common and per-stack engineering rules
-│   ├── SUBMISSION.md                 the form the learner fills in and sends
-│   ├── aidlc-docs/                   document templates (requirements, stories, design, tests)
-│   ├── .aidlc/aidlc-rules/           AWS AI-DLC rules
-│   ├── .gitignore                    ignore list for every stack
-│   └── Makefile.example              optional custom install and test commands
-│
-└── .aidlc/aidlc-rules/               AWS AI-DLC rules for work on the checker itself
-```
-
-### Anatomy of a learner repo (what the checker expects)
-
-```
-learner-repo/
-├── README.md                         filled in: setup, usage, tests, API docs
-├── SUBMISSION.md                     name, repo, project, track, stack
-├── _bmad/                            BMAD install (committed)
-├── aidlc-docs/
-│   ├── aidlc-state.md · audit.md
-│   ├── inception/
-│   │   ├── requirements/             requirements, questions, BRD, PRD, SRS   ← BMAD
-│   │   ├── user-stories/             personas, epics, stories                 ← BMAD
-│   │   ├── plans/                    execution plan                           ← AI-DLC
-│   │   └── application-design/       architecture + diagrams, data model + ERD ← AI-DLC
-│   └── construction/                 unit notes, build-and-test summary       ← AI-DLC
-├── docs/api/openapi.yaml             backend API contract
-├── src/ … tests/ …                   the code, in any stack
-├── compose.yml / Dockerfile          optional
-└── .env.example                      never .env
-```
-
----
-
-## 5. The full cycle
-
-### End to end, one module
-
-```mermaid
-sequenceDiagram
-  autonumber
-  actor Trainer
-  participant Checker as Checker repo
-  participant Actions as GitHub Actions
-  actor Learner
-  participant LRepo as Learner repo
-
-  Trainer->>Actions: new-module (key, title, week)
-  Actions->>Checker: commit modules/<key>/
-  Trainer->>Checker: write briefs, problem statements, deadline
-  Trainer-->>Learner: starter/ + brief
-  Learner->>LRepo: create public repo, copy starter, install BMAD
-  Learner->>LRepo: start with AI-DLC ("Using AI-DLC, ...")
-  Learner->>LRepo: BMAD inside AI-DLC: requirement analysis, BRD, PRD, SRS, stories
-  Learner->>LRepo: AI-DLC: plan, design, ERD, code, tests
-  Learner->>LRepo: fill in SUBMISSION.md
-  Learner-->>Trainer: repo link
-  Trainer->>Checker: copy its YAML block into submissions.yml
-  Checker->>Actions: push triggers check-all
-  Actions->>LRepo: clone, rewind to last commit before deadline
-  Actions->>Actions: run every check
-  Actions->>Checker: commit scoreboards
-  Learner->>Checker: read own row and reasons
-  Learner->>LRepo: fix and push (before the deadline)
-  Note over Actions: daily run re-checks active modules
-  Trainer->>Checker: final scoreboard after the deadline
-```
-
-### Trainer journey
-
-```mermaid
-flowchart LR
-  A([New module week]) --> B[Run new-module]
-  B --> C[Write briefs and<br/>problem statements]
-  C --> D[Set deadline and<br/>module limits]
-  D --> E[Share starter and briefs]
-  E --> F[Add learners as<br/>repo links arrive]
-  F --> G[Watch scoreboard<br/>during the session]
-  G --> H{Deadline passed?}
-  H -- no --> G
-  H -- yes --> I[Final run and review]
-  I --> J([Deactivate module,<br/>next week])
-```
-
-### Learner journey
-
-```mermaid
-flowchart TB
-  A([Get brief and starter]) --> B[Create public repo,<br/>copy starter]
-  B --> C[Install BMAD,<br/>start with AI-DLC]
-  C --> D[AI-DLC requirement and story stages,<br/>documents by BMAD agents<br/>analysis · BRD · PRD · SRS · stories]
-  D --> E[AI-DLC technical stages<br/>plan · architecture · ERD]
-  E --> F[Build and test<br/>validation and edge cases]
-  F --> G[README · OpenAPI · lint · audit]
-  G --> H[Push]
-  H --> I{Scoreboard all green?}
-  I -- no --> J[Read the reason<br/>in the details section]
-  J --> F
-  I -- yes --> K([Done before the deadline])
-```
-
-### Module lifecycle
-
-```mermaid
-stateDiagram-v2
-  [*] --> Created: new-module
-  Created --> Active: briefs and learners added
-  Active --> Active: daily run, every change re-checked
-  Active --> Inactive: next module created (deactivate others)
-  Inactive --> Active: active true again
-  Inactive --> [*]: scoreboard kept in git
-```
-
----
-
-## 6. Inside one run
-
-### Triggers
-
-| Trigger | When | Scope |
-|---|---|---|
-| Run workflow | By hand from the Actions tab | `module` and `only` narrow it; `force` checks everyone again |
-| Schedule | Daily, 18:00 UTC | Every active module |
-| Push | A change under `modules/` or `config/` on `main` | Every active module |
-
-Only one run at a time: a new run waits until the one in progress ends (GitHub keeps only the newest waiting run).
-
-### Incremental runs
-
-```mermaid
-flowchart TB
-  A["learner entry"] --> F["fingerprint = entry (not recheck) + settings +<br/>SonarCloud on/off + checker scripts,<br/>stacks and rules files, workflow"]
-  A --> R{"recheck: set and<br/>not run yet?"}
-  R -- yes --> RT["targeted run: only learners with recheck,<br/>only their checks; the rest stay as saved"]
-  A --> H["git ls-remote: latest commit<br/>of the branch (no clone)"]
-  F --> C{"same fingerprint and commit<br/>as modules/key/results/id.json?"}
-  H --> C
-  C -- "yes, and no force / only" --> K["no jobs; the scoreboard<br/>reuses the saved results"]
-  C -- no --> J["jobs check out that exact commit"]
-  J --> S["scoreboard saves the new results<br/>(only when every check finished)"]
-```
-
-A learner whose job did not finish (⚠️) is not saved, so the next run checks them again. Changing a setting, a stack
-or any checker script changes every affected fingerprint, so everyone it touches is checked again.
-
-A learner's `sources:` (other repos or branches) are read the same way: a new commit in any of them counts. A
-`recheck:` list not yet run makes a targeted run: `matrix.py` gives only those learners jobs, each job's `RUN_CHECKS`
-skips the other checks, and `scoreboard.py` lays the new results over the saved ones. The saved commit and
-fingerprint stay as they were, so a learner with a new commit still gets a full check in the next full run.
-`recheck` is left out of the fingerprint.
-
-### Job graph
-
-```mermaid
-flowchart TB
-  P["plan<br/>5 min · read-only"] -->|scan list| S["scan · one per learner<br/>45 min · read-only"]
-  P -->|test list| T["test · one per learner<br/>60 min · tests, then architecture and run · macOS for iOS"]
-  P -->|codeql list| Q["codeql · one per learner and language<br/>60 min · read-only"]
-  P -->|sonar list| N["sonar · one per learner<br/>45 min · token only here"]
-  T -->|coverage files| N
-  S --> B["scoreboard<br/>10 min · contents: write"]
+  P["plan"] --> S["scan"]
+  P --> T["test"]
+  P --> Q["codeql"]
+  P --> N["sonar"]
+  T -->|"coverage"| N
+  S --> B["scoreboard"]
   T --> B
   Q --> B
   N --> B
 ```
 
-At most 10 jobs of each type run together (5 for SonarCloud), within GitHub's limit of 20 concurrent jobs
-(5 on macOS) for a free organisation.
+| Job | Does | Limit | Leaves |
+|---|---|---|---|
+| plan | Reads modules and people, asks each repo for its newest commit without a clone, writes the job lists | 5 min | job lists |
+| scan | Documents, complexity, copied code, security, lint, Docker | 45 min, 10 at once | `results-scan-<id>`, `lint-report-<id>` |
+| test | Unit tests, then architecture and the start of the project. macOS for iOS | 60 min, 10 at once | `results-test-<id>`, `coverage-<id>` |
+| codeql | One job for each learner and language | 60 min, 10 at once | `results-codeql-<id>-<language>` |
+| sonar | SonarCloud, only with a token | 45 min, 5 at once | `results-sonar-<id>` |
+| scoreboard | Joins new and saved results, writes the marks and reports, commits them | 10 min | one commit |
 
-### Steps of a per-learner job
+GitHub runs up to 20 jobs at once for a free organisation, 5 of them on macOS.
 
-```mermaid
-flowchart LR
-  A["Check out the checker"] --> B["Check out the learner's exact commit<br/>into work/ (read-only; full history<br/>only for scan)"]
-  B --> C["Rewind to the last commit<br/>before SUBMISSION_DEADLINE"]
-  C --> D["Install tools; restore the learner's<br/>package cache; pull images in the background"]
-  D --> E["Run the job's checks, quick ones first;<br/>each step continues on failure"]
-  E --> F["Write results/&lt;id&gt;/&lt;check&gt;.json"]
-  F --> G["Upload artifact<br/>results-&lt;job&gt;-&lt;id&gt;"]
-```
-
-| Job | Checks it runs | Artifacts |
-|---|---|---|
-| scan | AI-DLC + BMAD + docs, lint, security, Docker, complexity, duplication | `results-scan-<id>`, `lint-report-<id>` |
-| test | unit tests per part, counts and coverage | `results-test-<id>`, `coverage-<id>`; package cache saved |
-| codeql | CodeQL for one language | `results-codeql-<id>-<language>` |
-| sonar | SonarCloud scan and gate | `results-sonar-<id>` |
-| scoreboard | merges every `results-*` artifact with the saved results | commits scoreboards, reports and saved results |
-
----
-
-## 7. Data flow and file formats
-
-```mermaid
-flowchart LR
-  A["modules/*/module.yml<br/>modules/*/submissions.yml"] --> B["submissions.py<br/>validated entries"]
-  C["config/settings.conf<br/>+ Variables + env"] --> B
-  D["config/stacks.yml"] --> B
-  B --> E["matrix.py<br/>JSON job lists"]
-  E --> F["per-learner jobs"]
-  F --> G["results/&lt;id&gt;/&lt;check&gt;.json"]
-  G --> H["artifacts results-*"]
-  H --> I["scoreboard.py"]
-  B --> I
-  K["modules/&lt;key&gt;/results/&lt;id&gt;.json<br/>saved results"] --> I
-  I --> K
-  I --> J["modules/&lt;key&gt;/SCOREBOARD.md, scoreboard.csv<br/>modules/&lt;key&gt;/reports/&lt;id&gt;.md<br/>SCOREBOARD.md"]
-  I --> S["modules/&lt;key&gt;/site.json<br/>docs/data/site.js"]
-  S --> P["docs/index.html, how-it-works.html, guide.html, paper.html<br/>on GitHub Pages"]
-  S --> T["summary.py"]
-  T --> R["trainer-reports/&lt;key&gt;/REPORT.html, learner.html<br/>learners/&lt;id&gt;.json (not in git)"]
-```
-
-| File | Format | Example |
-|---|---|---|
-| Learner id | `<module>--<slug of name>`; a non-English name adds a short stable hash | `hr--learner-one`, `hr--learner-98986f17` |
-| Result file | `results/<id>/<check>.json` | `{"status": "partial", "detail": "1/2 part(s) passed, …", "commit": "a1b2c3d", "items": [...]}` |
-| Result item | one per part, linter or tool | `{"name": "vue (web)", "stack": "vue", "status": "fail", "passed": 4, "failed": 2, "skipped": 0, "coverage": 40.0, "seconds": 22}` |
-| Result status | one of `pass`, `partial`, `fail`, `na` | `na` = does not apply |
-| Saved results | `modules/<key>/results/<id>.json` | `{"fingerprint": "…", "head": "<commit>", "sources": {folder: commit}, "recheck": "…", "checks": {…}}` |
-| Report | `modules/<key>/reports/<id>.md` | linked from the learner's name; written by every run, not kept in git |
-| Learner page data | `trainer-reports/<key>/learners/<id>.json`: `id`, `name`, `rank`, `count`, `percent`, `earned`, `total`, `band`, `passed`, `needs`, `good`, `calc` (rows per item), `fix`, `checks` (with parts), `stack_list`, `repo`, `branch`, `commit`, `stopped`; `learners/index.json` lists every learner in rank order | `learner.html?id=hr--learner-one` reads `learners/hr--learner-one.json` |
-| Site rows | `modules/<key>/site.json`: module title, week, projects, `updated`, `run`, `levels`, `scoring` (the rules), and per learner `level`, `passed`, `needs`, `should`, `earned`, `total`, `percent`, `band`, `marks`, every check with its items | `{"id": "hr--learner-one", "passed": false, "needs": ["Lint"], "earned": 70, "total": 90, "percent": 77.8, "band": "Good", …}` |
-| Site data | `docs/data/site.js`: `window.GAC = {results: {generated, modules: [site rows, active first]}, scoring, glossary, steps, guide}` | read by every page's scripts |
-| Scoring rules | `config/scoring.yml` (module override: `scoring:` in `module.yml`); copied into `site.js` | read by `scripts/scoring.py`, how-it-works and the guide |
-| Page steps | `config/site/how-it-works.json`: one entry per stop of the map (title, what, steps, facts) | read by `docs/assets/js/how-it-works.js` |
-| Guide | `config/guide.yml` (title, lede, path, rules: must, must_not, should, should_not, good, yours, each `{text, example}`; links) plus `modules/<key>/guide.yml` (stories: project, title, who, problem, done, decide; optional rules) | read by `docs/assets/js/guide.js` |
-| Reader files | `docs:` in `config/guide.yml` plus every brief, bundled as `guide.docs` (`{key: {path, text}}`, key = the path in lower case with dashes; a brief's title drops its level) | read by `docs/assets/js/read.js` at `read.html?doc=<key>` |
-| CodeQL result | one file per language | `codeql-javascript.json` |
-| SonarCloud project | `<SONAR_PROJECT_PREFIX>_<id>` | `gac_hr--learner-one` |
-
----
-
-## 8. Settings resolution
+### Who is checked again
 
 ```mermaid
 flowchart TB
-  A["config/settings.conf<br/>defaults, in git"] --> M{"merge,<br/>later wins"}
-  B["Repo Variables<br/>(VARS_JSON)"] --> M
-  C["Process environment"] --> M
-  D["module.yml env:"] --> M
-  E["learner env:"] --> M
-  M --> K{"key known in<br/>settings.conf?"}
-  K -- yes --> S["Settings for this learner"]
-  K -- no --> X["Reported as a mistake<br/>on the scoreboard"]
+  A["A learner's entry"] --> R{"recheck set?"}
+  R -->|"yes"| T["Only the checks it names"]
+  R -->|"no"| C{"New commit or new rules?"}
+  C -->|"no"| K["Saved marks stay, no job"]
+  C -->|"yes"| J["Every check on that commit"]
 ```
 
-Every check receives the merged settings of its learner, so one module (or one learner) can have its own deadline,
-limits or tracks without touching anyone else.
+- **New rules** means another fingerprint: the entry, its settings, SonarCloud on or off, `scripts/*.py`, `config/stacks.yml`,
+  `config/rules.yml`, `check-all.yml` and the toolchain action.
+- After a `lock:` the checker's own files no longer count as new rules, so marks that were given do not move by themselves. A
+  change of the entry or its settings still does, and so do `recheck`, `only` and `force`.
+- `sources:` (more repos or branches of one project) are looked at the same way.
+- A learner whose job did not finish (⚠️) is not saved, so the next run tries again.
+- `recheck` lays the new results over the saved ones and leaves the saved commit as it was, so a new commit still gets a full
+  check. How to write `recheck` and `sources`: [SUBMISSION-FORMAT.md](SUBMISSION-FORMAT.md), sections 8 and 9.
 
----
+### What saves time
 
-## 9. Results and scoring
+| Step | How |
+|---|---|
+| Clone | Only `scan` takes the whole history with its files, for Gitleaks and the lock; the others skip old file contents |
+| Images | They download while the quick checks run |
+| Lint | `LINT_FLAVOR=auto` takes the small MegaLinter image that fits the stacks |
+| Packages | Cached for each learner until the lock files change |
 
-```mermaid
-stateDiagram-v2
-  [*] --> Planned: learner in matrix
-  Planned --> Pass: check succeeded
-  Planned --> Partial: some parts, linters or tools passed
-  Planned --> Fail: check found problems
-  Planned --> NA: not in track, no Docker, SonarCloud off
-  Planned --> Missing: job did not finish (no result file)
-  Pass --> [*]
-  Partial --> [*]
-  Fail --> [*]
-  NA --> [*]
-  Missing --> [*]
-```
+## The checks
 
-| State | Mark | Earns (default `partial: ratio`) |
+| Item | Marks | Must | Tool | Passes when |
+|---|---|---|---|---|
+| AI-DLC and docs | 15 | yes | `aidlc_check.py` | Every document is there and filled in, `[Answer]:` tags too; enough stories with Given, When, Then; a README with Setup, Usage and Tests; ignore files that cover `.env` and AI tool folders |
+| BMAD | 5 | yes | `aidlc_check.py` | `_bmad/` or `.bmad-core/` is there, and each business document names its agent |
+| Lint | 10 | yes | MegaLinter | No linter finds an error |
+| Architecture and implementation | 15 | yes | `architecture_check.py` | See below |
+| Unit tests | 20 | yes | the stack's own command | Every part passes, and coverage reaches `MIN_COVERAGE` |
+| No secrets | 5 | yes | Gitleaks | None in the whole history |
+| Dependencies and risky code | 10 | no | Trivy, Semgrep | No HIGH or CRITICAL hole that has a fix, no risky pattern |
+| Code quality | 10 | no | CodeQL, lizard, jscpd | No CodeQL error, few functions over 15, copied code under 5% |
+| Docker | 5 | no | `docker compose`, `docker build` | The files are valid and build. No Docker earns 0 and fails nobody, unless `DOCKER_REQUIRED=true` |
+| SonarCloud | 5 | no | SonarCloud | Its quality gate passes |
+
+**Architecture**: the design has its headings, an architecture diagram and an ERD; every part exists and is named in it; a
+backend part keeps at least `ARCHITECTURE_LAYERS_MIN` of entry points, logic and data in folders of their own and commits an
+OpenAPI document. A stack with `layers:` in `stacks.yml` uses its own.
+
+**Implementation**: a compose file is started and every service must stay up and answer. Without one, each part's `run`
+command must answer on `$PORT` at one of `RUN_PATHS`, and a web or mobile part must build. A start cut off by the time limit
+gives no result and is tried again.
+
+**Which test command**: the entry's `install:` and `test:`, else the repo's `Makefile` targets of these names, else the
+stack's commands. Test counts come from the tool's own output (Jest, Vitest, pytest, dotnet test, PHPUnit, Go, Cargo, Maven,
+Flutter, Playwright, Cypress, Karma, xcodebuild) or JUnit XML. Coverage is read from lcov, Cobertura, JaCoCo, Clover,
+OpenCover and Go.
+
+| Track | For | Checks |
 |---|---|---|
-| pass | ✅ | all the item's marks |
-| partial | 🟡 | the share of its parts that passed (unit tests by part, lint by linter, security by tool, quality by tool, AI-DLC by item) |
-| fail | ❌ | 0 |
-| na | n/a | earns 0, never fails anyone; the total stays 100 |
-| missing | ⚠️ | 0 |
+| `code` | Any stack in `config/stacks.yml` | All |
+| `design` | UX and UI | Documents with files in `design/`, lint, security |
+| `service-desk` | Service desk | Documents with 300 words of process in `docs/`, lint, security |
 
-`scripts/scoring.py` turns the check results the jobs already wrote into **marks**, following `config/scoring.yml`
-(a module's `scoring:` block in `module.yml` overrides it):
+CodeQL reads no PHP and no Dart; these still get every other check. What lint covers for each stack:
+[conventions-analysis.md](aidlc-docs/scoring-config-2026-12-10/conventions-analysis.md).
 
-- each **item** reads one check, or only some of its parts (`only` / `except` by part name: BMAD and Gitleaks are
-  items of their own this way), and is worth its `marks`;
-- each item has a **category**; every item of a category with `required: true` (default: `must`) must be a full
-  pass for the learner to pass, `should` items are listed as next to fix, `good` items only add marks;
-- **total** = marks earned out of 100 (every item's marks; an n/a item earns 0), as a percent, with a **band** from `bands`.
+## Marks
 
-The scoreboard, the reports, the CSV and the results site all read the same summary, and each module's
-`site.json` carries its rules, so the site draws whatever items and categories the file lists.
+All of it is in `config/scoring.yml`. A module changes any part in `scoring:` of its `module.yml`; items and categories join by
+key.
 
----
+| Result | Earns |
+|---|---|
+| ✅ pass | All marks of the item |
+| 🟡 partial | The share of its parts that passed: 2 of 3 linters clean is 6.7 of 10. `partial:` can be `ratio`, `half` or `none` |
+| ❌ fail, ⚠️ no result | 0 |
+| n/a | 0, and it fails nobody: not in the track, no Docker, SonarCloud off |
 
-## 10. Security architecture
+- The total is always 100. Bands: Excellent from 85, Good from 70, Fair from 50, Needs work below.
+- A learner **passes** when every item of a `required` category (`must`) passed in full. 🟡 is not enough. `should` items are
+  listed as next to fix, `good` items only add marks.
+- `only` and `except` give an item some parts of a check. That is how BMAD and Gitleaks are items of their own.
+
+## The lock
+
+`lock:` in `module.yml`, or under one learner in `submissions.yml`. The learner's own wins, and both win over the older
+setting `SUBMISSION_DEADLINE`. A plain day ends at 23:59:59 in `LOCK_ZONE` (`config/settings.conf`).
+
+| When | What counts |
+|---|---|
+| Before the lock | The newest commit |
+| First run after it | The last commit before it; a merge counts from when it was made |
+| Later | That commit is final. A later push, a force push or a deleted repo changes nothing |
+
+## Settings and rules
+
+| File | Holds |
+|---|---|
+| `config/settings.conf` | Numbers and switches, each with a comment |
+| `config/stacks.yml` | For each stack: names, toolchain, install, test, run and build commands, CodeQL language, lint image, layers |
+| `config/rules.yml` | AI-DLC items for each track, diagram kinds, layers, skipped folders, versions, security exit codes |
+| `config/scoring.yml` | Items, marks, categories, partial, bands |
+| `config/guide.yml`, `config/site/` | The learners' guide, the documents the site shows, terms and the steps of a run |
+
+A setting has four places, and the last one wins. A misspelt name is reported, never ignored.
 
 ```mermaid
-flowchart TB
-  subgraph trusted["Trusted zone"]
-    plan["plan job<br/>contents: read"]
-    board["scoreboard job<br/>contents: write<br/>runs no learner code"]
-    secrets[("Repo secrets<br/>SONAR_TOKEN")]
-  end
-  subgraph untrusted["Untrusted zone: runs learner code"]
-    scan["scan"]
-    test["test"]
-    codeql["codeql"]
-  end
-  subgraph limited["Limited zone"]
-    sonarjob["sonar job<br/>token passed only to the<br/>scanner container"]
-  end
-  secrets -. "only" .-> sonarjob
-  scan -->|"result files"| board
-  test -->|"result files"| board
-  codeql -->|"result files"| board
-  sonarjob -->|"result files"| board
+flowchart LR
+  A["settings.conf"] --> B["Repo Variables"] --> C["module.yml env"] --> D["learner env"]
 ```
+
+| Setting | Default | Does |
+|---|---|---|
+| `TRACK_CODE` | all checks | Which checks a track runs |
+| `MIN_COVERAGE` | `0` | Tests fail below this percent |
+| `AIDLC_MIN_STORIES`, `AIDLC_DIAGRAMS` | `5`; `architecture,data-model` | Stories and diagrams needed |
+| `BMAD_REQUIRED`, `README_MIN_WORDS` | `true`, `150` | BMAD needed; length of the README |
+| `IGNORE_FILES_REQUIRED` | `true` | Ignore files are needed to pass; `false` only warns |
+| `GITIGNORE_MUST_COVER`, `DOCKERIGNORE_MUST_COVER`, `AI_TOOL_DIRS` | see the file | What ignore files must cover |
+| `API_DOCS_STACKS` | backend stacks | Who must commit an OpenAPI document |
+| `SECURITY_TOOLS`, `TRIVY_SEVERITY` | all three; `HIGH,CRITICAL` | Security tools and what fails |
+| `QUALITY_TOOLS`, `COMPLEXITY_MAX`, `DUPLICATION_MAX_PERCENT` | all three, `15`, `5` | Code quality |
+| `DOCKER_REQUIRED`, `DOCKER_SMOKE`, `DOCKER_SMOKE_URL` | `false`, `false`, port 8080 | Docker needed; start it and call it |
+| `RUN_APP`, `RUN_WAIT_SECONDS`, `RUN_TIMEOUT_MINUTES` | `true`, `90`, `10` | Start the project, and how long it may take |
+| `RUN_PORT`, `RUN_PATHS` | `18080`; `/,/health,...` | First port tried, and the paths; any answer below 500 counts |
+| `SONAR_ENABLED` | `true` | Runs only when a token is there too |
+
+## The results app
+
+One FastAPI process answers, reads in the background and serves the built React pages. It never runs learner code.
+
+| Part | Does | Where |
+|---|---|---|
+| Pages | React 19, strict TypeScript. Each page is its own bundle with its own CSS. Numbers, words and lists come from the API | `codes/frontend/src/modules/` |
+| First load | `index.html` knows what each page needs, so its code, styles and answers are asked for at once | `build/page-links.ts`, `public/theme.js` |
+| Loading | A page there within 160 ms shows at once. A slower one shows the shape of its own cards first | `src/app/bones.tsx`, `src/components/shapes/`, `src/lib/ink.ts` |
+| Staying light | What stands below the window is measured and drawn when it comes near. No style looks into the page from its root with `:has()`: one that did had the whole page worked out again at every change | `src/lib/width.ts`, `shuffle.ts`, `dock.ts` |
+| New data | Numbers count, lines bend, and rows, columns and cards slide to their new place. With reduced motion they only change | `src/lib/glide.ts`, `shuffle.ts`, `curve.ts`, `src/components/ui/settle.tsx` |
+| API | English or Bangla, with an ETag: an unchanged page costs a 304 | `app/api.py`, `api_repos.py`, `api_docs.py`, `api_upkeep.py` |
+| Site | Marks, guide, paper and documents of this repo | `app/modules/site/` |
+| Activity | A bare copy of each git history: commits, languages, technologies, files, who wrote a line | `app/modules/activity/` |
+| AI use | Tools, models, estimated tokens, logs, instructions followed, claims that do not match | `activity/tools.py`, `ways.py`, `logs.py`, `tokens.py`, `claims.py` |
+| Growth | What stood after every commit, what came first, six measured signs | `activity/growth.py` |
+| Code host | Runs, jobs, logs, pull requests and issues | `app/modules/host/` |
+| Reports | 13 tables (`sets/`), nine formats (`files/`), and two drawn reports, one of the group and one of a person (`digests/`) | `app/modules/reports/` |
+| API page | The addresses with examples, and files for Postman, Insomnia, Bruno, `.http` and OpenAPI | `app/modules/apidoc/` |
+| Search | One file of people, projects, rules, terms and documents, written again when a source changes | `app/modules/search/`, `make index` |
+
+Python paths are in `codes/backend/`, the others in `codes/frontend/`.
+
+### What it looks for
+
+No code changes here: a line in one of the files of `codes/backend/resources/config/`, then `make up`.
+
+| File | Holds |
+|---|---|
+| `site.yml` | Name, icons, how marks are shown. `APP_NAME` in `docker/.env` wins |
+| `hosts.yml` | Code hosts. GitHub is the default, `CODE_HOST=gitlab` changes it |
+| `tech.yml` | What a repo can be built with, and what proves it |
+| `ai-tools.yml` | AI tools and methods, and the files they leave |
+| `ai-insight.yml` | How tokens are estimated, which instructions and claims are looked for |
+| `ai-logs.yml` | The logs, state files and plans a method keeps, and how they are read. Only counts are kept |
+| `ai-ways.yml` | The ways AI use shows in a repo, from sure to a hint, each with the command that shows it by hand |
+| `activity.yml` | Which files count as the learner's own work |
+| `how.yml` | The steps of the page How it works |
+| `glossary.yml` | Words that explain themselves when you point at them |
+| `linters.yml` | What each MegaLinter name looks at, so a page says "JavaScript · standard" |
+
+A new technology: a line in `tech.yml`, a line with the same key under `tech` in `glossary.yml` in both languages, and its logo
+as `codes/frontend/public/logos/<key>.svg` (one colour: `logos/mono/` and `mono: true`). What nobody listed still shows, with a
+plain icon.
+
+### How a page stays current
+
+```mermaid
+sequenceDiagram
+  participant P as Page
+  participant A as App
+  participant R as Reader
+  participant H as Code host
+  R->>H: git fetch, and questions with an ETag
+  H-->>R: what is new, or 304
+  R->>A: new revision
+  P->>A: ask again with the last ETag
+  A-->>P: the new data, or 304
+```
+
+| Who asks | How often |
+|---|---|
+| The reader | Every `ACTIVITY_MINUTES` for git and `CODE_HOST_MINUTES` for the host |
+| A page | At the pace each person picks under **Live**; a hidden tab asks nothing |
+| A run in progress | Every `CODE_HOST_LIVE_SECONDS`, while someone has it open |
+| The button that reads the repos again | At most once every `REFRESH_SECONDS` |
+
+GitHub answers 60 questions an hour without a token and 5,000 with a read-only `CODE_HOST_TOKEN`. Logs of jobs need the token.
+At the limit the reader stops, and goes on when the hour is over.
+
+### Health and settings
+
+| Address | Says |
+|---|---|
+| `/api/health/live` | The process answers |
+| `/api/health/ready` | What it cannot work without is there; Docker asks this one |
+| `/api/health` | Every part, one by one. 503 when one is down |
+
+Settings are read once from the environment, and a wrong value falls back to the default: `app/settings.py`,
+`docker/.env.example`. `make up` and `make api` copy that file to `docker/.env`, which git ignores. The container has a
+read-only root, no rights, 192 MB, half a CPU and 64 processes. The volume holds copies only: marks are in git.
+
+### Patterns
+
+| Pattern | Where | Why |
+|---|---|---|
+| Adapter | `host/github.py`, `host/gitlab.py` | Nothing above them knows the host |
+| Registry | Reports, formats, technologies, AI tools | A new one is an entry, and every page, filter and export has it |
+| Ports | `app/contracts.py`, joined in `main.py` | No module imports another, so each is tested alone |
+| Read-through cache | `support/kept.py` | Keys hold the commit, so nothing is out of date, and memory has a ceiling |
+| Closed lists | `app/enums.py`; `make enums` writes the TypeScript copy | Both sides know the same names |
+
+## Files and formats
+
+```mermaid
+flowchart LR
+  A["modules, config"] --> B["matrix.py"] --> C["checks.py"] --> D["results files"] --> E["scoreboard.py"]
+  E --> F["site.json"] --> G["The app"]
+  E --> H["Scoreboards"]
+  F --> I["summary.py, site_data.py"]
+```
+
+| File | What it is |
+|---|---|
+| `results/<id>/<check>.json` | One check: `status` (`pass`, `partial`, `fail`, `na`), `detail`, `commit`, `items` |
+| An item in it | One part, linter or tool: `name`, `stack`, `status`, `passed`, `failed`, `skipped`, `coverage`, `seconds` |
+| `modules/<module>/results/<id>.json` | Saved result: `fingerprint`, `asked` (the same without the checker's own files: what a lock holds on to), `head`, `sources`, `recheck`, `checks`, `lock` |
+| `modules/<module>/site.json` | Rows for the app and the sites: marks, band, passed, needs, every check with its items, and the rules |
+| `modules/<module>/SCOREBOARD.md`, `scoreboard.csv` | One row for each learner |
+| `modules/<module>/reports/<id>.md` | Everything of one learner. Not in git |
+| `trainer-reports/<module>/` | `REPORT.html`, `REPORT.md`, `learner.html`; the data of each learner in `learners/` is not in git |
+| `docs/data/site.js` | Results, scoring, glossary, steps and guide for the static site |
+
+An id is `<module>--<name>`, such as `hr--learner-one`. A name in another script adds a short hash. A SonarCloud project is
+`<SONAR_PROJECT_PREFIX>_<id>`.
+
+A scoreboard row, with invented values:
+
+| Person | Project | Stack | Result | Lint | Tests | Vulns | Docker | Marks | Band |
+|---|---|---|---|---|---|---|---|---|---|
+| Learner Two | project-3 | go | ✅ passed | ✅ 10 | ✅ 20 | 🟡 5/10 | ✅ 5 | 90/100 | Excellent |
+| Learner One | project-1 | php, vue | ❌ needs BMAD, Lint, Unit tests | 🟡 6.7/10 | 🟡 10/20 | ✅ 10 | n/a | 71.7/100 | Good |
+
+## Project structure
+
+```
+modules/<module>/        module.yml, submissions.yml, guide.yml, projects/*/brief.md; the rest is written by a run
+modules/_template/       copied for a new module
+config/                  settings.conf, stacks.yml, scoring.yml, rules.yml, guide.yml, gitleaks.toml, site/
+scripts/                 the checker, below
+.github/workflows/       check-all.yml, new-module.yml, site.yml
+.github/actions/         toolchain: installs the languages a learner needs
+starter/                 what learners copy: guide, rules, document templates, AI-DLC rules, ignore files
+codes/backend/           app/, resources/ (words, YAML, fonts), tests/, main.py
+codes/frontend/          src/modules/ (pages), src/components/, src/styles/, build/, public/
+docker/                  Dockerfile, docker-compose.yml, .env.example
+tools/lint/              ESLint and knip, never in the image
+docs/                    the earlier static site, on GitHub Pages: plain JavaScript, no build
+trainer-reports/         the trainer's pages, written by summary.py; index.html at the root is their home
+aidlc-docs/<change>/     requirements, plan and verification of each change
+.aidlc/aidlc-rules/      AWS AI-DLC rules for work on the checker (MIT-0)
+```
+
+| Script | Does |
+|---|---|
+| `submissions.py`, `config.py`, `rules.py` | Read modules, people, stacks, settings and rules; name every mistake |
+| `matrix.py`, `state.py` | Job lists; fingerprints, newest commits, locks, saved results |
+| `checks.py` | Runs one check for one learner, and picks the commit |
+| `aidlc_check.py`, `docker_check.py`, `architecture_check.py`, `scan_tools.py`, `sonar.py` | One kind of check each |
+| `test_check.py`, `test_report.py`, `coverage.py` | Tests of each part, their counts and coverage |
+| `scoring.py`, `scoreboard.py`, `report.py` | Marks, scoreboards, one report for each learner |
+| `site_data.py` | `site.json`, `docs/data/site.js` and each `problem-statements.md` |
+| `summary.py`, `report_*.py`, `web/` | The trainer's pages |
+| `serve.py` | Shows these pages on this machine, with a Sync button |
+| `new_module.py` | Copies the template into a new module |
+
+`site.yml` writes the static site's data again after a change of a guide, a brief or a document. It checks nobody.
+
+## Set up the checker
+
+| Step | Do |
+|---|---|
+| 1. Repo | In your organisation, a new **public** repo without a README. Actions are free and unlimited only there |
+| 2. Push | `git remote add origin https://github.com/<org>/gh-action-checker.git`, then `git push -u origin main` |
+| 3. Rights | Settings → Actions → General: *Allow all actions*, and *Read and write permissions*. Leave *create and approve pull requests* off |
+| 4. Try | Actions → check-all → Run workflow. It is green, and `scoreboard-bot` commits `SCOREBOARD.md` |
+| 5. Static site, if wanted | Settings → Pages → *Deploy from a branch*, `main`, `/docs`. Its pages are public |
+| 6. People | Fill in `modules/hr/submissions.yml` and, if wanted, `lock:` in `module.yml` |
+
+The bot commits too, so pull before you push.
+
+### SonarCloud, if wanted
+
+1. At sonarcloud.io, log in with GitHub and create an organization by hand, on the free plan. Note its key.
+2. **My Account → Security → Generate token**.
+3. In this repo, **Settings → Secrets and variables → Actions**: the secret `SONAR_TOKEN` and the variable
+   `SONAR_ORGANIZATION`.
+
+One token covers everyone, and learners need no account. The token goes only into the scanner's container, which builds
+nothing. C# needs a build, so a repo with .NET alone shows n/a. `SONAR_BUILD_DOTNET=true` builds it beside the token, at your
+own risk. Without SonarCloud, CodeQL, Semgrep, Trivy, lizard and jscpd still cover bugs, holes, complexity and copied code;
+only its ratings and trends are missing.
+
+## A module from start to end
+
+```mermaid
+flowchart LR
+  A["New module"] --> B["Briefs, lock date"] --> C["Learners build and push"] --> D["Add their entries"] --> E["Marks each day"] --> F["Lock: marks are final"]
+```
+
+| Who | Does |
+|---|---|
+| Trainer | Runs new-module, writes `projects/*/brief.md` and `guide.yml`, gives out `starter/` and the brief, copies each `SUBMISSION.md` into `submissions.yml`. `deactivate_others` stops the daily runs of older modules; their marks stay |
+| Learner | New public repo from `starter/`, `npx bmad-method install`, then AI-DLC from requirements to tests; fills in `SUBMISSION.md`, pushes, reads the reasons, fixes, pushes again |
+
+The keys in `projects:` may have other names, such as `leave`. The folders in `projects/` and each learner's `project:` must use
+the same ones. `problem-statements.md` is written from `guide.yml`, never by hand.
+
+| What a learner's repo holds | Written with | Where |
+|---|---|---|
+| Requirement analysis, BRD, PRD, SRS | BMAD Analyst, PM, Architect | `aidlc-docs/inception/requirements/` |
+| Personas, epics, stories | BMAD PM, PO or SM | `aidlc-docs/inception/user-stories/` |
+| Execution plan | AI-DLC | `aidlc-docs/inception/plans/` |
+| Architecture and data model, with diagrams | AI-DLC | `aidlc-docs/inception/application-design/` |
+| Notes, build and test summary, trace matrix | AI-DLC | `aidlc-docs/construction/` |
+| `aidlc-state.md`, `audit.md` | AI-DLC | `aidlc-docs/` |
+| API contract, for a backend | the learner | `docs/api/openapi.yaml` |
+| `README.md`, `SUBMISSION.md`, `_bmad/`, `.env.example` | the learner | the root |
+
+An untouched starter never passes: its `<...>` lines fail the check until they are replaced.
+
+## Security and limits
+
+[SECURITY.md](SECURITY.md) has the details and what to do after a leak.
 
 | Control | How |
 |---|---|
-| Least privilege | Workflow default `contents: read`; only the scoreboard job has `contents: write` |
-| Per-learner caches | Package caches are keyed by learner id, so no learner's packages are restored in another learner's job |
-| No credentials in learner jobs | Learner checkouts use `persist-credentials: false`; no secrets in scan, test or codeql |
-| Token isolation | `SONAR_TOKEN` goes only into the SonarScanner container; the .NET build mode runs builds without it |
-| Input safety | Browser form inputs reach scripts as environment variables, never as shell text; module keys are validated |
-| No secrets in git | `config/settings.conf` is public; `.env` files are ignored; Gitleaks scans learners' full history |
-| Tool isolation | Lint and security tools run in containers with the repo mounted |
-| Pinned supply chain | Actions pinned to commit SHAs (Dependabot updates them); tool images pinned to versions |
-| Push without stored credentials | Checkouts use `persist-credentials: false`; the push passes the token for that command only |
-| Workflow audit | zizmor finds nothing; accepted findings are listed with reasons in `.github/zizmor.yml` |
+| Least rights | Every job reads; only `scoreboard` writes, and it runs no learner code |
+| No secret near learner code | None in `scan`, `test` and `codeql`; clones keep no credentials; `SONAR_TOKEN` goes only into its container |
+| Input | Form values reach scripts as environment variables, never as shell text |
+| Pinned | Actions by commit, tools by version; Dependabot brings updates, zizmor checks the workflows |
+| Caches | One for each learner, so no packages cross over |
+| Sync | On this machine only, and only from the site's own page. It pulls saved results and runs no learner code |
+| Pictures | The browser loads GitHub pictures by user name, and shows initials when there is none |
 
-Residual risk: a learner controls their own tests and can fake a pass in their own repo. The checker cannot
-prevent that; trainer review can.
+- **Public repos only.** Private ones would need a read token, a private checker and paid minutes. Not built.
+- **Time.** A first run of 14 learners takes about 20 to 40 minutes. Later runs check only new commits.
+- **What it cannot see.** It proves that documents exist, rules are kept and tests pass. It cannot say whether a design is good,
+  and a learner can fake their own tests. Review the work too.
 
----
+## Work on the checker
 
-## 11. Extension points
+A change to `scripts/*.py`, `config/stacks.yml`, `config/rules.yml` or `check-all.yml` makes the next run check everyone again.
 
-| To add | Change | Code change? |
+| To | Run |
+|---|---|
+| Check one repo's documents | `cd scripts && python3 aidlc_check.py /path/to/repo code api` (needs `pyyaml`) |
+| See the job lists | `cd scripts && MODULE=hr python3 matrix.py` |
+| Write the static site's data again | `python3 scripts/site_data.py` |
+| Write the trainer's pages again | `python3 scripts/summary.py`; `--static` makes one file for each learner, to share |
+| Open these pages | `uv run --no-project --with pyyaml python3 scripts/serve.py`, then http://127.0.0.1:8765 |
+| Test the app | `make test types lint secrets` |
+
+Build the scoreboards again from saved results, without a check:
+
+```bash
+mkdir -p /tmp/no-new-results && FRESH='[]' python3 scripts/scoreboard.py /tmp/no-new-results . && python3 scripts/summary.py
+```
+
+Look at workflows and scripts before a push (or once: `pre-commit install`):
+
+```bash
+docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest
+docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/zizmorcore/zizmor:latest --offline .github
+docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --no-banner
+docker run --rm -v "$PWD:/repo" -w /repo ghcr.io/astral-sh/ruff:latest check --line-length 120 scripts
+```
+
+Leave MegaLinter to GitHub: its full image is several GB.
+
+## When something is wrong
+
+| You see | Why | Do |
 |---|---|---|
-| A module | Actions → new-module (or `new_module.py`) | no |
-| A learner | `modules/<key>/submissions.yml` | no |
-| A rule change | `config/settings.conf`, repo Variables, `module.yml` or learner `env:` | no |
-| A stack | an entry in `config/stacks.yml` (and a toolchain input if it needs a new runtime) | rarely |
-| A document requirement | `AIDLC_FILES_*`, `BMAD_FILES`, `AIDLC_DIAGRAMS`, `README_SECTIONS` settings | no |
-| A track | a `TRACK_<NAME>` setting listing its checks (plus document rules in `aidlc_check.py` if special) | small |
-| A new check | a function in `checks.py`, a step in `check-all.yml`, a title in `scoreboard.py` | yes |
+| A green run, nobody checked | Every entry has `skip: true`, or the module is not `active` | Remove `skip`, or run with `module` |
+| `scoreboard` red at *Save it* | Workflows may only read | [Step 3](#set-up-the-checker): Read and write |
+| Actions do not start | The organisation blocks them | Ask its owner to allow them here |
+| A run was cancelled | A newer one was waiting | Look at the newest run |
+| A learner was not checked again | No new commit, no new rule, or the lock has passed | `force`, or `only` with the name. After the lock that checks the final commit again, never a newer one |
+| A learner under *mistakes* | Unknown stack, project or setting, or a bad link | Fix the field it names |
+| All jobs of a learner red at checkout | The repo is private, renamed or gone | Make it public, or fix `repo:` |
+| No test command | An unusual project | Set `stack` or `parts`, a `Makefile`, or `install:` and `test:` |
+| "test count not read" | The test tool printed no summary | It still counts; a JUnit XML report brings the numbers |
+| AI-DLC: template lines left | The starter is not filled in | Replace every `<...>` line |
+| AI-DLC: BMAD not installed | `_bmad/` is not committed | `npx bmad-method install`, then commit it |
+| AI-DLC: ignore files | One is missing, or an AI tool folder is committed | Copy the starter's files, then `git rm -r --cached .claude` |
+| A secret was found | It was committed once | Change the secret; deleting the file is not enough |
+| `git push` rejected | The bot committed | `git pull --rebase`, then push |
+| `git pull` refused for `site.js`, `site.json` or a scoreboard | They were written again here | `git stash`, then `git pull --ff-only` |
+
+A red job has its full log under Actions → check-all. For the app on a server: [DEPLOY.md](DEPLOY.md).
+
+## What to change to add something
+
+| To add | Change | Code |
+|---|---|---|
+| A module, person, project or stack | [README.md](README.md#add-something) | no |
+| A rule or a limit | `config/settings.conf`, a repo Variable, or `env:` | no |
+| A needed document | `AIDLC_FILES_*`, `BMAD_FILES`, `AIDLC_DIAGRAMS`, `README_SECTIONS` | no |
+| A technology, AI tool, way or term | A line in `tech.yml`, `ai-tools.yml`, `ai-ways.yml` or `glossary.yml` | no |
+| A page setting, retry or limit of the app | A line in `docker/.env` | no |
+| A track | `TRACK_<NAME>`, and its documents in `aidlc_check.py` when they differ | a little |
+| A report or a file format | An entry in `reports/sets/` or `reports/files/` | a little |
+| A code host | A class in `app/modules/host/` and an entry in `hosts.yml` | a little |
+| A check | A function in `checks.py`, a step in `check-all.yml`, an item in `scoring.yml` | yes |

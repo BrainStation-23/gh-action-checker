@@ -1,27 +1,27 @@
-// Shared by the learner page's tabs: the visitor's own choices, asking GitHub, and the small pieces they all draw.
+// Shared by the learner page's tabs: the visitor's own choices, asking the code host, and the small pieces they all draw.
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { allowance, GithubError, type Branch, type Github, type Trouble } from '@/lib/github'
+import { allowance, HostError, linkTo, type Branch, type CodeHost, type Trouble } from '@/lib/host'
 import { kindOf } from '@/lib/highlight'
 import type { Learner } from '@/lib/dto'
 import { useWords } from '@/lib/words'
+import { Waits } from '@/components/shapes/tabs'
 import { Avatar } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
+import { Refusal } from '@/components/ui/refusal'
 import { Select } from '@/components/ui/select'
 
 export const FIELDS = [
-  { key: 'tab', values: ['marks', 'activity', 'code', 'commits'] },
-  { key: 'marks', values: ['one', 'all'] },
-  { key: 'ref', values: ['checked', 'default'] },
-  { key: 'size', values: ['m', 's', 'l'] },
-  { key: 'wrap', values: ['off', 'on'] },
-  { key: 'numbers', values: ['on', 'off'] },
-  { key: 'motion', values: ['full', 'off'] },
+  { key: 'tab', values: ['marks', 'activity', 'ai', 'code', 'commits'], icons: ['medal', 'pulse', 'spark', 'code', 'commit'] },
+  { key: 'marks', values: ['one', 'all'], icons: ['file', 'list'] },
+  { key: 'ref', values: ['checked', 'default'], icons: ['passed', 'branch'] },
+  { key: 'size', values: ['m', 's', 'l'], icons: ['level-2', 'level-1', 'level-3'] },
+  { key: 'wrap', values: ['off', 'on'], icons: ['across', 'wrap'] },
+  { key: 'numbers', values: ['on', 'off'], icons: ['hash', 'ignore'] },
+  { key: 'motion', values: ['full', 'off'], icons: ['play', 'pause'] },
 ] as const
 export type Choices = Record<(typeof FIELDS)[number]['key'], string>
 /** The first value of each field is its default. */
-export const DEFAULTS = Object.fromEntries(FIELDS.map(field => [field.key, field.values[0]])) as Choices
+const DEFAULTS = Object.fromEntries(FIELDS.map(field => [field.key, field.values[0]])) as Choices
 const KEY = 'gac-learner'
 const watchers = new Set<() => void>()
 let mine: Partial<Choices> = {}
@@ -50,10 +50,10 @@ export function useChoices(): { all: Choices; own: Partial<Choices> } {
   return useMemo(() => ({ own, all: { ...DEFAULTS, ...own } }), [own])
 }
 
-/** What a tab needs: the learner, GitHub, the address as values, and links made from new ones. */
+/** What a tab needs: the learner, the code host, the address as values, and links made from new ones. */
 export interface TabProps {
   learner: Learner
-  github: Github
+  host: CodeHost
   at: (name: string) => string
   href: (changes: Record<string, string>) => string
   go: (changes: Record<string, string>, replace?: boolean) => void
@@ -79,8 +79,8 @@ export function useAsked<Data>(key: string, ask: () => Promise<Data>): Asked<Dat
         if (live)
           setState({
             key,
-            error: error instanceof GithubError ? error.kind : 'failed',
-            resetAt: error instanceof GithubError ? error.resetAt : 0,
+            error: error instanceof HostError ? error.kind : 'failed',
+            resetAt: error instanceof HostError ? error.resetAt : 0,
           })
       },
     )
@@ -97,32 +97,30 @@ export function useAsked<Data>(key: string, ask: () => Promise<Data>): Asked<Dat
   return { data: state.data, error: state.error, resetAt: state.resetAt, again }
 }
 
-export function Wait({ rows = 8, lines = false }: { rows?: number; lines?: boolean }) {
+/** What is coming, in its own shape. */
+export function Wait({ children }: { children: ReactNode }) {
   const { t } = useWords()
-  return (
-    <div className={`wait ${lines ? 'lines' : ''}`} role="status" aria-label={t('gh.loading')}>
-      {Array.from({ length: rows }, (_, at) => (
-        <span key={at} className="bone" style={{ width: `${(lines ? 24 : 62) + ((at * 23) % (lines ? 57 : 34))}%` }} />
-      ))}
-    </div>
-  )
+  return <Waits says={t('gh.loading')}>{children}</Waits>
 }
-export function Refused({ asked, repo }: { asked: Asked<unknown>; repo: string }) {
-  const { t, digits, lang } = useWords()
-  const time = new Date(asked.resetAt).toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', { hour: '2-digit', minute: '2-digit' })
+function Refused({ asked, repo }: { asked: Asked<unknown>; repo: string }) {
+  const error = asked.error || 'failed'
+  const { t, digits, lang, site } = useWords()
+  const time = new Date(asked.resetAt).toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  })
   return (
-    <Empty icon="s-missing" title={t(`gh.${asked.error || 'failed'}`)}>
-      <p>{t(`gh.${asked.error || 'failed'}.text`, { time: digits(time) })}</p>
-      <div className="row">
-        <Button icon="undo" data-testid="learner-retry" onClick={asked.again}>
-          {t('gh.again')}
-        </Button>
-        <a className="btn plain" href={`https://github.com/${repo}`} target="_blank" rel="noopener noreferrer">
-          <span>{t('gh.open')}</span>
-          <Icon name="out" />
-        </a>
-      </div>
-    </Empty>
+    <section className="panel troubled">
+      <Refusal
+        says={error}
+        title={t(`gh.${error}`)}
+        why={t(`gh.${error}.text`, { time: digits(time) })}
+        page={linkTo(site.host, 'repo', repo)}
+        testid="learner-retry"
+        onAgain={asked.again}
+      />
+    </section>
   )
 }
 /** Draws the answer, the wait before it, or why there is none. */
@@ -134,11 +132,11 @@ export function Loaded<Data>({
 }: {
   asked: Asked<Data>
   repo: string
-  wait?: ReactNode
+  wait: ReactNode
   children: (data: Data) => ReactNode
 }) {
   if (asked.error) return <Refused asked={asked} repo={repo} />
-  return asked.data === undefined ? (wait ?? <Wait />) : <>{children(asked.data)}</>
+  return asked.data === undefined ? <Wait>{wait}</Wait> : <>{children(asked.data)}</>
 }
 
 export function Ago({ at }: { at: string }) {
@@ -171,8 +169,9 @@ export function MarkedFlag() {
     </span>
   )
 }
-export function Allowance() {
+export function Allowance({ host }: { host: CodeHost }) {
   const { t } = useWords()
+  if (host.deep) return <p className="note">{t('gh.own')}</p>
   const left = allowance()
   return <p className="note">{left ? t('gh.left', { a: left.rest, b: left.of }) : t('gh.live')}</p>
 }

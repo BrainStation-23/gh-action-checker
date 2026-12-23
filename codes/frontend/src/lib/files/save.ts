@@ -12,6 +12,16 @@ export interface Paper {
   sheets: () => Sheet[]
 }
 
+/** Hands a file to the browser to keep. */
+export function saveBlob(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob)
+  const link = Object.assign(document.createElement('a'), { href: url, download: name })
+  link.click()
+  window.setTimeout(() => {
+    URL.revokeObjectURL(url)
+  }, 2000)
+}
+
 export async function save(paper: Paper, format: Format, words: Words): Promise<string> {
   const text = (body: string, type: string) => new Blob([body], { type: `${type};charset=utf-8` })
   const writers: Record<Format, () => Blob | Promise<Blob>> = {
@@ -20,12 +30,7 @@ export async function save(paper: Paper, format: Format, words: Words): Promise<
     md: () => text(asMarkdown(paper.blocks()), 'text/markdown'),
     txt: () => text(asText(paper.blocks()), 'text/plain'),
   }
-  const url = URL.createObjectURL(await writers[format]())
   const name = `${paper.name}.${format}`
-  const link = Object.assign(document.createElement('a'), { href: url, download: name })
-  link.click()
-  window.setTimeout(() => {
-    URL.revokeObjectURL(url)
-  }, 2000)
+  saveBlob(await writers[format](), name)
   return name
 }

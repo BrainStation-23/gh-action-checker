@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 610" width="1000" height="610" role="img" aria-labelledby="title desc">
+  <title id="title">How the checker and the results app fit together</title>
+  <desc id="desc">GitHub Actions clones the learners’ public repos, checks them by the rules in this repo and saves the marks here as files. The results app, one container, reads these marks. Its reader copies git history, code, runs and logs from the code host. FastAPI gives all of it to the browser.</desc>
+  <style>
+    svg { --ink: #1d2438; --soft: #4a5571; --wire: #7583a6; --sky: #d9eeff; --mid: #ebe7ff; --dawn: #ffe8e2; --glass: #ffffff; --top: .86; --low: .52; --rim: #ffffff; --edge: .55; --shade: #6f82b8; --dim: .26; --zone: .34; --tile: .8; --a: #a9d3f7; --b: #c3bdf5; --c: #f6c3d3; --d: #fbd9b8; --far: .5; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    @media (prefers-color-scheme: dark) { svg { --ink: #eef2ff; --soft: #b9c3dc; --wire: #8e9cc2; --sky: #0e1c30; --mid: #1b1a38; --dawn: #2e1c2c; --glass: #b9c8f5; --top: .17; --low: .08; --rim: #dfe7ff; --edge: .16; --shade: #03060f; --dim: .5; --zone: .05; --tile: .14; --a: #4d86b8; --b: #7469c4; --c: #a85f7d; --d: #a98274; --far: .3; } }
+    .s1 { stop-color: var(--sky); } .s2 { stop-color: var(--mid); } .s3 { stop-color: var(--dawn); }
+    .g1 { stop-color: var(--glass); stop-opacity: var(--top); } .g2 { stop-color: var(--glass); stop-opacity: var(--low); }
+    .r1 { stop-color: var(--rim); stop-opacity: calc(var(--edge) + .4); } .r2 { stop-color: var(--rim); stop-opacity: var(--edge); }
+    .shade { fill: var(--shade); opacity: var(--dim); filter: url(#blur); } .pane { fill: url(#glass); stroke: url(#rim); stroke-width: 1; }
+    .zone { fill: var(--glass); fill-opacity: var(--zone); } .tile { fill: var(--glass); fill-opacity: var(--tile); }
+    .glow { filter: url(#far); opacity: var(--far); } .a { fill: var(--a); } .b { fill: var(--b); } .c { fill: var(--c); } .d { fill: var(--d); }
+    .icon { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .name { fill: var(--ink); font-size: 18px; font-weight: 650; letter-spacing: -.2px; } .item { fill: var(--ink); font-size: 15.5px; font-weight: 600; }
+    .sub { fill: var(--soft); font-size: 15px; } .big { fill: var(--ink); font-size: 24px; font-weight: 650; letter-spacing: -.5px; }
+    .end { text-anchor: end; } .mid { text-anchor: middle; }
+    .wire { fill: none; stroke: var(--wire); stroke-width: 1.7; stroke-linecap: round; } .tip { fill: none; stroke: var(--wire); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .must { fill: var(--ink); } .more { fill: none; stroke: var(--soft); stroke-width: 1.5; }
+  </style>
+  <defs>
+    <linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset=".55"/><stop class="s3" offset="1"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop class="g1" offset="0"/><stop class="g2" offset="1"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop class="r1" offset="0"/><stop class="r2" offset="1"/></linearGradient>
+    <filter id="blur" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="far" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="55"/></filter>
+    <clipPath id="page"><rect width="1000" height="610" rx="28"/></clipPath>
+    <marker id="tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="tip" d="M3 1.5 8 5 3 8.5"/></marker>
+  </defs>
+  <g clip-path="url(#page)">
+    <rect width="1000" height="610" fill="url(#wash)"/>
+    <circle class="glow a" cx="140" cy="60" r="150"/><circle class="glow b" cx="670" cy="305" r="150"/><circle class="glow d" cx="940" cy="570" r="150"/>
+  </g>
+  <rect class="zone" x="40" y="248" width="920" height="208" rx="28"/>
+  <text class="name mid" x="500" y="280">The results app, one container</text>
+  <path class="wire" d="M290 98H371" marker-end="url(#tip)"/>
+  <path class="wire" d="M710 80H629" marker-end="url(#tip)"/>
+  <path class="wire" d="M625 122H706" marker-end="url(#tip)"/>
+  <text class="sub mid" x="331" y="86">clone</text>
+  <text class="sub mid" x="668" y="68">rules</text>
+  <text class="sub mid" x="668" y="146">marks</text>
+  <path class="wire" d="M120 158V300" marker-end="url(#tip)"/>
+  <path class="wire" d="M430 158V194Q430 206 418 206H252Q240 206 240 218V300" marker-end="url(#tip)"/>
+  <path class="wire" d="M835 158V300" marker-end="url(#tip)"/>
+  <text class="sub" x="132" y="186">history, code</text>
+  <text class="sub" x="446" y="192">runs, logs</text>
+  <text class="sub" x="847" y="206">marks, rules</text>
+  <path class="wire" d="M290 366H371" marker-end="url(#tip)"/>
+  <path class="wire" d="M625 366H706" marker-end="url(#tip)"/>
+  <path class="wire" d="M835 426V488" marker-end="url(#tip)"/>
+  <text class="sub mid" x="331" y="354">saves</text>
+  <text class="sub mid" x="668" y="354">reads</text>
+  <text class="sub" x="847" y="476">pages</text>
+
+  <!-- Learners’ repos -->
+  <rect class="shade" y="48" x="40" width="250" height="120" rx="22"/>
+  <rect class="pane" y="38" x="40" width="250" height="120" rx="22"/>
+  <rect class="tile" x="58" y="54" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(65 61)"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.4-3.4 2.6-5.2 5.5-5.2s5.1 1.8 5.5 5.2"/><path d="M15.5 5.2a3 3 0 0 1 0 5.6M17.3 14.2c1.9.7 3 2.3 3.2 4.8"/></g>
+  <text class="name" x="108" y="79">Learners’ repos</text>
+  <text class="sub" x="60" y="116">Public, any stack.</text>
+  <text class="sub" x="60" y="138">Nothing is added to them</text>
+
+  <!-- The checker -->
+  <rect class="shade" y="48" x="375" width="250" height="120" rx="22"/>
+  <rect class="pane" y="38" x="375" width="250" height="120" rx="22"/>
+  <rect class="tile" x="393" y="54" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(400 61)"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.2 2.6 2.6 4.9-5.3"/></g>
+  <text class="name" x="443" y="79">The checker</text>
+  <text class="sub" x="395" y="116">GitHub Actions, each day.</text>
+  <text class="sub" x="395" y="138">Runs the learners’ code</text>
+
+  <!-- This repo -->
+  <rect class="shade" y="48" x="710" width="250" height="120" rx="22"/>
+  <rect class="pane" y="38" x="710" width="250" height="120" rx="22"/>
+  <rect class="tile" x="728" y="54" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(735 61)"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.7l2.2 2.4h7.1a2 2 0 0 1 2 2v6.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></g>
+  <text class="name" x="778" y="79">This repo</text>
+  <text class="sub" x="730" y="116">People, briefs, rules,</text>
+  <text class="sub" x="730" y="138">and the marks as files</text>
+
+  <!-- Reader -->
+  <rect class="shade" y="314" x="64" width="226" height="122" rx="22"/>
+  <rect class="pane" y="304" x="64" width="226" height="122" rx="22"/>
+  <rect class="tile" x="82" y="320" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(89 327)"><path d="M19.5 11a7.7 7.7 0 0 0-14-3.3M4.5 13a7.7 7.7 0 0 0 14 3.3"/><path d="M5 3.8v4.2h4.2M19 20.2V16h-4.2"/></g>
+  <text class="name" x="132" y="345">Reader</text>
+  <text class="sub" x="84" y="382">Asks in timed rounds,</text>
+  <text class="sub" x="84" y="404">never runs their code</text>
+
+  <!-- Saved copies -->
+  <rect class="shade" y="314" x="375" width="250" height="122" rx="22"/>
+  <rect class="pane" y="304" x="375" width="250" height="122" rx="22"/>
+  <rect class="tile" x="393" y="320" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(400 327)"><ellipse cx="12" cy="6.3" rx="7.5" ry="2.8"/><path d="M4.5 6.3v11.4c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6.3M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></g>
+  <text class="name" x="443" y="345">Saved copies</text>
+  <text class="sub" x="395" y="382">Git history and answers</text>
+  <text class="sub" x="395" y="404">of the code host</text>
+
+  <!-- FastAPI -->
+  <rect class="shade" y="314" x="710" width="226" height="122" rx="22"/>
+  <rect class="pane" y="304" x="710" width="226" height="122" rx="22"/>
+  <rect class="tile" x="728" y="320" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(735 327)"><path d="M13 3.5 5.5 13.3h5.7L11 20.5l7.5-9.8h-5.7z"/></g>
+  <text class="name" x="778" y="345">FastAPI</text>
+  <text class="sub" x="730" y="382">Pages, search, reports,</text>
+  <text class="sub" x="730" y="404">English and Bangla</text>
+
+  <!-- Browser -->
+  <rect class="shade" y="502" x="40" width="920" height="78" rx="22"/>
+  <rect class="pane" y="492" x="40" width="920" height="78" rx="22"/>
+  <rect class="tile" x="60" y="512" width="38" height="38" rx="12"/>
+  <g class="icon" transform="translate(67 519)"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.3h17M6.6 7.2h.01M9.2 7.2h.01"/></g>
+  <text class="name" x="112" y="537">Browser</text>
+  <text class="sub" x="212" y="537">Home · Results · Learner · Git and AI · Growth · Runs · Reports · Guide · Paper · API</text>
+</svg>

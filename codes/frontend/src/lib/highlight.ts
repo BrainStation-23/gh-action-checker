@@ -132,7 +132,7 @@ export function paintText(text: string, grammar: string): Piece[][] {
   let last = 0
   for (const match of text.matchAll(pattern)) {
     if (match.index > last) put('', text.slice(last, match.index))
-    put(Object.entries(match.groups ?? {}).find(([, part]) => part !== undefined)?.[0] ?? '', match[0])
+    put(Object.entries(match.groups ?? {}).find(([, part]) => Boolean(part))?.[0] ?? '', match[0])
     last = match.index + match[0].length
   }
   put('', text.slice(last))

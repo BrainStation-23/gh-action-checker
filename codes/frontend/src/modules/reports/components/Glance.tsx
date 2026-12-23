@@ -1,0 +1,131 @@
+// The rows at a glance: what they add up to, when they fell, and how they split. Every bar is a filter too.
+import { DayBrush } from '@/components/charts/DayBrush'
+import { Fact } from '@/components/charts/Fact'
+import { Avatar } from '@/components/ui/avatar'
+import { Icon } from '@/components/ui/icon'
+import { Rolling } from '@/components/ui/rolling'
+import type { ReportColumn, ReportPage } from '@/lib/dto'
+import { nameParts } from '@/lib/results'
+import { useShuffle } from '@/lib/shuffle'
+import { useWords } from '@/lib/words'
+import { columnIcon, hueOf, optionIcon, SPLITS, toneClass } from '@/modules/reports/lib/looks'
+import type { View } from '@/modules/reports/lib/view'
+
+const FACTS = 4
+const BARS = 7
+/** so few rows are drawn larger */
+const FEW = 4
+
+function Split({ column, data, view }: { column: ReportColumn; data: ReportPage; view: View }) {
+  const { t, full, site } = useWords()
+  const picked = view.picked(column.key)
+  const counts = [...(data.facets[column.key] ?? [])]
+  const top = counts.length > BARS ? counts.toSorted((one, two) => two[1] - one[1]).slice(0, BARS) : counts
+  const box = useShuffle<HTMLUListElement>(top.map(([value]) => value).join())
+  const most = Math.max(1, ...top.map(([, count]) => count))
+  const same = column.key === 'learner' || column.key === 'item' || column.key === 'weekday' || column.key === 'size'
+  return (
+    <section className="split" data-few={top.length <= FEW || undefined}>
+      <h2 className="with-icon">
+        <Icon name={columnIcon(column.key)} />
+        {t(`rep.col.${column.key}`)}
+      </h2>
+      <ul ref={box}>
+        {top.map(([value, count], at) => {
+          const chosen = picked.includes(value)
+          return (
+            <li key={value} data-row={value} className={toneClass(column, value)}>
+              <button
+                type="button"
+                aria-pressed={chosen}
+                data-off={(picked.length > 0 && !chosen) || undefined}
+                data-testid={`reports-split-${column.key}-${value}`}
+                style={{ '--b': same ? 'var(--chart-1)' : hueOf(column, value), '--v': count / most, '--i': at }}
+                onClick={() => {
+                  view.set({ [`is.${column.key}`]: chosen ? picked.filter(one => one !== value) : [...picked, value] })
+                }}
+              >
+                <span className="split-name">
+                  {column.key === 'learner' ? (
+                    <Avatar name={column.labels[value] ?? value} repo={column.repos[value] ?? ''} size="sm" />
+                  ) : (
+                    <Icon name={optionIcon(site, column, value)} />
+                  )}
+                  <span>{column.key === 'learner' ? nameParts(column.labels[value] ?? value).name : (column.labels[value] ?? value)}</span>
+                </span>
+                <i aria-hidden="true" />
+                <b>
+                  <Rolling text={full(count)} />
+                </b>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      {counts.length > top.length && <p className="split-more">{t('rep.split.more', { n: counts.length - top.length })}</p>}
+    </section>
+  )
+}
+
+export function Glance({ data, view }: { data: ReportPage; view: View }) {
+  const { t, full, num, short } = useWords()
+  const sums = [...data.columns, ...(data.grouped ?? []).filter(column => column.key === 'total')]
+    .filter(column => column.key in data.totals)
+    .slice(0, FACTS)
+  const splits = SPLITS[view.name]
+    .flatMap(key => data.columns.find(column => column.key === key) ?? [])
+    .filter(column => (data.facets[column.key]?.length ?? 0) > 0)
+  return (
+    <>
+      <ul className="facts">
+        <Fact
+          icon="rows"
+          label={t('rep.rows')}
+          value={full(data.found)}
+          note={t('rep.of', { n: data.all })}
+          hue="var(--chart-1)"
+          {...(data.found < data.all ? { share: data.found / data.all } : {})}
+        />
+        {sums.map((column, at) => {
+          const total = data.totals[column.key] ?? 0
+          const mean = column.total === 'mean'
+          const isShare = mean && column.kind === 'percent'
+          return (
+            <Fact
+              key={column.key}
+              icon={columnIcon(column.key)}
+              label={t(`rep.col.${column.key}`)}
+              value={isShare ? `${num(total)}%` : total < 10_000 ? full(total) : short(total)}
+              note={t(mean ? 'rep.mean.note' : 'rep.sum.note')}
+              hue={`var(--chart-${at + 2})`}
+              {...(isShare ? { share: total / 100 } : {})}
+            />
+          )
+        })}
+      </ul>
+      <div className="glance" style={{ '--n': splits.length }}>
+        {data.when && data.days.length > 1 && (
+          <section className="split over-days">
+            <h2 className="with-icon">
+              <Icon name="calendar" />
+              {t('rep.days.title')}
+              <small>{t('rep.days.hint')}</small>
+            </h2>
+            <DayBrush
+              days={data.days}
+              from={view.query.get('from') ?? ''}
+              to={view.query.get('to') ?? ''}
+              label={t('rep.days.title')}
+              onPick={(first, last) => {
+                view.set({ from: `${first}T00:00`, to: `${last}T23:59` })
+              }}
+            />
+          </section>
+        )}
+        {splits.map(column => (
+          <Split key={column.key} column={column} data={data} view={view} />
+        ))}
+      </div>
+    </>
+  )
+}

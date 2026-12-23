@@ -1,0 +1,233 @@
+"""Which rows were asked for. One question serves the page, the board and every file, so they can never disagree."""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from typing import Final, Self
+
+from app.contracts import Asked, BadQuestion, Json
+from app.enums import ColumnKind, ColumnTotal, PageSize, Period
+from app.modules.reports.columns import NUMBERS, Column, Row, Table, Value
+
+TIME: Final = re.compile(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?")
+NUMBER: Final = re.compile(r"-?\d{1,9}(\.\d{1,3})?")
+MOST_WORDS: Final = 60
+LONGEST: Final = 120
+MOST_PAGES: Final = 9999
+
+
+def _columns(table: Table, text: str) -> tuple[Column, ...]:
+    found = [table.column(key) for key in text.split(",") if key]
+    if None in found:
+        raise BadQuestion("cols")
+    return tuple(column for column in found if column)
+
+
+def _number(text: str) -> float:
+    if not NUMBER.fullmatch(text):
+        raise BadQuestion("a number")
+    return float(text)
+
+
+def _time(text: str, rest: str) -> str:
+    if not TIME.fullmatch(text):
+        raise BadQuestion("a time")
+    return text if "T" in text else f"{text}T{rest}"
+
+
+@dataclass(slots=True)
+class Question:
+    find: str = ""
+    picked: dict[str, set[str]] = field(default_factory=dict)
+    least: dict[str, float] = field(default_factory=dict)
+    most: dict[str, float] = field(default_factory=dict)
+    since: str = ""
+    until: str = ""
+    sort: str = ""
+    page: int = 1
+    per: int = int(PageSize.SOME)
+    board: str = ""
+    columns: tuple[Column, ...] = ()
+    group: str = ""
+    """What the rows are added up by: a choice, or a stretch of time."""
+    split: str = ""
+    measure: str = ""
+
+    @classmethod
+    def read(cls, asked: Asked, table: Table, sort: str) -> Self:
+        if len(asked) > MOST_WORDS or any(len(value) > LONGEST for _, value in asked):
+            raise BadQuestion("too long")
+        question = cls(sort=sort, columns=tuple(column for column in table.columns if column.shown))
+        for name, value in asked:
+            question._take(name, value, table)
+        return question
+
+    def _take(self, name: str, value: str, table: Table) -> None:
+        part, _, key = name.partition(".")
+        match part:
+            case "q":
+                self.find = " ".join(value.casefold().split())
+            case "is":
+                self.picked.setdefault(self._known(table, key, facet=True), set()).add(value)
+            case "min":
+                self.least[self._known(table, key)] = _number(value)
+            case "max":
+                self.most[self._known(table, key)] = _number(value)
+            case "from":
+                self.since = _time(value, "00:00")
+            case "to":
+                self.until = _time(value, "23:59")
+            case "sort":
+                self._known(table, value.removeprefix("-"), numbers=False)
+                self.sort = value
+            case "page" if value.isdecimal() and 0 < int(value) <= MOST_PAGES:
+                self.page = int(value)
+            case "per" if value in PageSize:
+                self.per = int(value)
+            case "board":
+                self.board = self._known(table, value, facet=True)
+            case "group":
+                self.group = self._grouping(table, value)
+            case "split":
+                self.split = self._grouping(table, value)
+            case "measure" if value:
+                self.measure = self._known(table, value)
+            case "cols":
+                self.columns = _columns(table, value) or self.columns
+            case "lang":
+                return
+            case _:
+                raise BadQuestion(name)
+
+    @staticmethod
+    def _grouping(table: Table, key: str) -> str:
+        column = table.column(key)
+        fits = table.when is not None if key in Period else column is not None and column.kind is ColumnKind.CHOICE
+        if key and not fits:
+            raise BadQuestion(key)
+        return key
+
+    @staticmethod
+    def _known(table: Table, key: str, *, facet: bool = False, numbers: bool = True) -> str:
+        column = table.column(key)
+        fits = column and (column.kind is ColumnKind.CHOICE and column.facet if facet else not numbers or column.kind in NUMBERS)
+        if not fits:
+            raise BadQuestion(key)
+        return key
+
+
+def values_of(value: Value) -> list[str]:
+    if isinstance(value, list):
+        return value
+    return [] if value is None else [str(value)]
+
+
+@dataclass(slots=True)
+class Found:
+    rows: list[Row]
+    facets: dict[str, Counter[str]]
+    """For each choice, how many rows each of its values would give with the other filters as they are."""
+    days: Counter[str]
+    """The rows of each day, as if no range was asked for."""
+    numbers: dict[str, list[float]]
+    """The values of each number, as if nothing was asked of that one."""
+
+
+def _said(table: Table, row: Row) -> str:
+    texts = (
+        table.label(column.key, value)
+        for column in table.columns
+        if column.kind in {ColumnKind.TEXT, ColumnKind.CHOICE}
+        for value in values_of(row.get(column.key))
+    )
+    return " ".join(texts).casefold()
+
+
+def _reads(table: Table, question: Question, row: Row) -> bool:
+    return not question.find or all(word in _said(table, row) for word in question.find.split())
+
+
+def _day(when: Column | None, row: Row) -> str:
+    return str(row.get(when.key) or "")[:10] if when else ""
+
+
+def _timely(when: Column | None, question: Question, row: Row) -> bool:
+    """By the clock of whoever wrote the row, which is the time the page shows."""
+    if not when or not (question.since or question.until):
+        return True
+    at = str(row.get(when.key) or "")
+    moment = at[:16] if "T" in at else f"{at}T00:00"
+    return bool(at) and moment >= question.since and (not question.until or moment <= question.until)
+
+
+def _outside(question: Question, row: Row) -> set[str]:
+    """The numbers of the row that are not in the range asked for them."""
+
+    def fits(key: str) -> bool:
+        value = row.get(key)
+        return isinstance(value, int | float) and question.least.get(key, value) <= value <= question.most.get(key, value)
+
+    return {key for key in {*question.least, *question.most} if not fits(key)}
+
+
+def find(table: Table, question: Question) -> Found:
+    choices = [column.key for column in table.columns if column.kind is ColumnKind.CHOICE and column.facet]
+    numbers = [column.key for column in table.columns if column.kind in NUMBERS]
+    found = Found([], {key: Counter() for key in choices}, Counter(), {key: [] for key in numbers})
+    for row in table.rows:
+        outside = _outside(question, row)
+        if len(outside) > 1 or not _reads(table, question, row):
+            continue
+        missed = [key for key, wanted in question.picked.items() if wanted.isdisjoint(values_of(row.get(key)))]
+        if not missed and _timely(table.when, question, row):
+            for key in outside or numbers:
+                if isinstance(value := row.get(key), int | float):
+                    found.numbers[key].append(value)
+        if outside:
+            continue
+        if not missed:
+            found.days[_day(table.when, row)] += 1
+        if not _timely(table.when, question, row):
+            continue
+        if not missed:
+            found.rows.append(row)
+        open_choices = choices if not missed else missed if len(missed) == 1 else []
+        for key in open_choices:
+            found.facets[key].update(values_of(row.get(key)))
+    del found.days[""]
+    found.rows = _sorted(table, question.sort, found.rows)
+    return found
+
+
+def _sorted(table: Table, sort: str, rows: list[Row]) -> list[Row]:
+    column = table.column(sort.removeprefix("-"))
+    if not column:
+        return rows
+    key = column.key
+    known = [row for row in rows if row.get(key) not in (None, [])]
+    empty = [row for row in rows if row.get(key) in (None, [])]
+    order = {value: at for at, value in enumerate(table.labels.get(key, {}))}
+    named = key in {"learner", "language", "tool", "stack", "assistant", "method"} or not order
+
+    def rank(row: Row) -> tuple[float, str]:
+        value = row[key]
+        if isinstance(value, int | float):
+            return value, ""
+        texts = values_of(value)
+        return (0, " ".join(table.label(key, text) for text in texts).casefold()) if named else (order.get(texts[0], len(order)), "")
+
+    return sorted(known, key=rank, reverse=sort.startswith("-")) + empty
+
+
+def totals(columns: Sequence[Column], rows: Sequence[Row]) -> Json:
+    found: Json = {}
+    for column in columns:
+        numbers = [value for row in rows if isinstance(value := row.get(column.exact, row.get(column.key)), int | float)]
+        if column.total is ColumnTotal.NONE or not numbers:
+            continue
+        whole = sum(numbers)
+        found[column.key] = round(whole if column.total is ColumnTotal.SUM else whole / len(numbers), 1)
+    return found

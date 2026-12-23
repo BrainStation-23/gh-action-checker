@@ -1,88 +1,148 @@
-// One tip for the whole page: anything with data-tip says a line, a glossary term (data-term) shows its card.
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useWords } from '@/lib/words'
+// One callout for the whole page: a mark with data-card or data-tip says what it is, a glossary term its meaning.
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
+import { Bubble, CalloutBody, type Placer } from '@/components/ui/callout'
+import type { Edges } from '@/lib/bubble'
+import { calloutOf, cutText, type Callout } from '@/lib/callout'
 import type { Term } from '@/lib/dto'
+import { useWords } from '@/lib/words'
 
 interface Spot {
-  x: number
-  y: number
-  below: boolean
-  text: string
+  mark: Edges
+  card: Callout | null
   term: string
+  hue: string
+  open: boolean
+  glides: boolean
 }
-const ROOM_ABOVE = 150
+const MARKS = '[data-card], [data-tip], [data-term]'
+/* The pointer crosses gaps between marks: the callout waits this long before it goes. */
+const GRACE_MS = 90
 
+const namesOf = (entry: Term) => [entry.term, ...(entry.aliases ?? [])]
 const entriesOf = (terms: Term[]) =>
-  new Map(terms.flatMap(entry => [entry.term, ...(entry.aliases ?? [])].map(name => [name, entry] as const)))
+  new Map(terms.flatMap(entry => [...namesOf(entry), ...(entry.key ? [entry.key] : [])].map(name => [name, entry] as const)))
+/** A mark's own card with the meaning of its term in it: what the thing is first, then where it shows. */
+function explained(card: Callout | null, entry: Term | undefined): Callout | null {
+  if (!entry) return card
+  if (!card?.icon) return { title: entry.term, value: entry.kind, note: entry.what, icon: entry.icon ?? 'book' }
+  return { ...card, note: [entry.what, card.note].filter(Boolean).join('\n\n') }
+}
 
-export function Tip() {
-  const { site } = useWords()
-  const entries = useMemo(() => entriesOf(site.terms), [site])
+const pointOf = (event: PointerEvent): Edges => ({
+  left: event.clientX,
+  right: event.clientX,
+  top: event.clientY - 6,
+  bottom: event.clientY + 14,
+})
+/** Where the tail goes: the part of a mark that is its value, or the pointer on a mark too large or bent to have one. */
+function edgesOf(mark: HTMLElement, event: Event): Edges {
+  if ('follow' in mark.dataset && event instanceof PointerEvent) return pointOf(event)
+  const { left, right, top, bottom } = (mark.querySelector('[data-point]') ?? mark).getBoundingClientRect()
+  return { left, right, top, bottom }
+}
+function markOf(event: Event): HTMLElement | null {
+  if (!(event.target instanceof Element)) return null
+  return event.target.closest<HTMLElement>(MARKS) ?? cutText(event.target)
+}
+
+function useSpot() {
   const [spot, setSpot] = useState<Spot | null>(null)
+  const placer = useRef<Placer>(null)
   useEffect(() => {
+    let [timer, frame] = [0, 0]
+    let current: HTMLElement | null = null
+    const hide = () => {
+      window.clearTimeout(timer)
+      timer = 0
+      current = null
+      setSpot(one => one && { ...one, open: false })
+    }
     const show = (event: Event) => {
-      const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-tip], [data-term]') : null
-      if (!target) {
-        setSpot(null)
+      const mark = markOf(event)
+      if (!mark) {
+        if (current && !timer) timer = window.setTimeout(hide, GRACE_MS)
         return
       }
-      const box = target.getBoundingClientRect()
-      const below = box.top < ROOM_ABOVE
-      setSpot({
-        x: Math.min(innerWidth - 160, Math.max(160, box.left + box.width / 2)),
-        y: below ? box.bottom : box.top,
-        below,
-        text: target.dataset.tip ?? '',
-        term: target.dataset.term ?? '',
+      window.clearTimeout(timer)
+      timer = 0
+      if (mark === current) return
+      current = mark
+      const card = calloutOf(mark) ?? { title: mark.textContent.trim() }
+      const hue = card.hue ?? (card.tone ? '' : mark.style.getPropertyValue('--b'))
+      /* drawn within the event itself: it is there with the next frame, whatever else the page is doing */
+      flushSync(() => {
+        setSpot(last => ({
+          mark: edgesOf(mark, event),
+          card,
+          term: mark.dataset.term ?? '',
+          hue,
+          open: true,
+          glides: Boolean(last?.open) && !('follow' in mark.dataset),
+        }))
       })
     }
-    const hide = () => {
-      setSpot(null)
+    const move = (event: PointerEvent) => {
+      if (!current || !('follow' in current.dataset) || frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        if (current) placer.current?.(pointOf(event))
+      })
+    }
+    const press = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('a, button')) hide()
     }
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') hide()
     }
-    document.addEventListener('pointerover', show)
-    document.addEventListener('focusin', show)
-    document.addEventListener('focusout', hide)
-    document.addEventListener('keydown', key)
-    window.addEventListener('scroll', hide, { passive: true })
+    const stop = new AbortController()
+    const options = { passive: true, signal: stop.signal }
+    document.addEventListener('pointerover', show, options)
+    document.addEventListener('pointermove', move, options)
+    document.addEventListener('focusin', show, options)
+    document.addEventListener('focusout', hide, options)
+    document.addEventListener('click', press, options)
+    document.addEventListener('keydown', key, options)
+    document.documentElement.addEventListener('pointerleave', hide, options)
+    window.addEventListener('scroll', hide, { ...options, capture: true })
     return () => {
-      document.removeEventListener('pointerover', show)
-      document.removeEventListener('focusin', show)
-      document.removeEventListener('focusout', hide)
-      document.removeEventListener('keydown', key)
-      window.removeEventListener('scroll', hide)
+      stop.abort()
+      window.clearTimeout(timer)
+      cancelAnimationFrame(frame)
     }
   }, [])
+  return { spot, placer }
+}
+
+export function Tip() {
+  const { site } = useWords()
+  const entries = useMemo(() => entriesOf(site.terms), [site])
+  const { spot, placer } = useSpot()
   if (!spot) return null
-  const entry = entries.get(spot.term)
+  const card = explained(spot.card, entries.get(spot.term))
+  if (!card) return null
   return (
-    <div
-      id="tip"
-      role="tooltip"
-      className={`tip ${spot.below ? 'below' : ''} ${entry ? 'card' : ''}`}
-      style={{ left: spot.x, top: spot.y }}
-    >
-      {entry ? (
-        <>
-          <b>{entry.term}</b>
-          <small>{entry.kind}</small>
-          <p>{entry.what}</p>
-        </>
-      ) : (
-        spot.text
-      )}
-    </div>
+    <Bubble mark={spot.mark} open={spot.open} glides={spot.glides} placer={placer}>
+      <CalloutBody card={card} hue={spot.hue} />
+    </Bubble>
   )
 }
 
+/** What can stand beside a letter. A name inside a longer word is not that name. */
+const LETTER = '[\\p{L}\\p{M}\\p{N}_-]'
+/** A Bangla ending joins its word, so it goes into the mark with it: a cut there would break the letters. */
+const ENDING = '(?:(?:য়|য়)?ের|তে|কে|র|ে)?'
 let known: { terms: Term[]; pattern: RegExp | null; entries: Map<string, Term> } = { terms: [], pattern: null, entries: new Map() }
 function patternOf(terms: Term[]) {
   if (known.terms === terms) return known
   const entries = entriesOf(terms)
-  const names = [...entries.keys()].sort((one, two) => two.length - one.length).map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  known = { terms, entries, pattern: names.length ? new RegExp(`(?<![\\w-])(${names.join('|')})(?![\\w-])`, 'g') : null }
+  const names = terms
+    .filter(entry => !entry.quiet)
+    .flatMap(namesOf)
+    .sort((one, two) => two.length - one.length)
+    .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  const pattern = names.length ? new RegExp(`(?<!${LETTER})(${names.join('|')})${ENDING}(?!${LETTER})`, 'gu') : null
+  known = { terms, entries, pattern }
   return known
 }
 /** Text whose first mention of each known tool or idea can be asked about. */
@@ -94,17 +154,17 @@ export function Gloss({ children: text }: { children: string }) {
   const seen = new Set<string>()
   let last = 0
   for (const match of text.matchAll(pattern)) {
-    const name = match[0]
+    const [shown, name = shown] = match
     const term = entries.get(name)?.term ?? name
     if (seen.has(term)) continue
     seen.add(term)
     out.push(
       text.slice(last, match.index),
-      <span key={match.index} className="term" tabIndex={0} data-term={name}>
-        {name}
+      <span key={match.index} className="term" tabIndex={0} data-term={name} aria-describedby="tip">
+        {shown}
       </span>,
     )
-    last = match.index + name.length
+    last = match.index + shown.length
   }
   return (
     <>

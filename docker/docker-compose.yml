@@ -1,6 +1,6 @@
 # The results site in one container: `make up` from the repo root, or `cd docker && docker compose up -d --build`.
-# Checks run on GitHub Actions, never here, and Sync is off because the repo is mounted read-only. The one thing it
-# writes is its own copy of the learners' git history, in the `activity` volume.
+# Checks run on the code host, never here, and Sync is off because the repo is mounted read-only. The one thing it
+# writes is its own copy of the learners' git history, the code host's answers and the log's files, in the `activity` volume.
 name: ${COMPOSE_PROJECT_NAME:-gh-action-checker}
 
 services:
@@ -14,8 +14,39 @@ services:
       HOST: 0.0.0.0
       PORT: "8000"
       SYNC: "off"
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      REFRESH_SECONDS: ${REFRESH_SECONDS:-60}
       ACTIVITY: ${ACTIVITY:-on}
       ACTIVITY_MINUTES: ${ACTIVITY_MINUTES:-30}
+      REPO_CACHE_MB: ${REPO_CACHE_MB:-12}
+      GIT_SECONDS: ${GIT_SECONDS:-120}
+      GIT_RETRIES: ${GIT_RETRIES:-1}
+      APP_NAME: ${APP_NAME:-}
+      CODE_HOST: ${CODE_HOST:-github}
+      CODE_HOST_READ: ${CODE_HOST_READ:-on}
+      CODE_HOST_TOKEN: ${CODE_HOST_TOKEN:-}
+      CODE_HOST_MINUTES: ${CODE_HOST_MINUTES:-360}
+      CODE_HOST_SECONDS: ${CODE_HOST_SECONDS:-15}
+      CODE_HOST_RETRIES: ${CODE_HOST_RETRIES:-2}
+      CODE_HOST_WAIT: ${CODE_HOST_WAIT:-2}
+      CODE_HOST_KEEP: ${CODE_HOST_KEEP:-15}
+      CODE_HOST_MOST: ${CODE_HOST_MOST:-100}
+      CODE_HOST_LIVE_SECONDS: ${CODE_HOST_LIVE_SECONDS:-15}
+      RUN_CACHE_MB: ${RUN_CACHE_MB:-6}
+      PAGE_CHECK_SECONDS: ${PAGE_CHECK_SECONDS:-30}
+      PAGE_CHECK_CHOICES: ${PAGE_CHECK_CHOICES:-30,60,300,900}
+      PAGE_SECONDS: ${PAGE_SECONDS:-30}
+      PAGE_RETRIES: ${PAGE_RETRIES:-2}
+      API_DOCS: ${API_DOCS:-on}
+      LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FORM: ${LOG_FORM:-text}
+      LOG_SLOW_MS: ${LOG_SLOW_MS:-1000}
+      LOG_DAYS: ${LOG_DAYS:-7}
+      LOG_SYSLOG: ${LOG_SYSLOG:-}
+      CACHE_STORE: ${CACHE_STORE:-file}
+      REDIS_URL: ${REDIS_URL:-}
+      DISK_FREE_MB: ${DISK_FREE_MB:-200}
       TZ: ${TZ:-UTC}
     # This machine's loopback only. Never "8770:8000".
     ports:
@@ -25,6 +56,7 @@ services:
       - ../config:/app/config:ro
       - ../modules:/app/modules:ro
       - ../starter:/app/starter:ro
+      - ../.github/workflows:/app/.github/workflows:ro
       - activity:/data/activity
     read_only: true
     tmpfs:
@@ -44,5 +76,26 @@ services:
       options: { max-size: 10m, max-file: "3" }
     restart: unless-stopped
 
+  # Starts only with COMPOSE_PROFILES=redis. No port is published: the site alone reaches it.
+  redis:
+    profiles: [redis]
+    image: ${REDIS_IMAGE:-redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2}
+    command: [redis-server, --save, "60 1", --appendonly, "no", --maxmemory, 48mb, --maxmemory-policy, allkeys-lru]
+    volumes:
+      - redis:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "999:1000"
+    mem_limit: 96m
+    memswap_limit: 96m
+    cpus: 0.25
+    pids_limit: 32
+    logging:
+      driver: local
+      options: { max-size: 10m, max-file: "3" }
+    restart: unless-stopped
+
 volumes:
   activity:
+  redis:

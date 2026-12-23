@@ -15,7 +15,7 @@ from app.modules.activity.git import GitCopy
 
 RECORD: Final = "\x1e"
 CELL: Final = "\x1f"
-FORMAT: Final = RECORD + CELL.join(("%H", "%P", "%an", "%aI", "%B")) + CELL
+FORMAT: Final = RECORD + CELL.join(("%H", "%P", "%an", "%aI", "%cI", "%B")) + CELL
 KIND: Final = re.compile(r"([A-Za-z]+)(\([^)]*\))?!?:")
 RENAMED: Final = re.compile(r"\{(.*?) => (.*?)\}")
 
@@ -25,6 +25,8 @@ class Change:
     path: str
     added: int
     removed: int
+    before: str = ""
+    """What a file that was moved was called until then."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,6 +35,8 @@ class Commit:
     parents: int
     author: str
     at: datetime
+    made: datetime
+    """When it was put into the branch, which a rebase changes: a lock date goes by this one, as the check run does."""
     message: str
     changes: tuple[Change, ...] = field(default=())
 
@@ -52,26 +56,43 @@ def new_path(path: str) -> str:
     return path.rpartition(" => ")[2]
 
 
+def old_path(path: str) -> str:
+    """The path before a rename; empty when there was none."""
+    if " => " not in path:
+        return ""
+    return RENAMED.sub(r"\1", path).replace("//", "/") if "{" in path else path.partition(" => ")[0]
+
+
 def _change(row: str) -> Change | None:
     added, _, rest = row.partition("\t")
     removed, _, path = rest.partition("\t")
     if not path:
         return None
-    return Change(new_path(path), int(added) if added.isdigit() else 0, int(removed) if removed.isdigit() else 0)
+    lines = (int(added) if added.isdigit() else 0, int(removed) if removed.isdigit() else 0)
+    return Change(new_path(path), *lines, old_path(path))
 
 
 def _commit(record: str) -> Commit:
-    sha, parents, author, at, message, stats = record.split(CELL, 5)
+    sha, parents, author, at, made, message, stats = record.split(CELL, 6)
     changes = tuple(change for row in stats.splitlines() if (change := _change(row)))
-    return Commit(sha, len(parents.split()), author.strip(), datetime.fromisoformat(at), message.strip(), changes)
+    dates = (datetime.fromisoformat(at), datetime.fromisoformat(made))
+    return Commit(sha, len(parents.split()), author.strip(), *dates, message.strip(), changes)
 
 
 def read_commits(copy: GitCopy) -> list[Commit]:
-    """Every commit of every branch, the newest first."""
+    """Every commit of the branches that are counted, the newest first."""
     if not copy.heads():
         return []
-    text = copy.run("log", "--branches", "--date-order", "--numstat", "-M", "--no-textconv", "--no-ext-diff", f"--format={FORMAT}")
-    return [_commit(record) for record in text.split(RECORD) if record.count(CELL) >= 5]
+    text = copy.log("--numstat", "-M", "--no-textconv", "--no-ext-diff", f"--format={FORMAT}")
+    return [_commit(record) for record in text.split(RECORD) if record.count(CELL) >= 6]
+
+
+def in_time(commits: list[Commit], until: str) -> list[Commit]:
+    """The commits made up to the lock date, or all of them when there is none."""
+    if not until:
+        return commits
+    last = datetime.fromisoformat(until)
+    return [commit for commit in commits if commit.made <= last]
 
 
 def kind_of(title: str, aliases: dict[str, str]) -> CommitKind:

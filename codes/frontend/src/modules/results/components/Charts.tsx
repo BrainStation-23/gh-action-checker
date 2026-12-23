@@ -1,32 +1,38 @@
 // Charts of the whole module, drawn from its scoring rules. A part of a chart is a button that filters the table.
+import { groupBy } from '@/lib/group'
 import { memo } from 'react'
-import { average, bandsOf, bucketOf, categoryOf, itemIcon, levelsOf, markOf, meanOf, stackName, statusWord, toneOf } from '@/lib/results'
+import { isJoined } from '@/lib/joined'
+import { average, BAND_ICON, bandsOf, bucketOf, categoryOf, itemIcon, levelsOf, markOf, meanOf, statusWord, toneOf, weighed } from '@/lib/results'
+import { techLook } from '@/lib/tech'
 import type { Status } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 import { Icon } from '@/components/ui/icon'
-import { Mark } from '@/components/ui/select'
+import { Rolling } from '@/components/ui/rolling'
+import { guarded } from '@/components/ui/safe'
 import { spreadLabel } from '@/modules/results/lib/state'
 import { Part, type ChartProps } from '@/modules/results/components/ChartPart'
 import { Panel } from '@/components/charts/panel'
+import { RingParts } from '@/components/charts/RingParts'
+import { BuiltWith } from '@/modules/results/components/BuiltWith'
 import { Strip, Shape } from '@/modules/results/components/Plots'
 
-function Items({ module, onFilter }: ChartProps) {
+function ItemsCard({ module, onFilter }: ChartProps) {
   const { t, num, digits, site } = useWords()
   const order = Object.keys(module.scoring.statuses) as Status[]
   const { learners } = module
   return (
-    <Panel id="scored" icon="list" wide title={t('chart.items')} note={t('chart.items.text')}>
+    <Panel id="scored" icon="list" wide title={t(isJoined(module) ? 'chart.modules' : 'chart.items')} note={t('chart.items.text')}>
       <ul className="bars">
         {module.scoring.items.map(item => {
           const kind = categoryOf(module, item.category)
           const marks = learners.map(learner => markOf(module, learner, item.key))
-          const counted = marks.filter(mark => mark.status !== 'na')
+          const ran = marks.some(mark => mark.status !== 'na')
           return (
             <li key={item.key}>
               <p>
                 <Icon name={itemIcon(site, item.key)} />
                 <b>{item.title}</b>
-                <small className={toneOf(kind.tone)}>{kind.title}</small>
+                {!isJoined(module) && <small className={toneOf(kind.tone)}>{kind.title}</small>}
               </p>
               <div className="bar">
                 {order.map(status => {
@@ -44,14 +50,16 @@ function Items({ module, onFilter }: ChartProps) {
                           onFilter({ mark: `${item.key}:${status}` })
                         }}
                       >
-                        {digits(count)}
+                        <Rolling text={digits(count)} />
                       </Part>
                     )
                   )
                 })}
               </div>
               <p className="end">
-                <b>{counted.length ? num(average(counted, mark => mark.earned)) : '-'}</b>
+                <b>
+                  <Rolling text={ran ? num(average(weighed(marks), mark => mark.earned)) : '-'} />
+                </b>
                 <small>/ {num(item.marks)}</small>
               </p>
             </li>
@@ -69,8 +77,9 @@ function Items({ module, onFilter }: ChartProps) {
     </Panel>
   )
 }
+const Items = guarded({ id: 'scored', icon: 'list', title: 'chart.items', wide: true }, ItemsCard)
 
-function Spread({ module, onFilter }: ChartProps) {
+function SpreadCard({ module, onFilter }: ChartProps) {
   const words = useWords()
   const { t, digits, site } = words
   const groups = site.spread.map((_, at) => module.learners.filter(learner => bucketOf(site, learner) === at))
@@ -92,9 +101,11 @@ function Spread({ module, onFilter }: ChartProps) {
               }}
             >
               <span className="col">
-                <b>{digits(group.length)}</b>
-                <i className="fail" style={{ height: `${((group.length - yes) / tallest) * 80}%` }} />
-                <i className="pass" style={{ height: `${(yes / tallest) * 80}%` }} />
+                <b>
+                  <Rolling text={digits(group.length)} />
+                </b>
+                {yes < group.length && <i className="fail" style={{ height: `${((group.length - yes) / tallest) * 80}%` }} />}
+                {yes > 0 && <i className="pass" style={{ height: `${(yes / tallest) * 80}%` }} />}
               </span>
               <small>{label}</small>
             </Part>
@@ -114,8 +125,9 @@ function Spread({ module, onFilter }: ChartProps) {
     </Panel>
   )
 }
+const Spread = guarded({ id: 'spread', icon: 'results', title: 'chart.spread' }, SpreadCard)
 
-function Bands({ module, onFilter }: ChartProps) {
+function BandsCard({ module, onFilter }: ChartProps) {
   const { t, digits } = useWords()
   const list = bandsOf(module).map((band, at) => ({
     ...band,
@@ -123,37 +135,25 @@ function Bands({ module, onFilter }: ChartProps) {
     count: module.learners.filter(learner => learner.band === band.title).length,
   }))
   const all = module.learners.length || 1
-  let from = 0
   return (
     <Panel icon="medal" title={t('chart.bands')} note={t('chart.bands.text')}>
       <div className="bands-chart">
-        <div className="dial">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            {list
-              .filter(band => band.count)
-              .map(band => {
-                const share = band.count / all
-                const arc = (
-                  <circle
-                    key={band.title}
-                    className={toneOf(band.tone)}
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    pathLength="1"
-                    strokeDasharray={`${Math.max(0.002, share - (share < 1 ? 0.012 : 0))} 1`}
-                    strokeDashoffset={-from}
-                  />
-                )
-                from += share
-                return arc
-              })}
-          </svg>
-          <p>
-            <b>{digits(module.learners.length)}</b>
-            <small>{t('learners')}</small>
-          </p>
-        </div>
+        <RingParts
+          parts={list
+            .filter(band => band.count)
+            .map(band => ({
+              key: band.title,
+              share: band.count / all,
+              hue: 'var(--fill)',
+              className: toneOf(band.tone),
+              card: { title: band.title, value: t('learners.n', { n: band.count }), tone: toneOf(band.tone) },
+            }))}
+        >
+          <b>
+            <Rolling text={digits(module.learners.length)} />
+          </b>
+          <small>{t('learners')}</small>
+        </RingParts>
         <ul>
           {list.map(band => (
             <li key={band.title}>
@@ -166,10 +166,12 @@ function Bands({ module, onFilter }: ChartProps) {
                   onFilter({ band: String(band.at) })
                 }}
               >
-                <i />
+                <Icon name={BAND_ICON[band.tone ?? 'grey']} />
                 <span>{band.title}</span>
                 <small>{digits(band.min)}%+</small>
-                <b>{digits(band.count)}</b>
+                <b>
+                  <Rolling text={digits(band.count)} />
+                </b>
               </Part>
             </li>
           ))}
@@ -178,8 +180,9 @@ function Bands({ module, onFilter }: ChartProps) {
     </Panel>
   )
 }
+const Bands = guarded({ id: 'bands', icon: 'medal', title: 'chart.bands' }, BandsCard)
 
-function Levels({ module, onFilter }: ChartProps) {
+function LevelsCard({ module, onFilter }: ChartProps) {
   const { t, num } = useWords()
   const levels = levelsOf(module)
   if (!levels.length) return null
@@ -210,7 +213,9 @@ function Levels({ module, onFilter }: ChartProps) {
                 />
               </div>
               <p className="end">
-                <b>{inside.length ? `${num(mean)}%` : '-'}</b>
+                <b>
+                  <Rolling text={inside.length ? `${num(mean)}%` : '-'} />
+                </b>
               </p>
             </li>
           )
@@ -219,10 +224,11 @@ function Levels({ module, onFilter }: ChartProps) {
     </Panel>
   )
 }
+const Levels = guarded({ id: 'levels', icon: 'level-3', title: 'chart.levels' }, LevelsCard)
 
-function Stacks({ module, onFilter }: ChartProps) {
+function StacksCard({ module, onFilter }: ChartProps) {
   const { t, num, digits, site } = useWords()
-  const runs = Map.groupBy(
+  const runs = groupBy(
     module.learners
       .flatMap(learner => learner.checks.test?.items ?? [])
       .flatMap(part => (part.stack ?? '').split(', ').map(stack => ({ ...part, stack }))),
@@ -242,11 +248,11 @@ function Stacks({ module, onFilter }: ChartProps) {
               const pick = () => {
                 onFilter({ stack })
               }
-              const name = stackName(site, stack)
+              const { name, icon } = techLook(site, stack)
               return (
                 <li key={stack}>
                   <p>
-                    <Mark option={{ value: stack, label: name, image: `/stacks/${stack}.svg` }} />
+                    <Icon name={icon} />
                     <b>{name}</b>
                     <small>{covered.length ? t('coverage.n', { n: average(covered, value => value) }) : t('coverage.none')}</small>
                   </p>
@@ -274,7 +280,7 @@ function Stacks({ module, onFilter }: ChartProps) {
                   </div>
                   <p className="end">
                     <b>
-                      {digits(good)}/{digits(parts.length)}
+                      <Rolling text={`${digits(good)}/${digits(parts.length)}`} />
                     </b>
                   </p>
                 </li>
@@ -286,6 +292,7 @@ function Stacks({ module, onFilter }: ChartProps) {
     </Panel>
   )
 }
+const Stacks = guarded({ id: 'stacks', icon: 'it-test', title: 'chart.stacks' }, StacksCard)
 
 export const Charts = memo(function Charts(props: ChartProps) {
   return (
@@ -297,6 +304,7 @@ export const Charts = memo(function Charts(props: ChartProps) {
       <Levels {...props} />
       <Shape {...props} />
       <Stacks {...props} />
+      <BuiltWith {...props} />
     </div>
   )
 })

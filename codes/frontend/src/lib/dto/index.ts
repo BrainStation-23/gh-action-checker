@@ -1,0 +1,12 @@
+// The shapes codes/backend sends. Keys are the ones the scripts and config files use.
+export type { Lang, Status, Tone } from '@/lib/enums.generated'
+export type * from '@/lib/dto/activity'
+export type * from '@/lib/dto/answers'
+export type * from '@/lib/dto/api'
+export type * from '@/lib/dto/digests'
+export type * from '@/lib/dto/growth'
+export type * from '@/lib/dto/guide'
+export type * from '@/lib/dto/host'
+export type * from '@/lib/dto/reports'
+export type * from '@/lib/dto/results'
+export type * from '@/lib/dto/site'

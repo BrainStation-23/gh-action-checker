@@ -1,0 +1,69 @@
+// What the loading shapes of several pages have in them. A size is how many letters a text has, or how many in English
+// and in Bangla.
+import type { ReactNode } from 'react'
+import { Bone, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
+
+export const Sign = () => <Bone className="hue page-sign" />
+
+export const Title = ({ size }: { size: Size }) => (
+  <h2 className="titled">
+    <Bone className="well" />
+    <Say size={size} />
+  </h2>
+)
+
+export const PageHead = ({ title, lede, children }: { title: Size; lede: Size; children?: ReactNode }) => (
+  <header className="page-head">
+    <Sign />
+    <Say as="h1" size={title} />
+    <Say as="p" size={lede} />
+    {children && <div className="page-tools">{children}</div>}
+  </header>
+)
+
+/** A row of choices on one track, the first of them chosen. */
+export const Track = ({ sizes, className = '' }: { sizes: readonly Size[]; className?: string }) => (
+  <div className={`seg ${className}`} data-cut>
+    {sizes.map((size, at) => (
+      <a key={at} aria-current={at ? undefined : 'true'}>
+        <Bone className="i" />
+        {size !== 0 && <Say size={size} />}
+      </a>
+    ))}
+  </div>
+)
+
+export const Choose = ({ size }: { size: Size }) => <Pill className="btn plain" size={size} signs={2} />
+
+export const Facts = ({ facts }: { facts: readonly (readonly [label: Size, note: Size])[] }) => (
+  <ul className="facts">
+    {facts.map(([label, note], at) => (
+      <li key={at} className="fact">
+        <p>
+          <Say size={label} />
+          <Bone className="hue" />
+        </p>
+        <Say as="b" className="figure" size={3} />
+        <Say as="small" size={note} />
+      </li>
+    ))}
+  </ul>
+)
+
+export const Bars = ({ count, height }: { count: number; height: number }) => (
+  <div className="bit-bars" style={{ height }}>
+    {times(count, at => (
+      <Bone key={at} height={`${uneven(at, 26, 96)}%`} />
+    ))}
+  </div>
+)
+
+export const Lines = ({ sizes }: { sizes: readonly Size[] }) => sizes.map((size, at) => <Say key={at} as="p" size={size} />)
+
+/** A sign and its name. */
+export const Named = ({ size, sign = 'i' }: { size: Size; sign?: string }) => (
+  <>
+    <Bone className={sign} />
+    <Say size={size} />
+  </>
+)

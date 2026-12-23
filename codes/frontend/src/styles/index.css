@@ -1,5 +1,16 @@
 /* The site: what each layer adds. A page brings its own file. */
-@import "@fontsource-variable/anek-bangla/index.css";
+@import "./fonts.css";
 @import "./tokens.css";
 @import "./base.css";
 @import "./surfaces.css";
+@import "./liquid.css";
+@import "./glass.css";
+@import "./controls.css";
+@import "./trail.css";
+@import "./dock.css";
+@import "./callout.css";
+@import "./marks.css";
+@import "./trouble.css";
+@import "./motion.css";
+@import "./ink.css";
+@import "./icons.css";

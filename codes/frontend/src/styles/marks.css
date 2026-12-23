@@ -1,0 +1,58 @@
+/* What the marks of every graph are made of, on every page: no hard corner, a little air between two parts, and their own
+   colour at the end that says how much. */
+
+/* one amount: a bar that runs out toward where it starts, alone or on a thin track of its own */
+:is(.run-bars a, .mini-bars, .day-brush li, .day-bars li, .track, .lane, .share, .meter) > i, .split button > i, .thin::before { border-radius: 99px; background: linear-gradient(var(--to, 180deg), color-mix(in oklab, var(--mark, var(--b)) var(--wash, 100%), var(--panel)), color-mix(in oklab, var(--mark, var(--b)) 44%, var(--panel))); }
+:is(.run-bars a, .day-bars li, .day-brush li, .share) > i { --wash: 84%; }
+.meter > i { --mark: var(--tone, var(--b, var(--accent))); }
+:is(.track, .lane, .share, .meter) > i, .split button > i { --to: 270deg; }
+.day-bars .down { --to: 0deg; }
+.thin { --to: 270deg; display: block; height: 5px; border-radius: 99px; background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.thin::before { content: ""; display: block; width: calc(var(--v) * 100%); height: 100%; }
+
+/* a whole in parts: one light lies over all of them, and only the two outer ends are round */
+:is(.stack-bar, .bar) { display: flex; gap: 3px; }
+:is(.stack-bar, .bar) > *, .pile > i, .col > i { --part: 5px; border-radius: var(--part); background: linear-gradient(var(--side, 180deg), var(--gleam), transparent 62%), var(--fill, var(--b)); }
+/* a large part is a lighter wash of its colour; a dot, a line or an arc wears it whole */
+:is(.stack-bar, .pile) > i { --fill: color-mix(in oklab, var(--b) 84%, var(--panel)); }
+:is(.pile, .col) > i { --side: 90deg; }
+/* what is nothing now takes no room, and the gap beside it none either */
+.stack-bar > [data-none] { min-width: 0; margin-inline-start: -3px; }
+:is(.stack-bar, .bar) > :nth-child(1 of :not([data-none])) { border-start-start-radius: 99px; border-end-start-radius: 99px; }
+:is(.stack-bar, .bar) > :nth-last-child(1 of :not([data-none])) { border-start-end-radius: 99px; border-end-end-radius: 99px; }
+:is(.pile, .col) > i:first-of-type { border-radius: 99px 99px var(--part) var(--part); }
+:is(.pile, .col) > i:last-of-type { border-end-start-radius: 99px; border-end-end-radius: 99px; }
+
+/* the shares of a whole around a middle (components/charts/RingParts.tsx) */
+.part-ring { position: relative; flex: none; width: 176px; margin: auto; }
+.part-ring svg { display: block; overflow: visible; }
+.part-ring path { fill: var(--b); transform-origin: 60px 60px; transition: scale 260ms var(--ease); }
+.part-ring path:hover { scale: 1.045; }
+.part-ring > p { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: var(--lead-title); pointer-events: none; }
+.part-ring b { font-size: var(--text-7); font-weight: var(--weight-figure); letter-spacing: var(--track-figure); }
+.part-ring b[data-long] { font-size: var(--text-5); letter-spacing: var(--track-title); }
+.part-ring small { color: var(--ink-3); }
+
+/* A share as three quarters of a ring. The number runs up once, by a registered property, so only the ring repaints. */
+@property --run { syntax: '<number>'; inherits: true; initial-value: 0; }
+.ring-face { --run: var(--v); position: relative; display: grid; place-items: center; width: 128px; height: 128px; transition: --run 900ms var(--ease); }
+@starting-style { .ring-face { --run: 0; } }
+.ring-arc { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 225deg, color-mix(in oklab, var(--b) 34%, transparent), var(--b) calc(var(--run) * 270deg), color-mix(in oklab, var(--ink) 9%, transparent) 0 270deg, transparent 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 12px), #000 calc(100% - 11px)); mask: radial-gradient(closest-side, transparent calc(100% - 12px), #000 calc(100% - 11px)); }
+.ring-end { position: absolute; inset: 0; rotate: calc(225deg + var(--run) * 270deg); }
+.ring-end::after { content: ""; position: absolute; top: -2px; left: calc(50% - 8px); width: 16px; height: 16px; border: 4px solid var(--panel); border-radius: 50%; background: var(--b); }
+.ring-face b { font-size: var(--text-6); font-weight: var(--weight-label); letter-spacing: var(--track-title); }
+
+/* what a colour stands for */
+:is(.key, .legend) i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--fill, var(--b)); }
+.key i { --fill: var(--b); }
+
+/* With new data a mark goes to its new place and size. How it appears first is said where it is drawn. */
+:root { --move: opacity 180ms, background-color 560ms var(--ease), height 560ms var(--ease), width 560ms var(--ease), left 560ms var(--ease), top 560ms var(--ease), bottom 560ms var(--ease), flex-grow 560ms var(--ease), flex-basis 560ms var(--ease), margin 560ms var(--ease), min-width 560ms var(--ease); }
+:is(.run-bars a, .mini-bars, .day-bars li, .ticks li, .track, .lane, .share, .meter, .stack-bar, .pile, .col, .treemap, .talk td, .stair-track, .next-track, .fix-track, .sheet-scale, .sheet-stairs li) > i,
+.pile, .thin::before, .run-lines span, .zone, .mean, .mark-flow li, .next-track small, .stand-zone, .stand-mean, .stand-way, .sheet-scale > :is(span, b) { transition: var(--move); }
+.day-bars li { transition: grid-template-rows 560ms var(--ease); }
+.day-bars li::after { transition: top 560ms var(--ease); }
+:is(.drawn, .rings, .mark-flow > svg) :is(path, rect, circle), .point circle { transition-property: d, x, y, width, height, cx, cy, r, stroke-dasharray, fill, stroke; transition-duration: 560ms; transition-timing-function: var(--ease); }
+/* bent by components/charts/DrawnLine.tsx */
+.drawn path.bends { transition-property: fill, stroke; }
+:is(.area-chart, .day-wave) text { transition: translate 560ms var(--ease); }

@@ -1,30 +1,38 @@
 // One learner's report beside the table.
 import { useEffect, useRef, type ReactNode } from 'react'
 import { reportPaper } from '@/lib/files/report'
+import { homeOf, linkTo } from '@/lib/host'
 import {
   bandTone,
   categoryOf,
+  isWeighed,
   itemIcon,
   lostOf,
   markOf,
+  moduleKeyOf,
   nameParts,
   projectTitle,
+  qualityOf,
   reasonsOf,
   statusOf,
   statusWord,
   toFix,
   toneOf,
+  toneOfBand,
 } from '@/lib/results'
 import { Link } from '@/lib/router'
 import type { Learner, Module, Part } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 import { Avatar } from '@/components/ui/avatar'
+import { Band } from '@/components/ui/band'
 import { Button } from '@/components/ui/button'
+import { useBeside } from '@/lib/dock'
 import { calm } from '@/lib/dom'
-import { Icon, StatusIcon } from '@/components/ui/icon'
+import { Icon, PartIcon, StatusIcon } from '@/components/ui/icon'
 import { Meter } from '@/components/ui/feedback'
 import { Reasons } from '@/components/ui/reasons'
 import { ExportMenu } from '@/components/ui/export'
+import { Safe } from '@/components/ui/safe'
 import { Gloss } from '@/components/ui/tip'
 import { Compare } from '@/modules/results/components/Compare'
 
@@ -56,7 +64,10 @@ function Parts({ list }: { list: Part[] }) {
         <li key={at}>
           <StatusIcon status={part.status} />
           <div>
-            <b>{part.name ?? part.title}</b>
+            <b>
+              <PartIcon part={part} />
+              {part.name}
+            </b>
             <Reasons detail={part.detail} draw={gloss} />
           </div>
           {part.errors ? <em>{t('errors', { n: part.errors })}</em> : null}
@@ -67,7 +78,7 @@ function Parts({ list }: { list: Part[] }) {
 }
 
 function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
-  const { t, num } = useWords()
+  const { t, num, site } = useWords()
   const list = toFix(module, learner)
   const lead = list[0]
   if (!lead) return null
@@ -80,7 +91,10 @@ function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
   return (
     <section>
       <h3>
-        {t('report.fix')}
+        <span className="with-icon">
+          <Icon name="target" />
+          {t('report.fix')}
+        </span>
         <small>{t('winback', { n: lost })}</small>
       </h3>
       <ol className="fixes">
@@ -95,8 +109,11 @@ function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
               }}
             >
               <span>
-                <b>{item.title}</b>
-                <small lang="en">{reasonsOf(mark.detail)[0]}</small>
+                <b>
+                  <Icon name={itemIcon(site, item.key)} />
+                  {item.title}
+                </b>
+                <small>{reasonsOf(mark.detail)[0]}</small>
               </span>
               <Meter share={lostOf(mark) / lostOf(lead.mark)} tone={mark.status} />
               <em>−{num(lostOf(mark))}</em>
@@ -117,7 +134,10 @@ function Marks({ module, learner }: { module: Module; learner: Learner }) {
     return (
       <section key={key} className={`kind ${toneOf(kind.tone)}`}>
         <h3>
-          {kind.title}
+          <span className="with-icon">
+            <Icon name={site.icons.categories[key] ?? 'layers'} />
+            {kind.title}
+          </span>
           <small>
             {t('of', { a: mine.reduce((sum, { mark }) => sum + mark.earned, 0), b: mine.reduce((sum, { mark }) => sum + mark.marks, 0) })}
           </small>
@@ -133,9 +153,13 @@ function Marks({ module, learner }: { module: Module; learner: Learner }) {
                 </b>
                 <Reasons detail={mark.detail} draw={gloss} />
               </div>
-              <em>
-                {num(mark.earned)}/{num(mark.marks)}
-              </em>
+              {isWeighed(mark) ? (
+                <em>
+                  {num(mark.earned)}/{num(mark.marks)}
+                </em>
+              ) : (
+                <small>{statusWord(module, mark.status)}</small>
+              )}
             </li>
           ))}
         </ul>
@@ -159,7 +183,8 @@ function Tests({ module, learner }: { module: Module; learner: Learner }) {
             <p>
               <StatusIcon status={part.status} />
               <b>
-                {part.stack} · {part.path}
+                <PartIcon part={part} />
+                {part.name}
               </b>
               {part.seconds ? <small>{t('seconds', { n: part.seconds })}</small> : null}
             </p>
@@ -191,7 +216,7 @@ function Tests({ module, learner }: { module: Module; learner: Learner }) {
 
 function Checks({ module, learner }: { module: Module; learner: Learner }) {
   const { t, site } = useWords()
-  const quality = Object.entries(learner.quality_parts).map(([name, part]) => ({ name, ...part }))
+  const quality = qualityOf(learner)
   const others = OTHERS.filter(key => statusOf(learner, key) !== 'na')
   return (
     <div className="folds">
@@ -230,7 +255,7 @@ function Checks({ module, learner }: { module: Module; learner: Learner }) {
 }
 
 function One({ module, learner }: { module: Module; learner: Learner }) {
-  const { t, num } = useWords()
+  const { t, num, site } = useWords()
   const { name, code } = nameParts(learner.name)
   return (
     <div key={learner.id} className="report-in">
@@ -249,13 +274,13 @@ function One({ module, learner }: { module: Module; learner: Learner }) {
           </b>
           <span>{t('marks.of', { a: learner.earned, b: learner.total })}</span>
         </p>
-        <Meter share={learner.percent / 100} tone="" />
+        <Meter share={learner.percent / 100} />
         <p>
           <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
             <Icon name={learner.passed ? 's-pass' : 's-fail'} />
             {t(learner.passed ? 'passed' : 'notyet')}
           </span>
-          {learner.band && <span className="chip">{learner.band}</span>}
+          {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
         </p>
         <p className="line">{learner.passed ? t('report.full') : t('needs', { list: learner.needs.join(', ') })}</p>
       </div>
@@ -268,17 +293,17 @@ function One({ module, learner }: { module: Module; learner: Learner }) {
       <Marks module={module} learner={learner} />
       <Checks module={module} learner={learner} />
       <nav className="report-links">
-        <Link href={`https://github.com/${learner.repo}`}>
+        <Link href={homeOf(site.host, learner)}>
           {learner.repo}
           <Icon name="out" />
         </Link>
         {learner.commit && (
-          <Link href={`https://github.com/${learner.repo}/commit/${learner.commit}`}>
+          <Link href={linkTo(site.host, 'commit', learner.repo, learner.commit)}>
             {t('commit')} <code>{learner.commit.slice(0, 7)}</code>
             <Icon name="out" />
           </Link>
         )}
-        <Link href={`/docs/report/${module.key}/${learner.id}`}>
+        <Link href={`/docs/report/${moduleKeyOf(learner.id)}/${learner.id}`}>
           {t('report.file')}
           <Icon name="file" />
         </Link>
@@ -320,6 +345,7 @@ export function Report({ module, list, learner, compare, onOpen, onClose }: Repo
       document.removeEventListener('keydown', keys)
     }
   }, [before, after, onOpen, onClose])
+  useBeside('report', !!learner || !!compare)
   if (!learner && !compare) return null
   return (
     <aside className="report" ref={box} tabIndex={-1} aria-label={t('report')}>
@@ -359,7 +385,9 @@ export function Report({ module, list, learner, compare, onOpen, onClose }: Repo
         </div>
       </div>
       <div className="report-body">
-        {compare ? <Compare module={module} learners={compare} onOpen={onOpen} /> : learner && <One module={module} learner={learner} />}
+        <Safe key={shown} id="report" icon="file" title={learner?.name ?? t('compare')} look="part">
+          {compare ? <Compare module={module} learners={compare} onOpen={onOpen} /> : learner && <One module={module} learner={learner} />}
+        </Safe>
       </div>
     </aside>
   )

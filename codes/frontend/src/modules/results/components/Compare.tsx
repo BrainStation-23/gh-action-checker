@@ -1,21 +1,30 @@
 // Two or more learners side by side.
-import { itemIcon, markOf, statusWord, surname } from '@/lib/results'
+import { isWeighed, itemIcon, markOf, shortName } from '@/lib/results'
 import type { Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
+import { CompareRadar } from '@/modules/results/components/CompareRadar'
+import { cardOf } from '@/modules/results/lib/card'
 import { Avatar } from '@/components/ui/avatar'
+import { callout } from '@/lib/callout'
 import { Icon } from '@/components/ui/icon'
+import { Logos } from '@/components/ui/logos'
 
 export function Compare({ module, learners, onOpen }: { module: Module; learners: Learner[]; onOpen: (id: string) => void }) {
-  const { t, num, site } = useWords()
+  const words = useWords()
+  const { t, num, site } = words
   return (
     <div className="report-in">
-      <h2>{t('compare.title', { n: learners.length })}</h2>
+      <h2>
+        <Icon name="people" />
+        {t('compare.title', { n: learners.length })}
+      </h2>
       <p>{t('compare.text')}</p>
+      <CompareRadar module={module} learners={learners} />
       <div className="scroll" tabIndex={0} role="region" aria-label={t('compare')}>
         <table className="compare">
           <thead>
             <tr>
-              <th scope="col">
+              <th scope="col" className="stays">
                 <span className="sr">{t('item')}</span>
               </th>
               {learners.map(learner => (
@@ -30,7 +39,7 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
                     }}
                   >
                     <Avatar name={learner.name} repo={learner.repo} />
-                    <span>{surname(learner.name)}</span>
+                    <span>{shortName(learner.name, learners)}</span>
                   </button>
                 </th>
               ))}
@@ -39,10 +48,10 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
           <tbody>
             {module.scoring.items.map(item => (
               <tr key={item.key}>
-                <th scope="row">
+                <th scope="row" className="stays">
                   <span className="with-icon">
                     <Icon name={itemIcon(site, item.key)} />
-                    {item.short ?? item.title}
+                    {item.title}
                     <small>/ {num(item.marks)}</small>
                   </span>
                 </th>
@@ -50,21 +59,34 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
                   const mark = markOf(module, learner, item.key)
                   return (
                     <td key={learner.id}>
-                      <span
-                        className={`cell ${mark.status}`}
-                        data-tip={`${learner.name}, ${item.title}: ${statusWord(module, mark.status)}`}
-                      >
-                        {num(mark.earned)}
+                      <span className={`cell ${mark.status}`} {...callout(cardOf(module, item, mark, words, shortName(learner.name, learners)))}>
+                        {isWeighed(mark) ? num(mark.earned) : '-'}
                       </span>
                     </td>
                   )
                 })}
               </tr>
             ))}
+            <tr>
+              <th scope="row" className="stays">
+                <span className="with-icon">
+                  <Icon name="cube" />
+                  {t('tech.title')}
+                </span>
+              </th>
+              {learners.map(learner => (
+                <td key={learner.id}>
+                  <Logos learner={learner} most={5} />
+                </td>
+              ))}
+            </tr>
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row">{t('total')}</th>
+              <th scope="row" className="stays">
+                <Icon name="sigma" />
+                {t('total')}
+              </th>
               {learners.map(learner => (
                 <td key={learner.id}>
                   <b>{num(learner.percent)}%</b>

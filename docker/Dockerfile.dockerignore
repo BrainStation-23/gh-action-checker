@@ -3,8 +3,6 @@
 !codes/backend/
 !codes/frontend/
 !scripts/
-!docs/assets/fonts/
-!docs/assets/stacks/
 !ARCHITECTURE.md
 !README.md
 !SECURITY.md
@@ -13,6 +11,9 @@
 codes/frontend/dist/
 codes/backend/storage/
 codes/backend/tests/
+**/.*_cache/
+**/*.tsbuildinfo
+**/.eslintcache
 **/__pycache__/
 **/*.pyc
 **/.DS_Store
@@ -24,3 +25,11 @@ codes/backend/tests/
 **/*.key
 **/*.p12
 **/*.pfx
+**/*.jks
+**/*.keystore
+**/*.ppk
+**/.npmrc
+**/.pypirc
+**/.netrc
+**/credentials*.json
+**/service-account*.json

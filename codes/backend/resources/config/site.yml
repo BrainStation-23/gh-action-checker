@@ -1,5 +1,11 @@
-# The GitHub repo of this checker, for links to its files.
+# What the pages, the files and the browser's tab call this site. APP_NAME in docker/.env wins over it.
+name: { en: Repo Checker, bn: রিপো চেকার }
+
+# The repo of this checker on the code host (hosts.yml), for links to its files.
 repo: BrainStation-23/gh-action-checker
+
+# The checks whose parts are instructions a learner was given: kept or missed, on the AI pages and reports.
+instructions: [aidlc, architecture]
 
 # How the app draws the live data. The data itself is never here: marks and rules come from config/scoring.yml,
 # modules and learners from modules/, the guide and the paper from config/guide.yml, words from codes/backend/resources/lang/.
@@ -8,9 +14,71 @@ repo: BrainStation-23/gh-action-checker
 icons:
   items: { aidlc: it-aidlc, bmad: it-bmad, lint: it-lint, architecture: it-arch, test: it-test, secrets: it-secrets, vulnerabilities: it-vulns, security: it-vulns, quality: it-quality, docker: it-docker, sonar: it-sonar }
   categories: { must: s-pass, should: s-partial, good: trend }
-
-# Display names of stacks; the others show their key with a capital letter.
-stacks: { node: Node.js, dotnet: .NET, php: PHP, ios: iOS, react-native: React Native, static: HTML and CSS }
+  # What a technology does, and what a word of glossary.yml is about.
+  kinds: { framework: code, library: layers, data: database, science: sigma, delivery: rocket, tests: it-test, quality: passed, assistant: spark, method: it-aidlc, git: commit, ci: play, ai: chip, marks: medal }
+  # Languages of the code. One that has a line of its own in tech.yml needs none here.
+  languages: { TypeScript: b-ts, JavaScript: b-js, CoffeeScript: b-js, C#: /logos/dotnet.svg, Razor: /logos/dotnet.svg, MSBuild: /logos/dotnet.svg, Visual Basic: /logos/dotnet.svg, XAML: /logos/dotnet.svg, Blade: /logos/laravel.svg, Objective-C: /logos/mono/ios.svg, HTML: b-html, CSS: b-css, SCSS: /logos/sass.svg, SQL: f-data, PLpgSQL: f-data, TSQL: f-data, PLSQL: f-data, Shell: b-bash, Batchfile: terminal, Markdown: b-md, YAML: b-yaml, JSON: b-json, Dockerfile: it-docker, Makefile: b-make, Git: b-git, Word: file, PowerPoint: papers, PDF: print, Text: txt, LaTeX: sigma, PlantUML: diagram, Mermaid: diagram, draw.io: diagram, XML: code, TOML: setting, INI: setting, Properties: setting, HCL: /logos/terraform.svg, Jupyter Notebook: /logos/jupyter.svg, Gherkin: /logos/cucumber.svg, Protocol Buffers: swap }
+  # What started a run.
+  events: { push: commit, pull_request: pull, workflow_dispatch: play, schedule: clock, dynamic: setting, release: tag }
+  # One part of a check, by the first words here that its name holds. A name that starts with / is a picture.
+  parts:
+    - [makefile, b-make]
+    - [docker, it-docker]
+    - [playwright, /logos/playwright.svg]
+    - [cypress, /logos/mono/cypress.svg]
+    - [sonar, it-sonar]
+    - [gitleaks, it-secrets]
+    - [trivy, b-trivy]
+    - [semgrep, bug]
+    - [codeql-python, /logos/python.svg]
+    - [codeql-csharp, /logos/dotnet.svg]
+    - [codeql, b-js]
+    - [complexity, diagram]
+    - [duplication, copies]
+    - [architecture document, it-arch]
+    - [parts match, passed]
+    - [api docs, b-openapi]
+    - [api_, b-openapi]
+    - [bmad, it-bmad]
+    - [aidlc-docs, folder]
+    - [ai-dlc, it-aidlc]
+    - [state file, flag]
+    - [requirements, rule]
+    - [questions, question]
+    - [design sections, list]
+    - [design, design]
+    - [stories, story]
+    - [diagrams, diagram]
+    - [construction, layers]
+    - [audit, audit]
+    - [readme, b-md]
+    - [ignore, ignore]
+    - [markdown, b-md]
+    - [yaml, b-yaml]
+    - [json, b-json]
+    - [html, b-html]
+    - [css, b-css]
+    - [bash, b-bash]
+    - [eslint, b-eslint]
+    - [typescript, b-ts]
+    - [javascript, b-js]
+    - [csharp, /logos/dotnet.svg]
+    - [powershell, terminal]
+    - [git_, b-git]
+    - [python, /logos/python.svg]
+    - [dotnet, /logos/dotnet.svg]
+    - [node, /logos/node.svg]
+    - [static, /logos/static.svg]
+    - [react-native, /logos/react-native.svg]
+    - [react, /logos/react.svg]
+    - [angular, /logos/angular.svg]
+    - [vue, /logos/vue.svg]
+    - [php, /logos/php.svg]
+    - [java, /logos/java.svg]
+    - [kotlin, /logos/kotlin.svg]
+    - [flutter, /logos/flutter.svg]
+    - [runs, play]
+    - [layers, layers]
 
 # Where the "How marks are spread" chart starts a new column, in percent.
 spread: [0, 50, 70, 85, 95]
@@ -18,10 +86,14 @@ spread: [0, 50, 70, 85, 95]
 # The path of one run: stops of config/site/how-it-works.json, in order. A nested list runs at the same time.
 # checks: the check results each job produces, so the diagram can show the marks it decides.
 flow:
-  stages: [[learner], [trigger], [plan], [scan, test, quality, sonar], [scoreboard], [results]]
+  stages: [[learner], [trigger], [plan], [scan, test, quality, sonar], [scoreboard], [results], [site]]
   optional: [sonar]
-  icons: { learner: people, trigger: play, plan: list, scan: shield, test: it-test, quality: it-quality, sonar: it-sonar, scoreboard: medal, results: folder }
+  after: { sonar: test }
+  icons: { learner: people, trigger: play, plan: list, scan: shield, test: it-test, quality: it-quality, sonar: it-sonar, scoreboard: medal, results: folder, site: board }
   checks: { scan: [aidlc, lint, security, docker], test: [test, architecture], quality: [quality], sonar: [sonar] }
+
+# Icon of each fact beside a stop, by its label in config/site/how-it-works.json. Anything not listed gets a tag.
+facts: { Files: files, Learn more: book, Runs: play, Inputs: sliders, Workflow: b-actions, Time limit: timer, Partial when: s-partial, Setting: setting, Secret: f-lock, Safety: shield, Script: code, Scripts: code, The only job that writes: commit }
 
 # The learner page.
 learner:

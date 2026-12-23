@@ -1,41 +1,178 @@
-"""What the environment may change, read once. A wrong value falls back to the default."""
+"""What the environment may change, read once. A wrong value falls back to the default, and the log names it."""
 
 from __future__ import annotations
 
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from enum import StrEnum
 from pathlib import Path
-from typing import Self
+from typing import Final, Self
+
+from app.enums import CacheStore, LogChannel, LogForm, LogLevel
+from app.support.codehost import CodeHost
 
 BACKEND = Path(__file__).resolve().parent.parent
 ROOT = BACKEND.parent.parent
+DIST = ROOT / "codes" / "frontend" / "dist"
+"""The built pages."""
 RESOURCES = BACKEND / "resources"
+STORAGE = BACKEND / "storage"
+CHOSEN: Final[Mapping[str, type[StrEnum]]] = {"LOG_LEVEL": LogLevel, "LOG_FORM": LogForm, "LOG_CHANNEL": LogChannel, "CACHE_STORE": CacheStore}
 
 
 def _number(env: Mapping[str, str], name: str, default: int, least: int = 1) -> int:
     text = env.get(name, "")
-    return max(least, int(text)) if text.isdigit() else default
+    return max(least, int(text)) if text.isdecimal() else default
+
+
+def _names(env: Mapping[str, str], name: str) -> tuple[str, ...]:
+    return tuple(filter(None, (part.strip().lower() for part in env.get(name, "").split(","))))
+
+
+def _choices(env: Mapping[str, str], name: str, default: tuple[int, ...]) -> tuple[int, ...]:
+    asked = tuple(max(5, int(part)) for part in _names(env, name) if part.isdecimal())
+    return asked or default
+
+
+def _one_of[Choice: StrEnum](env: Mapping[str, str], name: str, default: Choice) -> Choice:
+    asked = env.get(name, "").strip().lower()
+    return next((one for one in type(default) if one == asked), default)
+
+
+def _some_of[Choice: StrEnum](env: Mapping[str, str], name: str, default: Choice) -> tuple[Choice, ...]:
+    """Several with a comma between, each once."""
+    asked = _names(env, name)
+    return tuple(one for one in type(default) if one in asked) or (default,)
+
+
+def _on(env: Mapping[str, str], name: str) -> bool:
+    return env.get(name, "on").strip().lower() not in {"off", "0", "false", "no"}
+
+
+def misread(env: Mapping[str, str] = os.environ) -> list[str]:
+    """The settings that ask for something that is not among their choices."""
+    return [name for name, choices in CHOSEN.items() if not set(_names(env, name)) <= set(choices)]
 
 
 @dataclass(frozen=True, slots=True)
 class Settings:
     host: str
     port: int
+    #: the names this site is reached by besides this machine's own, behind a proxy
+    allowed_hosts: tuple[str, ...]
+    #: the page that lists the API
+    api_docs: bool
+
+    log_level: LogLevel
+    log_form: LogForm
+    #: an answer that takes longer is written to the log as slow
+    log_slow_ms: int
+    #: every line goes out by each of them
+    log_channels: tuple[LogChannel, ...]
+    log_file: Path
+    #: how many days the older files of the log stay
+    log_days: int
+    #: host:port, or the path of a socket; empty: this machine
+    log_syslog: str
+
     sync: bool
+    #: how long one step of Sync may take
+    sync_seconds: int
+    #: 0: only when someone presses the button
+    sync_minutes: int
+
+    #: seconds before someone may ask again for the newest of every repo
+    refresh_seconds: int
+
     activity: bool
     activity_dir: Path
     activity_minutes: int
+    #: how much of the repos' looked-up code and history stays in memory
+    repo_cache_bytes: int
     git_seconds: int
+    git_retries: int
+
+    #: where the search index and the code host's answers are kept
+    cache_store: CacheStore
+    #: the folder of a store that keeps files
+    cache_dir: Path
+    #: may hold a password; empty: this machine
+    redis_url: str
+    #: with less room left the disk counts as full
+    disk_free_bytes: int
+
+    #: what the pages, the files and the browser's tab call this site; empty: the name in site.yml
+    app_name: str
+    code_host: CodeHost
+    #: ask the host for runs, pull requests and issues
+    code_host_read: bool
+    code_host_token: str
+    code_host_minutes: int
+    code_host_seconds: int
+    code_host_retries: int
+    #: seconds before the second try; each later one waits twice as long
+    code_host_wait: int
+    #: questions of the hourly limit left for the readers' own browsers
+    code_host_keep: int
+    #: seconds between two looks at a run that is going on; at least 60 without a token
+    code_host_live: int
+    #: how much of the runs' jobs and logs stays in memory
+    run_cache_bytes: int
+    #: how many of the newest runs, pull requests and issues are read
+    code_host_most: int
+
+    #: how the pages ask this app
+    page_check_seconds: int
+    #: the choices of the page's own timer, in seconds; the first is where it starts
+    page_check_choices: tuple[int, ...]
+    page_seconds: int
+    page_retries: int
 
     @classmethod
     def read(cls, env: Mapping[str, str] = os.environ) -> Self:
+        host = CodeHost.read(env.get("CODE_HOST", "").strip().lower())
+        copies = Path(env.get("ACTIVITY_DIR") or STORAGE / "activity")
         return cls(
             host=env.get("HOST", "127.0.0.1"),
             port=_number(env, "PORT", 8770),
-            sync=env.get("SYNC", "on") != "off",
-            activity=env.get("ACTIVITY", "on") != "off",
-            activity_dir=Path(env.get("ACTIVITY_DIR") or BACKEND / "storage" / "activity"),
+            allowed_hosts=_names(env, "ALLOWED_HOSTS"),
+            api_docs=_on(env, "API_DOCS"),
+            log_level=_one_of(env, "LOG_LEVEL", LogLevel.INFO),
+            log_form=_one_of(env, "LOG_FORM", LogForm.TEXT),
+            log_slow_ms=_number(env, "LOG_SLOW_MS", 1000),
+            log_channels=_some_of(env, "LOG_CHANNEL", LogChannel.STDERR),
+            log_file=Path(env.get("LOG_FILE") or STORAGE / "logs" / "site.log"),
+            log_days=_number(env, "LOG_DAYS", 7),
+            log_syslog=env.get("LOG_SYSLOG", "").strip(),
+            sync=_on(env, "SYNC"),
+            sync_seconds=_number(env, "SYNC_SECONDS", 300, least=30),
+            sync_minutes=_number(env, "SYNC_MINUTES", 0, least=0),
+            refresh_seconds=_number(env, "REFRESH_SECONDS", 60, least=10),
+            activity=_on(env, "ACTIVITY"),
+            activity_dir=copies,
             activity_minutes=_number(env, "ACTIVITY_MINUTES", 30, least=5),
+            repo_cache_bytes=_number(env, "REPO_CACHE_MB", 12) * 1_000_000,
             git_seconds=_number(env, "GIT_SECONDS", 120, least=10),
+            git_retries=_number(env, "GIT_RETRIES", 1, least=0),
+            cache_store=_one_of(env, "CACHE_STORE", CacheStore.FILE),
+            cache_dir=Path(env.get("CACHE_DIR") or copies),
+            redis_url=env.get("REDIS_URL", "").strip(),
+            disk_free_bytes=_number(env, "DISK_FREE_MB", 200, least=0) * 1_000_000,
+            app_name=env.get("APP_NAME", "").strip(),
+            code_host=host,
+            code_host_read=_on(env, "CODE_HOST_READ") and bool(host.api),
+            code_host_token=env.get("CODE_HOST_TOKEN", "").strip(),
+            code_host_minutes=_number(env, "CODE_HOST_MINUTES", 360, least=15),
+            code_host_seconds=_number(env, "CODE_HOST_SECONDS", 15, least=2),
+            code_host_retries=_number(env, "CODE_HOST_RETRIES", 2, least=0),
+            code_host_wait=_number(env, "CODE_HOST_WAIT", 2, least=0),
+            code_host_keep=_number(env, "CODE_HOST_KEEP", 15, least=0),
+            code_host_live=_number(env, "CODE_HOST_LIVE_SECONDS", 15, least=5),
+            run_cache_bytes=_number(env, "RUN_CACHE_MB", 6) * 1_000_000,
+            code_host_most=min(100, _number(env, "CODE_HOST_MOST", 100, least=10)),
+            page_check_seconds=_number(env, "PAGE_CHECK_SECONDS", 30, least=5),
+            page_check_choices=_choices(env, "PAGE_CHECK_CHOICES", (30, 60, 300, 900)),
+            page_seconds=_number(env, "PAGE_SECONDS", 30, least=5),
+            page_retries=_number(env, "PAGE_RETRIES", 2, least=0),
         )

@@ -1,40 +1,51 @@
 /* The question paper: the maker stays beside the sheet it makes. */
-.page-head .seg { margin-bottom: 16px; }
 .which { margin-bottom: 10px; color: var(--ink-2); }
 .paper-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
-.maker { position: sticky; top: calc(var(--bar) + 8px); padding: 24px 26px 26px; }
-.paper-grid aside h2 { font-size: 1.15rem; margin-bottom: 14px; }
-.paper-grid aside h3 { margin-top: 26px; }
-.paper-grid fieldset { padding: 0; border: 0; }
-.paper-grid legend { padding: 0 0 6px; color: var(--ink-2); font-size: 0.93rem; }
-fieldset label { display: flex; align-items: baseline; gap: 10px; padding-block: 7px; }
-fieldset input { width: 16px; height: 16px; translate: 0 2px; }
-.until { display: grid; gap: 6px; margin-block: 14px; color: var(--ink-2); font-size: 0.93rem; }
-.until input { color: var(--ink); }
-.downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.maker { position: sticky; top: calc(var(--bar) + 8px); max-height: calc(100dvh - var(--bar) - 24px); padding: 26px; overflow: visible; }
+.maker h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: var(--text-5); letter-spacing: var(--track-title); }
+.maker > * + :is(h3, .until) { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+.maker :is(h3, legend) { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; color: var(--ink); font-size: var(--text-3); font-weight: var(--weight-title); }
+.maker :is(h2, h3, legend) .i { margin: 0; color: var(--ink-3); }
+.maker fieldset { min-width: 0; padding: 0; border: 0; }
+.maker legend { padding: 0 10px; }
+.until .select > .btn { width: 100%; min-height: 44px; justify-content: flex-start; }
+.until .select .caret { margin-left: auto; }
+.until .menu-box { --align: end; }
+.until .note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-top: 8px; padding-left: 4px; }
+.until .note .btn { color: var(--accent); }
+.downloads { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.downloads .btn { min-height: 44px; }
+.maker .note + .downloads { margin-top: 12px; }
+.maker .downloads + .note { margin-top: 14px; }
 .sheet { min-width: 0; padding: 36px 44px; }
 .sheet > * + * { margin-top: 44px; padding-top: 40px; border-top: 1px solid var(--line); }
-.sheet :is(section, article) { max-width: 78ch; }
-.sheet h2 { font-size: 1.6rem; }
-.sheet h3 { margin-block: 26px 8px; font-size: 1.07rem; }
+.sheet h2 { font-size: var(--text-6); letter-spacing: var(--track-title); }
+.sheet h3 { margin-block: 26px 8px; font-size: var(--text-4); letter-spacing: var(--track-text); }
 .sheet p + p { margin-top: 10px; }
-.sheet .meta { color: var(--ink-3); font-size: 0.93rem; }
+.sheet .meta { color: var(--ink-3); font-size: var(--text-3); }
 .sheet .who { margin-top: 6px; color: var(--ink-2); }
-.sheet .task { margin-top: 24px; padding: 18px 22px; border-radius: 16px; background: var(--accent-soft); }
-.sheet .task h3 { margin-top: 0; }
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 26px 44px; margin-top: 22px; }
+.parts h3 { margin-top: 0; }
+.parts .wide { grid-column: 1 / -1; }
+.beside { display: grid; align-content: start; gap: 22px; }
+.sheet .task { padding: 18px 22px; border-radius: var(--round-row); background: var(--accent-soft); }
 .sheet article > .btn { margin-top: 22px; }
-.lines { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-left: 22px; list-style: disc; }
+.lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px 44px; padding-left: 22px; list-style: disc; }
+.lines .wide { grid-column: 1 / -1; }
 ol.lines { list-style: decimal; }
 .lines li::marker { color: var(--ink-3); }
-.lines small { display: block; margin-top: 2px; color: var(--ink-3); font-size: 0.92rem; }
-.lines pre { overflow-x: auto; margin-top: 8px; padding: 12px 14px; border-radius: 8px; background: var(--sunk); }
-.lines pre code { overflow-wrap: normal; }
-.grid { min-width: 100%; margin-top: 8px; font-size: 0.93rem; }
+.lines small { display: block; margin-top: 2px; color: var(--ink-3); font-size: var(--text-3); }
+.lines pre { overflow-x: auto; margin-top: 8px; padding: 12px 14px; border-radius: var(--round-small); background: var(--sunk); }
+.lines pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.grid { min-width: 100%; margin-top: 8px; font-size: var(--text-3); }
 .grid :is(th, td) { padding: 7px 16px 7px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.grid th { color: var(--ink-3); font-weight: 550; }
-.sheet dl { display: grid; gap: 12px; margin-top: 14px; }
-.sheet dl > div { display: grid; grid-template-columns: 170px 1fr; gap: 2px 20px; }
-.sheet dt { font-weight: 600; }
+.grid th { color: var(--ink-3); font-weight: var(--weight-label); }
+.grid code { overflow-wrap: break-word; }
+.sheet dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px 44px; margin-top: 14px; }
+.sheet dl > div { display: grid; grid-template-columns: 116px 1fr; gap: 2px 18px; }
+.sheet dt { font-weight: var(--weight-title); }
 .sheet dd { color: var(--ink-2); }
-@media (max-width: 900px) { .paper-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .maker { position: static; order: -1; } .sheet { padding: 22px 16px; } .sheet dl > div { grid-template-columns: 1fr; } }
+/* on a low screen the maker is taller than the page: it goes along, so its last buttons can be reached */
+@media (min-width: 901px) and (max-height: 900px) { .maker { position: relative; top: 0; max-height: none; } }
+@media (max-width: 900px) { .paper-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .maker { position: relative; top: 0; z-index: 2; order: -1; max-height: none; padding: 20px 18px; } .sheet { padding: 22px 16px; } .sheet dl > div { grid-template-columns: 1fr; } }
 @media print { .paper-grid { display: block; } .paper-grid aside { display: none; } .sheet { padding: 0; border: 0; } }

@@ -1,0 +1,309 @@
+// Where the page sits: a step for every level above it. The arrow before a step opens the places beside it, and pages
+// that follow one another have the one before and the one after at the end of the row.
+import { Suspense, use } from 'react'
+import { helpOf, isHere, tabsOf, type Place } from '@/app/routes'
+import { pageOf, StepsShape } from '@/components/shapes/bar'
+import type { Face } from '@/components/ui/avatar'
+import { Icon } from '@/components/ui/icon'
+import { Catch } from '@/components/ui/safe'
+import { Select, type Option } from '@/components/ui/select'
+import { Turn, turnTo } from '@/components/ui/turn'
+import { ask, askDoc, useRound } from '@/lib/api'
+import type { Doc, Growth, Module } from '@/lib/dto'
+import { REPORT_ICON, RUN_ICON } from '@/lib/enums'
+import { DIGEST_NAME } from '@/lib/enums.generated'
+import { reportsOf } from '@/lib/reports'
+import { moduleOf } from '@/lib/module'
+import { nameParts } from '@/lib/results'
+import { Link, useRoute, withQuery, type Route } from '@/lib/router'
+import { documentIcon, moduleIcon } from '@/lib/signs'
+import { titleOf } from '@/lib/title'
+import { CHECKER, newestRuns } from '@/lib/runs'
+import { useWords, type Words } from '@/lib/words'
+import { learnerOf } from '@/modules/growth/lib/place'
+import { DIGEST_ICON, digestLink } from '@/modules/reports/lib/digest'
+import { other } from '@/modules/reports/lib/query'
+import { itemsOf, type RunItem } from '@/modules/runs/lib/list'
+
+interface Step {
+  key: string
+  label: string
+  icon: string
+  /** none: a group with no page of its own */
+  href?: string
+  face?: Face
+  /** the places beside it, itself among them */
+  beside?: readonly Option[]
+  /** its neighbours follow one another */
+  turns?: boolean
+}
+
+/** So many runs a step names beside its own. */
+const MOST_RUNS = 60
+
+const placeOption =
+  ({ t }: Words) =>
+  ({ href, icon }: Place): Option => ({ value: href, label: t(`nav.${icon}`), icon })
+
+/** The step of a page that has a tab of its own, with the other tabs beside it. */
+function tabStep(words: Words, path: string): Step[] {
+  const beside = tabsOf(words.site)
+    .filter(place => place.href !== '/')
+    .map(placeOption(words))
+  const here = beside.find(place => isHere(place.value, path))
+  return here ? [{ key: here.value, label: here.label, icon: here.icon ?? 'file', href: here.value, beside }] : []
+}
+
+function learnerSteps({ path, query }: Route, modules: readonly Module[]): Step[] {
+  const id = path.split('/')[2]
+  const module = modules.find(one => one.learners.some(learner => learner.id === id))
+  const learner = module?.learners.find(one => one.id === id)
+  if (!module || !learner) return []
+  const linkTo = (to: string) => withQuery(`/learner/${to}`, new URLSearchParams(), { tab: query.get('tab') })
+  const moduleLink = (key: string) => `/results?module=${key}`
+  const { name } = nameParts(learner.name)
+  return [
+    {
+      key: module.key,
+      label: module.title,
+      icon: moduleIcon(module.key),
+      href: moduleLink(module.key),
+      beside: modules.map(one => ({
+        value: moduleLink(one.key),
+        label: one.title,
+        icon: moduleIcon(one.key),
+        count: one.learners.length,
+      })),
+    },
+    {
+      key: 'learner',
+      label: name,
+      icon: 'user',
+      href: linkTo(learner.id),
+      turns: true,
+      beside: module.learners.map(one => ({ value: linkTo(one.id), label: one.name, face: { name: one.name, repo: one.repo } })),
+    },
+  ]
+}
+
+/** The module and the learner whose repo is on screen. */
+function growthSteps({ query }: Route, modules: readonly Module[], growth: Growth): Step[] {
+  const module = moduleOf(modules, query)
+  const learner = module && learnerOf(module, query, growth)
+  if (!learner) return []
+  const linkTo = (changes: Record<string, string>) => withQuery('/growth', new URLSearchParams(), { ...changes, sort: query.get('sort') })
+  const people = module.learners.map(one => ({
+    value: linkTo({ module: module.key, learner: one.id }),
+    label: one.name,
+    face: { name: one.name, repo: one.repo },
+  }))
+  return [
+    {
+      key: module.key,
+      label: module.title,
+      icon: moduleIcon(module.key),
+      href: linkTo({ module: module.key }),
+      beside: modules.map(one => ({
+        value: linkTo({ module: one.key }),
+        label: one.title,
+        icon: moduleIcon(one.key),
+        count: one.learners.length,
+      })),
+    },
+    {
+      key: 'learner',
+      label: nameParts(learner.name).name,
+      icon: 'user',
+      href: linkTo({ module: module.key, learner: learner.id }),
+      turns: true,
+      beside: people,
+    },
+  ]
+}
+
+function reportSteps({ t, site }: Words, { path, query }: Route): Step[] {
+  const drawn = DIGEST_NAME.map(name => ({
+    value: digestLink(name),
+    label: t(`dig.${name}`),
+    icon: DIGEST_ICON[name],
+    group: t('dig.drawn'),
+    name,
+  }))
+  const tables = reportsOf(site).map(name => ({
+    value: other(name, query),
+    label: t(`rep.${name}`),
+    icon: REPORT_ICON[name],
+    group: t('dig.tables'),
+    name,
+  }))
+  const beside = [...drawn, ...tables]
+  const wanted = path.split('/')[2]
+  const here = beside.find(one => one.name === wanted) ?? tables[0]
+  return here ? [{ key: 'report', label: here.label, icon: here.icon, href: here.value, beside, turns: true }] : []
+}
+
+/** One run, with the newest others beside it under their days. */
+function runSteps({ t, digits, day }: Words, { path }: Route, items: readonly RunItem[]): Step[] {
+  const beside = items.slice(0, MOST_RUNS).map(({ id, run }) => ({
+    value: `/runs/${id}/${run.id}`,
+    label: `${run.name} #${digits(run.number)}`,
+    icon: RUN_ICON[run.result],
+    group: day(run.at, 'medium'),
+  }))
+  const here = beside.find(one => one.value === path)
+  if (!here) return [{ key: 'run', label: t('run.this'), icon: 'play' }]
+  return [{ key: 'run', label: here.label, icon: here.icon, href: here.value, beside, turns: true }]
+}
+
+/** A document of the menu goes by its name there, any other one by its own title. */
+function docSteps({ t, has, site }: Words, { query }: Route, key: string, doc: Doc | null): Step[] {
+  const linkTo = (to: string) => withQuery(`/docs/${to}`, new URLSearchParams(), { from: query.get('from') })
+  if (!doc) return []
+  const beside = site.footer.map(one => ({ value: linkTo(one), label: t(`doc.${one}`), icon: documentIcon(one) }))
+  const label = has(`doc.${key}`) ? t(`doc.${key}`) : titleOf(doc.text, key)
+  return [{ key: 'doc', label, icon: documentIcon(key), href: linkTo(key), beside, turns: true }]
+}
+
+function helpSteps(words: Words, { path }: Route): Step[] {
+  const help = { key: 'help', label: words.t('nav.help'), icon: 'help' }
+  const beside = helpOf(words.site).map(placeOption(words))
+  const here = beside.find(place => isHere(place.value, path))
+  return here ? [help, { key: 'page', label: here.label, icon: here.icon ?? 'file', href: here.value, beside }] : [help]
+}
+
+/** The steps to the page; none on the first page, nor where the address leads nowhere. */
+function useSteps(words: Words, route: Route): Step[] {
+  const [, name = '', id = ''] = route.path.split('/')
+  const isRun = name === 'runs' && Boolean(id)
+  const isGrowth = name === 'growth' && words.site.activity
+  const modules = name === 'learner' || isRun || isGrowth ? use(ask('results', words.lang)).modules : []
+  const growth = isGrowth ? use(ask('growth', words.lang)) : null
+  const news = isRun ? use(ask('host', words.lang)) : null
+  const doc = name === 'docs' ? use(askDoc(id, words.lang)) : null
+  const home = { key: '/', label: words.t('nav.home'), icon: 'home', href: '/' }
+  if (!name) return []
+  if (name === 'docs') return [home, ...helpSteps(words, route), ...docSteps(words, route, id, doc)]
+  const tab = tabStep(words, route.path)
+  if (!tab.length) return isHelp(words, route.path) ? [home, ...helpSteps(words, route)] : []
+  if (name === 'learner') return [home, ...tab, ...learnerSteps(route, modules)]
+  if (growth) return [home, ...tab, ...growthSteps(route, modules, growth)]
+  if (news)
+    return [
+      home,
+      ...tab,
+      ...runSteps(
+        words,
+        route,
+        itemsOf(
+          news,
+          modules.flatMap(module => module.learners),
+          words.site.repo,
+          newestRuns(CHECKER),
+        ),
+      ),
+    ]
+  return name === 'reports' ? [home, ...tab, ...reportSteps(words, route)] : [home, ...tab]
+}
+const isHelp = ({ site }: Words, path: string) => helpOf(site).some(place => isHere(place.href, path))
+
+function Here({ step }: { step: Step }) {
+  const { t } = useWords()
+  if (!step.beside || step.beside.length < 2 || !step.href)
+    return (
+      <span className="trail-here" aria-current="page">
+        <Icon name={step.icon} />
+        <span>{step.label}</span>
+      </span>
+    )
+  const { beside: places, href: here } = step
+  return (
+    <Select
+      look="here"
+      label={t('trail.change', { name: step.label })}
+      text={step.label}
+      icon={step.icon}
+      options={[...places]}
+      value={[here]}
+      testid="trail-here"
+      onPick={([next]) => {
+        turnTo(next, { places, here })
+      }}
+    />
+  )
+}
+
+/** The arrow before a step above the page: a button when there are other places to go to. */
+function Arrow({ step, last }: { step: Step; last: boolean }) {
+  const { t } = useWords()
+  if (last || !step.beside || step.beside.length < 2) return <Icon name="next" className="trail-gap" />
+  return (
+    <Select
+      look="arrow"
+      label={t('trail.beside', { name: step.label })}
+      icon="next"
+      options={[...step.beside]}
+      value={[step.href ?? '']}
+      testid={`trail-beside-${step.key.replaceAll('/', '')}`}
+      onPick={([next]) => {
+        turnTo(next, { places: step.beside ?? [], here: step.href ?? '' })
+      }}
+    />
+  )
+}
+
+function Row({ steps }: { steps: readonly Step[] }) {
+  const words = useWords()
+  const last = steps.at(-1)
+  if (!last) return null
+  return (
+    <div className="trail-row wrap">
+      <nav className="trail" aria-label={words.t('trail')}>
+        <ol>
+          {steps.map((step, at) => (
+            <li key={step.key}>
+              {at > 0 && <Arrow step={step} last={step === last} />}
+              {step === last && <Here step={step} />}
+              {step !== last && step.href && (
+                <Link href={step.href} data-testid={`trail-${step.icon}`}>
+                  <Icon name={step.icon} />
+                  <span>{step.label}</span>
+                </Link>
+              )}
+              {step !== last && !step.href && (
+                <span className="trail-group">
+                  <Icon name={step.icon} />
+                  <span>{step.label}</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      {last.turns && last.beside && <Turn places={last.beside} here={last.href ?? ''} testid="trail-turn" />}
+    </div>
+  )
+}
+
+function Steps() {
+  return <Row steps={useSteps(useWords(), useRoute())} />
+}
+/** The way to the page without what its data would add. */
+function PlainSteps() {
+  const words = useWords()
+  const route = useRoute()
+  const tab = tabStep(words, route.path)
+  const home = { key: '/', label: words.t('nav.home'), icon: 'home', href: '/' }
+  return <Row steps={[home, ...(tab.length ? tab : helpSteps(words, route))]} />
+}
+
+export function Trail() {
+  const round = useRound()
+  const { path } = useRoute()
+  return (
+    <Suspense fallback={<StepsShape page={pageOf(location.pathname)} />}>
+      <Catch name="trail" on={`${path} ${round}`} show={() => <PlainSteps />}>
+        <Steps />
+      </Catch>
+    </Suspense>
+  )
+}

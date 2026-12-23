@@ -1,0 +1,40 @@
+# What the pages say about AI beyond the tools of ai-tools.yml: models, a guess at the tokens, and documents that name
+# things the repo does not have. Git holds no bill and no chat, so every number here is a count or a labelled guess.
+
+# Who makes a model, and how its name is written in files. `label` is what the pages show.
+# {family}, {version} come from the pattern's groups; `sep` joins the numbers of a version.
+makers:
+  anthropic:
+    name: Anthropic
+    icon: tool-claude
+    label: '{family} {version}'
+    patterns:
+      - '\b(?:claude[- ])?(?P<family>opus|sonnet|haiku|fable)[- ](?P<major>\d)(?:[-.](?P<minor>\d))?(?![\d])'
+      - '\bclaude-(?P<major>3)(?:-(?P<minor>\d))?-(?P<family>opus|sonnet|haiku)\b'
+  openai:
+    name: OpenAI
+    icon: tool-codex
+    label: '{family}-{version}'
+    patterns: ['\b(?P<family>gpt)-(?P<major>\d+(?:\.\d+)?(?:o|-codex|-mini|-turbo)?)\b']
+  google:
+    name: Google
+    icon: tool-gemini
+    label: '{family} {version}'
+    patterns: ['\b(?P<family>gemini)[- ](?P<major>\d(?:\.\d)?(?:[- ](?:pro|flash|ultra))?)\b']
+
+# Files where a tool is told which model to run. A name found anywhere else is only a mention.
+setup: '(^|/)(\.claude/(settings[\w.]*\.json|agents/|commands/)|\.codex/config\.toml|\.cursor/|\.gemini/settings\.json|opencode\.json|\.aider\.conf\.yml|\.github/(agents|chatmodes|prompts)/)'
+# Templates that came with a method name models too; they say nothing about this repo.
+templates: '(^|/)(_bmad|\.aidlc|node_modules|vendor)/'
+
+# The guess at tokens. least: what was written (documents, and lines of commits an assistant signed).
+# most: the same, and what a turn usually sends along: every question carries the files and the talk so far.
+tokens: { charsPerToken: 4, charsPerLine: 38, perQuestion: 30000, perHelper: 60000 }
+
+# Documents that say what the repo holds, and what in them can be looked up.
+claims:
+  files: '(^|/)(README|CLAUDE|AGENTS|GEMINI|CONTRIBUTING|ARCHITECTURE)[\w.-]*\.md$|(^|/)docs/.*\.md$'
+  skip: '(^|/)(_bmad|\.aidlc|\.claude|\.agents|\.cursor|node_modules|vendor|_bmad-output|aidlc-docs)/'
+  # A path that is made by running the project, or that only an example names.
+  made: '(^|/)(node_modules|dist|build|bin|obj|out|coverage|\.next|\.venv|venv|target|test-results|playwright-report|__pycache__)(/|$)|(^|/)\.env|^(path|your|my|foo|example)[\w-]*/|^(app|usr|etc|var|tmp|opt|home|root|data)/'
+  most: 60

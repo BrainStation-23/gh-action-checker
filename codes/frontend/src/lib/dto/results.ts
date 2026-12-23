@@ -1,0 +1,136 @@
+import type { Tool } from '@/lib/dto/activity'
+import type { Status, Tone } from '@/lib/enums.generated'
+
+export interface Part {
+  /** the name the rules know it by, when the page calls it something else */
+  key?: string
+  name?: string
+  status: Status
+  detail?: string
+  /** the files it names are not in the repo */
+  absent?: boolean
+  errors?: number
+  stack?: string
+  path?: string
+  passed?: number | null
+  failed?: number | null
+  skipped?: number | null
+  coverage?: number | null
+  seconds?: number | null
+  command?: string
+}
+export interface Check {
+  status: Status
+  detail: string
+  items: Part[]
+}
+export interface Mark {
+  key: string
+  status: Status
+  share: number
+  earned: number
+  marks: number
+  detail: string
+  absent?: boolean
+}
+/** One technology in a repo and the first files that show it. */
+export interface Built {
+  key: string
+  count: number
+  files: string[]
+}
+/** What a repo is worked on with: the keys of its tools, its models and languages by name. */
+export type Uses = Record<'assistant' | 'method' | 'model' | 'language', string[]>
+export interface TechAnswer {
+  learners: Record<string, Built[]>
+  tools: Tool[]
+  uses: Record<string, Uses>
+}
+/** Up to when commits count. `later` is how many were made after it, once their repo has been read. */
+export interface Lock {
+  at: string
+  passed: boolean
+  later?: number
+}
+export interface Learner {
+  id: string
+  name: string
+  project: string
+  level: string
+  track: string
+  stacks: { stack: string; path: string }[]
+  repo: string
+  commit: string
+  branch: string
+  /** the folder the project lives in; empty: the whole repo */
+  folder: string
+  passed: boolean
+  needs: string[]
+  should: string[]
+  earned: number
+  total: number
+  percent: number
+  band: string
+  marks: Mark[]
+  checks: Record<string, Check>
+  quality_parts: Record<string, Part>
+  /** their own date, or the module's */
+  lock?: Lock
+  /** put beside the saved results by lib/tech.ts */
+  built?: Built[]
+  uses?: Uses
+}
+export interface Item {
+  key: string
+  title: string
+  short?: string
+  check: string
+  category: string
+  marks: number
+  only?: string[]
+  except?: string[]
+}
+export interface Category {
+  title: string
+  required?: boolean
+  tone?: Tone
+  note?: string
+}
+export interface Band {
+  min: number
+  title: string
+  tone?: Tone
+}
+export interface Rules {
+  statuses: Record<Status, { title: string }>
+  categories: Record<string, Category>
+  partial: 'ratio' | 'half' | 'none'
+  items: Item[]
+  bands: Band[]
+}
+export interface Module {
+  key: string
+  title: string
+  week: string
+  active: boolean
+  projects: Record<string, string>
+  levels: Record<string, string>
+  scoring: Rules
+  updated: string
+  run: string
+  lock?: Lock
+  learners: Learner[]
+  /** put beside the saved results by lib/tech.ts */
+  tools?: Tool[]
+}
+/** People handed in for it, and no run has checked it yet. */
+export interface Waiting {
+  key: string
+  title: string
+  week: string
+  people: number
+}
+export interface Results {
+  modules: Module[]
+  waiting: Waiting[]
+}

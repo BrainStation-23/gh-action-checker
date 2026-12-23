@@ -1,0 +1,95 @@
+# What each stop of a run does, part by part, in the order the work is done. A stop has what comes in (`gets`), who does
+# the work (`who`) and what goes out (`gives`). A part has the tool (`by`), what it is called with (`run`), what it looks
+# at (`reads`) and the scored items of config/scoring.yml it decides (`items`). A name in braces is a setting of
+# config/settings.conf; `limits` hands such settings to the words. Bangla for every text is in resources/lang/bn.text.json.
+
+# One setting as an example of the four layers it can be given in. What stands in config/settings.conf is read from there.
+layers: { setting: COMPLEXITY_MAX, says: { repo: 18, module: 12, learner: 20 } }
+
+stops:
+  learner:
+    gets: The brief
+    who: [people, The learner]
+    gives: New commits
+    parts:
+      - { name: Joins the module, text: "One entry holds the name, the repo and its stacks.", by: submissions.yml, icon: b-yaml, reads: [name, repo, stacks] }
+      - { name: Pushes the work, text: The repo is public. The checker only reads it., by: git, icon: b-git, run: git push }
+  trigger:
+    gets: A reason to start
+    who: ["{ci-icon}", "{ci}"]
+    gives: One run
+    parts:
+      - { name: Every day, text: "On a schedule, without anyone asking.", by: schedule, icon: clock, run: "cron: {CRON}" }
+      - { name: A rule or a module changed, text: A push to main that touches either of them., by: push, icon: commit, reads: ["modules/**", "config/**"] }
+      - { name: By hand, text: "For one module, one person, or everyone again.", by: workflow_dispatch, icon: play, reads: [module, only, force] }
+  plan:
+    gets: Everyone's repo
+    who: ["{ci-icon}", "{ci}"]
+    gives: Who needs a check
+    parts:
+      - { name: Reads the list, text: "Every active module, its people and their settings.", by: matrix.py, icon: list, run: python3 scripts/matrix.py }
+      - { name: Asks for the newest commit, text: One short question to each repo. Nothing is cloned., by: git, icon: b-git, run: git ls-remote REPO HEAD }
+      - { name: Leaves out what did not change, text: "Same commit, same rules: the saved result stays and no job starts.", by: state.py, icon: repeat, reads: [commit, settings, rules, scripts] }
+  scan:
+    gets: The repo and its history
+    who: ["{ci-icon}", "{ci}"]
+    parts:
+      - { name: Clones the repo, text: "With every old commit, so an old secret shows too.", by: git, icon: b-git, run: git clone REPO work }
+      - { name: Picks the commit, text: "The newest, or the last one up to the lock date.", by: git, icon: calendar, run: git rev-list -1 --before=LOCK HEAD }
+      - { name: Plans and documents, text: "The AI-DLC record, the design, its diagrams and the README are there and filled in.", by: aidlc_check.py, icon: it-aidlc, run: python3 scripts/checks.py aidlc, reads: [aidlc-docs/, README.md, .gitignore, .dockerignore, openapi.yaml], items: [aidlc, bmad] }
+      - { name: Simple functions, text: "At most {allowed} functions may go over a complexity of {max}.", by: Lizard, icon: diagram, run: "lizard -C {COMPLEXITY_MAX} .", items: [quality], limits: { max: COMPLEXITY_MAX, allowed: COMPLEXITY_ALLOWED_WARNINGS } }
+      - { name: No copied code, text: "At most {max}% of the lines may be copies.", by: jscpd, icon: copies, run: jscpd --reporters json ., items: [quality], limits: { max: DUPLICATION_MAX_PERCENT } }
+      - { name: No secrets, text: No key or password in any commit., by: Gitleaks, icon: it-secrets, run: "{GITLEAKS_IMAGE} detect --source /repo", items: [secrets] }
+      - { name: Safe packages, text: No package or setting with a known hole that has a fix., by: Trivy, icon: b-trivy, run: "{TRIVY_IMAGE} fs --severity {TRIVY_SEVERITY}", items: [vulnerabilities] }
+      - { name: No risky code, text: No pattern that is known to be unsafe., by: Semgrep, icon: bug, run: "{SEMGREP_IMAGE} scan --config {SEMGREP_CONFIG}", items: [vulnerabilities] }
+      - { name: Lint, text: One linter for each language. None may report an error., by: MegaLinter, icon: it-lint, run: "megalinter {MEGALINTER_VERSION}", items: [lint] }
+      - { name: Docker builds, text: "The compose file or the Dockerfile is valid and builds. Without one, it does not count.", by: Docker, icon: it-docker, run: docker compose build, reads: [compose.yaml, Dockerfile], items: [docker] }
+  test:
+    gets: The repo at that commit
+    who: ["{ci-icon}", "{ci}"]
+    parts:
+      - { name: Installs the packages, text: From a cache that belongs to this person alone., by: npm · pip · dotnet · composer, icon: box, reads: [lock files] }
+      - { name: Unit tests, text: "Every part runs its own tests, and all of them pass.", by: The test tool of each stack, icon: it-test, logos: [/logos/jest.svg, /logos/pytest.svg, /logos/dotnet.svg, /logos/php.svg, /logos/flutter.svg], run: make test  ·  or the stack's own command, items: [test] }
+      - { name: Matches the design, text: "The design names and draws every part, and each one is where it says.", by: architecture_check.py, icon: it-arch, reads: [aidlc-docs/, the folder of each part], items: [architecture] }
+      - { name: Keeps its layers apart, text: "Backend code shows at least {min} layers: entry points, logic, data.", by: architecture_check.py, icon: layers, limits: { min: ARCHITECTURE_LAYERS_MIN }, items: [architecture] }
+      - { name: The app starts, text: "It answers within {seconds} seconds. A web or mobile part builds.", by: Docker, icon: rocket, run: docker compose up, reads: [/, /health, /docs], limits: { seconds: RUN_WAIT_SECONDS }, items: [architecture] }
+  quality:
+    gets: The repo at that commit
+    who: ["{ci-icon}", "{ci}"]
+    parts:
+      - { name: One job for each language, text: The languages come from the stacks., by: CodeQL, icon: b-ts, logos: [/logos/typescript.svg, /logos/python.svg, /logos/dotnet.svg, /logos/java.svg], run: codeql database create }
+      - { name: Follows the data, text: "From where it comes in to where it is used, to find holes and bugs.", by: CodeQL, icon: it-quality, run: "codeql database analyze --suite {CODEQL_SUITE}" }
+      - { name: Code quality, text: "Passes with {max} errors or fewer, together with complexity and copies.", by: CodeQL, icon: gauge, limits: { max: QUALITY_MAX_ERRORS }, items: [quality] }
+  sonar:
+    gets: The code and its coverage
+    who: [it-sonar, SonarCloud]
+    parts:
+      - { name: Reads the code, text: "With the coverage of the unit tests. The code itself is not run.", by: sonar-scanner, icon: it-sonar, run: "{SONAR_SCANNER_IMAGE}" }
+      - { name: Quality gate, text: SonarCloud's own gate says pass or fail., by: SonarCloud, icon: gauge, reads: [bugs, holes, coverage, copies], items: [sonar] }
+  scoreboard:
+    gets: Every job's result
+    who: ["{ci-icon}", "{ci}"]
+    gives: Marks and reports
+    parts:
+      - { name: Collects the results, text: Whoever was not checked again keeps the saved one., by: scoreboard.py, icon: b-json, run: python3 scripts/scoreboard.py }
+      - { name: Adds up the marks, text: "Every must-pass item has to pass in full. The rest earns extra.", by: scoring.py, icon: sigma, reads: [config/scoring.yml], tally: true }
+      - { name: Writes it back, text: The only job that may write. No learner code runs in it., by: git, icon: commit, run: git push }
+  results:
+    gets: Marks and reports
+    who: [b-git, git]
+    gives: Files anyone can read
+    parts:
+      - { name: The scoreboard, text: One row for each person., by: SCOREBOARD.md, icon: table }
+      - { name: A report for each person, text: "Every test, linter, tool and document, with what to fix.", by: "modules/KEY/reports/ID.md", icon: report }
+      - { name: The saved result, text: The next run starts from it., by: "modules/KEY/results/ID.json", icon: b-json }
+  site:
+    title: This site
+    gets: "Files, git and {host}"
+    who: [mark, "{app}"]
+    gives: Pages and reports
+    parts:
+      - { name: Shows the results, text: "Reads the files again as soon as one changes.", by: This site, icon: results, href: /results, reads: ["modules/*/site.json", "modules/*/reports/*.md"] }
+      - { name: Git history, text: "Every commit: who, when and how much.", by: git, icon: b-git, href: /activity, run: "git log --branches --numstat -M" }
+      - { name: Growth, text: "Lines, tests and documents after every commit. They change no marks.", by: git, icon: trend, href: /growth, run: "git log --reverse --numstat" }
+      - { name: Signs of AI, text: "In messages, authors, files and the repo's own log. They change no marks.", by: git, icon: chip, href: /activity, run: "git grep -I -i -E  ·  git ls-tree -r -l", reads: [Co-Authored-By, aidlc-docs/audit.md, CLAUDE.md, .cursor/] }
+      - { name: Live runs, text: "Jobs, steps and logs while they happen.", by: "{host} API", icon: "{ci-icon}", href: /runs, run: GET /repos/REPO/actions/runs }

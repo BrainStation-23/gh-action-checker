@@ -1,0 +1,52 @@
+/* Search over everything: one pane of glass, lit from above, with a highlight that travels. */
+.finder { width: min(640px, 100vw - 32px); max-width: none; max-height: none; margin: 11vh auto auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible; }
+.finder.glass { border-radius: 26px; }
+.finder.glass::before { background: linear-gradient(180deg, color-mix(in oklab, var(--panel) 80%, transparent), color-mix(in oklab, var(--panel) 68%, transparent)); }
+.finder-in { display: flex; flex-direction: column; max-height: min(74vh, 620px); border-radius: inherit; overflow: hidden; }
+.finder-field { display: flex; align-items: center; gap: 13px; flex: none; min-height: 62px; padding: 0 18px 0 22px; border-bottom: 1px solid var(--line); }
+.finder-field > .i { width: 21px; height: 21px; color: var(--ink-3); }
+.finder-field input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; text-overflow: ellipsis; font-size: var(--text-5); letter-spacing: var(--track-title); appearance: none; -webkit-appearance: none; }
+.finder-field input::placeholder { color: var(--ink-3); opacity: 1; }
+.finder-field button { display: grid; place-items: center; min-width: 40px; min-height: 40px; border-radius: var(--round-row); }
+.finder kbd { background: color-mix(in oklab, var(--ink) 6%, transparent); border: 0; padding: 1px 7px; border-radius: var(--round-small); font: var(--text-1)/var(--lead-text) var(--sans); }
+.finder-list { position: relative; flex: 1; min-height: 0; padding: 4px 10px 10px; overflow-y: auto; overscroll-behavior: contain; scroll-padding: 34px 0 10px; }
+.finder-list [role="group"] > p { padding: 12px 12px 5px; color: var(--ink-3); font-size: var(--text-2); font-weight: var(--weight-label); }
+.finder-list [role="option"] { position: relative; z-index: 1; display: flex; align-items: center; gap: 13px; width: 100%; min-height: 50px; padding: 7px 12px; border-radius: calc(26px - 10px); color: var(--ink); text-align: left; text-decoration: none; transition: scale 100ms ease-out; }
+.finder-list [role="option"]:active { scale: 0.985; }
+.finder-list .well { width: 34px; height: 34px; border-radius: var(--round-part); font-size: var(--text-4); background: color-mix(in oklab, var(--ink) 7%, transparent); transition: background-color 150ms, color 150ms; }
+.finder-list [aria-selected="true"] .well { background: var(--peach); color: var(--on-peach); }
+.found { flex: 1; min-width: 0; line-height: var(--lead-row); }
+.found b { display: block; overflow: hidden; font-weight: var(--weight-label); text-overflow: ellipsis; white-space: nowrap; }
+.found small { display: block; overflow: hidden; color: var(--ink-2); font-size: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+[data-group="terms"][aria-selected="true"] small { white-space: normal; text-wrap: pretty; }
+.found mark { background: none; color: var(--accent); }
+.finder-list [role="option"] kbd { opacity: 0; }
+.finder-list [aria-selected="true"] kbd { opacity: 1; }
+.reached { position: absolute; top: 0; left: 10px; right: 10px; height: var(--h, 0); translate: 0 var(--y, 0); border-radius: calc(26px - 10px); background: color-mix(in oklab, var(--ink) 8%, transparent); transition: translate 220ms var(--spring), height 220ms var(--spring); }
+.finder-list[data-still="true"] .reached { transition: none; }
+.finder-none { padding: 46px 24px 52px; color: var(--ink-2); text-align: center; overflow-wrap: anywhere; }
+.finder-scopes { flex: none; gap: 2px; margin: 10px 14px 0; background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.finder-scopes button { min-height: 32px; padding-inline: 11px; font-size: var(--text-2); }
+.finder-scopes small { color: var(--ink-3); font-size: var(--text-1); font-variant-numeric: tabular-nums; }
+.finder-list [role="group"] > p { display: flex; align-items: center; justify-content: space-between; }
+.finder-list [role="group"] > p button { min-height: 24px; padding: 0 8px; border-radius: 99px; color: var(--accent); font-weight: var(--weight-label); }
+.finder-list [role="group"] > p button:hover { background: color-mix(in oklab, var(--accent) 12%, transparent); }
+.finder-list [role="option"] > em { color: var(--ink-2); font-style: normal; font-weight: var(--weight-label); }
+.finder-foot { display: flex; flex: none; gap: 20px; padding: 10px 22px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: var(--text-2); }
+.finder-foot span { display: inline-flex; align-items: center; gap: 5px; }
+.finder::backdrop { background: rgb(236 238 243 / 0.42); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+[data-theme="dark"] .finder::backdrop { background: rgb(10 11 15 / 0.5); }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .finder.finder::backdrop { background: rgb(12 14 20 / 0.6); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* It takes shape under the bar and goes back the way it came. A browser without @starting-style shows it at once. */
+.finder { transform-origin: 50% -60px; opacity: 0; scale: 0.96; translate: 0 -10px; transition: opacity 130ms ease-in, scale 130ms ease-in, translate 130ms ease-in, overlay 130ms allow-discrete, display 130ms allow-discrete; }
+.finder[open] { opacity: 1; scale: 1; translate: 0 0; transition: opacity 180ms ease-out, scale 320ms var(--spring), translate 320ms var(--spring), overlay 320ms allow-discrete, display 320ms allow-discrete; }
+@starting-style { .finder[open] { opacity: 0; scale: 0.94; translate: 0 -16px; } .finder[open]::backdrop { opacity: 0; } }
+.finder::backdrop { opacity: 0; transition: opacity 160ms, overlay 160ms allow-discrete, display 160ms allow-discrete; }
+.finder[open]::backdrop { opacity: 1; }
+@media (max-width: 640px) {
+  .finder { width: calc(100vw - 20px); margin-top: 10px; }
+  .finder-in { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  .finder-foot, .finder-list [role="option"] kbd { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .finder.finder { scale: 1; translate: none; transition: opacity 120ms, overlay 120ms allow-discrete, display 120ms allow-discrete !important; } }

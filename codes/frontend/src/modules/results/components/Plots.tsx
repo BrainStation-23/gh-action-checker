@@ -1,38 +1,45 @@
 // The charts that place learners on a scale or a shape.
-import { average, bandsOf, markOf, meanOf, toneOf } from '@/lib/results'
+import { callout } from '@/lib/callout'
+import { average, bandsOf, bandTone, markOf, meanOf, nameParts, toneOf, weighed } from '@/lib/results'
 import type { Learner } from '@/lib/dto'
 import { useWidth } from '@/lib/width'
 import { useWords } from '@/lib/words'
 import { Avatar } from '@/components/ui/avatar'
+import { Rolling } from '@/components/ui/rolling'
+import { guarded } from '@/components/ui/safe'
 import type { ChartProps } from '@/modules/results/components/ChartPart'
 import { Panel } from '@/components/charts/panel'
+import { Radar } from '@/components/charts/Radar'
 
-const DOT = 36
+/** What a face takes with its name under it, and alone: with more learners than this the callout has the names. */
+const [NAMED, DOT] = [110, 40]
+const MOST_NAMES = 24
 
 /* Each dot takes the lowest row where it does not touch a dot already placed. */
-function rowsOf(learners: Learner[], width: number): Map<string, number> {
+function rowsOf(learners: Learner[], width: number, room: number): Map<string, number> {
   const taken: number[][] = []
   const rows = new Map<string, number>()
   for (const learner of [...learners].sort((one, two) => one.percent - two.percent)) {
     const x = (learner.percent / 100) * width
     let row = 0
-    while (taken[row]?.some(other => Math.abs(other - x) < DOT + 4)) row += 1
-    ;(taken[row] ??= []).push(x)
+    while (taken[row]?.some(other => Math.abs(other - x) < room)) row += 1
+    taken[row] = [...(taken[row] ?? []), x]
     rows.set(learner.id, row)
   }
   return rows
 }
 
-export function Strip({ module, open, onOpen }: ChartProps) {
+function StripCard({ module, open, onOpen }: ChartProps) {
   const { t, num, digits } = useWords()
   const [field, width] = useWidth<HTMLDivElement>()
   const { learners } = module
-  const rows = rowsOf(learners, Math.max(200, width))
+  const named = learners.length <= MOST_NAMES
+  const rows = rowsOf(learners, Math.max(200, width), named ? NAMED : DOT)
   const bands = bandsOf(module).reverse()
   const mean = meanOf(learners)
   return (
     <Panel id="standing" icon="trend" wide title={t('chart.strip')} note={t('chart.strip.text')}>
-      <div className="strip" ref={field} style={{ '--rows': Math.max(0, ...rows.values()) + 1 }}>
+      <div className="stands" ref={field} data-named={named} style={{ '--rows': Math.max(0, ...rows.values()) + 1 }}>
         {bands.map((band, at) => (
           <span
             key={band.title}
@@ -44,7 +51,9 @@ export function Strip({ module, open, onOpen }: ChartProps) {
         ))}
         {learners.length > 0 && (
           <span className="mean" style={{ left: `${mean}%` }}>
-            <small>{t('average.n', { n: mean })}</small>
+            <small>
+              <Rolling text={t('average.n', { n: mean })} />
+            </small>
           </span>
         )}
         {learners.map(learner => {
@@ -55,7 +64,13 @@ export function Strip({ module, open, onOpen }: ChartProps) {
               type="button"
               className={learner.passed ? 'yes' : ''}
               aria-current={open === learner.id || undefined}
-              data-tip={says}
+              {...callout({
+                title: nameParts(learner.name).name,
+                value: `${num(learner.percent)}%`,
+                note: learner.band,
+                tone: bandTone(module, learner.band),
+                share: learner.percent / 100,
+              })}
               aria-label={says}
               data-testid="results-strip-dot"
               style={{ left: `${learner.percent}%`, '--row': rows.get(learner.id) }}
@@ -64,6 +79,7 @@ export function Strip({ module, open, onOpen }: ChartProps) {
               }}
             >
               <Avatar name={learner.name} repo={learner.repo} />
+              {named && <small>{nameParts(learner.name).name}</small>}
             </button>
           )
         })}
@@ -76,67 +92,28 @@ export function Strip({ module, open, onOpen }: ChartProps) {
     </Panel>
   )
 }
+export const Strip = guarded({ id: 'standing', icon: 'trend', title: 'chart.strip', wide: true }, StripCard)
 
-const RADIUS = 104
-
-function point(at: number, count: number, value: number): [number, number] {
-  const angle = (Math.PI * 2 * at) / count - Math.PI / 2
-  return [Math.cos(angle) * RADIUS * value, Math.sin(angle) * RADIUS * value]
-}
-
-const shapeOf = (values: number[]) =>
-  values
-    .map((value, at) =>
-      point(at, values.length, value)
-        .map(part => part.toFixed(1))
-        .join(','),
-    )
-    .join(' ')
-
-export function Shape({ module, open }: ChartProps) {
+function ShapeCard({ module, open }: ChartProps) {
   const { t, num } = useWords()
   const { items } = module.scoring
   if (items.length < 3) return null
   const learner = module.learners.find(one => one.id === open)
   const group = items.map(item =>
-    average(
-      module.learners.map(one => markOf(module, one, item.key)).filter(mark => mark.status !== 'na'),
-      mark => mark.share,
-    ),
+    average(weighed(module.learners.map(one => markOf(module, one, item.key))), mark => mark.share),
   )
+  const text = (share: number) => `${num(share * 100)}%`
   const mine = learner && items.map(item => markOf(module, learner, item.key).share)
+  const all = { key: 'group', label: t('chart.mean'), hue: 'var(--blue)', quiet: !!mine, shares: group, text }
+  const one = mine && { key: 'picked', label: nameParts(learner.name).name, hue: 'var(--chart-1)', shares: mine, text }
   return (
     <Panel icon="map" title={t('chart.shape')} note={learner ? t('chart.shape.with', { name: learner.name }) : t('chart.shape.text')}>
-      <svg
-        className="radar"
-        viewBox="-190 -140 380 280"
-        role="img"
-        aria-label={items.map((item, at) => `${item.title} ${num((group[at] ?? 0) * 100)}%`).join(', ')}
-      >
-        {[0.25, 0.5, 0.75, 1].map(level => (
-          <polygon key={level} className="web" points={shapeOf(items.map(() => level))} />
-        ))}
-        <polygon className={mine ? 'group quiet' : 'group'} points={shapeOf(group)} />
-        {mine && <polygon className="mine" points={shapeOf(mine)} />}
-        {items.map((item, at) => {
-          const [x, y] = point(at, items.length, 1.13)
-          const [dotX, dotY] = point(at, items.length, (mine ?? group)[at] ?? 0)
-          return (
-            <g key={item.key}>
-              <text x={x} y={y} dominantBaseline="middle" textAnchor={Math.abs(x) < 8 ? 'middle' : x > 0 ? 'start' : 'end'}>
-                {item.short ?? item.title}
-              </text>
-              <circle
-                className={mine ? 'mine' : 'group'}
-                cx={dotX}
-                cy={dotY}
-                r="4"
-                data-tip={`${item.title}: ${num(((mine ?? group)[at] ?? 0) * 100)}%`}
-              />
-            </g>
-          )
-        })}
-      </svg>
+      <Radar
+        label={items.map((item, at) => `${item.title} ${text(group[at] ?? 0)}`).join(', ')}
+        axes={items.map(item => ({ key: item.key, label: item.title, says: item.title }))}
+        series={one ? [all, one] : [all]}
+      />
     </Panel>
   )
 }
+export const Shape = guarded({ id: 'shape', icon: 'map', title: 'chart.shape' }, ShapeCard)

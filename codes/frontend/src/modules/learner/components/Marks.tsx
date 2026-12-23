@@ -5,14 +5,15 @@ import { Link } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 import { Button } from '@/components/ui/button'
-import { Icon, StatusIcon } from '@/components/ui/icon'
+import { Icon, PartIcon, StatusIcon } from '@/components/ui/icon'
 import { Reasons } from '@/components/ui/reasons'
 import { Segments } from '@/components/ui/segments'
 import { Gloss } from '@/components/ui/tip'
+import { Everyone } from '@/modules/learner/components/Everyone'
+import { ItemList } from '@/modules/learner/components/ItemList'
 
 const PATHS =
   /`[^`]+`|(?:[\w.@-]+\/)+[\w.@-]*[\w@-]|\b[\w-]+\.(?:md|ya?ml|json|toml|lock|cs|ts|tsx|js|jsx|py|java|kt|go|php|css|scss|html|sql|sh|xml|csproj|sln)\b/g
-const ABSENT = /missing|does not cover|not found|no heading/i
 interface Tools {
   fixed: ReadonlySet<string>
   onTry: (id: string) => void
@@ -53,7 +54,6 @@ function Point({ item, part, tools, scoring }: { item: Item; part: Worth; tools:
   const lost = isLost(part)
   /* With the counts read, the detail and the command only repeat the numbers below. */
   const counted = typeof part.passed === 'number'
-  const absent = ABSENT.test(part.detail ?? '')
   const numbers = [
     ['test.passed', part.passed],
     ['test.failed', part.failed],
@@ -63,8 +63,13 @@ function Point({ item, part, tools, scoring }: { item: Item; part: Worth; tools:
     <li>
       <StatusIcon status={part.status} />
       <div>
-        <b>{part.name}</b>
-        {!counted && <Reasons detail={part.detail} draw={text => (absent ? <Gloss>{text}</Gloss> : withFiles(text, tools.codeLink))} />}
+        <b className="part-name">
+          <PartIcon part={part} />
+          {part.name}
+        </b>
+        {!counted && (
+          <Reasons detail={part.detail} draw={text => (part.absent ? <Gloss>{text}</Gloss> : withFiles(text, tools.codeLink))} />
+        )}
         {counted && (
           <p className="nums">
             {numbers.map(
@@ -114,7 +119,7 @@ function Point({ item, part, tools, scoring }: { item: Item; part: Worth; tools:
 
 type Show = 'lost' | 'won' | 'all'
 function ItemPanel({ module, learner, item, tools }: { module: Module; learner: Learner; item: Item; tools: Tools }) {
-  const { t, num, digits } = useWords()
+  const { t, num, digits, site } = useWords()
   const [show, setShow] = useState<Show>('lost')
   const { mark, even, passed, parts, seen } = partsOf(module, learner, item)
   const kind = categoryOf(module, item.category)
@@ -122,6 +127,7 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
   const won = parts.filter(part => !isLost(part))
   const views = { lost, won, all: [...lost, ...won] }
   const mean = average(module.learners, one => markOf(module, one, item.key).earned)
+  const shareOf = (marks: number) => (mark.marks ? marks / mark.marks : 0)
   const count = parts.filter(part => part.worth > 0).length
   const each = digits(twoPlaces(mark.marks / Math.max(1, count)))
   const says = !even
@@ -135,10 +141,13 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
   return (
     <section className={`item ${toneOf(kind.tone)}`} aria-label={item.title}>
       <header>
+        <span className="item-sign" aria-hidden="true">
+          <Icon name={itemIcon(site, item.key)} />
+        </span>
         <div>
           <h2>{item.title}</h2>
           <p>
-            {kind.title}. {kind.note}
+            {kind.title} · {kind.note}
           </p>
         </div>
         <p className="of">
@@ -146,8 +155,8 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
         </p>
       </header>
       <div className="scale" aria-hidden="true">
-        <i className={mark.status} style={{ '--v': mark.marks ? mark.earned / mark.marks : 0 }} />
-        <u style={{ left: `${mark.marks ? (mean / mark.marks) * 100 : 0}%` }} />
+        <i className={mark.status} style={{ '--v': shareOf(mark.earned) }} />
+        <u style={{ '--at': shareOf(mean) }} />
       </div>
       <p className="says">{says}</p>
       <p className="note">{t('item.average', { mean, b: mark.marks })}</p>
@@ -158,16 +167,19 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
           value={show}
           onPick={setShow}
           options={[
-            { value: 'lost', label: `${t('lost')} ${digits(lost.length)}` },
-            { value: 'won', label: `${t('earned')} ${digits(won.length)}` },
-            { value: 'all', label: t('show.all') },
+            { value: 'lost', label: `${t('lost')} ${digits(lost.length)}`, icon: 's-fail' },
+            { value: 'won', label: `${t('earned')} ${digits(won.length)}`, icon: 's-pass' },
+            { value: 'all', label: t('show.all'), icon: 'all' },
           ]}
         />
       )}
       <ol className="points">{(views[show].length ? views[show] : views.all).map(point)}</ol>
       {seen.length > 0 && (
         <details>
-          <summary>{t('item.seen', { n: seen.length })}</summary>
+          <summary>
+            <Icon name="eye" />
+            {t('item.seen', { n: seen.length })}
+          </summary>
           <ul className="points">{seen.map(point)}</ul>
         </details>
       )}
@@ -175,54 +187,26 @@ function ItemPanel({ module, learner, item, tools }: { module: Module; learner: 
   )
 }
 
-export function Marks({
-  module,
-  learner,
-  item,
-  all,
-  itemLink,
-  ...tools
-}: { module: Module; learner: Learner; item: string; all: boolean; itemLink: (key: string) => string } & Tools) {
-  const { t, num, site } = useWords()
-  const { items, categories } = module.scoring
+interface MarksProps extends Tools {
+  module: Module
+  learner: Learner
+  item: string
+  all: boolean
+  itemLink: (key: string) => string
+  /** the same item of another learner */
+  personLink: (learner: string) => string
+}
+export function Marks({ module, learner, item, all, itemLink, personLink, ...tools }: MarksProps) {
+  const shown = module.scoring.items.filter(one => all || one.key === item)
+  const [only] = shown
   return (
     <div className="marks-grid">
-      <nav aria-label={t('items')}>
-        {Object.entries(categories).map(([key, kind]) => {
-          const mine = items.filter(one => one.category === key)
-          return (
-            mine.length > 0 && (
-              <div key={key}>
-                <h3 className={toneOf(kind.tone)}>{kind.title}</h3>
-                {mine.map(one => {
-                  const mark = markOf(module, learner, one.key)
-                  return (
-                    <Link
-                      key={one.key}
-                      href={itemLink(one.key)}
-                      aria-current={!all && one.key === item ? 'true' : undefined}
-                      data-testid={`learner-item-${one.key}`}
-                    >
-                      <Icon name={itemIcon(site, one.key)} />
-                      <span>{one.title}</span>
-                      <em className={mark.status}>
-                        {num(mark.earned)}
-                        <small>/{num(mark.marks)}</small>
-                      </em>
-                    </Link>
-                  )
-                })}
-              </div>
-            )
-          )
-        })}
-      </nav>
+      <ItemList module={module} learner={learner} here={all ? '' : item} itemLink={itemLink} />
       <div className="items">
-        {items
-          .filter(one => all || one.key === item)
-          .map(one => (
-            <ItemPanel key={one.key} module={module} learner={learner} item={one} tools={tools} />
-          ))}
+        {shown.map(one => (
+          <ItemPanel key={one.key} module={module} learner={learner} item={one} tools={tools} />
+        ))}
+        {only && shown.length === 1 && <Everyone module={module} learner={learner} item={only} linkTo={personLink} />}
       </div>
     </div>
   )

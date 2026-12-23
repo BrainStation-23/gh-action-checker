@@ -1,6 +1,7 @@
 // The words of the page in the chosen language (codes/backend/resources/lang/<lang>.json) with numbers and dates written its way.
 import { createContext, use, useMemo, type ReactNode } from 'react'
 import { ask, useRound, type Lang } from '@/lib/api'
+import { today } from '@/lib/calendar'
 import type { Site } from '@/lib/dto'
 
 type Values = Record<string, string | number>
@@ -9,6 +10,8 @@ export interface Words {
   setLang: (lang: Lang) => void
   /** A text by its key. "one|many" picks by `n`; numbers in the values are written in the language's digits. */
   t: (key: string, values?: Values) => string
+  /** a text that came from the server, with its values */
+  say: (text: string, values?: Values) => string
   has: (key: string) => boolean
   num: (value: number) => string
   /** A count in full (92,622) and cut short (92.6K). */
@@ -16,16 +19,26 @@ export interface Words {
   short: (value: number) => string
   /** A plain date (2026-03-02), with no time zone to move it. */
   date: (day: string, style: 'short' | 'full') => string
+  /** a length of time in its largest whole unit */
+  span: (seconds: number) => string
+  /** `2026-12` in words */
+  month: (month: string) => string
   digits: (text: string | number) => string
   when: (stamp: string) => string
+  /** A moment by the clock of whoever wrote it, not the reader's. */
+  clock: (stamp: string) => string
   day: (stamp: string, style: 'long' | 'medium') => string
   ago: (stamp: string) => string
+  /** How many days from today a day is, in words. */
+  away: (day: string) => string
   list: (items: string[]) => string
   site: Site
 }
 
 const Context = createContext<Words | null>(null)
 const LOCALE: Record<Lang, string> = { en: 'en-GB', bn: 'bn-BD' }
+/** A time of day, 00 to 23 in both languages: Bangla would write an English AM or PM behind it. */
+const HOURS = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 31_536_000],
   ['month', 2_592_000],
@@ -35,61 +48,98 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ]
 
+/** A page of an older build can ask for a word that was renamed: its last part reads better than the key. */
+const spoken = (key: string) => {
+  const last = key.slice(key.lastIndexOf('.') + 1)
+  return last.charAt(0).toUpperCase() + last.slice(1)
+}
+/* A number or a date that damaged data leaves without sense is a dash, never "NaN" or "Invalid Date". */
+const NONE = '–'
+const DAY_MS = 86_400_000
+const ifNumber = (write: (value: number) => string) => (value: number) => (Number.isFinite(value) ? write(value) : NONE)
+const utcOf = (stamp: string | null) => `${stamp?.slice(0, 16) ?? ''}Z`
+function ifMoment(stamp: string | null, write: (moment: Date) => string): string {
+  const moment = new Date(stamp ?? '')
+  return Number.isNaN(moment.getTime()) ? NONE : write(moment)
+}
 // toFixed rounds the stored float the way the Python scorer does, so 55.15 reads 55.1 in both.
 const tenth = (value: number) => String(Number(value.toFixed(1)))
 
-export function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLang: (lang: Lang) => void): Words {
+function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLang: (lang: Lang) => void): Words {
   const locale = LOCALE[lang]
   const numerals = [...new Intl.NumberFormat(locale, { useGrouping: false }).format(1234567890)]
   const figures = Object.fromEntries('1234567890'.split('').map((digit, at) => [digit, numerals[at] ?? digit]))
   const digits = (text: string | number) => String(text).replace(/\d/g, digit => figures[digit] ?? digit)
-  const num = (value: number) => digits(tenth(value))
+  const num = ifNumber(value => digits(tenth(value)))
   const list = new Intl.ListFormat(locale, { type: 'conjunction' })
   const near = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
-  const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 })
-  const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 })
+  const whole = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
+  const [second, minute] = (['second', 'minute'] as const).map(
+    unit => new Intl.NumberFormat(locale, { style: 'unit', unit, unitDisplay: 'long' }),
+  ) as [Intl.NumberFormat, Intl.NumberFormat]
+  /* Bangla has no short form people know: 34,400 is "৩৪.৪ হাজার", never "৩৪.৪ হা". */
+  const compact = new Intl.NumberFormat(locale, {
+    notation: 'compact',
+    compactDisplay: lang === 'bn' ? 'long' : 'short',
+    maximumFractionDigits: 1,
+  })
+  /* a number stays on the line of the word it counts */
+  const say = (text: string, values: Values = {}) =>
+    text.replace(/\{(\w+)\}( ?)/g, (whole, name: string, space: string) => {
+      const value = values[name]
+      if (value === undefined) return whole
+      return typeof value === 'number' ? num(value) + (space && '\u00a0') : value + space
+    })
   return {
-    full: value => whole.format(value),
-    short: value => compact.format(value),
+    full: ifNumber(value => whole.format(value)),
+    short: ifNumber(value => compact.format(value)),
+    span: ifNumber(seconds => (seconds < 60 ? second.format(seconds) : minute.format(Math.round(seconds / 60)))),
+    month: month =>
+      ifMoment(`${month}-01T00:00:00Z`, first => first.toLocaleDateString(locale, { timeZone: 'UTC', month: 'long', year: 'numeric' })),
     date: (day, style) =>
-      new Date(`${day}T00:00:00Z`).toLocaleDateString(
-        locale,
-        style === 'short'
-          ? { timeZone: 'UTC', day: 'numeric', month: 'short' }
-          : { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+      ifMoment(`${day}T00:00:00Z`, date =>
+        date.toLocaleDateString(
+          locale,
+          style === 'short'
+            ? { timeZone: 'UTC', day: 'numeric', month: 'short' }
+            : { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+        ),
       ),
     lang,
     setLang,
     digits,
     num,
     site,
+    say,
     has: key => key in texts,
     t(key, values = {}) {
-      const [one = key, many = one] = (texts[key] ?? key).split('|')
+      const [one = key, many = one] = (texts[key] ?? spoken(key)).split('|')
       const text = values.n === 1 ? one : many
-      return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
-        const value = values[name]
-        if (value === undefined) return whole
-        return typeof value === 'number' ? num(value) : value
-      })
+      return say(text, values)
     },
-    when(stamp) {
-      const date = new Date(stamp)
-      if (Number.isNaN(date.getTime())) return ''
-      return date.toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-    },
-    day: (stamp, style) =>
-      new Date(stamp).toLocaleDateString(
-        locale,
-        style === 'long'
-          ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
-          : { day: 'numeric', month: 'short', year: 'numeric' },
+    when: stamp =>
+      ifMoment(stamp, moment => moment.toLocaleString(locale, { day: 'numeric', month: 'short', ...HOURS })),
+    clock: stamp =>
+      ifMoment(utcOf(stamp), moment =>
+        moment.toLocaleString(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', ...HOURS }),
       ),
-    ago(stamp) {
-      const seconds = (new Date(stamp).getTime() - Date.now()) / 1000
-      const [unit, size] = UNITS.find(([, length]) => Math.abs(seconds) >= length) ?? ['minute', 60]
-      return near.format(Math.round(seconds / size), unit)
-    },
+    day: (stamp, style) =>
+      ifMoment(stamp, moment =>
+        moment.toLocaleDateString(
+          locale,
+          style === 'long'
+            ? { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+            : { day: 'numeric', month: 'short', year: 'numeric' },
+        ),
+      ),
+    ago: stamp =>
+      ifMoment(stamp, moment => {
+        const seconds = (moment.getTime() - Date.now()) / 1000
+        const [unit, size] = UNITS.find(([, length]) => Math.abs(seconds) >= length) ?? ['minute', 60]
+        return near.format(Math.round(seconds / size), unit)
+      }),
+    away: day =>
+      ifMoment(`${day}T00:00:00Z`, date => near.format(Math.round((date.getTime() - Date.parse(`${today()}T00:00:00Z`)) / DAY_MS), 'day')),
     list: items => list.format(items),
   }
 }

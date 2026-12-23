@@ -1,13 +1,80 @@
 // The address says what is on screen: a path and its query. Links are plain <a>, so a new tab always works.
-import { startTransition, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from 'react'
+import { addTransitionType, startTransition, useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 'react'
+
+import { isOld } from '@/lib/build'
+import { calm } from '@/lib/dom'
+import { forgetTroubles } from '@/lib/trouble'
 
 const watchers = new Set<() => void>()
-const tell = () => {
-  for (const one of watchers) one()
+let shown = location.pathname
+let toTop = false
+/* The bars get a layer of their own only while something travels: with one they could not see the page to blur it. */
+const SETTLED_MS = 600
+let settling = 0
+const setMoving = (moving: boolean) => {
+  window.clearTimeout(settling)
+  document.documentElement.classList.toggle('moving', moving)
+  if (!moving) delete document.documentElement.dataset.side
+}
+/** The next page is a neighbour of this one: it comes in from the side it stands on. */
+export const comeFrom = (side: 'before' | 'after') => {
+  document.documentElement.dataset.side = side
+}
+const settle = () => {
+  window.clearTimeout(settling)
+  settling = window.setTimeout(setMoving, SETTLED_MS, false)
+}
+/* Another page is a transition: the old one stays until the new one can be drawn. The same page follows at once, so a
+   field bound to the address keeps every letter. */
+const tell = (glide = false) => {
+  const follow = () => {
+    for (const one of watchers) one()
+  }
+  if (location.pathname === shown) {
+    if (glide) {
+      setMoving(true)
+      startTransition(follow)
+      settle()
+    } else follow()
+    return
+  }
+  shown = location.pathname
+  forgetTroubles()
+  document.documentElement.dataset.travelling = ''
+  setMoving(true)
+  startTransition(() => {
+    /* the first page takes the place of its own shape instead, without a move */
+    addTransitionType('page')
+    follow()
+  })
 }
 window.addEventListener('popstate', () => {
-  startTransition(tell)
+  tell()
 })
+
+/** The page asked for is on screen: stops the waiting line, and starts at the top unless the browser went back. */
+export function arrive(): void {
+  delete document.documentElement.dataset.travelling
+  settle()
+  if (toTop) toAnchor()
+  toTop = false
+}
+
+const ROW_HEIGHT = 90
+const GLOW_MS = 1600
+
+/** To the part of the page the address names, or to its start. One row among many lights up for a moment. */
+function toAnchor(): void {
+  const part = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+  if (!part) {
+    window.scrollTo(0, 0)
+    return
+  }
+  const row = part.offsetHeight <= ROW_HEIGHT
+  part.scrollIntoView({ block: row ? 'center' : 'start' })
+  if (row && !calm())
+    part.animate([{ backgroundColor: 'var(--accent-soft)' }, { backgroundColor: 'transparent' }], { duration: GLOW_MS, easing: 'ease-in' })
+}
 
 /* Links made for the old static pages: learner.html#id=…, read.html?doc=…, index.html#module/learner. */
 function fromOldAddress(): string | null {
@@ -23,7 +90,9 @@ function fromOldAddress(): string | null {
   if (page === 'how-it-works') return '/how'
   if (page === 'guide' || page === 'paper') return `/${page}${hash ? `?module=${hash}` : ''}`
   const [module, learner] = hash.split('/')
-  if (learner && location.pathname === '/') return `/?module=${module ?? ''}&open=${learner}`
+  if (learner && location.pathname === '/') return `/results?module=${module ?? ''}&open=${learner}`
+  /* the results were the first page once, with what they show in its address */
+  if (location.pathname === '/' && /[?&](?!module=)\w+=/.test(location.search)) return `/results${location.search}`
   return page ? '/' : null
 }
 const moved = fromOldAddress()
@@ -43,17 +112,32 @@ function read(): Route {
   }
   return route
 }
-export const useRoute = (): Route =>
-  useSyncExternalStore(one => {
-    watchers.add(one)
-    return () => watchers.delete(one)
-  }, read)
+export function useRoute(): Route {
+  const [now, setNow] = useState(read)
+  useEffect(() => {
+    const follow = () => {
+      setNow(read())
+    }
+    follow()
+    watchers.add(follow)
+    return () => {
+      watchers.delete(follow)
+    }
+  }, [])
+  return now
+}
 
-export function go(href: string, { replace = false, keepScroll = false } = {}): void {
+/** `glide`: what is still on the page moves to its new place. Not for a field being typed in. */
+export function go(href: string, { replace = false, keepScroll = false, glide = false } = {}): void {
   const samePage = new URL(href, location.href).pathname === location.pathname
+  if (!samePage && isOld()) {
+    location.assign(href)
+    return
+  }
   history[replace ? 'replaceState' : 'pushState'](null, '', href)
-  startTransition(tell)
-  if (!samePage && !keepScroll) window.scrollTo(0, 0)
+  toTop = !samePage && !keepScroll
+  tell(glide)
+  if (samePage && location.hash) requestAnimationFrame(toAnchor)
 }
 
 /** `base` with these query values set; an empty value takes the name away. */
@@ -66,13 +150,16 @@ export function withQuery(base: string, query: URLSearchParams, changes: Record<
   return text ? `${base}?${text}` : base
 }
 
-export function follow(event: MouseEvent<HTMLAnchorElement>, href: string): void {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  event.preventDefault()
-  go(href)
-}
+/** A click that opens the link here, not in a new tab. */
+export const isPlain = (event: MouseEvent) =>
+  !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
 
-export function Link({ href, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string
+  /** the next page opens as far down as this one is */
+  keepScroll?: boolean
+}
+export function Link({ href, onClick, keepScroll = false, ...rest }: LinkProps) {
   if (/^[a-z][\w+.-]*:/i.test(href)) return <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} {...rest} />
   if (href.startsWith('#')) return <a href={href} onClick={onClick} {...rest} />
   return (
@@ -80,7 +167,9 @@ export function Link({ href, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchor
       href={href}
       onClick={event => {
         onClick?.(event)
-        follow(event, href)
+        if (!isPlain(event)) return
+        event.preventDefault()
+        go(href, { keepScroll })
       }}
       {...rest}
     />

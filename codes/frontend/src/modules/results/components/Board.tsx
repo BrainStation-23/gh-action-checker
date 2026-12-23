@@ -1,57 +1,41 @@
 // The table of learners.
-import { Fragment, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { meanOf, bandTone, categoryOf, markOf, nameParts, projectShort, stackName, statusWord, toneOf } from '@/lib/results'
+import { Fragment, ViewTransition, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { isJoined } from '@/lib/joined'
+import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectShort, toneOf, toneOfBand } from '@/lib/results'
+import { callout } from '@/lib/callout'
+import { PAGE_ICON } from '@/lib/enums'
+import { homeOf } from '@/lib/host'
 import { go, Link } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 import { Avatar } from '@/components/ui/avatar'
+import { Band } from '@/components/ui/band'
 import { Button } from '@/components/ui/button'
 import { Empty, Meter } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
+import { Logos } from '@/components/ui/logos'
+import { Rolling } from '@/components/ui/rolling'
 import { Segments } from '@/components/ui/segments'
-import { Mark } from '@/components/ui/select'
+import { cardOf } from '@/modules/results/lib/card'
 import { type View } from '@/modules/results/lib/state'
 import { pageOf, Tools } from '@/modules/results/components/BoardTools'
 
-const PAGES = ['10', '25', '50', 'all']
+const PAGES = ['10', '25', '50', 'all'] as const
+const LOGOS = 8
+/** So few columns of marks share the room they have. */
+const FEW = 4
 
 function Tile({ module, learner, item }: { module: Module; learner: Learner; item: Item }) {
-  const { t, num } = useWords()
+  const words = useWords()
   const mark = markOf(module, learner, item.key)
-  const says = `${item.title}: ${statusWord(module, mark.status)}, ${t('of', { a: mark.earned, b: mark.marks })}`
+  const card = cardOf(module, item, mark, words)
+  const says = [`${card.title}: ${card.note}`, card.value].filter(Boolean).join(', ')
   return (
-    <span className={`tile ${mark.status}`} data-tip={says}>
+    <span className={`tile ${mark.status}`} {...callout(card)}>
       <Icon name={`s-${mark.status}`} />
-      {mark.status === 'partial' && <b aria-hidden="true">{num(mark.earned)}</b>}
-      <small aria-hidden="true">{item.short ?? item.title}</small>
+      {mark.earned > 0 && mark.earned < mark.marks && <b aria-hidden="true">{words.num(mark.earned)}</b>}
+      <small aria-hidden="true">{item.title.replace(/([a-z])(?=[A-Z])/g, '$1\u200b')}</small>
       <span className="sr">{says}</span>
-    </span>
-  )
-}
-
-function Stacks({ learner }: { learner: Learner }) {
-  const { site } = useWords()
-  const folders = Map.groupBy(learner.stacks, part => part.stack)
-  return (
-    <span className="stacks">
-      {[...folders].map(([stack, parts]) => (
-        <span
-          key={stack}
-          role="img"
-          aria-label={stackName(site, stack)}
-          data-tip={[
-            stackName(site, stack),
-            parts
-              .map(part => part.path)
-              .filter(path => path && path !== '.')
-              .join(', '),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        >
-          <Mark option={{ value: stack, label: stack, image: `/stacks/${stack}.svg` }} />
-        </span>
-      ))}
     </span>
   )
 }
@@ -66,7 +50,7 @@ interface RowProps {
 }
 
 function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
-  const { t, num } = useWords()
+  const { t, num, site } = useWords()
   const { name, code } = nameParts(learner.name)
   const visit = (event: MouseEvent) => {
     if ((event.target instanceof Element && event.target.closest('a, button, label, input')) || String(getSelection())) return
@@ -90,14 +74,16 @@ function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
       </td>
       <td>
         <div className="who">
-          <Avatar name={learner.name} repo={learner.repo} />
+          <ViewTransition name={`face-${learner.id}`} share="face" default="none">
+            <Avatar name={learner.name} repo={learner.repo} />
+          </ViewTransition>
           <div>
             <Link href={pageOf(learner)} data-row-link data-testid={`results-open-${learner.id}`}>
               {name}
             </Link>
             <small>{[code, learner.level, projectShort(module, learner.project)].filter(Boolean).join(' · ')}</small>
+            <Logos learner={learner} most={LOGOS} />
           </div>
-          <Stacks learner={learner} />
         </div>
       </td>
       <td className="res">
@@ -105,10 +91,10 @@ function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
           <Icon name={learner.passed ? 's-pass' : 's-fail'} />
           {t(learner.passed ? 'passed' : 'notyet')}
         </span>
-        {learner.band && <span className={`chip ${bandTone(module, learner.band)}`}>{learner.band}</span>}
+        {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
         {!learner.passed && (
           <small data-tip={t('needs', { list: learner.needs.join(', ') })}>
-            {t('needs.n', { n: learner.needs.length })}
+            {t(isJoined(module) ? 'needs.modules' : 'needs.n', { n: learner.needs.length })}
             <span className="sr">{learner.needs.join(', ')}</span>
           </small>
         )}
@@ -120,10 +106,10 @@ function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
       ))}
       <td className={`score ${bandTone(module, learner.band)}`}>
         <b>
-          {num(learner.percent)}
+          <Rolling text={num(learner.percent)} />
           <small>%</small>
         </b>
-        <Meter share={learner.percent / 100} tone="" />
+        <Meter share={learner.percent / 100} />
       </td>
       <td className="acts">
         <Button
@@ -138,7 +124,7 @@ function Row({ module, learner, open, picked, onOpen, onPick }: RowProps) {
         />
         <Link
           className="btn quiet square"
-          href={`https://github.com/${learner.repo}`}
+          href={homeOf(site.host, learner)}
           aria-label={t('repo.of', { name })}
           data-tip={learner.repo}
           data-testid={`results-repo-${learner.id}`}
@@ -155,8 +141,9 @@ function GroupRow({ level, list, span }: { level: string; list: Learner[]; span:
   return (
     <tr className="group">
       <th scope="rowgroup" colSpan={span}>
+        <Icon name="layers" />
         <b>{level || t('level.none')}</b>
-        {t('group.line', { n: list.length, passed: list.filter(learner => learner.passed).length, mean: meanOf(list) })}
+        <Rolling text={t('group.line', { n: list.length, passed: list.filter(learner => learner.passed).length, mean: meanOf(list) })} />
       </th>
     </tr>
   )
@@ -197,7 +184,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
         <Empty icon="search" title={t(module.learners.length ? 'empty.filter' : 'empty.module')} />
       ) : (
         <div className="board-scroll">
-          <table>
+          <table data-few={items.length <= FEW || undefined}>
             <thead>
               <tr>
                 <th className="tick">
@@ -219,8 +206,14 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                     />
                   </label>
                 </th>
-                <th scope="col">{t('learner')}</th>
-                <th scope="col">{t('result')}</th>
+                <th scope="col">
+                  <Icon name="people" />
+                  {t('learner')}
+                </th>
+                <th scope="col">
+                  <Icon name="passed" />
+                  {t('result')}
+                </th>
                 {items.map(item => {
                   const kind = categoryOf(module, item.category)
                   return (
@@ -234,14 +227,15 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                           view.set({ sort: view.sort === item.key ? null : item.key })
                         }}
                       >
-                        <Icon name={site.icons.items[item.key] ?? 'file'} />
-                        <span>{item.short ?? item.title}</span>
+                        <Icon name={itemIcon(site, item.key)} />
+                        <span>{item.title}</span>
                         <small>{num(item.marks)}</small>
                       </button>
                     </th>
                   )
                 })}
                 <th scope="col" className="score">
+                  <Icon name="star" />
                   {t('marks')}
                 </th>
                 <th className="acts">
@@ -255,14 +249,16 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                   {view.group && learner.level !== rows[index - 1]?.level && (
                     <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 5} />
                   )}
-                  <Row
-                    module={module}
-                    learner={learner}
-                    open={view.open === learner.id}
-                    picked={picks.has(learner.id)}
-                    onOpen={onOpen}
-                    onPick={onPick}
-                  />
+                  <ViewTransition update="row" default="none">
+                    <Row
+                      module={module}
+                      learner={learner}
+                      open={view.open === learner.id}
+                      picked={picks.has(learner.id)}
+                      onOpen={onOpen}
+                      onPick={onPick}
+                    />
+                  </ViewTransition>
                 </Fragment>
               ))}
             </tbody>
@@ -279,7 +275,11 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
               setSize(next)
               setPage(0)
             }}
-            options={PAGES.map(value => ({ value, label: value === 'all' ? t('show.all') : digits(value) }))}
+            options={PAGES.map(value => ({
+              value,
+              label: value === 'all' ? t('show.all') : digits(value),
+              icon: value === 'all' ? 'all' : PAGE_ICON[value],
+            }))}
           />
           {pages > 1 && (
             <>
@@ -292,7 +292,9 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                   setPage(at - 1)
                 }}
               />
-              <span>{t('page.of', { page: at + 1, of: pages })}</span>
+              <span>
+                <Rolling text={t('page.of', { page: at + 1, of: pages })} />
+              </span>
               <Button
                 icon="next"
                 aria-label={t('next')}

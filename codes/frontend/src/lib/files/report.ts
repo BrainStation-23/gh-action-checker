@@ -1,6 +1,7 @@
 // One learner's result, or many, as a document and a workbook.
-import { meanOf, categoryOf, lostOf, markOf, projectTitle, reasonsOf, stackName, statusWord, toFix } from '@/lib/results'
-import type { Learner, Module } from '@/lib/dto'
+import { categoryOf, isWeighed, lostOf, markOf, meanOf, projectTitle, reasonsOf, statusWord, toFix } from '@/lib/results'
+import { builtKeys, techLook } from '@/lib/tech'
+import type { Learner, Mark, Module } from '@/lib/dto'
 import type { Words } from '@/lib/words'
 import type { Block } from '@/lib/files/blocks'
 import type { Paper } from '@/lib/files/save'
@@ -8,6 +9,8 @@ import type { Sheet } from '@/lib/files/xlsx'
 
 const some = (list: Block[], show: boolean): Block[] => (show ? list : [])
 const round = (value: number) => Number(value.toFixed(1))
+/** A cell stays empty where the mark weighs nothing: a 0 would pull down an average worked out in the sheet. */
+const figure = (mark: Mark, value: number) => (isWeighed(mark) ? round(value) : '')
 
 export function reportPaper(module: Module, learners: Learner[], words: Words): Paper {
   const { t, num, digits, list, when, site } = words
@@ -15,7 +18,10 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
   const one = learners.length === 1 ? learners[0] : undefined
   const title = one ? one.name : t('export.title', { module: module.title, n: learners.length })
   const result = (learner: Learner) => t(learner.passed ? 'passed' : 'notyet')
-  const stacks = (learner: Learner) => learner.stacks.map(part => stackName(site, part.stack)).join(', ') || '-'
+  const stacks = (learner: Learner) =>
+    builtKeys(learner)
+      .map(key => techLook(site, key).name)
+      .join(', ') || '-'
   const count = (value: number | null | undefined) => (value === null || value === undefined ? '-' : digits(value))
   const testsOf = (learner: Learner) => learner.checks.test?.items ?? []
 
@@ -54,7 +60,7 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
             item.title,
             categoryOf(module, item.category).title,
             statusWord(module, mark.status),
-            t('of', { a: mark.earned, b: mark.marks }),
+            isWeighed(mark) ? t('of', { a: mark.earned, b: mark.marks }) : '-',
           ]
         }),
       },
@@ -128,7 +134,7 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
             `${t('marks')} %`,
             t('band'),
             t('needs.head'),
-            ...items.map(item => `${item.short ?? item.title} (${num(item.marks)})`),
+            ...items.map(item => `${item.title} (${num(item.marks)})`),
             t('project'),
             t('stack'),
             t('repo'),
@@ -140,7 +146,10 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
             round(learner.percent),
             learner.band,
             learner.needs.join(', '),
-            ...items.map(item => round(markOf(module, learner, item.key).earned)),
+            ...items.map(item => {
+              const mark = markOf(module, learner, item.key)
+              return figure(mark, mark.earned)
+            }),
             projectTitle(module, learner.project),
             stacks(learner),
             learner.repo,
@@ -163,9 +172,9 @@ export function reportPaper(module: Module, learners: Learner[], words: Words): 
                 item.title,
                 categoryOf(module, item.category).title,
                 statusWord(module, mark.status),
-                round(mark.earned),
-                round(mark.marks),
-                round(lostOf(mark)),
+                figure(mark, mark.earned),
+                figure(mark, mark.marks),
+                figure(mark, lostOf(mark)),
                 reasonsOf(mark.detail).join('\n'),
               ]
             }),

@@ -1,14 +1,16 @@
 // One file, drawn in chunks as it is scrolled to.
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
-import { pageUrl, rawUrl } from '@/lib/github'
+import { linkTo } from '@/lib/host'
 import { kindOf, paintText } from '@/lib/highlight'
 import { Markdown, pathFrom } from '@/lib/markdown'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
+import { CodeShape } from '@/components/shapes/tabs'
 import { CopyButton } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
-import { Segments } from '@/components/ui/segments'
-import { bytesOf, FileIcon, Loaded, useAsked, Wait, type TabProps } from '@/modules/learner/components/kit'
+import { Segments, type Choice } from '@/components/ui/segments'
+import { BlameView } from '@/modules/learner/components/Blame'
+import { bytesOf, FileIcon, Loaded, useAsked, type TabProps } from '@/modules/learner/components/kit'
 import type { ToPath } from '@/modules/learner/components/CodeTree'
 
 const CHUNK = 200
@@ -78,26 +80,36 @@ interface FileProps extends TabProps {
   to: ToPath
 }
 
-export function File({ learner, github, reference, path, size, to, at, href, go }: FileProps) {
+export function File({ learner, host, reference, path, size, to, at, href, go }: FileProps) {
   const { t, num, site } = useWords()
   const kind = kindOf(path)
   const line = Number(at('line')) || 0
-  const [view, setView] = useState(line ? 'code' : 'page')
+  const [view, setView] = useState<'page' | 'code' | 'blame'>(line ? 'code' : 'page')
   const large = size > site.learner.maxFileKb * 1024
-  const asked = useAsked(`${reference}:${path}`, () => (kind.image || large ? Promise.resolve('') : github.text(reference, path)))
-  const page = pageUrl(learner.repo, 'blob', reference, path)
+  const asked = useAsked(`${reference}:${path}`, () => (kind.image || large ? Promise.resolve('') : host.text(reference, path)))
+  const page = linkTo(site.host, 'file', learner.repo, reference, path)
   const plain = (text: string) => (
     <p className="none">
       {text} <Link href={page}>{t('gh.open')}</Link>
     </p>
   )
   const isPage = kind.title === 'Markdown'
+  const isText = !kind.image && !large
+  const views: Choice<'page' | 'code' | 'blame'>[] = [
+    ...(isPage ? [{ value: 'page' as const, label: t('code.page'), icon: 'book' }] : []),
+    ...(isText ? [{ value: 'code' as const, label: t('tab.code'), icon: 'code' }] : []),
+    ...(isText && host.deep ? [{ value: 'blame' as const, label: t('code.blame'), icon: 'user' }] : []),
+  ]
   const body = (text: string | null) => {
-    if (kind.image) return <img className="picture" src={rawUrl(learner.repo, reference, path)} alt={path} referrerPolicy="no-referrer" />
+    if (kind.image) return <img className="picture" src={host.raw(reference, path)} alt={path} referrerPolicy="no-referrer" />
     if (large) return plain(t('code.large', { size: bytesOf(size, num) }))
     if (text === null) return plain(t('code.binary'))
     if (!text) return plain(t('code.empty'))
     if (isPage && view === 'page') return <Markdown text={text} resolve={linksOf(path, to)} />
+    if (host.deep && view === 'blame')
+      return (
+        <BlameView learner={learner} deep={host.deep} reference={reference} path={path} text={text} grammar={kind.grammar} href={href} />
+      )
     return (
       <Lines
         text={text}
@@ -121,16 +133,13 @@ export function File({ learner, github, reference, path, size, to, at, href, go 
           </small>
         </div>
         <div className="right">
-          {isPage && (
+          {views.length > 1 && (
             <Segments
               label={t('code.as')}
-              testid="learner-md"
-              value={view}
+              testid="learner-view"
+              value={isPage || view !== 'page' ? view : 'code'}
               onPick={setView}
-              options={[
-                { value: 'page', label: t('code.page') },
-                { value: 'code', label: t('tab.code') },
-              ]}
+              options={views}
             />
           )}
           {asked.data && <CopyButton text={asked.data} label={t('code.copy')} />}
@@ -147,7 +156,7 @@ export function File({ learner, github, reference, path, size, to, at, href, go 
           </Link>
         </div>
       </header>
-      <Loaded asked={asked} repo={learner.repo} wait={<Wait lines rows={14} />}>
+      <Loaded asked={asked} repo={learner.repo} wait={<CodeShape count={16} />}>
         {body}
       </Loaded>
     </article>

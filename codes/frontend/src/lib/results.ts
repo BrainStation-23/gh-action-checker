@@ -1,13 +1,17 @@
 // The questions every results view asks of a module and its learners. What is scored, its categories, marks and
 // bands come with the module.
 import type { Band, Category, Item, Learner, Mark, Module, Part, Site, Status, Tone } from '@/lib/dto'
+import { moduleIcon } from '@/lib/signs'
 
-export const OPEN: ReadonlySet<Status> = new Set(['partial', 'fail', 'missing'])
 export const categoryOf = (module: Module, key: string): Category => module.scoring.categories[key] ?? { title: key }
 export const toneOf = (tone: Tone | undefined) => `tone-${tone ?? 'grey'}`
-export const statusWord = (module: { scoring: Module['scoring'] }, status: Status) => module.scoring.statuses[status]?.title ?? status
+/** A learner's id starts with the key of their module. */
+export const moduleKeyOf = (id: string) => id.split('--')[0] ?? ''
+export const statusWord = (module: { scoring: Module['scoring'] }, status: Status) => module.scoring.statuses[status].title
+export const BAND_ICON: Readonly<Record<Tone, string>> = { green: 'medal', blue: 'passed', amber: 'gauge', red: 'flag', grey: 'tag' }
 export const bandsOf = (module: Module): Band[] => [...module.scoring.bands].sort((one, two) => two.min - one.min)
-export const bandTone = (module: Module, title: string): string => toneOf(module.scoring.bands.find(band => band.title === title)?.tone)
+export const toneOfBand = (module: Module, title: string): Tone | undefined => module.scoring.bands.find(band => band.title === title)?.tone
+export const bandTone = (module: Module, title: string): string => toneOf(toneOfBand(module, title))
 
 export function markOf(module: Module, learner: Learner, key: string): Mark {
   const found = learner.marks.find(mark => mark.key === key)
@@ -23,8 +27,17 @@ export const projectShort = (module: Module, key: string) =>
     ?.split(/ with |, /)[0] ?? key
 export const levelsOf = (module: Module) =>
   [...new Set([...Object.values(module.levels), ...module.learners.map(learner => learner.level)])].filter(Boolean)
-export const stackName = (site: Site, key: string) => site.stacks[key] ?? key.charAt(0).toUpperCase() + key.slice(1)
-export const itemIcon = (site: Site, key: string) => site.icons.items[key] ?? 'file'
+/** With every module joined to one, the modules are its items. */
+export const itemIcon = (site: Site, key: string) => site.icons.items[key] ?? moduleIcon(key)
+/** What the rules and the icons know a part by; its `name` is what the page calls it. */
+export const keyOf = (part: Part): string => part.key ?? part.name ?? ''
+/** "node (api)" and "node, react (Makefile)" have the logo of the stack they name first. */
+const STACK = /^([\w-]+)(?:, [\w-]+)* \(/
+export function partIcon(site: Site, key: string): string {
+  const said = key.toLowerCase()
+  const listed = site.icons.parts.find(([word]) => said.includes(word))?.[1]
+  return listed ?? site.tech[STACK.exec(said)?.[1] ?? '']?.icon ?? 'tag'
+}
 export const average = <Row>(rows: Row[], pick: (row: Row) => number) =>
   rows.length ? rows.reduce((sum, row) => sum + pick(row), 0) / rows.length : 0
 /** The group's share of its marks, from the marks themselves: each learner's percent is already rounded. */
@@ -33,13 +46,27 @@ export function meanOf(learners: Learner[]): number {
   return total ? (learners.reduce((sum, learner) => sum + learner.earned, 0) / total) * 100 : 0
 }
 export const lostOf = (mark: Mark) => Math.max(0, mark.marks - mark.earned)
+/** What weighs nothing, such as a module not handed in, has no number: a 0 would say that it was judged. */
+export const isWeighed = (mark: Mark) => mark.marks > 0
+/** It is no part of an average either. */
+export const weighed = (marks: Mark[]) => marks.filter(isWeighed)
+
+/** Where a path stands in the repo when the checks or the history name it: a project may live in a folder. */
+export const pathIn = ({ folder }: Pick<Learner, 'folder'>, path: string): string =>
+  [folder, path === '.' ? '' : path].filter(Boolean).join('/')
 
 /** "Name (BS0001)": the code in brackets is shown apart from the name. */
 export function nameParts(name: string): { name: string; code: string } {
-  const found = /^(.*?)\s*\(([^)]*)\)(.*)$/.exec(name)
-  return found ? { name: `${found[1] ?? ''}${found[3] ?? ''}`.trim() || name, code: found[2] ?? '' } : { name, code: '' }
+  const found = /^(.+?)\s*\(([^)]*)\)$/.exec(name)
+  return { name: found?.[1] ?? name, code: found?.[2] ?? '' }
 }
-export const surname = (name: string) => nameParts(name).name.split(/\s+/).pop() ?? name
+/** The fewest last words of a name that no other of these people's names ends with. */
+export function shortName(name: string, among: readonly { name: string }[]): string {
+  const words = nameParts(name).name.split(/\s+/)
+  const others = among.filter(one => one.name !== name).map(one => ` ${nameParts(one.name).name}`)
+  const from = words.findLastIndex((_, at) => !others.some(other => other.endsWith(` ${words.slice(at).join(' ')}`)))
+  return words.slice(Math.max(0, from)).join(' ')
+}
 
 export const bucketOf = (site: Site, learner: Learner) => site.spread.findLastIndex(from => learner.percent >= from)
 
@@ -56,10 +83,12 @@ export interface ItemParts {
   parts: Worth[]
   seen: Worth[]
 }
+export const qualityOf = (learner: Learner): Part[] =>
+  Object.entries(learner.quality_parts).map(([key, part]) => ({ key, name: key, ...part }))
 function checkedParts(learner: Learner, item: Item): Part[] {
-  if (item.key === 'quality') return Object.entries(learner.quality_parts).map(([name, part]) => ({ name, ...part }))
+  if (item.key === 'quality') return qualityOf(learner)
   return (learner.checks[item.check]?.items ?? []).filter(
-    part => (!item.only || item.only.includes(part.name ?? '')) && !item.except?.includes(part.name ?? ''),
+    part => (!item.only || item.only.includes(keyOf(part))) && !item.except?.includes(keyOf(part)),
   )
 }
 export function partsOf(module: Module, learner: Learner, item: Item): ItemParts {
@@ -76,11 +105,11 @@ export function partsOf(module: Module, learner: Learner, item: Item): ItemParts
     even,
     passed,
     seen: found.map(part => named(part, 0)),
-    parts: [{ name: item.title, status: mark.status, detail: mark.detail, worth: mark.marks }],
+    parts: [{ key: item.key, name: item.title, status: mark.status, detail: mark.detail, absent: mark.absent ?? false, worth: mark.marks }],
   }
 }
 export const isLost = (part: Worth) => part.status !== 'pass' && part.worth > 0
-export const partId = (item: Item, part: Worth) => `${item.key}/${part.name}`
+export const partId = (item: Item, part: Worth) => `${item.key}/${keyOf(part)}`
 
 export function projected(module: Module, learner: Learner, fixed: ReadonlySet<string>) {
   let extra = 0
@@ -102,6 +131,12 @@ export function firstItem(module: Module, learner: Learner): string {
   }
   return [...module.scoring.items].sort((one, two) => gain(two) - gain(one))[0]?.key ?? ''
 }
+/** The marks still to earn in the items that are needed in full: all of them for somebody who handed in nothing. */
+export const leftToPass = (module: Module, learner: Learner | undefined): number =>
+  module.scoring.items
+    .filter(item => module.scoring.categories[item.category]?.required)
+    .map(item => (learner ? lostOf(markOf(module, learner, item.key)) : item.marks))
+    .reduce((sum, marks) => sum + marks, 0)
 /** What to fix, the most marks first. An item that was not run is left out: the learner cannot win it back. */
 export const toFix = (module: Module, learner: Learner) =>
   module.scoring.items

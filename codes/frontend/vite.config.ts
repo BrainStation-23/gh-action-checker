@@ -1,12 +1,27 @@
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { pageCss } from './build/page-css'
+import { pageLinks } from './build/page-links'
 
 const API = process.env.API ?? 'http://127.0.0.1:8770'
 
+/* One file for what three pages or more share: a slow connection feels each small file more than their size. */
+const GROUPS = [
+  { name: 'first', tags: ['$initial' as const], priority: 2 },
+  { name: 'parts', test: /[\\/]src[\\/]/, minShareCount: 3, priority: 1 },
+]
+
 export default defineConfig({
-  plugins: [react()],
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  build: { assetsInlineLimit: 0, target: 'es2023' },
-  server: { host: '127.0.0.1', port: 8772, fs: { allow: ['../..'] }, proxy: { '/api': API, '/stacks': API } },
+  plugins: [react(), pageLinks(fileURLToPath(new URL('./src/app/routes.tsx', import.meta.url)))],
+  css: { postcss: { plugins: [pageCss()] } },
+  resolve: {
+    alias: {
+      '@words': fileURLToPath(new URL('../backend/resources/lang', import.meta.url)),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
+  /* Chrome and Edge 111, Safari 16.4, Firefox 114: what every browser has had since early 2023. */
+  build: { assetsInlineLimit: 0, target: 'baseline-widely-available', rolldownOptions: { output: { codeSplitting: { groups: GROUPS } } } },
+  server: { host: '127.0.0.1', port: 8772, fs: { allow: ['../..'] }, proxy: { '/api': API } },
 })

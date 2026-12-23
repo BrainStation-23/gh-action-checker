@@ -1,0 +1,77 @@
+# What a method keeps in a repo while people work with AI, and how it is read: logs, state files, plans and documents.
+# Only counts are kept, never what somebody wrote. Patterns ignore upper and lower case.
+
+# Documents of a method, for their share of a repo's lines. The branch with clearly more of them than the checked commit
+# is the one that is read: `branch` says how many times more.
+papers: '(^|/)(aidlc-docs|_bmad-output|memory-bank)/|(^|/)aidlc/spaces/'
+branch: 2
+# Files that came with a tool or a build. They say nothing about this repo and are never searched.
+skip: [_bmad, .aidlc, node_modules, vendor, dist, package-lock.json]
+
+# The logs. An entry is a block of bold labels, a row of a table, a heading or a line that starts with a date.
+logs:
+  files: '(^|/)aidlc-docs/audit\.md$|(^|/)aidlc/spaces/.*/audit/[^/]+\.md$'
+  labels:
+    time: '^(timestamp|date|time)\b'
+    event: '^event$'
+    person: '^user (input|response)\b'
+    prompt: '^ai prompt\b'
+    tool: '^tool$'
+  headings:
+    question: '^#+\s*question asked\b'
+    answer: '^#+\s*answer received\b'
+  # How the words of a person start. The first that fits names the entry; anything else is a prompt.
+  nothing: '^\W*(none|no (additional|further|new|other|user)\b|n/?a\b|not (provided|applicable|captured)|automatic)'
+  person:
+    sent_back: '^\W*(request(ed)? changes|reject|not approved)'
+    approval: '^\W*((i|we) )?(approv|accept|lgtm|looks good|confirm|go ahead|proceed|continue|next|ok(ay)?\b|yes\b)'
+    answer: '^\W*(answer|done|all answered|option [a-e]\b|[a-e]\))'
+  # The names of events in a log that a tool writes by itself.
+  events:
+    prompt: [HUMAN_TURN]
+    answer: [QUESTION_ANSWERED, QUESTION_REPLIED]
+    approval: [GATE_APPROVED, PLAN_APPROVAL_RECORDED]
+    sent_back: [GATE_REJECTED]
+    question: [QUESTION_ASKED]
+    helper: [SUBAGENT_DISPATCHED]
+    paper: [ARTIFACT_CREATED, ARTIFACT_UPDATED]
+    check: [SENSOR_PASSED, SENSOR_FAILED, REVIEW_COMPLETED]
+    stage: [STAGE_STARTED, STAGE_COMPLETED, PHASE_STARTED, PHASE_COMPLETED, UNIT_STARTED, UNIT_COMPLETED]
+  # The columns of a table by their names, and who and what a row tells of.
+  table:
+    time: '^(timestamp|date|when|time)\b'
+    action: 'action|event|decision|what|activity|change'
+    actor: 'actor|author|who|approver|agent|role|^by$'
+    gate: 'gate|approval|status'
+    agent: '\b(agent|bmad|ai|assistant|claude|codex|copilot|cursor|gemini|kiro|orchestrator|analyst|architect|product (owner|manager)|scrum master|ux|qa|delivery)\b'
+    written: '\b(wr(ote|itten)|created|generated|drafted|added|updated|produced|derived|initiali[sz]ed)\b'
+    approved: '\b(approved|accepted|signed off)\b'
+  # What a log wrote down of the tokens and the price of a stage.
+  bill:
+    of: STAGE_COMPLETED
+    labels: { input: tokens in, output: tokens out, cacheRead: cache read, cacheWrite: cache write, cost: cost usd, models: by model }
+
+# The stages of a method: rows with a box, or a table with a stage and a status.
+stages:
+  files: '(^|/)aidlc-state\.md$'
+  most: 3
+  marks: { x: done, '-': doing, '?': waiting, ' ': open }
+  # Words in a row that say more than its box. The one that comes first counts.
+  words:
+    open: '\b(not started|pending|planned|to ?do)\b'
+    skipped: '\bskip(ped)?\b|not applicable|\bn/a\b'
+    waiting: '\b(under|in|for) review\b|\breview\W*$|awaiting|\bwaiting\b'
+    doing: 'in progress|ongoing|(?<!not )\bstarted\b'
+    done: '(?<!not )\b(done|completed?|approved|finished)\b'
+  phases:
+    start: '\binitiali[sz]ation\b'
+    ideation: '\bideation\b'
+    inception: '\binception\b'
+    construction: '\bconstruction\b'
+    operation: '\boperations?\b'
+  table: { stage: '^(stage|phase)\b', status: '\b(status|state)\b' }
+  # Parts of a stage's id that are written in capitals: nfr-design is read as "NFR design".
+  short: [nfr, ci, cd, qa, ui, ux, api, db, erd]
+
+# Plans with boxes to tick.
+plans: { files: '(^|/)(aidlc-docs|aidlc/spaces|memory-bank|_bmad-output)/.*\.md$', most: 6 }

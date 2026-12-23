@@ -12,7 +12,8 @@ from app.contracts import RepoRef
 from app.enums import CommitKind, ProofKind, RepoState
 from app.modules.activity.git import GitCopy, GitError
 from app.modules.activity.history import kind_of, new_path
-from app.modules.activity.service import Activity, RepoReader
+from app.modules.activity.reader import RepoReader
+from app.modules.activity.service import Activity
 from app.settings import Settings
 
 REPO = "acme/shop"
@@ -85,8 +86,24 @@ class ActivityTest(unittest.TestCase):
         )
         self.repo.commit("docs: how Claude was used", {"b.md": "b\n"}, "2026-03-02T10:30:00+06:00")
         data = self.read()
-        self.assertEqual((data["signed"], data["models"]), (1, [["Opus 4.8", 1]]))
+        self.assertEqual((data["signed"], [(one["model"], one["source"], one["count"]) for one in data["models"]]), (1, [("Opus 4.8", "signed", 1)]))
         self.assertEqual(self.proofs(data), {"claude": [ProofKind.SIGNED]})
+
+    def test_a_model_name_is_no_proof_of_its_maker_tool(self) -> None:
+        self.repo.commit("feat: a\n\nCo-Authored-By: Opus 4.8 <bot@puku.sh>", {"a.py": "a\n"}, "2026-03-02T09:30:00+06:00")
+        data = self.read()
+        self.assertEqual((data["signed"], [(one["model"], one["source"], one["count"]) for one in data["models"]]), (1, [("Opus 4.8", "signed", 1)]))
+        self.assertEqual(self.proofs(data), {"puku": [ProofKind.SIGNED]})
+
+    def test_counts_the_log_of_the_work_with_ai(self) -> None:
+        old = "## Entry\n**Timestamp**: 2026-03-02T09:00:00Z\n**User Input**: \"শুরু করো\"\n**AI Response**: ok\n"
+        new = "- **Timestamp**: 2026-03-03T09:00:00Z\n- **Event**: HUMAN_TURN\n**Timestamp**: 2026-03-03T09:01:00Z\n**Event**: SUBAGENT_DISPATCHED\n"
+        self.repo.commit("docs: log", {"aidlc-docs/audit.md": old + new, "aidlc-docs/plan.md": "a\nb\n"}, "2026-03-03T10:00:00+06:00")
+        data = self.read()
+        log = data["log"]
+        self.assertEqual((log["entries"], log["asked"], log["helpers"]), (3, 2, 1))
+        self.assertEqual(log["days"], [["2026-03-02", 1, 1], ["2026-03-03", 2, 1]])
+        self.assertEqual((data["papers"]["files"], data["papers"]["lines"]), (2, 10))
 
     def test_a_setup_file_names_the_tool(self) -> None:
         self.repo.commit(
@@ -99,6 +116,27 @@ class ActivityTest(unittest.TestCase):
         self.assertEqual(self.proofs(self.read()), {"cursor": [ProofKind.HINT]})
         self.repo.commit("chore: installer", {".gitignore": ".cursor/\n.claude/\n.codex/\n.gemini/\n"}, "2026-03-03T09:30:00+06:00")
         self.assertEqual(self.proofs(self.read()), {})
+
+    def test_describes_each_commit_for_the_graphs(self) -> None:
+        self.repo.commit("feat: ছুটির আবেদন", {"src/a.py": "a\n" * 60, "tests/test_a.py": "t\n"}, "2026-03-02T09:30:00+06:00")
+        self.repo.commit("wip", {"README.md": "one\n", "_bmad/core.py": "x\n" * 5000}, "2026-03-03T10:00:00+06:00")
+        data = self.read()
+        self.assertEqual(data["dayKinds"], [["2026-03-02", {"feat": 1}], ["2026-03-03", {"other": 1}]])
+        self.assertEqual(data["moves"], [["feat", "code", 60], ["other", "docs", 1], ["feat", "test", 1]])
+        self.assertEqual((data["written"], data["sizes"]), (2, {"tiny": 1, "medium": 1}))
+        self.assertEqual(data["habits"], {"typed": 1, "small": 2, "tested": 1, "written": 1})
+        latest = data["latest"]
+        assert isinstance(latest, list)
+        self.assertEqual([one[1:] for one in latest][0], ["2026-03-03T10:00:00+06:00", "other", "tiny", 1, 0, 1, False])
+
+    def test_a_merge_is_not_work_of_its_own(self) -> None:
+        self.repo.commit("feat: a", {"a.py": "a\n"}, "2026-03-02T09:30:00+06:00")
+        self.repo.git("switch", "--quiet", "-c", "side")
+        self.repo.commit("feat: b", {"b.py": "b\n"}, "2026-03-02T10:30:00+06:00")
+        self.repo.git("switch", "--quiet", "main")
+        self.repo.git("merge", "--quiet", "--no-ff", "-m", "Merge side", "side")
+        data = self.read()
+        self.assertEqual((data["commits"], data["merges"], data["written"]), (3, 1, 2))
 
     def test_a_repo_without_commits(self) -> None:
         self.assertEqual(self.read(), {"commits": 0})
@@ -126,7 +164,7 @@ class ActivityTest(unittest.TestCase):
 
 class NamesTest(unittest.TestCase):
     def test_only_a_plain_repo_name_reaches_git(self) -> None:
-        for name in ("", "acme", "../x/y", "acme/..", "acme/shop/x", "-x/shop", "acme/shop;id", "file:///tmp/x"):
+        for name in ("", "acme", "../x/y", "acme/..", "acme/../x", "-x/shop", "acme/shop;id", "file:///tmp/x"):
             with self.subTest(name), self.assertRaises(GitError):
                 GitCopy(Path("/nonexistent"), name, 5)
 

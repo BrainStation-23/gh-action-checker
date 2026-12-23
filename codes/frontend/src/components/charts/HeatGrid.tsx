@@ -1,6 +1,10 @@
-// Rows against columns, each cell darker the more it holds: one ramp, one colour. It is a table, so it reads as one.
+// Rows against columns, each cell warmer the more it holds, from sky to dawn. It is a table, so it reads as one.
 import type { ReactNode } from 'react'
 import type { Axis } from '@/components/charts/types'
+import { Rolling } from '@/components/ui/rolling'
+import { callout } from '@/lib/callout'
+import { useShuffle } from '@/lib/shuffle'
+import { useWidth } from '@/lib/width'
 
 export interface HeatGridProps<Row extends string | number, Column extends string | number> {
   label: string
@@ -20,43 +24,76 @@ const LEVELS = 5
 /** 0 for nothing, then 1 to 5; the root keeps a few very busy cells from washing out the rest. */
 const levelOf = (value: number, most: number) => (value > 0 ? Math.max(1, Math.ceil(Math.sqrt(value / most) * LEVELS)) : 0)
 
+/* The room a written column head needs, what the row names and totals take, and the width under which the grid scrolls. */
+const HEAD = 54
+const SIDES = 270
+const SCROLLS = 640
+/** With more cells than this only whole rows move to a new place. */
+const MOVING = 160
+const everyHead = (width: number, columns: number) => (width < SCROLLS ? 1 : Math.max(1, Math.ceil((HEAD * columns) / (width - SIDES))))
+
+/** Its cells find their new place when `columns` says there are other ones. */
+const Line = ({ columns, moves, name, children }: { columns: string; moves: boolean; name: string; children: ReactNode }) => (
+  <tr ref={useShuffle<HTMLTableRowElement>(columns, moves)} data-row={name}>
+    {children}
+  </tr>
+)
+
 export function HeatGrid<Row extends string | number, Column extends string | number>(props: HeatGridProps<Row, Column>) {
   const { label, rows, columns, value, says, mark, end, className = '' } = props
+  const [watch, width] = useWidth<HTMLDivElement>()
+  const every = mark ? everyHead(width, columns.length) : 1
   const most = Math.max(1, ...rows.flatMap(row => columns.map(column => value(row.key, column.key))))
+  const across = columns.map(column => column.key).join()
+  const moves = rows.length * columns.length <= MOVING
+  const body = useShuffle<HTMLTableSectionElement>(rows.map(row => row.key).join())
   return (
-    <div className="scroll">
+    <div ref={watch} className="scroll">
       <table className={`heat ${className}`}>
         <caption className="sr">{label}</caption>
         <thead>
-          <tr>
-            <td />
-            {columns.map(column => (
-              <th key={column.key} scope="col">
+          <Line columns={across} moves={moves} name="head">
+            <td className="stays" />
+            {columns.map((column, at) => (
+              <th key={column.key} scope="col" className={at % every ? 'unsaid' : ''} data-row={column.key}>
                 {column.label}
               </th>
             ))}
             {end && <td />}
-          </tr>
+          </Line>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {rows.map(row => (
-            <tr key={row.key}>
-              <th scope="row">{row.label}</th>
+            <Line key={row.key} columns={across} moves={moves} name={String(row.key)}>
+              <th scope="row" className="stays">
+                {row.label}
+              </th>
               {columns.map(column => {
                 const amount = value(row.key, column.key)
                 return (
-                  <td key={column.key}>
-                    <i data-level={levelOf(amount, most)} data-tip={`${row.says}, ${column.says}: ${says(amount)}`}>
-                      <span className={mark && amount ? '' : 'sr'}>{mark ? mark(amount) : says(amount)}</span>
+                  <td key={column.key} data-row={column.key}>
+                    <i data-level={levelOf(amount, most)} {...callout({ title: row.says, note: column.says, value: says(amount) })}>
+                      <span className={mark && amount ? '' : 'sr'}>{mark ? <Rolling text={mark(amount)} /> : says(amount)}</span>
                     </i>
                   </td>
                 )
               })}
               {end && <td className="end">{end(row.key)}</td>}
-            </tr>
+            </Line>
           ))}
         </tbody>
       </table>
+      {most > 1 && (
+        <p key={rows.length} className="heat-scale" aria-hidden="true">
+          {says(1)}
+          <span>
+            {Array.from({ length: LEVELS }, (_, at) => (
+              <i key={at} data-level={at + 1} />
+            ))}
+          </span>
+          {says(most)}
+        </p>
+      )}
     </div>
   )
 }

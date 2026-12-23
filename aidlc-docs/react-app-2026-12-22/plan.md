@@ -1,9 +1,61 @@
-# React app · plan
+# The results app · plan
 
-1. `codes/backend/`: `data.py` reads the repo's files and keeps one ready answer per page and language until a file changes;
-   `main.py` holds the routes, the Sync guard and the page fallback.
-2. `codes/backend/lang/`: `en.json` and `bn.json` hold the labels; `bn.text.json` maps English source text to Bangla. Text with no
-   entry is shown in English.
-3. `codes/frontend/src/`: `lib/` (data, words, router), `ui/` (shared controls), `files/` (downloads), `pages/`, `styles/`.
-4. Each page is its own file for the browser, loaded when it is opened.
-5. The old site stays until the owner decides to replace it.
+How the parts work together is in `ARCHITECTURE.md`. State on 23 December 2026: **built** means the code is there; what was
+checked is in `verification.md`. Nothing is committed yet.
+
+## Steps
+
+| # | Step | For | State |
+|---|---|---|---|
+| 1 | FastAPI and React app with every feature of the old site, in two languages | RA-1 to RA-6 | built |
+| 2 | Git history, AI use, technologies, code host with runs and logs | RA-7 to RA-11 | built |
+| 3 | Reports, search, home, menu, terms, loading shapes, outage page | RA-12 to RA-16, RA-19 to RA-22 | built |
+| 4 | Container, settings, secrets, ignore files | RA-17, RA-18 | built |
+| 5 | Many modules and people; a card that breaks alone | RA-24, RA-25 | built |
+| 6 | Log with channels, stores, health addresses | RA-26, RA-27 | built |
+| 7 | Lock date in the checker and on the site | RA-28 | built; not seen in a real run |
+| 8 | Growth page | RA-29 | built |
+| 9 | Drawn reports of a group and a student | RA-30 | built |
+| 10 | API page with examples and files for other tools | RA-31 | built; files not opened in those tools |
+| 11 | More evidence of AI use, the site's own checks, the breakdown of the checker | RA-32, RA-33 | built |
+| 12 | Liquid glass, footer, floating bar, moving numbers and lists, one type scale | RA-34 to RA-36 | built |
+| 13 | Speed: first load, scrolling, a page at rest | RA-23, RA-37 | built; numbers in `verification.md` |
+| 14 | Documents: `DEPLOY.md`, `SECURITY.md`, `docker/.env.example`, this folder | all | built |
+| 15 | Two modules in one repo: `folder:` for the checker, branches and runs apart in the app | RA-41 | built; not seen in a real run |
+| 16 | The CRM list with those who handed in and their branches; the HR module locked | RA-28, RA-41 | built; waits for a push |
+| 17 | Averages for each module and for all | RA-38 | built |
+| 18 | Slider for numbers, icons in every filter | RA-39 | built |
+| 19 | Open lists over every bar; the still end of a page | RA-40 | built |
+| 20 | Last checks | all | see `verification.md` |
+| 21 | Commit and push. The push starts a run: CRM for the first time, HR only where a waiting recheck asks | all | waits for the owner's word |
+
+## Where each part is
+
+`app/`, `resources/` and `tests/` are in `codes/backend/`; `src/`, `build/` and `public/` in `codes/frontend/`.
+
+| Part | Where |
+|---|---|
+| Start, routes, API | `main.py`, `app/{web,watch,routes,api,api_repos,api_docs,api_upkeep}.py` |
+| Files of the repo as answers | `app/modules/site/` |
+| Git history, AI use, growth, technologies | `app/modules/activity/`, `resources/config/{activity,ai-tools,ai-ways,ai-logs,ai-insight,tech}.yml` |
+| Code host | `app/modules/host/`, `resources/config/hosts.yml`, `src/lib/host/` |
+| Table reports | `app/modules/reports/{sets,files}/`, `src/modules/reports/` |
+| Drawn reports | `app/modules/reports/digests/`, `src/modules/reports/components/digest/` |
+| API page and its files | `app/modules/apidoc/`, `src/modules/api/`, `make api-examples` |
+| Search | `app/modules/search/`, `make index`, `src/modules/search/` |
+| Log, stores, health | `app/support/{journal,channels,stores,health}.py` |
+| Lock date | `scripts/{submissions,state,matrix,checks}.py`, `app/support/locks.py`, `src/components/ui/lock.tsx` |
+| Breakdown of the checker | `resources/config/how.yml`, `app/modules/site/how.py`, `src/modules/how/` |
+| Two modules in one repo | `scripts/{submissions,checks}.py`, `app/modules/site/shares.py`, `runs_of` in `app/modules/host/facts.py` |
+| Averages | `src/lib/joined.ts`, `src/modules/results/components/Averages.tsx`, `src/modules/learner/components/InModules.tsx` |
+| Slider, open lists | `app/modules/reports/scale.py`, `src/lib/{range,over}.ts`, `src/components/ui/range.tsx` |
+| Terms and words | `resources/config/glossary.yml`, `resources/lang/` |
+| Pages | `src/app/routes.tsx` lists them, `src/modules/<page>/` holds each, `build/page-css.ts` keeps its CSS to itself |
+| Cards that break alone | `src/components/ui/{safe,trouble}.tsx`, `src/lib/faults.ts` |
+| Look and charts | `src/styles/`, `src/components/charts/` |
+| Loading, first load, outage | `src/app/{bones,outage}.tsx`, `src/components/shapes/`, `build/page-links.ts`, `public/{theme,sw}.js` |
+| Container and server | `docker/`, `DEPLOY.md` |
+| Lint and unused code | `tools/lint/`, `make lint` |
+
+The old site in `docs/` stays while GitHub Pages serves it: `site.yml` and `check-all.yml` write its data, and the report
+scripts take their fonts and styles from it.

@@ -1,27 +1,32 @@
-/* What things are made of. Chrome that content passes under is glass with a real blur; a page's lead card is glass too;
-   every other card is the same pane without the blur, because nothing moves behind it and thirty blurs halve the frame
-   rate. A box inside a card is a well. */
+/* What things are made of. The page lies on a light that stays where it is, and every card is a clear pane that slides over
+   it: the colour under a card changes as one reads. That light is soft already, so a card needs no blur of its own; only a
+   bar that words pass under blurs and bends them (glass.css). A box inside a card is a well. */
 
-/* The ground: a warm light at the top and a cool one low on the left, painted once and never moved. */
-html::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
-  background: radial-gradient(90% 46% at 62% -10%, var(--light-1), transparent 72%), radial-gradient(60% 60% at -6% 104%, var(--light-2), transparent 70%), radial-gradient(46% 50% at 106% 62%, var(--light-3), transparent 70%), var(--ground); }
+/* The light: a sky, a dawn, and ribbons between them. Painted once, never moved. The ribbons are a file of their own, so
+   they come with the page and not before it. */
+html::before, #site::before { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; transform: translateZ(0); }
+html::before { background: radial-gradient(64% 74% at 100% 0%, var(--light-1), transparent), radial-gradient(62% 78% at 0% 26%, var(--light-2), transparent), radial-gradient(70% 60% at 58% 104%, var(--light-3), transparent), var(--ground); }
+/* ribbons.svg drawn once: a browser that blurs its paths itself does so again at every paint */
+#site::before { z-index: -1; background: var(--ribbon); opacity: var(--ribbon-share); mask: url("./pictures/ribbons.webp") center / 100% 100% luminance; }
 
-.panel, .board, .flow-card, .item, .stage, .learner-head, .sheet, .maker, .picks, .read-grid > article { border: 1px solid var(--pane-edge); border-radius: var(--round); corner-shape: squircle; background: var(--pane); box-shadow: var(--rest); }
+.panel, .board, .item, .stage, .learner-head, .sheet, .maker, .picks, .read-grid > article { border: 1px solid var(--pane-edge); border-radius: var(--round); corner-shape: squircle; background: var(--pane); box-shadow: var(--lens), var(--rest); }
 .stage, .learner-head { position: relative; isolation: isolate; background: none; box-shadow: var(--lift); }
-.stage::before, .learner-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--pane-lead); box-shadow: var(--lens); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+.stage::before, .learner-head::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; corner-shape: inherit; background: var(--lit), var(--pane-lead); box-shadow: var(--lens); }
 
-/* The glass is on a layer of its own, so a fixed child is still placed by the window. */
-.glass { isolation: isolate; box-shadow: var(--lift); border-radius: 999px; }
-.glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--glass-edge); border-radius: inherit; corner-shape: inherit; background: var(--glass); box-shadow: var(--lens); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
-.menu-box { background: none; border: 0; }
-.menu-box::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--pane-edge); border-radius: inherit; background: color-mix(in oklch, var(--panel) 84%, transparent); box-shadow: var(--lens); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+/* A lead card is lit from its corner: in the theme colour, or in the colour of the learner's band. */
+.stage, .learner-head { --lit: radial-gradient(ellipse 62% 340px at 0% 0%, color-mix(in oklab, var(--light, var(--accent)) var(--lit-share), transparent), transparent 100%); }
+.lit-tone-rest { --light: var(--grey); } .lit-tone-green { --light: var(--green); } .lit-tone-blue { --light: var(--blue); } .lit-tone-amber { --light: var(--amber); } .lit-tone-red { --light: var(--red); }
 
-/* A figure on a tile lit in its own colour (--b). */
-.fact { --b: var(--accent); display: grid; align-content: start; gap: 2px; min-width: 0; padding: 14px 16px 15px; border: 1px solid color-mix(in oklab, var(--b) 18%, var(--pane-edge)); border-radius: var(--round-well); corner-shape: squircle;
-  background: radial-gradient(120% 95% at 100% 0%, color-mix(in oklab, var(--b) 16%, transparent), transparent 62%), var(--well); box-shadow: var(--rest); }
-.fact > p { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 0.87rem; }
-.fact > b { margin-top: 6px; font-size: 1.95rem; }
-.fact > small { color: var(--ink-3); font-size: 0.85rem; }
-.hue { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in oklab, var(--b) 15%, transparent); color: color-mix(in oklab, var(--b) 78%, var(--ink)); }
-.figure { font-weight: 400; line-height: 1.12; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
-html:lang(bn) .figure { letter-spacing: -0.01em; }
+/* a note while something is still being read */
+.reading { display: flex; align-items: center; gap: 9px; padding: 12px 18px; border-radius: var(--round-well); background: var(--well); color: var(--ink-2); }
+/* what a choice brings comes in softly, and leaves at once */
+.empty, .reading, .filters .count { transition: opacity 200ms ease-out; }
+.filters > .btn.quiet, .report-filters > .btn.quiet { transition: opacity 200ms ease-out, background-color 150ms, border-color 150ms, color 150ms, scale 100ms ease-out; }
+@starting-style { .empty, .reading, .filters .count, :is(.filters, .report-filters) > .btn.quiet { opacity: 0; } }
+/* a state that changes goes over into its new colour */
+.chip { transition: background-color 260ms ease-out, color 260ms ease-out; }
+.reading.busy .i { animation: turn 1.4s linear infinite; }
+
+/* cards of one row are as high as the highest: what stands in a lower one shares the room that is left */
+:is(.act-grid, .charts, .digest-parts) > .panel { display: flex; flex-direction: column; }
+:is(.act-grid, .charts, .digest-parts) > .panel > :nth-last-child(1 of :not(header, .sr)) { margin-block: auto; }

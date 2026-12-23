@@ -1,5 +1,8 @@
-// A figure on a tile lit in its own colour.
+// A figure on a card in its own colour. One that is a share of a whole is filled that far with water.
+import { Water } from '@/components/charts/Water'
 import { Icon } from '@/components/ui/icon'
+import { Rolling } from '@/components/ui/rolling'
+import { callout, type Callout } from '@/lib/callout'
 
 export interface FactProps {
   icon: string
@@ -7,23 +10,27 @@ export interface FactProps {
   value: string
   note: string
   hue: string
-  /** the figure's share of a whole, drawn as a line under it */
+  /** 0 to 1: how full the card is */
   share?: number
+  /** a word of the glossary the label is explained by */
+  term?: string
+  card?: Callout
 }
-export const Fact = ({ icon, label, value, note, hue, share }: FactProps) => (
-  <li className="fact" style={{ '--b': hue }}>
+
+export const Fact = ({ icon, label, value, note, hue, share, term, card }: FactProps) => (
+  <li className="fact" data-full={share !== undefined || undefined} style={{ '--b': hue }} {...(card && callout({ hue, ...card }))}>
+    {share !== undefined && <Water share={share} />}
     <p>
-      {label}
+      <span className={term && 'term'} data-term={term} tabIndex={term ? 0 : undefined}>
+        {label}
+      </span>
       <span className="hue">
         <Icon name={icon} />
       </span>
     </p>
-    <b className="figure">{value}</b>
+    <b className="figure">
+      <Rolling text={value} />
+    </b>
     <small>{note}</small>
-    {share !== undefined && (
-      <span className="share" aria-hidden="true">
-        <i style={{ scale: `${Math.min(1, share)} 1` }} />
-      </span>
-    )}
   </li>
 )

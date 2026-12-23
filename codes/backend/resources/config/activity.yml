@@ -1,57 +1,150 @@
 # How the activity page counts a repo.
 
 # Files that came with a tool or a build. They are left out of files, lines and languages.
-given: '(^|/)(_bmad|\.aidlc|\.claude|\.agents|\.cursor|node_modules|vendor|dist|build|bin|obj|coverage|\.next|wwwroot/lib)/|(^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|composer\.lock|packages\.lock\.json)$|\.min\.(js|css)$|\.Designer\.cs$|ModelSnapshot\.cs$'
-test: '(^|/)(tests?|__tests__|spec|e2e|[\w.]+\.Tests?)/|[._-](test|spec)s?\.\w+$|Tests?\.(cs|java|php|kt)$|(^|/)(test_|conftest)[^/]*$'
+given: '(^|/)(_bmad|\.aidlc|\.claude|\.agents|\.cursor|node_modules|vendor|Pods|\.?venv|__pycache__|\.gradle|\.dart_tool|\.terraform|dist|build|bin|obj|target|coverage|\.next|\.nuxt|\.svelte-kit|wwwroot/lib)/|(^|/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|deno\.lock|uv\.lock|poetry\.lock|Pipfile\.lock|composer\.lock|packages\.lock\.json|Gemfile\.lock|Cargo\.lock|Podfile\.lock|pubspec\.lock|mix\.lock|flake\.lock|go\.sum)$|\.min\.(js|css)$|\.Designer\.cs$|ModelSnapshot\.cs$'
+test: '(^|/)(tests?|__tests__|spec|e2e|[\w.]+\.Tests?)/|[._-](test|spec)s?\.\w+$|Tests?\.(cs|fs|vb|java|php|kt|scala|swift|groovy)$|(^|/)(test_|conftest)[^/]*$'
 
 # Longest lists shown.
-limits: { people: 12, files: 10, languages: 12 }
+# `commits`: the newest ones drawn one by one. `steps`: the newest ones the Growth page plays, `branches`: how many it knows.
+limits: { people: 12, files: 10, languages: 12, commits: 400, steps: 3000, branches: 8 }
+
+# The most changed lines a commit of that size has; anything above is "huge". A commit up to `small` is easy to review.
+sizes: { tiny: 10, small: 50, medium: 200, large: 1000 }
+small: medium
 
 # Commit words that mean the same as a kind.
 aliases: { feature: feat, bugfix: fix, hotfix: fix, tests: test, doc: docs, perf: refactor, style: refactor, build: chore, ci: chore, revert: chore, update: chore, init: chore }
 
+# The file that shows something is there for the first time, on the Growth page. Code and tests go by the kind of the file.
+firsts:
+  readme: '(?i)^readme(\.\w+)?$'
+  aidlc: '(?i)(^|/)(aidlc-state|aidlc-docs/(.+/)?audit)\.md$'
+  api: '(?i)(^|/)(openapi|swagger)[\w.-]*\.(ya?ml|json)$|\.postman_collection\.json$'
+  linter: '(?i)(^|/)(\.?eslint[\w.-]*|biome\.jsonc?|\.prettierrc[\w.-]*|\.?ruff\.toml|\.flake8|\.pylintrc|\.golangci\.\w+|\.rubocop\.yml|phpstan[\w.-]*|checkstyle\.xml|analysis_options\.yaml|\.stylelintrc[\w.-]*|\.editorconfig|directory\.build\.props)$'
+  docker: '(?i)(^|/)((docker|container)file[\w.-]*|(docker-)?compose[\w.-]*\.ya?ml)$'
+  ci: '^(\.github/workflows/.+\.ya?ml|\.gitlab-ci\.yml|Jenkinsfile|azure-pipelines\.yml|bitbucket-pipelines\.yml|\.circleci/config\.yml)$'
+
 # extension: [name, kind]. A file with another ending is "other".
 languages:
+  # code
   cs: [C#, code]
+  fs: [F#, code]
+  fsx: [F#, code]
+  vb: [Visual Basic, code]
+  xaml: [XAML, code]
+  razor: [Razor, code]
+  cshtml: [Razor, code]
   ts: [TypeScript, code]
   tsx: [TypeScript, code]
+  mts: [TypeScript, code]
+  cts: [TypeScript, code]
   js: [JavaScript, code]
   jsx: [JavaScript, code]
   mjs: [JavaScript, code]
   cjs: [JavaScript, code]
+  coffee: [CoffeeScript, code]
+  vue: [Vue, code]
+  svelte: [Svelte, code]
+  astro: [Astro, code]
+  html: [HTML, code]
+  htm: [HTML, code]
+  css: [CSS, code]
+  scss: [SCSS, code]
+  sass: [Sass, code]
+  less: [Less, code]
+  graphql: [GraphQL, code]
+  gql: [GraphQL, code]
   py: [Python, code]
+  ipynb: [Jupyter, code]
   php: [PHP, code]
   java: [Java, code]
   kt: [Kotlin, code]
+  kts: [Kotlin, code]
+  scala: [Scala, code]
+  groovy: [Groovy, code]
+  clj: [Clojure, code]
+  cljs: [Clojure, code]
   go: [Go, code]
   rb: [Ruby, code]
+  erb: [Ruby, code]
   rs: [Rust, code]
   swift: [Swift, code]
+  m: [Objective-C, code]
+  mm: [Objective-C, code]
   dart: [Dart, code]
-  vue: [Vue, code]
-  svelte: [Svelte, code]
-  razor: [Razor, code]
-  cshtml: [Razor, code]
+  c: [C, code]
+  h: [C, code]
+  cpp: [C++, code]
+  cc: [C++, code]
+  cxx: [C++, code]
+  hpp: [C++, code]
+  ino: [Arduino, code]
+  ex: [Elixir, code]
+  exs: [Elixir, code]
+  heex: [Elixir, code]
+  erl: [Erlang, code]
+  hs: [Haskell, code]
+  ml: [OCaml, code]
+  elm: [Elm, code]
+  zig: [Zig, code]
+  nim: [Nim, code]
+  cr: [Crystal, code]
+  lua: [Lua, code]
+  pl: [Perl, code]
+  pm: [Perl, code]
+  r: [R, code]
+  jl: [Julia, code]
+  f90: [Fortran, code]
+  sol: [Solidity, code]
+  wat: [WebAssembly, code]
+  gd: [Godot, code]
   sql: [SQL, code]
+  prisma: [Prisma, code]
+  proto: [Protocol Buffers, code]
   sh: [Shell, code]
+  bash: [Shell, code]
+  zsh: [Shell, code]
+  bat: [Batchfile, code]
+  cmd: [Batchfile, code]
   ps1: [PowerShell, code]
-  html: [HTML, code]
-  css: [CSS, code]
-  scss: [SCSS, code]
+  psm1: [PowerShell, code]
+  feature: [Gherkin, code]
+  robot: [Robot Framework, code]
+  # docs
   md: [Markdown, docs]
   mdx: [Markdown, docs]
   txt: [Text, docs]
+  rst: [Text, docs]
+  adoc: [Text, docs]
+  tex: [LaTeX, docs]
   docx: [Word, docs]
+  pptx: [PowerPoint, docs]
   pdf: [PDF, docs]
   puml: [PlantUML, docs]
+  mmd: [Mermaid, docs]
+  drawio: [draw.io, docs]
+  # config
   json: [JSON, config]
+  jsonc: [JSON, config]
+  json5: [JSON, config]
   yaml: [YAML, config]
   yml: [YAML, config]
   toml: [TOML, config]
   xml: [XML, config]
+  plist: [XML, config]
+  resx: [XML, config]
   ini: [INI, config]
+  properties: [Properties, config]
+  gradle: [Gradle, config]
+  cmake: [CMake, config]
+  tf: [Terraform, config]
+  tfvars: [Terraform, config]
+  hcl: [HCL, config]
+  nix: [Nix, config]
   csproj: [MSBuild, config]
+  fsproj: [MSBuild, config]
+  vbproj: [MSBuild, config]
   sln: [MSBuild, config]
   slnx: [MSBuild, config]
   props: [MSBuild, config]
-names: { Dockerfile: [Docker, config], Makefile: [Make, config], .gitignore: [Git, config], .gitattributes: [Git, config], .editorconfig: [EditorConfig, config] }
+names: { Dockerfile: [Docker, config], Containerfile: [Docker, config], .dockerignore: [Docker, config], Makefile: [Make, config], CMakeLists.txt: [CMake, config], Jenkinsfile: [Jenkins, config], Gemfile: [Ruby, config], Rakefile: [Ruby, config], Podfile: [CocoaPods, config], Vagrantfile: [Vagrant, config], go.mod: [Go, config], .gitignore: [Git, config], .gitattributes: [Git, config], .editorconfig: [EditorConfig, config] }

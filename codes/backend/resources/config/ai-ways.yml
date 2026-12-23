@@ -1,0 +1,58 @@
+# The ways the work with AI is looked for in a repo, in the order the pages list them. Each way is one entry; its name and
+# what it means are ai.way.<key> and ai.way.<key>.text in resources/lang. A new way of a kind below needs nothing else.
+#   strength: what one find is worth: sure, likely or hint
+#   by:       the function of app/modules/activity/ways.py that looks:
+#               files     paths that match `files`
+#               text      lines that match `line` in the files that match `files`; `each: file` counts files, not lines.
+#                         `words` is what git searches for first: plain words, the finer points are for `line`
+#               branches  branch names that match `line`
+#               proofs    tools of ai-tools.yml found by `proof`, only of the kind in `of`
+#               models    models of ai-insight.yml found by `source`
+#               log       entries of the logs of the kinds in `of`
+#               the rest  the function that has the way's own name
+#   proof, source: the kind of proof of a tool and the source of a model that are worth what this way is worth
+#   gives:    what a sample is: commit, file or branch
+#   how:      the command that shows the same by hand
+limits:
+  # A commit message this many lines long below its title, and code written faster than anybody types.
+  body: 5
+  lines: 300
+  perMinute: 30
+
+ways:
+  # Sure: the repo itself says that AI did it.
+  signed: { icon: commit, strength: sure, by: proofs, proof: signed, source: signed, gives: commit, how: "git log --branches -i --grep='co-authored-by' --grep='generated with'" }
+  authors: { icon: user, strength: sure, by: authors, gives: commit, line: '\b(claude|copilot|codex|cursor|devin-ai-integration|gemini-code-assist|google-labs-jules|coderabbitai|sourcery-ai|sweep-ai|openhands)[\w-]*\[bot\]|cursoragent@|noreply@anthropic\.com|\+copilot@users\.|\(aider\)', how: "git log --branches --format='%h %an %ae %cn %ce'" }
+  prompts: { icon: chat, strength: sure, by: log, of: [prompt], gives: file, how: 'git show <commit>:aidlc-docs/audit.md' }
+  approvals: { icon: passed, strength: sure, by: log, of: [approval, sent_back], gives: file, how: 'git show <commit>:aidlc-docs/audit.md' }
+  replies: { icon: question, strength: sure, by: log, of: [question, answer], gives: file, how: 'git show <commit>:aidlc-docs/audit.md' }
+  helpers: { icon: people, strength: sure, by: log, of: [helper], gives: file, how: "git grep -n 'SUBAGENT_DISPATCHED' <commit> -- '*/audit/*.md'" }
+  bill: { icon: sigma, strength: sure, by: bill, source: log, gives: file, how: "git grep -nE 'Tokens (In|Out)|Cost USD|By Model' <commit> -- '*/audit/*.md'" }
+
+  # Likely: it is made for work with AI, and is there because somebody worked that way.
+  moves: { icon: terminal, strength: likely, by: proofs, proof: log, gives: file, how: "git grep -nE '\\*\\*Tool\\*\\*: (Edit|Write|Bash)' <commit> -- '*/audit/*.md'" }
+  entries: { icon: rows, strength: likely, by: log, of: [step, paper, check, stage, other], gives: file, how: 'git show <commit>:aidlc-docs/audit.md' }
+  stages: { icon: route, strength: likely, by: stages, gives: file, how: 'git show <commit>:aidlc-docs/aidlc-state.md' }
+  boxes: { icon: list, strength: likely, by: boxes, gives: file, how: "git grep -cE '^ *- \\[x\\]' <commit> -- 'aidlc-docs/*.md'" }
+  answered: { icon: help, strength: likely, by: text, gives: file, words: '\[answer\]:', line: '\[answer\]:\s*\S', files: '\.md$', how: "git grep -nE '\\[Answer\\]: *[^ ]' <commit>" }
+  roles: { icon: tag, strength: likely, by: text, each: file, gives: file, words: 'bmad agent', line: '^\W*bmad agent\b[^:]*:\W*\w', files: '\.md$', how: "git grep -il 'BMAD agent:' <commit> -- '*.md'" }
+  papers: { icon: papers, strength: likely, by: papers, gives: file, how: "git ls-tree -r --name-only <commit> | grep -E 'aidlc-docs/|_bmad-output/|memory-bank/'" }
+  setup: { icon: sliders, strength: likely, by: proofs, proof: setup, gives: file, how: 'git show <commit>:_bmad/_config/manifest.yaml' }
+  folders: { icon: folder, strength: likely, by: proofs, proof: files, of: [assistant], gives: file, how: "git ls-tree -r --name-only <commit> | grep -E '\\.claude/|\\.cursor/|\\.codex/|\\.kiro/'" }
+  method: { icon: layers, strength: likely, by: proofs, proof: files, of: [method], gives: file, how: "git ls-tree -r --name-only <commit> | grep -E '\\.aidlc/|_bmad/|AGENTS.md'" }
+  instructions: { icon: rule, strength: likely, by: files, gives: file, files: '(^|/)(AGENTS|CLAUDE|GEMINI)(\.local)?\.md$|(^|/)\.(cursor|windsurf|cline|kilocode)rules$|(^|/)\.cursor/rules/|(^|/)\.github/(copilot-instructions\.md$|instructions/)', how: "git ls-tree -r --name-only <commit> | grep -E 'AGENTS.md|CLAUDE.md|copilot-instructions'" }
+  skills: { icon: bulb, strength: likely, by: skills, gives: file, files: '(^|/)skills-lock\.json$|(^|/)\.(claude|agents|codex|cursor|github)/skills/[^/]+/SKILL\.md$', how: 'git show <commit>:skills-lock.json' }
+  memory: { icon: database, strength: likely, by: files, gives: file, files: '(^|/)memory-bank/|(^|/)(PROJECT_CONTEXT|projectbrief|activeContext|memory)\.md$|(^|/)\.specstory/', how: "git ls-tree -r --name-only <commit> | grep -E 'memory-bank/|memory.md|PROJECT_CONTEXT'" }
+  engine: { icon: setting, strength: likely, by: files, gives: file, files: '(^|/)aidlc/.*/(runtime-graph|unit|source-manifest|traceability)\.json$', how: "git ls-tree -r --name-only <commit> | grep -E 'runtime-graph.json|traceability.json'" }
+  connected: { icon: link, strength: likely, by: files, gives: file, files: '(^|/)(\.?mcp|mcp_config)\.json$', how: "git ls-tree -r --name-only <commit> | grep 'mcp.json'" }
+  branches: { icon: branch, strength: likely, by: branches, gives: branch, line: '^(claude|codex|copilot|cursor|devin|jules|gemini|kiro|puku|aider)[/-]', how: 'git for-each-ref refs/heads' }
+  pipeline: { icon: play, strength: likely, by: text, gives: file, words: 'code-action|codex-action|coderabbit|cli-action|sourcery', line: 'claude-code-action|codex-action|coderabbit|gemini-cli-action|sourcery', files: '(^|/)\.github/|(^|/)\.gitlab-ci|(^|/)\.coderabbit', how: "git grep -nE 'claude-code-action|codex-action|coderabbit' <commit> -- .github" }
+  model: { icon: chip, strength: likely, by: models, source: setup, gives: file, how: "git grep -niE 'opus|sonnet|gpt-|gemini' <commit> -- .claude .codex .cursor" }
+
+  # A hint: often seen when AI was used, but it proves nothing alone.
+  named: { icon: search, strength: hint, by: proofs, proof: named, gives: file, how: "git grep -niwE 'claude|codex|copilot|gemini' <commit> -- '*.md'" }
+  mentioned: { icon: chip, strength: hint, by: models, source: mention, gives: file, how: "git grep -niE 'opus|sonnet|haiku|gpt-|gemini' <commit>" }
+  told: { icon: flag, strength: hint, by: text, gives: file, words: 'ai[- ](assist|generat|writ|driv|usage|tool|disclos)|of ai|(by|with) ai', line: '\bai[- ](assisted|generated|written|driven)\b|\b(use|usage|help) of ai\b|\bai (usage|tools?|disclosure|assistant)\b|\bgenerated (by|with) ai\b', files: '\.(md|txt)$', how: "git grep -niE 'AI-assisted|use of AI|AI tools' <commit> -- '*.md'" }
+  ignored: { icon: ignore, strength: hint, by: ignored, proof: hint, gives: file, how: "git grep -nE 'claude|cursor|codex|aider' <commit> -- .gitignore" }
+  bodies: { icon: wrap, strength: hint, by: bodies, gives: commit, how: "git log --branches --no-merges --format='%h %b'" }
+  pace: { icon: timer, strength: hint, by: pace, gives: commit, how: "git log --branches --no-merges --numstat --format='%h %an %aI'" }

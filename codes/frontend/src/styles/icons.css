@@ -1,0 +1,26 @@
+/* An icon answers the control it belongs to: it moves once the way its meaning goes, then rests. */
+.i { transition: translate 260ms var(--spring), rotate 420ms var(--spring), scale 260ms var(--spring); }
+:is(h2, h3, th, dt, caption, legend, summary) > .i:first-child { display: inline-block; margin-right: 0.45em; vertical-align: -0.17em; color: var(--ink-3); }
+:is(.with-icon, .titled) > .i:first-child { margin-right: 0; }
+.matrix th > .tool.i:first-child { display: block; margin: 0 auto 7px; color: var(--ink); }
+.tool { width: 20px; height: 20px; color: var(--ink); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(a, button, summary, .fact, .panel > header, [role="option"]):is(:hover, :focus-visible) {
+    .i { scale: 1.08; }
+    .i:is([data-i="down"], [data-i="download"]) { translate: 0 2px; scale: 1; }
+    .i:is([data-i="next"], [data-i="export"]) { translate: 2px 0; scale: 1; }
+    .i[data-i="prev"] { translate: -2px 0; scale: 1; }
+    .i[data-i="out"] { translate: 1.5px -1.5px; scale: 1; }
+    .i[data-i="search"] { rotate: -12deg; }
+    .i[data-i="sync"] { rotate: 180deg; scale: 1; }
+    .i[data-i="undo"] { rotate: -24deg; }
+    .i[data-i="sun"] { rotate: 60deg; }
+    .i[data-i="moon"] { rotate: -20deg; }
+    .i:is([data-i="close"], [data-i="setting"]) { rotate: 90deg; }
+    .i:is([data-i="spark"], [data-i="star"], [data-i="medal"]) { rotate: 14deg; scale: 1.14; }
+    .i:is([data-i="chevron"], [data-i^="tool-"], [data-i="mark"]) { scale: 1; }
+  }
+  /* the lines of a page's or a card's own icon are drawn again */
+  :is(.nav a, .tabbar a, .fact, .panel > header, .dock-parts button):hover .i:not([data-i^="tool-"]) { stroke-dasharray: 70; animation: trace 720ms var(--ease); }
+  @keyframes trace { from { stroke-dashoffset: 70; } to { stroke-dashoffset: 0; } }
+}

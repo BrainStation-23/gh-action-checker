@@ -7,7 +7,7 @@ FROM ${NODE_IMAGE} AS web
 WORKDIR /app/codes/frontend
 COPY codes/frontend/package.json codes/frontend/package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --ignore-scripts --no-audit --no-fund
-COPY docs/assets/fonts /app/docs/assets/fonts
+COPY codes/backend/resources/lang/ /app/codes/backend/resources/lang/
 COPY codes/frontend/ ./
 RUN npm run build
 
@@ -21,12 +21,11 @@ ENV PYTHONUTF8=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PATH=/opt/venv/bin
 # git reads the learners' public repos: copies only, nothing in them is checked out or run.
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/* \
  && install -d -o 10001 -g 10001 /data/activity
-ENV ACTIVITY_DIR=/data/activity
+ENV ACTIVITY_DIR=/data/activity LOG_FILE=/data/activity/logs/site.log
 WORKDIR /app
 COPY --from=deps /opt/venv /opt/venv
 COPY ARCHITECTURE.md README.md SECURITY.md SUBMISSION-FORMAT.md ./
 COPY scripts/ scripts/
-COPY docs/assets/stacks/ docs/assets/stacks/
 COPY codes/backend/ codes/backend/
 COPY --from=web /app/codes/frontend/dist codes/frontend/dist
 # Mounted at run time, so the image itself holds no learner data.
@@ -35,5 +34,5 @@ RUN mkdir config modules starter \
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-  CMD ["python", "-c", "import urllib.request as web; web.urlopen('http://127.0.0.1:8000/api/lang', timeout=2)"]
+  CMD ["python", "-c", "import urllib.request as web; web.urlopen('http://127.0.0.1:8000/api/health/ready', timeout=2)"]
 CMD ["python", "codes/backend/main.py"]

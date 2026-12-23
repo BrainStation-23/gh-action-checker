@@ -1,7 +1,11 @@
 # AI tools and methods the activity page looks for. A new tool is one entry here.
+#   icon:   a name in codes/frontend/src/sprite.svg
 #   signed: matched against commit authors, co-authors and "Generated with" lines
 #   files:  matched against the paths kept in the repo
 #   setup:  the tool's name in the setup file of a method (see `setups`)
+#   log:    the names a tool gives its own steps, matched against the steps a log lists
+#   named:  matched against documents and logs; a hint, and a line that names more than two tools is only a list of them.
+#           git looks for the tool's key first, or for `word` when its name is written another way
 #   ignore: matched against .gitignore; only a hint, and dropped when a file lists more than `hintLimit` tools,
 #           because installers write every tool's folder there
 hintLimit: 3
@@ -11,18 +15,17 @@ setups:
   - { files: '(^|/)_bmad/_config/manifest\.yaml$', keys: [ides] }
   - { files: '(^|/)_bmad/install-manifest\.yaml$', keys: [ides_setup] }
 
-# A model named in a co-author line.
-models: '\b((?:Claude )?(?:Opus|Sonnet|Haiku|Fable)(?: \d+(?:\.\d+)?)?|GPT-[\w.]+|Gemini \d[\w. ]*?|o[134](?:-\w+)?)(?= |$|\()'
-
+# A model name alone proves no tool: other tools sign with the model they ran.
 tools:
-  claude:   { name: Claude Code, kind: assistant, signed: '\bclaude\b|anthropic\.com|\b(opus|sonnet|haiku) \d', files: '(^|/)(CLAUDE\.md$|\.claude/)', setup: [claude-code], ignore: '\.claude\b|CLAUDE' }
-  codex:    { name: Codex, kind: assistant, signed: '\bcodex\b|openai\.com', files: '(^|/)\.codex/', setup: [codex], ignore: '\.codex\b' }
-  copilot:  { name: GitHub Copilot, kind: assistant, signed: '\bcopilot\b', files: '(^|/)\.github/(copilot-instructions\.md$|prompts/|chatmodes/)', setup: [github-copilot], ignore: 'copilot' }
-  cursor:   { name: Cursor, kind: assistant, signed: '\bcursor(agent)?\b', files: '(^|/)(\.cursor/|\.cursorrules$)', setup: [cursor], ignore: '\.cursor\b' }
-  gemini:   { name: Gemini CLI, kind: assistant, signed: '\bgemini\b', files: '(^|/)(GEMINI\.md$|\.gemini/)', setup: [gemini, gemini-cli], ignore: '\.gemini\b' }
-  windsurf: { name: Windsurf, kind: assistant, signed: '\bwindsurf\b', files: '(^|/)(\.windsurf/|\.windsurfrules$)', setup: [windsurf], ignore: '\.windsurf\b' }
-  kiro:     { name: Kiro, kind: assistant, signed: '\bkiro\b', files: '(^|/)\.kiro/', setup: [kiro], ignore: '\.kiro\b' }
-  aider:    { name: Aider, kind: assistant, signed: '\baider\b', files: '(^|/)\.aider', ignore: '\.aider' }
-  agents:   { name: AGENTS.md, kind: method, files: '(^|/)(AGENTS\.md$|\.agents/)' }
-  aidlc:    { name: AI-DLC, kind: method, files: '(^|/)(\.aidlc/|aidlc-docs/)' }
-  bmad:     { name: BMAD, kind: method, files: '(^|/)_bmad(-output)?/' }
+  claude:   { name: Claude Code, icon: tool-claude, kind: assistant, signed: '\bclaude\b|anthropic\.com', files: '(^|/)(CLAUDE\.md$|\.claude/)', setup: [claude-code], log: '^(Edit|MultiEdit|Write|Bash|Task|Agent)$', named: '\bclaude\b', ignore: '\.claude\b|CLAUDE' }
+  puku:     { name: Puku, icon: spark, kind: assistant, signed: '\bpuku\b', named: '\bpuku\b' }
+  codex:    { name: Codex, icon: tool-codex, kind: assistant, signed: '\bcodex\b|openai\.com', files: '(^|/)\.codex/', setup: [codex], log: '^apply_patch$', named: '\bcodex\b', ignore: '\.codex\b' }
+  copilot:  { name: GitHub Copilot, icon: tool-copilot, kind: assistant, signed: '\bcopilot\b', files: '(^|/)\.github/(copilot-instructions\.md$|prompts/|chatmodes/)', setup: [github-copilot], named: '\bcopilot\b', ignore: 'copilot' }
+  cursor:   { name: Cursor, icon: tool-cursor, kind: assistant, signed: '\bcursor(agent)?\b', files: '(^|/)(\.cursor/|\.cursorrules$)', setup: [cursor], named: '\bcursor (ai|ide|agent|editor|rules)\b', ignore: '\.cursor\b' }
+  gemini:   { name: Gemini CLI, icon: tool-gemini, kind: assistant, signed: '\bgemini\b', files: '(^|/)(GEMINI\.md$|\.gemini/)', setup: [gemini, gemini-cli], log: '^(write_file|run_shell_command)$', named: '\bgemini\b', ignore: '\.gemini\b' }
+  windsurf: { name: Windsurf, icon: tool-windsurf, kind: assistant, signed: '\bwindsurf\b', files: '(^|/)(\.windsurf/|\.windsurfrules$)', setup: [windsurf], named: '\bwindsurf\b', ignore: '\.windsurf\b' }
+  kiro:     { name: Kiro, icon: chip, kind: assistant, signed: '\bkiro\b', files: '(^|/)\.kiro/', setup: [kiro], named: '\bkiro\b', ignore: '\.kiro\b' }
+  aider:    { name: Aider, icon: code, kind: assistant, signed: '\baider\b', files: '(^|/)\.aider', named: '\baider\b', ignore: '\.aider' }
+  agents:   { name: AGENTS.md, icon: md, kind: method, files: '(^|/)(AGENTS\.md$|\.agents/)' }
+  aidlc:    { name: AI-DLC, icon: it-aidlc, kind: method, files: '(^|/)(\.aidlc/|aidlc-docs/|aidlc/spaces/)' }
+  bmad:     { name: BMAD, icon: it-bmad, kind: method, files: '(^|/)_bmad(-output)?/' }

@@ -1,0 +1,61 @@
+# What a MegaLinter linter looks at. Its raw name is LANGUAGE_TOOL, such as JAVASCRIPT_STANDARD; the pages say
+# "JavaScript · standard". A language with no line here keeps the raw name.
+ACTION: GitHub Actions
+ANSIBLE: Ansible
+API: API
+ARM: Azure templates
+BASH: Bash
+BICEP: Bicep
+C: C
+CLOJURE: Clojure
+CLOUDFORMATION: CloudFormation
+COFFEE: CoffeeScript
+COPYPASTE: Copied code
+CPP: C++
+CSHARP: C#
+CSS: CSS
+DART: Dart
+DOCKERFILE: Dockerfile
+EDITORCONFIG: EditorConfig
+ENV: .env files
+GHERKIN: Gherkin
+GO: Go
+GRAPHQL: GraphQL
+GROOVY: Groovy
+HTML: HTML
+JAVA: Java
+JAVASCRIPT: JavaScript
+JSON: JSON
+JSX: JSX
+KOTLIN: Kotlin
+KUBERNETES: Kubernetes
+LATEX: LaTeX
+LUA: Lua
+MAKEFILE: Makefile
+MARKDOWN: Markdown
+PERL: Perl
+PHP: PHP
+POWERSHELL: PowerShell
+PROTOBUF: Protobuf
+PUPPET: Puppet
+PYTHON: Python
+R: R
+RAKU: Raku
+REPOSITORY: Repository
+ROBOTFRAMEWORK: Robot Framework
+RST: reStructuredText
+RUBY: Ruby
+RUST: Rust
+SALESFORCE: Salesforce
+SCALA: Scala
+SNAKEMAKE: Snakemake
+SPELL: Spelling
+SQL: SQL
+SWIFT: Swift
+TEKTON: Tekton
+TERRAFORM: Terraform
+TSX: TSX
+TYPESCRIPT: TypeScript
+VBDOTNET: Visual Basic
+XML: XML
+YAML: YAML

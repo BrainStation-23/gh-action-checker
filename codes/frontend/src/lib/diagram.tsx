@@ -1,5 +1,6 @@
 // A Mermaid block drawn without the Mermaid library: a straight chain becomes a row of steps, anything else a
 // numbered list of its links. The source stays one click away.
+import { groupBy } from '@/lib/group'
 import { useWords } from '@/lib/words'
 import { Icon } from '@/components/ui/icon'
 
@@ -15,7 +16,7 @@ const SKIP =
   /^\s*(%%|subgraph\b|end\b|classDef\b|class\b|style\b|linkStyle\b|direction\b|click\b|autonumber\b|note\b|loop\b|alt\b|else\b|opt\b|par\b|and\b|rect\b|activate\b|deactivate\b)/
 const ARROW = /\s*(?:<?[-=.]{2,}[>ox]?|[-=]{2,}[>ox])(?:\|([^|]*)\|)?\s*/
 const NODE =
-  /^([\w.$-]+)\s*(?:\[\[(.+?)\]\]|\[\((.+?)\)\]|\(\((.+?)\)\)|\[\/(.+?)\/\]|\[(.+?)\]|\((.+?)\)|\{\{(.+?)\}\}|\{(.+?)\}|>(.+?)\])?/
+  /^([\w.$-]+)\s*(?:\(\[(.+?)\]\)|\[\[(.+?)\]\]|\[\((.+?)\)\]|\(\((.+?)\)\)|\[\/(.+?)\/\]|\[(.+?)\]|\((.+?)\)|\{\{(.+?)\}\}|\{(.+?)\}|>(.+?)\])?/
 
 interface Edge {
   from: string
@@ -40,12 +41,9 @@ function flow(lines: string[]): Graph {
   const names = new Map<string, string>()
   const edges: Edge[] = []
   const node = (token: string) => {
-    const match = token
-      .trim()
-      .replace(/:::\w+$/, '')
-      .match(NODE)
+    const match = NODE.exec(token.trim().replace(/:::\w+$/, ''))
     if (!match) return null
-    const label = match.slice(2).find(part => part !== undefined)
+    const label = match.slice(2).find(Boolean)
     if (label !== undefined || !names.has(match[1] ?? '')) names.set(match[1] ?? '', clean(label ?? match[1] ?? ''))
     return match[1] ?? ''
   }
@@ -74,12 +72,12 @@ function sequence(lines: string[]): Graph {
   const names = new Map<string, string>()
   const edges: Edge[] = []
   for (const line of lines) {
-    const actor = line.match(/^\s*(?:participant|actor)\s+(\S+)(?:\s+as\s+(.+))?$/)
+    const actor = /^\s*(?:participant|actor)\s+(\S+)(?:\s+as\s+(.+))?$/.exec(line)
     if (actor) {
       names.set(actor[1] ?? '', clean(actor[2] ?? actor[1]))
       continue
     }
-    const message = line.match(/^\s*([^\s-]+)\s*(-{1,2}>>|-{1,2}>|-{1,2}x|-{1,2}\))\s*[+-]?([^\s:]+)\s*:\s*(.*)$/)
+    const message = /^\s*([^\s-]+)\s*(-{1,2}>>|-{1,2}>|-{1,2}x|-{1,2}\))\s*[+-]?([^\s:]+)\s*:\s*(.*)$/.exec(line)
     if (!message) continue
     for (const id of [message[1] ?? '', message[3] ?? '']) if (!names.has(id)) names.set(id, id)
     edges.push({ from: message[1] ?? '', to: message[3] ?? '', label: clean(message[4] ?? ''), back: (message[2] ?? '').startsWith('--') })
@@ -91,12 +89,12 @@ function states(lines: string[]): Graph {
   const names = new Map([['[*]', 'Start']])
   const edges: Edge[] = []
   for (const line of lines) {
-    const alias = line.match(/^\s*state\s+"(.+?)"\s+as\s+(\S+)/)
+    const alias = /^\s*state\s+"(.+?)"\s+as\s+(\S+)/.exec(line)
     if (alias) {
       names.set(alias[2] ?? '', clean(alias[1] ?? ''))
       continue
     }
-    const move = line.match(/^\s*(\S+)\s*-->\s*(\S+)\s*(?::\s*(.*))?$/)
+    const move = /^\s*(\S+)\s*-->\s*(\S+)\s*(?::\s*(.*))?$/.exec(line)
     if (!move) continue
     const to = (move[2] ?? '') === '[*]' ? '[*]end' : (move[2] ?? '')
     for (const id of [move[1] ?? '', to]) if (!names.has(id)) names.set(id, id === '[*]end' ? 'End' : id)
@@ -109,7 +107,7 @@ function relations(lines: string[]): Graph {
   const names = new Map<string, string>()
   const edges: Edge[] = []
   for (const line of lines) {
-    const link = line.match(/^\s*([\w-]+)\s+[|}o][|o]?(?:--|\.\.)[|o]?[|{o]\s+([\w-]+)\s*:\s*(.*)$/)
+    const link = /^\s*([\w-]+)\s+[|}o][|o]?(?:--|\.\.)[|o]?[|{o]\s+([\w-]+)\s*:\s*(.*)$/.exec(line)
     if (!link) continue
     for (const id of [link[1] ?? '', link[2] ?? '']) if (!names.has(id)) names.set(id, id.replace(/_/g, ' ').toLowerCase())
     edges.push({ from: link[1] ?? '', to: link[2] ?? '', label: clean(link[3] ?? '') })
@@ -129,7 +127,7 @@ function chainOf({ names, edges }: Graph): string[] | null {
 
 /* Links of a flow, state or data model grouped by where they start, in the order they first appear. */
 function grouped(edges: Edge[]): [string, Edge[]][] {
-  return [...Map.groupBy(edges, edge => edge.from)]
+  return [...groupBy(edges, edge => edge.from)]
 }
 
 const Node = ({ text, label }: { text: string; label?: string }) => (
@@ -155,7 +153,10 @@ export function Diagram({ code }: { code: string }) {
   const name = (id: string) => graph.names.get(id) ?? id
   return (
     <figure className="md-diagram">
-      <figcaption>{t(`diagram.${KINDS[kind] ?? 'flow'}`)}</figcaption>
+      <figcaption>
+        <Icon name="diagram" />
+        {t(`diagram.${KINDS[kind] ?? 'flow'}`)}
+      </figcaption>
       {chain ? (
         <ol className="md-flow">
           {chain.map(id => (
@@ -191,7 +192,10 @@ export function Diagram({ code }: { code: string }) {
         </ol>
       )}
       <details>
-        <summary>{t('diagram.source')}</summary>
+        <summary>
+          <Icon name="code" />
+          {t('diagram.source')}
+        </summary>
         <pre>
           <code>{code}</code>
         </pre>

@@ -1,0 +1,54 @@
+/* The page over the site while its server is down. */
+/* The site behind it may have come without its own styles, and would make a phone's page wider. */
+#site[inert] { overflow: clip; }
+/* what is open there stands over everything, this page too */
+#site[inert] :is(.menu-box, .callout) { display: none; }
+.outage { position: fixed; inset: 0; z-index: 60; display: flex; padding: 20px; overflow-y: auto; overscroll-behavior: contain; background: radial-gradient(70% 46% at 50% 0%, color-mix(in oklab, var(--red) 13%, transparent), transparent 70%), radial-gradient(60% 60% at -6% 104%, var(--light-2), transparent 70%), var(--ground); animation: tip 240ms var(--ease); }
+.outage-card { flex: none; display: grid; justify-items: center; margin: auto; width: min(100%, 520px); padding: 34px 32px 26px; border: 1px solid var(--pane-edge); border-radius: var(--round); corner-shape: squircle; background: radial-gradient(ellipse 80% 220px at 50% 0%, color-mix(in oklab, var(--red) 9%, transparent), transparent 100%), var(--pane); box-shadow: var(--lift); text-align: center; animation: outage-in 420ms var(--spring); }
+@keyframes outage-in { from { opacity: 0; translate: 0 14px; scale: 0.98; } }
+.outage .sign { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 19px; corner-shape: squircle; background: var(--red-soft); color: var(--red-ink); }
+.outage .sign .i { width: 27px; height: 27px; }
+.outage .outage-card h1 { margin-top: 18px; font-size: var(--text-6); letter-spacing: var(--track-title); text-wrap: balance; }
+.outage .why-text { max-width: 44ch; margin-top: 8px; color: var(--ink-2); text-wrap: pretty; }
+.outage .parts { width: 100%; margin-top: 22px; padding: 4px 16px; border-radius: var(--round-well); background: var(--well); text-align: left; }
+.outage .parts li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-weight: var(--weight-label); }
+.outage .parts li:first-child { border: 0; }
+.outage .parts small { display: block; color: var(--ink-3); font-size: var(--text-2); font-weight: var(--weight-text); }
+.outage .parts .state { width: 19px; height: 19px; color: var(--ink-3); }
+.outage .parts [data-state="up"] .state { color: var(--green-ink); }
+.outage .parts [data-state="down"] :is(.state, small) { color: var(--red-ink); }
+.outage .parts [data-state="asking"] .state { animation: turn 1s linear infinite; }
+.outage .others { width: 100%; margin-top: 14px; text-align: left; }
+.outage .others .parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; margin-top: 8px; }
+.outage .others li { gap: 9px; padding: 7px 0; font-size: var(--text-2); }
+.outage .others li:nth-child(2) { border: 0; }
+.outage .turn { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; width: 100%; margin-top: 20px; text-align: left; }
+.outage .countdown { position: relative; display: grid; place-items: center; width: 58px; height: 58px; }
+.outage .countdown svg { position: absolute; inset: 0; rotate: -90deg; }
+.outage .countdown circle { fill: none; stroke: color-mix(in oklab, var(--ink) 10%, transparent); stroke-width: 3.5; }
+.outage .countdown .left { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 100 100; animation: drain linear forwards; }
+@keyframes drain { to { stroke-dashoffset: 100; } }
+.outage .countdown b { font-size: var(--text-5); letter-spacing: var(--track-title); }
+.outage .countdown.busy .i { width: 24px; height: 24px; color: var(--accent); }
+.outage .turn dl { display: flex; gap: 26px; }
+.outage .turn dt { color: var(--ink-3); font-size: var(--text-2); }
+.outage .turn dd { font-size: var(--text-5); letter-spacing: var(--track-title); }
+.outage .start { width: 100%; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); text-align: left; }
+.outage :is(.start, .others) h2 { font-size: var(--text-3); letter-spacing: var(--track-text); font-weight: var(--weight-label); }
+.outage .start ul { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.outage .start li { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 8px 6px 8px 14px; border-radius: var(--round-part); background: var(--well); }
+.outage .start small { grid-column: 1; color: var(--ink-3); }
+.outage .start code { grid-column: 1; }
+.outage .start .btn { grid-area: 1 / 2 / 3; }
+.outage .end { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 14px; }
+.outage .opens { color: var(--ink-3); font-size: var(--text-2); }
+.outage .by { display: inline-flex; align-items: flex-start; gap: 7px; margin-top: 12px; padding: 7px 13px 7px 10px; border-radius: 13px; background: var(--well); color: var(--ink-2); font-size: var(--text-2); line-height: var(--lead-row); text-align: left; }
+.outage .by .i { flex: none; margin-top: 1px; color: var(--ink-3); }
+@media (max-width: 480px) {
+  .outage { padding: 12px; }
+  .outage-card { padding: 26px 18px 20px; }
+  .outage .turn { grid-template-columns: auto 1fr; }
+  .outage .turn .btn { grid-column: 1 / -1; }
+  .outage .start ul { grid-template-columns: 1fr; }
+  .outage .others .parts { column-gap: 14px; padding-inline: 12px; }
+}

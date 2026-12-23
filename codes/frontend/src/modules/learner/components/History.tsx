@@ -1,11 +1,16 @@
-// Commits (with the marked one flagged), one commit's changes, branches against the default one, and pull requests.
+// Commits (with the marked one flagged), one commit's changes, and pull requests.
+import { groupBy } from '@/lib/group'
 import { useState } from 'react'
-import { pageUrl, type Branch, type Change, type Commit, type FullCommit } from '@/lib/github'
+import { linkTo, type Change, type Commit, type FullCommit } from '@/lib/host'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
+import { CommitShape, CommitsShape, TabShape } from '@/components/shapes/tabs'
 import { Button, CopyButton } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
+import { Segments } from '@/components/ui/segments'
+import { Branches } from '@/modules/learner/components/Branches'
+import { Graph } from '@/modules/learner/components/Graph'
 import {
   Ago,
   Allowance,
@@ -16,7 +21,6 @@ import {
   MarkedFlag,
   RefMenu,
   useAsked,
-  Wait,
   type TabProps,
 } from '@/modules/learner/components/kit'
 
@@ -54,19 +58,19 @@ function Row({ learner, commit, href }: Pick<TabProps, 'learner' | 'href'> & { c
 }
 
 function More({
-  github,
+  host,
   learner,
   href,
   reference,
   path,
   first,
-}: Pick<TabProps, 'github' | 'learner' | 'href'> & { reference: string; path: string; first: Commit[] }) {
+}: Pick<TabProps, 'host' | 'learner' | 'href'> & { reference: string; path: string; first: Commit[] }) {
   const { t, day, site } = useWords()
   const [list, setList] = useState(first)
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'end'>(first.length < site.learner.commitsPerPage ? 'end' : 'idle')
   const load = () => {
     setState('busy')
-    github.commits(reference, list.length / site.learner.commitsPerPage + 1, path).then(
+    host.commits(reference, list.length / site.learner.commitsPerPage + 1, path).then(
       next => {
         setList([...list, ...next])
         setState(next.length < site.learner.commitsPerPage ? 'end' : 'idle')
@@ -78,9 +82,12 @@ function More({
   }
   return (
     <>
-      {[...Map.groupBy(list, commit => day(commit.at, 'long'))].map(([date, commits]) => (
+      {[...groupBy(list, commit => day(commit.at, 'long'))].map(([date, commits]) => (
         <section key={date}>
-          <h3>{date}</h3>
+          <h3>
+            <Icon name="calendar" />
+            {date}
+          </h3>
           <ol className="rows">
             {commits.map(commit => (
               <Row key={commit.sha} learner={learner} commit={commit} href={href} />
@@ -97,16 +104,16 @@ function More({
     </>
   )
 }
-function Commits({ learner, github, at, href, go }: TabProps) {
+function Commits({ learner, host, at, href, go }: TabProps) {
   const { t } = useWords()
   const path = at('path')
   const asked = useAsked(`${at('ref')}:${path}`, async () => {
-    const [branches, info] = await Promise.all([github.branches(), github.repo()])
-    const reference = at('ref') || info.main
-    return { branches, reference, path, first: await github.commits(reference, 1, path) }
+    const [branches, main] = await Promise.all([host.branches(), host.main()])
+    const reference = at('ref') || main
+    return { branches, reference, path, first: await host.commits(reference, 1, path) }
   })
   return (
-    <Loaded asked={asked} repo={learner.repo}>
+    <Loaded asked={asked} repo={learner.repo} wait={<CommitsShape />}>
       {({ branches, reference, first, path: used }) => {
         const after = first.findIndex(commit => isMarked(learner, commit.sha))
         return (
@@ -131,16 +138,8 @@ function Commits({ learner, github, at, href, go }: TabProps) {
                 )}
               </p>
             </div>
-            <More
-              key={`${reference}:${used}`}
-              github={github}
-              learner={learner}
-              href={href}
-              reference={reference}
-              path={used}
-              first={first}
-            />
-            <Allowance />
+            <More key={`${reference}:${used}`} host={host} learner={learner} href={href} reference={reference} path={used} first={first} />
+            <Allowance host={host} />
           </div>
         )
       }}
@@ -226,22 +225,25 @@ function File({ commit, file, href, first }: { commit: FullCommit; file: Change;
     </details>
   )
 }
-function One({ learner, github, at, href }: TabProps) {
-  const { t } = useWords()
-  const asked = useAsked(at('commit'), () => github.commit(at('commit')))
+function One({ learner, host, at, href }: TabProps) {
+  const { t, site } = useWords()
+  const asked = useAsked(at('commit'), () => host.commit(at('commit')))
   return (
     <>
       <Link className="btn plain" href={href({ tab: 'commits' })}>
         <Icon name="prev" />
         <span>{t('commit.all')}</span>
       </Link>
-      <Loaded asked={asked} repo={learner.repo} wait={<Wait lines rows={14} />}>
+      <Loaded asked={asked} repo={learner.repo} wait={<CommitShape />}>
         {commit => {
           const [title, ...rest] = commit.message.split('\n')
           return (
             <div className="history">
               <header className="commit-head">
-                <h2>{title}</h2>
+                <h2>
+                  <Icon name="commit" />
+                  {title}
+                </h2>
                 {rest.join('\n').trim() && <pre>{rest.join('\n').trim()}</pre>}
                 <p>
                   <Face person={commit} />
@@ -254,13 +256,13 @@ function One({ learner, github, at, href }: TabProps) {
                 <p>
                   {t('files.n', { n: commit.files.length })} <Count change={commit} />{' '}
                   <Link href={href({ tab: 'code', ref: commit.sha })}>{t('commit.code')}</Link>{' '}
-                  <Link href={pageUrl(learner.repo, 'commit', commit.sha)}>GitHub</Link>
+                  <Link href={linkTo(site.host, 'commit', learner.repo, commit.sha)}>{site.host.name}</Link>
                 </p>
               </header>
               {commit.files.map((file, index) => (
                 <File key={file.path} commit={commit} file={file} href={href} first={index < OPEN_FILES} />
               ))}
-              <Allowance />
+              <Allowance host={host} />
             </div>
           )
         }}
@@ -269,87 +271,12 @@ function One({ learner, github, at, href }: TabProps) {
   )
 }
 
-function Gap({ github, main, branch, now }: { github: TabProps['github']; main: string; branch: Branch; now: boolean }) {
-  const { t } = useWords()
-  const [wanted, setWanted] = useState(now)
-  const asked = useAsked(`${branch.name}:${String(wanted)}`, () => (wanted ? github.compare(main, branch.name) : Promise.resolve(null)))
-  if (!wanted)
-    return (
-      <Button
-        data-testid="learner-compare"
-        onClick={() => {
-          setWanted(true)
-        }}
-      >
-        {t('compare')}
-      </Button>
-    )
-  if (asked.error) return <small>{t('gh.offline')}</small>
-  if (!asked.data) return <span className="bone" style={{ width: 160, height: 14 }} />
-  const most = Math.max(asked.data.ahead, asked.data.behind, 1)
-  return (
-    <span className="gap">
-      <span>
-        <small>{t('branch.behind', { n: asked.data.behind })}</small>
-        <i style={{ scale: `${asked.data.behind / most} 1` }} />
-      </span>
-      <span>
-        <small>{t('branch.ahead', { n: asked.data.ahead })}</small>
-        <i style={{ scale: `${asked.data.ahead / most} 1` }} />
-      </span>
-    </span>
-  )
-}
-function Branches({ learner, github, href }: TabProps) {
-  const { t, site } = useWords()
-  const asked = useAsked('branches', () => Promise.all([github.branches(), github.repo()]))
-  return (
-    <Loaded asked={asked} repo={learner.repo} wait={<Wait rows={4} />}>
-      {([branches, { main }]) => {
-        const others = branches.filter(branch => branch.name !== main)
-        return (
-          <div className="history">
-            <p className="says">{t('branch.lead', { n: branches.length, main })}</p>
-            <ul className="rows">
-              {[...branches.filter(branch => branch.name === main), ...others].map(branch => (
-                <li key={branch.name}>
-                  <Icon name="branch" />
-                  <div>
-                    <Link href={href({ tab: 'code', ref: branch.name })}>{branch.name}</Link>
-                    {isMarked(learner, branch.sha) && <MarkedFlag />}
-                    <small>
-                      {t('branch.latest')}{' '}
-                      <Link href={href({ tab: 'commits', commit: branch.sha })}>
-                        <code>{branch.sha.slice(0, 7)}</code>
-                      </Link>
-                    </small>
-                  </div>
-                  {branch.name === main ? (
-                    <small>{t('branch.default')}</small>
-                  ) : (
-                    <Gap github={github} main={main} branch={branch} now={others.indexOf(branch) < site.learner.compareBranches} />
-                  )}
-                  <Link className="btn plain" href={href({ tab: 'commits', ref: branch.name })}>
-                    <Icon name="commit" />
-                    <span>{t('tab.commits')}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Allowance />
-          </div>
-        )
-      }}
-    </Loaded>
-  )
-}
-
 const PULL = { open: ['pull', 'pass'], merged: ['merged', 'tone-blue'], closed: ['close', 'fail'] } as const
-function Pulls({ learner, github }: TabProps) {
-  const { t } = useWords()
-  const asked = useAsked('pulls', () => github.pulls())
+function Pulls({ learner, host }: TabProps) {
+  const { t, site } = useWords()
+  const asked = useAsked('pulls', () => host.pulls())
   return (
-    <Loaded asked={asked} repo={learner.repo} wait={<Wait rows={4} />}>
+    <Loaded asked={asked} repo={learner.repo} wait={<TabShape tab="pulls" />}>
       {pulls =>
         pulls.length === 0 ? (
           <Empty icon="pull" title={t('pull.none')}>
@@ -366,7 +293,7 @@ function Pulls({ learner, github }: TabProps) {
                     {t(pull.draft ? 'pull.draft' : `pull.${pull.state}`)}
                   </span>
                   <div>
-                    <Link href={`https://github.com/${learner.repo}/pull/${pull.number}`}>{pull.title}</Link>
+                    <Link href={linkTo(site.host, 'pull', learner.repo, pull.number)}>{pull.title}</Link>
                     <small>
                       #{pull.number} {pull.by}, <Ago at={pull.at} />
                     </small>
@@ -379,7 +306,7 @@ function Pulls({ learner, github }: TabProps) {
                 </li>
               ))}
             </ul>
-            <Allowance />
+            <Allowance host={host} />
           </div>
         )
       }
@@ -387,8 +314,36 @@ function Pulls({ learner, github }: TabProps) {
   )
 }
 
+/** The commits as a list or as lines that part and meet. */
+function Walk(props: TabProps) {
+  const { learner, host, at, go, href } = props
+  const { t } = useWords()
+  const { deep } = host
+  const drawn = deep !== null && at('view') === 'graph'
+  return (
+    <div className="walk">
+      {deep && !at('path') && (
+        <Segments
+          label={t('code.as')}
+          testid="learner-commits-as"
+          value={drawn ? 'graph' : 'list'}
+          onPick={view => {
+            go({ tab: 'commits', ref: at('ref'), view: view === 'graph' ? view : '' })
+          }}
+          options={[
+            { value: 'list', label: t('graph.list'), icon: 'list' },
+            { value: 'graph', label: t('graph'), icon: 'merged' },
+          ]}
+        />
+      )}
+      {drawn ? <Graph learner={learner} href={href} deep={deep} /> : <Commits {...props} />}
+    </div>
+  )
+}
+
 export default function History({ kind, ...props }: TabProps & { kind: string }) {
   if (kind === 'branches') return <Branches {...props} />
   if (kind === 'pulls') return <Pulls {...props} />
-  return props.at('commit') ? <One key={props.at('commit')} {...props} /> : <Commits {...props} />
+  if (props.at('commit')) return <One key={props.at('commit')} {...props} />
+  return <Walk {...props} />
 }

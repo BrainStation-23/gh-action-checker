@@ -12,7 +12,7 @@ export function Button({ icon, look = 'plain', children, className = '', ...rest
   )
 }
 
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({ text, label, icon = 'copy' }: { text: string; label: string; icon?: string }) {
   const [done, setDone] = useState(false)
   useEffect(() => {
     if (!done) return
@@ -26,7 +26,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   return (
     <Button
       look="quiet"
-      icon={done ? 's-pass' : 'copy'}
+      icon={done ? 's-pass' : icon}
       aria-label={label}
       title={label}
       data-testid="copy"

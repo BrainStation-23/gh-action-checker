@@ -1,191 +1,32 @@
-// One learner: every mark part by part, and the repo itself read live from GitHub. The address says what is open.
+// One learner: every mark part by part, and the repo itself read live from the code host. The address says what is open.
 import '@/styles/learner.css'
 import '@/styles/read.css'
-import { lazy, Suspense, use, useCallback, useMemo, useState } from 'react'
-import { ask } from '@/lib/api'
-import { githubOf } from '@/lib/github'
-import { bandTone, firstItem, isLost, itemIcon, nameParts, partId, partsOf, projected, projectTitle, stackName } from '@/lib/results'
-import { go, Link, useRoute, withQuery } from '@/lib/router'
-import type { Learner as One, Module } from '@/lib/dto'
-import { useWords } from '@/lib/words'
+import { use, useMemo, useState } from 'react'
+import { TabShape } from '@/components/shapes/tabs'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Icon } from '@/components/ui/icon'
-import { scrollTo, useDismiss, useTitle } from '@/lib/dom'
-import { Segments } from '@/components/ui/segments'
-import { Mark, Select } from '@/components/ui/select'
-import { choose, FIELDS, useChoices, Wait, type TabProps } from '@/modules/learner/components/kit'
+import { Safe } from '@/components/ui/safe'
+import { ask, useMaybe } from '@/lib/api'
+import { scrollTo, useTitle } from '@/lib/dom'
+import type { Learner as One, Module } from '@/lib/dto'
+import { hostOf, ownCopy } from '@/lib/host'
+import { firstItem, nameParts, pathIn } from '@/lib/results'
+import { go, Link, useRoute, withQuery } from '@/lib/router'
+import { withBuilt } from '@/lib/tech'
+import { useWords } from '@/lib/words'
+import { Built } from '@/modules/learner/components/Built'
+import { Head } from '@/modules/learner/components/Head'
 import { Marks } from '@/modules/learner/components/Marks'
-
-const loadCode = () => import('@/modules/learner/components/Code')
-const loadHistory = () => import('@/modules/learner/components/History')
-const loadActivity = () => import('@/modules/activity/components/LearnerActivity')
-const Code = lazy(loadCode)
-const History = lazy(loadHistory)
-const LearnerActivity = lazy(loadActivity)
-const TABS = [
-  ['marks', 'medal'],
-  ['activity', 'pulse'],
-  ['code', 'code'],
-  ['commits', 'commit'],
-  ['branches', 'branch'],
-  ['pulls', 'pull'],
-] as const
-
-function Options() {
-  const { t } = useWords()
-  const [open, setOpen] = useState(false)
-  const box = useDismiss<HTMLDivElement>(
-    open,
-    useCallback(() => {
-      setOpen(false)
-    }, []),
-  )
-  const { all, own } = useChoices()
-  return (
-    <div className="select end" ref={box}>
-      <Button
-        icon="sliders"
-        aria-expanded={open}
-        data-testid="learner-options"
-        onClick={() => {
-          setOpen(!open)
-        }}
-      >
-        {t('options')}
-      </Button>
-      {open && (
-        <div className="menu-box options">
-          {FIELDS.map(field => (
-            <div key={field.key}>
-              <span>{t(`option.${field.key}`)}</span>
-              <Segments<string>
-                label={t(`option.${field.key}`)}
-                testid={`learner-option-${field.key}`}
-                value={all[field.key]}
-                onPick={value => {
-                  choose({ ...own, [field.key]: value })
-                }}
-                options={field.values.map(value => ({
-                  value,
-                  label: field.key === 'tab' ? t(`tab.${value}`) : t(`option.${field.key}.${value}`),
-                }))}
-              />
-            </div>
-          ))}
-          <Button
-            look="quiet"
-            icon="undo"
-            disabled={!Object.keys(own).length}
-            data-testid="learner-options-reset"
-            onClick={() => {
-              choose({})
-            }}
-          >
-            {t('options.reset')}
-          </Button>
-        </div>
-      )}
-    </div>
-  )
-}
-
-interface HeadProps {
-  module: Module
-  learner: One
-  fixed: ReadonlySet<string>
-  item: string
-  href: TabProps['href']
-  onClear: () => void
-}
-function Head({ module, learner, fixed, item, href, onClear }: HeadProps) {
-  const { t, num, site } = useWords()
-  const { name, code } = nameParts(learner.name)
-  const next = projected(module, learner, fixed)
-  return (
-    <header className="learner-head">
-      <Avatar name={learner.name} repo={learner.repo} size="xl" />
-      <div className="says">
-        <h1>{name}</h1>
-        <p>{[code, projectTitle(module, learner.project)].filter(Boolean).join(' · ')}</p>
-        <p className="seals">
-          <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
-            <Icon name={learner.passed ? 's-pass' : 's-fail'} />
-            {t(learner.passed ? 'passed' : 'notyet')}
-          </span>
-          {learner.band && <span className={`chip ${bandTone(module, learner.band)}`}>{learner.band}</span>}
-          {learner.stacks.map(part => (
-            <Link
-              key={`${part.stack}/${part.path}`}
-              href={href({ tab: 'code', path: part.path === '.' ? '' : part.path })}
-              data-tip={part.path}
-            >
-              <Mark option={{ value: part.stack, label: part.stack, image: `/stacks/${part.stack}.svg` }} />
-              {stackName(site, part.stack)}
-            </Link>
-          ))}
-        </p>
-      </div>
-      <p className="total" aria-live="polite">
-        <b>
-          {num(next.percent)}
-          <small>%</small>
-        </b>
-        <span>{t(fixed.size ? 'try.real' : 'marks.of', { a: learner.earned, b: learner.total })}</span>
-      </p>
-      <nav className="mark-strip" aria-label={t('items')}>
-        {module.scoring.items.map(one => {
-          const { mark, parts } = partsOf(module, learner, one)
-          const cells = parts.filter(part => part.worth > 0).sort((first, second) => Number(isLost(first)) - Number(isLost(second)))
-          return (
-            <Link
-              key={one.key}
-              href={href({ tab: 'marks', item: one.key })}
-              style={{ flexGrow: mark.marks }}
-              aria-current={one.key === item ? 'true' : undefined}
-              aria-label={`${one.title}: ${t('of', { a: mark.earned, b: mark.marks })}`}
-              data-testid={`learner-strip-${one.key}`}
-            >
-              <span className="cells">
-                {cells.map((part, at) => (
-                  <i
-                    key={at}
-                    className={isLost(part) ? (fixed.has(partId(one, part)) ? 'tried' : 'lost') : 'won'}
-                    data-tip={`${part.name}: ${isLost(part) ? '−' : '+'}${num(part.worth)}`}
-                  />
-                ))}
-              </span>
-              <span className="tag">
-                <Icon name={itemIcon(site, one.key)} />
-                <b>{one.short ?? one.title}</b>
-                <small>
-                  {num(mark.earned)}/{num(mark.marks)}
-                </small>
-              </span>
-            </Link>
-          )
-        })}
-      </nav>
-      {fixed.size > 0 && (
-        <p className="try-line">
-          {t('try.line', { n: fixed.size, from: learner.percent, to: next.percent })} {t(next.passes ? 'try.passes' : 'try.open')}
-          <Button look="quiet" icon="undo" data-testid="learner-try-clear" onClick={onClear}>
-            {t('clear')}
-          </Button>
-        </p>
-      )}
-    </header>
-  )
-}
+import { TabBar } from '@/modules/learner/components/TabBar'
+import { useChoices, Wait, type TabProps } from '@/modules/learner/components/kit'
+import { Code, History, iconOfTab, LearnerActivity, LearnerAi, LOADS, Runs, tabsOf, type Tab } from '@/modules/learner/lib/tabs'
+import { PageHead } from '@/components/ui/page-head'
 
 function Nobody({ modules }: { modules: Module[] }) {
   const { t } = useWords()
   return (
     <main className="wrap" id="page">
-      <header className="page-head">
-        <h1>{t('nobody')}</h1>
-        <p>{t('nobody.text')}</p>
-      </header>
+      <PageHead icon="user" title={t('nobody')} lede={t('nobody.text')} />
       <ul className="people">
         {modules.flatMap(module =>
           module.learners.map(one => (
@@ -202,37 +43,9 @@ function Nobody({ modules }: { modules: Module[] }) {
   )
 }
 
-function Page({ module, learner }: { module: Module; learner: One }) {
-  const { t, site } = useWords()
-  const { query } = useRoute()
-  const { all } = useChoices()
+/** The items a visitor marks as fixed, to see what the total would be. */
+function useTried() {
   const [fixed, setFixed] = useState<ReadonlySet<string>>(new Set())
-  const github = useMemo(() => githubOf(learner.repo, site.learner), [learner.repo, site.learner])
-  const base = `/learner/${learner.id}`
-  const at = (name: string) => query.get(name) ?? ''
-  const href = (changes: Record<string, string>) => withQuery(base, new URLSearchParams(), changes)
-  const move = (changes: Record<string, string>, replace = false) => {
-    go(href(changes), { replace })
-  }
-  const tabs = TABS.filter(([key]) => site.activity || key !== 'activity')
-  const wanted = at('tab') || (at('item') ? 'marks' : all.tab)
-  const tab = tabs.find(([key]) => key === wanted)?.[0] ?? 'marks'
-  const item = module.scoring.items.some(one => one.key === at('item')) ? at('item') : firstItem(module, learner)
-  const order = module.learners
-  const place = order.indexOf(learner)
-  const [before, after] = [order[place - 1], order[place + 1]]
-  const visit = (id: string) => {
-    go(withQuery(`/learner/${id}`, new URLSearchParams(), { tab }))
-  }
-  useTitle(`${nameParts(learner.name).name} · ${t('app')}`)
-  const tools: TabProps = { learner, github, at, href, go: move }
-  const warm = (key: string) => {
-    if (key === 'marks') return
-    if (key === 'activity') return void loadActivity()
-    if (key !== 'code') return void loadHistory()
-    void loadCode()
-    github.branches().catch(() => undefined)
-  }
   const flip = (id: string) => {
     setFixed(now => {
       const next = new Set(now)
@@ -240,76 +53,63 @@ function Page({ module, learner }: { module: Module; learner: One }) {
       return next
     })
   }
+  const clear = () => {
+    setFixed(new Set())
+  }
+  return { fixed, flip, clear }
+}
+
+function Page({ module, learner }: { module: Module; learner: One }) {
+  const { t, site } = useWords()
+  const { query } = useRoute()
+  const { all } = useChoices()
+  const { fixed, flip, clear } = useTried()
+  useTitle(`${nameParts(learner.name).name} · ${t('app')}`)
+  const host = useMemo(() => {
+    const outer = hostOf(site.host, learner.repo, site.learner)
+    return site.activity ? ownCopy(learner.id, outer, site.learner) : outer
+  }, [site.host, site.activity, site.learner, learner.id, learner.repo])
+  const at = (name: string) => query.get(name) ?? ''
+  const href = (changes: Record<string, string>) => withQuery(`/learner/${learner.id}`, new URLSearchParams(), changes)
+  const within = (changes: Record<string, string>) =>
+    href(changes.path === undefined ? changes : { ...changes, path: pathIn(learner, changes.path) })
+  const move = (changes: Record<string, string>, replace = false) => {
+    go(href(changes), { replace })
+  }
+  const wanted = at('tab') || (at('item') ? 'marks' : all.tab)
+  const tab = tabsOf(site).find(([key]) => key === wanted)?.[0] ?? 'marks'
+  const item = module.scoring.items.some(one => one.key === at('item')) ? at('item') : firstItem(module, learner)
+  const tools: TabProps = { learner, host, at, href, go: move }
+  const warm = (key: Tab) => {
+    LOADS[key]()
+    if (key === 'code') host.branches().catch(() => undefined)
+  }
   return (
     <main className="wrap learner" id="page" data-size={all.size} data-wrap={all.wrap} data-numbers={all.numbers} data-motion={all.motion}>
-      <div className="learner-bar">
-        <Link href={`/?module=${module.key}`}>
-          <Icon name="prev" />
-          {module.title}
-        </Link>
-        <div className="right">
-          <Button
-            icon="prev"
-            aria-label={t('previous')}
-            disabled={!before}
-            data-testid="learner-previous"
-            onClick={() => {
-              if (before) visit(before.id)
-            }}
-          />
-          <Select
-            label={t('learner')}
-            icon="people"
-            value={[learner.id]}
-            testid="learner-switch"
-            options={order.map(one => ({ value: one.id, label: one.name }))}
-            onPick={([id]) => {
-              if (id) visit(id)
-            }}
-          />
-          <Button
-            icon="next"
-            aria-label={t('next')}
-            disabled={!after}
-            data-testid="learner-next"
-            onClick={() => {
-              if (after) visit(after.id)
-            }}
-          />
-        </div>
-      </div>
-      <Head
-        module={module}
-        learner={learner}
-        fixed={fixed}
-        item={tab === 'marks' && all.marks === 'one' ? item : ''}
-        href={href}
-        onClear={() => {
-          setFixed(new Set())
-        }}
-      />
-      <div className="tab-row" id="tabs">
-        <nav className="seg tabs" aria-label={t('tabs')}>
-          {tabs.map(([key, icon]) => (
-            <Link
-              key={key}
-              href={href({ tab: key })}
-              aria-current={key === tab ? 'page' : undefined}
-              data-testid={`learner-tab-${key}`}
-              onPointerEnter={() => {
-                warm(key)
-              }}
-            >
-              <Icon name={icon} />
-              <span>{t(`tab.${key}`)}</span>
-            </Link>
-          ))}
-        </nav>
-        <Options />
-      </div>
+      <Safe id="head" icon="user" title={nameParts(learner.name).name} look="line">
+        <Head
+          module={module}
+          learner={learner}
+          fixed={fixed}
+          item={tab === 'marks' && all.marks === 'one' ? item : ''}
+          href={within}
+          onClear={clear}
+        />
+      </Safe>
+      <Built learner={learner} />
+      <TabBar module={module} learner={learner} tab={tab} href={href} onNear={warm} />
       <div className="tab-body" key={tab}>
-        <Suspense fallback={<Wait />}>
-          {tab === 'marks' ? (
+        <Safe
+          id={`tab-${tab}`}
+          icon={iconOfTab(tab)}
+          title={t(`tab.${tab}`)}
+          shape={
+            <Wait>
+              <TabShape tab={tab} />
+            </Wait>
+          }
+        >
+          {tab === 'marks' && (
             <Marks
               module={module}
               learner={learner}
@@ -318,20 +118,20 @@ function Page({ module, learner }: { module: Module; learner: One }) {
               fixed={fixed}
               onTry={flip}
               itemLink={key => href({ tab: 'marks', item: key })}
-              codeLink={path => href({ tab: 'code', path })}
+              personLink={id => withQuery(`/learner/${id}`, new URLSearchParams(), { tab: 'marks', item })}
+              codeLink={path => within({ tab: 'code', path })}
             />
-          ) : tab === 'activity' ? (
-            <LearnerActivity learner={learner} href={href} />
-          ) : tab === 'code' ? (
-            <Code {...tools} />
-          ) : (
-            <History key={tab} kind={tab} {...tools} />
           )}
-        </Suspense>
+          {tab === 'activity' && <LearnerActivity.Part learner={learner} href={within} />}
+          {tab === 'ai' && <LearnerAi.Part learner={learner} href={within} />}
+          {tab === 'code' && <Code.Part {...tools} />}
+          {tab === 'runs' && <Runs.Part {...tools} />}
+          {(tab === 'commits' || tab === 'branches' || tab === 'pulls') && <History.Part key={tab} kind={tab} {...tools} />}
+        </Safe>
       </div>
       <Button
         look="quiet"
-        icon="undo"
+        icon="prev"
         className="to-top"
         data-testid="learner-top"
         onClick={() => {
@@ -346,7 +146,8 @@ function Page({ module, learner }: { module: Module; learner: One }) {
 
 export default function Learner({ id }: { id?: string }) {
   const { lang } = useWords()
-  const { modules } = use(ask('results', lang))
+  const [results, tech] = [use(ask('results', lang)), useMaybe('tech', lang)]
+  const modules = useMemo(() => withBuilt(results, tech), [results, tech])
   for (const module of modules) {
     const learner = module.learners.find(one => one.id === id)
     if (learner) return <Page module={module} learner={learner} />

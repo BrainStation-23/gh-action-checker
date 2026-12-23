@@ -12,3 +12,8 @@ paths = ['''^scripts/web/stack-icons\.json$''']
 [[allowlists]]
 description = "Assistant skills, never committed"
 paths = ['''^\.claude/skills/''']
+
+# Made again on every start: its entry ids look like keys. Git and Docker ignore the folder.
+[[allowlists]]
+description = "Saved activity and search list of the results app"
+paths = ['''^codes/backend/storage/''']

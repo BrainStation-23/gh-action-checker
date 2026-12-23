@@ -2,11 +2,14 @@
 import { Panel } from '@/components/charts/panel'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
-import type { Activity, Proof } from '@/lib/dto'
-import { PROOF_ICON, PROOF_KINDS } from '@/lib/enums'
+import type { Activity, Proof, RepoActivity, Tool } from '@/lib/dto'
+import { callout } from '@/lib/callout'
+import { PROOF_ICON, STRENGTH_HUE } from '@/lib/enums'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
+import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
+import { Models } from '@/modules/activity/components/Models'
 import { modelsOf, proofsOf, surest, toolsSeen, type Row } from '@/modules/activity/lib/activity'
 
 /** A proof as a sentence: "4 commits signed". */
@@ -15,82 +18,66 @@ export function useProofText(): (proof: Proof) => string {
   return proof => t(`act.proof.${proof.kind}.n`, { n: proof.count })
 }
 
-export function ProofMark({ proofs, name }: { proofs: readonly Proof[]; name: string }) {
-  const { t } = useWords()
+/** The surest proof of a tool in a repo: what shows it and how often. The other proofs are in the callout. */
+function ProofMark({ tool, repo }: { tool: Tool; repo: RepoActivity }) {
+  const { t, full } = useWords()
   const text = useProofText()
-  const best = surest(proofs)
-  const says = `${name}: ${best ? proofs.map(text).join(', ') : t('act.none')}`
+  const [use, best] = [repo.tools.find(one => one.key === tool.key), surest(proofsOf(repo, tool.key))]
+  if (!use || !best) return <span className="proof-none">{t('act.none')}</span>
   return (
-    <span className={`proof ${best?.kind ?? 'none'}`} data-tip={says}>
-      {best && <Icon name={PROOF_ICON[best.kind]} />}
-      <span className="sr">{says}</span>
+    <span
+      className="way"
+      data-strength={use.strength}
+      {...callout({
+        title: tool.name,
+        value: t(`ai.strength.${use.strength}`),
+        note: use.proofs.map(text).join(', '),
+        icon: PROOF_ICON[best.kind],
+        hue: STRENGTH_HUE[use.strength],
+      })}
+    >
+      <Icon name={PROOF_ICON[best.kind]} />
+      <span>{t(`act.proof.${best.kind}.short`)}</span>
+      <b>{full(best.count)}</b>
     </span>
-  )
-}
-
-export function ProofKey() {
-  const { t } = useWords()
-  return (
-    <p className="key proof-key">
-      {PROOF_KINDS.values.map(kind => (
-        <span key={kind}>
-          <span className={`proof ${kind}`}>
-            <Icon name={PROOF_ICON[kind]} />
-          </span>
-          {t(`act.proof.${kind}`)}
-        </span>
-      ))}
-    </p>
-  )
-}
-
-export function Models({ models }: { models: readonly (readonly [string, number])[] }) {
-  const { t } = useWords()
-  if (!models.length) return null
-  return (
-    <p className="models">
-      {t('act.models')}
-      {models.map(([name, count]) => (
-        <span key={name} className="chip">
-          {name}
-          <small>{t('act.commits.n', { n: count })}</small>
-        </span>
-      ))}
-    </p>
   )
 }
 
 export function AiMatrix({ activity, rows }: { activity: Activity; rows: readonly Row[] }) {
   const { t, list } = useWords()
+  const box = useShuffle<HTMLTableSectionElement>(rows.map(row => row.learner.id).join())
   const repos = rows.map(row => row.repo)
   const { seen, unseen } = toolsSeen(activity, repos)
   return (
-    <Panel id="ai" wide icon="spark" title={t('act.ai')} note={t('act.ai.text')}>
+    <Panel id="ai-tools" wide icon="spark" title={t('act.ai')} note={t('act.ai.text')}>
       <div className="scroll">
         <table className="matrix">
           <thead>
             <tr>
-              <td />
+              <td className="stays" />
               {seen.map(tool => (
                 <th key={tool.key} scope="col">
-                  {tool.name}
+                  <Icon name={tool.icon} className="tool" />
+                  <span className="term" data-term={tool.key} tabIndex={0}>
+                    {tool.name}
+                  </span>
                   <small>{t(`act.tool.${tool.kind}`)}</small>
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody ref={box}>
             {rows.map(({ learner, repo }) => (
-              <tr key={learner.id}>
-                <th scope="row">
-                  <Link href={`/learner/${learner.id}?tab=activity`} data-testid={`activity-ai-${learner.id}`}>
+              <tr key={learner.id} data-row={learner.id}>
+                <th scope="row" className="stays">
+                  <Link href={`/learner/${learner.id}?tab=ai`} data-testid={`activity-ai-${learner.id}`}>
                     <Avatar name={learner.name} repo={learner.repo} size="sm" />
-                    {nameParts(learner.name).name}
+                    <span>{nameParts(learner.name).name}</span>
                   </Link>
                 </th>
                 {seen.map(tool => (
                   <td key={tool.key}>
-                    <ProofMark proofs={proofsOf(repo, tool.key)} name={tool.name} />
+                    <ProofMark tool={tool} repo={repo} />
                   </td>
                 ))}
               </tr>
@@ -98,8 +85,7 @@ export function AiMatrix({ activity, rows }: { activity: Activity; rows: readonl
           </tbody>
         </table>
       </div>
-      <ProofKey />
-      <Models models={modelsOf(repos)} />
+      <Models activity={activity} models={modelsOf(repos)} />
       <p className="note">
         {unseen.length > 0 && `${t('act.unseen', { tools: list(unseen.map(tool => tool.name)) })} `}
         {t('act.ai.limit')}

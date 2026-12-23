@@ -1,203 +1,129 @@
-// The repo at a branch or commit: its folders, its files and what GitHub says about it.
-import { pageUrl } from '@/lib/github'
-import { Markdown } from '@/lib/markdown'
+// The repo at a branch or commit, in one frame: where you are, its files, and the folder or file that is open.
+import '@/styles/desk.css'
+import { linkTo } from '@/lib/host'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
+import { TabShape } from '@/components/shapes/tabs'
 import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
-import {
-  Ago,
-  Allowance,
-  bytesOf,
-  FileIcon,
-  Loaded,
-  RefMenu,
-  short,
-  useAsked,
-  useChoices,
-  Wait,
-  type TabProps,
-} from '@/modules/learner/components/kit'
-import { dirsOf, locate, DirIcon, Side, type Dirs, type ToPath } from '@/modules/learner/components/CodeTree'
-import { File, linksOf } from '@/modules/learner/components/CodeFile'
+import { Allowance, bytesOf, Loaded, RefMenu, short, useAsked, useChoices, type TabProps } from '@/modules/learner/components/kit'
+import { dirsOf, locate, Side, type Dirs, type ToPath } from '@/modules/learner/components/CodeTree'
+import { CodeLines } from '@/modules/learner/components/CodeLines'
+import { File } from '@/modules/learner/components/CodeFile'
+import { FolderView } from '@/modules/learner/components/CodeFolder'
 
-function Listing({ dirs, path, to }: { dirs: Dirs; path: string; to: ToPath }) {
+function Crumbs({ repo, path, to }: { repo: string; path: string; to: ToPath }) {
+  const { t } = useWords()
+  const parts = [repo.split('/')[1] ?? repo, ...path.split('/').filter(Boolean)]
+  return (
+    <nav
+      className="crumbs"
+      aria-label={t('code.folder')}
+      ref={line => {
+        if (line) line.scrollLeft = line.scrollWidth
+      }}
+    >
+      <ol>
+        {parts.map((part, at) => (
+          <li key={at}>{at === parts.length - 1 ? <b>{part}</b> : <Link href={to(parts.slice(1, at + 1).join('/'))}>{part}</Link>}</li>
+        ))}
+      </ol>
+    </nav>
+  )
+}
+
+function Foot({ host, dirs, path, cut }: Pick<TabProps, 'host'> & { dirs: Dirs; path: string; cut: boolean }) {
   const { t, num } = useWords()
+  const entries = dirs.get(path)
+  const size = entries?.reduce((sum, entry) => sum + Math.max(entry.size, 0), 0) ?? 0
   return (
-    <div className="listing">
-      {path && (
-        <Link href={to(path.split('/').slice(0, -1).join('/'))}>
-          <span className="file-ico">
-            <Icon name="undo" />
-          </span>
-          <span>{t('code.up')}</span>
-        </Link>
+    <footer>
+      {entries && (
+        <p>
+          {t('entries.n', { n: entries.length })}
+          {size > 0 && `, ${bytesOf(size, num)}`}
+        </p>
       )}
-      {dirs.get(path)?.map(entry => (
-        <Link key={entry.path} href={to(entry.path)}>
-          {entry.dir ? <DirIcon /> : <FileIcon path={entry.path} />}
-          <span>{entry.name}</span>
-          <small>
-            {entry.dir
-              ? t('entries.n', { n: dirs.get(entry.path)?.length ?? 0 })
-              : entry.size === -2
-                ? 'submodule'
-                : bytesOf(entry.size, num)}
-          </small>
-        </Link>
-      ))}
-    </div>
+      {cut && <p>{t('code.cut')}</p>}
+      <Allowance host={host} />
+    </footer>
   )
 }
 
-function Readme({
-  learner,
-  github,
-  reference,
-  path,
-  to,
-}: {
-  learner: TabProps['learner']
-  github: TabProps['github']
-  reference: string
-  path: string
-  to: ToPath
-}) {
-  const asked = useAsked(`${reference}:${path}`, () => github.text(reference, path))
-  if (asked.error) return null
-  return (
-    <article className="file">
-      <header>
-        <FileIcon path={path} />
-        <div>
-          <b>{path.split('/').pop()}</b>
-        </div>
-      </header>
-      <Loaded asked={asked} repo={learner.repo} wait={<Wait lines rows={6} />}>
-        {text => <Markdown text={text ?? ''} resolve={linksOf(path, to)} />}
-      </Loaded>
-    </article>
-  )
-}
-
-function About({ github }: { github: TabProps['github'] }) {
-  const { t, num } = useWords()
-  const asked = useAsked('about', () => Promise.all([github.repo(), github.languages()]))
-  if (!asked.data) return null
-  const [repo, languages] = asked.data
-  const total = languages.reduce((sum, [, size]) => sum + size, 0)
-  const top = languages.slice(0, 5).map(([name, size]) => ({ name, share: size / total }))
-  const rest = 1 - top.reduce((sum, one) => sum + one.share, 0)
-  const list = rest > 0.001 && total ? [...top, { name: t('code.other'), share: rest }] : top
-  return (
-    <div className="about">
-      {repo.about && <p>{repo.about}</p>}
-      {total > 0 && (
-        <>
-          <div className="langs" aria-hidden="true">
-            {list.map((one, at) => (
-              <i key={one.name} style={{ flexGrow: one.share, '--hue': 266 + at * 58 }} />
-            ))}
-          </div>
-          <ul>
-            {list.map((one, at) => (
-              <li key={one.name} style={{ '--hue': 266 + at * 58 }}>
-                <i />
-                {one.name} <small>{num(one.share * 100)}%</small>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      <p className="facts">
-        <span>
-          {t('code.pushed')} <Ago at={repo.pushed} />
-        </span>
-        <span>{t('stars.n', { n: repo.stars })}</span>
-        <span>{t('forks.n', { n: repo.forks })}</span>
-        {repo.license && <span>{repo.license}</span>}
-      </p>
-    </div>
-  )
-}
+/** The whole repo. Without a path the project's own folder opens. */
+const ROOT = '/'
 
 export default function Code(props: TabProps) {
-  const { learner, github, at, href, go } = props
-  const { t } = useWords()
+  const { learner, host, at, href, go } = props
+  const { t, site } = useWords()
   const { all } = useChoices()
   const known = at('ref') || (all.ref === 'checked' ? learner.commit : '')
   const asked = useAsked(`${learner.repo}@${known}`, async () => {
-    const reference = known || (await github.repo()).main
-    const [branches, tree] = await Promise.all([github.branches(), github.tree(reference)])
+    const reference = known || (await host.main())
+    const [branches, tree] = await Promise.all([host.branches(), host.tree(reference)])
     return { reference, branches, tree, dirs: dirsOf(tree.files) }
   })
   return (
-    <Loaded asked={asked} repo={learner.repo}>
+    <Loaded asked={asked} repo={learner.repo} wait={<TabShape tab="code" />}>
       {({ reference, branches, tree, dirs }) => {
-        const to: ToPath = path => href({ tab: 'code', ref: at('ref'), path })
-        const path = locate(tree.files, at('path').replace(/\/$/, ''))
-        const parts = path ? path.split('/') : []
-        const readme = path === null ? undefined : dirs.get(path)?.find(entry => /^readme(\.md)?$/i.test(entry.name))
+        const to: ToPath = path => href({ tab: 'code', ref: at('ref'), path: path || ROOT })
+        const path = at('path') ? locate(tree.files, at('path').replace(/\/$/, '')) : dirs.has(learner.folder) ? learner.folder : ''
+        const open = path ?? ''
         return (
-          <div className="code-view">
-            <div className="gh-bar">
+          <div className="desk">
+            <header>
               <RefMenu
                 learner={learner}
                 branches={branches}
                 value={reference}
                 onPick={ref => {
-                  go({ tab: 'code', ref, path: path ?? '' })
+                  go({ tab: 'code', ref, path: open })
                 }}
               />
-              <nav className="crumbs" aria-label={t('code.folder')}>
-                <Link href={to('')}>{learner.repo.split('/')[1]}</Link>
-                {parts.map((part, index) => (
-                  <span key={index}>
-                    / {index === parts.length - 1 ? <b>{part}</b> : <Link href={to(parts.slice(0, index + 1).join('/'))}>{part}</Link>}
-                  </span>
-                ))}
-              </nav>
-              <Link className="btn plain" href={pageUrl(learner.repo, 'tree', reference)}>
-                <span>GitHub</span>
+              <Crumbs repo={learner.repo} path={open} to={to} />
+              <Link className="btn quiet" href={linkTo(site.host, 'folder', learner.repo, reference)}>
+                <Icon name={site.host.icon} />
+                <span>{site.host.name}</span>
                 <Icon name="out" />
               </Link>
-            </div>
+            </header>
             {reference !== learner.commit && (
               <p className="notice">
                 <Icon name="clock" />
                 {t('code.reading', { ref: short(reference) })}{' '}
-                <Link href={href({ tab: 'code', ref: learner.commit, path: path ?? '' })}>{t('code.marked')}</Link>
+                <Link href={href({ tab: 'code', ref: learner.commit, path: open })}>{t('code.marked')}</Link>
               </p>
             )}
-            {path === '' && <About github={github} />}
-            <div className="code-grid">
-              <Side files={tree.files} dirs={dirs} current={path ?? ''} to={to} />
-              <div className="code-main">
-                {path === null ? (
-                  <Empty icon="s-missing" title={t('code.absent', { path: at('path') })}>
-                    <p>{t('code.absent.text')}</p>
-                  </Empty>
-                ) : dirs.has(path) ? (
-                  <>
-                    <Listing dirs={dirs} path={path} to={to} />
-                    {readme && (
-                      <Readme key={readme.path} learner={learner} github={github} reference={reference} path={readme.path} to={to} />
-                    )}
-                  </>
-                ) : (
-                  <File
-                    key={`${reference}:${path}`}
-                    {...props}
+            <Side
+              files={tree.files}
+              dirs={dirs}
+              current={open}
+              to={to}
+              more={find =>
+                host.deep && (
+                  <CodeLines
+                    deep={host.deep}
                     reference={reference}
-                    path={path}
-                    size={tree.files.find(([one]) => one === path)?.[1] ?? 0}
-                    to={to}
+                    find={find}
+                    to={(file, line) => href({ tab: 'code', ref: at('ref'), path: file, line: String(line) })}
                   />
-                )}
-              </div>
+                )
+              }
+            />
+            <div className="desk-main" key={`${reference}:${open}`}>
+              {path === null && (
+                <Empty icon="s-missing" title={t('code.absent', { path: at('path') })}>
+                  <p>{t('code.absent.text')}</p>
+                </Empty>
+              )}
+              {path !== null && dirs.has(path) && (
+                <FolderView learner={learner} host={host} href={href} dirs={dirs} reference={reference} path={path} to={to} />
+              )}
+              {path !== null && !dirs.has(path) && (
+                <File {...props} reference={reference} path={path} size={tree.files.find(([one]) => one === path)?.[1] ?? 0} to={to} />
+              )}
             </div>
-            {tree.cut && <p className="note">{t('code.cut')}</p>}
-            <Allowance />
+            <Foot host={host} dirs={dirs} path={open} cut={tree.cut} />
           </div>
         )
       }}

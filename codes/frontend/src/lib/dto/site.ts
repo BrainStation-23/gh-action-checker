@@ -1,0 +1,94 @@
+import type { TechKind } from '@/lib/enums.generated'
+
+export interface Term {
+  /** for a word a page explains by its key: a technology, a tool, an idea */
+  key?: string
+  term: string
+  aliases?: string[]
+  kind: string
+  what: string
+  icon?: string
+  /** explained only where a page asks for it, never picked out of running text */
+  quiet?: boolean
+}
+/** How a thing of the code is called and drawn. */
+export interface Look {
+  name: string
+  icon: string
+}
+export interface TechEntry extends Look {
+  /** the name in the other language, for whoever types that */
+  also: string
+  kind: TechKind
+}
+export interface Flow {
+  stages: string[][]
+  optional: string[]
+  /** the job of its own stage that a job waits for */
+  after: Record<string, string>
+  icons: Record<string, string>
+  checks: Record<string, string[]>
+}
+export interface LearnerLimits {
+  cacheMinutes: number
+  commitsPerPage: number
+  compareBranches: number
+  maxFileKb: number
+  maxFound: number
+  openDiffLines: number
+}
+/** The code host in force, as hosts.yml describes it. */
+export interface HostLook {
+  key: string
+  name: string
+  runs: string
+  speaks: 'github' | 'gitlab'
+  icon: string
+  runsIcon: string
+  web: string
+  api: string
+  raw: string
+  avatar: string
+  links: Record<'repo' | 'commit' | 'file' | 'folder' | 'pull' | 'run', string>
+}
+/** A file of the repo that is broken now: its path, or its folder when it is called after a learner, and what is wrong. */
+export interface FileFault {
+  path: string
+  why: string
+}
+export interface Site {
+  version: string
+  repo: string
+  updated: string
+  run: string
+  /** when the check starts by itself: five cron fields in UTC, empty when it never does */
+  schedule: string
+  learners: number
+  activity: boolean
+  /** the code host is asked for runs, pull requests and issues */
+  news: boolean
+  host: HostLook
+  /** the server can be told to look at the repos again now */
+  refresh: boolean
+  /** the page that lists the API */
+  api: boolean
+  asking: { checkSeconds: number; choices: number[]; seconds: number; retries: number }
+  terms: Term[]
+  icons: {
+    items: Record<string, string>
+    categories: Record<string, string>
+    kinds: Record<TechKind, string>
+    parts: [word: string, icon: string][]
+  }
+  /** the technologies the repos are built with */
+  tech: Record<string, TechEntry>
+  /** the languages of the code, by the name the counts and the code host give them */
+  languages: Record<string, Look>
+  spread: number[]
+  flow: Flow
+  learner: LearnerLimits
+  /** the checks whose parts are the instructions a repo was asked to follow */
+  instructions: string[]
+  footer: string[]
+  faults: FileFault[]
+}

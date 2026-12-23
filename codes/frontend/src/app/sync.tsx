@@ -3,14 +3,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { refresh } from '@/lib/api'
 import type { SyncState } from '@/lib/dto'
 import { useWords } from '@/lib/words'
-import { Button } from '@/components/ui/button'
 import { say } from '@/components/ui/toast'
 
 const POLL_MS = 1200
 const PULL = 'Pull saved results'
 const read = async (): Promise<SyncState> => {
   const answer = await fetch('/api/sync', { cache: 'no-store' })
-  if (!answer.ok) throw new Error(String(answer.status))
+  if (answer.status !== 200) throw new Error(String(answer.status))
   return (await answer.json()) as SyncState
 }
 const rest = () =>
@@ -18,9 +17,14 @@ const rest = () =>
     window.setTimeout(done, POLL_MS)
   })
 
-export function Sync() {
+export interface SyncTurn {
+  state: 'none' | 'idle' | 'busy'
+  start: () => Promise<void>
+}
+/** `none` where the server does not offer it. */
+export function useSync(): SyncTurn {
   const { t } = useWords()
-  const [state, setState] = useState<'none' | 'idle' | 'busy'>('none')
+  const [state, setState] = useState<SyncTurn['state']>('none')
 
   const finish = useCallback(
     async (last: SyncState['last']) => {
@@ -75,23 +79,5 @@ export function Sync() {
     setState('idle')
     say(t('sync.refused'))
   }
-  if (state === 'none') return null
-  const busy = state === 'busy'
-  return (
-    <>
-      <Button
-        look="quiet"
-        icon="sync"
-        className={busy ? 'busy' : ''}
-        disabled={busy}
-        aria-label={t('sync.what')}
-        data-tip={t(busy ? 'sync.busy' : 'sync.what')}
-        data-testid="nav-sync"
-        onClick={() => {
-          void start()
-        }}
-      />
-      {busy && <div className="sync-line" aria-hidden="true" />}
-    </>
-  )
+  return { state, start }
 }

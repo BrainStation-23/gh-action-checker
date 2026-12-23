@@ -6,6 +6,7 @@ export interface Amount<Key extends string = string> {
   label: string
   value: number
   hue: string
+  icon?: string
 }
 
 /** A place on one side of a grid. */

@@ -1,6 +1,6 @@
 // The repo's folders and the search over its paths.
-import { useDeferredValue, useEffect, useMemo, useState } from 'react'
-import { type Tree } from '@/lib/github'
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { type Tree } from '@/lib/host'
 import { go as goTo, Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Icon } from '@/components/ui/icon'
@@ -82,11 +82,20 @@ function Folder({ dirs, parent, current, to }: { dirs: Dirs; parent: string; cur
 }
 
 function Fold({ dirs, entry, current, to }: { dirs: Dirs; entry: Entry; current: string; to: ToPath }) {
-  const inside = current === entry.path || current.startsWith(`${entry.path}/`)
+  const here = current === entry.path
+  const inside = here || current.startsWith(`${entry.path}/`)
   const [open, setOpen] = useState(inside)
   useEffect(() => {
     if (inside) setOpen(true)
   }, [inside])
+  /* The first press on a folder shows it beside the tree; its arrow, or a second press, folds it. */
+  const show = (event: MouseEvent<HTMLElement>) => {
+    const arrow = event.currentTarget.firstElementChild
+    if (here || (event.target instanceof Node && arrow?.contains(event.target))) return
+    event.preventDefault()
+    setOpen(true)
+    goTo(to(entry.path))
+  }
   return (
     <details
       open={open}
@@ -95,7 +104,7 @@ function Fold({ dirs, entry, current, to }: { dirs: Dirs; entry: Entry; current:
         setOpen(event.currentTarget.open)
       }}
     >
-      <summary>
+      <summary aria-current={here ? 'true' : undefined} onClick={show}>
         <Icon name="chevron" />
         <DirIcon />
         <span>{entry.name}</span>
@@ -105,7 +114,15 @@ function Fold({ dirs, entry, current, to }: { dirs: Dirs; entry: Entry; current:
   )
 }
 
-export function Side({ files, dirs, current, to }: { files: Tree['files']; dirs: Dirs; current: string; to: ToPath }) {
+interface SideProps {
+  files: Tree['files']
+  dirs: Dirs
+  current: string
+  to: ToPath
+  /** more about what was typed, under the names */
+  more: (find: string) => ReactNode
+}
+export function Side({ files, dirs, current, to, more }: SideProps) {
   const { t, site } = useWords()
   const [text, setText] = useState('')
   const query = useDeferredValue(text.trim().toLowerCase().replace(/\s+/g, ''))
@@ -121,8 +138,21 @@ export function Side({ files, dirs, current, to }: { files: Tree['files']; dirs:
         : [],
     [files, query, site],
   )
+  const tree = useRef<HTMLDivElement>(null)
+  /* What is open stays in sight in the tree. Only the tree scrolls, never the page. */
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const box = tree.current?.getBoundingClientRect()
+      const row = tree.current?.querySelector('[aria-current]')?.getBoundingClientRect()
+      if (!tree.current || !box || !row || (row.top >= box.top && row.bottom <= box.bottom)) return
+      tree.current.scrollTop += row.top - box.top - box.height / 3
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+    }
+  }, [current])
   return (
-    <aside>
+    <aside aria-label={t('code.files')}>
       <label className="field">
         <Icon name="search" />
         <input
@@ -144,7 +174,8 @@ export function Side({ files, dirs, current, to }: { files: Tree['files']; dirs:
         />
         <kbd aria-hidden="true">/</kbd>
       </label>
-      <div className="tree">
+      <div className="tree" ref={tree}>
+        {query && more(text.trim())}
         {query ? (
           found.length ? (
             <ul className="found">

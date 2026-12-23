@@ -3,9 +3,11 @@ import { useState, type ReactNode } from 'react'
 import { reasonsOf } from '@/lib/results'
 import { useWords } from '@/lib/words'
 
-const LABEL = /^([A-Za-z][\w ./()-]{1,48}?): (.+)$/s
-
-const LISTS = /\b(missing|does not cover|errors in|found by|clean|not passed|did not run)\b(\s*\(\d+\))?[: ]*/i
+const LABEL = /^(\p{L}[\p{L}\p{M}\p{N}_ ,./()-]{1,48}?): (.+)$/su
+/** What stands before a run of names: words that end in a colon, or the two the checker writes without one. */
+const LEAD = /^(?:[^,]*?: |errors in |found by )/s
+/** A name has no space in it, but for a linter's language and tool, and a count in brackets. */
+const NAME = /^(?:\S+|[\w .#+]+ · [\w ]+)(?: \(\d+\))?$/
 
 const FEW = 6
 
@@ -34,15 +36,14 @@ function Tokens({ list, draw }: { list: string[]; draw: (text: string) => ReactN
 function Reason({ text, draw }: { text: string; draw: (text: string) => ReactNode }) {
   const found = LABEL.exec(text)
   const [label, rest] = found ? [found[1] ?? '', found[2] ?? ''] : ['', text]
-  const lead = LISTS.exec(rest)
-  const cut = lead ? lead.index + lead[0].length : 0
+  const cut = LEAD.exec(rest)?.[0].length ?? 0
   const tokens = rest
     .slice(cut)
     .split(',')
     .map(token => token.trim())
     .filter(Boolean)
   const names =
-    (tokens.length >= 3 && (Boolean(lead) || LISTS.test(label))) ||
+    (tokens.length >= 3 && tokens.every(token => NAME.test(token))) ||
     (tokens.length >= 2 && tokens.every(token => !token.includes(' ') && /[/.]/.test(token)))
   return (
     <li>
@@ -64,7 +65,7 @@ export function Reasons({ detail, draw = text => text }: { detail: string | unde
   const list = reasonsOf(detail)
   if (!list.length) return null
   return (
-    <ul className="why" lang="en">
+    <ul className="why">
       {list.map((text, index) => (
         <Reason key={index} text={text} draw={draw} />
       ))}

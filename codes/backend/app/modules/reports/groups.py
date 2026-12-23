@@ -1,0 +1,109 @@
+"""Rows added up by one choice, or by one choice against another: any report turned into any combination of its columns."""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
+from datetime import date
+from typing import Final
+
+from app.contracts import Json
+from app.enums import ColumnKind, ColumnTotal, Period
+from app.modules.reports.columns import NUMBERS, Column, Row, Table, number
+from app.modules.reports.query import Question, totals, values_of
+
+ROWS: Final = "rows"
+MOST_SPLITS: Final = 12
+TOTAL: Final = "total"
+
+type KeyOf = Callable[[Row], list[str]]
+
+
+def _week(day: str) -> str:
+    year, week, _ = date.fromisoformat(day).isocalendar()
+    return f"{year}-W{week:02}"
+
+
+PERIODS: Final[dict[str, Callable[[str], str]]] = {Period.DAY: lambda day: day, Period.WEEK: _week, Period.MONTH: lambda day: day[:7]}
+
+
+def _keys(table: Table, name: str) -> KeyOf:
+    if name in PERIODS and table.when:
+        key, of = table.when.key, PERIODS[name]
+        return lambda row: [of(str(row[key])[:10])] if row.get(key) else []
+    return lambda row: values_of(row.get(name))
+
+
+def _by_column(table: Table, name: str) -> Column:
+    column = table.column(name)
+    return replace(column, shown=True, wide=False) if column else Column(name, ColumnKind.PERIOD, facet=False)
+
+
+def _ordered(table: Table, name: str, found: Counter[str]) -> list[str]:
+    if name in PERIODS:
+        return sorted(found)
+    order = {value: at for at, value in enumerate(table.labels.get(name, {}))}
+    return sorted(found, key=lambda value: (-found[value], order.get(value, len(order)), value))
+
+
+def _measure(column: Column | None, rows: Sequence[Row]) -> float | None:
+    """How many rows there are, or what a column of numbers adds up to in them."""
+    if column is None:
+        return len(rows) or None
+    found: float | None = totals([column], rows).get(column.key)
+    return found
+
+
+@dataclass(frozen=True, slots=True)
+class Grouped:
+    table: Table
+    rows: list[Row]
+    totals: Json
+    """The last line. An average there is of every row, never of the groups' averages."""
+
+
+def group(table: Table, rows: Sequence[Row], question: Question) -> Grouped:
+    """A table of its own: what the page, the board and every file get in place of the rows."""
+    return _split(table, rows, question) if question.split else _summed(table, rows, question)
+
+
+def _boxes(rows: Sequence[Row], keys: KeyOf) -> tuple[dict[str, list[Row]], Counter[str]]:
+    boxes: dict[str, list[Row]] = defaultdict(list)
+    for row in rows:
+        for value in keys(row):
+            boxes[value].append(row)
+    return boxes, Counter({value: len(held) for value, held in boxes.items()})
+
+
+def _summed(table: Table, rows: Sequence[Row], question: Question) -> Grouped:
+    boxes, counts = _boxes(rows, _keys(table, question.group))
+    added = [column for column in question.columns if column.kind in NUMBERS and column.total is not ColumnTotal.NONE]
+    columns = (_by_column(table, question.group), number(ROWS), *(replace(column, shown=True) for column in added))
+    made: list[Row] = [
+        {question.group: value, ROWS: counts[value], **totals(added, boxes[value])} for value in _ordered(table, question.group, counts)
+    ]
+    means = totals([column for column in added if column.total is ColumnTotal.MEAN], rows)
+    return Grouped(replace(table, columns=columns), made, {**totals(columns[1:], made), **means})
+
+
+def _split(table: Table, rows: Sequence[Row], question: Question) -> Grouped:
+    boxes, counts = _boxes(rows, _keys(table, question.group))
+    inner = _keys(table, question.split)
+    whole, across = _boxes(rows, inner)
+    values = _ordered(table, question.split, across)[:MOST_SPLITS]
+    measured = table.column(question.measure)
+    kind = measured.kind if measured else ColumnKind.NUMBER
+    total = measured.total if measured else ColumnTotal.SUM
+    splits = [Column(f"{question.split}:{value}", kind, total, facet=False, title=table.label(question.split, value)) for value in values]
+    made: list[Row] = []
+    for value in _ordered(table, question.group, counts):
+        parts, _ = _boxes(boxes[value], inner)
+        cells = {column.key: _measure(measured, parts.get(name, [])) for column, name in zip(splits, values, strict=True)}
+        made.append({question.group: value, **cells, TOTAL: _measure(measured, boxes[value])})
+    columns = (_by_column(table, question.group), *splits, Column(TOTAL, kind, total, facet=False))
+    last = totals(columns[1:], made)
+    if total is ColumnTotal.MEAN:
+        means = {column.key: _measure(measured, whole[name]) for column, name in zip(splits, values, strict=True)}
+        last = {key: mean for key, mean in {**means, TOTAL: _measure(measured, rows)}.items() if mean is not None}
+    return Grouped(replace(table, columns=columns), made, last)

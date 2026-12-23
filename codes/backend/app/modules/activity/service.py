@@ -2,142 +2,272 @@
 
 from __future__ import annotations
 
-import logging
 import threading
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from datetime import UTC, datetime
-from typing import Final, Self
+from pathlib import PurePosixPath
+from typing import Final
 
-import yaml
-
-from app.contracts import Json, RepoRef
-from app.enums import RepoState
-from app.modules.activity.code import CodeRules, count_files
+from app.contracts import Answer, Asking, BadQuestion, File, Json, NoAnswer, RepoRef, Share
+from app.enums import ModelSource, RepoPart, RepoState, Strength, ToolKind
+from app.modules.activity.browse import PARTS, picture
 from app.modules.activity.git import GitCopy, GitError
-from app.modules.activity.history import HistoryRules, read_commits, summarise
-from app.modules.activity.tools import ToolRules, detect, gather
-from app.settings import RESOURCES, Settings
+from app.modules.activity.reader import RepoReader
+from app.settings import Settings
+from app.support.answers import pack
+from app.support.journal import Journal, reason
+from app.support.kept import Kept
+from app.support.rounds import Rounds
 
-log = logging.getLogger("activity")
-MOST_HEADS: Final = 30
+log = Journal("activity")
+HELD: Final = frozenset({"written_commits", "tech", "growth", "grown"})
+"""Kept for other answers, left out of the activity page's own."""
+PICTURES: Final = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".ico": "image/x-icon",
+    ".svg": "image/svg+xml",
+}
+AT_ONCE: Final = 3
+"""How many readers may have git look something up at the same time."""
 
 
-class RepoReader:
-    """Turns one repo's copy into its counts."""
-
-    def __init__(self, code: CodeRules, history: HistoryRules, tools: ToolRules) -> None:
-        self._code = code
-        self._history = history
-        self._tools = tools
-
-    @classmethod
-    def from_files(cls) -> Self:
-        def load(name: str) -> Json:
-            data: Json = yaml.safe_load((RESOURCES / "config" / name).read_text(encoding="utf-8"))
-            return data
-
-        rules = load("activity.yml")
-        code = CodeRules.read(rules)
-        history = HistoryRules(code.own, rules["aliases"], rules["limits"]["people"], rules["limits"]["files"])
-        return cls(code, history, ToolRules.read(load("ai-tools.yml")))
-
-    def catalogue(self) -> list[Json]:
-        return self._tools.catalogue()
-
-    def read(self, copy: GitCopy, checked: str) -> Json:
-        heads = copy.heads()
-        commits = read_commits(copy)
-        if not commits:
-            return {"commits": 0}
-        evidence = gather(copy, commits, list(heads.values())[:MOST_HEADS], self._tools)
-        found, signed = detect(evidence, self._tools)
-        commit = checked if copy.has(checked) else commits[0].sha
-        history = summarise(commits, signed, self._history)
-        kept = {path for path, _ in copy.files(commit)}
-        return {
-            **history,
-            "touched": [[path, count, path in kept] for path, count in history["touched"]],
-            **count_files(copy, commit, self._code),
-            **found,
-            "branches": len(heads),
-            "tags": copy.tags(),
-        }
+def _uses(found: Json, kinds: dict[str, str]) -> dict[str, list[str]]:
+    tools = [tool["key"] for tool in found.get("tools", []) if tool["strength"] != Strength.HINT]
+    return {
+        "assistant": [key for key in tools if kinds[key] == ToolKind.ASSISTANT],
+        "method": [key for key in tools if kinds[key] == ToolKind.METHOD],
+        "model": list(dict.fromkeys(one["model"] for one in found.get("models", []) if one["source"] != ModelSource.MENTION)),
+        "language": [one["name"] for one in found.get("languages", []) if one["code"]],
+    }
 
 
 class Activity:
     """The counts of every followed repo, kept current by one thread."""
 
-    def __init__(self, settings: Settings, reader: RepoReader) -> None:
+    def __init__(self, settings: Settings, reader: RepoReader | None = None, load: Callable[[], RepoReader] = RepoReader.from_files) -> None:
         self._settings = settings
-        self._reader = reader
+        self._load = load
+        self._unfit = ""
+        """Why there are no rules, as the log was told."""
+        self._reader = reader or self._loaded()
         self._lock = threading.Lock()
-        self._wake = threading.Event()
         self._repos: tuple[RepoRef, ...] = ()
         self._found: dict[str, Json] = {}
-        self._seen: dict[str, tuple[str, dict[str, str]]] = {}
+        self._seen: dict[str, tuple[RepoRef, dict[str, str]]] = {}
         self._revision = 0
+        self._online = True
+        self._rounds = Rounds("activity", settings.activity_minutes, self.refresh)
+        self._looked: Kept[tuple[int, str, RepoPart, Asking], Answer] = Kept(settings.repo_cache_bytes, lambda answer: len(answer.body))
+        self._looking = threading.BoundedSemaphore(AT_ONCE)
+
+    def _loaded(self) -> RepoReader | None:
+        """The rules, or None while a file of theirs is broken: the site shows the rest, and `follow` tries again."""
+        try:
+            return self._load()
+        except Exception as error:
+            why = reason(error)
+            if why != self._unfit:
+                log.warn("the git history is left out, its rules were not understood", error, now="tried again when a file changes")
+            self._unfit = why
+            return None
+
+    @property
+    def ready(self) -> bool:
+        return self._reader is not None
 
     @property
     def revision(self) -> int:
         return self._revision
 
+    @property
+    def running(self) -> bool:
+        return self._rounds.running
+
+    @property
+    def online(self) -> bool:
+        """Whether the last round reached the code host for at least one repo."""
+        return self._online
+
     def follow(self, repos: Sequence[RepoRef]) -> None:
-        wanted = tuple(repos)
-        if wanted == self._repos:
+        """Called when the files changed, so rules that were broken are read again."""
+        wanted, waited = tuple(repos), self._reader is None
+        if waited:
+            self._reader = self._loaded()
+        if waited and self._reader:
+            log.note("the git history is back", "its rules are fine again")
+            self._revision += 1
+        elif wanted == self._repos:
             return
         self._repos = wanted
-        self._wake.set()
+        self._rounds.wake()
+
+    def _about(self) -> Json:
+        return self._reader.about() if self._reader else {"tools": []}
 
     def report(self) -> Json:
         with self._lock:
-            learners = {ref.learner: self._found.get(ref.repo, {"state": RepoState.WAITING.value}) for ref in self._repos}
-        return {"tools": self._reader.catalogue(), "minutes": self._settings.activity_minutes, "learners": learners}
+            found = {ref.learner: self._found.get(ref.learner, {"state": RepoState.WAITING.value}) for ref in self._repos}
+        return {
+            **self._about(),
+            "minutes": self._settings.activity_minutes,
+            "learners": {learner: {key: value for key, value in one.items() if key not in HELD} for learner, one in found.items()},
+        }
+
+    def commits(self) -> dict[str, list[Json]]:
+        with self._lock:
+            return {ref.learner: self._found.get(ref.learner, {}).get("written_commits", []) for ref in self._repos}
+
+    def tech(self) -> dict[str, list[Json]]:
+        with self._lock:
+            return {ref.learner: self._found.get(ref.learner, {}).get("tech", []) for ref in self._repos}
+
+    def uses(self) -> Json:
+        """What each repo is worked on with: the pages filter by it."""
+        about = self._about()
+        kinds = {tool["key"]: tool["kind"] for tool in about["tools"]}
+        with self._lock:
+            found = {ref.learner: self._found.get(ref.learner, {}) for ref in self._repos}
+        return {
+            "learners": {ref.learner: found[ref.learner].get("tech", []) for ref in self._repos},
+            "tools": about["tools"],
+            "uses": {learner: _uses(one, kinds) for learner, one in found.items()},
+        }
+
+    def growth(self) -> Json:
+        """How each repo grew, small enough for a page of all of them."""
+        with self._lock:
+            found = {ref.learner: self._found.get(ref.learner, {}) for ref in self._repos}
+        return {"learners": {learner: {"state": one.get("state", RepoState.WAITING.value), **one.get("growth", {})} for learner, one in found.items()}}
+
+    def grown(self, learner: str, branch: str) -> Answer | None:
+        """Every commit of a branch and what stood after it; without a name, of the branch with the most in it."""
+        with self._lock:
+            grown: dict[str, Answer] = self._found.get(learner, {}).get("grown", {})
+        if branch and grown and branch not in grown:
+            raise BadQuestion("branch")
+        return grown.get(branch) if branch else next(iter(grown.values()), None)
+
+    def look(self, learner: str, part: RepoPart, asked: Asking) -> Answer | None:
+        copy = self._copy_of(learner)
+        if copy is None:
+            return None
+        key = (self._revision, learner, part, asked)
+        found = self._looked.get(key)
+        if found is None:
+            with self._turn():
+                found = pack(PARTS[part](copy, asked))
+            self._looked.put(key, found)
+        return found
+
+    def picture(self, learner: str, asked: Asking) -> File | None:
+        media = PICTURES.get(PurePosixPath(asked.path).suffix.lower())
+        copy = self._copy_of(learner)
+        if copy is None or media is None:
+            return None
+        with self._turn():
+            body = picture(copy, asked)
+        return File(PurePosixPath(asked.path).name, media, body)
+
+    @contextmanager
+    def _turn(self) -> Iterator[None]:
+        """One of the few lookups at a time. Whoever waits too long is told so instead of waiting on."""
+        if not self._looking.acquire(timeout=self._settings.page_seconds):
+            raise NoAnswer("too many lookups at once")
+        try:
+            yield
+        except BadQuestion:
+            raise
+        except (GitError, ValueError, StopIteration) as error:
+            log.warn("git did not answer a lookup", error)
+            raise NoAnswer("git") from error
+        finally:
+            self._looking.release()
+
+    def _copy_of(self, learner: str) -> GitCopy | None:
+        """The whole repo, to look around in."""
+        ref = next((ref for ref in self._repos if ref.learner == learner), None)
+        try:
+            copy = self._copy(ref, min(self._settings.git_seconds, self._settings.page_seconds)) if ref else None
+            if copy:
+                copy.share = Share(copy.share.branch)
+        except GitError:
+            return None
+        return copy if copy and copy.exists else None
+
+    def _copy(self, ref: RepoRef, seconds: int = 0) -> GitCopy:
+        settings = self._settings
+        return GitCopy(settings.activity_dir, ref.repo, seconds or settings.git_seconds, settings.git_retries, settings.code_host.clone(ref.repo), ref.share)
 
     def start(self) -> None:
-        threading.Thread(target=self._run, name="activity", daemon=True).start()
+        self._rounds.start()
 
-    def _run(self) -> None:
-        while True:
-            self._wake.clear()
-            self.refresh()
-            self._wake.wait(self._settings.activity_minutes * 60)
+    def again(self) -> None:
+        """Looks at every repo now instead of at the next round."""
+        self._rounds.wake()
 
     def refresh(self) -> None:
-        """What is on disk first, so a restart shows numbers at once; then what is new on GitHub."""
-        repos = self._repos
-        for ref in repos:
-            self._read(ref, fetch=False)
-        for ref in repos:
-            self._read(ref, fetch=True)
+        """What is on disk first, so a restart shows numbers at once; then what is new on the host."""
+        if self._reader is None:
+            return
+        self.read_kept()
+        reached = self._read_all(fetch=True)
+        self._online = any(reached) or not reached
 
-    def _read(self, ref: RepoRef, *, fetch: bool) -> None:
+    def read_kept(self) -> None:
+        """Only what is on disk, now: for a command that ends."""
+        self._read_all(fetch=False)
+
+    def _read_all(self, *, fetch: bool) -> list[bool]:
+        """A repo that holds the work of two modules is fetched once and read for each."""
+        repos, fetched = self._repos, set[str]()
+        reached = []
+        for at, ref in enumerate(repos, 1):
+            reached.append(self._read(ref, f"{at} of {len(repos)}", fetch=fetch and ref.repo not in fetched))
+            if reached[-1]:
+                fetched.add(ref.repo)
+        return reached
+
+    def _read(self, ref: RepoRef, place: str = "", *, fetch: bool) -> bool:
+        """Keeps what the repo says now. False when it could not be read; the others are still read."""
         started = time.monotonic()
         try:
-            copy = GitCopy(self._settings.activity_dir, ref.repo, self._settings.git_seconds)
+            copy = self._copy(ref)
             if fetch:
                 copy.fetch()
             if not copy.exists:
-                return
-            state = (ref.commit, copy.heads())
-            if self._seen.get(ref.repo) == state:
-                return
-            found = self._reader.read(copy, ref.commit)
-        except (GitError, ValueError) as error:
-            log.warning("repo %s was not read: %s", ref.repo, error)
-            self._fail(ref.repo)
-            return
-        self._seen[ref.repo] = state
-        self._keep(ref.repo, {"state": RepoState.READY.value, "at": datetime.now(UTC).isoformat(timespec="seconds"), **found})
-        log.info("repo %s read in %.1f s", ref.repo, time.monotonic() - started)
+                return False
+            state = (ref, copy.branches())
+            if self._seen.get(ref.learner) == state:
+                return True
+            if self._reader is None:
+                return False
+            found = self._reader.read(copy, ref.commit, ref.until)
+        except (GitError, OSError, ValueError) as error:
+            log.warn("a repo was not read", error, repo=place)
+            self._fail(ref.learner)
+            return False
+        except Exception as error:
+            log.fault("a repo was not understood", error, repo=place)
+            self._fail(ref.learner)
+            return False
+        self._seen[ref.learner] = state
+        self._keep(ref.learner, {"state": RepoState.READY.value, "at": datetime.now(UTC).isoformat(timespec="seconds"), **found})
+        log.note("a repo was read", "it is new or has changed", repo=place, took=f"{time.monotonic() - started:.1f} s")
+        return True
 
-    def _fail(self, repo: str) -> None:
-        if self._found.get(repo, {}).get("state") != RepoState.READY.value:
-            self._keep(repo, {"state": RepoState.FAILED.value})
+    def _fail(self, learner: str) -> None:
+        if self._found.get(learner, {}).get("state") != RepoState.READY.value:
+            self._keep(learner, {"state": RepoState.FAILED.value})
 
-    def _keep(self, repo: str, data: Json) -> None:
+    def _keep(self, learner: str, data: Json) -> None:
         with self._lock:
-            if self._found.get(repo) == data:
+            if self._found.get(learner) == data:
                 return
-            self._found = {**self._found, repo: data}
+            self._found = {**self._found, learner: data}
             self._revision += 1

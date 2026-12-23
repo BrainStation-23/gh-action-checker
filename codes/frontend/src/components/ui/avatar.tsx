@@ -1,21 +1,31 @@
-// A person: the GitHub picture of the repo owner over initials.
+// A person: the picture of the repo's owner over initials that stay when there is none.
 import { useState } from 'react'
+import { callout } from '@/lib/callout'
+import { pictureOf } from '@/lib/host'
+import { nameParts } from '@/lib/results'
+import { useWords } from '@/lib/words'
 
-const OWNER = /^(?:https?:\/\/github\.com\/)?([A-Za-z0-9][A-Za-z0-9-]{0,38})\//
+export interface Face {
+  name: string
+  repo: string
+}
 
 function initialsOf(name: string): string {
-  const words = name
-    .replace(/\(.*?\)/g, ' ')
-    .split(/\s+/)
+  const words = nameParts(name)
+    .name.split(/\s+/)
     .filter(word => word && !word.endsWith('.'))
-  const first = [...(words[0] ?? name)][0] ?? '?'
+  const first = firstOf(words[0] ?? name) || '?'
   const last = words.length > 1 ? (words[words.length - 1] ?? '') : ''
-  return (first + (/^\d+$/.test(last) ? last.slice(0, 2) : ([...last][0] ?? ''))).toUpperCase()
+  return (first + (/^\d+$/.test(last) ? last.slice(0, 2) : firstOf(last))).toUpperCase()
 }
+
+/* A letter a reader sees, which can be several characters in Bangla. */
+const letters = new Intl.Segmenter()
+const firstOf = (word: string) => [...letters.segment(word)][0]?.segment ?? ''
 
 const hueOf = (name: string) => [...name].reduce((sum, char, index) => sum + (char.codePointAt(0) ?? 0) * (index + 1), 0) % 360
 
-/* GitHub draws a two-tone pattern on light grey for an account with no photo: the initials say more. */
+/* A host may draw a two-tone pattern on light grey for an account with no photo: the initials say more. */
 function isPattern(picture: HTMLImageElement): boolean {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 20
@@ -34,20 +44,19 @@ function isPattern(picture: HTMLImageElement): boolean {
 
 const shown = new Map<string, boolean>()
 
-/** The GitHub picture of the repo's owner, over initials that stay when there is none. */
-export function Avatar({ name, repo, size = '' }: { name: string; repo: string; size?: '' | 'sm' | 'lg' | 'xl' }) {
-  const owner = OWNER.exec(repo)?.[1]
-  const [state, setState] = useState(owner ? shown.get(owner) : false)
+export function Avatar({ name, repo, size = '' }: Face & { size?: '' | 'sm' | 'lg' | 'xl' }) {
+  const { site } = useWords()
+  const picture = pictureOf(site.host, repo)
+  const [state, setState] = useState(picture ? shown.get(picture) : false)
   const settle = (ok: boolean) => {
-    if (owner) shown.set(owner, ok)
+    shown.set(picture, ok)
     setState(ok)
   }
   return (
-    <span className={`ava ${size}`} style={{ '--hue': hueOf(name) }} aria-hidden="true">
-      {initialsOf(name)}
-      {owner && state !== false && (
+    <span className={`ava ${size}`} style={{ '--hue': hueOf(name) }} data-short={initialsOf(name)} aria-hidden="true">
+      {state !== false && (
         <img
-          src={`https://avatars.githubusercontent.com/${owner}?s=96`}
+          src={picture}
           alt=""
           width="48"
           height="48"
@@ -64,6 +73,23 @@ export function Avatar({ name, repo, size = '' }: { name: string; repo: string; 
           }}
         />
       )}
+    </span>
+  )
+}
+
+const MOST = 5
+/** A few people in little room: each is cut where the next one lies over it. Names are in the callout. */
+export function AvatarStack({ people, title, most = MOST }: { people: readonly Face[]; title: string; most?: number }) {
+  const { digits } = useWords()
+  if (!people.length) return null
+  const names = people.map(one => nameParts(one.name).name)
+  const rest = people.length - most
+  return (
+    <span className="ava-stack" role="img" aria-label={`${title}: ${names.join(', ')}`} {...callout({ title, note: names.join(', ') })}>
+      {people.slice(0, most).map(one => (
+        <Avatar key={one.repo} name={one.name} repo={one.repo} size="sm" />
+      ))}
+      {rest > 0 && <span className="ava sm more">+{digits(rest)}</span>}
     </span>
   )
 }

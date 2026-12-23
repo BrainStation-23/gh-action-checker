@@ -1,0 +1,143 @@
+// What happens at the open stop: what comes in, who works on it, what goes out, and every part of the work in its order.
+import { useEffect, useRef } from 'react'
+import { Icon } from '@/components/ui/icon'
+import { Gloss } from '@/components/ui/tip'
+import type { Tour } from '@/modules/how/tour'
+import type { How, StopPart } from '@/lib/dto'
+import { Link } from '@/lib/router'
+import { useWords } from '@/lib/words'
+
+/** So few parts are all told at once: there is room for them. */
+const FEW = 3
+const marksIn = (part: StopPart) => Object.values(part.items).reduce((sum, marks) => sum + marks, 0)
+
+function Handover({ stop, marks }: { stop: How['stops'][string]; marks: number }) {
+  const { t } = useWords()
+  const [icon, who] = stop.who
+  return (
+    <dl className="handover">
+      <div>
+        <dt>{t('how.gets')}</dt>
+        <dd>{stop.gets}</dd>
+      </div>
+      <Icon name="next" />
+      <div className="who">
+        <dt>{t('how.who')}</dt>
+        <dd>
+          <Icon name={icon} />
+          {who}
+        </dd>
+      </div>
+      <Icon name="next" />
+      <div>
+        <dt>{t('how.gives')}</dt>
+        <dd>{marks ? t('marks.n', { n: marks }) : stop.gives}</dd>
+      </div>
+    </dl>
+  )
+}
+
+interface PartProps {
+  part: StopPart
+  at: number
+  open: boolean
+  done: boolean
+  /** other parts have a share in the same marks */
+  shared: boolean
+  onOpen: () => void
+}
+function Part({ part, open, done, shared, at, onOpen }: PartProps) {
+  const { t, say, num } = useWords()
+  const marks = marksIn(part)
+  return (
+    <li className={open ? 'tell open' : done ? 'tell done' : 'tell'}>
+      <button type="button" aria-expanded={open} onClick={onOpen} data-testid={`how-part-${at + 1}`}>
+        <span className="well">
+          <Icon name={part.icon} />
+        </span>
+        <span className="name">{part.name}</span>
+        {marks > 0 && (
+          <b className="gives" data-tip={shared ? t('how.shared') : undefined}>
+            {shared && <i>≤</i>}
+            {num(marks)}
+          </b>
+        )}
+      </button>
+      <div className="fold">
+        <div>
+          <p>
+            <Gloss>{say(part.text, part.limits)}</Gloss>
+          </p>
+          <p className="with">
+            {part.logos ? part.logos.map(logo => <Icon key={logo} name={logo} />) : null}
+            <span>{part.by}</span>
+            {part.run && <code>{part.run}</code>}
+          </p>
+          {part.reads && (
+            <p className="reads">
+              <Icon name="eye" />
+              {part.reads.map(one => (
+                <code key={one}>{one}</code>
+              ))}
+            </p>
+          )}
+          {part.href && (
+            <Link className="see" href={part.href}>
+              {t('how.see')}
+              <Icon name="next" />
+            </Link>
+          )}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+export function StepCard({ how, tour, marks }: { how: How; tour: Tour; marks: number }) {
+  const { t, num, site } = useWords()
+  const list = useRef<HTMLOListElement>(null)
+  const { open, part, at, order } = tour
+  const stop = how.stops[open]
+  useEffect(() => {
+    const [box, row] = [list.current, list.current?.children[part] as HTMLElement | undefined]
+    if (box && row && box.scrollHeight > box.clientHeight) box.scrollTo({ top: row.offsetTop - box.clientHeight / 3, behavior: 'smooth' })
+  }, [open, part])
+  if (!stop) return null
+  const all = Object.values(how.stops).flatMap(one => one.parts)
+  const isShared = ({ items }: StopPart) => Object.keys(items).some(key => all.filter(one => key in one.items).length > 1)
+  return (
+    <section className="step-card" data-parts={stop.parts.length} aria-labelledby="step-title" aria-live={tour.playing ? 'off' : 'polite'}>
+      <header>
+        <span className="hue">
+          <Icon name={site.flow.icons[open] ?? 'route'} />
+        </span>
+        <h2 id="step-title">{stop.title}</h2>
+        <small>
+          {t('how.step', { at: num(at + 1), all: num(order.length) })}
+          {stop.minutes && (
+            <span>
+              <Icon name="timer" />
+              {t('how.minutes', { n: stop.minutes })}
+            </span>
+          )}
+        </small>
+      </header>
+      <Handover stop={stop} marks={marks} />
+      <ol key={open} ref={list} className={stop.parts.length > FEW ? 'tells' : 'tells few'}>
+        {stop.parts.map((one, place) => (
+          <Part
+            key={one.name}
+            part={one}
+            at={place}
+            open={place === part}
+            done={place < part}
+            shared={isShared(one)}
+            onOpen={() => {
+              tour.tell(place)
+            }}
+          />
+        ))}
+      </ol>
+    </section>
+  )
+}

@@ -4,18 +4,23 @@ import { use, useEffect, useState } from 'react'
 import { ask } from '@/lib/api'
 import { lineOf, marking } from '@/lib/files/paper'
 import { toneOf } from '@/lib/results'
-import { Link, useRoute, withQuery } from '@/lib/router'
+import { Link } from '@/lib/router'
 import type { Guide as GuideData, GuideLink, GuideModule, Line, PathStep, RuleKey, Story } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 import { calm, useTitle } from '@/lib/dom'
+import { Band } from '@/components/ui/band'
 import { Icon } from '@/components/ui/icon'
+import { guarded, Safe } from '@/components/ui/safe'
 import { Gloss } from '@/components/ui/tip'
-import { ModulePick, useModule } from '@/modules/guide/components/module'
+import { ModuleName } from '@/components/ui/module-pick'
+import { NoLearners } from '@/components/ui/no-learners'
+import { useModule } from '@/lib/module'
+import { PageSign } from '@/components/ui/page-head'
 
 const PAGES: Record<string, string> = {
   'paper.html': '/paper',
   'how-it-works.html': '/how',
-  'index.html': '/',
+  'index.html': '/results',
   'guide.html': '/guide',
   'learner.html': '/learner',
 }
@@ -36,7 +41,7 @@ const Rule = ({ line }: { line: Line }) => (
   </span>
 )
 
-function Path({ steps }: { steps: PathStep[] }) {
+function PathCard({ steps }: { steps: PathStep[] }) {
   const { digits } = useWords()
   return (
     <ol className="path">
@@ -54,6 +59,7 @@ function Path({ steps }: { steps: PathStep[] }) {
     </ol>
   )
 }
+const Path = guarded({ id: 'path-steps', icon: 'route', title: 'guide.path', look: 'line' }, PathCard)
 
 function StorySlide({ story, at, module }: { story: Story; at: number; module: string }) {
   const { t } = useWords()
@@ -62,7 +68,10 @@ function StorySlide({ story, at, module }: { story: Story; at: number; module: s
   return (
     <section className="slide story" id={`story-${at + 1}`} aria-labelledby={`story-${at + 1}-title`}>
       <div>
-        <h2 id={`story-${at + 1}-title`}>{story.title}</h2>
+        <h2 id={`story-${at + 1}-title`}>
+          <Icon name="folder" />
+          {story.title}
+        </h2>
         {story.who && (
           <p className="with-icon who">
             <Icon name="people" />
@@ -85,10 +94,13 @@ function StorySlide({ story, at, module }: { story: Story; at: number; module: s
           )}
         </p>
       </div>
-      <div>
+      <div className="needs">
         {done.length > 0 && (
           <>
-            <h3>{t('guide.done')}</h3>
+            <h3>
+              <Icon name="passed" />
+              {t('guide.done')}
+            </h3>
             <ul className="ticks">
               {done.map(line => (
                 <li key={line.text}>
@@ -101,31 +113,37 @@ function StorySlide({ story, at, module }: { story: Story; at: number; module: s
             </ul>
           </>
         )}
-        {decide.length > 0 && (
-          <>
-            <h3>{t('guide.yours')}</h3>
-            <ul className="ticks">
-              {decide.map(line => (
-                <li key={line.text}>
-                  <Icon name="fork" />
-                  <Rule line={line} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
       </div>
+      {decide.length > 0 && (
+        <div className="yours">
+          <h3>
+            <Icon name="bulb" />
+            {t('guide.yours')}
+          </h3>
+          <ul className="ticks">
+            {decide.map(line => (
+              <li key={line.text}>
+                <Icon name="fork" />
+                <Rule line={line} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   )
 }
 
-function MarkLayers({ module }: { module: GuideModule }) {
+function MarkLayersCard({ module }: { module: GuideModule }) {
   const words = useWords()
   const { t, num } = words
   const { rule, kinds } = marking(module.scoring, words)
   return (
     <section className="slide" id="marks">
-      <h2>{t('guide.marks')}</h2>
+      <h2>
+        <Icon name="medal" />
+        {t('guide.marks')}
+      </h2>
       <p className="lede">
         {rule} {t('guide.marks.text')}
       </p>
@@ -142,7 +160,7 @@ function MarkLayers({ module }: { module: GuideModule }) {
                 <div className="layer">
                   {items.map(item => (
                     <span key={item.key} style={{ flexGrow: item.marks }} data-tip={`${item.title}: ${t('marks.n', { n: item.marks })}`}>
-                      <b>{item.short ?? item.title}</b>
+                      <b>{item.title}</b>
                       <small>{num(item.marks)}</small>
                     </span>
                   ))}
@@ -158,16 +176,17 @@ function MarkLayers({ module }: { module: GuideModule }) {
       <p className="band-line">
         {t('guide.bands')}{' '}
         {module.scoring.bands.map(band => (
-          <span key={band.title} className={`chip ${toneOf(band.tone)}`}>
+          <Band key={band.title} tone={band.tone}>
             {band.title} {num(band.min)}%+
-          </span>
+          </Band>
         ))}
       </p>
     </section>
   )
 }
+const MarkLayers = guarded({ id: 'marks', icon: 'medal', title: 'guide.marks', look: 'part' }, MarkLayersCard)
 
-function RuleList({ guide, module, parts }: { guide: GuideData; module: GuideModule; parts: [RuleKey, string][] }) {
+function RuleListCard({ guide, module, parts }: { guide: GuideData; module: GuideModule; parts: [RuleKey, string][] }) {
   const { t } = useWords()
   return (
     <ul className="rules">
@@ -182,6 +201,7 @@ function RuleList({ guide, module, parts }: { guide: GuideData; module: GuideMod
     </ul>
   )
 }
+const RuleList = guarded({ id: 'rule-list', icon: 'shield', title: 'guide.rules', look: 'line' }, RuleListCard)
 
 interface Slide {
   id: string
@@ -238,10 +258,15 @@ function Rail({ slides }: { slides: Slide[] }) {
 export default function Guide() {
   const words = useWords()
   const { t, lang } = words
-  const { query } = useRoute()
   const guide = use(ask('guide', lang))
-  const module = useModule(guide.modules, query.get('module'))
+  const [module, onModule] = useModule(guide.modules, { replace: true })
   useTitle(`${t('nav.sign')} · ${t('app')}`)
+  if (!module)
+    return (
+      <main className="wrap" id="page">
+        <NoLearners icon="sign" title="empty.guide" />
+      </main>
+    )
   const focal = guide.path.find(step => step.focal)
   const slides: Slide[] = [
     { id: 'start', title: t('guide.start') },
@@ -256,12 +281,8 @@ export default function Guide() {
       <Rail key={module.key} slides={slides} />
       <section className="slide cover" id="start">
         <div>
-          <ModulePick
-            modules={guide.modules}
-            module={module}
-            href={key => withQuery('/guide', new URLSearchParams(), { module: key })}
-            testid="guide-module"
-          />
+          <ModuleName modules={guide.modules} module={module} onPick={onModule} testid="guide-module" />
+          <PageSign icon="sign" />
           <h1>{guide.title}</h1>
           <p className="lede">{guide.lede}</p>
           <p className="note">
@@ -271,7 +292,10 @@ export default function Guide() {
         <nav className="picks" aria-label={t('guide.stories')}>
           {module.stories.map((story, at) => (
             <a key={story.project} href={`#story-${at + 1}`} data-testid={`guide-story-${at + 1}`}>
-              <b>{story.title}</b>
+              <b className="with-icon">
+                <Icon name="paper" />
+                {story.title}
+              </b>
               {story.who && <span>{story.who}</span>}
               <Icon name="next" />
             </a>
@@ -279,18 +303,26 @@ export default function Guide() {
         </nav>
       </section>
       <section className="slide" id="path">
-        <h2>{t('guide.path')}</h2>
+        <h2>
+          <Icon name="route" />
+          {t('guide.path')}
+        </h2>
         <p className="lede">
           {t('guide.path.text', { n: guide.path.length })} {focal && t('guide.path.focal', { step: focal.title })}
         </p>
         <Path steps={guide.path} />
       </section>
       {module.stories.map((story, at) => (
-        <StorySlide key={story.project} story={story} at={at} module={module.key} />
+        <Safe key={story.project} id={`story-${at + 1}`} icon="paper" title={story.title} look="part">
+          <StorySlide story={story} at={at} module={module.key} />
+        </Safe>
       ))}
       <MarkLayers module={module} />
       <section className="slide" id="rules">
-        <h2>{t('guide.rules')}</h2>
+        <h2>
+          <Icon name="shield" />
+          {t('guide.rules')}
+        </h2>
         <p className="lede">{t('guide.rules.text')}</p>
         <div className="two">
           <div>
@@ -331,12 +363,18 @@ export default function Guide() {
       <section className="slide" id="yours">
         <div className="two">
           <div>
-            <h2>{t('guide.yours')}</h2>
+            <h2>
+              <Icon name="bulb" />
+              {t('guide.yours')}
+            </h2>
             <p className="lede">{t('guide.yours.text')}</p>
             <RuleList guide={guide} module={module} parts={[['yours', '']]} />
           </div>
           <nav className="reads" aria-label={t('guide.next')}>
-            <h3>{t('guide.next')}</h3>
+            <h3>
+              <Icon name="next" />
+              {t('guide.next')}
+            </h3>
             {guide.links.map(link => (
               <Link key={link.title} href={hrefOf(link)}>
                 <Icon name={link.icon ?? 'file'} />

@@ -1,23 +1,15 @@
 // The panels that read the same for one repo and for a whole module.
+import { AmountList } from '@/components/charts/AmountList'
 import { DayBars } from '@/components/charts/DayBars'
 import { Donut } from '@/components/charts/Donut'
 import { HeatGrid } from '@/components/charts/HeatGrid'
 import { Panel } from '@/components/charts/panel'
 import { Legend } from '@/components/charts/StackBar'
 import { Treemap } from '@/components/charts/Treemap'
+import { guarded } from '@/components/ui/safe'
 import type { RepoActivity } from '@/lib/dto'
 import { useWords } from '@/lib/words'
-import {
-  bucketsOf,
-  commitKinds,
-  fileKinds,
-  hoursOf,
-  SERIES,
-  languagesOf,
-  sumOf,
-  within,
-  type Bucket,
-} from '@/modules/activity/lib/activity'
+import { bucketsOf, commitKinds, fileKinds, hoursOf, languagesOf, sumOf, within, type Bucket } from '@/modules/activity/lib/activity'
 
 interface PanelProps {
   repos: readonly RepoActivity[]
@@ -33,10 +25,14 @@ export function useBucketText(): (bucket: Bucket) => string {
 }
 export function useShare(): (part: number) => string {
   const { num } = useWords()
-  return part => `${part > 0 && part < 0.01 ? '<' : ''}${num(Math.max(part > 0 ? 1 : 0, Math.round(part * 100)))}%`
+  return part => {
+    if (part > 0 && part < 0.01) return `<${num(1)}%`
+    if (part > 0.99 && part < 1) return `>${num(99)}%`
+    return `${num(Math.round(part * 100))}%`
+  }
 }
 
-export function Hours({ repos }: PanelProps) {
+function HoursCard({ repos }: PanelProps) {
   const { t, lang, digits } = useWords()
   const hours = hoursOf(repos)
   const name = (day: number, weekday: 'short' | 'long') => weekdayDate(day).toLocaleDateString(lang, { weekday, timeZone: 'UTC' })
@@ -57,25 +53,35 @@ export function Hours({ repos }: PanelProps) {
     </Panel>
   )
 }
+export const Hours = guarded({ id: 'hours', icon: 'clock', title: 'act.hours' }, HoursCard)
 
-export function Languages({ repos }: PanelProps) {
-  const { t, short, full } = useWords()
+function LanguagesCard({ repos }: PanelProps) {
+  const { t, short, full, site } = useWords()
   const share = useShare()
-  const parts = languagesOf(repos)
+  const parts = languagesOf(site, repos)
   return (
-    <Panel icon="code" title={t('act.languages')} note={t('act.languages.text')}>
+    <Panel id="code" wide icon="code" title={t('act.languages')} note={t('act.languages.text')}>
       <Treemap
         parts={parts}
         height={250}
-        note={part => t('act.lines.n', { n: part.value, count: short(part.value) })}
+        note={value => t('act.lines.n', { n: value, count: short(value) })}
+        brief={short}
         says={(part, size) => `${part.label}: ${t('act.lines.n', { n: part.value, count: full(part.value) })}, ${share(size)}`}
       />
-      <Legend parts={parts.slice(0, SERIES)} />
+      <AmountList
+        parts={parts}
+        label={t('act.languages')}
+        amount={full}
+        share={share}
+        all={t('act.languages.all', { n: parts.length })}
+        testid="activity-languages-all"
+      />
     </Panel>
   )
 }
+export const Languages = guarded({ id: 'code', icon: 'code', title: 'act.languages', wide: true }, LanguagesCard)
 
-export function CommitKinds({ repos }: PanelProps) {
+function CommitKindsCard({ repos }: PanelProps) {
   const { t, full } = useWords()
   const parts = commitKinds(repos, kind => t(`act.kind.${kind}`))
   const total = sumOf(parts, part => part.value)
@@ -85,8 +91,9 @@ export function CommitKinds({ repos }: PanelProps) {
     </Panel>
   )
 }
+export const CommitKinds = guarded({ id: 'commit-kinds', icon: 'commit', title: 'act.kinds' }, CommitKindsCard)
 
-export function FileKinds({ repos }: PanelProps) {
+function FileKindsCard({ repos }: PanelProps) {
   const { t, full, short } = useWords()
   const parts = fileKinds(repos, kind => t(`act.file.${kind}`))
   return (
@@ -95,10 +102,11 @@ export function FileKinds({ repos }: PanelProps) {
     </Panel>
   )
 }
+export const FileKinds = guarded({ id: 'file-kinds', icon: 'layers', title: 'act.files' }, FileKindsCard)
 
 const LABELS = 7
-export function Lines({ repos }: PanelProps) {
-  const { t, full, date } = useWords()
+function LinesCard({ repos }: PanelProps) {
+  const { t, full, short, date } = useWords()
   const text = useBucketText()
   const all = repos.flatMap(repo => repo.days)
   const days = bucketsOf(repos).map(bucket => {
@@ -106,15 +114,30 @@ export function Lines({ repos }: PanelProps) {
     const [up, down] = [sumOf(inside, ([, , added]) => added), sumOf(inside, ([, , , removed]) => removed)]
     return {
       key: bucket.key,
+      card: {
+        title: text(bucket),
+        rows: [
+          { label: t('act.added'), value: full(up), hue: 'var(--green)' },
+          { label: t('act.removed'), value: full(down), hue: 'var(--red)' },
+        ],
+      },
       label: date(bucket.from, 'short'),
       up,
       down,
+      texts: [short(up), short(down)] as const,
       says: `${text(bucket)}: ${t('act.updown', { up: full(up), down: full(down) })}`,
     }
   })
   return (
     <Panel icon="plusminus" title={t('act.change')} note={t('act.change.text')}>
       <DayBars days={days} label={t('act.change')} every={Math.max(1, Math.ceil(days.length / LABELS))} />
+      <Legend
+        parts={[
+          { key: 'up', label: `${t('act.added')}: ${short(sumOf(days, day => day.up))}`, hue: 'var(--green)' },
+          { key: 'down', label: `${t('act.removed')}: ${short(sumOf(days, day => day.down))}`, hue: 'var(--red)' },
+        ]}
+      />
     </Panel>
   )
 }
+export const Lines = guarded({ id: 'lines', icon: 'plusminus', title: 'act.change' }, LinesCard)
