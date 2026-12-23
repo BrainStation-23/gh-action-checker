@@ -56,17 +56,11 @@ transition:opacity var(--base) ease,transform var(--base) var(--ease)}
   --well: oklch(0 0 0 / 0.045);
   --rim: oklch(0 0 0 / 0.07);
   --spec: 0 0 0 transparent;
-  /* chrome: thin glass with a real blur, for what floats over content */
-  --chrome: oklch(1 0 0 / 0.72);
+  /* the solid twin of the glass in tiles.css */
   --chrome-solid: oklch(1 0 0 / 0.97);
-  --frost: blur(14px) saturate(1.6);
   --sh-sm: 0 1px 2px oklch(0 0 0 / 0.04);
   --sh-md: 0 1px 2px oklch(0 0 0 / 0.04), 0 8px 24px -12px oklch(0 0 0 / 0.1);
   --sh-lg: 0 1px 2px oklch(0 0 0 / 0.04), 0 16px 40px -20px oklch(0 0 0 / 0.16);
-  /* the ground is flat */
-  --wash: transparent;
-  --cool: transparent;
-  --glow: transparent;
   /* category and band tones (the data names them) */
   --tone-red: var(--fail-fill); --tone-amber: var(--part-fill); --tone-blue: var(--info-fill); --tone-green: var(--pass-fill); --tone-grey: oklch(0.7 0 0);
   --tone-red-ink: var(--fail); --tone-amber-ink: var(--part); --tone-blue-ink: var(--info); --tone-green-ink: var(--pass); --tone-grey-ink: var(--na);
@@ -116,15 +110,10 @@ transition:opacity var(--base) ease,transform var(--base) var(--ease)}
   --well: oklch(1 0 0 / 0.05);
   --rim: oklch(1 0 0 / 0.08);
   --spec: 0 0 0 transparent;
-  --chrome: oklch(0.225 0 0 / 0.76);
   --chrome-solid: oklch(0.235 0 0 / 0.98);
-  --frost: blur(14px) saturate(1.5);
   --sh-sm: 0 1px 2px oklch(0 0 0 / 0.25);
   --sh-md: 0 1px 2px oklch(0 0 0 / 0.25), 0 12px 28px -14px oklch(0 0 0 / 0.5);
   --sh-lg: 0 1px 2px oklch(0 0 0 / 0.3), 0 20px 44px -20px oklch(0 0 0 / 0.6);
-  --wash: transparent;
-  --cool: transparent;
-  --glow: transparent;
   --tone-amber: var(--part-fill); --tone-grey: oklch(0.55 0 0);
   --term: oklch(0.13 0 0);
 }
@@ -137,8 +126,7 @@ body > main { flex: 1 0 auto; }
 html.scrolling main { pointer-events: none; }
 /* The ground: painted once on a fixed layer and never moved. */
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; transform: translateZ(0);
-  background: radial-gradient(90% 42% at 50% -10%, var(--wash), transparent 72%), radial-gradient(60% 55% at -8% 104%, var(--cool), transparent 70%),
-    radial-gradient(48% 40% at 108% 48%, var(--glow), transparent 72%), var(--ground); }
+  background: var(--ground); }
 
 
 a{color:var(--accent-ink);text-decoration:none;font-weight:560}a:hover{color:var(--ink)}
@@ -463,12 +451,12 @@ table.parts tr:first-child{border-top:0}table.parts td:last-child{grid-column:1/
 .combo-btn svg{flex:none;width:14px;height:14px;color:var(--ink-3);transition:rotate var(--quick) ease}
 .combo-btn[aria-expanded="true"] svg{rotate:180deg}
 .combo-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;min-width:max(100%,220px);max-width:min(320px,calc(100vw - 32px));
-padding:6px;border-radius:16px;background:var(--chrome-solid);background:oklch(from var(--chrome-solid) l c h / 1);border:1px solid var(--line);box-shadow:var(--sh-md);
+padding:6px;border-radius:16px;
 transform-origin:top left;animation:combo-in .16s cubic-bezier(.16,1,.3,1) both}
 .combo-pop[hidden]{display:none}
 .combo.end .combo-pop{left:auto;right:0;transform-origin:top right}
 @keyframes combo-in{from{opacity:0;scale:.97;translate:0 -4px}}
-.combo-list{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;overscroll-behavior:contain}
+.combo-list{list-style:none;margin:0;padding:0;max-height:304px;overflow:auto;overscroll-behavior:contain}
 .combo-list li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:13px;color:var(--ink);cursor:pointer;line-height:1.35}
 .combo-list li[aria-selected="true"]{color:var(--accent-ink);font-weight:600}
 .combo-list li[aria-selected="true"]::after{content:"";margin-left:auto;width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
@@ -503,6 +491,9 @@ min-height:36px;margin:0 0 6px;padding:0 12px;border:0;border-radius:10px;outlin
 /* A short list or an action menu keeps the search field for the keyboard, out of sight. */
 .combo.short .combo-pop .combo-find{position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;opacity:0;pointer-events:none}
 .combo.action .combo-list li[aria-selected="true"]{background:none}
+/* How many rows an option would leave, at the end of its line. */
+.combo-list li>small{margin-left:auto;padding-left:14px;font-size:12px;font-weight:500;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.combo img.ci{object-fit:contain}
 /* Data tables: a quiet bar over the table (search, rows per page, count, pages) and sortable headings. */
 .dt-bar[hidden]{display:none}
 .dt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px}
@@ -540,7 +531,8 @@ tr.dt-miss,tr.dt-off{display:none!important}
 .dt-bar .combo:has(.dt-export) .combo-btn{background:var(--accent-soft);color:var(--accent-ink)}
 .dt-bar .combo:has(.dt-export) .combo-btn:hover{background:color-mix(in oklch,var(--accent) 18%,transparent)}
 .dt-bar.dt-small .combo:has(.dt-export) .combo-btn{min-height:28px;padding:0 10px 0 12px;font-size:12px}
-/* Icon tiles, one recipe for every icon: a neutral well with a two-tone drawing on it, so green, amber and red
+/* Two shared recipes: icon tiles, then liquid glass.
+   Icon tiles, one recipe for every icon: a neutral well with a two-tone drawing on it, so green, amber and red
    stay free to mean a result. A stack logo brings its own colour. Shared by
    the results site and, inlined, the trainer pages (scripts/report_combo.py). */
 .gt,.stk-logo,.item-ico,.it-tile{--t:var(--accent);display:inline-grid;place-items:center;flex:none;border-radius:30%;color:var(--ink-2);background:var(--well);
@@ -556,19 +548,33 @@ tr.dt-miss,tr.dt-off{display:none!important}
 .stk-logo{--t:var(--brand,var(--accent))}
 .stk-logo.word,:root[data-theme="dark"] .stk-logo.word{background:radial-gradient(120% 70% at 30% 0%,rgb(255 255 255 / .3),transparent 58%),var(--brand);color:#fff}
 .it-tile{width:22px;height:22px}.item-ico{width:32px;height:32px}
-/* The top bar is liquid glass, as the Dock draws it: a thin pane so what scrolls under shows through a deep blur, and the
-   pane's thickness drawn by light at its edge (bright along the top, softer down the sides, a bounce along the bottom)
-   instead of a border. Shared by the results site's bar and the trainer pages' bar. */
-.bar-in,.navbar nav{border:0!important;
-  background:linear-gradient(180deg,oklch(1 0 0 / .22),transparent 40%),oklch(1 0 0 / .62)!important;
-  -webkit-backdrop-filter:blur(36px) saturate(2);backdrop-filter:blur(36px) saturate(2);
-  box-shadow:inset 0 1px 0 oklch(1 0 0 / .95),inset 1px 0 0 oklch(1 0 0 / .4),inset 0 -1px 0 oklch(1 0 0 / .35),inset 0 0 18px -8px oklch(1 0 0 / .9),
-    0 0 0 .5px oklch(.3 0 0 / .12),0 1px 1px oklch(.3 0 0 / .04),0 8px 24px -12px oklch(0 0 0 / .14)!important}
-:root[data-theme="dark"] :is(.bar-in,.navbar nav){
-  background:linear-gradient(180deg,oklch(1 0 0 / .04),transparent 40%),oklch(.22 0 0 / .6)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
-  box-shadow:inset 0 1px 0 oklch(1 0 0 / .1),inset 0 0 0 .5px oklch(1 0 0 / .08),0 1px 2px oklch(0 0 0 / .4),0 12px 36px -12px oklch(0 0 0 / .6)!important}
-@media (prefers-reduced-transparency:reduce){:is(.bar-in,.navbar nav){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--chrome-solid)!important}}
+/* Liquid glass, the one recipe for everything that floats over the page. Two weights: thin for bars, thick for menus and
+   tips, where words must stay easy to read. A surface joins by its class in the lists below and never mixes its own.
+   The rim is one line, brightest where the light falls; site.js moves that light (--lx, --ly) with the pointer.
+   Shared by the results site and the trainer pages. */
+:root{--glass-thin:oklch(1 0 0 / .74);--glass-thick:oklch(1 0 0 / .88);--glass-blur:blur(20px) saturate(1.9);
+  --glass-rim:oklch(0 0 0 / .11);--glass-shine:oklch(1 0 0 / .95);--glass-light:oklch(1 0 0 / .6);
+  --glass-ink-2:oklch(.36 0 0);--glass-ink-3:oklch(.42 0 0);
+  --glass-body:inset 0 12px 14px -12px oklch(1 0 0 / .95),inset 0 -12px 16px -12px oklch(0 0 0 / .1);
+  --glass-lift:0 1px 2px oklch(0 0 0 / .05),0 16px 36px -16px oklch(0 0 0 / .24)}
+:root[data-theme="dark"]{--glass-thin:oklch(.25 0 0 / .66);--glass-thick:oklch(.25 0 0 / .9);--glass-blur:blur(20px) saturate(1.7);
+  --glass-rim:oklch(1 0 0 / .13);--glass-shine:oklch(1 0 0 / .5);--glass-light:oklch(1 0 0 / .09);
+  --glass-ink-2:oklch(.84 0 0);--glass-ink-3:oklch(.76 0 0);
+  --glass-body:inset 0 12px 14px -12px oklch(1 0 0 / .1),inset 0 -12px 16px -12px oklch(0 0 0 / .35);
+  --glass-lift:0 1px 2px oklch(0 0 0 / .35),0 18px 40px -16px oklch(0 0 0 / .7)}
+:root :is(.bar-in,.navbar nav,.pickbar,.dock){--ink-2:var(--glass-ink-2);--ink-3:var(--glass-ink-3);border:0;isolation:isolate;
+  background:radial-gradient(220px circle at var(--lx,50%) var(--ly,-60px),var(--glass-light),transparent 70%),var(--glass-thin);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-body),var(--glass-lift)}
+:is(.bar-in,.navbar nav,.pickbar,.dock)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;pointer-events:none;
+  background:radial-gradient(150px circle at var(--lx,50%) var(--ly,-60px),var(--glass-shine),transparent 75%),var(--glass-rim);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.navbar nav{position:relative}
+:root :is(.pop,.suggest,.combo-pop,.flow-tip){background:var(--glass-thick);border:1px solid var(--line);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-lift)}
+/* Glass on glass cannot see the page behind it, so a menu that opens from a bar is solid. */
+:root .pickbar .combo-pop{background:var(--chrome-solid)}
+@media (prefers-reduced-transparency:reduce){:root:root{--glass-blur:none;--glass-thin:var(--chrome-solid);--glass-thick:var(--chrome-solid)}}
+@media (prefers-contrast:more){:root:root{--glass-blur:none;--glass-thin:var(--chrome-solid);--glass-thick:var(--chrome-solid);--glass-rim:var(--ink-2);--glass-shine:var(--ink-2)}}
 /* A title's or label's leading icon: a small glass tile in the accent. */
 .lead-ico{width:28px;height:28px;margin-right:10px;vertical-align:-7px}
 h3 .lead-ico{width:24px;height:24px;margin-right:8px;vertical-align:-6px}
@@ -1313,6 +1319,17 @@ window.gac.xlsx = xlsx;
   const glyphOf = (select, option) => option?.dataset.icon || select.dataset.icon || "list";
   const useIcon = (name) => `<svg class="ci" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
+  // A logo (data-image) stands in for the icon; one that cannot load leaves the icon.
+  const leadOf = (select, option) => {
+    const holder = document.createElement("span");
+    holder.innerHTML = useIcon(glyphOf(select, option));
+    const icon = holder.firstChild;
+    if (!option?.dataset.image) return icon;
+    const image = Object.assign(new Image(16, 16), { src: option.dataset.image, alt: "", className: "ci" });
+    image.addEventListener("error", () => image.replaceWith(icon), { once: true });
+    return image;
+  };
+
   function build(select) {
     if (select.closest(".combo")) return;
     const id = `combo-${++count}`;
@@ -1365,8 +1382,9 @@ window.gac.xlsx = xlsx;
         text = !values.length ? every : values.length === 1 ? first?.textContent || "" : `${first?.textContent || ""} +${values.length - 1}`;
       }
       const lead = many && values.length !== 1 ? null : select.selectedOptions[0];
-      button.innerHTML = `${useIcon(glyphOf(select, lead))}<span></span>${many && values.length > 1 ? `<b class="combo-count">${values.length}</b>` : ""}${CHEVRON}`;
+      button.innerHTML = `<span></span>${many && values.length > 1 ? `<b class="combo-count">${values.length}</b>` : ""}${CHEVRON}`;
       button.querySelector("span").textContent = text;
+      button.prepend(leadOf(select, lead));
       button.classList.toggle("set", many ? values.length > 0 : Boolean(select.value) && select.value !== select.options[0]?.value);
     };
     Object.defineProperty(select, "value", {
@@ -1391,8 +1409,14 @@ window.gac.xlsx = xlsx;
         const item = document.createElement("li");
         item.id = `${id}-${place}`;
         item.setAttribute("role", "option");
-        item.innerHTML = `${useIcon(glyphOf(select, option))}<span></span>`;
-        item.lastChild.textContent = option.textContent;
+        const name = document.createElement("span");
+        name.textContent = option.textContent;
+        item.append(leadOf(select, option), name);
+        if (option.dataset.count) {
+          const total = document.createElement("small");
+          total.textContent = option.dataset.count;
+          item.append(total);
+        }
         item.dataset.value = option.value;
         item.setAttribute("aria-selected", String(selected(option)));
         item.addEventListener("pointerdown", (event) => { event.preventDefault(); pick(option.value); });

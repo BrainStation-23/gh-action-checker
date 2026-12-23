@@ -1,0 +1,272 @@
+{
+ "asked": "91cd8699bd3128857403b22314a147655f4cd62df3c64d952a125c07e6ec36bc",
+ "checks": {
+  "aidlc": {
+   "commit": "67bf5ad",
+   "detail": "0/4 passed; aidlc-docs folder: no aidlc-docs/ at the repo root; README: no heading for: setup; ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "items": [
+    {
+     "detail": "no aidlc-docs/ at the repo root",
+     "name": "aidlc-docs folder",
+     "status": "fail"
+    },
+    {
+     "detail": "no heading for: setup",
+     "name": "README",
+     "status": "fail"
+    },
+    {
+     "detail": ".gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
+     "name": "ignore files",
+     "status": "fail"
+    },
+    {
+     "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)",
+     "name": "API docs",
+     "status": "fail"
+    }
+   ],
+   "status": "fail"
+  },
+  "architecture": {
+   "commit": "67bf5ad",
+   "detail": "2/5 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/); parts match the design: no design under aidlc-docs/inception/ to compare the parts with; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "items": [
+    {
+     "detail": "no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/)",
+     "name": "architecture document",
+     "status": "fail"
+    },
+    {
+     "detail": "no design under aidlc-docs/inception/ to compare the parts with",
+     "name": "parts match the design",
+     "status": "fail"
+    },
+    {
+     "detail": "found: logic, data; missing: entry points",
+     "name": "layers: node (api)",
+     "status": "pass"
+    },
+    {
+     "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)",
+     "name": "API docs",
+     "status": "fail"
+    },
+    {
+     "detail": "3 service(s) up; answers on :3000/, :3001/",
+     "name": "runs: docker-compose.yml",
+     "status": "pass"
+    }
+   ],
+   "status": "partial"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "67bf5ad",
+   "detail": "0 error(s), 0 warning(s), 0 note(s)",
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "67bf5ad",
+   "detail": "4 function(s) above complexity 15 (allowed 5); worst: LeadDetailPage, LeadsContent, DashboardPage",
+   "items": [
+    {
+     "detail": "LeadDetailPage has 198 NLOC, 19 CCN, 937 token, 0 PARAM, 410 length, 0 ND",
+     "name": "web/src/app/leads/[id]/page.tsx:41:",
+     "status": "fail"
+    },
+    {
+     "detail": "LeadsContent has 152 NLOC, 25 CCN, 810 token, 0 PARAM, 343 length, 0 ND",
+     "name": "web/src/app/leads/page.tsx:45:",
+     "status": "fail"
+    },
+    {
+     "detail": "DashboardPage has 162 NLOC, 16 CCN, 734 token, 0 PARAM, 324 length, 0 ND",
+     "name": "web/src/app/page.tsx:39:",
+     "status": "fail"
+    },
+    {
+     "detail": "main has 104 NLOC, 18 CCN, 687 token, 0 PARAM, 125 length, 0 ND",
+     "name": "api/src/seed/seed.ts:148:",
+     "status": "fail"
+    }
+   ],
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "67bf5ad",
+   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "status": "pass"
+  },
+  "duplication": {
+   "commit": "67bf5ad",
+   "detail": "3.8% duplicated lines (allowed 5%)",
+   "status": "pass"
+  },
+  "lint": {
+   "commit": "67bf5ad",
+   "detail": "10/13 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (79), JAVASCRIPT_STANDARD (1), TYPESCRIPT_STANDARD (1)",
+   "items": [
+    {
+     "detail": "79 error(s) in 2 file(s)",
+     "errors": 79,
+     "name": "CSS_STYLELINT",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "DOCKERFILE_HADOLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 2 file(s)",
+     "errors": 1,
+     "name": "JAVASCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 11 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 11 file(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 11 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "18 warning(s), not blocking in 9 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 9 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "1 error(s) in 49 file(s)",
+     "errors": 1,
+     "name": "TYPESCRIPT_STANDARD",
+     "status": "fail"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "YAML_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "YAML_YAMLLINT",
+     "status": "pass"
+    }
+   ],
+   "status": "partial"
+  },
+  "security": {
+   "commit": "67bf5ad",
+   "detail": "found by trivy; clean: gitleaks, semgrep",
+   "items": [
+    {
+     "detail": "no secrets in the whole git history",
+     "name": "gitleaks",
+     "status": "pass"
+    },
+    {
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "fail"
+    },
+    {
+     "detail": "no risky code patterns",
+     "name": "semgrep",
+     "status": "pass"
+    }
+   ],
+   "status": "partial"
+  },
+  "test": {
+   "commit": "67bf5ad",
+   "detail": "1/3 part(s) passed, 50 passed, 0 failed, 0 skipped, coverage 35.4%",
+   "items": [
+    {
+     "command": "npm test -- --coverage",
+     "counts": "50 passed, 0 failed, 0 skipped",
+     "coverage": 35.4,
+     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 15s",
+     "exit": 0,
+     "failed": 0,
+     "name": "node (api)",
+     "passed": 50,
+     "path": "api",
+     "seconds": 15,
+     "skipped": 0,
+     "stack": "node",
+     "status": "pass",
+     "step": "test"
+    },
+    {
+     "command": "npm test -- --coverage",
+     "counts": "",
+     "coverage": null,
+     "detail": "`npm test -- --coverage` exit 1; test count not read, 6s",
+     "exit": 1,
+     "failed": null,
+     "name": "react (web)",
+     "passed": null,
+     "path": "web",
+     "seconds": 6,
+     "skipped": null,
+     "stack": "react",
+     "status": "fail",
+     "step": "test"
+    },
+    {
+     "command": "npx playwright test",
+     "counts": "",
+     "coverage": null,
+     "detail": "`npx playwright test` exit 1; test count not read, 92s",
+     "exit": 1,
+     "failed": null,
+     "name": "playwright (e2e)",
+     "passed": null,
+     "path": "e2e",
+     "seconds": 92,
+     "skipped": null,
+     "stack": "playwright",
+     "status": "fail",
+     "step": "test"
+    }
+   ],
+   "status": "partial"
+  }
+ },
+ "fingerprint": "35f8c5722536fc45e92ab250e5a4fcd6590da69c6e933cfc84556381135fb1b4",
+ "head": "67bf5ad39c0a2f8f052f0e9801a44a822b93042a",
+ "recheck": "",
+ "sources": {}
+}

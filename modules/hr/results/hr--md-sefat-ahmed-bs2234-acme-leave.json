@@ -1,4 +1,5 @@
 {
+ "asked": "802dea0ee0e18802f777862c03c29ba78e6fb5897b52599ce028edddafd3dd65",
  "checks": {
   "aidlc": {
    "commit": "496593d",
@@ -283,6 +284,7 @@
  },
  "fingerprint": "34ca38a30b5530d8416b4ed1eeee67a45575120235442045c58ebeb1fe44fe6f",
  "head": "496593d1b6dee4441b19ff5d580c253e9d45d696",
+ "lock": "2026-12-18T21:00:00+06:00 SeFatAhMed1848/acme-leave@",
  "recheck": "",
  "sources": {}
 }

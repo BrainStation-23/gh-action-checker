@@ -1,15 +1,14 @@
 <!-- Written by scripts/summary.py from site.json: run it again, do not edit. -->
 # HR module · Week 1 · report for the trainer
 
-From the check run of 2026-12-22 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51043803333)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
+From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51299355827)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
 
 ## At a glance
 
 - Learners checked: **9**
 - Passed every must-pass item: **0 of 9**
-- Average score: **48.1%**
+- Average score: **49.8%**
 - Bands: Good 1 · Fair 3 · Needs work 5
-- ⚠️ Not fully checked, the run stopped before some items: Fuad Hasan (BS0848) (1 item(s)). Re-run them before judging.
 - Highest score: Kashfia Jashim (BS1315), 73.9% (Good)
 
 ## Who did which project
@@ -57,10 +56,10 @@ From the check run of 2026-12-22 ([run](https://github.com/BrainStation-23/gh-ac
 | 3 | Md Sefat Ahmed (BS2234) acme-leave | Leave Management | 58.5/100 (58.5%) | Fair | 58.5% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests |
 | 4 | Md Minhazur Rahman | Leave Management | 53/100 (53.0%) | Fair | 53.0% | ❌ not yet | AI-DLC and docs, Architecture and implementation, Unit tests |
 | 5 | Md. Tareq Haider (BS1253) | Fleet Management with rule-based HR letters and a mobile API | 47.8/100 (47.8%) | Needs work | 47.8% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests, No secrets |
-| 6 | Mahmudul Amin (BS1323) | Fleet Management with rule-based HR letters and a mobile API | 42.1/100 (42.1%) | Needs work | 42.1% | ❌ not yet | AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests |
-| 7 | Md. Mostafizur Rahman (BS2193) | Leave Management | 35/100 (35.0%) | Needs work | 35.0% | ❌ not yet | AI-DLC and docs, Architecture and implementation, Unit tests |
-| 8 | Mohsina Tabassum Rifa (BS1704) | Recruitment | 31.6/100 (31.6%) | Needs work | 31.6% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests, No secrets |
-| 9 | Fuad Hasan (BS0848) | Fleet Management with rule-based HR letters and a mobile API | 27.3/100 (27.3%) | Needs work | 32.1% (⚠️ 1 not checked) | ❌ not yet | AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests, No secrets |
+| 6 | Fuad Hasan (BS0848) | Fleet Management with rule-based HR letters and a mobile API | 42.3/100 (42.3%) | Needs work | 42.3% | ❌ not yet | AI-DLC and docs, BMAD, Lint, Unit tests, No secrets |
+| 7 | Mahmudul Amin (BS1323) | Fleet Management with rule-based HR letters and a mobile API | 42.1/100 (42.1%) | Needs work | 42.1% | ❌ not yet | AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests |
+| 8 | Md. Mostafizur Rahman (BS2193) | Leave Management | 35/100 (35.0%) | Needs work | 35.0% | ❌ not yet | AI-DLC and docs, Architecture and implementation, Unit tests |
+| 9 | Mohsina Tabassum Rifa (BS1704) | Recruitment | 31.6/100 (31.6%) | Needs work | 31.6% | ❌ not yet | AI-DLC and docs, Lint, Architecture and implementation, Unit tests, No secrets |
 
 ## Where the group is weak
 
@@ -69,7 +68,7 @@ From the check run of 2026-12-22 ([run](https://github.com/BrainStation-23/gh-ac
 | Unit tests | Must pass | 19% | 1 | 2 | 6 | 0 |
 | AI-DLC and docs | Must pass | 46% | 0 | 7 | 2 | 0 |
 | No secrets | Must pass | 56% | 5 | 0 | 4 | 0 |
-| Architecture and implementation | Must pass | 58% | 0 | 7 | 1 | 1 |
+| Architecture and implementation | Must pass | 62% | 1 | 7 | 1 | 0 |
 | Dependencies and risky code | Good to have | 67% | 4 | 4 | 1 | 0 |
 | Lint | Must pass | 69% | 2 | 6 | 1 | 0 |
 | BMAD | Must pass | 71% | 5 | 0 | 2 | 0 |
@@ -89,10 +88,10 @@ Earned marks per item, out of the number in the header.
 | Md Sefat Ahmed (BS2234) acme-leave | 🟡 8.2 | ✅ 5 | 🟡 7.9 | 🟡 12.5 | ❌ 0 | ✅ 5 | ✅ 10 | ✅ 10 | n/a | **58.5/100** |
 | Md Minhazur Rahman | 🟡 10.9 | ✅ 5 | ✅ 10 | 🟡 2.1 | ❌ 0 | ✅ 5 | ✅ 10 | ✅ 10 | n/a | **53/100** |
 | Md. Tareq Haider (BS1253) | 🟡 5.5 | ✅ 5 | 🟡 8.7 | 🟡 12 | ❌ 0 | ❌ 0 | 🟡 5 | 🟡 6.7 | ✅ 5 | **47.8/100** |
+| Fuad Hasan (BS0848) | 🟡 10.9 | ❌ 0 | 🟡 6.4 | ✅ 15 | ❌ 0 | ❌ 0 | ❌ 0 | 🟡 5 | ✅ 5 | **42.3/100** |
 | Mahmudul Amin (BS1323) | 🟡 5.5 | ❌ 0 | ❌ 0 | 🟡 12.5 | 🟡 6.7 | ✅ 5 | 🟡 5 | 🟡 7.5 | n/a | **42.1/100** |
 | Md. Mostafizur Rahman (BS2193) | ❌ 0 | n/a | ✅ 10 | ❌ 0 | ❌ 0 | ✅ 5 | ✅ 10 | ✅ 10 | n/a | **35/100** |
 | Mohsina Tabassum Rifa (BS1704) | ❌ 0 | n/a | 🟡 5.6 | 🟡 6 | ❌ 0 | ❌ 0 | 🟡 5 | ✅ 10 | ✅ 5 | **31.6/100** |
-| Fuad Hasan (BS0848) | 🟡 10.9 | ❌ 0 | 🟡 6.4 | ⚠️ 0 | ❌ 0 | ❌ 0 | ❌ 0 | 🟡 5 | ✅ 5 | **27.3/100** |
 
 ## Each learner
 
@@ -133,7 +132,7 @@ Leave Management · [SeFatAhMed1848/acme-leave](https://github.com/SeFatAhMed184
 
 ### Md Minhazur Rahman
 
-Leave Management · [minhazur-rahman250/hr-leave-project](https://github.com/minhazur-rahman250/hr-leave-project) `main` `ce343a8` · **53.0%**, Fair · [full report](learners/hr--md-minhazur-rahman.md)
+Leave Management · [minhazur-rahman250/hr-leave-project](https://github.com/minhazur-rahman250/hr-leave-project) `hr-project` `ce343a8` · **53.0%**, Fair · [full report](learners/hr--md-minhazur-rahman.md)
 
 - Done well: BMAD, Lint, No secrets, Dependencies and risky code, Code quality
 - To fix:
@@ -154,6 +153,20 @@ Fleet Management with rule-based HR letters and a mobile API · [TareqHaider93/F
   - 🟡 Lint (8.7/10): 13/15 linter(s) clean (flavor dotnet)
   - 🟡 Dependencies and risky code (5/10): semgrep: found risky code patterns
   - 🟡 Code quality (6.7/10): complexity: 0 function(s) above complexity 15 (allowed 5)
+
+### Fuad Hasan (BS0848)
+
+Fleet Management with rule-based HR letters and a mobile API · [fuadwasi/AcmeLogistics_FleetnHR](https://github.com/fuadwasi/AcmeLogistics_FleetnHR) `main` `980076b` · **42.3%**, Needs work · [full report](learners/hr--fuad-hasan-bs0848.md)
+
+- Done well: Architecture and implementation, Docker
+- To fix:
+  - ❌ Unit tests (0/20): 0/1 part(s) passed, no coverage report
+  - ❌ Dependencies and risky code (0/10): trivy: found fixable HIGH,CRITICAL dependency and config issues
+  - ❌ BMAD (0/5): BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder)
+  - ❌ No secrets (0/5): gitleaks: found secrets in the whole git history
+  - 🟡 AI-DLC and docs (10.9/15): AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/ap…
+  - 🟡 Lint (6.4/10): 16/25 linter(s) clean (flavor dotnetweb)
+  - 🟡 Code quality (5/10): complexity: 7 function(s) above complexity 15 (allowed 5)
 
 ### Mahmudul Amin (BS1323)
 
@@ -191,18 +204,3 @@ Recruitment · [mohsina-rifa/hr-recruitment-module](https://github.com/mohsina-r
   - 🟡 Architecture and implementation (6/15): 2/5 passed
   - 🟡 Lint (5.6/10): 14/25 linter(s) clean (flavor cupcake)
   - 🟡 Dependencies and risky code (5/10): semgrep: found risky code patterns
-
-### Fuad Hasan (BS0848)
-
-Fleet Management with rule-based HR letters and a mobile API · [fuadwasi/AcmeLogistics_FleetnHR](https://github.com/fuadwasi/AcmeLogistics_FleetnHR) `main` `980076b` · **27.3%**, Needs work · [full report](learners/hr--fuad-hasan-bs0848.md)
-
-- Done well: Docker
-- ⚠️ Not checked, the run stopped first: Architecture and implementation. On the items that were checked: 32.1%. Re-run before judging.
-- To fix:
-  - ❌ Unit tests (0/20): 0/1 part(s) passed, no coverage report
-  - ❌ Dependencies and risky code (0/10): trivy: found fixable HIGH,CRITICAL dependency and config issues
-  - ❌ BMAD (0/5): BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder)
-  - ❌ No secrets (0/5): gitleaks: found secrets in the whole git history
-  - 🟡 AI-DLC and docs (10.9/15): AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/ap…
-  - 🟡 Lint (6.4/10): 16/25 linter(s) clean (flavor dotnetweb)
-  - 🟡 Code quality (5/10): complexity: 7 function(s) above complexity 15 (allowed 5)

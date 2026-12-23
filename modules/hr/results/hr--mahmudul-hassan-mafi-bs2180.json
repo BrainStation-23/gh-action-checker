@@ -1,4 +1,5 @@
 {
+ "asked": "bd67bd55d839eeafbef58f8b0d5bd806d3f4ff413f0a22eff03c8b38f803b85f",
  "checks": {
   "aidlc": {
    "commit": "c1b65dd",
@@ -317,6 +318,7 @@
  },
  "fingerprint": "acb32ce43099d7581ab818288e96a10a0896619170fac5d1935f9f866081b3e6",
  "head": "c1b65dd78fa005fa6e10a0cd560a38da1230e99b",
+ "lock": "2026-12-18T21:00:00+06:00 mafiulululu/acme-leave-management@",
  "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
  "sources": {}
 }
