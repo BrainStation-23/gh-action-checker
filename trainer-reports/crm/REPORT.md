@@ -1,15 +1,15 @@
 <!-- Written by scripts/summary.py from site.json: run it again, do not edit. -->
 # CRM module · Week 2 · report for the trainer
 
-From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51345000989)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
+From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51386560436)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
 
 ## At a glance
 
 - Learners checked: **4**
-- Passed: **2 of 4** (to pass: at least 60% of the marks, and in full: No secrets)
-- Average score: **57.5%**
-- Bands: Good 2 · Needs work 2
-- Highest score: Md. Mostafizur Rahman (BS2193), 74.2% (Good)
+- Passed: **4 of 4** (to pass: at least 60% of the marks, and in full: No secrets)
+- Average score: **70.8%**
+- Bands: Good 2 · Fair 2
+- Highest score: Md. Mostafizur Rahman (BS2193), 82.0% (Good)
 
 ## Who did which project
 
@@ -48,26 +48,26 @@ From the check run of 2026-12-23 ([run](https://github.com/BrainStation-23/gh-ac
 
 | # | Learner | Project | Score | Band | On what was checked | Result | Still needed |
 |---|---|---|---|---|---|---|---|
-| 1 | Md. Mostafizur Rahman (BS2193) | Leads and Pipeline | 74.2/100 (74.2%) | Good | 74.2% | ✅ pass | - |
-| 2 | Md Sefat Ahmed (BS2234) acme-leave | Leads and Pipeline | 70.5/100 (70.5%) | Good | 70.5% | ✅ pass | - |
-| 3 | Fuad Hasan (BS0848) | Quotations | 45.1/100 (45.1%) | Needs work | 45.1% | ❌ not yet | No secrets, 60% of the marks |
-| 4 | Mahmudul Hassan Mafi (BS2180) | Leads and Pipeline | 40.4/100 (40.4%) | Needs work | 40.4% | ❌ not yet | 60% of the marks |
+| 1 | Md. Mostafizur Rahman (BS2193) | Leads and Pipeline | 82/100 (82.0%) | Good | 82.0% | ✅ pass | - |
+| 2 | Md Sefat Ahmed (BS2234) acme-leave | Leads and Pipeline | 77.3/100 (77.3%) | Good | 77.3% | ✅ pass | - |
+| 3 | Fuad Hasan (BS0848) | Quotations | 63.5/100 (63.5%) | Fair | 63.5% | ✅ pass | - |
+| 4 | Mahmudul Hassan Mafi (BS2180) | Leads and Pipeline | 60.5/100 (60.5%) | Fair | 60.5% | ✅ pass | - |
 
 ## Where the group is weak
 
 | Item | Category | Group average (checked only) | ✅ | 🟡 | ❌ | ⚠️ not checked |
 |---|---|---|---|---|---|---|
 | Dependencies and risky code | Good to have | 12% | 0 | 1 | 3 | 0 |
-| AI-DLC and docs | Should pass | 48% | 0 | 3 | 1 | 0 |
-| Unit tests | Should pass | 58% | 2 | 1 | 1 | 0 |
-| BMAD | Should pass | 67% | 2 | 0 | 1 | 0 |
-| Architecture and implementation | Should pass | 70% | 1 | 3 | 0 | 0 |
-| No secrets | Must pass | 75% | 3 | 0 | 1 | 0 |
-| Docker | Good to have | 75% | 3 | 0 | 1 | 0 |
-| Lint | Should pass | 76% | 0 | 4 | 0 | 0 |
+| BMAD | Should pass | 50% | 2 | 0 | 2 | 0 |
+| AI-DLC and docs | Should pass | 70% | 0 | 4 | 0 | 0 |
+| Unit tests | Should pass | 75% | 2 | 2 | 0 | 0 |
+| Lint | Should pass | 86% | 1 | 3 | 0 | 0 |
+| Architecture and implementation | Should pass | 90% | 3 | 1 | 0 | 0 |
 | Code quality | Good to have | 94% | 3 | 1 | 0 | 0 |
+| No secrets | Must pass | 100% | 4 | 0 | 0 | 0 |
+| Docker | Good to have | 100% | 4 | 0 | 0 | 0 |
 
-**Teach next:** Dependencies and risky code, AI-DLC and docs, Unit tests: the items the group scored lowest on.
+**Teach next:** Dependencies and risky code, BMAD, AI-DLC and docs: the items the group scored lowest on.
 
 ## Marks by item
 
@@ -75,58 +75,54 @@ Earned marks per item, out of the number in the header.
 
 | Learner | AI-DLC (15) | BMAD (5) | Lint (10) | Arch (15) | Tests (20) | Secrets (5) | Vulns (10) | Quality (10) | Docker (5) | Total |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Md. Mostafizur Rahman (BS2193) | 🟡 9.6 | ✅ 5 | 🟡 7.7 | 🟡 12 | ✅ 20 | ✅ 5 | ❌ 0 | ✅ 10 | ✅ 5 | **74.2/100** |
-| Md Sefat Ahmed (BS2234) acme-leave | 🟡 6.8 | ❌ 0 | 🟡 8.7 | ✅ 15 | ✅ 20 | ✅ 5 | ❌ 0 | ✅ 10 | ✅ 5 | **70.5/100** |
-| Fuad Hasan (BS0848) | 🟡 12.3 | ✅ 5 | 🟡 6.3 | 🟡 9 | ❌ 0 | ❌ 0 | ❌ 0 | 🟡 7.5 | ✅ 5 | **45.1/100** |
-| Mahmudul Hassan Mafi (BS2180) | ❌ 0 | n/a | 🟡 7.7 | 🟡 6 | 🟡 6.7 | ✅ 5 | 🟡 5 | ✅ 10 | ❌ 0 | **40.4/100** |
+| Md. Mostafizur Rahman (BS2193) | 🟡 13.6 | ✅ 5 | 🟡 8.3 | ✅ 15 | ✅ 20 | ✅ 5 | ❌ 0 | ✅ 10 | ✅ 5 | **82/100** |
+| Md Sefat Ahmed (BS2234) acme-leave | 🟡 12.3 | ❌ 0 | ✅ 10 | ✅ 15 | ✅ 20 | ✅ 5 | ❌ 0 | ✅ 10 | ✅ 5 | **77.3/100** |
+| Fuad Hasan (BS0848) | 🟡 12.3 | ✅ 5 | 🟡 7.1 | ✅ 15 | 🟡 6.7 | ✅ 5 | ❌ 0 | 🟡 7.5 | ✅ 5 | **63.5/100** |
+| Mahmudul Hassan Mafi (BS2180) | 🟡 4.1 | ❌ 0 | 🟡 9.1 | 🟡 9 | 🟡 13.3 | ✅ 5 | 🟡 5 | ✅ 10 | ✅ 5 | **60.5/100** |
 
 ## Each learner
 
 ### Md. Mostafizur Rahman (BS2193)
 
-Leads and Pipeline · [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `feature/crm-leads-pipeline` `2d08d80` · **74.2%**, Good · [full report](learners/crm--md-mostafizur-rahman-bs2193.md)
+Leads and Pipeline · [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) `feature/crm-leads-pipeline` `2d08d80` · **82.0%**, Good · [full report](learners/crm--md-mostafizur-rahman-bs2193.md)
 
-- Done well: BMAD, Unit tests, No secrets, Code quality, Docker
+- Done well: BMAD, Architecture and implementation, Unit tests, No secrets, Code quality, Docker
 - To fix:
   - ❌ Dependencies and risky code (0/10): trivy: found fixable HIGH,CRITICAL dependency and config issues
-  - 🟡 AI-DLC and docs (9.6/15): AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/personas.md, inception/user-stories/epics.md, incepti…
-  - 🟡 Architecture and implementation (12/15): 4/5 passed
-  - 🟡 Lint (7.7/10): 10/13 linter(s) clean (flavor javascript)
+  - 🟡 AI-DLC and docs (13.6/15): ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills
+  - 🟡 Lint (8.3/10): 10/12 linter(s) clean (flavor javascript)
 
 ### Md Sefat Ahmed (BS2234) acme-leave
 
-Leads and Pipeline · [SeFatAhMed1848/acme-blooms-crm](https://github.com/SeFatAhMed1848/acme-blooms-crm) `main` `b47543c` · **70.5%**, Good · [full report](learners/crm--md-sefat-ahmed-bs2234-acme-leave.md)
+Leads and Pipeline · [SeFatAhMed1848/acme-blooms-crm](https://github.com/SeFatAhMed1848/acme-blooms-crm) `main` `b47543c` · **77.3%**, Good · [full report](learners/crm--md-sefat-ahmed-bs2234-acme-leave.md)
 
-- Done well: Architecture and implementation, Unit tests, No secrets, Code quality, Docker
+- Done well: Lint, Architecture and implementation, Unit tests, No secrets, Code quality, Docker
 - To fix:
   - ❌ Dependencies and risky code (0/10): trivy: found fixable HIGH,CRITICAL dependency and config issues
   - ❌ BMAD (0/5): BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder)
-  - 🟡 AI-DLC and docs (6.8/15): AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/brd.md, inception/requirements/prd.md, inception/requ…
-  - 🟡 Lint (8.7/10): 13/15 linter(s) clean (flavor javascript)
+  - 🟡 AI-DLC and docs (12.3/15): questions answered: no question file with [Answer]: tags
 
 ### Fuad Hasan (BS0848)
 
-Quotations · [fuadwasi/ERP_net_23](https://github.com/fuadwasi/ERP_net_23) `feature/crm-quotations-module` `8d485c0` · **45.1%**, Needs work · [full report](learners/crm--fuad-hasan-bs0848.md)
+Quotations · [fuadwasi/ERP_net_23](https://github.com/fuadwasi/ERP_net_23) `feature/crm-quotations-module` `8d485c0` · **63.5%**, Fair · [full report](learners/crm--fuad-hasan-bs0848.md)
 
-- Done well: BMAD, Docker
+- Done well: BMAD, Architecture and implementation, No secrets, Docker
 - To fix:
-  - ❌ Unit tests (0/20): 0/1 part(s) passed, 43 passed, 135 failed, 0 skipped, coverage 4.9%
   - ❌ Dependencies and risky code (0/10): trivy: found fixable HIGH,CRITICAL dependency and config issues
-  - ❌ No secrets (0/5): gitleaks: found secrets in the whole git history
-  - 🟡 AI-DLC and docs (12.3/15): AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/personas.md, inception/user-stories/epics.md, incepti…
-  - 🟡 Architecture and implementation (9/15): 3/5 passed
-  - 🟡 Lint (6.3/10): 12/19 linter(s) clean (flavor dotnetweb)
+  - 🟡 Unit tests (6.7/20): 1/3 part(s) passed, 18 passed, 0 failed, 0 skipped, coverage 8.3%
+  - 🟡 AI-DLC and docs (12.3/15): AI-DLC files: missing: inception/requirements/requirements.md
+  - 🟡 Lint (7.1/10): 12/17 linter(s) clean (flavor dotnetweb)
   - 🟡 Code quality (7.5/10): complexity: 62 function(s) above complexity 15 (allowed 5)
 
 ### Mahmudul Hassan Mafi (BS2180)
 
-Leads and Pipeline · [mafiulululu/acme-leave-management](https://github.com/mafiulululu/acme-leave-management) `feature/week-2-crm` `67bf5ad` · **40.4%**, Needs work · [full report](learners/crm--mahmudul-hassan-mafi-bs2180.md)
+Leads and Pipeline · [mafiulululu/acme-leave-management](https://github.com/mafiulululu/acme-leave-management) `feature/week-2-crm` `67bf5ad` · **60.5%**, Fair · [full report](learners/crm--mahmudul-hassan-mafi-bs2180.md)
 
-- Done well: No secrets, Code quality
+- Done well: No secrets, Code quality, Docker
 - To fix:
-  - ❌ AI-DLC and docs (0/15): aidlc-docs folder: no aidlc-docs/ at the repo root
-  - ❌ Docker (0/5): docker-compose.yml: docker compose build failed
-  - 🟡 Unit tests (6.7/20): 1/3 part(s) passed, 50 passed, 0 failed, 0 skipped, coverage 35.4%
-  - 🟡 Architecture and implementation (6/15): 2/5 passed
-  - 🟡 Lint (7.7/10): 10/13 linter(s) clean (flavor javascript)
+  - ❌ BMAD (0/5): BMAD: no 'BMAD agent:' line in: docs/03-requirement-analysis.md, docs/01-brd.md, docs/02-prd.md, docs/04-srs.md
+  - 🟡 Unit tests (13.3/20): 2/3 part(s) passed, 55 passed, 0 failed, 0 skipped, coverage 35.4%
+  - 🟡 AI-DLC and docs (4.1/15): aidlc-docs folder: no aidlc-docs/ for this project
+  - 🟡 Architecture and implementation (9/15): 3/5 passed
+  - 🟡 Lint (9.1/10): 10/11 linter(s) clean (flavor javascript)
   - 🟡 Dependencies and risky code (5/10): trivy: found fixable HIGH,CRITICAL dependency and config issues

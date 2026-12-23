@@ -1,9 +1,9 @@
 {
- "asked": "9faf8b3a890d291fd2504e35c741523ec431406272a70e7a37e0863546f7b173",
+ "asked": "fcb335eeae01b701f53df8f26078edd48f71395af6729754ed9c8ff08afc137b",
  "checks": {
   "aidlc": {
    "commit": "b47543c",
-   "detail": "8/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/brd.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); state file: aidlc-state.md marks no stage done or in progress; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet; README: no heading for: setup, usage; ignore files: .gitignore does not cover: .windsurf, .codex, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
+   "detail": "12/15 passed; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); questions answered: no question file with [Answer]: tags; ignore files: .gitignore does not cover: .windsurf, .codex, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,9 +11,9 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/requirements/requirements.md, inception/requirements/brd.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "detail": "12 required file(s) present and filled in",
      "name": "AI-DLC files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "BMAD not installed (no _bmad or .bmad-core or bmad folder)",
@@ -21,9 +21,9 @@
      "status": "fail"
     },
     {
-     "detail": "aidlc-state.md marks no stage done or in progress",
+     "detail": "aidlc-state.md shows progress",
      "name": "state file",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "aidlc-docs/inception/requirements.md",
@@ -36,7 +36,7 @@
      "status": "fail"
     },
     {
-     "detail": "aidlc-docs/inception/execution-plan.md, aidlc-docs/inception/stories.md",
+     "detail": "aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/execution-plan.md, aidlc-docs/inception/stories.md",
      "name": "design or plan",
      "status": "pass"
     },
@@ -56,9 +56,9 @@
      "status": "pass"
     },
     {
-     "detail": "nothing under construction/ yet",
+     "detail": "aidlc-docs/build-and-test-summary.md",
      "name": "construction records",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "audit.md found",
@@ -66,9 +66,9 @@
      "status": "pass"
     },
     {
-     "detail": "no heading for: setup, usage",
+     "detail": "406 words, setup, usage and tests covered",
      "name": "README",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": ".gitignore does not cover: .windsurf, .codex, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
@@ -137,7 +137,7 @@
   },
   "lint": {
    "commit": "b47543c",
-   "detail": "13/15 linter(s) clean (flavor javascript); errors in HTML_DJLINT (2), TYPESCRIPT_STANDARD (1)",
+   "detail": "13/13 linter(s) clean (flavor javascript)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -158,31 +158,25 @@
      "status": "pass"
     },
     {
-     "detail": "2 error(s) in 1 file(s)",
-     "errors": 2,
-     "name": "HTML_DJLINT",
-     "status": "fail"
-    },
-    {
      "detail": "0 error(s) in 1 file(s)",
      "errors": 0,
      "name": "HTML_HTMLHINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 9 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 9 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 9 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -206,12 +200,6 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 20 file(s)",
-     "errors": 1,
-     "name": "TYPESCRIPT_STANDARD",
-     "status": "fail"
-    },
-    {
      "detail": "1 warning(s), not blocking in 2 file(s)",
      "errors": 0,
      "name": "YAML_PRETTIER",
@@ -230,24 +218,24 @@
      "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "security": {
    "commit": "b47543c",
    "detail": "found by trivy, semgrep; clean: gitleaks",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
     {
-     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 2 found: Image user should not be 'root' (api/Dockerfile); Image user should not be 'root' (web/Dockerfile)",
      "name": "trivy",
      "status": "fail"
     },
     {
-     "detail": "found risky code patterns",
+     "detail": "found risky code patterns; 1 found: missing-user in api/Dockerfile:26",
      "name": "semgrep",
      "status": "fail"
     }
@@ -256,20 +244,20 @@
   },
   "test": {
    "commit": "b47543c",
-   "detail": "1/1 part(s) passed, no coverage report",
+   "detail": "1/1 part(s) passed, 27 passed, 0 failed, 0 skipped, no coverage report",
    "items": [
     {
      "command": "make test",
-     "counts": "",
+     "counts": "27 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "test count not read, 10s",
+     "detail": "27 passed, 0 failed, 0 skipped, 10s",
      "exit": 0,
-     "failed": null,
+     "failed": 0,
      "name": "node, react (Makefile)",
-     "passed": null,
+     "passed": 27,
      "path": ".",
      "seconds": 10,
-     "skipped": null,
+     "skipped": 0,
      "stack": "node, react",
      "status": "pass",
      "step": "test"
@@ -278,7 +266,7 @@
    "status": "pass"
   }
  },
- "fingerprint": "b81763c2c4a2b964478d8642b9a0c06a437a970441550cc0234b6dd83b8178b9",
+ "fingerprint": "f1d76308080795f0930cea17350efaa3f5565db0b99a393f65a76b41671d71e3",
  "head": "b47543ca36ae059a0be1273f3daefa28ed5a11fa",
  "lock": "2026-12-23T15:35:00+06:00 SeFatAhMed1848/acme-blooms-crm@main",
  "recheck": "",

@@ -1,9 +1,9 @@
 {
- "asked": "ec7d642fda1b2d7b7938e5aba460aabbaff83a54838f3551da3dcf8eb3e6f307",
+ "asked": "d4102ca51935b0b7cda8329441ff7676a23ceaa4e4e72416296aa0a17d3c43af",
  "checks": {
   "aidlc": {
    "commit": "2d08d80",
-   "detail": "11/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "14/15 passed; ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,12 +11,12 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/requirements/requirements.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "detail": "12 required file(s) present and filled in",
      "name": "AI-DLC files",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "detail": "installed in _bmad/, agent named in 6 business doc(s)",
      "name": "BMAD",
      "status": "pass"
     },
@@ -26,17 +26,17 @@
      "status": "pass"
     },
     {
-     "detail": "no inception/**/requirements*.md",
+     "detail": "aidlc/spaces/default/intents/261220-acme-blooms-crm/inception/requirements-analysis/requirements-analysis-questions.md, aidlc/spaces/default/intents/261220-acme-blooms-crm/inception/requirements-analysis/requirements.md",
      "name": "requirements",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "no question file with [Answer]: tags",
+     "detail": "32 question file(s), every answer filled",
      "name": "questions answered",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/requirements/stories.md",
+     "detail": "aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/requirements/stories.md, aidlc/spaces/default/intents/261220-acme-blooms-crm/inception/contract-design/contract-design-questions.md",
      "name": "design or plan",
      "status": "pass"
     },
@@ -56,7 +56,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/construction/build-and-test-summary.md, aidlc-docs/construction/execution-plan.md",
+     "detail": "aidlc-docs/construction/build-and-test-summary.md, aidlc-docs/construction/execution-plan.md, aidlc/spaces/default/intents/261220-acme-blooms-crm/construction/build-and-test/build-and-test-summary.md",
      "name": "construction records",
      "status": "pass"
     },
@@ -85,7 +85,7 @@
   },
   "architecture": {
    "commit": "2d08d80",
-   "detail": "4/5 passed; parts match the design: playwright (e2e): not named in the design",
+   "detail": "5 architecture and run checks passed",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -93,9 +93,9 @@
      "status": "pass"
     },
     {
-     "detail": "playwright (e2e): not named in the design",
+     "detail": "3 part(s) present, with code, named in the design",
      "name": "parts match the design",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "found: entry points, data; missing: logic",
@@ -113,7 +113,7 @@
      "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "codeql-javascript-typescript": {
    "commit": "2d08d80",
@@ -144,7 +144,7 @@
   },
   "lint": {
    "commit": "2d08d80",
-   "detail": "10/13 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (3), DOCKERFILE_HADOLINT (1), TYPESCRIPT_STANDARD (1)",
+   "detail": "10/12 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (3), DOCKERFILE_HADOLINT (1)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -153,31 +153,31 @@
      "status": "pass"
     },
     {
-     "detail": "3 error(s) in 1 file(s)",
+     "detail": "3 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
      "errors": 3,
      "name": "CSS_STYLELINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 2 file(s)",
+     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/dockerfile_hadolint/",
      "errors": 1,
      "name": "DOCKERFILE_HADOLINT",
      "status": "fail"
     },
     {
-     "detail": "0 error(s) in 46 file(s)",
+     "detail": "0 error(s) in 42 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 46 file(s)",
+     "detail": "1 warning(s), not blocking in 42 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 46 file(s)",
+     "detail": "0 error(s) in 42 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -199,12 +199,6 @@
      "errors": 0,
      "name": "REPOSITORY_GIT_DIFF",
      "status": "pass"
-    },
-    {
-     "detail": "1 error(s) in 63 file(s)",
-     "errors": 1,
-     "name": "TYPESCRIPT_STANDARD",
-     "status": "fail"
     },
     {
      "detail": "1 warning(s), not blocking in 2 file(s)",
@@ -232,17 +226,17 @@
    "detail": "found by trivy, semgrep; clean: gitleaks",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
     {
-     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 2 found: Image user should not be 'root' (backend/Dockerfile); Image user should not be 'root' (frontend/Dockerfile)",
      "name": "trivy",
      "status": "fail"
     },
     {
-     "detail": "found risky code patterns",
+     "detail": "found risky code patterns; 2 found: missing-user in backend/Dockerfile:20; missing-user in frontend/Dockerfile:19",
      "name": "semgrep",
      "status": "fail"
     }
@@ -251,19 +245,19 @@
   },
   "test": {
    "commit": "2d08d80",
-   "detail": "1/1 part(s) passed, 211 passed, 0 failed, 0 skipped, coverage 100.0% from 2 report(s)",
+   "detail": "1/1 part(s) passed, 237 passed, 0 failed, 0 skipped, coverage 100.0% from 2 report(s)",
    "items": [
     {
      "command": "make test",
-     "counts": "211 passed, 0 failed, 0 skipped",
+     "counts": "237 passed, 0 failed, 0 skipped",
      "coverage": 100.0,
-     "detail": "211 passed, 0 failed, 0 skipped, coverage 100.0%, 37s",
+     "detail": "237 passed, 0 failed, 0 skipped, coverage 100.0%, 19s",
      "exit": 0,
      "failed": 0,
      "name": "node, react, playwright (Makefile)",
-     "passed": 211,
+     "passed": 237,
      "path": ".",
-     "seconds": 37,
+     "seconds": 19,
      "skipped": 0,
      "stack": "node, react, playwright",
      "status": "pass",
@@ -273,7 +267,7 @@
    "status": "pass"
   }
  },
- "fingerprint": "02c07e42a16e2bd8f4c5b3cf7cc94a32f7c0076642b66aa5cf82b11eeb94f982",
+ "fingerprint": "7a0343e368e00a16850a679456216f2bb043b5af7d7a1ccbca3a930c3254689b",
  "head": "2d08d80adba793ea1fb5f629ffeb61819a53a730",
  "lock": "2026-12-23T15:35:00+06:00 mostafiz2025/leave-management-system@feature/crm-leads-pipeline",
  "recheck": "",

@@ -1,22 +1,77 @@
 {
- "asked": "1c3228920badee58987b00618ec78668a058916bead33a59a795a9122fdadd14",
+ "asked": "0929b4447d1dfe52a6abe2afb01afb74a5ea9d688af33d46bc8793917c596d03",
  "checks": {
   "aidlc": {
    "commit": "67bf5ad",
-   "detail": "0/4 passed; aidlc-docs folder: no aidlc-docs/ at the repo root; README: no heading for: setup; ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "detail": "4/15 passed; aidlc-docs folder: no aidlc-docs/ for this project; aidlc-docs/ at the top of the repo is older than it; AI-DLC files: missing: aidlc-state.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; BMAD: no 'BMAD agent:' line in: docs/03-requirement-analysis.md, docs/01-brd.md, docs/02-prd.md, docs/04-srs.md; state file: aidlc-docs/aidlc-state.md is missing; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); diagrams: no diagram for: architecture, data-model (Mermaid block or image in the design documents); construction records: nothing under construction/ yet; audit log: no audit.md; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
    "items": [
     {
-     "detail": "no aidlc-docs/ at the repo root",
+     "detail": "no aidlc-docs/ for this project; aidlc-docs/ at the top of the repo is older than it",
      "name": "aidlc-docs folder",
      "status": "fail"
     },
     {
-     "detail": "no heading for: setup",
-     "name": "README",
+     "detail": "missing: aidlc-state.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
      "status": "fail"
     },
     {
-     "detail": ".gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
+     "detail": "no 'BMAD agent:' line in: docs/03-requirement-analysis.md, docs/01-brd.md, docs/02-prd.md, docs/04-srs.md",
+     "name": "BMAD",
+     "status": "fail"
+    },
+    {
+     "detail": "aidlc-docs/aidlc-state.md is missing",
+     "name": "state file",
+     "status": "fail"
+    },
+    {
+     "detail": "docs/03-requirement-analysis.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "no question file with [Answer]: tags",
+     "name": "questions answered",
+     "status": "fail"
+    },
+    {
+     "detail": "docs/05-architecture.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "name": "stories and acceptance criteria",
+     "status": "fail"
+    },
+    {
+     "detail": "no diagram for: architecture, data-model (Mermaid block or image in the design documents)",
+     "name": "diagrams",
+     "status": "fail"
+    },
+    {
+     "detail": "nothing under construction/ yet",
+     "name": "construction records",
+     "status": "fail"
+    },
+    {
+     "detail": "no audit.md",
+     "name": "audit log",
+     "status": "fail"
+    },
+    {
+     "detail": "1461 words, setup, usage and tests covered",
+     "name": "README",
+     "status": "pass"
+    },
+    {
+     "detail": ".gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
      "name": "ignore files",
      "status": "fail"
     },
@@ -30,17 +85,17 @@
   },
   "architecture": {
    "commit": "67bf5ad",
-   "detail": "2/5 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/); parts match the design: no design under aidlc-docs/inception/ to compare the parts with; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "detail": "3/5 passed; architecture document: no diagram for: architecture, data-model (Mermaid block or image in the design documents); API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
    "items": [
     {
-     "detail": "no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/)",
+     "detail": "no diagram for: architecture, data-model (Mermaid block or image in the design documents)",
      "name": "architecture document",
      "status": "fail"
     },
     {
-     "detail": "no design under aidlc-docs/inception/ to compare the parts with",
+     "detail": "3 part(s) present, with code, named in the design",
      "name": "parts match the design",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "found: logic, data; missing: entry points",
@@ -94,8 +149,8 @@
   },
   "docker": {
    "commit": "67bf5ad",
-   "detail": "docker-compose.yml: docker compose build failed",
-   "status": "fail"
+   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "status": "pass"
   },
   "duplication": {
    "commit": "67bf5ad",
@@ -104,10 +159,10 @@
   },
   "lint": {
    "commit": "67bf5ad",
-   "detail": "10/13 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (79), JAVASCRIPT_STANDARD (1), TYPESCRIPT_STANDARD (1)",
+   "detail": "10/11 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (79)",
    "items": [
     {
-     "detail": "79 error(s) in 2 file(s)",
+     "detail": "79 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
      "errors": 79,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -119,25 +174,19 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 2 file(s)",
-     "errors": 1,
-     "name": "JAVASCRIPT_STANDARD",
-     "status": "fail"
-    },
-    {
-     "detail": "0 error(s) in 11 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 11 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 11 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -159,12 +208,6 @@
      "errors": 0,
      "name": "REPOSITORY_GIT_DIFF",
      "status": "pass"
-    },
-    {
-     "detail": "1 error(s) in 49 file(s)",
-     "errors": 1,
-     "name": "TYPESCRIPT_STANDARD",
-     "status": "fail"
     },
     {
      "detail": "1 warning(s), not blocking in 1 file(s)",
@@ -192,12 +235,12 @@
    "detail": "found by trivy; clean: gitleaks, semgrep",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
     {
-     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 10 found: body-parser 1.20.4 needs 2.4.0, 1.20.9 (CVE-2026-111181, api/package-lock.json); multer 2.0.2 needs 2.5.0 (CVE-2026-113872, api/package-lock.json); multer 2.0.2 needs 2.1.0 (CVE-2026-2359, api/package-lock.json); multer 2.0.2 needs 2.1.0 (CVE-2026-3304, api/package-lock.json) and 6 more",
      "name": "trivy",
      "status": "fail"
     },
@@ -211,19 +254,19 @@
   },
   "test": {
    "commit": "67bf5ad",
-   "detail": "1/3 part(s) passed, 50 passed, 0 failed, 0 skipped, coverage 35.4%",
+   "detail": "2/3 part(s) passed, 55 passed, 0 failed, 0 skipped, coverage 35.4%",
    "items": [
     {
      "command": "npm test -- --coverage",
      "counts": "50 passed, 0 failed, 0 skipped",
      "coverage": 35.4,
-     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 16s",
+     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 22s",
      "exit": 0,
      "failed": 0,
      "name": "node (api)",
      "passed": 50,
      "path": "api",
-     "seconds": 16,
+     "seconds": 22,
      "skipped": 0,
      "stack": "node",
      "status": "pass",
@@ -233,13 +276,13 @@
      "command": "npm test -- --coverage",
      "counts": "",
      "coverage": null,
-     "detail": "`npm test -- --coverage` exit 1; test count not read, 7s",
+     "detail": "`npm test -- --coverage` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "react (web)",
      "passed": null,
      "path": "web",
-     "seconds": 7,
+     "seconds": 0,
      "skipped": null,
      "stack": "react",
      "status": "fail",
@@ -247,25 +290,25 @@
     },
     {
      "command": "npx playwright test",
-     "counts": "",
+     "counts": "5 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "`npx playwright test` exit 1; test count not read, 142s",
-     "exit": 1,
-     "failed": null,
+     "detail": "5 passed, 0 failed, 0 skipped, 16s; with the project's .env and services",
+     "exit": 0,
+     "failed": 0,
      "name": "playwright (e2e)",
-     "passed": null,
+     "passed": 5,
      "path": "e2e",
-     "seconds": 142,
-     "skipped": null,
+     "seconds": 16,
+     "skipped": 0,
      "stack": "playwright",
-     "status": "fail",
+     "status": "pass",
      "step": "test"
     }
    ],
    "status": "partial"
   }
  },
- "fingerprint": "230e70d4a72d396fea062d43cf851178bf1de158699110115c46a71ab0be98b6",
+ "fingerprint": "89cf024bc115e119dd1c8becfb16aee678cff21771180152345f6969ed1ec4e8",
  "head": "67bf5ad39c0a2f8f052f0e9801a44a822b93042a",
  "lock": "2026-12-23T15:35:00+06:00 mafiulululu/acme-leave-management@feature/week-2-crm",
  "recheck": "",
