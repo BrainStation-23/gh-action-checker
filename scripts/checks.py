@@ -22,7 +22,6 @@ import shlex
 import shutil
 import subprocess
 import sys
-import tempfile
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -34,11 +33,11 @@ import state
 import test_check
 from architecture_check import check as check_architecture
 from docker_check import check_docker
+from one_folder import CUT, only_folder
 from sonar import check_sonar
 from submissions import Entry, find_entry
 
 WORK = Path(os.environ.get("WORK", "work")).resolve()
-CUT = "only-folder"  # left in .git once the clone holds nothing but the learner's folder
 RESULTS = Path(os.environ.get("RESULTS", "results"))
 Item = dict[str, Any]
 Outcome = tuple[str, str] | tuple[str, str, list[Item]]
@@ -55,6 +54,11 @@ def shell(command: str, cwd: Path = WORK, env: dict[str, str] | None = None, tim
         test_check.stop_group(process)
         print(f"timed out after {timeout:.0f}s")
         return 124
+
+
+def told(command: str, cwd: Path, timeout: float | None = None) -> tuple[int, str]:
+    """As shell(), with the end of what the command said, so a fail can name its reason."""
+    return test_check.run_logged(command, cwd, dict(os.environ), timeout)
 
 
 def capture(command: str) -> tuple[int, str]:
@@ -152,7 +156,7 @@ CHECKS: dict[str, Callable[[Entry], Outcome]] = {
     "test": lambda entry: test_check.check_test(entry, WORK),
     "codeql": check_codeql,
     "sonar": lambda entry: check_sonar(entry, WORK, shell, lambda found: test_check.steps(found, WORK)),
-    "docker": lambda entry: check_docker(entry, WORK, shell),
+    "docker": lambda entry: check_docker(entry, WORK, told),
     "architecture": lambda entry: check_architecture(entry, WORK),
 }
 PART_OF = {"complexity": "quality", "duplication": "quality", "codeql": "quality"}
@@ -208,30 +212,6 @@ def deadline(entry: Entry) -> int:
         return 0
     shell(f"git checkout --quiet {commit}")
     return shell(f"git log -1 --format='Checking %h (%ci), the last commit before {when}.'")
-
-
-def only_folder(entry: Entry) -> int:
-    """folder: the repo holds other work too. The clone keeps this one folder, as its root, so no check sees the rest."""
-    if not entry.folder:
-        return 0
-    inside = WORK / entry.folder
-    if not inside.is_dir() or WORK.resolve() not in inside.resolve().parents:
-        print(f"::error::{entry.name}: there is no folder {entry.folder} at this commit; nothing is checked.")
-        return 1
-    with tempfile.TemporaryDirectory(dir=WORK.parent) as aside:
-        kept = Path(shutil.move(inside, aside))
-        for path in WORK.iterdir():
-            if path.name == ".git":
-                continue
-            if path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path)
-            else:
-                path.unlink()
-        for path in kept.iterdir():
-            shutil.move(path, WORK / path.name)
-    (WORK / ".git" / CUT).touch()
-    print(f"Only {entry.folder}/ of the repo is checked.")
-    return 0
 
 
 def ready(entry: Entry) -> bool:
@@ -291,7 +271,7 @@ def main(argv: list[str]) -> int:
         print(entry.settings.get(argv[3], "") if len(argv) > 3 else "")
         return 0
     if check == "deadline":
-        return deadline(entry) or only_folder(entry)
+        return deadline(entry) or only_folder(entry, WORK)
     if check == "sources":
         return fetch_sources(entry)
     selected = [word for word in os.environ.get("RUN_CHECKS", "").split(",") if word]

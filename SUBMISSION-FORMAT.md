@@ -49,7 +49,8 @@ flowchart LR
 | `stack` | code track, one app | one name from [the list](#2-permitted-stack-names), or a list `[node, react]` | The app is at the repo root |
 | `parts` | code track, several apps | list of `{ path, stack }` | `path` is the folder from the repo root, or from `folder` |
 | `ref` | no | branch or tag | Default: the repo's default branch. A second module in the same repo names its branch here |
-| `folder` | no | a folder of the repo | Only this folder is checked, as if it were the whole repo: for a repo that holds two modules |
+| `folder` | no | a folder of the repo | Only this folder is checked, as if it were the whole repo: for a repo that holds two modules ([section 10](#10-two-modules-in-one-repo-ref-folder)) |
+| `docs` | no | `aidlc-docs`, `docs`, or a folder in one | Trainer only, with `folder`: the documents at the top of the repo that are this project's, whatever their age |
 | `sources` | no | list of `{ folder, repo, ref }` | Other repos or branches of the same project ([section 8](#8-several-repos-or-branches-one-project)) |
 | `recheck` | no | `true`, a list `[lint, test]`, or `{ lint: true, test: false }` | Trainer only: the next run checks just these ([section 9](#9-check-only-some-sections-again-recheck)) |
 | `install`, `test` | no | shell commands | Replace the automatic commands ([own commands](#6-own-commands)) |
@@ -108,8 +109,9 @@ is not listed can be added there by the trainer.
 | CRM | `project-2` Sales Follow-ups | Back end with REST API and database, with pages for the calls to make | `parts: api + web` |
 | CRM | `project-3` Quotations | Back end with REST API and database, with pages for the deals and quotations | `parts: api + web` |
 
-Every code project also needs (checked automatically): BMAD installed, the `aidlc-docs/` documents filled in,
-`README.md`, tests, and an OpenAPI document for the back end.
+Every code project also needs (checked automatically): BMAD installed, the documents filled in, `README.md`, tests, and
+an OpenAPI document for the back end. A document counts in `aidlc-docs/`, `docs/` or `_bmad-output/`, at the starter's path
+or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/rules.yml`).
 
 ---
 
@@ -203,6 +205,9 @@ The checker picks the test command in this order:
 2. `make install` and `make test`, if the repo has a `Makefile` with those targets (see `starter/Makefile.example`);
 3. the stack's defaults in `config/stacks.yml`, run in each part's folder.
 
+A part whose install or tests fail runs once more with `.env` made from `.env.example` and the compose file's ready-made
+services (a database) up. When `make test` fails, each part is also tested on its own. The better result counts.
+
 A `Makefile` in the repo is the cleanest option. Use `install:`/`test:` only when there is none:
 
 ```yaml
@@ -232,6 +237,7 @@ Shown in the *Entries with mistakes* section of the module scoreboard. The other
 | All jobs red at checkout | Repo private, renamed or deleted | Make it public, or fix `repo:` |
 | `sources: folder 'x' must be a folder inside the repo` | Empty folder, `.`, a leading `/` or `..` | Use a plain folder name such as `web` |
 | `sources: folder 'x' is used twice` | Two sources in one folder | Give each its own folder |
+| `docs 'x' must be aidlc-docs or ...` | A folder the checker does not read documents from | Use a folder from the message, or one inside it |
 | `recheck: 'x' is not one of ...` | Misspelt check, or one the track does not run | Use a name from the message |
 | Step *Other repos and branches* red | A `sources:` repo is private or the branch does not exist | Make it public, or fix `repo:`/`ref:` |
 
@@ -339,6 +345,9 @@ module's list then says where its work is:
       - { path: web, stack: react }
 ```
 
-- With `folder`, nothing outside it is checked, except the commits: Gitleaks still reads the whole history.
+- With `folder`, only that folder is checked. What a repo keeps once, at its top, counts for it too: the BMAD install, the
+  `.gitignore`, and this project's documents. Gitleaks still reads the whole history of the checked branch.
+- A document at the top is this project's when it was written or changed since the folder's first commit. Older ones are
+  taken for the other module's, and the report says so. If they are this project's, name them: `docs: aidlc-docs`.
 - A folder that is not on the branch stops that learner's check, and the saved result stays.
 - When the first module's branch is cleared for the next one, set the first module's `lock:` to the time before it.

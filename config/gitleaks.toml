@@ -16,3 +16,14 @@ regexes = ['''\.\.\.$''', '''^<[^>]*>$''']
 description = "Idempotency keys are request ids, not credentials"
 regexTarget = "line"
 regexes = ['''(?i)idempotency[-_]?key''']
+
+# The broad rule "a long value beside a word like key" cannot tell a made-up value from a real one. Values made for tests,
+# plain ids and a documentation's sample token are none. The rules for a provider's own keys still read every file.
+[[allowlists]]
+description = "Values made up for tests"
+targetRules = ["generic-api-key"]
+paths = ['''(?i)(^|/)(tests?|__tests__|e2e|spec|fixtures|[\w.-]*\.?tests)/''', '''(?i)\.(spec|test)\.[a-z]+$''', '''(^|/)(playwright|vitest|jest|cypress)\.config\.[a-z]+$''', '''(?i)Tests?\.(cs|java|kt|php)$''']
+
+[[allowlists]]
+description = "Ids and sample tokens"
+regexes = ['''(?i)^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$''', '''\.signature$''']

@@ -2,30 +2,35 @@
 """Checks that a project followed AI-DLC and documented itself: the records exist and are filled in (no starter
 template lines), every question is answered, the design names and draws its architecture and data model, stories
 carry acceptance criteria, work reached construction, the README covers setup, usage and tests, the ignore files
-keep secrets and AI tool folders out of git and Docker images, and backend projects commit an OpenAPI document. The design track also needs a design folder, the service-desk track written
-docs. Limits come from config/settings.conf.
+keep secrets and AI tool folders out of git and Docker images, and backend projects commit an OpenAPI document. The
+design track also needs a design folder, the service-desk track written docs. A document counts wherever it lies in the
+docs folders and under any of its usual names (documents.py). Limits come from config/settings.conf.
 
 Usage: python3 aidlc_check.py <repo-root> [track] [api]
 """
 
 from __future__ import annotations
 
-import fnmatch
 import os
 import re
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
+import ignore_check
 import rules
 from config import Settings, load
+from documents import Document, Library, shown
+from one_folder import SHARED
+from submissions import docs_folders
 
 EMPTY_ANSWER = re.compile(r"^\s*\[Answer\]:\s*$", re.MULTILINE)
 ANY_ANSWER = re.compile(r"^\s*\[Answer\]:", re.MULTILINE)
-DESIGN_FILE = re.compile(r"application-design|reverse-engineering|design|architecture|component|data", re.IGNORECASE)
+DESIGN = re.compile(r"design|architect|component|data|diagram|schema|\berd?\b|reverse-engineering", re.IGNORECASE)
+PLAN = re.compile(r"design|plan|stor|architect", re.IGNORECASE)
 MOVED = re.compile(r"\b(done|complete|completed|approved|in[ -]progress)\b", re.IGNORECASE)
-FENCE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+TICKED = re.compile(r"^\s*[-*]\s+\[[xX]\]", re.MULTILINE)
 HTML_TAGS = (
     "a|b|i|p|s|u|br|hr|em|li|ol|ul|td|th|tr|img|div|pre|sub|sup|kbd|code|span|mark|small|table|thead|tbody"
     "|strong|center|details|summary|picture|source|video|iframe"
@@ -37,6 +42,10 @@ IMAGE = re.compile(r"!\[[^\]]*\]\(([^)]+\.(?:png|svg|jpe?g|webp))\)", re.IGNOREC
 # One story or criterion per line, wherever it starts: after a label (**Story 5.**, - **AC-1.1:**), in bold or in a table cell.
 STORY = re.compile(r"^[^\n]*?\bas\W+an?\b[^\n]*?\bi\W+want\b", re.IGNORECASE | re.MULTILINE)
 GIVEN = re.compile(r"^[^\n]*?\bgiven\b[^\n]*?\bwhen\b", re.IGNORECASE | re.MULTILINE)
+STATE = "aidlc-state.md"
+STORIES = "inception/user-stories/stories.md"
+REQUIREMENTS = "inception/requirements/requirements.md"
+SUMMARY = "construction/build-and-test/build-and-test-summary.md"
 
 
 def _diagram_kinds() -> dict[str, tuple[set[str], re.Pattern[str]]]:
@@ -54,9 +63,14 @@ class Result:
     required: bool = True
 
 
+Check = Callable[[Library], Result]
+
+
 class Rules:
     def __init__(self, settings: Settings) -> None:
         self.docs = settings.get("AIDLC_DOCS_DIR") or "aidlc-docs"
+        self.own = settings.get("AIDLC_OWN_DIR") or "aidlc"
+        self.homes = docs_folders(settings)
         self.requirement_words = int(settings.number("AIDLC_REQUIREMENT_WORDS"))
         self.design_words = int(settings.number("AIDLC_DESIGN_WORDS"))
         self.sections = settings.items_of("AIDLC_DESIGN_SECTIONS")
@@ -75,9 +89,11 @@ class Rules:
         self.bmad_files = settings.items_of("BMAD_FILES")
         self.bmad_mark = settings.get("BMAD_AGENT_MARK") or "BMAD agent:"
         self.ignore_required = settings.switch("IGNORE_FILES_REQUIRED")
-        self.gitignore_cover = settings.items_of("GITIGNORE_MUST_COVER")
-        self.dockerignore_cover = settings.items_of("DOCKERIGNORE_MUST_COVER")
-        self.ai_dirs = settings.items_of("AI_TOOL_DIRS")
+        self.ignored = ignore_check.Cover(
+            git=settings.items_of("GITIGNORE_MUST_COVER"),
+            docker=settings.items_of("DOCKERIGNORE_MUST_COVER"),
+            ai_dirs=settings.items_of("AI_TOOL_DIRS"),
+        )
         self.settings = settings
 
     def files(self, track: str) -> list[str]:
@@ -85,295 +101,228 @@ class Rules:
 
 
 RULES = Rules(load()[0])
-DOCS = RULES.docs
 
 
 def configure(settings: Settings) -> None:
     """Use one submission's settings (its env: overrides included)."""
-    global RULES, DOCS
+    global RULES
     RULES = Rules(settings)
-    DOCS = RULES.docs
 
 
-def _markdown(root: Path, folder: str) -> list[Path]:
-    base = root / DOCS / folder
-    return sorted(base.rglob("*.md")) if base.is_dir() else []
+def library(root: Path) -> Library:
+    return Library(root, RULES.homes)
 
 
-def _words(path: Path) -> int:
-    return len(path.read_text(encoding="utf-8", errors="replace").split())
+def _long_enough(name: str, found: list[Document], words: int, none: str) -> Result:
+    real = [document for document in found if document.words >= words]
+    if real:
+        return Result(name, True, shown(real))
+    return Result(name, False, f"too short (under {words} words): {shown(found)}" if found else none)
 
 
-def _prose(path: Path) -> str:
-    """Text outside fenced code blocks."""
-    return FENCE.sub("", path.read_text(encoding="utf-8", errors="replace"))
+def check_docs(docs: Library) -> Result:
+    found = docs.has(RULES.docs) or docs.has(RULES.own)
+    if found:
+        return Result("aidlc-docs folder", True, f"{found} found")
+    older = [name for name in docs.older() if name in {RULES.docs, RULES.own}]
+    if older:
+        return Result("aidlc-docs folder", False, f"no {RULES.docs}/ for this project; {older[0]}/ at the top of the repo is older than it")
+    return Result("aidlc-docs folder", False, f"no {RULES.docs}/ at the repo root")
 
 
-def _headings(path: Path) -> str:
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-    return " ".join(line.lower() for line in lines if line.lstrip().startswith("#"))
-
-
-def _shown(root: Path, paths: list[Path]) -> str:
-    return ", ".join(str(path.relative_to(root)) for path in paths[:3])
-
-
-def check_docs(root: Path) -> Result:
-    found = (root / DOCS).is_dir()
-    return Result("aidlc-docs folder", found, f"{DOCS}/ found" if found else f"no {DOCS}/ at the repo root")
-
-
-def check_state(root: Path) -> Result:
-    state = root / DOCS / "aidlc-state.md"
-    if not state.is_file():
-        return Result("state file", False, f"{DOCS}/aidlc-state.md is missing")
-    rows = [line for line in state.read_text(encoding="utf-8", errors="replace").splitlines() if line.startswith("|")]
-    moved = MOVED.search("\n".join(rows)) is not None
+def check_state(docs: Library) -> Result:
+    found = docs.find(STATE)
+    if not found:
+        return Result("state file", False, f"{RULES.docs}/{STATE} is missing")
+    rows = "\n".join(line for line in found[0].text.splitlines() if line.lstrip().startswith("|"))
+    moved = MOVED.search(rows) is not None or TICKED.search(found[0].text) is not None
     detail = "aidlc-state.md shows progress" if moved else "aidlc-state.md marks no stage done or in progress"
     return Result("state file", moved, detail)
 
 
-def check_requirements(root: Path) -> Result:
-    found = [path for path in _markdown(root, "inception") if "requirement" in path.name.lower()]
-    real = [path for path in found if _words(path) >= RULES.requirement_words]
-    if real:
-        return Result("requirements", True, _shown(root, real))
-    short = f"too short (under {RULES.requirement_words} words): {_shown(root, found)}"
-    detail = short if found else "no inception/**/requirements*.md"
-    return Result("requirements", False, detail)
+def check_requirements(docs: Library) -> Result:
+    named = [document for document in docs.planned if "requirement" in document.name]
+    found = named or docs.find(REQUIREMENTS)
+    return _long_enough("requirements", found, RULES.requirement_words, "no inception/**/requirements*.md")
 
 
-def check_questions(root: Path) -> Result:
-    asked = [path for path in (root / DOCS).rglob("*.md") if ANY_ANSWER.search(path.read_text(errors="replace"))]
+def check_questions(docs: Library) -> Result:
+    asked = docs.those(lambda document: ANY_ANSWER.search(document.text) is not None)
     if not asked:
         return Result("questions answered", False, "no question file with [Answer]: tags")
-    open_files = [path for path in asked if EMPTY_ANSWER.search(path.read_text(errors="replace"))]
-    if open_files:
-        return Result("questions answered", False, f"empty [Answer]: in {_shown(root, open_files)}")
+    # The first docs folder that has questions is the one that answers for them.
+    asked = [document for document in asked if (document.home, document.note) == (asked[0].home, asked[0].note)]
+    left = [document for document in asked if EMPTY_ANSWER.search(document.text)]
+    if left:
+        return Result("questions answered", False, f"empty [Answer]: in {shown(left)}")
     return Result("questions answered", True, f"{len(asked)} question file(s), every answer filled")
 
 
-def check_design(root: Path) -> Result:
-    named = [path for path in _markdown(root, "inception") if re.search(r"design|plan|stor", path.name, re.IGNORECASE)]
-    found = [path for path in named if _words(path) >= RULES.design_words]
-    if found:
-        return Result("design or plan", True, _shown(root, found))
-    short = f"too short (under {RULES.design_words} words): {_shown(root, named)}"
-    detail = short if named else "no design, plan or stories file under inception/"
-    return Result("design or plan", False, detail)
+def check_design(docs: Library) -> Result:
+    found = [document for document in docs.planned if PLAN.search(document.name)]
+    return _long_enough("design or plan", found, RULES.design_words, "no design, plan or stories file under inception/")
 
 
-def check_sections(root: Path) -> Result:
-    """Each configured section (e.g. architecture, data model) must be a heading in some inception file."""
-    files = [path for path in _markdown(root, "inception") if DESIGN_FILE.search(str(path.relative_to(root)))]
-    headings = " ".join(
-        [path.stem.lower().replace("-", " ") for path in files]
-        + [
-            line.lower()
-            for path in files
-            for line in path.read_text(errors="replace").splitlines()
-            if line.lstrip().startswith("#")
-        ]
-    )
-    missing = [section for section in RULES.sections if not re.search(rf"\b({section})\b", headings)]
+def _design(docs: Library) -> list[Document]:
+    return [document for document in docs.planned if DESIGN.search(document.label)]
+
+
+def check_sections(docs: Library) -> Result:
+    """Each configured section (e.g. architecture, data model) must be a heading, or the name, of a design document."""
+    words = " ".join(f"{document.name.replace('-', ' ')} {document.headings}" for document in _design(docs))
+    missing = [section for section in RULES.sections if not re.search(rf"\b({section})\b", words)]
     if missing:
         names = ", ".join(section.split("|")[0] for section in missing)
         return Result("design sections", False, f"no heading for: {names} (in inception/application-design/)")
     return Result("design sections", True, "architecture and data model headings found")
 
 
-def check_construction(root: Path) -> Result:
-    found = [path for path in _markdown(root, "construction") if _words(path) >= 20]
-    return Result(
-        "construction records",
-        bool(found),
-        _shown(root, found) if found else "nothing under construction/ yet",
-    )
+def check_construction(docs: Library) -> Result:
+    built = docs.those(lambda document: "construction" in document.folders) or docs.find(SUMMARY)
+    found = [document for document in built if document.words >= 20]
+    return Result("construction records", bool(found), shown(found) if found else "nothing under construction/ yet")
 
 
-def check_audit(root: Path) -> Result:
-    audit = root / DOCS / "audit.md"
-    return Result(
-        "audit log",
-        audit.is_file(),
-        "audit.md found" if audit.is_file() else "no audit.md",
-        required=RULES.audit,
-    )
+def check_audit(docs: Library) -> Result:
+    found = docs.those(lambda document: document.name == "audit" or "audit" in document.folders)
+    return Result("audit log", bool(found), "audit.md found" if found else "no audit.md", required=RULES.audit)
 
 
-def required_files(track: str) -> Callable[[Path], Result]:
-    def check_files(root: Path) -> Result:
-        wanted = RULES.files(track)
-        missing = [name for name in wanted if not (root / DOCS / name).is_file()]
+def required_files(track: str) -> Check:
+    def check_files(docs: Library) -> Result:
+        found = {name: docs.find(name) for name in RULES.files(track)}
+        missing = [name for name, documents in found.items() if not documents]
         if missing:
             return Result("AI-DLC files", False, "missing: " + ", ".join(missing))
-        unfilled = [name for name in wanted if RULES.no_template and TEMPLATE_LINE.search(_prose(root / DOCS / name))]
+        every = [document for documents in found.values() for document in documents]
+        unfilled = [document.shown for document in every if RULES.no_template and TEMPLATE_LINE.search(document.prose)]
         if unfilled:
             return Result("AI-DLC files", False, "starter template lines (<...>) left in: " + ", ".join(unfilled))
-        return Result("AI-DLC files", True, f"{len(wanted)} required file(s) present and filled in")
+        return Result("AI-DLC files", True, f"{len(found)} required file(s) present and filled in")
 
     return check_files
 
 
-def _drawn(folder: Path, kinds: set[str], image_name: re.Pattern[str]) -> bool:
-    texts = [path.read_text(encoding="utf-8", errors="replace") for path in folder.rglob("*.md")]
+def _drawn(texts: list[str], pictures: list[str], kinds: set[str], image_name: re.Pattern[str]) -> bool:
     if any(match.lower() in kinds for text in texts for match in MERMAID.findall(text)):
         return True
-    images = [name for text in texts for name in IMAGE.findall(text)]
-    files = [path.name for path in folder.rglob("*") if path.suffix.lower() in {".png", ".svg", ".jpg", ".drawio"}]
-    return any(image_name.search(Path(name).stem) for name in images + files)
+    shown_in = [Path(name).stem for text in texts for name in IMAGE.findall(text)]
+    return any(image_name.search(name) for name in [*shown_in, *(picture.rsplit("/", 1)[-1] for picture in pictures)])
 
 
-def check_diagrams(root: Path) -> Result:
-    folder = root / DOCS / "inception" / "application-design"
+def check_diagrams(docs: Library) -> Result:
+    texts = [document.text for document in _design(docs)]
+    pictures = [picture for picture in docs.pictures() if DESIGN.search(picture)]
     kinds = _diagram_kinds()
     wanted = [name for name in RULES.diagrams if name in kinds]
-    missing = [name for name in wanted if not (folder.is_dir() and _drawn(folder, *kinds[name]))]
+    missing = [name for name in wanted if not _drawn(texts, pictures, *kinds[name])]
     if missing:
-        detail = "no diagram for: " + ", ".join(missing) + " (Mermaid block or image in inception/application-design/)"
+        detail = "no diagram for: " + ", ".join(missing) + " (Mermaid block or image in the design documents)"
         return Result("diagrams", False, detail)
     return Result("diagrams", True, ", ".join(wanted) + " drawn")
 
 
-def check_stories(root: Path) -> Result:
-    # Stories kept elsewhere under the docs folder still count here; the files check already asks for the right path.
-    files = (
-        _markdown(root, "inception/user-stories")
-        or [path for path in _markdown(root, "inception") if "stor" in path.name.lower()]
-        or [path for path in _markdown(root, "") if "stor" in path.relative_to(root / DOCS).as_posix().lower()
-            and "plan" not in path.name.lower()]
+def _counted(documents: list[Document]) -> tuple[int, int]:
+    text = "\n".join(document.prose for document in documents)
+    return len(STORY.findall(text)), len(GIVEN.findall(text))
+
+
+def check_stories(docs: Library) -> Result:
+    """The stories document, else the folder of the stories, else any document about them: the first that has enough."""
+    groups = (
+        docs.find(STORIES),
+        docs.those(lambda document: "user-stories" in document.folders),
+        docs.those(lambda document: "stor" in document.label and "plan" not in document.name),
     )
-    text = "\n".join(_prose(path) for path in files)
-    stories, criteria = len(STORY.findall(text)), len(GIVEN.findall(text))
+    counts = [_counted(group) for group in groups if group] or [(0, 0)]
+    enough = [(stories, criteria) for stories, criteria in counts if stories >= RULES.min_stories and criteria >= stories]
+    stories, criteria = enough[0] if enough else max(counts)
     detail = f"{stories} stories, {criteria} Given/When/Then criteria"
-    passed = stories >= RULES.min_stories and criteria >= stories
-    if not passed:
+    if not enough:
         detail += f" (needs {RULES.min_stories}+ stories, each with a criterion)"
-    return Result("stories and acceptance criteria", passed, detail, required=RULES.min_stories > 0)
+    return Result("stories and acceptance criteria", bool(enough), detail, required=RULES.min_stories > 0)
 
 
-def check_readme(root: Path) -> Result:
-    readme = next((path for path in root.iterdir() if path.name.lower() == "readme.md"), None)
+def check_readme(docs: Library) -> Result:
+    readme = next((path for path in docs.root.iterdir() if path.name.lower() == "readme.md" and path.is_file()), None)
     if readme is None:
         return Result("README", False, "no README.md at the repo root")
-    words, headings = _words(readme), _headings(readme)
-    missing = [item.split("|")[0] for item in RULES.readme_sections if not re.search(rf"\b({item})\b", headings)]
-    problems = ([f"{words} words (needs {RULES.readme_words})"] if words < RULES.readme_words else []) + (
+    page = Document(readme, PurePosixPath(readme.name), "")
+    missing = [item.split("|")[0] for item in RULES.readme_sections if not re.search(rf"\b({item})\b", page.headings)]
+    problems = ([f"{page.words} words (needs {RULES.readme_words})"] if page.words < RULES.readme_words else []) + (
         [f"no heading for: {', '.join(missing)}"] if missing else []
     )
-    if TEMPLATE_LINE.search(_prose(readme)):
+    if TEMPLATE_LINE.search(page.prose):
         problems.append("starter template lines (<...>) left")
-    return Result("README", not problems, "; ".join(problems) or f"{words} words, setup, usage and tests covered")
+    return Result("README", not problems, "; ".join(problems) or f"{page.words} words, setup, usage and tests covered")
 
 
-def _patterns(path: Path) -> list[str]:
-    if not path.is_file():
-        return []
-    lines = (line.strip() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
-    return [line for line in lines if line and not line.startswith(("#", "!"))]
-
-
-def _covers(patterns: list[str], name: str) -> bool:
-    """True when an ignore pattern matches the file or folder name (.env, .claude)."""
-    bare = name.strip("/")
-    cores = (pattern.strip("/").removeprefix("**/").removesuffix("/**").removesuffix("/*") for pattern in patterns)
-    return any(fnmatch.fnmatch(bare, core) for core in cores)
-
-
-def _dockerfiles(root: Path) -> list[Path]:
-    return sorted(
-        path
-        for path in root.rglob("*Dockerfile*")
-        if path.is_file()
-        and len(path.relative_to(root).parts) <= 4
-        and not {"node_modules", *RULES.ai_dirs} & set(path.parts)
-        and (path.name == "Dockerfile" or path.name.startswith("Dockerfile.") or path.name.endswith(".Dockerfile"))
-    )
-
-
-def _gitignore_problems(root: Path) -> list[str]:
-    if not (root / ".gitignore").is_file():
-        return ["no .gitignore at the repo root"]
-    patterns = _patterns(root / ".gitignore")
-    missing = [name for name in [*RULES.gitignore_cover, *RULES.ai_dirs] if not _covers(patterns, name)]
-    return [".gitignore does not cover: " + ", ".join(missing)] if missing else []
-
-
-def _dockerignore_problem(root: Path, dockerfile: Path) -> str:
-    where = dockerfile.relative_to(root).as_posix()
-    found = next(
-        (place / ".dockerignore" for place in (dockerfile.parent, root) if (place / ".dockerignore").is_file()), None
-    )
-    if found is None:
-        return f"no .dockerignore for {where}"
-    missing = [name for name in RULES.dockerignore_cover if not _covers(_patterns(found), name)]
-    return f"{found.relative_to(root).as_posix()} does not cover: {', '.join(missing)}" if missing else ""
-
-
-def check_ignore_files(root: Path) -> Result:
-    committed = [f"{name}/" for name in RULES.ai_dirs if (root / name).exists()]
-    dockerfiles = _dockerfiles(root)
-    problems = [
-        *_gitignore_problems(root),
-        *(["AI tool folder committed: " + ", ".join(committed)] if committed else []),
-        *(problem for problem in (_dockerignore_problem(root, path) for path in dockerfiles) if problem),
-    ]
-    docker = f", .dockerignore for {len(dockerfiles)} Dockerfile(s)" if dockerfiles else ""
+def check_ignore_files(docs: Library) -> Result:
+    problems, dockerfiles = ignore_check.problems(docs.root, RULES.ignored)
+    docker = f", .dockerignore for {dockerfiles} Dockerfile(s)" if dockerfiles else ""
     detail = "; ".join(problems) or f".gitignore covers secrets and AI tool folders, none committed{docker}"
     return Result("ignore files", not problems, detail, required=RULES.ignore_required)
 
 
-def check_api_docs(root: Path) -> Result:
-    names = {name.lower() for name in RULES.api_names}
+def check_api_docs(docs: Library) -> Result:
+    names = tuple(name.lower() for name in RULES.api_names)
     found = [
-        path
-        for path in root.rglob("*")
+        path.relative_to(top).as_posix() + note
+        for top, note in docs.tops
+        for path in sorted(top.rglob("*"))
         if path.suffix.lower() in {".yaml", ".yml", ".json"}
-        and len(path.relative_to(root).parts) <= 4
-        and "node_modules" not in path.parts
-        and any(path.stem.lower().startswith(name) for name in names)
+        and len(path.relative_to(top).parts) <= 4
+        and not {"node_modules", ".git"} & set(path.relative_to(top).parts)
+        and path.stem.lower().startswith(names)
     ]
     if found:
-        return Result("API docs", True, _shown(root, found))
+        return Result("API docs", True, ", ".join(found[:3]))
     return Result("API docs", False, "no OpenAPI document committed (for example docs/api/openapi.yaml)")
 
 
+def _installed(root: Path) -> str:
+    """Where BMAD is installed; a repo of several projects has it once, at its top."""
+    places = [(root / name, f"{name}/") for name in RULES.bmad_dirs]
+    places += [(root / SHARED / name, f"{name}/ at the top of the repo") for name in RULES.bmad_dirs]
+    return next((where for folder, where in places if folder.is_dir()), "")
+
+
 def check_bmad(track: str) -> Check:
-    def check(root: Path) -> Result:
-        installed = [name for name in RULES.bmad_dirs if (root / name).is_dir()]
-        mark = re.compile(rf"{re.escape(RULES.bmad_mark)}\**\s*(\S.*)$", re.IGNORECASE | re.MULTILINE)
-        wanted = [name for name in RULES.files(track) if name in RULES.bmad_files]
-        unmarked = [
-            name
-            for name in wanted
-            if (root / DOCS / name).is_file() and not mark.search((root / DOCS / name).read_text(errors="replace"))
-        ]
-        problems = ([] if installed else [f"BMAD not installed (no {' or '.join(RULES.bmad_dirs)} folder)"]) + (
-            [f"no '{RULES.bmad_mark}' line in: " + ", ".join(unmarked)] if unmarked else []
-        )
-        detail = "; ".join(problems) or f"installed in {installed[0]}/, agent named in {len(wanted)} business doc(s)"
+    """BMAD is installed, and every business document names the agent that wrote it. The records AI-DLC writes in its own
+    folder are not BMAD's, so they need no such line."""
+
+    def check(docs: Library) -> Result:
+        installed = _installed(docs.root)
+        words = r"\W*".join(re.escape(word) for word in RULES.bmad_mark.rstrip(": ").split())
+        mark = re.compile(rf"{words}\W*[:|]\W*\w", re.IGNORECASE)
+        found = [docs.find(name) for name in RULES.files(track) if name in RULES.bmad_files]
+        theirs = [documents for documents in found if documents and documents[0].home != RULES.own]
+        unmarked = [documents[0].shown for documents in theirs if not any(mark.search(each.text) for each in documents)]
+        problems = [] if installed else [f"BMAD not installed (no {' or '.join(RULES.bmad_dirs)} folder)"]
+        problems += [f"no '{RULES.bmad_mark}' line in: " + ", ".join(unmarked)] if unmarked else []
+        problems += [] if theirs else ["no business document that names a BMAD agent"]
+        detail = "; ".join(problems) or f"installed in {installed}, agent named in {len(theirs)} business doc(s)"
         return Result("BMAD", not problems, detail, required=RULES.bmad)
 
     return check
 
 
-def check_design_folder(root: Path) -> Result:
-    folder = root / RULES.design_dir
+def check_design_folder(docs: Library) -> Result:
+    folder = docs.root / RULES.design_dir
     files = [path for path in folder.rglob("*") if path.is_file() and path.name.lower() != "readme.md"]
     if files:
         return Result("design files", True, f"{len(files)} file(s) in {RULES.design_dir}/")
     return Result("design files", False, f"put screens, a prototype or a Figma link file in {RULES.design_dir}/")
 
 
-def check_desk_docs(root: Path) -> Result:
-    folder = root / RULES.desk_dir
-    words = sum(_words(path) for path in folder.rglob("*.md")) if folder.is_dir() else 0
+def check_desk_docs(docs: Library) -> Result:
+    pages = (docs.root / RULES.desk_dir).rglob("*.md")
+    words = sum(len(path.read_text(encoding="utf-8", errors="replace").split()) for path in pages)
     passed = words >= RULES.desk_words
     detail = f"{words} words in {RULES.desk_dir}/" + ("" if passed else f" (needs {RULES.desk_words})")
     return Result("service desk docs", passed, detail)
 
 
-Check = Callable[[Path], Result]
 BY_NAME: dict[str, Check] = {
     "state": check_state, "requirements": check_requirements, "questions": check_questions, "design": check_design,
     "sections": check_sections, "stories": check_stories, "diagrams": check_diagrams,
@@ -390,14 +339,12 @@ def track_checks(track: str) -> tuple[Check, ...]:
 
 
 def run(root: Path, track: str = "code", serves_api: bool = False) -> list[Result]:
-    """serves_api: the submission has a backend stack (API_DOCS_STACKS), so an OpenAPI document is required."""
-    extra = [check_api_docs(root)] if serves_api and track == "code" else []
-    if not (root / DOCS).is_dir():
-        ignore = [check_ignore_files(root)] if track == "code" else []
-        return [check_docs(root), check_readme(root), *ignore, *extra]
-    checks = track_checks(track)
-    bmad = [check_bmad(track)(root)] if RULES.bmad else []
-    return [check_docs(root), required_files(track)(root), *bmad, *(check(root) for check in checks), *extra]
+    """serves_api: the submission has a backend stack (API_DOCS_STACKS), so an OpenAPI document is required.
+    Everyone is judged on the same list, a repo without docs folders too."""
+    docs = library(root)
+    bmad = [check_bmad(track)] if RULES.bmad else []
+    api = [check_api_docs] if serves_api and track == "code" else []
+    return [check(docs) for check in (check_docs, required_files(track), *bmad, *track_checks(track), *api)]
 
 
 def report(results: list[Result]) -> str:

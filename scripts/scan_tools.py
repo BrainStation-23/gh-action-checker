@@ -7,10 +7,12 @@ from __future__ import annotations
 
 import json
 import shlex
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import findings
 import rules
 from submissions import Entry, stacks
 
@@ -49,7 +51,7 @@ def images(entry: Entry) -> list[str]:
     return found
 
 
-def _linter_item(linter: dict[str, Any]) -> Item:
+def _linter_item(linter: dict[str, Any], reports: Path) -> Item:
     name = linter.get("name") or "_".join(
         str(part) for part in (linter.get("descriptor_id"), linter.get("linter_name")) if part
     )
@@ -59,8 +61,9 @@ def _linter_item(linter: dict[str, Any]) -> Item:
     files = linter.get("files_number") or len(linter.get("files") or [])
     # MegaLinter reports a non-blocking linter's findings as a warning; it passes, so do not call them errors.
     found = f"{errors} warning(s), not blocking" if state == "warning" and errors else f"{errors} error(s)"
+    line = findings.lint_line(reports, str(name)) if status == "fail" else ""
     return {"name": str(name), "status": status, "errors": errors if status == "fail" else 0,
-            "detail": found + (f" in {files} file(s)" if files else "")}
+            "detail": found + (f" in {files} file(s)" if files else "") + (f"; {line}" if line else "")}
 
 
 def lint_items(work: Path) -> list[Item]:
@@ -71,7 +74,7 @@ def lint_items(work: Path) -> list[Item]:
             continue
         linters = data.get("linters") if isinstance(data, dict) else None
         if isinstance(linters, list):
-            return [_linter_item(linter) for linter in linters if isinstance(linter, dict)]
+            return [_linter_item(linter, work / REPORT_DIR) for linter in linters if isinstance(linter, dict)]
     return []
 
 
@@ -114,49 +117,68 @@ def check_lint(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[I
 GITLEAKS_CONFIG = ROOT / "config" / "gitleaks.toml"
 
 
-def _security_commands(entry: Entry, work: Path) -> dict[str, tuple[str, str]]:
+def _security_commands(entry: Entry, work: Path, out: Path) -> dict[str, tuple[str, str]]:
     settings = entry.settings
-    run = f"docker run --rm -v {shlex.quote(str(work))}"
+    # Each tool also writes what it found to /out, so the result can name it.
+    run = f"docker run --rm -v {shlex.quote(str(out))}:/out -v {shlex.quote(str(work))}"
     rules = f"-v {shlex.quote(str(GITLEAKS_CONFIG))}:/cfg/gitleaks.toml:ro"
-    # What Gitleaks reads by itself, every branch, but with a lock no commit made after it.
-    span = f" --log-opts='--full-history --all --diff-filter=tuxdb --before={entry.lock}'" if entry.lock else ""
+    # The whole history of the branch that is checked; another branch may hold another module's work.
+    before = f" --before={entry.lock}" if entry.lock else ""
+    span = f" --log-opts='--full-history HEAD --diff-filter=tuxdb{before}'"
     return {
         "gitleaks": ((f"{run}:/repo {rules} {settings['GITLEAKS_IMAGE']} detect --source /repo "
-                      f"--config /cfg/gitleaks.toml --exit-code 3 --redact --no-banner{span}"),
-                     "secrets in the whole git history"),
+                      f"--config /cfg/gitleaks.toml --exit-code 3 --redact --no-banner "
+                      f"--report-format json --report-path /out/gitleaks.json{span}"),
+                     "secrets in the history of the checked branch"),
         "trivy": ((f"{run}:/repo {settings['TRIVY_IMAGE']} fs --scanners vuln,misconfig "
-                  f"--severity {settings['TRIVY_SEVERITY']} --ignore-unfixed --exit-code 3 --no-progress /repo"),
+                  f"--severity {settings['TRIVY_SEVERITY']} --ignore-unfixed --exit-code 3 --no-progress "
+                  "--format json --output /out/trivy.json /repo"),
                   f"fixable {settings['TRIVY_SEVERITY']} dependency and config issues"),
         "semgrep": ((f"{run}:/src {settings['SEMGREP_IMAGE']} semgrep scan "
                     f"--config {shlex.quote(settings['SEMGREP_CONFIG'])} --metrics=off --error "
+                    "--json-output=/out/semgrep.json "
                     f"--exclude {shlex.quote(settings['AIDLC_DOCS_DIR'])} --exclude .aidlc "
                     "--exclude _bmad --exclude .bmad-core /src"),
                     "risky code patterns"),
     }
 
 
-def _security_item(tool: str, code: int, looks_for: str) -> Item:
+def _security_item(tool: str, code: int, looks_for: str, said: str) -> Item:
     if code == 0:
         return {"name": tool, "status": "pass", "detail": f"no {looks_for}"}
     if code == rules.found_code(tool):
-        return {"name": tool, "status": "fail", "detail": f"found {looks_for}"}
+        return {"name": tool, "status": "fail", "detail": f"found {looks_for}" + (f"; {said}" if said else "")}
     return {"name": tool, "status": "missing", "detail": f"{tool} did not finish (exit {code}); re-run it"}
 
 
-def check_security(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[Item]]:
-    commands = _security_commands(entry, work)
+def _scanned(entry: Entry, work: Path, shell: Shell, out: Path) -> list[Item]:
+    commands = _security_commands(entry, work, out)
     tools = [tool for tool in entry.settings.items_of("SECURITY_TOOLS") if tool in commands]
-    items = []
     runs = [(tool, *commands[tool]) for tool in tools]
     if "gitleaks" in tools:
         # Each extra repo or branch (sources:) has its own git history, read on its own.
         gitleaks, looks_for = commands["gitleaks"]
         runs += [(f"gitleaks ({source['folder']})", gitleaks.replace("--source /repo ", f"--source /repo/{shlex.quote(source['folder'])} "),
                   looks_for) for source in entry.sources]
-    names = [run[0] for run in runs]
-    for tool, command, looks_for in runs:
+    items = []
+    for name, command, looks_for in runs:
+        tool = name.split(" ")[0]
+        report = out / f"{tool}.json"
+        report.unlink(missing_ok=True)
         code = shell(command, cwd=Path.cwd())
-        items.append(_security_item(tool.split(" ")[0], code, looks_for) | {"name": tool})
+        said = findings.told(tool, report)
+        if said:
+            print(f"{name}: {said}", flush=True)
+        items.append(_security_item(tool, code, looks_for, said) | {"name": name})
+    return items
+
+
+def check_security(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[Item]]:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as box:
+        out = Path(box)
+        out.chmod(0o777)  # nosec B103 - a tool may run as a user of its own; the folder goes away with this check
+        items = _scanned(entry, work, shell, out)
+    names = [item["name"] for item in items]
     failed = [item["name"] for item in items if item["status"] == "fail"]
     broken = [item["name"] for item in items if item["status"] == "missing"]
     if broken and len(broken) == len(items):

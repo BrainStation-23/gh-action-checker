@@ -7,14 +7,15 @@ from __future__ import annotations
 import http.client
 import os
 import shlex
-import shutil
 import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+import env_files
 import rules
+from causes import Cause, cause_of
 from submissions import Entry
 
 COMPOSE_NAMES = ("compose.yaml", "compose.yml", "docker-compose.yaml", "docker-compose.yml")
@@ -22,7 +23,8 @@ SKIP = rules.skip_folders("docker")
 MAX_DEPTH = 2
 MAX_DOCKERFILES = 5
 Outcome = tuple[str, str]
-Shell = Callable[..., int]
+"""Runs a command in a folder within a time: its exit code and the end of what it said."""
+Shell = Callable[[str, Path, float | None], tuple[int, str]]
 
 
 def _walk(root: Path) -> list[Path]:
@@ -39,15 +41,6 @@ def find(root: Path) -> tuple[list[Path], list[Path]]:
     compose = sorted(path for path in files if path.name in COMPOSE_NAMES)
     dockerfiles = sorted(path for path in files if path.name == "Dockerfile" or path.name.endswith(".Dockerfile"))
     return compose, dockerfiles
-
-
-def _env_files(folder: Path) -> None:
-    """Compose often needs a .env that is (rightly) not committed: use the example the repo ships."""
-    examples = [folder / name for name in (".env.example", ".env.sample", ".env.dist")]
-    example = next((path for path in examples if path.is_file()), None)
-    if example and not (folder / ".env").exists():
-        shutil.copyfile(example, folder / ".env")
-        print(f"copied {example.name} to .env for the build")
 
 
 def _answers(url: str, wait: float) -> bool:
@@ -68,47 +61,84 @@ def _answers(url: str, wait: float) -> bool:
 
 # A step stopped by the time limit says nothing about the work: no result, to be re-run.
 TIMED_OUT = 124
+AGAIN_WITHIN = 480.0  # seconds: a build that failed sooner than this is tried once more
+
+
+def _build(command: str, shell: Shell, folder: Path, timeout: float | None) -> tuple[int, Cause]:
+    """A full disk or a package server that did not answer says nothing about the project, so a build that fails gets a
+    second try on an emptied disk: the images of the checker's own tools are not needed after this check."""
+    began = time.monotonic()
+    code, said = shell(command, folder, timeout)
+    if code in {0, TIMED_OUT} or time.monotonic() - began > AGAIN_WITHIN:
+        return code, cause_of(said)
+    if os.environ.get("GITHUB_ACTIONS") == "true":  # never on a person's own machine
+        shell("docker system prune --all --force", folder, 120)
+    code, said = shell(command, folder, AGAIN_WITHIN)
+    return code, cause_of(said)
+
+
+def _not_built(name: str, step: str, code: int, cause: Cause) -> Outcome:
+    """What the time limit, the disk or a server stopped is no result; anything else is a fail with its reason."""
+    if code == TIMED_OUT:
+        return "missing", f"{name}: {step} stopped at the time limit; re-run it"
+    if cause.ours:
+        return "missing", f"{name}: {step} did not finish, {cause.why}; re-run it"
+    return "fail", f"{name}: {step} failed" + (f": {cause.text()}" if cause.text() else "")
+
+
+def _valid(base: str, folder: Path, shell: Shell) -> tuple[bool, Cause]:
+    """A compose file may only be complete with a value its .env.example leaves open."""
+    code, said = shell(f"{base} config -q", folder, None)
+    if code != 0 and env_files.fill(folder):
+        code, said = shell(f"{base} config -q", folder, None)
+    return code == 0, cause_of(said)
 
 
 def _compose(entry: Entry, path: Path, shell: Shell, timeout: float | None) -> Outcome:
     settings = entry.settings
     folder = path.parent
-    _env_files(folder)
+    env_files.prepare(folder)
     base = f"docker compose -f {shlex.quote(path.name)} -p gac-check"
-    if shell(f"{base} config -q", cwd=folder) != 0:
-        return "fail", f"{path.name} is not valid (docker compose config)"
-    code = shell(f"{base} build", cwd=folder, timeout=timeout) if settings.switch("DOCKER_BUILD") else 0
-    if code == TIMED_OUT:
-        return "missing", f"{path.name}: docker compose build stopped at the time limit; re-run it"
-    if code != 0:
-        return "fail", f"{path.name}: docker compose build failed"
+    valid, cause = _valid(base, folder, shell)
+    if not valid:
+        return "fail", f"{path.name} is not valid (docker compose config): {cause.text()}"
+    if settings.switch("DOCKER_BUILD"):
+        code, cause = _build(f"{base} build", shell, folder, timeout)
+        if code != 0:
+            return _not_built(path.name, "docker compose build", code, cause)
     if not settings.switch("DOCKER_SMOKE"):
         return "pass", f"dockerized: {path.name} is valid and builds"
     try:
-        if shell(f"{base} up -d", cwd=folder, timeout=timeout) != 0:
-            return "fail", f"{path.name}: docker compose up failed"
+        code, said = shell(f"{base} up -d", folder, timeout)
+        if code != 0:
+            return _not_built(path.name, "docker compose up", code, cause_of(said))
         url = settings["DOCKER_SMOKE_URL"]
         if not _answers(url, settings.number("DOCKER_SMOKE_WAIT_SECONDS")):
-            shell(f"{base} logs --tail 50", cwd=folder)
+            shell(f"{base} logs --tail 50", folder, 60)
             return "fail", f"dockerized: builds and starts, but {url} did not answer"
         return "pass", f"dockerized: {path.name} builds, starts and {url} answers"
     finally:
-        shell(f"{base} down -v --remove-orphans", cwd=folder)
+        shell(f"{base} down -v --remove-orphans", folder, 300)
 
 
 def _dockerfiles(entry: Entry, root: Path, paths: list[Path], shell: Shell, timeout: float | None) -> Outcome:
+    """Without a compose file nothing says which folder an image is built from: beside its file, else the project's top."""
     if not entry.settings.switch("DOCKER_BUILD"):
         return "pass", f"dockerized: {len(paths)} Dockerfile(s) found (build switched off)"
     built = []
     for number, path in enumerate(paths[:MAX_DOCKERFILES]):
-        _env_files(path.parent)
-        command = f"docker build -f {shlex.quote(str(path))} -t gac-check-{number} {shlex.quote(str(path.parent))}"
-        code = shell(command, cwd=root, timeout=timeout)
-        if code == TIMED_OUT:
-            return "missing", f"{path.relative_to(root)}: docker build stopped at the time limit; re-run it"
-        if code != 0:
-            return "fail", f"{path.relative_to(root)}: docker build failed"
-        built.append(str(path.relative_to(root)))
+        name = str(path.relative_to(root))
+        env_files.prepare(path.parent)
+        command = f"docker build -f {shlex.quote(str(path))} -t gac-check-{number}"
+        tried = []
+        for context in dict.fromkeys([path.parent, root]):
+            tried.append(_build(f"{command} {shlex.quote(str(context))}", shell, root, timeout))
+            if tried[-1][0] in {0, TIMED_OUT} or tried[-1][1].ours:
+                break
+        built_here, stopped = tried[-1][0] == 0, tried[-1][0] == TIMED_OUT or tried[-1][1].ours
+        if not built_here:
+            return _not_built(name, "docker build", *(tried[-1] if stopped else tried[0]))
+        built.append(name)
     return "pass", f"dockerized: {', '.join(built)} build"
 
 

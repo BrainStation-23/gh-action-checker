@@ -45,7 +45,8 @@ AI-DLC they are ready so it continues with workflow planning:
 | Epics | PO or SM (shard the PRD) | `inception/user-stories/epics.md` |
 | Stories with Given/When/Then criteria | PO or SM | `inception/user-stories/stories.md` |
 
-Point BMAD's output folder at `aidlc-docs/` when the installer asks, or move each output to the path above. Every
+Point BMAD's output folder at `aidlc-docs/` when the installer asks, or move each output to the path above. The checker
+also finds them in `docs/` or `_bmad-output/`, under a usual name such as `docs/02-prd.md`. Every
 business document keeps its `**BMAD agent:**` line, filled with the agent you used; log each BMAD session in
 `aidlc-docs/audit.md`.
 
@@ -117,7 +118,8 @@ A sequence diagram of one important flow (`sequenceDiagram`) is expected in the 
   usage, tests, API documentation, structure.
 - Backend projects: an OpenAPI document committed in the repo (`docs/api/openapi.yaml` or `openapi.json`), even if
   your framework also serves Swagger UI.
-- `.env.example`, never `.env`. `docker compose up` starts everything.
+- `.env.example` with every setting and `CHANGE_ME` where a secret goes, never `.env`. `docker compose up` starts
+  everything.
 - Tests, lint configuration and a lock file for your package manager.
 
 ## 4. How the checker judges it
@@ -126,12 +128,12 @@ The trainer's checker clones this repo and checks it. Keep the repo **public** a
 
 | Check | Passes when |
 |---|---|
-| BMAD | `_bmad/` (or `.bmad-core/`) committed; each business document's `**BMAD agent:**` line filled |
-| AI-DLC | Every file in the table above exists with no template lines left; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; the requirement analysis has 80+ words; the design has Architecture and Data model headings, an architecture diagram and an ERD; stories have at least 5 "As a …" stories and as many "Given …" criteria; something is recorded under `construction/`; the starter's `.gitignore` (covering `.env` and every AI tool folder) and a `.dockerignore` beside each Dockerfile are kept, and no AI tool folder such as `.claude/` or `.cursor/` is committed |
+| BMAD | `_bmad/` (or `.bmad-core/`) committed, once, at the top of the repo; each business document's `**BMAD agent:**` line filled |
+| AI-DLC | Every file in the table above exists, there or under a usual name in `docs/`, with no template lines left; `aidlc-state.md` shows progress; `audit.md` exists; every `[Answer]:` is filled; the requirement analysis has 80+ words; the design has Architecture and Data model headings, an architecture diagram and an ERD; stories have at least 5 "As a …" stories and as many "Given …" criteria; something is recorded under `construction/`; the starter's `.gitignore` (covering `.env` and every AI tool folder) and a `.dockerignore` beside each Dockerfile or at the top of the project are kept, and no AI tool folder such as `.claude/` or `.cursor/` is committed |
 | Docs | `README.md` has 150+ words and Setup, Usage and Tests sections; backend projects commit an OpenAPI document |
 | Lint | Your code is clean for its language (MegaLinter) |
-| Architecture and implementation | The design draws the architecture and ERD; every part you list (stack and folder) exists, has code and is named in the design; a backend keeps entry points, logic and data in their own folders (`controllers`/`routes`, `services`, `repositories`/`models`); backends commit an OpenAPI file. The project runs: `docker compose up` starts every service and a published port answers, or each part's start command answers on `$PORT` (`npm start`, `php artisan serve`, `dotnet run`...); a web or mobile part builds |
-| Unit tests | Each part (stack and folder) passes with its usual command; coverage report written (see `ENGINEERING-RULES.md`). Your report shows tests passed, failed and skipped per part |
+| Architecture and implementation | The design draws the architecture and ERD; every part you list (stack and folder) exists, has code and is named in the design; a backend keeps entry points, logic and data in their own folders or projects (`controllers`/`routes`, `services`, `repositories`/`models`); backends commit an OpenAPI file. The project runs: `docker compose up` starts every service and a published port answers, or each part's start command answers on `$PORT` (`npm start`, `php artisan serve`, `dotnet run`...); `.env` is made from your `.env.example`, with a made-up value where it says `CHANGE_ME` if the project needs one; a web or mobile part builds |
+| Unit tests | Each part (stack and folder) passes with its usual command on a fresh clone, or in a second run with `.env` and your compose file's database up; coverage report written (see `ENGINEERING-RULES.md`). Your report shows tests passed, failed and skipped per part |
 | Security | No secret in the git history, no high or critical vulnerable dependency, no risky code pattern |
 | Docker | Optional: if you add a `Dockerfile` or `compose.yml`, it must build |
 | Code quality | No serious CodeQL finding, no very complex function, little copy-paste |

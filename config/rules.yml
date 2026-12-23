@@ -19,8 +19,25 @@ aidlc:
     code: [state, requirements, questions, design, sections, stories, diagrams, construction, audit, readme, ignore_files]
     design: [state, requirements, questions, design, sections, stories, design_folder, audit, readme]
     service-desk: [state, requirements, questions, desk_docs, audit, readme]
+  # A document counts wherever it lies in the docs folders (AIDLC_DOCS_DIR, AIDLC_OWN_DIR and DOCS_DIRS in settings.conf):
+  # at the starter's path, under the starter's name, or under one of these usual names. Capitals, spaces, _ and a
+  # number in front make no difference: "01_User Stories.md" is user-stories.
+  other_names:
+    requirements: [requirement-analysis, requirements-analysis, analysis]
+    brd: [business-requirements, business-requirement, business-requirements-document, business-requirement-document]
+    prd: [product-requirements, product-requirement, product-requirements-document, product-requirement-document]
+    srs: [software-requirements, software-requirements-specification, software-requirement-specification, system-requirements-specification]
+    personas: [persona, user-personas]
+    epics: [epic, epics-and-stories]
+    stories: [story, user-stories, user-story, epics-and-stories]
+    execution-plan: [bolt-plan, delivery-plan, work-plan, implementation-plan, project-plan]
+    application-design: [architecture, architecture-overview, architecture-design, architecture-diagram, system-architecture, system-design]
+    data-model: [erd, er-diagram, database-erd, database-design, database-schema, database-model, data-design]
+    build-and-test-summary: [build-and-test, build-test-report, build-and-test-report, test-summary, test-report, test-results]
+  # These may also be a folder of that name with one file for each.
+  one_file_each: [stories, epics, personas]
   # The diagrams AIDLC_DIAGRAMS can ask for: a Mermaid block of one of these types, or an image or file whose
-  # name matches image_names (a regular expression, ignoring case), in inception/application-design/.
+  # name matches image_names (a regular expression, ignoring case), in a design document or beside it.
   diagrams:
     architecture:
       mermaid: [flowchart, graph, c4context, c4container, c4component, c4deployment, architecture-beta]
@@ -57,3 +74,26 @@ lint_mixed_flavors:
 
 # The exit code each security tool uses for "found something"; any other non-zero code means the tool failed.
 security_found_codes: { gitleaks: 3, trivy: 3, semgrep: 1 }
+
+# Why a build, an install or a test run failed, told by its output: `sign` is a regular expression (capitals make no
+# difference), the first that fits wins. `ours: true` is the checker's machine or a server that did not answer: the check
+# then has no result and runs again; nobody loses marks by it.
+causes:
+  - { sign: "no space left on device|ENOSPC", why: "the checker's disk was full", ours: true }
+  - { sign: "toomanyrequests|too many requests|rate limit exceeded|pull rate limit", why: "an image or package server refused more downloads", ours: true }
+  - { sign: "TLS handshake timeout|EAI_AGAIN|ETIMEDOUT|ECONNRESET|Temporary failure in name resolution|Client\\.Timeout exceeded|50[234] (?:Bad Gateway|Service Unavailable|Gateway Time-?out)|network is unreachable", why: "a package or image server did not answer", ours: true }
+  - { sign: "Cannot connect to the Docker daemon|failed to start daemon", why: "Docker was not running on the checker", ours: true }
+  - { sign: "Executable doesn't exist at .*ms-playwright|npx playwright install", why: "the test browser is not installed", ours: false }
+  - { sign: "npm ci.* can only install|lock file's .* does not satisfy|Missing: .* from lock file", why: "package-lock.json does not fit package.json", ours: false }
+  - { sign: "Could not read package\\.json|ENOENT.*package\\.json", why: "no package.json in that folder", ours: false }
+  - { sign: "Missing script:", why: "package.json has no such script", ours: false }
+  - { sign: "Cannot find (?:dependency|package) '@vitest/coverage|MISSING DEPENDENCY.*coverage", why: "the coverage package is not installed", ours: false }
+  - { sign: "Unknown (?:option|argument).*coverage", why: "the test script does not take --coverage", ours: false }
+  - { sign: "compatible \\.NET SDK was not found|NETSDK1045", why: "the project asks for another .NET SDK", ours: false }
+  - { sign: "failed to (?:compute cache key|calculate checksum)|COPY failed", why: "the Dockerfile copies a file that is not in the build folder", ours: false }
+  - { sign: "env file .* not found|required variable .* is missing", why: "a setting or .env file the compose file asks for is not given", ours: false }
+  - { sign: "pull access denied|manifest (?:unknown|for .* not found)", why: "a base image is private or does not exist", ours: false }
+  - { sign: "ECONNREFUSED|Connection refused|Can't reach database server|could not connect to server|A network-related or instance-specific error", why: "the database or another service was not reachable", ours: false }
+  - { sign: "error TS\\d+|error CS\\d+", why: "the code does not compile", ours: false }
+  - { sign: "No tests? (?:files )?found|no tests ran|collected 0 items", why: "no test was found", ours: false }
+  - { sign: "Cannot find module|ModuleNotFoundError|ERR_MODULE_NOT_FOUND", why: "a package or a generated file is missing", ours: false }

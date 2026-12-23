@@ -20,7 +20,7 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
 ### Structure
 - Layers: controller or route (thin, HTTP only) → service (business rules) → repository (database only).
 - Validate input at the boundary (DTO or schema); never trust the client.
-- Configuration from environment variables with safe defaults, listed in `.env.example`.
+- Configuration from environment variables with safe defaults, listed in `.env.example`; `CHANGE_ME` where a secret goes.
 - Database changes only through migrations; seed data is invented (`acme`, `learner-1`).
 - One error format for the whole API (`error`, `code`, field errors); no stack traces to the client.
 - Structured logs without passwords, tokens or personal data.
@@ -47,7 +47,7 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
 - File uploads: check type and size, store outside the web root, serve through short-lived links.
 - Escape output; set security headers; restrict CORS to known origins.
 - No high or critical vulnerable dependency; run your stack's audit command before submitting.
-- Never commit a password, token, key or `.env`. Gitleaks scans the whole history, so a secret stays found even
+- Never commit a password, token, key or `.env`. Gitleaks scans the whole history of your branch, so a secret stays found even
   after deletion: if it happens, tell the trainer and rotate the secret.
 
 ### Git
@@ -59,8 +59,8 @@ Trivy, Semgrep and CodeQL; following these rules is how you pass them.
 - Must: keep the starter's `.gitignore`: it keeps out secrets, dependencies, builds, IDE files and AI tool folders
   (`.claude/`, `.cursor/`, `.agents/`, local skills and settings). Never commit one of those folders; if one
   slipped in, `git rm -r --cached .claude` and commit.
-- Must: a `.dockerignore` beside each Dockerfile (start from the starter's): at least `.git` and `.env`, so the
-  image holds no history or secrets. The checker tests all three.
+- Must: a `.dockerignore` beside each Dockerfile or at the top of the project (start from the starter's): at least
+  `.git` and `.env`, so the image holds no history or secrets. The checker tests all three.
 
 ## 2. Per stack
 

@@ -12,6 +12,8 @@
 #   ref:     branch or tag to check (default: the repo's default branch)
 #   folder:  the folder this project lives in, when the repo holds other modules too, e.g. week-2-crm
 #            (parts are then seen from that folder)
+#   docs:    with folder: the documents at the top of the repo that are this project's though older than the folder,
+#            e.g. aidlc-docs (newer ones count by themselves)
 #   sources: other repos or branches of this project, each cloned into its own folder, e.g.
 #              - { folder: web, repo: owner/crm-web, ref: develop }
 #              - { folder: mobile, ref: mobile }          (same repo, another branch)

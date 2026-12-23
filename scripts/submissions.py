@@ -60,6 +60,7 @@ class Entry:
     recheck: list[str] = field(default_factory=list)
     lock: str = ""
     folder: str = ""
+    docs: str = ""
 
     @property
     def project_title(self) -> str:
@@ -192,6 +193,25 @@ def _folder(raw: dict[str, Any], errors: list[str]) -> str:
     return ""
 
 
+def docs_folders(settings: Settings) -> list[str]:
+    """Where a project may keep its documents, in the order they are looked through."""
+    named = [settings.get("AIDLC_DOCS_DIR", ""), settings.get("AIDLC_OWN_DIR", ""), *settings.items_of("DOCS_DIRS")]
+    return list(dict.fromkeys(name for name in named if name))
+
+
+def _docs(raw: dict[str, Any], settings: Settings, errors: list[str]) -> str:
+    """With folder: the docs folder at the top of the repo that holds this project's documents, whatever their age."""
+    docs = str(raw.get("docs") or "").strip().rstrip("/").removeprefix("./")
+    known = docs_folders(settings)
+    if docs and not (_inside(docs) and docs.split("/")[0] in known):
+        errors.append(f"docs '{docs}' must be {' or '.join(known)}, or a folder in one of them")
+        return ""
+    if docs and not raw.get("folder"):
+        errors.append("docs: only goes with folder:, the whole repo is read without it")
+        return ""
+    return docs
+
+
 def _sources(raw: dict[str, Any], repo: str, errors: list[str]) -> list[dict[str, str]]:
     """Other repos or branches of the same project, each cloned into its own folder of the checked tree."""
     found: list[dict[str, str]] = []
@@ -273,6 +293,7 @@ def entry_of(raw: dict[str, Any], module: Module, known: dict[str, str], seen: s
         recheck=recheck,
         lock=lock or module.lock,
         folder=_folder(raw, errors),
+        docs=_docs(raw, settings, errors),
     )
 
 

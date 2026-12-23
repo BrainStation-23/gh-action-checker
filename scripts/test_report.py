@@ -12,6 +12,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import rules
+from causes import COLOUR
 from coverage import parse_xml
 
 SKIPPED_FOLDERS = rules.skip_folders("test_reports")
@@ -100,8 +101,9 @@ def _go(output: str) -> Counts | None:
     cases = {state: len(re.findall(rf"^\s*--- {state}:", output, re.MULTILINE)) for state in ("PASS", "FAIL", "SKIP")}
     if sum(cases.values()):
         return Counts(cases["PASS"], cases["FAIL"], cases["SKIP"])
-    passed = len(re.findall(r"^ok\s+\S+", output, re.MULTILINE))
-    failed = len(re.findall(r"^FAIL\s+\S+", output, re.MULTILINE))
+    # The time or "(cached)" after the package tells these lines from other tools' "ok 1 - name" and "FAIL a.test.ts".
+    passed = len(re.findall(r"^ok\s+\S+\s+(?:[\d.]+s|\(cached\))", output, re.MULTILINE))
+    failed = len(re.findall(r"^FAIL\s+\S+\s+(?:[\d.]+s\s*$|\[)", output, re.MULTILINE))
     if passed + failed == 0:
         return None
     return Counts(passed, failed)
@@ -157,8 +159,17 @@ def _karma(output: str) -> Counts | None:
     return Counts(_number(line, "done") - failed, failed, skipped)
 
 
+def _node(output: str) -> Counts | None:
+    """Node's own runner (node --test) ends every run with a line for each count."""
+    sums = {word: sum(int(number) for number in re.findall(rf"^(?:ℹ|#) {word} (\d+)\s*$", output, re.MULTILINE))
+            for word in ("pass", "fail", "cancelled", "skipped", "todo")}
+    if not any(sums.values()):
+        return None
+    return Counts(sums["pass"], sums["fail"] + sums["cancelled"], sums["skipped"] + sums["todo"])
+
+
 PARSERS: tuple[Callable[[str], Counts | None], ...] = (
-    _jest, _vitest, _pytest, _dotnet, _phpunit, _cargo, _maven, _flutter, _playwright, _cypress, _xcode, _karma, _go,
+    _jest, _vitest, _pytest, _dotnet, _phpunit, _cargo, _maven, _flutter, _playwright, _cypress, _xcode, _karma, _go, _node,
 )
 
 
@@ -199,8 +210,9 @@ def from_junit(folder: Path, since: float) -> Counts | None:
 
 
 def counts_of(output: str, folder: Path, since: float) -> Counts | None:
-    for parser in PARSERS:
-        counts = parser(output)
-        if counts is not None and counts.total:
-            return counts
-    return from_junit(folder, since)
+    """One command may run several tools (Jest for the API, Vitest for the web), so what each printed is added up."""
+    plain = COLOUR.sub("", output)
+    found = [counts for parser in PARSERS if (counts := parser(plain)) is not None and counts.total]
+    if not found:
+        return from_junit(folder, since)
+    return Counts(*(sum(getattr(counts, key) for counts in found) for key in ("passed", "failed", "skipped")))

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from functools import cache
 from typing import Any
 
@@ -27,6 +28,19 @@ def code_extensions() -> set[str]:
     return {str(ending).lower() for ending in load().get("code_extensions") or []}
 
 
+def _aidlc(name: str) -> Any:
+    return (load().get("aidlc") or {}).get(name)
+
+
+def other_names(document: str) -> set[str]:
+    """The other usual names of one of the starter's documents."""
+    return {str(name) for name in (_aidlc("other_names") or {}).get(document) or []}
+
+
+def one_file_each() -> set[str]:
+    return {str(name) for name in _aidlc("one_file_each") or []}
+
+
 def layers(given: Any = None) -> dict[str, re.Pattern[str]]:
     """Layer name → whole-name pattern; given (a stack's own layers:) wins over the default."""
     found = given if isinstance(given, dict) else (load().get("architecture") or {}).get("layers") or {}
@@ -46,3 +60,17 @@ def mixed_flavor(flavors: set[str]) -> str:
 
 def found_code(tool: str) -> int:
     return int((load().get("security_found_codes") or {}).get(tool, 1))
+
+
+@dataclass(frozen=True)
+class Sign:
+    pattern: re.Pattern[str]
+    why: str
+    ours: bool
+
+
+@cache
+def causes() -> tuple[Sign, ...]:
+    """The signs of a known trouble in a command's output, the surest first."""
+    return tuple(Sign(re.compile(str(one["sign"]), re.IGNORECASE), str(one["why"]), bool(one.get("ours")))
+                 for one in load().get("causes") or [])
