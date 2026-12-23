@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from scoring import Mark, Summary, number
+from scoring import Mark, Summary, number, pass_text
 from submissions import Entry
 
 MARKS = {"pass": "✅", "partial": "🟡", "fail": "❌", "na": "n/a", "missing": "⚠️", "warn": "⚠️"}
@@ -83,7 +83,7 @@ def _quality(results: Results) -> list[str]:
 def _marks(marks: list[Mark], summary: Summary, rules: dict[str, Any]) -> list[str]:
     categories = rules.get("categories") or {}
     lines = ["## Marks", ""]
-    lines.append("Passed: every must-pass item passed in full." if summary.passed
+    lines.append(f"Passed. It takes {pass_text(rules)}." if summary.passed
                  else f"Not passed yet: {summary.result_text}.")
     if summary.should:
         lines.append(f"Fix next (should pass): {', '.join(summary.should)}.")

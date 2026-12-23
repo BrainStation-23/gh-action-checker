@@ -1,5 +1,5 @@
 """Marks, categories and the pass decision, all read from config/scoring.yml; a module's `scoring:` block in
-module.yml overrides it (categories and items merge by key, bands and partial replace). The scoreboard, the reports
+module.yml overrides it (categories and items merge by key; pass, bands and partial replace). The scoreboard, the reports
 and the results site use only this module, so a rule changes in one file.
 
 Each item reads one check's result, or some of its parts (`only` / `except` by part name). A partial result earns
@@ -41,7 +41,7 @@ def rules(override: dict[str, Any] | None = None) -> dict[str, Any]:
     """The scoring rules for one module."""
     found = copy.deepcopy(_base())
     change = override or {}
-    for key in ("partial", "bands", "statuses"):
+    for key in ("pass", "partial", "bands", "statuses"):
         if key in change:
             found[key] = change[key]
     for key, value in (change.get("categories") or {}).items():
@@ -157,20 +157,48 @@ def marks_of(checks: dict[str, dict[str, Any]], scoring: dict[str, Any]) -> list
     return found
 
 
+def saved_marks(saved: list[dict[str, Any]], scoring: dict[str, Any]) -> list[Mark]:
+    """Marks given earlier, as they were given, under the titles and categories of the rules as they are now."""
+    items = {str(item.get("key")): item for item in scoring.get("items") or []}
+    return [Mark(key=mark["key"], title=str(item.get("title") or mark["key"]), short=str(item.get("short") or ""),
+                 category=str(item.get("category") or "good"), status=mark["status"], share=float(mark["share"]),
+                 marks=float(mark["marks"]), detail=mark["detail"])
+            for mark in saved if (item := items.get(mark["key"]))]
+
+
 def _band(percent: float, scoring: dict[str, Any]) -> str:
     bands = sorted(scoring.get("bands") or [], key=lambda band: -float(band.get("min", 0)))
     return next((str(band.get("title")) for band in bands if percent >= float(band.get("min", 0))), "")
 
 
+def _required(scoring: dict[str, Any]) -> set[str]:
+    return {str(key) for key, value in (scoring.get("categories") or {}).items() if value.get("required")}
+
+
+def pass_percent(scoring: dict[str, Any]) -> float:
+    """The percent of the marks needed to pass; 0 when only the required items decide."""
+    return float(scoring.get("pass") or 0)
+
+
+def pass_text(scoring: dict[str, Any]) -> str:
+    """What passing takes. Every scoreboard and report says it with these words."""
+    percent, required = pass_percent(scoring), _required(scoring)
+    titles = [str(item.get("title") or item["key"]) for item in scoring.get("items") or []
+              if str(item.get("category") or "good") in required]
+    parts = [f"at least {number(percent)}% of the marks"] if percent else []
+    return ", and in full: ".join([*parts, *([", ".join(titles)] if titles else [])]) or "nothing"
+
+
 def summarize(marks: list[Mark], scoring: dict[str, Any]) -> Summary:
-    categories = scoring.get("categories") or {}
-    required = {key for key, value in categories.items() if value.get("required")}
+    required, enough = _required(scoring), pass_percent(scoring)
     counted = [mark for mark in marks if mark.counted]
     earned = round(sum(mark.earned for mark in counted), 2)
     # The total is every item's marks (100), as the guideline lists them; an item that does not apply earns 0.
     total = round(sum(mark.marks for mark in marks), 1)
     percent = round(100 * earned / total, 1) if total else 0.0
     needs = [mark.title for mark in counted if mark.category in required and mark.status != "pass"]
+    if percent < enough:
+        needs.append(f"{number(enough)}% of the marks")
     should = [mark.title for mark in counted if mark.category == "should" and mark.status != "pass"]
     return Summary(earned=earned, total=total, percent=percent, band=_band(percent, scoring), passed=not needs,
                    needs=needs, should=should)

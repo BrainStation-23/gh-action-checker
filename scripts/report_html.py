@@ -13,6 +13,7 @@ import re
 
 import report_tools
 import report_look
+import scoring as marking
 import summary
 
 STATUS = {
@@ -312,7 +313,7 @@ def _stats(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
     )
     cards = [
         ("users", str(count), "learners checked"),
-        ("flag", f"{passed} of {count}", "passed every must-pass item"),
+        ("flag", f"{passed} of {count}", "passed"),
         ("percent", f"{average:.1f}%", "average score"),
         ("layers", spread or "-", "bands"),
     ]
@@ -397,7 +398,7 @@ def _ranking(data: dict[str, Any], learners: list[dict[str, Any]]) -> str:
             f'<small class="num">{summary._number(learner.get("earned"))} / {summary._number(learner.get("total"))}</small></td>'
             f'<td>{_text(learner.get("band"))}</td><td class="num">{fair}</td><td>{result}</td><td>{needs}</td></tr>'
         )
-    head = "<tr><th>#</th><th>Learner</th><th>Project</th><th>Score</th><th>Band</th><th>On what was checked</th><th>Result</th><th>Must-pass items missing</th></tr>"
+    head = "<tr><th>#</th><th>Learner</th><th>Project</th><th>Score</th><th>Band</th><th>On what was checked</th><th>Result</th><th>Still needed</th></tr>"
     return f'<div class="scroll"><table data-table="learners"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
 
 
@@ -535,7 +536,7 @@ def _rules(data: dict[str, Any]) -> str:
     )
     return (
         '<div class="rules"><div class="scroll"><table data-table="items"><thead><tr><th>Item</th><th>Category</th><th>Marks</th></tr></thead>'
-        f'<tbody>{rows}</tbody></table></div><div class="card"><ul>{notes}'
+        f'<tbody>{rows}</tbody></table></div><div class="card"><ul><li><b>To pass:</b> {_text(marking.pass_text(scoring))}.</li>{notes}'
         "<li>A passed item earns all its marks, a partial one the share that passed, a failed one none.</li>"
         "<li>The total is always 100, each item worth its listed marks. An item that does not apply to the project (n/a) earns 0 and never fails anyone.</li>"
         f"<li>Bands by percent of the marks: {_text(bands)}.</li>"

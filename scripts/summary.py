@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import scoring as marking
+
 ROOT = Path(__file__).resolve().parent.parent
 MODULES = ROOT / "modules"
 MARK = {"pass": "✅", "partial": "🟡", "fail": "❌", "missing": "⚠️", "na": "n/a"}
@@ -70,6 +72,7 @@ def _rules(data: dict[str, Any]) -> list[str]:
     return [
         *lines,
         "",
+        f"- **To pass:** {marking.pass_text(scoring)}.",
         *notes,
         "- A passed item earns all its marks, a partial one the share that passed, a failed one none.",
         "- The total is always 100, each item worth its listed marks. An item that does not apply to the project (n/a) earns 0 and never fails anyone.",
@@ -164,7 +167,7 @@ def _overview(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]
     )
     lines = [
         f"- Learners checked: **{count}**",
-        f"- Passed every must-pass item: **{passed} of {count}**",
+        f"- Passed: **{passed} of {count}** (to pass: {marking.pass_text(data['scoring'])})",
         f"- Average score: **{average:.1f}%**",
         f"- Bands: {spread or '-'}",
     ]
@@ -186,7 +189,7 @@ def _overview(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]
 
 def _ranking(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
     lines = [
-        "| # | Learner | Project | Score | Band | On what was checked | Result | Must-pass items missing |",
+        "| # | Learner | Project | Score | Band | On what was checked | Result | Still needed |",
         "|---|---|---|---|---|---|---|---|",
     ]
     ranked = sorted(learners, key=lambda learner: -float(learner.get("percent", 0)))
@@ -244,11 +247,11 @@ def _items(data: dict[str, Any], learners: list[dict[str, Any]]) -> list[str]:
             f"| {title} | {category} | {share * 100:.0f}% | {tally['pass']} | {tally['partial']} | {tally['fail']} | "
             f"{tally['missing']} |"
         )
-    weakest = [row[1] for row in rows if row[2] == "Must pass"][:3]
+    weakest = [row[1] for row in rows if row[0] < 1][:3]
     if weakest:
         lines += [
             "",
-            f"**Teach next:** {', '.join(weakest)}: the must-pass items the group scored lowest on.",
+            f"**Teach next:** {', '.join(weakest)}: the items the group scored lowest on.",
         ]
     return lines
 

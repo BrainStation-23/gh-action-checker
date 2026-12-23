@@ -144,7 +144,8 @@ def _overview(rows: list[Row], rules: dict[str, Any]) -> list[str]:
     passed = sum(1 for row in rows if row.passed)
     average = sum(row.summary.percent for row in rows) / len(rows) if rows else 0
     categories = rules.get("categories") or {}
-    lead = f"Passed every must-pass item: **{passed} of {len(rows)}** · average **{average:.1f}%** of the marks."
+    lead = (f"Passed: **{passed} of {len(rows)}** · average **{average:.1f}%** of the marks. "
+            f"To pass: {scoring.pass_text(rules)}.")
     lines = ["## Checks overview", "", lead, "",
              "| Item | Category | Marks | " + " | ".join(mark(state) for state in states) + " | Average earned |",
              "|---|---|---|" + "---|" * len(states) + "---|"]
@@ -261,7 +262,7 @@ def write_csv(rows: list[Row], path: Path, rules: dict[str, Any]) -> None:
 
 
 def _summary(module: Module) -> tuple[int, str, int]:
-    """Learners, average score and learners who passed every must-pass check, from the module's last scoreboard.csv."""
+    """Learners, average score and learners who passed, from the module's last scoreboard.csv."""
     path = module.path / "scoreboard.csv"
     if not path.is_file():
         return 0, "-", 0
@@ -280,7 +281,7 @@ def index(modules: list[Module]) -> str:
         ("One scoreboard per module. Add a module from Actions → new-module, or with "
         "`python3 scripts/new_module.py <key> \"<Title>\"`."),
         "",
-        "| Module | Week | Active | Learners | Average marks | Passed (must-pass items) | Scoreboard |",
+        "| Module | Week | Active | Learners | Average marks | Passed | Scoreboard |",
         "|---|---|---|---|---|---|---|",
     ]
     for module in modules:

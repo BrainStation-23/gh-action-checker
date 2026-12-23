@@ -79,7 +79,7 @@ def _parts_line(item: dict[str, Any], check: dict[str, Any], mark: dict[str, Any
 
 
 def _need_icons(data: dict[str, Any], learner: dict[str, Any]) -> list[str]:
-    """The item icon for each open must-pass item, in the order of `needs`."""
+    """The item icon for each thing still needed, in the order of `needs`."""
     keys = {str(value.get("title", key)): str(key) for key, value in summary._titles(data).items()}
     return [report_look.ITEM_ICONS.get(keys.get(str(name), ""), "file") for name in learner.get("needs") or []]
 

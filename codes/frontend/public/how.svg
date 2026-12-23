@@ -76,11 +76,11 @@
   <g class="icon" transform="translate(79 263)"><path d="M6 3.5h8l4.5 4.5v12.5H6zM14 3.5V8h4.5M9 12.5h6M9 16h6"/></g>
   <text class="name" x="122" y="281">Documents</text>
   <text class="big end" x="470" y="283">20</text>
-  <circle class="must" cx="81" cy="317" r="4"/>
+  <circle class="more" cx="81" cy="317" r="4"/>
   <text class="item" x="94" y="322">AI-DLC, README</text>
   <text class="sub" x="94" y="343">all filled in</text>
   <text class="item end" x="264" y="322">15</text>
-  <circle class="must" cx="287" cy="317" r="4"/>
+  <circle class="more" cx="287" cy="317" r="4"/>
   <text class="item" x="300" y="322">BMAD</text>
   <text class="sub" x="300" y="343">its agents named</text>
   <text class="item end" x="470" y="322">5</text>
@@ -92,11 +92,11 @@
   <g class="icon" transform="translate(533 263)"><circle cx="12" cy="12" r="8.5"/><path d="m10.2 8.6 5.2 3.4-5.2 3.4z"/></g>
   <text class="name" x="576" y="281">It works</text>
   <text class="big end" x="924" y="283">35</text>
-  <circle class="must" cx="535" cy="317" r="4"/>
+  <circle class="more" cx="535" cy="317" r="4"/>
   <text class="item" x="548" y="322">Unit tests</text>
   <text class="sub" x="548" y="343">the learner’s own</text>
   <text class="item end" x="718" y="322">20</text>
-  <circle class="must" cx="741" cy="317" r="4"/>
+  <circle class="more" cx="741" cy="317" r="4"/>
   <text class="item" x="754" y="322">Design, start</text>
   <text class="sub" x="754" y="343">app must answer</text>
   <text class="item end" x="924" y="322">15</text>
@@ -108,7 +108,7 @@
   <g class="icon" transform="translate(79 401)"><path d="M12 3.5 19 6v5.5c0 4.3-2.8 7.4-7 9-4.2-1.6-7-4.7-7-9V6z"/><path d="m9 11.8 2.2 2.2 3.9-4.2"/></g>
   <text class="name" x="122" y="419">Clean and safe</text>
   <text class="big end" x="470" y="421">30</text>
-  <circle class="must" cx="81" cy="455" r="4"/>
+  <circle class="more" cx="81" cy="455" r="4"/>
   <text class="item" x="94" y="460">Lint</text>
   <text class="sub" x="94" y="481">MegaLinter</text>
   <text class="item end" x="264" y="460">10</text>

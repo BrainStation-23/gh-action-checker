@@ -10,11 +10,15 @@ statuses:
   missing: { title: No result, mark: "⚠️" }
   na: { title: Not run, mark: "n/a" }
 
+# The percent of the marks needed to pass. Every item of a `required` category is needed in full as well.
+# One module's own number: `scoring: { pass: 70 }` in its module.yml.
+pass: 60
+
 # What an item's category means. `required: true` makes every item of the category needed, in full, to pass.
 # tone picks the colour on the results site: red, amber, blue, green or grey.
 categories:
   must: { title: Must pass, required: true, tone: red, note: Needed in full to pass. }
-  should: { title: Should pass, required: false, tone: amber, note: Never needed to pass; listed as next to fix. }
+  should: { title: Should pass, required: false, tone: amber, note: Not needed in full to pass; listed as next to fix. }
   good: { title: Good to have, required: false, tone: blue, note: Never needed to pass; earns marks when it passes. }
 
 # How much a partial result earns. ratio: the share of its parts that passed (2 of 3 linters clean = 66.7%);
@@ -32,32 +36,32 @@ items:
     short: AI-DLC
     check: aidlc
     except: [BMAD, design sections, diagrams, API docs]
-    category: must
+    category: should
     marks: 15
   - key: bmad
     title: BMAD
     short: BMAD
     check: aidlc
     only: [BMAD]
-    category: must
+    category: should
     marks: 5
   - key: lint
     title: Lint
     short: Lint
     check: lint
-    category: must
+    category: should
     marks: 10
   - key: architecture
     title: Architecture and implementation
     short: Arch
     check: architecture
-    category: must
+    category: should
     marks: 15
   - key: test
     title: Unit tests
     short: Tests
     check: test
-    category: must
+    category: should
     marks: 20
   - key: secrets
     title: No secrets

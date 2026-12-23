@@ -96,7 +96,7 @@ def _module(data: dict[str, Any]) -> str:
         f'<div class="module-actions"><a class="btn primary" href="trainer-reports/{base._text(key)}/REPORT.html">{base._line("list")}'
         f'<span>Open the report</span></a>{run_link}</div></div>'
         f'<div class="module-stats"><div><b>{count}</b><small>learners</small></div><div><b>{average:.1f}%</b><small>average</small></div>'
-        f'<div><b>{passed} of {count}</b><small>passed every must-pass item</small></div></div></div>'
+        f'<div><b>{passed} of {count}</b><small>passed</small></div></div></div>'
         + (f'<ul class="people">{people}</ul>' if people else '<p class="sub">No learner checked yet.</p>')
         + "</section>"
     )

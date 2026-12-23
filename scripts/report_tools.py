@@ -70,7 +70,7 @@ const value = (entry) => entry.status === "na" ? "n/a" : entry.earned;
 
 function excel() {
   const list = shown();
-  const ranking = [["#", "Learner", "Project", "Stacks", "Repo", "Branch", "Commit", "Earned", "Total", "Percent", "Band", "On what was checked (%)", "Items not checked", "Result", "Must-pass items missing"],
+  const ranking = [["#", "Learner", "Project", "Stacks", "Repo", "Branch", "Commit", "Earned", "Total", "Percent", "Band", "On what was checked (%)", "Items not checked", "Result", "Still needed"],
     ...list.map((one, at) => [at + 1, one.name, one.project, one.stacks, one.repo, one.branch, one.commit, one.earned, one.total, one.percent, one.band,
       one.checked === null ? "" : one.checked, one.stopped, one.passed ? "Passed" : "Not yet", one.needs])];
   const matrix = [["Learner", ...items.map((item) => `${item.title} (of ${item.marks})`), "Total"],
@@ -95,7 +95,7 @@ const row = (cells) => `| ${cells.map(cell).join(" | ")} |`;
 function markdown() {
   const list = shown();
   const lines = [`# ${data.title}`, "", `From the check run of ${data.updated}${data.run ? ` (${data.run})` : ""}. ${list.length} of ${data.learners.length} learners shown.`, "",
-    "## Ranking", "", row(["#", "Learner", "Project", "Score", "Band", "On what was checked", "Result", "Must-pass items missing"]), row(Array(8).fill("---")),
+    "## Ranking", "", row(["#", "Learner", "Project", "Score", "Band", "On what was checked", "Result", "Still needed"]), row(Array(8).fill("---")),
     ...list.map((one, at) => row([at + 1, one.name, one.project, `${one.earned}/${one.total} (${one.percent}%)`, one.band,
       one.checked === null ? "-" : `${one.checked}%${one.stopped ? ` (${one.stopped} not checked)` : ""}`, one.passed ? "Passed" : "Not yet", one.needs || "-"])),
     "", "## Marks by item", "", row(["Learner", ...items.map((item) => `${item.short} (${item.marks})`), "Total"]), row(Array(items.length + 2).fill("---")),

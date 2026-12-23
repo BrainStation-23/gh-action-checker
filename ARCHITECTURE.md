@@ -152,8 +152,10 @@ key.
 | n/a | 0, and it fails nobody: not in the track, no Docker, SonarCloud off |
 
 - The total is always 100. Bands: Excellent from 85, Good from 70, Fair from 50, Needs work below.
-- A learner **passes** when every item of a `required` category (`must`) passed in full. 🟡 is not enough. `should` items are
-  listed as next to fix, `good` items only add marks.
+- A learner **passes** with at least `pass:` percent of the marks (60), when every item of a `required` category (`must`:
+  no secrets) passed in full. `should` items are listed as next to fix, `good` items only add marks.
+- The app reads these rules live: change `pass:` and every page follows, with no new check. The scoreboards on the code
+  host follow in the next run.
 - `only` and `except` give an item some parts of a check. That is how BMAD and Gitleaks are items of their own.
 
 ## The lock

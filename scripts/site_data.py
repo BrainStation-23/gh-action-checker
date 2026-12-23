@@ -26,7 +26,7 @@ import yaml
 from scoring import Mark, Summary
 from submissions import CHECKS, Entry, Module
 
-RULE_KEYS = ("statuses", "categories", "partial", "bands")
+RULE_KEYS = ("pass", "statuses", "categories", "partial", "bands")
 ITEM_KEYS = ("key", "title", "short", "check", "category", "marks", "only", "except", "partial")
 
 

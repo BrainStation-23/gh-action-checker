@@ -27,7 +27,8 @@ Open http://127.0.0.1:8770. It needs Docker and `make`.
 
 - A run starts at 18:00 UTC each day, when `main` changes a file in `modules/` or `config/`, or by hand. A learner's push
   does not start one.
-- To **pass**, every item with a filled dot must pass in full. The others only add marks.
+- To **pass**: at least 60% of the marks, and no secrets in the git history. The number is one line, `pass:` in
+  `config/scoring.yml`; one module can set its own.
 - By hand: **Actions → check-all → Run workflow**. `only` takes one name (nothing is saved then), `force` checks everyone.
 
 What each item looks for: [the checks](ARCHITECTURE.md#the-checks). Marks and limits live in `config/`, not in code.
