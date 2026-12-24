@@ -1,6 +1,6 @@
 // Every module as one: the modules stand where the scored items of a module do, so whatever draws a module draws them all.
 // A person is in several modules under the same name, which is the second half of a learner's id.
-import type { Built, Check, Learner, Mark, Module, Status, Uses } from '@/lib/dto'
+import type { Built, Check, Learner, Mark, Module, Shown, Status } from '@/lib/dto'
 import type { Missing } from '@/lib/enums.generated'
 import { bandsOf, leftToPass, keyOf } from '@/lib/results'
 import type { Words } from '@/lib/words'
@@ -54,7 +54,7 @@ const together = (lists: readonly (readonly Built[])[]): Built[] => {
   return [...all.values()]
 }
 const both = (lists: readonly (readonly string[])[]) => [...new Set(lists.flat())]
-const usesOf = (learners: readonly Learner[]): { uses?: Uses } => {
+const usesOf = (learners: readonly Learner[]): Pick<Learner, 'uses' | 'proofs'> => {
   const found = learners.flatMap(learner => learner.uses ?? [])
   if (!found.length) return {}
   return {
@@ -64,6 +64,7 @@ const usesOf = (learners: readonly Learner[]): { uses?: Uses } => {
       model: both(found.map(one => one.model)),
       language: both(found.map(one => one.language)),
     },
+    proofs: Object.assign({}, ...learners.map(learner => learner.proofs)) as Record<string, Shown>,
   }
 }
 
@@ -134,6 +135,7 @@ export function joined(modules: readonly Module[], missing: Missing, words: Word
     run: first.run,
     learners,
     tools: first.tools ?? [],
+    models: first.models ?? {},
   }
 }
 

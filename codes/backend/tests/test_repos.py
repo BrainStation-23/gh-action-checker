@@ -67,6 +67,10 @@ class RepoTest(unittest.TestCase):
         self.assertIn("Opus 4.8", used["model"])
         self.assertNotIn("Haiku 4.5", used["model"])
         self.assertIn("claude", [tool["key"] for tool in found["tools"]])
+        self.assertEqual(found["models"]["Opus 4.8"]["name"], "Anthropic")
+        self.assertNotIn("Haiku 4.5", found["models"])
+        proofs = found["proofs"]["learner-1"]
+        self.assertEqual({proofs[key]["kind"] for key in ("claude", "Opus 4.8")}, {"signed"})
 
     def test_branches_are_measured_against_the_main_one(self) -> None:
         found = self.look(RepoPart.REFS)

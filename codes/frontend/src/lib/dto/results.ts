@@ -1,5 +1,6 @@
 import type { Tool } from '@/lib/dto/activity'
-import type { FindingLevel, PartShare, Status, Tone, UseKind } from '@/lib/enums.generated'
+import type { Look } from '@/lib/dto/site'
+import type { FindingLevel, ModelSource, PartShare, ProofKind, Status, Tone, UseKind } from '@/lib/enums.generated'
 
 /** One rule of a code scanner that found something, and the first places it did. */
 export interface FoundRule {
@@ -58,9 +59,18 @@ export interface Built {
 }
 /** What a repo is worked on with: the keys of its tools, its models and languages by name. */
 export type Uses = Record<UseKind, string[]>
+/** What shows a tool or a model best, and how often. */
+export interface Shown {
+  kind: ProofKind | ModelSource
+  count: number
+}
 export interface TechAnswer {
   learners: Record<string, Built[]>
   tools: Tool[]
+  /** who makes each model, by the model's name */
+  models: Record<string, Look>
+  /** by learner, then by the key of a tool or the name of a model */
+  proofs: Record<string, Record<string, Shown>>
   uses: Record<string, Uses>
 }
 /** Up to when commits count. `later` is how many were made after it, once their repo has been read. */
@@ -78,6 +88,10 @@ export interface Learner {
   stacks: { stack: string; path: string }[]
   repo: string
   commit: string
+  /** when that commit was made; empty until the repo has been read */
+  made: string
+  /** when this result last changed: a run checks again only what is new */
+  updated: string
   branch: string
   /** the folder the project lives in; empty: the whole repo */
   folder: string
@@ -96,6 +110,7 @@ export interface Learner {
   /** put beside the saved results by lib/tech.ts */
   built?: Built[]
   uses?: Uses
+  proofs?: Record<string, Shown>
 }
 export interface Item {
   key: string
@@ -141,6 +156,7 @@ export interface Module {
   learners: Learner[]
   /** put beside the saved results by lib/tech.ts */
   tools?: Tool[]
+  models?: Record<string, Look>
 }
 /** People handed in for it, and no run has checked it yet. */
 export interface Waiting {

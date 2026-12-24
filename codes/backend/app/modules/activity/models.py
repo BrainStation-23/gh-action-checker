@@ -15,7 +15,6 @@ from app.modules.activity.logs import Log
 from app.modules.activity.tools import Line, signature_of
 
 SAMPLES: Final = 3
-NAMED: Final = "opus|sonnet|haiku|fable|gpt-|gemini"
 
 
 @dataclass(frozen=True, slots=True)
@@ -25,6 +24,8 @@ class Maker:
     icon: str
     label: str
     patterns: tuple[re.Pattern[str], ...]
+    words: tuple[str, ...]
+    """What git searches for before the patterns are matched."""
 
     def models(self, text: str) -> Iterator[str]:
         for pattern in self.patterns:
@@ -32,7 +33,11 @@ class Maker:
                 parts = found.groupdict()
                 version = ".".join(part for part in (parts["major"], parts.get("minor")) if part)
                 family = parts["family"].upper() if len(parts["family"]) == 3 else parts["family"].capitalize()
-                yield self.label.format(family=family, version=version)
+                yield self.label.format(family=family, version=self._written(version))
+
+    def _written(self, version: str) -> str:
+        """One model has one name, whether a file writes "3.1-pro" or "3.1 Pro"."""
+        return version.lower().replace("-", " ").title() if " " in self.label else version.lower()
 
 
 @dataclass(frozen=True, slots=True)
@@ -44,13 +49,17 @@ class ModelRules:
     @classmethod
     def read(cls, data: Json) -> Self:
         makers = tuple(
-            Maker(key, one["name"], one["icon"], one["label"], tuple(re.compile(text, re.IGNORECASE) for text in one["patterns"]))
+            Maker(key, one["name"], one["icon"], one["label"], tuple(re.compile(text, re.IGNORECASE) for text in one["patterns"]), tuple(one["words"]))
             for key, one in data["makers"].items()
         )
         return cls(makers, re.compile(data["setup"]), re.compile(data["templates"]))
 
     def catalogue(self) -> dict[str, Json]:
         return {maker.key: {"name": maker.name, "icon": maker.icon} for maker in self.makers}
+
+    @property
+    def words(self) -> list[str]:
+        return [word for maker in self.makers for word in maker.words]
 
     def named(self, text: str) -> set[tuple[str, str]]:
         return {(maker.key, model) for maker in self.makers for model in maker.models(text)}

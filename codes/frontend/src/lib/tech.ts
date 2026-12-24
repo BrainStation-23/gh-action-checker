@@ -17,9 +17,10 @@ export const withBuilt = ({ modules }: Results, tech: TechAnswer | null): Module
   modules.map(module => ({
     ...module,
     tools: tech?.tools ?? [],
+    models: tech?.models ?? {},
     learners: module.learners.map(learner => {
-      const uses = tech?.uses[learner.id]
-      return { ...learner, built: tech?.learners[learner.id] ?? [], ...(uses && { uses }) }
+      const [uses, proofs] = [tech?.uses[learner.id], tech?.proofs[learner.id]]
+      return { ...learner, built: tech?.learners[learner.id] ?? [], ...(uses && { uses }), ...(proofs && { proofs }) }
     }),
   }))
 

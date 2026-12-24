@@ -151,6 +151,10 @@ class GitCopy:
             return ""
         return self.run("rev-list", "-1", "--first-parent", f"--before={until}", commit).strip() if until else commit
 
+    def made(self, commit: str) -> str:
+        """When a commit was put there, by the clock the lock date is held against. Empty: the copy has no such commit."""
+        return self.run("show", "--no-patch", "--format=%cI", commit).strip() if self.has(commit) else ""
+
     def tags(self, until: str = "") -> int:
         made = self.run("for-each-ref", "--format=%(creatordate:unix)", "refs/tags").splitlines()
         if not until:

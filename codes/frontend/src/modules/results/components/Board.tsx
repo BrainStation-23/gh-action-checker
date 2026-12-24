@@ -21,6 +21,7 @@ import { PAGE_ICON } from '@/lib/enums'
 import { dressed, go, Link, queryNow, withQuery } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
+import { AiMarks } from '@/components/ui/ai-marks'
 import { Avatar, AvatarStack } from '@/components/ui/avatar'
 import { Band } from '@/components/ui/band'
 import { WorkTags } from '@/components/ui/work-tags'
@@ -31,13 +32,14 @@ import { Logos } from '@/components/ui/logos'
 import { RepoLink } from '@/components/ui/repo-link'
 import { Rolling } from '@/components/ui/rolling'
 import { Segments } from '@/components/ui/segments'
+import { LastCheck } from '@/modules/results/components/LastCheck'
 import { cardOf } from '@/modules/results/lib/card'
 import { type View } from '@/modules/results/lib/state'
 import { pageOf, Tools } from '@/modules/results/components/BoardTools'
 
 const PAGES = ['10', '25', '50', 'all'] as const
 /** one line of them */
-const LOGOS = 7
+const LOGOS = 4
 /** So few columns of marks share the room they have. */
 const FEW = 4
 
@@ -158,8 +160,12 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
         </div>
       </td>
       <Standing module={module} learner={learner} />
+      <td className="checked">
+        <LastCheck learner={learner} href={`${pageOf(learner)}?tab=commits&commit=${learner.commit}`} />
+      </td>
       <td className="tech">
         <Logos learner={learner} most={LOGOS} />
+        <AiMarks module={module} learner={learner} />
       </td>
       {module.scoring.items.map(item => (
         <td key={item.key} className="chk">
@@ -264,6 +270,10 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                   <Icon name="passed" />
                   {translate('result')}
                 </th>
+                <th scope="col" className="checked">
+                  <Icon name="commit" />
+                  {translate('check.last')}
+                </th>
                 <th scope="col" className="tech">
                   <Icon name="cube" />
                   {translate('tech.title')}
@@ -297,7 +307,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
               {rows.map((learner, index) => (
                 <Fragment key={learner.id}>
                   {view.group && levelsOf(module).length > 0 && learner.level !== rows[index - 1]?.level && (
-                    <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 5} />
+                    <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 6} />
                   )}
                   <ViewTransition update="row" default="none">
                     <Row

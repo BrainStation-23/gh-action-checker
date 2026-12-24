@@ -23,7 +23,7 @@ from app.support.parts import BROKEN
 from app.support.rounds import Rounds
 
 log = Journal("activity")
-HELD: Final = frozenset({"written_commits", "tech", "growth", "grown"})
+HELD: Final = frozenset({"written_commits", "tech", "growth", "grown", "made"})
 """Kept for other answers, left out of the activity page's own."""
 LISTED_COMMITS, LEAST_COMMITS = 3000, 10
 """The newest commits all repos share in the answer for the pages about everyone, and how many each has at least."""
@@ -40,12 +40,27 @@ AT_ONCE: Final = 3
 """How many readers may have git look something up at the same time."""
 
 
+def _used_models(found: Json) -> list[Json]:
+    """Each model once, by its surest find. One that is only mentioned was not used."""
+    models: dict[str, Json] = {}
+    for one in found.get("models", []):
+        if one["source"] != ModelSource.MENTION:
+            models.setdefault(one["model"], one)
+    return list(models.values())
+
+
+def _proofs(found: Json) -> Json:
+    """What shows each tool and each model best, and how often."""
+    tools = {tool["key"]: {"kind": tool["proofs"][0]["kind"], "count": tool["proofs"][0]["count"]} for tool in found.get("tools", [])}
+    return {**tools, **{one["model"]: {"kind": one["source"], "count": one["count"]} for one in _used_models(found)}}
+
+
 def _uses(found: Json, kinds: dict[str, str]) -> dict[str, list[str]]:
     tools = [tool["key"] for tool in found.get("tools", []) if tool["strength"] != Strength.HINT]
     return {
         UseKind.ASSISTANT: [key for key in tools if kinds[key] == ToolKind.ASSISTANT],
         UseKind.METHOD: [key for key in tools if kinds[key] == ToolKind.METHOD],
-        UseKind.MODEL: list(dict.fromkeys(one["model"] for one in found.get("models", []) if one["source"] != ModelSource.MENTION)),
+        UseKind.MODEL: [one["model"] for one in _used_models(found)],
         UseKind.LANGUAGE: [one["name"] for one in found.get("languages", []) if one["code"]],
     }
 
@@ -176,15 +191,21 @@ class Activity:
         with self._lock:
             return {ref.learner: self._found.get(ref.learner, {}).get("tech", []) for ref in self._repos}
 
+    def made(self) -> dict[str, str]:
+        with self._lock:
+            return {ref.learner: self._found.get(ref.learner, {}).get("made", "") for ref in self._repos}
+
     def uses(self) -> Json:
         """What each repo is worked on with: the pages filter by it."""
         about = self._about()
-        kinds = {tool["key"]: tool["kind"] for tool in about["tools"]}
+        kinds, makers = {tool["key"]: tool["kind"] for tool in about["tools"]}, about.get("makers", {})
         with self._lock:
             found = {ref.learner: self._found.get(ref.learner, {}) for ref in self._repos}
         return {
             "learners": {ref.learner: found[ref.learner].get("tech", []) for ref in self._repos},
             "tools": about["tools"],
+            "models": {one["model"]: makers[one["maker"]] for repo in found.values() for one in _used_models(repo)},
+            "proofs": {learner: _proofs(one) for learner, one in found.items()},
             "uses": {learner: _uses(one, kinds) for learner, one in found.items()},
         }
 

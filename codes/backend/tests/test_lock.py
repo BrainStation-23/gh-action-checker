@@ -450,6 +450,12 @@ class SiteTest(LockTest):
         found = self.counts(until)
         self.assertEqual((found["commits"], found["later"], found["growth"]["until"]), (0, 1, until))
 
+    def test_the_checked_commit_tells_when_it_was_put_there(self) -> None:
+        checked = self.repo.commit("2026-03-09T09:00:00+06:00")
+        self.repo.commit("2026-03-10T09:00:00+06:00", "app.py")
+        self.assertEqual(self.counts("", checked)["made"], "2026-03-09T09:00:00+06:00")
+        self.assertEqual(self.counts("", "0" * 40)["made"], "")
+
     def test_the_answers_carry_the_lock(self) -> None:
         self.write(f"lock: {DAY}", "    lock: 2999-01-01")
         locks = Locks().again()

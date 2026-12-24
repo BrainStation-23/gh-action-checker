@@ -139,7 +139,7 @@ class ActivityTest(unittest.TestCase):
         self.assertEqual((data["commits"], data["merges"], data["written"]), (3, 1, 2))
 
     def test_a_repo_without_commits(self) -> None:
-        self.assertEqual(self.read(), {"commits": 0})
+        self.assertEqual(self.read(), {"commits": 0, "made": ""})
 
     def test_service_serves_what_is_on_disk_and_survives_a_bad_name(self) -> None:
         self.repo.commit("feat: a", {"a.py": "a\n"}, "2026-03-02T09:30:00+06:00")

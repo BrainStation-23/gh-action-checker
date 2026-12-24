@@ -126,7 +126,7 @@ function Everything() {
   const set = (changes: Record<string, string | null>) => {
     go(withQuery('/runs', queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }
-  const fields = useRunFields({ items, modules, tools: tech?.tools ?? [], wanted, filters: FILTERS })
+  const fields = useRunFields({ items, modules, tools: tech?.tools ?? [], models: tech?.models ?? {}, wanted, filters: FILTERS })
   usePageParts('runs', list.length ? PARTS : NO_PARTS)
   return (
     <main className="wrap runs" id="page">

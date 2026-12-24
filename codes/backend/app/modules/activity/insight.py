@@ -13,7 +13,7 @@ from app.modules.activity.code import CodeRules
 from app.modules.activity.git import GitCopy
 from app.modules.activity.history import CELL, Commit
 from app.modules.activity.logs import LogRules, read_logs
-from app.modules.activity.models import NAMED, ModelRules, find_models
+from app.modules.activity.models import ModelRules, find_models
 from app.modules.activity.stages import BOX_WORDS, StageRules, count_boxes, read_stages
 from app.modules.activity.tokens import add_up
 from app.modules.activity.tools import Evidence, Line, ToolRules, detect, gather, ignored_tools
@@ -77,7 +77,7 @@ class AiReader:
         logs = _texts(copy, place.commit, self.logs.files, here, blobs)
         lines = self._lines(copy, place.commit, here, logs)
         log = read_logs(logs, self.logs)
-        evidence = gather(copy, commits, {sha: paths[sha] for sha in few.values()}, self.tools)
+        evidence = gather(copy, commits, {sha: paths[sha] for sha in (place.commit, *few.values())}, self.tools)
         documents = [line for line in lines if DOCUMENT.search(line[0])]
         tools, signed = detect(replace(evidence, moves=log.moves, written=documents), self.tools)
         models = find_models(commits, lines, log, self.models)
@@ -114,7 +114,7 @@ class AiReader:
 
     def _lines(self, copy: GitCopy, commit: str, paths: Sequence[str], logs: Mapping[str, str]) -> list[Line]:
         """Every line that may say something. The logs are in memory already, and git takes longest over them."""
-        words = "|".join((NAMED, BOX_WORDS, *self.tools.words, *self.ways.words))
+        words = "|".join((*self.models.words, BOX_WORDS, *self.tools.words, *self.ways.words))
         found = re.compile(words, re.IGNORECASE)
         but = [f":(exclude,glob)**/{name}{end}" for name in self.skip for end in ("", "/**")]
         but += [f":(exclude,literal){path}" for path in paths if self.logs.files.search(path)]

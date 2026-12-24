@@ -95,7 +95,7 @@ function Shown() {
   const words = useWords()
   const { translate, lang } = words
   const { query } = useRoute()
-  const [{ modules }, growth, { tools }] = [use(ask('results', lang)), use(ask('growth', lang)), use(ask('tech', lang))]
+  const [{ modules }, growth, { tools, models }] = [use(ask('results', lang)), use(ask('growth', lang)), use(ask('tech', lang))]
   const [module, onModule] = useModule(modules, { without: OF_MODULE, glide: true })
   const learner = module && learnerOf(module, query, growth)
   usePageParts('growth', learner ? PARTS : NO_PARTS)
@@ -146,7 +146,7 @@ function Shown() {
       <Safe id="everyone" icon="people" title={translate('grow.everyone')} wide>
         <Everyone
           learners={module.learners.filter(one => isAsked(one, asked))}
-          fields={workFields(words, NARROWS, { modules: [module], learners: module.learners, tools }, asked)}
+          fields={workFields(words, NARROWS, { modules: [module], learners: module.learners, tools, models }, asked)}
           of={module.learners.length}
           onSet={set}
           growth={growth}

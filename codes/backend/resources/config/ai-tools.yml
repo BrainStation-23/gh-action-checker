@@ -1,5 +1,5 @@
 # AI tools and methods the activity page looks for. A new tool is one entry here.
-#   icon:   a name in codes/frontend/src/sprite.svg
+#   icon:   a name in codes/frontend/src/sprite.svg or the path of a logo in codes/frontend/public
 #   signed: matched against commit authors, co-authors and "Generated with" lines
 #   files:  matched against the paths kept in the repo
 #   setup:  the tool's name in the setup file of a method (see `setups`)
@@ -18,16 +18,23 @@ setups:
 
 # A model name alone proves no tool: other tools sign with the model they ran.
 tools:
-  claude:   { name: Claude Code, icon: tool-claude, kind: assistant, signed: '\bclaude\b|anthropic\.com', files: '(^|/)(CLAUDE\.md$|\.claude/)', setup: [claude-code], log: '^(Edit|MultiEdit|Write|Bash|Task|Agent)$', named: '\bclaude\b', ignore: '\.claude\b|CLAUDE' }
+  claude:   { name: Claude Code, icon: /logos/claude-code.svg, kind: assistant, signed: '\bclaude\b|anthropic\.com', files: '(^|/)(CLAUDE\.md$|\.claude/)', setup: [claude-code], log: '^(Edit|MultiEdit|Write|Bash|Task|Agent)$', named: '\bclaude\b', ignore: '\.claude\b|CLAUDE' }
   puku:     { name: Puku, icon: spark, kind: assistant, signed: '\bpuku\b', named: '\bpuku\b' }
-  codex:    { name: Codex, icon: tool-codex, kind: assistant, signed: '\bcodex\b|openai\.com', files: '(^|/)\.codex/', setup: [codex], log: '^apply_patch$', named: '\bcodex\b', ignore: '\.codex\b' }
-  copilot:  { name: GitHub Copilot, icon: tool-copilot, kind: assistant, signed: '\bcopilot\b', files: '(^|/)\.github/(copilot-instructions\.md$|prompts/|chatmodes/)', setup: [github-copilot], named: '\bcopilot\b', ignore: 'copilot' }
+  codex:    { name: Codex, icon: /logos/codex.svg, kind: assistant, signed: '\bcodex\b|openai\.com', files: '(^|/)\.codex/', setup: [codex], log: '^apply_patch$', named: '\bcodex\b', ignore: '\.codex\b' }
+  copilot:  { name: GitHub Copilot, icon: /logos/copilot.svg, kind: assistant, signed: '\bcopilot\b', files: '(^|/)\.github/(copilot-instructions\.md$|prompts/|chatmodes/)', setup: [github-copilot], named: '\bcopilot\b', ignore: 'copilot' }
   cursor:   { name: Cursor, icon: tool-cursor, kind: assistant, signed: '\bcursor(agent)?\b', files: '(^|/)(\.cursor/|\.cursorrules$)', setup: [cursor], named: '\bcursor (ai|ide|agent|editor|rules)\b', ignore: '\.cursor\b' }
-  gemini:   { name: Gemini CLI, icon: tool-gemini, kind: assistant, signed: '\bgemini\b', files: '(^|/)(GEMINI\.md$|\.gemini/)', setup: [gemini, gemini-cli], log: '^(write_file|run_shell_command)$', named: '\bgemini\b', ignore: '\.gemini\b' }
+  gemini:   { name: Gemini CLI, icon: /logos/gemini-cli.svg, kind: assistant, signed: '\bgemini\b', files: '(^|/)(GEMINI\.md$|\.gemini/)', setup: [gemini, gemini-cli], log: '^(write_file|run_shell_command)$', named: '\bgemini\b', ignore: '\.gemini\b' }
   windsurf: { name: Windsurf, icon: tool-windsurf, kind: assistant, signed: '\bwindsurf\b', files: '(^|/)(\.windsurf/|\.windsurfrules$)', setup: [windsurf], named: '\bwindsurf\b', ignore: '\.windsurf\b' }
-  kiro:     { name: Kiro, icon: chip, kind: assistant, signed: '\bkiro\b', files: '(^|/)\.kiro/', setup: [kiro], named: '\bkiro\b', ignore: '\.kiro\b' }
-  antigravity: { name: Google Antigravity, icon: spark, kind: assistant, signed: '\bantigravity\b', files: '(^|/)(\.antigravity/|reviews/agy/)', setup: [antigravity], named: '\bantigravity\b', ignore: '\.antigravity\b' }
+  kiro:     { name: Kiro, icon: /logos/kiro.svg, kind: assistant, signed: '\bkiro\b', files: '(^|/)\.kiro/', setup: [kiro], named: '\bkiro\b', ignore: '\.kiro\b' }
+  antigravity: { name: Google Antigravity, icon: /logos/antigravity.svg, kind: assistant, signed: '\bantigravity\b', files: '(^|/)(\.antigravity/|reviews/agy/)', setup: [antigravity], named: '\bantigravity\b', ignore: '\.antigravity\b' }
   aider:    { name: Aider, icon: code, kind: assistant, signed: '\baider\b', files: '(^|/)\.aider', named: '\baider\b', ignore: '\.aider' }
+  # Names that people have too are never looked for in signatures: only in the folder the tool makes.
+  cline:    { name: Cline, icon: /logos/mono/cline.svg, kind: assistant, files: '(^|/)\.clinerules(/|$)', setup: [cline], ignore: '\.clinerules\b' }
+  roo:      { name: Roo Code, icon: /logos/mono/roo.svg, kind: assistant, files: '(^|/)(\.roo/|\.roomodes$|\.roorules$)', setup: [roo], ignore: '\.roo\b' }
+  opencode: { name: OpenCode, icon: /logos/mono/opencode.svg, kind: assistant, signed: '\bopencode\b', files: '(^|/)(\.opencode/|opencode\.jsonc?$)', setup: [opencode], ignore: '\.opencode\b' }
+  junie:    { name: Junie, icon: /logos/junie.svg, kind: assistant, files: '(^|/)\.junie/', setup: [junie], ignore: '\.junie\b' }
+  trae:     { name: Trae, icon: /logos/trae.svg, kind: assistant, files: '(^|/)\.trae/', setup: [trae], ignore: '\.trae\b' }
+  qwen:     { name: Qwen Code, icon: /logos/qwen.svg, kind: assistant, files: '(^|/)(\.qwen/|QWEN\.md$)', setup: [qwen], ignore: '\.qwen\b' }
   agents:   { name: AGENTS.md, icon: md, kind: method, files: '(^|/)(AGENTS\.md$|\.agents/)' }
   aidlc:    { name: AI-DLC, icon: it-aidlc, kind: method, files: '(^|/)(\.aidlc/|aidlc-docs/|aidlc/spaces/)' }
   bmad:     { name: BMAD, icon: it-bmad, kind: method, files: '(^|/)_bmad(-output)?/', credit: '^\W*bmad agent\b[^:]*:\W*\w' }

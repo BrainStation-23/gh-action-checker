@@ -1,7 +1,7 @@
 // What a list of runs can be narrowed by. Each choice says how many runs it would leave with the other filters as they are.
 import { DateRange } from '@/components/ui/date-range'
 import type { Option } from '@/components/ui/option'
-import type { Module, Tool } from '@/lib/dto'
+import type { Look, Module, Tool } from '@/lib/dto'
 import { offered, type ChoiceField } from '@/lib/filters'
 import { groupBy } from '@/lib/group'
 import { nameParts, projectName } from '@/lib/results'
@@ -25,6 +25,7 @@ interface RunFiltersProps {
   items: readonly RunItem[]
   modules: readonly Module[]
   tools: readonly Tool[]
+  models: Readonly<Record<string, Look>>
   wanted: Wanted
   filters: readonly Filter[]
   /** where the filters are, for the names of their buttons */
@@ -50,10 +51,10 @@ function choicesOf(
   words: Words,
   filter: Filter,
   pool: readonly RunItem[],
-  props: Pick<RunFiltersProps, 'modules' | 'tools'>,
+  props: Pick<RunFiltersProps, 'modules' | 'tools' | 'models'>,
   eventName: (event: string) => string,
 ): Option[] {
-  const { modules, tools } = props
+  const { modules, tools, models } = props
   const own: Option = { value: CHECKER, label: words.translate('run.own'), icon: words.site.host.runsIcon }
   switch (filter) {
     case 'module':
@@ -74,7 +75,7 @@ function choicesOf(
     case 'project':
     case 'stack':
     case 'uses':
-      return workChoices(words, filter, { modules, learners: modules.flatMap(module => module.learners), tools })
+      return workChoices(words, filter, { modules, learners: modules.flatMap(module => module.learners), tools, models })
     default:
       /* on the page of one repo there is nobody to tell apart */
       if (filter === 'branch' && modules.length) return branchesOf(words, pool, modules)

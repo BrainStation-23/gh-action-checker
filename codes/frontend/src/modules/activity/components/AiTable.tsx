@@ -3,6 +3,7 @@ import { Panel } from '@/components/charts/panel'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { WorkTags } from '@/components/ui/work-tags'
+import { groupBy } from '@/lib/group'
 import { measured } from '@/lib/measured'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
@@ -58,7 +59,12 @@ function Line({ activity, row: { learner, repo }, most }: { activity: Activity; 
   const [road] = repo.stages
   const rules = rulesOf(learner, site.instructions)
   const signed = repo.commits ? repo.signed / repo.commits : 0
-  const models = repo.models.filter(model => model.source !== 'mention').map(model => model.model)
+  const models = [
+    ...groupBy(
+      repo.models.filter(model => model.source !== 'mention'),
+      model => model.model,
+    ),
+  ]
   return (
     <tr data-row={learner.id}>
       <th scope="row">
@@ -86,7 +92,15 @@ function Line({ activity, row: { learner, repo }, most }: { activity: Activity; 
         </span>
       </td>
       <td>
-        {models.length ? [...new Set(models)].map(model => <p key={model}>{model}</p>) : <None>{translate('ai.models.unnamed')}</None>}
+        <span className="cell-tools">
+          {models.map(([model, [found]]) => (
+            <span key={model}>
+              <Icon name={(found && activity.makers[found.maker]?.icon) ?? 'chip'} className="tool" />
+              {model}
+            </span>
+          ))}
+        </span>
+        {!models.length && <None>{translate('ai.models.unnamed')}</None>}
       </td>
       <td>{surest ? <StrengthMark strength={surest} /> : <None>{translate('act.none')}</None>}</td>
       <td>

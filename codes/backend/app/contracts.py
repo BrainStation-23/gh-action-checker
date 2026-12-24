@@ -285,6 +285,10 @@ class ActivitySource(RepoReport, Protocol):
         """What each repo is built with and the files that show it, by learner."""
         ...
 
+    def made(self) -> dict[str, str]:
+        """When the commit that was checked was made, by learner. Empty where the repo has not been read."""
+        ...
+
     def growth(self) -> Json:
         """How each repo grew, small enough for a page of all of them."""
         ...

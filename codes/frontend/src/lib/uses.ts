@@ -3,10 +3,10 @@
 import { branchKey, branchParts } from '@/lib/branch'
 import { offered, sided, type ChoiceField } from '@/lib/filters'
 import { groupBy } from '@/lib/group'
-import type { Learner, Module, Tool } from '@/lib/dto'
+import type { Learner, Look, Module, Tool } from '@/lib/dto'
 import { USE_KIND, type UseKind } from '@/lib/enums.generated'
 import { moduleKeyOf, nameParts, projectName, shortName } from '@/lib/results'
-import { modelIcon, projectIcon } from '@/lib/signs'
+import { projectIcon } from '@/lib/signs'
 import { builtKeys, languageLook, techGroups } from '@/lib/tech'
 import type { Words } from '@/lib/words'
 import type { Option } from '@/components/ui/option'
@@ -26,7 +26,7 @@ export type Asked = Readonly<Record<WorkKind, readonly string[]>>
 /** Takes every one of these filters out of the address. */
 export const ANY_WORK: Readonly<Record<WorkKind, null>> = { who: null, project: null, branch: null, stack: null, uses: null }
 
-const USE_ICON: Readonly<Record<Exclude<UseKind, 'model'>, string>> = { assistant: 'spark', method: 'it-aidlc', language: 'code' }
+const USE_ICON: Readonly<Record<UseKind, string>> = { assistant: 'spark', method: 'it-aidlc', model: 'chip', language: 'code' }
 
 /** Each thing a repo uses as `kind:name`, so one filter can ask for several kinds. */
 const usesOf = ({ uses }: Learner): string[] => (uses ? USE_KIND.flatMap(kind => uses[kind].map(name => `${kind}:${name}`)) : [])
@@ -59,6 +59,7 @@ interface Pool {
   modules: readonly Module[]
   learners: readonly Learner[]
   tools: readonly Tool[]
+  models: Readonly<Record<string, Look>>
 }
 /** Each value with how many have it, the most used first. */
 const ranked = (values: readonly string[]) => [...groupBy(values, value => value)].toSorted(([, one], [, two]) => two.length - one.length)
@@ -70,7 +71,7 @@ const facesOf = (learners: readonly Learner[]) =>
 /** Who has a value, for an option that is not a person itself. */
 export const peopleOf = (learners: readonly Learner[]): Pick<Option, 'people'> => (learners.length ? { people: facesOf(learners) } : {})
 /** A branch says little by its name: everybody can have a `main`. So it comes with whose it is, and in which module. */
-export function branchOption(name: string, whose: readonly Learner[], { modules, learners }: Omit<Pool, 'tools'>): Option {
+export function branchOption(name: string, whose: readonly Learner[], { modules, learners }: Pick<Pool, 'modules' | 'learners'>): Option {
   const people = facesOf(whose)
   const [only] = people
   const [, own] = branchParts(name)
@@ -116,7 +117,7 @@ const OPTIONS: Readonly<Record<WorkKind, (words: Words, pool: Pool) => Option[]>
     techGroups(site, [...new Set(learners.flatMap(builtKeys))]).flatMap(({ kind, list }) =>
       list.map(({ key, name, icon }) => ({ value: key, label: name, icon, group: translate(`tech.${kind}`) })),
     ),
-  uses({ site, translate }, { learners, tools }) {
+  uses({ site, translate }, { learners, tools, models }) {
     const all = ranked(learners.flatMap(usesOf))
     return USE_KIND.flatMap(kind =>
       all
@@ -124,7 +125,7 @@ const OPTIONS: Readonly<Record<WorkKind, (words: Words, pool: Pool) => Option[]>
         .map(([value]) => {
           const name = value.slice(kind.length + 1)
           const look = kind === 'language' ? languageLook(site, name) : tools.find(one => one.key === name)
-          const icon = look?.icon ?? (kind === 'model' ? modelIcon(name) : USE_ICON[kind])
+          const icon = look?.icon ?? models[name]?.icon ?? USE_ICON[kind]
           return { value, label: look?.name ?? name, icon, group: translate(`uses.${kind}`) }
         }),
     )

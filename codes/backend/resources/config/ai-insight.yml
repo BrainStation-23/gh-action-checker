@@ -2,25 +2,77 @@
 # things the repo does not have. Git holds no bill and no chat, so every number here is a count or a labelled guess.
 
 # Who makes a model, and how its name is written in files. `label` is what the pages show.
-# {family}, {version} come from the pattern's groups; `sep` joins the numbers of a version.
+# {family}, {version} come from the pattern's groups. `words` is what git searches for before a pattern is matched.
+# A name counts only with its version: a word alone may be anything.
 makers:
   anthropic:
     name: Anthropic
-    icon: tool-claude
+    icon: /logos/claude.svg
     label: '{family} {version}'
+    words: [opus, sonnet, haiku, fable]
     patterns:
       - '\b(?:claude[- ])?(?P<family>opus|sonnet|haiku|fable)[- ](?P<major>\d)(?:[-.](?P<minor>\d))?(?![\d])'
       - '\bclaude-(?P<major>3)(?:-(?P<minor>\d))?-(?P<family>opus|sonnet|haiku)\b'
   openai:
     name: OpenAI
-    icon: tool-codex
+    icon: /logos/mono/openai.svg
     label: '{family}-{version}'
+    words: ['gpt-']
     patterns: ['\b(?P<family>gpt)-(?P<major>\d+(?:\.\d+)?(?:o|-codex|-mini|-turbo)?)\b']
   google:
     name: Google
     icon: tool-gemini
     label: '{family} {version}'
+    words: [gemini]
     patterns: ['\b(?P<family>gemini)[- ](?P<major>\d(?:\.\d)?(?:[- ](?:pro|flash|ultra))?)\b']
+  deepseek:
+    name: DeepSeek
+    icon: /logos/deepseek.svg
+    label: 'DeepSeek V{version}'
+    words: [deepseek]
+    patterns: ['\b(?P<family>deepseek)[- ]v(?P<major>\d(?:\.\d)?)\b']
+  alibaba:
+    name: Alibaba
+    icon: /logos/qwen.svg
+    label: 'Qwen {version}'
+    words: [qwen]
+    patterns: ['\b(?P<family>qwen)[- ]?(?P<major>\d(?:\.\d)?)\b']
+  moonshot:
+    name: Moonshot AI
+    icon: /logos/kimi.svg
+    label: 'Kimi K{version}'
+    words: [kimi]
+    patterns: ['\b(?P<family>kimi)[- ]k(?P<major>\d(?:\.\d)?)\b']
+  minimax:
+    name: MiniMax
+    icon: /logos/minimax.svg
+    label: 'MiniMax M{version}'
+    words: [minimax]
+    patterns: ['\b(?P<family>minimax)[- ]m(?P<major>\d(?:\.\d)?)\b']
+  mistral:
+    name: Mistral AI
+    icon: /logos/mistral.svg
+    label: '{family} {version}'
+    words: [mistral, devstral]
+    patterns: ['\b(?P<family>mistral|devstral)[- ](?P<major>(?:(?:large|medium|small)[- ])?\d(?:\.\d)?)\b']
+  meta:
+    name: Meta
+    icon: /logos/meta.svg
+    label: '{family} {version}'
+    words: [llama]
+    patterns: ['\b(?P<family>llama)[- ]?(?P<major>\d(?:\.\d)?)\b']
+  xai:
+    name: xAI
+    icon: /logos/mono/grok.svg
+    label: '{family} {version}'
+    words: [grok]
+    patterns: ['\b(?P<family>grok)[- ](?P<major>\d(?:\.\d)?)\b']
+  zai:
+    name: Z.ai
+    icon: /logos/mono/zai.svg
+    label: '{family}-{version}'
+    words: ['glm-']
+    patterns: ['\b(?P<family>glm)-(?P<major>\d(?:\.\d)?)\b']
 
 # Files where a tool is told which model to run. A name found anywhere else is only a mention.
 setup: '(^|/)(\.claude/(settings[\w.]*\.json|agents/|commands/)|\.codex/config\.toml|\.cursor/|\.gemini/settings\.json|opencode\.json|\.aider\.conf\.yml|\.github/(agents|chatmodes|prompts)/)'

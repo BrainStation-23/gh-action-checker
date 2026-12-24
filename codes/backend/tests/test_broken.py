@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import tempfile
 import unittest
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Final
 from unittest import mock
@@ -196,6 +198,16 @@ class ResultsTest(Site):
         self.assertEqual((row["repo"], row["percent"], row["needs"], row["checks"], row["passed"]), ("", 0, ["60% of the marks"], {}, False))
         self.assertEqual(row["marks"], [{"key": "test", "status": "missing", "share": 0, "earned": 0, "marks": 0, "detail": ""}])
         self.assertEqual(self.faults(source), {})
+
+    def test_a_result_no_run_checked_again_keeps_its_own_date(self) -> None:
+        counted = "2026-03-10T09:00:00Z"
+        self.write("modules/hr/site.json", json.dumps({"updated": counted, "learners": [learner("learner-1"), learner("learner-2"), learner("learner-3")]}))
+        for name, day in (("learner-1", "2026-03-08"), ("learner-2", "2026-03-12")):
+            moment = datetime.fromisoformat(f"{day}T09:00:00Z").timestamp()
+            os.utime(self.write(f"modules/hr/results/{name}.json", "{}"), (moment, moment))
+        rows = next(module for module in self.read(self.source(), PageName.RESULTS)["modules"] if module["key"] == "hr")["learners"]
+        found = {row["id"]: row["updated"] for row in rows}
+        self.assertEqual(found, {"learner-1": "2026-03-08T09:00:00+00:00", "learner-2": "2026-03-10T09:00:00+00:00", "learner-3": counted})
 
     def test_a_wrong_part_of_a_modules_settings_costs_only_that_part(self) -> None:
         for part in ("projects: [one]\n", "scoring:\n  items: 7\n", "env: yes\n"):

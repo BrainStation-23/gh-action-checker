@@ -286,7 +286,7 @@ mark {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: clamp(286px, 23.4vw, 344px);
+  width: clamp(286px, 21.4vw, 308px);
   padding-right: 10px;
 }
 .who .ava {
@@ -339,6 +339,44 @@ mark {
 }
 .who a + small {
   margin-left: 8px;
+}
+/* the commit and its day, and under them when the marks last changed */
+.board .checked {
+  width: 1%;
+  padding-right: 10px;
+}
+.last-check {
+  display: grid;
+  gap: 6px;
+  width: max-content;
+  font-variant-numeric: tabular-nums;
+}
+.last-check > *,
+.last-check a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.last-check a {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: calc(var(--text-2) * 0.96);
+  text-decoration: none;
+}
+.last-check a b {
+  font-weight: var(--weight-label);
+}
+.last-check .i {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3);
+}
+@media (hover: hover) {
+  .last-check a:hover,
+  .last-check a:hover .i {
+    color: var(--accent);
+  }
 }
 .board .tech {
   padding-right: 8px;
@@ -409,8 +447,8 @@ mark {
 }
 /* one answer: the marks and whether they are enough, how far that is, and what it is called */
 .board .score {
-  width: 166px;
-  min-width: 166px;
+  width: 156px;
+  min-width: 156px;
   padding-right: 10px;
 }
 .score-line {
@@ -1359,6 +1397,18 @@ mark {
   .who .git-ref {
     max-width: 100%;
   }
+  .board .checked {
+    order: 4;
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 0;
+  }
+  .last-check {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    width: auto;
+  }
   .board .tech {
     order: 4;
     grid-column: 1 / -1;
@@ -1375,10 +1425,10 @@ mark {
     width: auto;
     margin-top: -10px;
   }
-  .board .chk:nth-child(odd) {
+  .board .chk:nth-child(even) {
     padding-right: 12px;
   }
-  .board .chk:nth-child(even) {
+  .board .chk:nth-child(odd) {
     padding-left: 12px;
   }
   .tile {

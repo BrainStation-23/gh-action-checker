@@ -72,14 +72,6 @@ const SECTIONS: Named = [
 ]
 export const sectionIcon = (name: string): string => byName(SECTIONS, name) ?? 'paper'
 
-/** Who made a model, by the families `makers` in ai-insight.yml knows. */
-const MODELS: Named = [
-  [/opus|sonnet|haiku|fable|claude/i, 'tool-claude'],
-  [/gpt|codex/i, 'tool-codex'],
-  [/gemini/i, 'tool-gemini'],
-]
-export const modelIcon = (name: string): string => byName(MODELS, name) ?? 'chip'
-
 /** The same as `events` in site.yml, which only the reports are sent. Any other event is a pulse: `play` already says that
  *  somebody started the run by hand. */
 const EVENTS: Readonly<Record<string, string>> = {

@@ -128,16 +128,16 @@ def _setup_names(text: str, keys: Sequence[str]) -> Iterator[str]:
 
 
 def gather(copy: GitCopy, commits: Sequence[Commit], heads: Mapping[str, Sequence[str]], rules: ToolRules) -> Evidence:
-    """`heads` has the paths of every branch by its commit."""
+    """`heads` has the paths of every branch by its commit. A line is told as the first of them has it."""
     setups: dict[str, str] = {}
-    ignored: set[Line] = set()
+    ignored: dict[Line, None] = {}
     for head, paths in heads.items():
         for path in filter(IGNORE_FILES.search, paths):
-            ignored.update((path, index, line) for index, line in enumerate(copy.text(head, path).splitlines(), 1))
+            ignored.update(((path, index, line), None) for index, line in enumerate(copy.text(head, path).splitlines(), 1))
         for setup in rules.setups:
             for path in filter(setup.files.search, paths):
                 setups.update(dict.fromkeys(_setup_names(copy.text(head, path), setup.keys), path))
-    return Evidence(commits, frozenset(path for paths in heads.values() for path in paths), setups, sorted(ignored))
+    return Evidence(commits, frozenset(path for paths in heads.values() for path in paths), setups, tuple(ignored))
 
 
 def signature_of(commit: Commit) -> str:

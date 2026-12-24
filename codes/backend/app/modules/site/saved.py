@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Final
 
@@ -149,6 +150,16 @@ def _judged(row: Json, rules: Json) -> Json:
     return {**row, "passed": now.passed, "needs": now.needs, "should": now.should, "band": now.band}
 
 
+def _updated(folder: Path, learner: str, counted: str) -> str:
+    """When this learner's result last changed. A run writes only the results it checked again, so an older file kept its
+    result in the newest run. In a fresh copy every file is new, and the time the marks were counted is the nearest known."""
+    try:
+        written = datetime.fromtimestamp((folder / "results" / f"{learner}.json").stat().st_mtime, UTC)
+        return min(written, datetime.fromisoformat(counted)).isoformat(timespec="seconds")
+    except (OSError, TypeError, ValueError):
+        return counted
+
+
 def _marked(scoring: Json) -> Json:
     """Without the lines and bands that lack what every page needs of them."""
 
@@ -207,7 +218,8 @@ class Saved:
         }
         found = {**whole(data, usual), "active": module.active}
         rows = READER.each(path, data["learners"], _row, lambda entry: known.get(_id(entry)))
-        return {**found, "scoring": _marked(whole(usual["scoring"], MARKING)), "learners": [_judged(row, rules) for row in rows]}
+        learners = [{**_judged(row, rules), "updated": _updated(module.path, row["id"], found["updated"])} for row in rows]
+        return {**found, "scoring": _marked(whole(usual["scoring"], MARKING)), "learners": learners}
 
     def _guide_of(self, modules: list[Module]) -> Json:
         """A guide that cannot be put together stays as it was, and costs nobody the results."""

@@ -19,6 +19,10 @@
   border-radius: 8px;
   cursor: default;
 }
+/* the tools it is worked on with stand under what it is built with */
+.tech-icons + .tech-icons {
+  margin-top: 4px;
+}
 /* only the picture moves: what is under the pointer keeps its place, so nothing flickers at an edge */
 .tech-icons > span::before {
   position: absolute;

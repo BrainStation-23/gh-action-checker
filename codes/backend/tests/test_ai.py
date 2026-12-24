@@ -94,6 +94,30 @@ class LogTest(unittest.TestCase):
         for clock in ("2026-03-02T99:00:00Z", "2026-03-02T09:77:00Z"):
             self.assertEqual(self.read(f"**Timestamp**: {clock}\n**Event**: SENSOR_PASSED\n---\n").json()["days"][0][0], "2026-03-02")
 
+    def test_a_model_has_one_name_however_it_is_written(self) -> None:
+        models = ModelRules.read(rules("ai-insight.yml"))
+        written = {
+            "claude-opus-5-6": ("anthropic", "Opus 5.6"),
+            "Claude Opus 4.8 (1M context)": ("anthropic", "Opus 4.8"),
+            "claude-sonnet-4-20250514": ("anthropic", "Sonnet 4"),
+            "gpt-5.2-Codex": ("openai", "GPT-5.2-codex"),
+            "Gemini 3.1 Pro": ("google", "Gemini 3.1 Pro"),
+            "gemini-3.1-pro": ("google", "Gemini 3.1 Pro"),
+            "DeepSeek-V3.2": ("deepseek", "DeepSeek V3.2"),
+            "qwen3-coder": ("alibaba", "Qwen 3"),
+            "kimi-k2": ("moonshot", "Kimi K2"),
+            "MiniMax M2": ("minimax", "MiniMax M2"),
+            "devstral-small-2": ("mistral", "Devstral Small 2"),
+            "llama 4": ("meta", "Llama 4"),
+            "grok-4": ("xai", "Grok 4"),
+            "GLM-4.6": ("zai", "GLM-4.6"),
+        }
+        for text, model in written.items():
+            self.assertEqual(models.named(text), {model}, text)
+            self.assertTrue(any(word in text.lower() for word in models.words), f"git would not find {text}")
+        for text in ("the opus of the team", "a sonnet", "gemini sign", "minimax search", "llama", "grok the code", "claude-1000"):
+            self.assertEqual(models.named(text), set(), text)
+
     def test_an_amount_that_is_no_number_counts_as_none(self) -> None:
         text = self.block("2026-03-04", "**Event**: STAGE_COMPLETED", "**Tokens In**: nan", "**Tokens Out**: 1e999", "**Cost USD**: inf", "**By Model**: opus-5-5=nan")
         spent = add_up(self.read(text).bills, ModelRules.read(rules("ai-insight.yml")))
@@ -208,6 +232,14 @@ class WayTest(unittest.TestCase):
         data = self.read()
         self.assertEqual((data["ways"], data["surest"], data["tools"], data["stages"]), ([], "", [], []))
         self.assertEqual((data["place"]["branch"], data["boxes"]["of"], data["spent"]["stages"]), ("", 0, 0))
+
+    def test_an_ignored_folder_is_shown_at_the_line_of_the_commit_that_is_read(self) -> None:
+        self.repo.commit("feat: a", {".gitignore": "dist/\n\n.claude/\n"}, MORNING)
+        checked = GitCopy(self.folder, REPO, 20).heads()["main"]
+        self.repo.git("checkout", "-q", "-b", "other")
+        self.repo.commit("feat: b", {".gitignore": ".claude/\n"}, MORNING)
+        found = self.reader.read(GitCopy(self.folder, REPO, 20), checked)["tools"]
+        self.assertEqual([proof["samples"] for tool in found for proof in tool["proofs"]], [[".gitignore:3"]])
 
     def test_files_say_how_somebody_worked(self) -> None:
         skills = json.dumps({"skills": {"diagram": {}, "review": {}}})

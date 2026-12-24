@@ -94,7 +94,7 @@ class RepoReader:
         every, parts = read_commits(copy), Parts(log, "repo")
         found, signed = self._counted(copy, every, checked, until, parts)
         grown = parts.fields(GROWN, lambda: grow(copy, copy.heads(), every, signed, Mark(checked, until), self.growth))
-        return _without_lacking({**found, **grown}, parts)
+        return _without_lacking({**found, **grown, "made": copy.made(checked)}, parts)
 
     def count(self, copy: GitCopy, checked: str, until: str = "") -> Json:
         """The same without how the repo grew: every branch has that by itself."""

@@ -83,7 +83,7 @@ function Found({
   const wanted = wantedOf(name => param(name === 'branch' ? 'ref' : name))
   const list = items.filter(item => isWanted(item, wanted))
   const rows = list.filter(item => isOf(item, wanted.result))
-  const fields = useRunFields({ items, modules: [], tools: [], wanted, filters: OWN_FILTERS })
+  const fields = useRunFields({ items, modules: [], tools: [], models: {}, wanted, filters: OWN_FILTERS })
   const set = (changes: Record<string, string | null>) => {
     go(withQuery(`/learner/${learner.id}`, queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }

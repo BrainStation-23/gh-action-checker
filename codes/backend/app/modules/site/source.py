@@ -112,7 +112,7 @@ class Source:
             PageName.GUIDE: lambda _: {key: value for key, value in self._guide.items() if key != "docs"},
             PageName.LANG: self._texts,
             PageName.ACTIVITY: lambda lang: named(self._activity.listed(self._counts()), lang) if self._activity else None,
-            PageName.TECH: lambda lang: named(self._activity.uses(), lang) if self._activity else {"learners": {}, "tools": [], "uses": {}},
+            PageName.TECH: lambda lang: named(self._activity.uses(), lang) if self._activity else {"learners": {}, "tools": [], "models": {}, "proofs": {}, "uses": {}},
             PageName.HOST: lambda _: self._news.report() if self._news else None,
             PageName.GROWTH: lambda _: self._activity.growth() if self._activity else None,
         }
@@ -241,7 +241,9 @@ class Source:
             for one in self._guide["modules"]
             if one["key"] not in checked and (people := self._locks.listed.get(one["key"]))
         ]
-        return {"modules": told(self._locks.dated(self._modules, self._counts()["learners"]), lang), "waiting": waiting}
+        made = self._activity.made() if self._activity else {}
+        modules = [{**module, "learners": [{**row, "made": made.get(row["id"], "")} for row in module["learners"]]} for module in self._modules]
+        return {"modules": told(self._locks.dated(modules, self._counts()["learners"]), lang), "waiting": waiting}
 
     def _site(self, lang: Lang) -> Json:
         latest = max(self._modules, key=lambda module: str(module.get("updated", "")), default={})

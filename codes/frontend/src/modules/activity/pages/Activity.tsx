@@ -195,7 +195,12 @@ function Counted() {
       {all.length > 0 && (
         <FilterBar
           from="activity"
-          fields={workFields(words, KINDS, { modules: [module], learners: all.map(row => row.learner), tools: tech?.tools ?? [] }, asked)}
+          fields={workFields(
+            words,
+            KINDS,
+            { modules: [module], learners: all.map(row => row.learner), tools: tech?.tools ?? [], models: tech?.models ?? {} },
+            asked,
+          )}
           narrowed={rows.length < all.length}
           count={translate('repos.of', { a: rows.length, b: all.length })}
           onSet={(kind, values) => {

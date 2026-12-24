@@ -140,7 +140,12 @@ function choicesOf(module: Module, facet: Facet, words: Words): Option[] {
     case 'branch':
     case 'stack':
     case 'uses':
-      return workChoices(words, facet, { modules: [module], learners: module.learners, tools: module.tools ?? [] })
+      return workChoices(words, facet, {
+        modules: [module],
+        learners: module.learners,
+        tools: module.tools ?? [],
+        models: module.models ?? {},
+      })
   }
 }
 /** Each choice is counted among the learners the other filters leave. */

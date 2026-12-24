@@ -450,6 +450,12 @@ tools:
   kiro: ["An AI editor that starts from written specs.", "লিখিত স্পেক থেকে শুরু করে, এমন এআই এডিটর।"]
   antigravity: ["Google's coding agent, in an editor and in the terminal.", "গুগলের কোডিং এজেন্ট, এডিটরে আর টার্মিনালে চলে।"]
   aider: ["Pair programming with AI in the terminal.", "টার্মিনালে এআইয়ের সাথে পেয়ার প্রোগ্রামিং।"]
+  cline: ["An open AI coding agent inside the editor.", "এডিটরের ভেতরে চলা উন্মুক্ত এআই কোডিং এজেন্ট।"]
+  roo: ["An AI coding agent for the editor, with a mode for each kind of work.", "এডিটরের এআই কোডিং এজেন্ট, একেক কাজের জন্য একেক মোড।"]
+  opencode: ["An open AI coding agent for the terminal.", "টার্মিনালের জন্য উন্মুক্ত এআই কোডিং এজেন্ট।"]
+  junie: ["The coding agent of JetBrains editors.", "JetBrains এডিটরের কোডিং এজেন্ট।"]
+  trae: ["A code editor with an AI agent inside.", "ভেতরে এআই এজেন্টসহ কোড এডিটর।"]
+  qwen: ["Alibaba's coding assistant for the terminal.", "টার্মিনালের জন্য Alibaba-র কোডিং সহকারী।"]
   agents: ["A file that tells any AI assistant how to work in this repo.", "এই রিপোতে কীভাবে কাজ করতে হবে, যেকোনো এআই সহকারীকে তা বলে দেওয়া ফাইল।"]
 
 terms:
