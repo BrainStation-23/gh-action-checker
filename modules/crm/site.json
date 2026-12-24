@@ -180,8 +180,8 @@
    }
   ]
  },
- "updated": "2026-12-24T09:57:27Z",
- "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/51556000757",
+ "updated": "2026-12-24T13:03:27Z",
+ "run": "https://github.com/BrainStation-23/gh-action-checker/actions/runs/51581971603",
  "learners": [
   {
    "id": "crm--md-mostafizur-rahman-bs2193",
@@ -1363,6 +1363,392 @@
     "duplication": {
      "status": "pass",
      "detail": "3.8% duplicated lines (allowed 5%)"
+    },
+    "codeql-javascript-typescript": {
+     "status": "pass",
+     "detail": "0 error(s), 0 warning(s), 0 note(s)"
+    }
+   }
+  },
+  {
+   "id": "crm--md-sazzad-hossain-bs0294",
+   "name": "Md. Sazzad Hossain (BS0294)",
+   "project": "project-3",
+   "level": "",
+   "track": "code",
+   "stacks": [
+    {
+     "stack": "node",
+     "path": "api"
+    },
+    {
+     "stack": "react",
+     "path": "web"
+    },
+    {
+     "stack": "playwright",
+     "path": "e2e"
+    }
+   ],
+   "repo": "official-bs23/acme-furniture-quotations",
+   "commit": "4c34e84",
+   "branch": "main",
+   "folder": "",
+   "passed": true,
+   "needs": [],
+   "should": [
+    "AI-DLC and docs"
+   ],
+   "earned": 98.64,
+   "total": 100.0,
+   "percent": 98.6,
+   "band": "Excellent",
+   "marks": [
+    {
+     "key": "aidlc",
+     "status": "partial",
+     "share": 0.9091,
+     "earned": 13.64,
+     "marks": 15.0,
+     "detail": "ignore files: api/.dockerignore does not cover: .git; web/.dockerignore does not cover: .git"
+    },
+    {
+     "key": "bmad",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)"
+    },
+    {
+     "key": "lint",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 10.0,
+     "marks": 10.0,
+     "detail": "13/13 linter(s) clean (flavor javascript)"
+    },
+    {
+     "key": "architecture",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 15.0,
+     "marks": 15.0,
+     "detail": "5 architecture and run checks passed"
+    },
+    {
+     "key": "test",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 20.0,
+     "marks": 20.0,
+     "detail": "1/1 part(s) passed, 111 passed, 0 failed, 0 skipped, coverage 96.8% from 2 report(s)"
+    },
+    {
+     "key": "secrets",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "no secrets in the history of the checked branch"
+    },
+    {
+     "key": "vulnerabilities",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 10.0,
+     "marks": 10.0,
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues; no risky code patterns"
+    },
+    {
+     "key": "quality",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 10.0,
+     "marks": 10.0,
+     "detail": "0 function(s) above complexity 15 (allowed 5); 0.5% duplicated lines (allowed 5%)"
+    },
+    {
+     "key": "codeql",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "0 error(s), 0 warning(s), 0 note(s)"
+    },
+    {
+     "key": "docker",
+     "status": "pass",
+     "share": 1.0,
+     "earned": 5.0,
+     "marks": 5.0,
+     "detail": "dockerized: docker-compose.yml is valid and builds"
+    }
+   ],
+   "checks": {
+    "aidlc": {
+     "status": "fail",
+     "detail": "14/15 passed; ignore files: api/.dockerignore does not cover: .git; web/.dockerignore does not cover: .git",
+     "items": [
+      {
+       "name": "aidlc-docs folder",
+       "status": "pass",
+       "detail": "aidlc-docs/ found"
+      },
+      {
+       "name": "AI-DLC files",
+       "status": "pass",
+       "detail": "12 required file(s) present and filled in"
+      },
+      {
+       "name": "BMAD",
+       "status": "pass",
+       "detail": "installed in _bmad/, agent named in 7 business doc(s)"
+      },
+      {
+       "name": "state file",
+       "status": "pass",
+       "detail": "aidlc-state.md shows progress"
+      },
+      {
+       "name": "requirements",
+       "status": "pass",
+       "detail": "aidlc-docs/inception/requirements/requirements.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md"
+      },
+      {
+       "name": "questions answered",
+       "status": "pass",
+       "detail": "3 question file(s), every answer filled"
+      },
+      {
+       "name": "design or plan",
+       "status": "pass",
+       "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/plans/application-design-plan.md"
+      },
+      {
+       "name": "design sections",
+       "status": "pass",
+       "detail": "architecture and data model headings found"
+      },
+      {
+       "name": "stories and acceptance criteria",
+       "status": "pass",
+       "detail": "22 stories, 72 Given/When/Then criteria"
+      },
+      {
+       "name": "diagrams",
+       "status": "pass",
+       "detail": "architecture, data-model drawn"
+      },
+      {
+       "name": "construction records",
+       "status": "pass",
+       "detail": "aidlc-docs/construction/acme-quotations/code/code-summary.md, aidlc-docs/construction/build-and-test/build-and-test-summary.md, aidlc-docs/construction/build-and-test/build-instructions.md"
+      },
+      {
+       "name": "audit log",
+       "status": "pass",
+       "detail": "audit.md found"
+      },
+      {
+       "name": "README",
+       "status": "pass",
+       "detail": "426 words, setup, usage and tests covered"
+      },
+      {
+       "name": "ignore files",
+       "status": "fail",
+       "detail": "api/.dockerignore does not cover: .git; web/.dockerignore does not cover: .git"
+      },
+      {
+       "name": "API docs",
+       "status": "pass",
+       "detail": "docs/api/openapi.yaml"
+      }
+     ]
+    },
+    "lint": {
+     "status": "pass",
+     "detail": "13/13 linter(s) clean (flavor javascript)",
+     "items": [
+      {
+       "name": "API_SPECTRAL",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 2 file(s)"
+      },
+      {
+       "name": "CSS_STYLELINT",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 1 file(s)"
+      },
+      {
+       "name": "DOCKERFILE_HADOLINT",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 2 file(s)"
+      },
+      {
+       "name": "HTML_HTMLHINT",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 1 file(s)"
+      },
+      {
+       "name": "JSON_JSONLINT",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 10 file(s)"
+      },
+      {
+       "name": "JSON_PRETTIER",
+       "status": "pass",
+       "errors": 0,
+       "detail": "1 warning(s), not blocking in 10 file(s)"
+      },
+      {
+       "name": "JSON_V8R",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 10 file(s)"
+      },
+      {
+       "name": "MARKDOWN_MARKDOWNLINT",
+       "status": "pass",
+       "errors": 0,
+       "detail": "4 warning(s), not blocking in 1 file(s)"
+      },
+      {
+       "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 1 file(s)"
+      },
+      {
+       "name": "REPOSITORY_GIT_DIFF",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s)"
+      },
+      {
+       "name": "YAML_PRETTIER",
+       "status": "pass",
+       "errors": 0,
+       "detail": "1 warning(s), not blocking in 3 file(s)"
+      },
+      {
+       "name": "YAML_V8R",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 3 file(s)"
+      },
+      {
+       "name": "YAML_YAMLLINT",
+       "status": "pass",
+       "errors": 0,
+       "detail": "0 error(s) in 2 file(s)"
+      }
+     ]
+    },
+    "architecture": {
+     "status": "pass",
+     "detail": "5 architecture and run checks passed",
+     "items": [
+      {
+       "name": "architecture document",
+       "status": "pass",
+       "detail": "architecture and data model headings found; architecture, data-model drawn"
+      },
+      {
+       "name": "parts match the design",
+       "status": "pass",
+       "detail": "3 part(s) present, with code, named in the design"
+      },
+      {
+       "name": "layers: node (api)",
+       "status": "pass",
+       "detail": "found: entry points, logic, data"
+      },
+      {
+       "name": "API docs",
+       "status": "pass",
+       "detail": "docs/api/openapi.yaml"
+      },
+      {
+       "name": "runs: docker-compose.yml",
+       "status": "pass",
+       "detail": "3 service(s) up; answers on :3000/, :8080/"
+      }
+     ]
+    },
+    "test": {
+     "status": "pass",
+     "detail": "1/1 part(s) passed, 111 passed, 0 failed, 0 skipped, coverage 96.8% from 2 report(s)",
+     "items": [
+      {
+       "name": "node, react, playwright (Makefile)",
+       "stack": "node, react, playwright",
+       "path": ".",
+       "status": "pass",
+       "step": "test",
+       "command": "make test",
+       "exit": 0,
+       "coverage": 96.8,
+       "seconds": 60,
+       "counts": "111 passed, 0 failed, 0 skipped",
+       "passed": 111,
+       "failed": 0,
+       "skipped": 0,
+       "detail": "111 passed, 0 failed, 0 skipped, coverage 96.8%, 60s"
+      }
+     ]
+    },
+    "security": {
+     "status": "pass",
+     "detail": "clean: gitleaks, trivy, semgrep",
+     "items": [
+      {
+       "name": "gitleaks",
+       "status": "pass",
+       "detail": "no secrets in the history of the checked branch"
+      },
+      {
+       "name": "trivy",
+       "status": "pass",
+       "detail": "no fixable HIGH,CRITICAL dependency and config issues"
+      },
+      {
+       "name": "semgrep",
+       "status": "pass",
+       "detail": "no risky code patterns"
+      }
+     ]
+    },
+    "docker": {
+     "status": "pass",
+     "detail": "dockerized: docker-compose.yml is valid and builds",
+     "items": []
+    },
+    "quality": {
+     "status": "pass",
+     "detail": "complexity: 0 function(s) above complexity 15 (allowed 5); duplication: 0.5% duplicated lines (allowed 5%); codeql-javascript-typescript: 0 error(s), 0 warning(s), 0 note(s)",
+     "items": []
+    },
+    "sonar": {
+     "status": "na",
+     "detail": "SonarCloud off (no SONAR_TOKEN secret or SONAR_ENABLED=false)",
+     "items": []
+    }
+   },
+   "quality_parts": {
+    "complexity": {
+     "status": "pass",
+     "detail": "0 function(s) above complexity 15 (allowed 5)"
+    },
+    "duplication": {
+     "status": "pass",
+     "detail": "0.5% duplicated lines (allowed 5%)"
     },
     "codeql-javascript-typescript": {
      "status": "pass",

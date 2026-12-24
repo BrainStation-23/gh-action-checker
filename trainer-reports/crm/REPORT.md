@@ -1,15 +1,15 @@
 <!-- Written by scripts/summary.py from site.json: run it again, do not edit. -->
 # CRM module · Week 2 · report for the trainer
 
-From the check run of 2026-12-24 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51556000757)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
+From the check run of 2026-12-24 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51581971603)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
 
 ## At a glance
 
-- Learners checked: **4**
-- Passed: **4 of 4** (to pass: at least 60% of the marks, and in full: No secrets)
-- Average score: **80.5%**
-- Bands: Excellent 2 · Good 1 · Fair 1
-- Highest score: Md. Mostafizur Rahman (BS2193), 93.3% (Excellent)
+- Learners checked: **5**
+- Passed: **5 of 5** (to pass: at least 60% of the marks, and in full: No secrets)
+- Average score: **84.1%**
+- Bands: Excellent 3 · Good 1 · Fair 1
+- Highest score: Md. Sazzad Hossain (BS0294), 98.6% (Excellent)
 
 ## Who did which project
 
@@ -19,6 +19,7 @@ From the check run of 2026-12-24 ([run](https://github.com/BrainStation-23/gh-ac
 | Project 1: Leads and Pipeline | Md Sefat Ahmed (BS2234) acme-leave | node (api), react (web) | [SeFatAhMed1848/acme-blooms-crm](https://github.com/SeFatAhMed1848/acme-blooms-crm) |
 | Project 1: Leads and Pipeline | Md. Mostafizur Rahman (BS2193) | node (backend), react (frontend), playwright (e2e) | [mostafiz2025/leave-management-system](https://github.com/mostafiz2025/leave-management-system) |
 | Project 3: Quotations | Fuad Hasan (BS0848) | dotnet (src/Erp.Api), angular (web), playwright (e2e) | [fuadwasi/ERP_net_23](https://github.com/fuadwasi/ERP_net_23) |
+| Project 3: Quotations | Md. Sazzad Hossain (BS0294) | node (api), react (web), playwright (e2e) | [official-bs23/acme-furniture-quotations](https://github.com/official-bs23/acme-furniture-quotations) |
 
 ## How marks are given
 
@@ -48,25 +49,26 @@ From the check run of 2026-12-24 ([run](https://github.com/BrainStation-23/gh-ac
 
 | # | Learner | Project | Score | Band | On what was checked | Result | Still needed |
 |---|---|---|---|---|---|---|---|
-| 1 | Md. Mostafizur Rahman (BS2193) | Leads and Pipeline | 93.3/100 (93.3%) | Excellent | 93.3% | ✅ pass | - |
-| 2 | Md Sefat Ahmed (BS2234) acme-leave | Leads and Pipeline | 88.6/100 (88.6%) | Excellent | 88.6% | ✅ pass | - |
-| 3 | Fuad Hasan (BS0848) | Quotations | 74.4/100 (74.4%) | Good | 74.4% | ✅ pass | - |
-| 4 | Mahmudul Hassan Mafi (BS2180) | Leads and Pipeline | 65.5/100 (65.5%) | Fair | 65.5% | ✅ pass | - |
+| 1 | Md. Sazzad Hossain (BS0294) | Quotations | 98.6/100 (98.6%) | Excellent | 98.6% | ✅ pass | - |
+| 2 | Md. Mostafizur Rahman (BS2193) | Leads and Pipeline | 93.3/100 (93.3%) | Excellent | 93.3% | ✅ pass | - |
+| 3 | Md Sefat Ahmed (BS2234) acme-leave | Leads and Pipeline | 88.6/100 (88.6%) | Excellent | 88.6% | ✅ pass | - |
+| 4 | Fuad Hasan (BS0848) | Quotations | 74.4/100 (74.4%) | Good | 74.4% | ✅ pass | - |
+| 5 | Mahmudul Hassan Mafi (BS2180) | Leads and Pipeline | 65.5/100 (65.5%) | Fair | 65.5% | ✅ pass | - |
 
 ## Where the group is weak
 
 | Item | Category | Group average (checked only) | ✅ | 🟡 | ❌ | ⚠️ not checked |
 |---|---|---|---|---|---|---|
-| Dependencies and risky code | Good to have | 38% | 0 | 3 | 1 | 0 |
-| BMAD | Should pass | 50% | 2 | 0 | 2 | 0 |
-| AI-DLC and docs | Should pass | 75% | 1 | 3 | 0 | 0 |
-| Unit tests | Should pass | 83% | 2 | 2 | 0 | 0 |
-| Code quality | Good to have | 88% | 3 | 1 | 0 | 0 |
-| Architecture and implementation | Should pass | 90% | 3 | 1 | 0 | 0 |
-| Lint | Should pass | 91% | 1 | 3 | 0 | 0 |
-| No secrets | Must pass | 100% | 4 | 0 | 0 | 0 |
-| CodeQL | Good to have | 100% | 4 | 0 | 0 | 0 |
-| Docker | Good to have | 100% | 4 | 0 | 0 | 0 |
+| Dependencies and risky code | Good to have | 50% | 1 | 3 | 1 | 0 |
+| BMAD | Should pass | 60% | 3 | 0 | 2 | 0 |
+| AI-DLC and docs | Should pass | 78% | 1 | 4 | 0 | 0 |
+| Unit tests | Should pass | 87% | 3 | 2 | 0 | 0 |
+| Code quality | Good to have | 90% | 4 | 1 | 0 | 0 |
+| Architecture and implementation | Should pass | 92% | 4 | 1 | 0 | 0 |
+| Lint | Should pass | 92% | 2 | 3 | 0 | 0 |
+| No secrets | Must pass | 100% | 5 | 0 | 0 | 0 |
+| CodeQL | Good to have | 100% | 5 | 0 | 0 | 0 |
+| Docker | Good to have | 100% | 5 | 0 | 0 | 0 |
 
 **Teach next:** Dependencies and risky code, BMAD, AI-DLC and docs: the items the group scored lowest on.
 
@@ -76,12 +78,21 @@ Earned marks per item, out of the number in the header.
 
 | Learner | AI-DLC (15) | BMAD (5) | Lint (10) | Arch (15) | Tests (20) | Secrets (5) | Vulns (10) | Quality (10) | CodeQL (5) | Docker (5) | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| Md. Sazzad Hossain (BS0294) | 🟡 13.6 | ✅ 5 | ✅ 10 | ✅ 15 | ✅ 20 | ✅ 5 | ✅ 10 | ✅ 10 | ✅ 5 | ✅ 5 | **98.6/100** |
 | Md. Mostafizur Rahman (BS2193) | ✅ 15 | ✅ 5 | 🟡 8.3 | ✅ 15 | ✅ 20 | ✅ 5 | 🟡 5 | ✅ 10 | ✅ 5 | ✅ 5 | **93.3/100** |
 | Md Sefat Ahmed (BS2234) acme-leave | 🟡 13.6 | ❌ 0 | ✅ 10 | ✅ 15 | ✅ 20 | ✅ 5 | 🟡 5 | ✅ 10 | ✅ 5 | ✅ 5 | **88.6/100** |
 | Fuad Hasan (BS0848) | 🟡 12.3 | ✅ 5 | 🟡 8.8 | ✅ 15 | 🟡 13.3 | ✅ 5 | ❌ 0 | 🟡 5 | ✅ 5 | ✅ 5 | **74.4/100** |
 | Mahmudul Hassan Mafi (BS2180) | 🟡 4.1 | ❌ 0 | 🟡 9.1 | 🟡 9 | 🟡 13.3 | ✅ 5 | 🟡 5 | ✅ 10 | ✅ 5 | ✅ 5 | **65.5/100** |
 
 ## Each learner
+
+### Md. Sazzad Hossain (BS0294)
+
+Quotations · [official-bs23/acme-furniture-quotations](https://github.com/official-bs23/acme-furniture-quotations) `main` `4c34e84` · **98.6%**, Excellent · [full report](learners/crm--md-sazzad-hossain-bs0294.md)
+
+- Done well: BMAD, Lint, Architecture and implementation, Unit tests, No secrets, Dependencies and risky code, Code quality, CodeQL, Docker
+- To fix:
+  - 🟡 AI-DLC and docs (13.6/15): ignore files: api/.dockerignore does not cover: .git
 
 ### Md. Mostafizur Rahman (BS2193)
 

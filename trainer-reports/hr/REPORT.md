@@ -1,7 +1,7 @@
 <!-- Written by scripts/summary.py from site.json: run it again, do not edit. -->
 # HR module · Week 1 · report for the trainer
 
-From the check run of 2026-12-24 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51581936515)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
+From the check run of 2026-12-24 ([run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51581971603)). Scores and bands as on the [scoreboard](learners/SCOREBOARD.md).
 
 ## At a glance
 
