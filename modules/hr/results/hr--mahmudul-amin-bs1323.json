@@ -231,6 +231,6 @@
  "fingerprint": "",
  "head": "4322a02a067242de2d699a2b4667ec1286cb80a8",
  "lock": "2026-12-18T21:00:00+06:00 mahmudul-bs23/RMGHRModule@",
- "recheck": "aidlc,architecture,docker,lint,quality,security,test",
+ "recheck": "lint",
  "sources": {}
 }
