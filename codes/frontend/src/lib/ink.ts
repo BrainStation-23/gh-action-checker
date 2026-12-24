@@ -7,7 +7,7 @@ import { calm } from '@/lib/dom'
 /** how thick the bar of a line is, as a part of the size of its letters */
 const THICK = 0.68
 const LINE_ROUND_PX = 7
-const MELT_MS = 280
+const MELT_MS = 120
 /** longer than anything on a page takes to come in */
 const STANDING_MS = 900
 
@@ -113,6 +113,7 @@ function melt(layer: HTMLElement): void {
   melting.set(name, last)
   void last.animate({ opacity: 0 }, { duration: MELT_MS, easing: 'ease-out', fill: 'forwards' }).finished.finally(() => {
     last.remove()
+    if (melting.get(name) === last) melting.delete(name)
   })
 }
 
@@ -141,7 +142,9 @@ export function ink(layer: HTMLElement | null): (() => void) | undefined {
     host.dataset.drawn = ''
   }
   const size = new ResizeObserver(draw)
+  let isHere = true
   const start = () => {
+    if (!isHere) return
     draw()
     size.observe(host)
   }
@@ -150,6 +153,7 @@ export function ink(layer: HTMLElement | null): (() => void) | undefined {
   else start()
   document.fonts.addEventListener('loadingdone', draw)
   return () => {
+    isHere = false
     document.fonts.removeEventListener('loadingdone', draw)
     size.disconnect()
     melt(layer)

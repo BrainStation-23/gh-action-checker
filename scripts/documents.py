@@ -50,7 +50,7 @@ class Document:
 
     @cached_property
     def text(self) -> str:
-        return self.path.read_text(encoding="utf-8", errors="replace")
+        return self.path.read_text(encoding="utf-8-sig", errors="replace")
 
     @property
     def words(self) -> int:

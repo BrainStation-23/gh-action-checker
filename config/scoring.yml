@@ -10,8 +10,8 @@ statuses:
   missing: { title: No result, mark: "⚠️" }
   na: { title: Not run, mark: "n/a" }
 
-# The percent of the marks needed to pass. Every item of a `required` category is needed in full as well.
-# One module's own number: `scoring: { pass: 70 }` in its module.yml.
+# The percent of the marks needed to pass, besides the items of a `required` category. One module's own number:
+# `scoring: { pass: 70 }` in its module.yml.
 pass: 60
 
 # What an item's category means. `required: true` makes every item of the category needed, in full, to pass.
@@ -25,11 +25,10 @@ categories:
 # half: always 50%; none: nothing. An item can set its own `partial`.
 partial: ratio
 
-# Every marked item. check: the job result it reads (aidlc, lint, architecture, test, security, docker, quality,
-# sonar).
-# only / except: count just these parts of the check, or all but these (by part name; codeql is codeql-csharp too). marks: what it is worth
-# when it passes. The total is always the sum of every item (100). An item whose check does
-# not apply (n/a) earns 0 and never fails anyone.
+# Every marked item. check: the job result it reads (aidlc, lint, architecture, test, security, docker, quality, sonar).
+# only / except: count just these parts of the check, or all but these (by part name; codeql is codeql-csharp too).
+# marks: what it is worth when it passes. The total is always the sum of every item (100). An item whose check does not
+# apply (n/a) earns 0 and never fails anyone.
 items:
   - key: aidlc
     title: AI-DLC and docs

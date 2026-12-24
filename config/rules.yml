@@ -4,9 +4,13 @@
 # Folders each check never reads (names, matched anywhere in the tree; hidden folders are skipped too).
 skip_folders:
   architecture: [node_modules, .git, vendor, bin, obj, build, dist, target, .venv, venv, Pods, .gradle]
+  # Folders beside the work itself: a tests/models/ or a docs/api/ is no layer.
+  layers: [test, tests, __tests__, e2e, spec, docs, doc, aidlc, aidlc-docs, _bmad, _bmad-output]
   coverage: [node_modules, .git, Pods, vendor, .gradle, megalinter-reports]
   docker: [node_modules, .git, vendor, Pods, build, dist, megalinter-reports]
   test_reports: [node_modules, .git, vendor, .venv, venv]
+  # An image for tests or for an editor is not the app's. Also a word of the file's name: Dockerfile.e2e.
+  images: [test, tests, __tests__, e2e, spec, cypress, playwright, devcontainer]
 
 # A folder "has code" when it holds a file with one of these endings (Architecture: parts match the design).
 code_extensions: [.ts, .tsx, .js, .jsx, .mjs, .cs, .php, .go, .rs, .py, .java, .kt, .dart, .swift, .vue, .html, .svelte]
@@ -81,6 +85,22 @@ toolchains:
 # LINT_FLAVOR_MIXED.
 lint_mixed_flavors:
   - { flavors: [dotnet, javascript], image: dotnetweb }
+
+# MegaLinter variables for one linter, each because the linter would fault what the learner did not write or was not asked:
+lint_options:
+  # A generator writes the API document, and its way to indent a list is no mistake. Spectral still judges what it says.
+  YAML_YAMLLINT_FILTER_REGEX_EXCLUDE: '(^|/)(openapi|swagger|api-docs)[^/]*\.ya?ml$'
+  # A component or a template is a piece of a page; HTMLHint wants a doctype and a title in each file.
+  HTML_HTMLHINT_FILTER_REGEX_EXCLUDE: '(^|/)(src/app|templates|resources/views)/'
+  # pytest works with assert, which Bandit takes for a risk.
+  PYTHON_BANDIT_FILTER_REGEX_EXCLUDE: '(^|/)tests?/|(^|/)(test_[^/]*|[^/]*_test|conftest)\.py$'
+  # Without a .flake8 file it takes 88, whatever width the project set. Ruff reads that setting.
+  PYTHON_FLAKE8_ARGUMENTS: --max-line-length=999
+  # The packages of the project are not installed where Pylint runs, so it finds none of them.
+  PYTHON_PYLINT_ARGUMENTS: --disable=import-error
+
+# Base images that do not run as root by themselves (a regular expression for the name after FROM).
+rootless_images: 'unprivileged|rootless|nonroot|chiseled|(^|/)bitnami/'
 
 # The exit code each security tool uses for "found something"; any other non-zero code means the tool failed.
 security_found_codes: { gitleaks: 3, trivy: 3, semgrep: 1 }

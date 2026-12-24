@@ -1,4 +1,4 @@
-import { Bars, Choose, Facts, Named, PageHead, Sign, Title, Track } from '@/components/shapes/parts'
+import { Bars, Facts, FilterShape, Named, PageHead, Sign, Title, Track } from '@/components/shapes/parts'
 import { Bone, Pill, Say, times, uneven } from '@/components/ui/bones'
 
 /** The cards of the Activity page, also shown while the repos are read for the first time. */
@@ -59,10 +59,7 @@ export const ActivityCards = () => (
 
 export const Activity = () => (
   <main className="wrap activity">
-    <div className="filters page-filters">
-      <Choose size={[6, 7]} />
-      <Choose size={[12, 12]} />
-    </div>
+    <FilterShape count={[12, 9]} />
     <ActivityCards />
   </main>
 )
@@ -175,6 +172,9 @@ export const Runs = () => (
     <PageHead title={[4, 3]} lede={[52, 39]}>
       <Pill className="live-mark" size={10} />
     </PageHead>
+    <FilterShape count={[12, 9]}>
+      <Track sizes={[[3, 2], [6, 3], 6]} />
+    </FilterShape>
     <Facts
       facts={[
         [
@@ -227,12 +227,6 @@ export const Runs = () => (
       </div>
     </section>
     <section className="panel">
-      <div className="filters">
-        <Track sizes={[[3, 2], [6, 3], 6]} />
-        <Choose size={[4, 4]} />
-        <Choose size={[8, 11]} />
-        <Choose size={8} />
-      </div>
       <RunRowsShape count={6} />
     </section>
   </main>

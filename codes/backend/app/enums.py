@@ -91,6 +91,7 @@ class ProofKind(StrEnum):
     LOG = "log"
     SETUP = "setup"
     FILES = "files"
+    CREDIT = "credit"
     NAMED = "named"
     HINT = "hint"
 
@@ -297,6 +298,15 @@ class CardTrouble(StrEnum):
     DRAWING = "drawing"
 
 
+class PageFault(StrEnum):
+    """where in a reader's browser something broke that the server's log is told of"""
+
+    CARD = "card"
+    QUESTION = "question"
+    SCRIPT = "script"
+    PROMISE = "promise"
+
+
 class LogMark(StrEnum):
     """what a line of a job's log is"""
 
@@ -346,6 +356,7 @@ class ApiCase(StrEnum):
     OFF = "off"
     WRONG_HOST = "wrong_host"
     STRANGER = "stranger"
+    HIDDEN = "hidden"
     UNKNOWN = "unknown"
     BUSY = "busy"
     LONG = "long"
@@ -493,6 +504,15 @@ class LogForm(StrEnum):
 
     TEXT = "text"
     JSON = "json"
+
+
+class LogOutcome(StrEnum):
+    """how what a line of the server's log tells of ended"""
+
+    FINE = "ok"
+    REFUSED = "refused"
+    DEGRADED = "degraded"
+    FAILED = "failed"
 
 
 class LogChannel(StrEnum):
@@ -663,6 +683,7 @@ SHARED: tuple[type[StrEnum], ...] = (
     RunResult,
     HostSays,
     CardTrouble,
+    PageFault,
     FindingLevel,
     LogMark,
     ApiPart,

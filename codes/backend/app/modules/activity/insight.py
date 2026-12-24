@@ -125,6 +125,8 @@ class AiReader:
         def papers(sha: str) -> int:
             return sum(bool(self.papers.search(path)) for path in paths[sha])
 
+        if not heads:
+            return Place(commit)
         branch = max(heads, key=lambda name: papers(heads[name]))
         most = papers(heads[branch])
         return Place(heads[branch], branch) if most > papers(commit) * self.times_more else Place(commit)
@@ -142,7 +144,7 @@ class AiReader:
         return {
             "files": len(papers),
             "lines": sum(lines.get(path, 0) for path in papers),
-            "bytes": sum(sizes[path] for path in papers),
+            "bytes": sum(sizes[path] for path in papers if path in lines),
             "all": sum(count for path, count in lines.items() if self.code.own(path)),
         }
 

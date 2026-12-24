@@ -8,7 +8,7 @@ from datetime import date, datetime
 from typing import Final
 
 from app.enums import Lang
-from app.support.answers import numerals
+from app.support.locales import numerals
 
 GLUE: Final = "\u00a0"
 """Keeps the parts of a date on one line."""

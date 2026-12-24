@@ -77,7 +77,6 @@ function Check({ part, statuses, shared, most }: CheckProps) {
   )
 }
 
-/** All that is written about a check. */
 const textsOf = (part: StopPart, say: Words['say']) => {
   const values = valuesOf(part)
   return [part.name, part.by, say(part.text, values), ...part.points.flatMap(point => [point.name, say(point.text, values)])]

@@ -34,8 +34,8 @@ ways:
   entries: { icon: rows, strength: likely, by: log, of: [step, paper, check, stage, other], gives: file, how: 'git show <commit>:aidlc-docs/audit.md' }
   stages: { icon: route, strength: likely, by: stages, gives: file, how: 'git show <commit>:aidlc-docs/aidlc-state.md' }
   boxes: { icon: list, strength: likely, by: boxes, gives: file, how: "git grep -cE '^ *- \\[x\\]' <commit> -- 'aidlc-docs/*.md'" }
-  answered: { icon: help, strength: likely, by: text, gives: file, words: '\[answer\]:', line: '\[answer\]:\s*\S', files: '\.md$', how: "git grep -nE '\\[Answer\\]: *[^ ]' <commit>" }
-  roles: { icon: tag, strength: likely, by: text, each: file, gives: file, words: 'bmad agent', line: '^\W*bmad agent\b[^:]*:\W*\w', files: '\.md$', how: "git grep -il 'BMAD agent:' <commit> -- '*.md'" }
+  answered: { icon: help, strength: likely, by: text, gives: file, words: '\[answer\]:', line: '^[\s>*_\d.)-]*\[answer\]:[\s*_]*[^\s*_]', files: '\.md$', how: "git grep -nE '\\[Answer\\]: *[^ ]' <commit>" }
+  roles: { icon: tag, strength: likely, by: text, proof: credit, each: file, gives: file, words: 'bmad agent', line: '^\W*bmad agent\b[^:]*:\W*\w', files: '\.md$', how: "git grep -il 'BMAD agent:' <commit> -- '*.md'" }
   papers: { icon: papers, strength: likely, by: papers, gives: file, how: "git ls-tree -r --name-only <commit> | grep -E 'aidlc-docs/|_bmad-output/|memory-bank/'" }
   setup: { icon: sliders, strength: likely, by: proofs, proof: setup, gives: file, how: 'git show <commit>:_bmad/_config/manifest.yaml' }
   folders: { icon: folder, strength: likely, by: proofs, proof: files, of: [assistant], gives: file, how: "git ls-tree -r --name-only <commit> | grep -E '\\.claude/|\\.cursor/|\\.codex/|\\.kiro/'" }
@@ -52,7 +52,7 @@ ways:
   # A hint: often seen when AI was used, but it proves nothing alone.
   named: { icon: search, strength: hint, by: proofs, proof: named, gives: file, how: "git grep -niwE 'claude|codex|copilot|gemini' <commit> -- '*.md'" }
   mentioned: { icon: chip, strength: hint, by: models, source: mention, gives: file, how: "git grep -niE 'opus|sonnet|haiku|gpt-|gemini' <commit>" }
-  told: { icon: flag, strength: hint, by: text, gives: file, words: 'ai[- ](assist|generat|writ|driv|usage|tool|disclos)|of ai|(by|with) ai', line: '\bai[- ](assisted|generated|written|driven)\b|\b(use|usage|help) of ai\b|\bai (usage|tools?|disclosure|assistant)\b|\bgenerated (by|with) ai\b', files: '\.(md|txt)$', how: "git grep -niE 'AI-assisted|use of AI|AI tools' <commit> -- '*.md'" }
+  told: { icon: flag, strength: hint, by: text, gives: file, words: 'ai[- ](assist|generat|writ|driv|usage|tool|disclos)|of ai|(by|with) ai', line: '\bai[- ](assisted|generated|written|driven)\b|\b(use|usage|help) of ai\b|\bai (usage|disclosure)\b|\bgenerated (by|with) ai\b', files: '\.(md|txt)$', how: "git grep -niE 'AI-assisted|use of AI|AI tools' <commit> -- '*.md'" }
   ignored: { icon: ignore, strength: hint, by: ignored, proof: hint, gives: file, how: "git grep -nE 'claude|cursor|codex|aider' <commit> -- .gitignore" }
   bodies: { icon: wrap, strength: hint, by: bodies, gives: commit, how: "git log --branches --no-merges --format='%h %b'" }
   pace: { icon: timer, strength: hint, by: pace, gives: commit, how: "git log --branches --no-merges --numstat --format='%h %an %aI'" }

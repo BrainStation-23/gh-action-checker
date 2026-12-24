@@ -183,12 +183,12 @@ def _by_stack(rows: list[Row]) -> list[str]:
     lines = ["## Results by stack", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for stack, data in sorted(found.items()):
         items = data["items"]
-        good = sum(1 for item in items if item.get("status") == "pass")
+        good, bad = (sum(1 for item in items if item.get("status") in states) for states in (("pass",), ("partial", "fail")))
         totals = [sum(int(item.get(key) or 0) for item in items) for key in ("passed", "failed", "skipped")]
         covered = [float(item["coverage"]) for item in items if item.get("coverage") is not None]
         average = f"{sum(covered) / len(covered):.1f}%" if covered else "-"
         lint = sum(1 for status in data["lint"] if status == "pass")
-        lines.append(f"| {stack} | {len(data['learners'])} | {good} | {len(items) - good} | {totals[0]} | {totals[1]} "
+        lines.append(f"| {stack} | {len(data['learners'])} | {good} | {bad} | {totals[0]} | {totals[1]} "
                      f"| {totals[2]} | {average} | {lint}/{len(data['lint'])} |")
     return [*lines, ""]
 
@@ -248,7 +248,7 @@ def write_csv(rows: list[Row], path: Path, rules: dict[str, Any]) -> None:
         writer = csv.writer(handle)
         writer.writerow(["module", "person", "project", "level", "track", "stacks", "repo", "commit", "result", "needs",
                          "should", *keys, *(f"{key}_marks" for key in keys), "earned", "total", "percent", "band",
-                         *CHECKS, *(f"{check}_detail" for check in CHECKS)])
+                         *(f"check_{check}" for check in CHECKS), *(f"{check}_detail" for check in CHECKS)])
         for row in rows:
             entry = row.entry
             stacks_used = " ".join(f"{part['stack']}:{part['path']}" for part in entry.parts)
@@ -323,6 +323,21 @@ def results_of(entry: Entry, folder: Path, fresh: set[str] | None, only: list[st
     return {**kept, **{key: value for key, value in found.items() if _group(key) in only}}
 
 
+def filled(entry: Entry, plan: dict[str, Any], results: Results) -> Results:
+    """The results with the gaps of this run closed by what was found earlier, so neither the page nor the saved file loses it."""
+    if not plan:
+        return results
+    only = plan.get("checks")
+    own = [one for key, one in results.items() if not only or _group(key) in only]
+    return state.with_earlier(entry, plan, results, {str(one["commit"]) for one in own if one.get("commit")})
+
+
+def is_whole(row: Row) -> bool:
+    """Every check that was asked for ended, and every part of it."""
+    parts = [*(row.quality_parts.values() if "quality" in row.entry.checks else ()), *row.results.values()]
+    return "missing" not in row.status.values() and all(state.is_whole(part) for part in parts)
+
+
 def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, full: bool) -> None:
     fresh_list = _json_env("FRESH", None)
     fresh = set(fresh_list) if isinstance(fresh_list, list) else None
@@ -333,7 +348,8 @@ def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, fu
     (target / "reports").mkdir(parents=True, exist_ok=True)
     valid = [entry for entry in mine if not entry.errors]
     rules = scoring.rules(module.scoring)
-    rows = sorted((row_of(entry, results_of(entry, folder, fresh, planned.get(entry.id, {}).get("checks")), rules,
+    made = {entry.id: results_of(entry, folder, fresh, planned.get(entry.id, {}).get("checks")) for entry in valid}
+    rows = sorted((row_of(entry, filled(entry, planned.get(entry.id, {}), made[entry.id]), rules,
                           planned.get(entry.id, {}).get("held", "")) for entry in valid),
                   key=lambda row: (row.entry.project, not row.passed, -row.summary.percent, row.entry.name.lower()))
     for row in rows:
@@ -343,8 +359,10 @@ def build_module(module: Module, mine: list[Entry], folder: Path, root: Path, fu
         checked_now = fresh is None or row.entry.id in fresh
         # Not checked now, but the lock has passed: saved once more to say that the saved commit is final.
         ready = (folder / row.entry.id).is_dir() if checked_now else bool(plan.get("lock"))
-        if plan and ready and "missing" not in row.status.values():
-            state.save(row.entry, plan, row.results)
+        whole = is_whole(row_of(row.entry, made[row.entry.id], rules))
+        if plan and ready and (whole or checked_now):
+            # Without a fingerprint the learner gets a full check in the next run.
+            state.save(row.entry, plan if whole else {**plan, "fingerprint": ""}, row.results)
         elif plan.get("checks") and checked_now:
             state.end_recheck(row.entry, plan)
     if full:

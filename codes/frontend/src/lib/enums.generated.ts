@@ -1,4 +1,4 @@
-// Written by `make enums` from codes/backend/app/enums.py. Do not edit.
+// Written by `make enums` from codes/backend/app/enums.py and resources/config/langs.yml. Do not edit.
 
 /** how an address of the API is asked */
 export const HTTP_METHOD = ['GET', 'POST'] as const
@@ -53,7 +53,7 @@ export const REPO_STATE = ['ready', 'waiting', 'failed'] as const
 export type RepoState = (typeof REPO_STATE)[number]
 
 /** how a tool shows in a repo, the surest first */
-export const PROOF_KIND = ['signed', 'log', 'setup', 'files', 'named', 'hint'] as const
+export const PROOF_KIND = ['signed', 'log', 'setup', 'files', 'credit', 'named', 'hint'] as const
 export type ProofKind = (typeof PROOF_KIND)[number]
 
 /** what a technology does in a repo */
@@ -166,6 +166,10 @@ export type HostSays = (typeof HOST_SAYS)[number]
 export const CARD_TROUBLE = ['offline', 'silent', 'server', 'absent', 'garbled', 'code', 'drawing'] as const
 export type CardTrouble = (typeof CARD_TROUBLE)[number]
 
+/** where in a reader's browser something broke that the server's log is told of */
+export const PAGE_FAULT = ['card', 'question', 'script', 'promise'] as const
+export type PageFault = (typeof PAGE_FAULT)[number]
+
 /** how bad a code scanner says a thing it found is, the worst first */
 export const FINDING_LEVEL = ['error', 'warning', 'note'] as const
 export type FindingLevel = (typeof FINDING_LEVEL)[number]
@@ -197,6 +201,7 @@ export const API_CASE = [
   'off',
   'wrong_host',
   'stranger',
+  'hidden',
   'unknown',
   'busy',
   'long',
@@ -288,3 +293,23 @@ export type DockFigure = (typeof DOCK_FIGURE)[number]
 /** what can tell who a person is, and can be hidden on the pages */
 export const VEIL = ['person', 'branch', 'commit', 'date'] as const
 export type Veil = (typeof VEIL)[number]
+
+/** how each language is written: langs.yml */
+export const LANGUAGES = {
+  en: {
+    name: 'English',
+    switch: 'Read in English',
+    locale: 'en-GB',
+    compact: 'short',
+    filler: 'Learn hold mode di circa erat ',
+    scale: 1,
+  },
+  bn: {
+    name: 'বাংলা',
+    switch: 'বাংলায় দেখুন',
+    locale: 'bn-BD',
+    compact: 'long',
+    filler: 'কম নামি তার রেখা মনে সাদর ',
+    scale: 1.08,
+  },
+} as const

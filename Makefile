@@ -38,7 +38,7 @@ web: ## Build the pages for `make api`
 api: env ## Run the site without Docker, with Sync: http://127.0.0.1:8771 (PORT=... to change)
 	set -a; [ ! -f docker/.env ] || . docker/.env; set +a; $(PYTHON) python codes/backend/main.py $(PORT)
 
-index: env ## Rebuild the search index: one file for people, modules, projects, instructions, rules and documents
+index: env ## Rebuild the search index
 	set -a; [ ! -f docker/.env ] || . docker/.env; set +a; $(CODE) $(PYTHON) python -m app.console.index
 
 enums: ## Write the closed lists of app/enums.py for the frontend

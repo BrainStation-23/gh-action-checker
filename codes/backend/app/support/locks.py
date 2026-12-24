@@ -42,7 +42,7 @@ class Locks:
             modules = {module.key: module.lock for module in read_modules() if module.lock}
             entries = read_entries()
         except (YAMLError, OSError, AttributeError, TypeError, ValueError) as error:
-            log.warn("the lock dates were not read", error, now="the last ones stay")
+            log.warn("the lock dates were not read", error, hint="the last ones stay")
             return self
         learners = {entry.id: entry.lock for entry in entries if entry.lock}
         return type(self)(modules, learners, Counter(entry.module.key for entry in entries), tuple(entries))

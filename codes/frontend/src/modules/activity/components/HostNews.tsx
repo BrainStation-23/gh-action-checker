@@ -72,13 +72,7 @@ function LastRuns({ runs }: { runs: Runs }) {
     }
   })
   return (
-    <Panel
-      id="host"
-      wide
-      icon={site.host.runsIcon}
-      title={translate('news.checker')}
-      note={`${translate('news.checker.text')} ${translate('news.last.text')}`}
-    >
+    <Panel id="host" wide icon={site.host.runsIcon} title={translate('news.checker')} note={translate('news.checker.text')}>
       <RunFacts runs={runs} />
       <RunBars runs={bars} label={translate('news.last')} length={length} />
       <Legend
@@ -175,7 +169,7 @@ function WorkflowsCard({ runs }: { runs: Runs }) {
 
 const Workflows = guarded({ id: 'workflows', icon: 'diagram', title: 'news.workflows', wide: true }, WorkflowsCard)
 
-function Basics({ told, every }: { told: readonly Told[]; every: string }) {
+function Basics({ told }: { told: readonly Told[] }) {
   const { translate, list, site } = useWords()
   const rings = BASICS.map(([key, icon, has], index) => {
     const parts = told
@@ -187,7 +181,6 @@ function Basics({ told, every }: { told: readonly Told[]; every: string }) {
   return (
     <Panel wide hint="basics" icon={site.host.icon} title={translate('news.basics')} note={translate('news.basics.text')}>
       <SegmentRings rings={rings} label={translate('news.basics')} names={list} />
-      <p className="note">{translate(every ? 'news.source' : 'news.source.asked', { n: every })}</p>
     </Panel>
   )
 }
@@ -195,7 +188,6 @@ function Basics({ told, every }: { told: readonly Told[]; every: string }) {
 function News({ learners }: { learners: readonly Learner[] }) {
   const { translate, lang, site } = useWords()
   const news = use(ask('host', lang))
-  const length = useLength()
   const told = toldOf(news, learners)
   const runs = isTold(news.checker) && news.checker.runs.read ? news.checker.runs : null
   return (
@@ -212,7 +204,7 @@ function News({ learners }: { learners: readonly Learner[] }) {
       )}
       {told.length > 0 && (
         <Safe id="basics" icon={site.host.icon} title={translate('news.basics')} wide>
-          <Basics told={told} every={news.minutes ? length(news.minutes * 60) : ''} />
+          <Basics told={told} />
         </Safe>
       )}
     </>

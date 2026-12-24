@@ -225,46 +225,27 @@ mark {
 }
 .board thead .chk {
   vertical-align: middle;
-  white-space: normal;
-}
-.board thead button span {
-  display: -webkit-box;
-  max-width: 13ch;
-  overflow: hidden;
-  font-size: var(--text-1);
-  line-height: var(--lead-title);
-  text-wrap: balance;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.board thead button > i {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-style: normal;
 }
 .board thead button {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
+  display: inline-grid;
+  justify-items: center;
+  gap: 4px;
   min-width: 44px;
-  padding: 3px 0;
+  padding: 4px 2px;
   border-radius: var(--round-part);
+  font-size: var(--text-1);
   font-weight: var(--weight-label);
+  line-height: var(--lead-title);
 }
 .board thead button .i {
-  width: 1.2em;
-  height: 1.2em;
+  width: 17px;
+  height: 17px;
+  color: var(--tone-ink);
 }
 .board thead button small {
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--tone-soft);
-  color: var(--tone-ink);
-  font-weight: var(--weight-title);
-  text-align: center;
+  color: var(--ink-3);
+  font-weight: var(--weight-text, 400);
+  font-variant-numeric: tabular-nums;
 }
 .board thead button:hover,
 [aria-sort] button {
@@ -305,7 +286,7 @@ mark {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: clamp(286px, 24vw, 344px);
+  width: clamp(286px, 23.4vw, 344px);
   padding-right: 10px;
 }
 .who .ava {
@@ -352,29 +333,18 @@ mark {
 .who .git-ref {
   max-width: 46%;
 }
+/* its callout says that it leads away */
+.who .repo-link .i[data-i='out'] {
+  display: none;
+}
 .who a + small {
   margin-left: 8px;
 }
-.res small {
-  display: block;
-}
 .board .tech {
-  padding-right: 14px;
+  padding-right: 8px;
 }
-.tech .tech-icons {
-  max-width: 142px;
-}
-.res {
-  min-width: 112px;
-  white-space: nowrap;
-}
-.res .chip,
 .verdict .chip {
   vertical-align: top;
-}
-.res small {
-  margin-top: 5px;
-  line-height: var(--lead-row);
 }
 .board .chk {
   width: 1%;
@@ -437,28 +407,41 @@ mark {
     background: var(--tone-soft);
   }
 }
+/* one answer: the marks and whether they are enough, how far that is, and what it is called */
 .board .score {
-  min-width: 88px;
-  padding-left: 6px;
-  text-align: right;
+  width: 166px;
+  min-width: 166px;
+  padding-right: 10px;
 }
-.score b {
-  display: block;
-  margin-bottom: 4px;
+.score-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.score-line b {
   font-size: var(--text-5);
   line-height: 1.15;
   font-weight: var(--weight-title);
   letter-spacing: var(--track-title);
 }
-/* the band is what the figure over it is called */
-.board .score .chip {
-  height: auto;
-  min-height: 0;
-  margin-top: 5px;
-  padding: 0;
-  background: none;
+.score .meter {
+  margin: 7px 0 6px;
+}
+.score-line.under {
+  flex-wrap: wrap;
+  gap: 1px 8px;
   font-size: var(--text-2);
   line-height: var(--lead-title);
+}
+.board .under .chip {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  line-height: inherit;
 }
 .acts {
   white-space: nowrap;
@@ -783,7 +766,7 @@ mark {
   border-radius: 50%;
   box-shadow: 0 8px 14px -8px oklch(0.2 0.03 265 / 0.55);
   transition:
-    var(--move),
+    background-color 160ms var(--ease),
     scale 160ms var(--ease);
 }
 .stands button .ava {
@@ -846,7 +829,7 @@ mark {
   font-size: var(--text-2);
   font-weight: var(--weight-title);
   transition:
-    var(--move),
+    background-color 160ms var(--ease),
     filter 150ms;
 }
 .bar button:hover {
@@ -861,15 +844,17 @@ mark {
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
-  margin-top: 16px;
+  gap: 8px 22px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
   color: var(--ink-2);
   font-size: var(--text-2);
 }
 .legend span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .columns {
   display: grid;
@@ -954,7 +939,7 @@ mark {
   isolation: isolate;
   box-shadow: var(--lift);
   outline: 0;
-  animation: slide 300ms var(--spring);
+  animation: slide 130ms var(--spring);
 }
 .report::before {
   content: '';
@@ -1202,9 +1187,16 @@ mark {
   text-align: center;
 }
 .compare tr > :first-child {
+  min-width: 138px;
   text-align: left;
   font-weight: var(--weight-label);
-  white-space: nowrap;
+}
+/* four people fit beside the items: the logos break into lines instead of making a column wide */
+.compare .tech-icons {
+  justify-content: center;
+  width: auto;
+  max-width: 118px;
+  margin: 0 auto;
 }
 .compare thead button {
   display: grid;
@@ -1224,6 +1216,7 @@ mark {
 }
 .compare small {
   color: var(--ink-3);
+  white-space: nowrap;
 }
 /* a column is as wide as a mark: the number of the project and the own part of the branch, the rest in the callout */
 .compare .work-tag {
@@ -1243,7 +1236,7 @@ mark {
   padding: 7px 8px 7px 20px;
   translate: -50% 0;
   white-space: nowrap;
-  animation: bar-in 260ms var(--spring);
+  animation: bar-in 110ms var(--spring);
 }
 @keyframes bar-in {
   from {
@@ -1340,14 +1333,15 @@ mark {
     background: none;
     box-shadow: none;
   }
+  /* the learner starts at the card's edge, and what is done to them stands in one column at its end */
   .board td.tick {
-    grid-column: 1;
+    order: 1;
+    grid-column: 6;
+    align-self: start;
+    justify-self: end;
   }
   .board td:nth-child(2) {
-    grid-column: 2 / 7;
-  }
-  .board td.tick {
-    align-self: start;
+    grid-column: 1 / 6;
   }
   .who {
     align-items: flex-start;
@@ -1356,45 +1350,21 @@ mark {
   .who .work-tags {
     flex-wrap: wrap;
   }
-  /* what came of it stands in one line: passed or not, the marks, and the way to the report */
   .board .score {
-    display: grid;
-    order: 3;
-    grid-column: 3 / 6;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 5px 10px;
-    padding-left: 0;
-  }
-  .score > b {
-    margin: 0;
-    text-align: left;
-  }
-  .score > .meter {
-    grid-row: 2;
-    grid-column: 1 / -1;
-  }
-  .board .score > .chip {
-    margin: 0;
+    order: 2;
+    grid-column: 1 / 6;
+    width: auto;
+    padding: 0;
   }
   .who .git-ref {
     max-width: 100%;
   }
   .board .tech {
-    order: 2;
+    order: 4;
     grid-column: 1 / -1;
   }
-  .tech .tech-icons {
-    max-width: none;
-  }
-  .res {
-    order: 3;
-    grid-column: 1 / 3;
-    min-width: 0;
-    white-space: normal;
-  }
   .acts {
-    order: 4;
+    order: 3;
     justify-self: end;
     padding: 0 !important;
   }
@@ -1403,25 +1373,27 @@ mark {
     grid-column: span 3;
     align-self: stretch;
     width: auto;
-    margin-top: -6px;
+    margin-top: -10px;
+  }
+  .board .chk:nth-child(odd) {
+    padding-right: 12px;
+  }
+  .board .chk:nth-child(even) {
+    padding-left: 12px;
   }
   .tile {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: 17px minmax(0, 1fr) auto;
     justify-items: start;
-    gap: 8px;
+    gap: 9px;
     width: 100%;
-    height: 100%;
-    background: var(--tone-soft);
-    font-size: var(--text-1);
-    min-height: 38px;
-    padding: 5px 10px;
+    height: 34px;
   }
   .tile .level {
     display: none;
   }
   .tile > small {
     display: block;
-    font-size: var(--text-1);
+    color: var(--ink-2);
     line-height: var(--lead-title);
     text-align: left;
   }
@@ -1527,7 +1499,7 @@ mark {
   stroke-width: 2;
   transform-box: view-box;
   transform-origin: center;
-  animation: open 520ms var(--spring) backwards;
+  animation: open 220ms var(--spring) backwards;
 }
 @keyframes open {
   from {

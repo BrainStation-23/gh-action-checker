@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Self
+from typing import Final, Self
 
 from app.contracts import Json
 from app.enums import FaultKind
@@ -14,7 +14,7 @@ from app.modules.activity.code import CodeRules, count_files
 from app.modules.activity.git import GitCopy
 from app.modules.activity.growth import GrowthRules, Mark, grow
 from app.modules.activity.history import Commit, HistoryRules, in_time, read_commits, summarise
-from app.modules.activity.insight import AiReader
+from app.modules.activity.insight import AiReader, Seen
 from app.modules.activity.logs import LogRules
 from app.modules.activity.models import ModelRules
 from app.modules.activity.people import PeopleRules
@@ -24,8 +24,17 @@ from app.modules.activity.tokens import TokenRules, estimate
 from app.modules.activity.tools import ToolRules
 from app.modules.activity.work import WorkRules, describe, listed
 from app.settings import RESOURCES
+from app.support.journal import Journal
+from app.support.parts import Parts
 from app.support.reading import READER
 from app.support.tech import tech_file
+
+log = Journal("activity")
+AI: Final = ("tools", "models", "log", "papers", "stages", "boxes", "spent", "place", "ways", "surest")
+CODE: Final = ("files", "given", "bytes", "lines", "fileKinds", "languages")
+WORK: Final = ("written", "dayKinds", "moves", "sizes", "habits", "latest")
+GROWN: Final = ("growth", "grown")
+UNSEEN: Final = Seen({}, frozenset())
 
 
 def _load(name: str) -> Json:
@@ -41,6 +50,10 @@ def _made[Rules](name: str, make: Callable[[Json], Rules]) -> Rules:
         if found:
             READER.blame(RESOURCES / "config" / name, FaultKind.SHAPE, error=error)
         raise
+
+
+def _without_lacking(found: Json, parts: Parts) -> Json:
+    return {**{key: value for key, value in found.items() if key not in parts.broken}, **parts.named()}
 
 
 def _counting(rules: Json, tools: ToolRules) -> tuple[CodeRules, HistoryRules, WorkRules, GrowthRules]:
@@ -78,40 +91,52 @@ class RepoReader:
 
     def read(self, copy: GitCopy, checked: str, until: str = "") -> Json:
         """With a lock date only what was there by then is counted, and `later` is how many commits came after it."""
-        every = read_commits(copy)
-        found, signed = self._counted(copy, every, checked, until)
-        return {**found, **grow(copy, copy.heads(), every, signed, Mark(checked, until), self.growth)}
+        every, parts = read_commits(copy), Parts(log, "repo")
+        found, signed = self._counted(copy, every, checked, until, parts)
+        grown = parts.fields(GROWN, lambda: grow(copy, copy.heads(), every, signed, Mark(checked, until), self.growth))
+        return _without_lacking({**found, **grown}, parts)
 
     def count(self, copy: GitCopy, checked: str, until: str = "") -> Json:
         """The same without how the repo grew: every branch has that by itself."""
-        return self._counted(copy, read_commits(copy), checked, until)[0]
+        parts = Parts(log, "branch")
+        found = self._counted(copy, read_commits(copy), checked, until, parts)[0]
+        return _without_lacking(found, parts)
 
-    def _counted(self, copy: GitCopy, every: list[Commit], checked: str, until: str) -> tuple[Json, frozenset[str]]:
-        """The counts, and the commits that AI signed."""
+    def _counted(self, copy: GitCopy, every: list[Commit], checked: str, until: str, parts: Parts) -> tuple[Json, frozenset[str]]:
+        """The counts, and the commits that AI signed. What is odd in a repo costs the one count that trips over it."""
         commits = in_time(every, until)
         later = {"later": len(every) - len(commits)} if until else {}
         if not commits:
             return {"commits": 0, **later}, frozenset()
         heads = copy.heads_at(until) if until else copy.heads()
         commit = copy.last(checked, until) or commits[0].sha
-        seen = self.ai.look(copy, commit, heads, commits)
+        seen = parts.take(AI, lambda: self.ai.look(copy, commit, heads, commits), UNSEEN)
         written = listed(commits, seen.signed, self.work)
         counts = {
             **self._history(copy, commit, commits, seen.signed),
             "written_commits": written,
-            **count_files(copy, commit, self.code),
+            **parts.fields(WORK, lambda: describe(commits, seen.signed, self.work)),
+            **parts.fields(CODE, lambda: count_files(copy, commit, self.code)),
             **seen.found,
-            **built_with(copy, commit, self.code.own, self.tech),
-            "claims": check_claims(copy, commit, self.claims),
-            "tokens": estimate(seen.found["papers"], seen.found["log"], written, self.tokens),
+            **parts.fields(("tech",), lambda: built_with(copy, commit, self.code.own, self.tech)),
+            **parts.fields(("claims",), lambda: {"claims": check_claims(copy, commit, self.claims)}),
+            **self._tokens(seen, written, parts),
             "branches": len(heads),
             "tags": copy.tags(until),
             **later,
         }
         return counts, seen.signed
 
+    def _tokens(self, seen: Seen, written: list[Json], parts: Parts) -> Json:
+        """A guess from what the work with AI left. Without that there is none, and nobody is said to have signed nothing."""
+        if seen is UNSEEN:
+            parts.broken |= dict.fromkeys(("tokens", "signed"), parts.broken[AI[0]])
+            return {}
+        return parts.fields(("tokens",), lambda: {"tokens": estimate(seen.found["papers"], seen.found["log"], written, self.tokens)})
+
     def _history(self, copy: GitCopy, commit: str, commits: list[Commit], signed: frozenset[str]) -> Json:
+        """The one part nothing can do without: how many commits there are, whose, and when."""
         history = summarise(commits, signed, self.history)
         kept = {path for path, _ in copy.files(commit)}
         touched = [[path, count, path in kept] for path, count in history["touched"]]
-        return {**history, "touched": touched, **describe(commits, signed, self.work)}
+        return {**history, "touched": touched}

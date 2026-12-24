@@ -20,7 +20,7 @@ from app.modules.reports.digests.read import (
     reasons,
     total_of,
 )
-from app.modules.reports.digests.work import Pair, by_kind, read_ones
+from app.modules.reports.digests.work import Pair, by_kind, drawn, read_ones
 from app.modules.reports.sets.ai import rules_kept
 from app.support.projects import project_name
 from app.support.say import Say, here
@@ -41,15 +41,18 @@ HABIT_ICON: Final = {Habit.TYPED: "tag", Habit.SMALL: "commit", Habit.TESTED: "i
 def student_digest(facts: Facts, say: Say, module: Json, learner: Json) -> Digest:
     lost = losses(module, [learner])
     pair = next(iter(read_ones(facts, [learner])), None)
-    parts = [
-        _place(say, module, learner),
-        _well(facts, say, module, learner, pair),
-        _climb(facts, say, module, learner, lost),
-        _fixes(facts, say, learner, lost),
-        by_kind(say, pair[1]) if pair else None,
-        _tested(say, facts, learner),
-        _ai(say, facts, pair) if pair else None,
-    ]
+    parts, broken = drawn(
+        say,
+        {
+            "dig.place": lambda: _place(say, module, learner),
+            "dig.well": lambda: _well(facts, say, module, learner, pair),
+            "dig.climb": lambda: _climb(facts, say, module, learner, lost),
+            "dig.fix": lambda: _fixes(facts, say, learner, lost),
+            "dig.days": lambda: by_kind(say, pair[1]) if pair else None,
+            "dig.tested": lambda: _tested(say, facts, learner),
+            "dig.my.ai": lambda: _ai(say, facts, pair) if pair else None,
+        },
+    )
     return Digest(
         name=DigestName.STUDENT,
         key=learner["id"],
@@ -67,8 +70,8 @@ def student_digest(facts: Facts, say: Say, module: Json, learner: Json) -> Diges
             hue=band_hue(module, learner["band"]),
         ),
         repo=learner["repo"],
-        parts=tuple(part for part in parts if part),
-        left=() if pair else (say("dig.left.mine"),),
+        parts=parts,
+        left=(*(() if pair else (say("dig.left.mine"),)), *broken),
     )
 
 

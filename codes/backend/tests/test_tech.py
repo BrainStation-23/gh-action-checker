@@ -9,9 +9,9 @@ import unittest
 from pathlib import Path
 
 import yaml
-from app.contracts import Json
+from app.contracts import Json, Share
 from app.enums import Lang
-from app.modules.activity.git import GitCopy
+from app.modules.activity.git import WHOLE, GitCopy
 from app.modules.activity.tech import IMAGE, TechRules, built_with
 from app.modules.activity.tools import SIGNATURE
 from app.settings import ROOT
@@ -63,17 +63,20 @@ class TechTest(unittest.TestCase):
         self.found = self.built(FILES)
 
     def built(self, files: dict[str, str]) -> dict[str, list[str]]:
+        return {one["key"]: one["files"] for one in self.read(files)}
+
+    def read(self, files: dict[str, str], share: Share = WHOLE) -> list[Json]:
         box = tempfile.TemporaryDirectory()
         self.addCleanup(box.cleanup)
         repo = Repo(Path(box.name))
         repo.commit("feat: start", files, "2026-03-02T09:30:00+06:00")
-        copy = GitCopy(Path(box.name), REPO, 30)
+        copy = GitCopy(Path(box.name), REPO, 30, share=share)
 
         def own(path: str) -> bool:
             return not path.startswith("node_modules/") and "lock" not in path
 
-        found: Json = built_with(copy, "HEAD", own, TechRules.read(tech_file()))
-        return {one["key"]: one["files"] for one in found["tech"]}
+        found: list[Json] = built_with(copy, "HEAD", own, TechRules.read(tech_file()))["tech"]
+        return found
 
     def test_a_database_shows_by_its_driver_and_its_image(self) -> None:
         self.assertEqual(self.found["postgresql"], ["api/package.json", "docker-compose.yml"])
@@ -102,6 +105,38 @@ class TechTest(unittest.TestCase):
         for key, path in shown.items():
             with self.subTest(key):
                 self.assertIn(path, found.get(key, []))
+
+    def test_a_database_of_the_tests_is_marked(self) -> None:
+        pack = json.dumps({"dependencies": {"pg": "8"}, "devDependencies": {"@electric-sql/pglite": "0.6"}})
+        lite = '<Project><ItemGroup><PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10" /></ItemGroup></Project>'
+        shop = '<Project><ItemGroup><PackageReference Include="Microsoft.EntityFrameworkCore" Version="10" /></ItemGroup></Project>'
+        found = self.read({"api/package.json": pack, "src/Shop.csproj": shop, "src/tests/Shop.Tests/Shop.Tests.csproj": lite})
+        marked = {one["key"] for one in found if one.get("tests")}
+        self.assertEqual(marked, {"pglite", "sqlite"})
+
+    def test_a_database_the_app_opens_is_not_marked(self) -> None:
+        pack = json.dumps({"dependencies": {"@electric-sql/pglite": "0.6"}, "devDependencies": {"better-sqlite3": "12", "vitest": "4"}})
+        found = self.read({"api/package.json": pack, ".env.example": "DATABASE_URL=sqlite:///shop.db\n"})
+        self.assertEqual([one["key"] for one in found if one.get("tests")], [])
+
+    def test_a_large_solution_is_read_to_its_end(self) -> None:
+        plain = {f"src/Part{number:02}/Part.csproj": "<Project />" for number in range(60)}
+        tests = '<Project><ItemGroup><PackageReference Include="xunit" Version="3" /></ItemGroup></Project>'
+        self.assertIn("xunit", self.built({**plain, "tests/Shop.Tests/Shop.Tests.csproj": tests}))
+
+    def test_a_workflow_at_the_top_counts_for_the_folder_it_names(self) -> None:
+        files = {
+            "crm/package.json": "{}",
+            ".github/workflows/crm.yml": "on: { push: { paths: ['crm/**'] } }\n",
+            ".github/workflows/hr.yml": "on: { push: { paths: ['hr/**'] } }\n",
+        }
+        found = {one["key"]: one["files"] for one in self.read(files, Share(folder="crm"))}
+        self.assertEqual(found["github-actions"], [".github/workflows/crm.yml"])
+
+    def test_what_stands_on_another_names_one_that_is_known(self) -> None:
+        known = catalogue(Lang.EN)
+        self.assertLessEqual({one["over"] for one in known.values() if "over" in one}, set(known))
+        self.assertTrue(known["npm"]["late"])
 
     def test_every_technology_and_language_has_a_name_and_a_logo(self) -> None:
         public = Path(__file__).parents[2] / "frontend" / "public"

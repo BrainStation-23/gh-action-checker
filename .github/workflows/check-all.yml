@@ -1,12 +1,8 @@
 # Checks every learner of the active modules (modules/<key>/submissions.yml): clones each public repo (nothing is
-# added to it) and runs
-# AI-DLC, lint, unit tests, security and code quality (CodeQL, complexity, duplication). Free on a public repo.
+# added to it), runs every check on it and publishes the marks. Free on a public repo.
 # SonarCloud runs too when the repo secret SONAR_TOKEN is set (see config/settings.conf, SONAR_*).
-# Run: Actions → check-all → Run workflow (one module and/or one person), or on the schedule below.
 # Rules: config/settings.conf, overridable by repo Variables of the same name.
-# Fast by design: only learners whose repo or rules changed are checked again (the rest keep their saved result),
-# tool images are pulled while the quick checks run, dependencies are cached per learner, and jobs that do not read
-# the git history clone without file contents of old commits.
+# Only learners whose repo or rules changed are checked again; the rest keep their saved result.
 name: check-all
 
 on:
@@ -25,8 +21,9 @@ on:
         type: boolean
         required: false
         default: false
-  schedule:
-    - cron: "0 18 * * *" # every day 18:00 UTC; edit to taste
+  # Off for now. To check once a week by itself, take the two # away: Sunday 18:00 UTC.
+  # schedule:
+  #   - cron: "0 18 * * 0"
   push:
     branches: [main]
     paths: [modules/**, config/**]
@@ -164,7 +161,6 @@ jobs:
     timeout-minutes: 60
     env:
       ID: ${{ matrix.id }}
-      # recheck: the checks this run makes (empty = all); sources: other repos or branches, by folder.
       RUN_CHECKS: ${{ matrix.checks }}
       SOURCES: ${{ matrix.sources }}
     strategy:
@@ -190,7 +186,8 @@ jobs:
       - name: Other repos and branches (sources)
         if: matrix.sources != '[]'
         run: python3 scripts/checks.py sources "$ID"
-      - uses: ./.github/actions/toolchain
+      - id: toolchain
+        uses: ./.github/actions/toolchain
         with:
           node: ${{ matrix.node }}
           dotnet: ${{ matrix.dotnet }}
@@ -202,6 +199,12 @@ jobs:
           flutter: ${{ matrix.flutter }}
       # setup-python may have replaced python3.
       - run: python3 -m pip install --quiet pyyaml
+      # Ubuntu's AppArmor keeps a browser that a test or an app starts from opening its sandbox ("No usable sandbox!").
+      # The machine lives for this job only, and the learner's code could run sudo here anyway.
+      - name: Let browsers start their sandbox
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: sudo sysctl --ignore -w kernel.apparmor_restrict_unprivileged_userns=0
       # Per learner, so one learner's packages never reach another's job. Saved even when tests fail.
       # The key is read once, before installing, so packages unpacked into work/ cannot change it.
       - id: lock
@@ -223,8 +226,9 @@ jobs:
       - name: Unit tests
         timeout-minutes: 40
         run: python3 scripts/checks.py test "$ID"
+      # Without its toolchain the project cannot start, and that would read as the learner's fault.
       - name: Architecture and implementation
-        if: always()
+        if: always() && steps.toolchain.outcome == 'success'
         timeout-minutes: 15
         run: python3 scripts/checks.py architecture "$ID"
       - if: always() && steps.deps.outputs.cache-hit != 'true'
@@ -256,7 +260,6 @@ jobs:
     timeout-minutes: 60
     env:
       ID: ${{ matrix.id }}
-      # recheck: the checks this run makes (empty = all); sources: other repos or branches, by folder.
       RUN_CHECKS: ${{ matrix.checks }}
       SOURCES: ${{ matrix.sources }}
     strategy:
@@ -326,7 +329,6 @@ jobs:
     timeout-minutes: 45
     env:
       ID: ${{ matrix.id }}
-      # recheck: the checks this run makes (empty = all); sources: other repos or branches, by folder.
       RUN_CHECKS: ${{ matrix.checks }}
       SOURCES: ${{ matrix.sources }}
     strategy:

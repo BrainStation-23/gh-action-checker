@@ -6,8 +6,9 @@ import { Icon } from '@/components/ui/icon'
 import { Switch } from '@/components/ui/switch'
 import { say } from '@/components/ui/toast'
 import { useDismiss } from '@/lib/dom'
+import { settingsDoor } from '@/lib/doors'
 import { LANGS, VEIL_ICON } from '@/lib/enums'
-import { VEIL } from '@/lib/enums.generated'
+import { LANGUAGES, VEIL, type Lang } from '@/lib/enums.generated'
 import { middleOf } from '@/lib/focus'
 import { standOver } from '@/lib/over'
 import { dress } from '@/lib/router'
@@ -72,9 +73,9 @@ interface ChoiceProps {
   labelledBy: string
   options: readonly { key: string; name: string; icon?: string; lang?: string }[]
   now: string
-  onPick: (button: Element) => void
+  onPick: (button: Element, key: string) => void
 }
-/** Two that stand for each other: a press on the one that is not chosen changes over. */
+/** Some that stand for each other: a press on one that is not chosen changes over. */
 function Choice({ labelledBy, options, now, onPick }: ChoiceProps) {
   return (
     <div className="seg" role="group" aria-labelledby={labelledBy}>
@@ -86,7 +87,7 @@ function Choice({ labelledBy, options, now, onPick }: ChoiceProps) {
           aria-pressed={key === now}
           data-testid={`settings-${key}`}
           onClick={event => {
-            if (key !== now) onPick(event.currentTarget)
+            if (key !== now) onPick(event.currentTarget, key)
           }}
         >
           {icon && <Icon name={icon} />}
@@ -123,48 +124,54 @@ function Kinds() {
   )
 }
 
-function Rows({ onLang }: { onLang: () => void }) {
+function Rows({ onLang }: { onLang: (lang: Lang) => void }) {
   const { translate, lang } = useWords()
   const hidden = useHidden()
   const dark = useDark()
   return (
     <>
-      <Row icon="eye" hue="hue-blue" name={translate('names.hide')} note={translate(hidden ? 'names.hidden' : 'names.shown')}>
-        {id => (
-          <Switch
-            on={hidden}
-            onTurn={() => {
-              turnNames(document.getElementById(id))
-            }}
-            labelledBy={id}
-            testid="settings-names"
-          />
-        )}
-      </Row>
-      <Kinds />
-      <Row icon={dark ? 'moon' : 'sun'} hue="hue-amber" name={translate('colours')}>
-        {id => (
-          <Choice
-            labelledBy={id}
-            now={dark ? 'dark' : 'light'}
-            onPick={flipTheme}
-            options={[
-              { key: 'light', name: translate('colours.light'), icon: 'sun' },
-              { key: 'dark', name: translate('colours.dark'), icon: 'moon' },
-            ]}
-          />
-        )}
-      </Row>
-      <Row icon="lang" hue="hue-green" name={translate('lang')}>
-        {id => (
-          <Choice
-            labelledBy={id}
-            now={lang}
-            onPick={onLang}
-            options={LANGS.values.map(key => ({ key, name: translate(`lang.${key}`), lang: key }))}
-          />
-        )}
-      </Row>
+      <div className="setting-group">
+        <Row icon="eye" hue="hue-blue" name={translate('names.hide')} note={translate(hidden ? 'names.hidden' : 'names.shown')}>
+          {id => (
+            <Switch
+              on={hidden}
+              onTurn={() => {
+                turnNames(document.getElementById(id))
+              }}
+              labelledBy={id}
+              testid="settings-names"
+            />
+          )}
+        </Row>
+        <Kinds />
+      </div>
+      <div className="setting-group">
+        <Row icon={dark ? 'moon' : 'sun'} hue="hue-amber" name={translate('colours')}>
+          {id => (
+            <Choice
+              labelledBy={id}
+              now={dark ? 'dark' : 'light'}
+              onPick={flipTheme}
+              options={[
+                { key: 'light', name: translate('colours.light'), icon: 'sun' },
+                { key: 'dark', name: translate('colours.dark'), icon: 'moon' },
+              ]}
+            />
+          )}
+        </Row>
+        <Row icon="lang" hue="hue-green" name={translate('lang')}>
+          {id => (
+            <Choice
+              labelledBy={id}
+              now={lang}
+              onPick={(_, key) => {
+                onLang(LANGS.or(key, lang))
+              }}
+              options={LANGS.values.map(key => ({ key, name: LANGUAGES[key].name, lang: key }))}
+            />
+          )}
+        </Row>
+      </div>
     </>
   )
 }
@@ -186,23 +193,32 @@ function useClosedLinks(): void {
   }, [translate])
 }
 
-export function Settings({ onLang }: { onLang: () => void }) {
+export function Settings({ onLang }: { onLang: (lang: Lang) => void }) {
   const { translate } = useWords()
   const [open, setOpen] = useState(false)
   const close = useCallback(() => {
     setOpen(false)
   }, [])
   const box = useDismiss<HTMLDivElement>(open, close)
+  const hidden = useHidden()
   useClosedLinks()
+  useEffect(
+    () =>
+      settingsDoor.watch(() => {
+        setOpen(true)
+      }),
+    [],
+  )
   return (
     <div className="live-box" ref={box}>
       <Button
         look="quiet"
         icon="setting"
+        data-hiding={hidden || undefined}
         aria-label={translate('settings')}
         aria-haspopup="dialog"
         aria-expanded={open}
-        data-tip={open ? undefined : translate('settings')}
+        data-tip={open ? undefined : [translate('settings'), hidden && translate('names.hint.on')].filter(Boolean).join(' · ')}
         data-testid="nav-settings"
         onClick={() => {
           setOpen(!open)

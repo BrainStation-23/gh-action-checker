@@ -30,12 +30,17 @@ stops:
         rules:
           - note: "Without a branch in the list, the repo's default branch counts."
   trigger:
+    what: "Nothing runs on a server. {ci} starts the workflow when something changes, or when a trainer asks."
+    steps:
+      - When someone pushes to main and changes a module or the settings.
+      - When a trainer presses Run workflow, optionally for one module, one learner, or everyone again.
     gets: A reason to start
     who: ["{ci-icon}", "{ci}"]
     gives: One run
     parts:
-      - name: Every day
+      - name: By the clock
         text: "On a schedule, without anyone asking."
+        needs: CRON
         by: schedule
         icon: clock
         run: "cron: {CRON}"
@@ -272,7 +277,7 @@ stops:
         rules:
           - partial: Each check of the architecture earns an equal share.
           - fail: "No answer, or only errors of 500 and above."
-          - note: "With a compose file, every service has to stay up."
+          - note: "With a compose file, every service of the project's own that publishes a port has to stay up."
           - note: "Where .env.example says CHANGE_ME, a made-up value goes in when the project needs one to start."
           - missing: "Stopped after {minutes} minutes: no result."
   quality:

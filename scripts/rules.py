@@ -62,6 +62,15 @@ def mixed_flavor(flavors: set[str]) -> str:
     return ""
 
 
+def lint_options() -> dict[str, str]:
+    """MegaLinter's own variables for a single linter."""
+    return {str(name): str(value) for name, value in (load().get("lint_options") or {}).items()}
+
+
+def rootless_images() -> re.Pattern[str]:
+    return re.compile(str(load().get("rootless_images") or r"(?!)"), re.IGNORECASE)
+
+
 def found_code(tool: str) -> int:
     return int((load().get("security_found_codes") or {}).get(tool, 1))
 

@@ -3,8 +3,8 @@
     uv run --no-project --with pyyaml python3 scripts/serve.py [port]
 
 Sync puts back the pages an earlier Sync rebuilt (they are tracked, so git would refuse the pull), pulls the latest
-version (git pull --ff-only; a pull that cannot fast-forward is reported, nothing else is touched), then rebuilds the scoreboards, the trainer pages and the results site's data. It never checks out or runs learner code:
-it only reads modules/*/results. The server listens on 127.0.0.1 only, answers only to a loopback Host (so another
+version (git pull --ff-only; when that fails it is reported and the pages are built from what is here), then rebuilds the
+scoreboards, the trainer pages and the results site's data from modules/*/results. It never runs learner code. The server listens on 127.0.0.1 only, answers only to a loopback Host (so another
 site cannot reach it through DNS), serves no dot-file or dot-folder (.git, .env), and starts a sync only on a POST
 that carries the page's own header, so a link or a form on another site cannot start one.
 """

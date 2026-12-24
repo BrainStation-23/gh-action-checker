@@ -52,7 +52,7 @@ function Summary({ module, modules, all, waiting, view, onModule }: SummaryProps
   const { learners } = module
   const passed = learners.filter(learner => learner.passed).length
   const mean = meanOf(learners)
-  const top = stopsOf(module)[0]
+  const isClear = !stopsOf(module).length
   const isAll = isJoined(module)
   const lead = translate(isAll ? `lead.${view.missing}` : 'lead', { a: passed, b: learners.length, module: MODULE })
   const [before = '', after = ''] = lead.replaceAll('-', KEEP).split(MODULE)
@@ -66,9 +66,7 @@ function Summary({ module, modules, all, waiting, view, onModule }: SummaryProps
           {!isAll && <span className="soft">{module.title}</span>}
           <Rolling text={after} />
         </h1>
-        <p>
-          <Rolling text={top ? translate('lead.blocker', { need: top.item.title, n: top.people.length }) : translate('lead.clear')} />
-        </p>
+        {isClear && <p>{translate('lead.clear')}</p>}
         <LockChip lock={module.lock} />
         {!isAll && (
           <Link className="btn plain" href={digestLink('group', module.key)} data-testid="results-digest">

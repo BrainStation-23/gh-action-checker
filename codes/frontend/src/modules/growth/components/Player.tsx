@@ -86,7 +86,7 @@ export function Player({ grown, film, stepIndex }: PlayerProps) {
           }}
         />
       </label>
-      <output className="player-at" aria-hidden="true">
+      <output className="player-at" aria-hidden="true" data-counts="commit">
         <b>{digits(stepIndex + 1)}</b> / {digits(film.count)}
       </output>
     </div>

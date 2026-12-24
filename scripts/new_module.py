@@ -54,13 +54,13 @@ def main() -> int:
         (target / "projects" / key).mkdir(parents=True)
         text = brief.replace("MODULE_TITLE", args.title).replace("Project 1", f"Project {number}")
         (target / "projects" / key / "brief.md").write_text(text, encoding="utf-8")
-    (target / "SCOREBOARD.md").write_text(f"# {args.title} scoreboard\n\nFilled in after the first run.\n")
+    (target / "SCOREBOARD.md").write_text(f"# {args.title} scoreboard\n\nFilled in after the first run.\n", encoding="utf-8")
     if args.deactivate_others:
         for other in MODULES.iterdir():
             path = other / "module.yml"
             if other == target or other.name.startswith("_") or not path.is_file():
                 continue
-            path.write_text(re.sub(r"^active:.*$", "active: false", path.read_text(), flags=re.MULTILINE), encoding="utf-8")
+            path.write_text(re.sub(r"^active:.*$", "active: false", path.read_text(encoding="utf-8"), flags=re.MULTILINE), encoding="utf-8")
     print(f"Created modules/{args.key}. Next: write the briefs in modules/{args.key}/projects/*/brief.md "
           f"and the stories in modules/{args.key}/guide.yml, "
           f"list the learners in modules/{args.key}/submissions.yml, then commit and push.")

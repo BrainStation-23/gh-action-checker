@@ -149,7 +149,7 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
       translate('run.commit'),
       props.commitHref ? <Link href={props.commitHref(run.sha)}>{run.sha.slice(0, 7)}</Link> : run.sha.slice(0, 7),
     ],
-    ['play', translate('run.cause'), eventName(run.event)],
+    ['play', translate('run.event'), eventName(run.event)],
     ['calendar', translate('run.start'), when(run.at)],
     ['timer', translate('run.took'), run.result === 'running' ? translate('gh.result.running') : length(run.seconds)],
   ]

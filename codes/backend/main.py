@@ -104,7 +104,7 @@ def main() -> None:
     for name in misread():
         log.warn("a setting was not understood", "it is none of its choices, so the usual one is used", setting=name)
     for fault in READER.faults():
-        log.warn("a file was broken at the start", fault.kind.value, file=fault.place, at=fault.position or "", instead=fault.instead.value)
+        log.warn("a file was broken at the start", fault.kind.value, file=fault.place, at=fault.position or "", hint=fault.instead.value)
     activity = Activity(settings) if settings.activity else None
     news, runs = host_of(settings, store)
     source = Source(settings, activity, news)
@@ -126,7 +126,7 @@ def main() -> None:
     )
     app = create_app(settings, sources, probes(settings, source, followed, store, channels))
     where = f"{settings.host}:{settings.port}"
-    log.note("the site starts", "it was asked to", where=where, repos="read" if activity else "off", host="asked" if news else "off")
+    log.note("the site starts", "it was asked to", address=where, repos="read" if activity else "off", host="asked" if news else "off")
     uvicorn.run(
         app,
         host=settings.host,
@@ -137,7 +137,7 @@ def main() -> None:
         access_log=False,
         server_header=False,
     )
-    log.note("the site stops", "it was told to", where=where)
+    log.note("the site stops", "it was told to", address=where)
 
 
 if __name__ == "__main__":

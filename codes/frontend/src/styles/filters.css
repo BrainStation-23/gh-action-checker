@@ -66,9 +66,10 @@
   flex: none;
   align-items: center;
   gap: 9px;
-  min-height: 36px;
-  padding: 5px 9px 5px 11px;
-  border-radius: var(--round-row);
+  min-height: 38px;
+  padding: 5px 9px 5px 12px;
+  border-radius: calc(var(--round-row) * var(--smooth));
+  corner-shape: squircle;
   color: var(--ink-2);
   font-size: var(--text-3);
   line-height: var(--lead-row);
@@ -87,7 +88,7 @@
   font-variant-numeric: tabular-nums;
 }
 .filter-fields button[aria-pressed='true'] {
-  background: var(--sunk);
+  background: var(--near);
   color: var(--ink);
   font-weight: var(--weight-label);
 }
@@ -126,7 +127,8 @@
   place-items: center;
   width: 18px;
   height: 18px;
-  border-radius: 6px;
+  border-radius: calc(6px * var(--smooth));
+  corner-shape: squircle;
   background: color-mix(in oklab, var(--ink) 9%, transparent);
   color: var(--accent);
   transition: background-color 130ms;
@@ -275,7 +277,8 @@
   .board-tools .filter-line > .seg {
     order: 1;
   }
-  .board-tools .filter-line > :is(.count, .count ~ *) {
+  .board-tools .filter-line > :is(.count, .count ~ *),
+  .board-tools .filter-line > .export > * {
     order: 2;
   }
 }
@@ -287,7 +290,8 @@
   .board-tools .filter-line > .seg button {
     flex: 1;
   }
-  .board-tools .filter-line > :is(.count, .count ~ *) {
+  .board-tools .filter-line > :is(.count, .count ~ *),
+  .board-tools .filter-line > .export > * {
     order: 2;
   }
   /* a sign alone, at the end of the line of the count */
@@ -317,8 +321,9 @@
     overflow: auto hidden;
   }
   .filter-fields button {
-    min-height: 38px;
-    background: color-mix(in oklab, var(--sunk) 55%, transparent);
+    padding-inline: 13px;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--near) 60%, transparent);
     white-space: nowrap;
   }
   .filter-values li {

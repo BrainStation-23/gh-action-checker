@@ -28,6 +28,7 @@ function FactsCard({ repo }: { repo: RepoActivity }) {
         icon="commit"
         hue="hue-tile-sky"
         label={translate('act.commits')}
+        counts="commit"
         value={full(repo.commits)}
         note={translate('act.last', { ago: ago(repo.last) })}
       />
@@ -63,6 +64,7 @@ function FactsCard({ repo }: { repo: RepoActivity }) {
         icon="spark"
         hue="hue-chart-1"
         label={translate('act.signed')}
+        counts="commit"
         value={full(repo.signed)}
         note={translate('act.of.commits', { n: repo.commits })}
         share={repo.signed / repo.commits}
@@ -133,7 +135,6 @@ export default function LearnerActivity({ learner, branch, href }: { learner: Le
         <People repo={repo} />
         <Touched repo={repo} href={href} />
       </div>
-      <p className="note">{translate(activity.minutes ? 'act.source' : 'act.source.asked', { n: activity.minutes })}</p>
     </div>
   )
 }

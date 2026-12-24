@@ -26,11 +26,13 @@ from app.modules.site.people import person_words
 from app.modules.site.saved import GUIDE, Saved
 from app.modules.site.shares import head_count, shares
 from app.settings import DIST, ROOT, Settings
-from app.support.answers import Texts, look, named, numerals, pack, translate, words
+from app.support.answers import Texts, look, named, pack, translate, words
 from app.support.glossary import glossary
 from app.support.journal import MASK, Journal
 from app.support.languages import languages
+from app.support.locales import numerals
 from app.support.locks import Locks
+from app.support.parts import Parts
 from app.support.reading import READER, files_changed
 from app.support.said import said, told
 from app.support.schedule import schedule
@@ -249,7 +251,8 @@ class Source:
         for reports_only in ("languages", "events"):
             shown["icons"].pop(reports_only)
         docs = self._guide["docs"]
-        techs = looks(used(self._modules, self._techs()), lang)
+        parts = Parts(log, PageName.SITE)
+        techs = parts.fields(("tech",), lambda: looks(used(self._modules, self._techs()), lang))
         return {
             "version": self._version,
             "updated": latest.get("updated", ""),
@@ -267,13 +270,14 @@ class Source:
                 "choices": self._settings.page_check_choices,
                 "seconds": self._settings.page_seconds,
                 "retries": self._settings.page_retries,
+                "waitMs": self._settings.page_wait_ms,
             },
             "tech": techs,
-            "languages": languages(lang),
-            "terms": [*self._terms(lang), *glossary(lang, techs)],
+            "languages": parts.fields(("languages",), lambda: dict(languages(lang))),
+            "terms": parts.rows("terms", lambda: [*self._terms(lang), *glossary(lang, techs)]),
             "footer": [key for key in shown.pop("footer") if key in docs],
             **shown,
-            "faults": self._faults(lang),
+            "faults": parts.rows("faults", lambda: self._faults(lang)),
             "people": self._people(shown["repo"]),
             "hidden": self._settings.hidden,
         }

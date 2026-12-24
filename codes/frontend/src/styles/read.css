@@ -1,13 +1,26 @@
 /* Markdown, and the reader page around it. */
 .md {
   min-width: 0;
+  font-size: var(--text-4);
+  line-height: var(--lead-text);
   overflow-wrap: anywhere;
 }
 .md > * + * {
-  margin-top: 14px;
+  margin-top: 16px;
 }
-.md > :is(h1, h2, h3, h4) + * {
-  margin-top: 8px;
+.md > :is(p, ul, ol, blockquote):not(.ways) {
+  max-width: 82ch;
+}
+.md > :is(h1, h2, h3, h4, h5, h6) + * {
+  margin-top: 10px;
+}
+.md > h1 + p {
+  color: var(--ink-2);
+  font-size: var(--text-5);
+  line-height: 1.5;
+}
+.md > :is(h1, h2, h3, h4, h5, h6) + :is(.md-table, .md-code, .md-diagram, .picture) {
+  margin-top: 16px;
 }
 .md .picture {
   max-width: 1000px;
@@ -21,134 +34,327 @@
   height: auto;
 }
 .md h1 {
-  font-size: var(--text-6);
+  font-size: var(--text-7);
+  line-height: var(--lead-title);
   letter-spacing: var(--track-title);
+  text-wrap: balance;
 }
 .md > h2 {
-  margin-top: 36px;
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-6);
+  line-height: var(--lead-title);
+}
+.md > h2:first-child,
+.md > h1 + h2 {
+  padding-top: 0;
+  border-top: 0;
+}
+.md > h2:first-child {
+  margin-top: 0;
+}
+.md > h1 + h2 {
+  margin-top: 24px;
 }
 .md > h3 {
-  margin-top: 24px;
+  margin-top: 30px;
+  font-size: var(--text-5);
+  letter-spacing: var(--track-text);
+}
+.md > :is(h4, h5, h6) {
+  margin-top: 22px;
   font-size: var(--text-4);
   letter-spacing: var(--track-text);
 }
-.md > h4 {
-  margin-top: 18px;
+.md > .titled > span:last-child {
+  min-width: 0;
+}
+.md > h1.titled {
+  gap: 16px;
+}
+.md > h2.titled {
+  gap: 12px;
+}
+.md > .titled > .well {
+  width: 36px;
+  height: 36px;
+  background: color-mix(in oklab, var(--accent) 11%, transparent);
+  color: var(--accent);
   font-size: var(--text-4);
-  letter-spacing: var(--track-text);
+}
+.md > h1.titled > .well {
+  width: 52px;
+  height: 52px;
+  border-radius: calc(16px * var(--smooth));
+  corner-shape: squircle;
+  font-size: var(--text-6);
+}
+.md > :is(h3, h4, h5, h6).titled {
+  gap: 9px;
+}
+.md > :is(h3, h4, h5, h6) > .i,
+.toc a > .i {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  color: var(--ink-3);
+}
+.toc [aria-current] > .i {
+  color: var(--accent);
 }
 .md :is(ul, ol) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-  padding-left: 22px;
+  gap: 8px;
+  padding-left: 24px;
 }
 .md ul {
   list-style: disc;
 }
+.md ul ul {
+  list-style: circle;
+}
 .md ol {
   list-style: decimal;
 }
-.md li::marker {
-  color: var(--ink-3);
+.md li {
+  padding-left: 3px;
 }
-.md li > :is(ul, ol, figure) {
-  margin-top: 6px;
+.md li::marker {
+  color: color-mix(in oklab, var(--accent) 70%, var(--ink-3));
+  font-variant-numeric: tabular-nums;
+}
+.md li > :is(ul, ol, p, figure, blockquote, .md-table) {
+  margin-top: 8px;
+}
+/* a list of links alone is a way through the document */
+.md .ways {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0 32px;
+  padding-left: 0;
+  list-style: none;
+  counter-reset: way;
+}
+.ways li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: way;
+}
+ol.ways li::before {
+  content: counter(way);
+  min-width: 1.4em;
+  color: var(--ink-3);
+  font-size: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.ways a {
+  flex: 1;
+  padding: 10px 0;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 150ms;
+}
+.ways a:hover {
+  color: var(--accent);
+}
+.md .task {
+  margin-left: -24px;
+  padding-left: 0;
+  list-style: none;
+}
+.task > label {
+  display: flex;
+  gap: 11px;
+}
+.task > label > span {
+  min-width: 0;
+}
+.task [data-done] {
+  color: var(--ink-2);
+}
+.task input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.2em;
+  border-radius: 6px;
+  opacity: 1;
+}
+.task input[type='checkbox']:checked::before {
+  background: var(--green-soft);
+}
+.task input[type='checkbox']:checked::after {
+  width: 12px;
+  height: 12px;
+  background: var(--green-ink);
+}
+.mark-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.2em;
+  border-radius: 6px;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  font-size: var(--text-1);
+  line-height: 1;
+}
+.task > :not(label) {
+  margin-left: 29px;
 }
 .md :not(pre) > code {
-  padding: 1px 5px;
-  border-radius: var(--round-dot);
+  padding: 2px 6px;
+  border-radius: 6px;
   background: var(--sunk);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .md hr {
   border: 0;
   border-top: 1px solid var(--line);
 }
+.md > hr:has(+ :is(h1, h2)) {
+  display: none;
+}
 .md blockquote {
-  padding: 12px 16px;
-  border-radius: var(--round-small);
-  background: var(--sunk);
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px;
+  border-radius: var(--round-row);
+  background: color-mix(in oklab, var(--accent) 7%, transparent);
   color: var(--ink-2);
 }
 .md-table {
   overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--round-row);
+  background: var(--well);
+  scrollbar-width: thin;
 }
 .md-table table {
   min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: var(--text-3);
 }
 .md-table :is(th, td) {
-  min-width: 110px;
-  padding: 9px 16px 9px 0;
-  border-bottom: 1px solid var(--line);
+  min-width: 118px;
+  padding: 11px 18px;
   text-align: left;
   vertical-align: top;
+  font-variant-numeric: tabular-nums;
 }
 .md-table th {
-  color: var(--ink-3);
+  background: var(--sunk);
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  font-weight: var(--weight-title);
+}
+.md-table td {
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.md-table tr:first-child td {
+  border-top: 0;
+}
+.md-table td:first-child {
+  color: var(--ink);
   font-weight: var(--weight-label);
+}
+.md-table .mid {
+  text-align: center;
+}
+.md-table .end {
+  text-align: right;
 }
 .md-table .tight {
   min-width: 0;
   white-space: nowrap;
 }
-.md-code {
-  border-radius: var(--round-part);
-  background: var(--sunk);
+@media (hover: hover) {
+  .md-table tbody tr {
+    transition: background-color 150ms;
+  }
+  .md-table tbody tr:hover {
+    background: color-mix(in oklab, var(--accent) 5%, transparent);
+  }
 }
-.md-code figcaption {
+.md-code,
+.md-diagram {
+  border: 1px solid var(--line);
+  border-radius: var(--round-row);
+  background: var(--well);
+  overflow: clip;
+}
+.md-code figcaption,
+.md-diagram figcaption {
   display: flex;
   align-items: center;
-  gap: 7px;
-  padding: 4px 6px 0 14px;
-  color: var(--ink-3);
+  gap: 8px;
+  min-height: 42px;
+  padding: 4px 6px 4px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
   font-size: var(--text-2);
+  font-weight: var(--weight-label);
+}
+.md-code figcaption .btn {
+  min-height: 34px;
+  margin-left: auto;
+  padding: 0 9px;
 }
 .md-code pre,
 .md-diagram pre {
   overflow-x: auto;
-  padding: 4px 14px 14px;
+  padding: 14px 16px 16px;
+  font-size: var(--text-3);
+  line-height: var(--lead-code);
+  scrollbar-width: thin;
+  tab-size: 2;
 }
 .md pre code {
+  font-size: 0.93em;
+  line-height: inherit;
   overflow-wrap: normal;
   white-space: pre;
 }
-.md-diagram {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--round-part);
-}
-.md-code figcaption .btn {
-  margin-left: auto;
-}
-.md-diagram figcaption {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 12px;
-  color: var(--ink-3);
-  font-size: var(--text-2);
-}
 .md .md-flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 6px;
-  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+  padding: 16px;
   list-style: none;
+  counter-reset: step;
 }
 .md-flow li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 11px;
+  align-items: start;
+  padding: 13px 14px;
+  border-radius: var(--round-part);
+  background: color-mix(in oklab, var(--accent) 6%, var(--well));
+  counter-increment: step;
 }
-.md-flow li:not(:last-child)::after {
-  content: '';
-  width: 14px;
-  border-top: 1px solid var(--ink-3);
+.md-flow li::before {
+  content: counter(step);
+  color: var(--accent);
+  font-size: var(--text-3);
+  font-weight: var(--weight-title);
+  font-variant-numeric: tabular-nums;
+}
+.md-flow .node {
+  padding: 0;
+  background: none;
 }
 .md .md-links {
-  gap: 8px;
-  padding: 0;
+  gap: 0;
+  padding: 4px 16px;
   list-style: none;
 }
 .md-links li {
@@ -156,7 +362,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  padding: 10px 0;
   font-size: var(--text-3);
+}
+.md-links li + li {
+  border-top: 1px solid var(--line);
 }
 .md-links .i {
   color: var(--ink-3);
@@ -173,10 +383,33 @@
   font-size: var(--text-3);
   font-weight: var(--weight-label);
 }
-.md-diagram details {
-  margin-top: 12px;
+.md-diagram summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
   color: var(--ink-3);
   font-size: var(--text-2);
+  list-style: none;
+  transition: color 150ms;
+}
+.md-diagram summary::-webkit-details-marker {
+  display: none;
+}
+.md-diagram summary:hover {
+  color: var(--ink);
+}
+.md-diagram summary > .i:first-child {
+  width: 1.15em;
+  rotate: none;
+}
+.md-diagram summary > .i:last-child {
+  margin-left: auto;
+  transition: rotate 200ms var(--ease);
+}
+.md-diagram [open] > summary > .i:last-child {
+  rotate: 90deg;
 }
 .read-bar {
   display: flex;
@@ -199,9 +432,6 @@
 .read-grid > article {
   padding: 32px 44px;
 }
-.read-grid > article > :is(p, ul, ol, blockquote) {
-  max-width: 68ch;
-}
 .toc {
   position: sticky;
   top: calc(var(--bar) + 24px);
@@ -220,6 +450,9 @@
   letter-spacing: var(--track-text);
 }
 .toc a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   padding: 6px 12px;
   border-radius: var(--round-part);
   color: var(--ink-2);
@@ -268,6 +501,33 @@
   }
 }
 @media (max-width: 560px) {
+  .md h1 {
+    font-size: var(--text-6);
+  }
+  .md > h1 + p {
+    font-size: var(--text-4);
+  }
+  .md > h1.titled {
+    gap: 12px;
+  }
+  .md > h1.titled > .well {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    font-size: var(--text-5);
+  }
+  .md > h2 {
+    margin-top: 32px;
+    padding-top: 24px;
+    font-size: var(--text-5);
+  }
+  .md-table :is(th, td) {
+    min-width: 104px;
+    padding: 10px 13px;
+  }
+  .md-table td:not(:first-child, .tight) {
+    min-width: 168px;
+  }
   .read-grid > article {
     padding: 20px 16px;
   }

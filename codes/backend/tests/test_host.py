@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import unittest
 from collections.abc import Sequence
 from dataclasses import replace
@@ -20,7 +21,7 @@ from app.modules.host.client import HostApi, HostError, LimitReached, Reply
 from app.modules.host.dialects import DIALECTS
 from app.modules.host.facts import Run, run_told, runs_of
 from app.modules.host.github import GITHUB, runs, talk
-from app.modules.host.service import HostNews
+from app.modules.host.service import KEPT, HostNews
 from app.settings import Settings
 from app.support.answers import Texts, words
 from app.support.codehost import CodeHost
@@ -81,6 +82,14 @@ class FactsTest(unittest.TestCase):
         self.assertEqual(found["results"], [["passed", 2], ["failed", 1], ["stopped", 1], ["running", 1]])
         self.assertEqual((found["total"], found["read"], found["days"]), (40, 5, [[DAY, 2, 1, 1, 1]]))
         self.assertEqual(found["seconds"], 180, "the middle of the finished runs; a cancelled one says nothing")
+
+    def test_a_run_late_in_the_day_counts_where_the_server_is(self) -> None:
+        late = {**run("success"), "run_started_at": f"{DAY}T20:00:00Z", "created_at": f"{DAY}T20:00:00Z", "updated_at": f"{DAY}T20:01:00Z"}
+        with mock.patch.dict("os.environ", {"TZ": "Asia/Dhaka"}):
+            time.tzset()
+            self.addCleanup(time.tzset)
+            found = runs({"total_count": 1, "workflow_runs": [late]})
+        self.assertEqual(found["days"], [["2026-03-03", 1, 0, 0, 0]])
 
     def test_keeps_no_title(self) -> None:
         self.assertNotIn("private", json.dumps(runs(RUNS)))
@@ -156,12 +165,27 @@ class ServiceTest(unittest.TestCase):
         self.assertEqual(again.asked, [])
         self.assertEqual(service.report()["learners"]["learner-1"]["about"]["stars"], 3)
 
+    def test_a_repo_that_left_the_list_is_let_go(self) -> None:
+        service = self.service(Told(), "acme/shop", "acme/till")
+        service.follow([RepoRef("learner-1", "acme/shop", "")])
+        self.assertEqual(set(service._found), {"acme/shop"})
+
     def test_an_old_answer_is_asked_for_by_its_tag_and_kept_when_unchanged(self) -> None:
         self.service(Told(), "acme/shop")
         self.settings = replace(self.settings, code_host_minutes=0, auto_sync=True)
         again = Told()
         service = self.service(again, "acme/shop")
         self.assertEqual({etag for _, etag in again.asked}, {"one"})
+        self.assertEqual(service.report()["learners"]["learner-1"]["runs"]["total"], 40)
+
+    def test_what_was_kept_in_an_older_shape_is_shown_and_asked_for_anew(self) -> None:
+        self.service(Told(), "acme/shop")
+        self.store.put("github", "acme__shop", {**self.store.get("github", "acme__shop"), "kept": KEPT - 1})
+        again = Told()
+        self.service(again, "acme/shop")
+        self.assertEqual({etag for _, etag in again.asked}, {""}, "a tag would bring the old counts back")
+        self.store.put("github", "acme__shop", {**self.store.get("github", "acme__shop"), "kept": KEPT - 1})
+        service = self.service(Told(LimitReached("x")), "acme/shop")
         self.assertEqual(service.report()["learners"]["learner-1"]["runs"]["total"], 40)
 
     def test_the_limit_ends_the_round(self) -> None:

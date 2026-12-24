@@ -3,7 +3,19 @@ import { Fragment, ViewTransition, use, useRef, useState, type KeyboardEvent, ty
 import { ask } from '@/lib/api'
 import { elsewhere, isJoined } from '@/lib/joined'
 import { measured } from '@/lib/measured'
-import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectName, toneOf, toneOfBand, levelsOf } from '@/lib/results'
+import {
+  meanOf,
+  bandTone,
+  categoryOf,
+  itemIcon,
+  markOf,
+  nameParts,
+  projectName,
+  shortOf,
+  toneOf,
+  toneOfBand,
+  levelsOf,
+} from '@/lib/results'
 import { callout } from '@/lib/callout'
 import { PAGE_ICON } from '@/lib/enums'
 import { dressed, go, Link, queryNow, withQuery } from '@/lib/router'
@@ -24,8 +36,8 @@ import { type View } from '@/modules/results/lib/state'
 import { pageOf, Tools } from '@/modules/results/components/BoardTools'
 
 const PAGES = ['10', '25', '50', 'all'] as const
-/** two lines of five */
-const LOGOS = 10
+/** one line of them */
+const LOGOS = 7
 /** So few columns of marks share the room they have. */
 const FEW = 4
 
@@ -46,15 +58,45 @@ function Tile({ module, learner, item }: { module: Module; learner: Learner; ite
   const words = useWords()
   const mark = markOf(module, learner, item.key)
   const card = { ...cardOf(module, item, mark, words), rows: useWork(module, learner, item.key) }
+  const part = mark.earned > 0 && mark.earned < mark.marks
   const says = [`${card.title}: ${card.note}`, card.value].filter(Boolean).join(', ')
   return (
     <span className={`tile ${mark.status}`} {...callout(card)}>
       <Icon name={`s-${mark.status}`} />
-      {mark.earned > 0 && mark.earned < mark.marks && <b aria-hidden="true">{words.num(mark.earned)}</b>}
-      {mark.status !== 'na' && <i className="level" {...measured({ v: mark.marks ? mark.earned / mark.marks : 0 })} />}
-      <small aria-hidden="true">{item.title.replace(/([a-z])(?=[A-Z])/g, '$1\u200b')}</small>
+      {part && <b aria-hidden="true">{words.num(mark.earned)}</b>}
+      {part && <i className="level" {...measured({ v: mark.earned / mark.marks })} />}
+      <small aria-hidden="true">{shortOf(words, item)}</small>
       <span className="sr">{says}</span>
     </span>
+  )
+}
+
+/** The answer first: how much, whether it is enough, and what is left to do. */
+function Standing({ module, learner }: { module: Module; learner: Learner }) {
+  const { translate, num } = useWords()
+  return (
+    <td className={`score ${bandTone(module, learner.band)}`}>
+      <div className="score-line">
+        <b>
+          <Rolling text={num(learner.percent)} />
+          <small>%</small>
+        </b>
+        <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
+          <Icon name={learner.passed ? 's-pass' : 's-fail'} />
+          {translate(learner.passed ? 'passed' : 'notyet')}
+        </span>
+      </div>
+      <Meter share={learner.percent / 100} />
+      <div className="score-line under">
+        {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
+        {!learner.passed && (
+          <small data-tip={translate('needs', { list: learner.needs.join(', ') })}>
+            {translate(isJoined(module) ? 'needs.modules' : 'needs.n', { n: learner.needs.length })}
+            <span className="sr">{learner.needs.join(', ')}</span>
+          </small>
+        )}
+      </div>
+    </td>
   )
 }
 
@@ -70,7 +112,7 @@ interface RowProps {
 }
 
 function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowProps) {
-  const { translate, num } = useWords()
+  const { translate } = useWords()
   const { name, code } = nameParts(learner.name)
   const visit = (event: MouseEvent) => {
     if ((event.target instanceof Element && event.target.closest('a, button, label, input')) || String(getSelection())) return
@@ -115,34 +157,15 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
           </div>
         </div>
       </td>
+      <Standing module={module} learner={learner} />
       <td className="tech">
         <Logos learner={learner} most={LOGOS} />
-      </td>
-      <td className="res">
-        <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
-          <Icon name={learner.passed ? 's-pass' : 's-fail'} />
-          {translate(learner.passed ? 'passed' : 'notyet')}
-        </span>
-        {!learner.passed && (
-          <small data-tip={translate('needs', { list: learner.needs.join(', ') })}>
-            {translate(isJoined(module) ? 'needs.modules' : 'needs.n', { n: learner.needs.length })}
-            <span className="sr">{learner.needs.join(', ')}</span>
-          </small>
-        )}
       </td>
       {module.scoring.items.map(item => (
         <td key={item.key} className="chk">
           <Tile module={module} learner={learner} item={item} />
         </td>
       ))}
-      <td className={`score ${bandTone(module, learner.band)}`}>
-        <b>
-          <Rolling text={num(learner.percent)} />
-          <small>%</small>
-        </b>
-        <Meter share={learner.percent / 100} />
-        {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
-      </td>
       <td className="acts">
         <Button
           look="quiet"
@@ -185,7 +208,8 @@ interface BoardProps {
 }
 
 export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps) {
-  const { translate, num, digits, site } = useWords()
+  const words = useWords()
+  const { translate, num, digits, site } = words
   const [size, setSize] = useState('25')
   const [page, setPage] = useState(0)
   const body = useRef<HTMLTableSectionElement>(null)
@@ -236,13 +260,13 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                   <Icon name="people" />
                   {translate('learner')}
                 </th>
-                <th scope="col">
-                  <Icon name="cube" />
-                  {translate('tech.title')}
-                </th>
-                <th scope="col">
+                <th scope="col" className="score">
                   <Icon name="passed" />
                   {translate('result')}
+                </th>
+                <th scope="col" className="tech">
+                  <Icon name="cube" />
+                  {translate('tech.title')}
                 </th>
                 {items.map(item => {
                   const kind = categoryOf(module, item.category)
@@ -257,19 +281,13 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                           view.set({ sort: queryNow().get('sort') === item.key ? null : item.key })
                         }}
                       >
-                        <i>
-                          <Icon name={itemIcon(site, item.key)} />
-                          <small>{num(item.marks)}</small>
-                        </i>
-                        <span>{item.title}</span>
+                        <Icon name={itemIcon(site, item.key)} />
+                        <span>{shortOf(words, item)}</span>
+                        <small>{num(item.marks)}</small>
                       </button>
                     </th>
                   )
                 })}
-                <th scope="col" className="score">
-                  <Icon name="star" />
-                  {translate('marks')}
-                </th>
                 <th className="acts">
                   <span className="sr">{translate('report')}</span>
                 </th>
@@ -279,7 +297,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
               {rows.map((learner, index) => (
                 <Fragment key={learner.id}>
                   {view.group && levelsOf(module).length > 0 && learner.level !== rows[index - 1]?.level && (
-                    <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 6} />
+                    <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 5} />
                   )}
                   <ViewTransition update="row" default="none">
                     <Row

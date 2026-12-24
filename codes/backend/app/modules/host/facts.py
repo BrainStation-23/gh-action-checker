@@ -13,6 +13,7 @@ from typing import Any, Final
 from app.contracts import Json, Share
 from app.enums import RunResult
 from app.modules.host.jobs import RunPaths
+from app.support.say import here
 
 LAST: Final = 24
 SHA: Final = 10
@@ -87,7 +88,7 @@ def runs_told(found: Sequence[Run], total: int) -> Json:
     days: dict[str, Counter[str]] = defaultdict(Counter)
     flows: dict[str, list[Run]] = defaultdict(list)
     for run in found:
-        days[run.started[:10]][run.result] += 1
+        days[here(run.started)[:10]][run.result] += 1
         flows[run.name].append(run)
     busiest = sorted(flows.items(), key=lambda flow: (-len(flow[1]), flow[0]))[:WORKFLOWS]
     results = Counter(run.result for run in found)
@@ -105,7 +106,7 @@ def runs_told(found: Sequence[Run], total: int) -> Json:
 
 
 def run_told(run: Run) -> Json:
-    return {"result": run.result.value, "seconds": run.seconds, "at": run.started, "name": run.name, "event": run.event, "id": run.id, "branch": run.branch, "sha": run.sha[:SHA], "number": run.number}
+    return {"result": run.result.value, "seconds": run.seconds, "at": here(run.started), "name": run.name, "event": run.event, "id": run.id, "branch": run.branch, "sha": run.sha[:SHA], "number": run.number}
 
 
 def runs_of(told: Json, share: Share, usual: str) -> Json:

@@ -72,7 +72,7 @@ export function CommitCard({ grown, step, href }: CommitProps) {
   return (
     <article className={`now-commit ${COMMIT_HUE[step.kind]}`} data-testid="grow-commit">
       <header>
-        <span className="hue" data-tip={translate(`act.kind.${step.kind}`)}>
+        <span className="hue" aria-hidden="true">
           <Icon name={COMMIT_ICON[step.kind]} />
         </span>
         <h2>

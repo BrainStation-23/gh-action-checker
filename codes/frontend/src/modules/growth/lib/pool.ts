@@ -40,7 +40,7 @@ interface State {
 const DENSEST = 2
 /** Frames of a calm surface are this far apart, in ms. */
 const SLOW = 30
-const REST_MS = 8000
+const REST_MS = 3000
 const LONGEST = 0.05
 /** How much of the picture shows where the film has not come yet, and how much of what is late is taken away. */
 const [TO_COME, LATE] = [0.3, 0.5]

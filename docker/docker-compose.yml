@@ -1,6 +1,5 @@
-# The results site in one container: `make up` from the repo root, or `cd docker && docker compose up -d --build`.
-# Checks run on the code host, never here, and Sync is off because the repo is mounted read-only. The one thing it
-# writes is its own copy of the learners' git history, the code host's answers and the log's files, in the `activity` volume.
+# The results site in one container: `make up`. It runs no checks. It writes only to its `activity` volume: copies of the
+# learners' git history, the code host's answers and the log's files. Sync is off, as the repo is mounted read-only.
 name: ${COMPOSE_PROJECT_NAME:-gh-action-checker}
 
 services:
@@ -40,10 +39,11 @@ services:
       PAGE_CHECK_CHOICES: ${PAGE_CHECK_CHOICES:-30,60,300,900}
       PAGE_SECONDS: ${PAGE_SECONDS:-30}
       PAGE_RETRIES: ${PAGE_RETRIES:-2}
+      PAGE_WAIT_MS: ${PAGE_WAIT_MS:-400}
       API_DOCS: ${API_DOCS:-on}
       LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      LOG_FORM: ${LOG_FORM:-text}
+      LOG_FORM: ${LOG_FORM:-json}
       LOG_SLOW_MS: ${LOG_SLOW_MS:-1000}
       LOG_DAYS: ${LOG_DAYS:-7}
       LOG_SYSLOG: ${LOG_SYSLOG:-}

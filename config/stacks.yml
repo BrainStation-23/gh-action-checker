@@ -2,8 +2,12 @@
 # tools: toolchains to install. runner: GitHub machine (iOS needs macOS). codeql: CodeQL language (none = not
 # supported). codeql_build: none (reads source) or autobuild (CodeQL builds it). lint_flavor: the MegaLinter image
 # used when LINT_FLAVOR=auto (a smaller image pulls much faster than the full one).
-# run: starts the app, which listens on $PORT; build: proves a frontend or mobile part builds (Architecture and
-# implementation). Commands run in the part's folder; config values (e.g. $IOS_DESTINATION) are available as env.
+# install, test, build and run are commands, run in the part's folder with the settings (e.g. $IOS_DESTINATION) in their
+# environment. A stack without test: is left out of the unit tests. run: starts the app, which listens on $PORT and has
+# RUN_WAIT_SECONDS to answer; what takes longer goes in build:, which comes first. build: alone proves a frontend or
+# mobile part.
+# scripts/stack_commands.py fills in a {word} with what the part's own files ask for: {npm_coverage} becomes
+# "-- --coverage" where the test script takes it, {python_run} the uvicorn, Flask or Django command.
 # layers (optional): the folders Architecture and implementation looks for in this stack's part, same shape as
 # architecture.layers in config/rules.yml, e.g.
 #   layers: { screens: "pages?|screens?|views?", logic: "services?|hooks?|stores?", data: "api|models?" }
@@ -16,15 +20,16 @@ node:
   codeql: javascript-typescript
   lint_flavor: javascript
   install: npm ci || npm install
-  test: npm test -- --coverage
-  run: npm run build --if-present && npm start
+  test: npm test {npm_coverage}
+  build: npm run build --if-present
+  run: npm start
 react:
   aliases: [reactjs, react.js, next, nextjs, next.js]
   tools: [node]
   codeql: javascript-typescript
   lint_flavor: javascript
   install: npm ci || npm install
-  test: npm test -- --coverage
+  test: npm test {npm_coverage}
   build: npm run build
 vue:
   aliases: [vuejs, vue.js, nuxt, nuxtjs, nuxt.js]
@@ -32,7 +37,7 @@ vue:
   codeql: javascript-typescript
   lint_flavor: javascript
   install: npm ci || npm install
-  test: npm test -- --coverage
+  test: npm test {npm_coverage}
   build: npm run build
 angular:
   aliases: [angularjs]
@@ -40,7 +45,7 @@ angular:
   codeql: javascript-typescript
   lint_flavor: javascript
   install: npm ci || npm install
-  test: npx ng test --watch=false --browsers=ChromeHeadless --code-coverage
+  test: "{angular_test}" # npx ng test, with the options its builder knows (Karma or Vitest)
   build: npx ng build
 react-native:
   aliases: [reactnative, rn, expo]
@@ -55,15 +60,15 @@ dotnet:
   codeql: csharp
   lint_flavor: dotnet
   install: dotnet restore
-  test: dotnet test --collect:"XPlat Code Coverage"
-  run: dotnet run --urls "http://127.0.0.1:$PORT"
+  test: "{dotnet_test}" # dotnet test, on the solution that holds the tests when they lie outside the part
+  run: dotnet run {dotnet_project} --urls "http://127.0.0.1:$PORT"
 php:
   aliases: [laravel, symfony]
   tools: [php]
   codeql: none
   lint_flavor: php
   install: composer install --no-interaction --prefer-dist
-  test: vendor/bin/phpunit --coverage-clover clover.xml
+  test: if [ -f vendor/bin/pest ]; then vendor/bin/pest --coverage-clover clover.xml; else vendor/bin/phpunit --coverage-clover clover.xml; fi
   run: if [ -f artisan ]; then php artisan serve --host=127.0.0.1 --port="$PORT"; else php -S "127.0.0.1:$PORT" -t public; fi
 go:
   aliases: [golang]
@@ -73,7 +78,8 @@ go:
   codeql_build: autobuild
   install: go mod download
   test: go test -v ./... -coverprofile=coverage.out
-  run: go run .
+  build: go build -o /dev/null {go_main}
+  run: go run {go_main}
 rust:
   aliases: [cargo]
   tools: [rust]
@@ -81,22 +87,23 @@ rust:
   lint_flavor: rust
   install: cargo fetch
   test: cargo test
+  build: cargo build
   run: cargo run
 python:
   aliases: [django, flask, fastapi]
   tools: [python]
   codeql: python
   lint_flavor: python
-  install: (pip install -r requirements.txt || true) && pip install pytest pytest-cov
+  install: "{python_install}"
   test: pytest --cov --cov-report=xml
-  run: if [ -f manage.py ]; then python manage.py runserver "127.0.0.1:$PORT" --noreload; else flask run --port "$PORT"; fi
+  run: "{python_run}"
 java:
   aliases: [spring, springboot, spring-boot, maven, gradle]
   tools: [java]
   codeql: java-kotlin
   lint_flavor: java
   install: "true"
-  test: if [ -f gradlew ]; then chmod +x gradlew && ./gradlew test jacocoTestReport; else mvn -B verify; fi
+  test: if [ -f gradlew ]; then chmod +x gradlew && ./gradlew test {jacoco_report}; else mvn -B verify; fi
   run: if [ -f pom.xml ]; then mvn -B -q spring-boot:run -Dspring-boot.run.arguments=--server.port=$PORT; else chmod +x gradlew && ./gradlew bootRun --args=--server.port=$PORT; fi
 kotlin:
   aliases: []
@@ -156,4 +163,3 @@ static:
   codeql: javascript-typescript
   lint_flavor: cupcake
   install: "true"
-  test: "true"

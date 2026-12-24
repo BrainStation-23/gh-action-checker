@@ -1,6 +1,8 @@
 // Runs before the first paint, so the page never flashes the other theme or language.
 (() => {
   const root = document.documentElement;
+  // The languages there are, the first to fall back on: build/page-langs.ts writes them here.
+  const langs = (document.currentScript.dataset.langs ?? root.lang).split(" ");
   const asked = new URLSearchParams(location.search);
   let theme = asked.get("theme");
   let lang = asked.get("lang");
@@ -12,8 +14,8 @@
   root.dataset.theme = dark ? "dark" : "light";
   // The bar of a phone's browser wears the ground of the page: --ground in styles/tokens.css.
   if (dark) document.querySelector('meta[name="theme-color"]').content = "#090b0f";
-  root.lang = (lang ?? navigator.language).startsWith("bn") ? "bn" : "en";
-  if (root.lang === "bn") document.querySelector('link[rel="manifest"]').href += "?lang=bn";
+  root.lang = langs.find(one => (lang ?? navigator.language).startsWith(one)) ?? langs[0];
+  document.querySelector('link[rel="manifest"]').href += `?lang=${root.lang}`;
   // What every page needs first and what this one needs too, asked for while the code is still on its way.
   const pages = JSON.parse(document.currentScript.dataset.pages ?? "{}");
   const { css = [], js = [], reads = [] } = pages[location.pathname.split("/")[1]] ?? {};

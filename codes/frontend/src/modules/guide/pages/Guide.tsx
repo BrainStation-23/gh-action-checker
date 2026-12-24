@@ -224,7 +224,7 @@ const TOP = 120
 function useKeys(parts: readonly PagePart[]): void {
   useEffect(() => {
     const move = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
       if (event.target instanceof Element && event.target.closest(BUSY)) return
       const shift = Number(ONWARD.includes(event.key)) - Number(BACK.includes(event.key))
       if (!shift) return

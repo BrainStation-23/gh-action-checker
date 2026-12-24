@@ -64,6 +64,7 @@ const KINDS: Record<string, Row> = {
   py: ['Python', 245, 'hash'],
   rb: ['Ruby', 20, 'hash'],
   sh: ['Shell', 140, 'hash'],
+  ps1: ['PowerShell', 245, 'hash'],
   env: ['Environment', 110, 'yaml', 'sliders'],
   example: ['Example', 110, 'yaml', 'sliders'],
   html: ['HTML', 35, 'tag'],
@@ -113,6 +114,36 @@ export function kindOf(path: string): Kind {
   const rule = NAMES.find(([test]) => test.test(name))
   const [title, hue, grammar, icon] = rule?.[1] ?? KINDS[name.split('.').pop()?.toLowerCase() ?? ''] ?? ['File', 262, '', 'file']
   return { title, hue, grammar, icon: rule?.[2] ?? icon ?? 'f-code', image: title === 'Image' || /\.svg$/i.test(name) }
+}
+
+/* What the first line of a code block calls its language, where that is not the ending of its files. */
+const FENCES: Readonly<Record<string, string>> = {
+  '': 'txt',
+  text: 'txt',
+  plaintext: 'txt',
+  bash: 'sh',
+  shell: 'sh',
+  zsh: 'sh',
+  console: 'sh',
+  powershell: 'ps1',
+  csharp: 'cs',
+  'c#': 'cs',
+  python: 'py',
+  javascript: 'js',
+  typescript: 'ts',
+  markdown: 'md',
+}
+interface Fence {
+  ending: string
+  title: string
+  grammar: string
+}
+/** The language of a code block; one without a colouring of its own keeps the name it came with. */
+export function kindOfFence(lang: string): Fence {
+  const word = lang.toLowerCase()
+  const ending = FENCES[word] ?? word
+  const { title, grammar } = kindOf(ending === 'dockerfile' ? ending : `code.${ending}`)
+  return { ending, title: title === 'File' ? lang : title, grammar }
 }
 
 /* Lines of [class, text] pieces; a comment or string over several lines is cut at each line end. */

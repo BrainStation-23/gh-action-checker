@@ -55,7 +55,9 @@ export function JobLogView({ id, job, moving, page }: { id: string; job: number;
   const { data } = log
   const lines = useMemo(() => {
     const every = (data?.lines ?? []).map((line, index) => [index + 1, line] as const)
-    return every.filter(([, [, mark, said]]) => (show === 'all' || LOUD.has(mark)) && (!find || (said.toLowerCase().includes(find) && searchable(said))))
+    return every.filter(
+      ([, [, mark, said]]) => (show === 'all' || LOUD.has(mark)) && (!find || (said.toLowerCase().includes(find) && searchable(said))),
+    )
   }, [data, find, show])
   if (!data && log.error) throw log.error
   if (!data) return <LoneBone className="log-wait" says={translate('log.wait')} />

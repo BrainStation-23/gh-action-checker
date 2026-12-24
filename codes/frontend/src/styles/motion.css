@@ -33,7 +33,7 @@
   animation: words-out 200ms var(--ease) both;
 }
 .fading::view-transition-new(root) {
-  animation: words-in 320ms var(--ease) both;
+  animation: words-in 130ms var(--ease) both;
 }
 @keyframes words-out {
   to {
@@ -76,15 +76,15 @@
   animation: side-out 150ms ease-in both;
 }
 [data-side]::view-transition-new(.page) {
-  animation: side-in 300ms var(--spring) both;
+  animation: side-in 130ms var(--spring) both;
 }
 ::view-transition-group(.face) {
-  animation-duration: 380ms;
+  animation-duration: 160ms;
   animation-timing-function: var(--spring);
   z-index: 2;
 }
 ::view-transition-group(.row) {
-  animation-duration: 340ms;
+  animation-duration: 140ms;
   animation-timing-function: var(--spring);
 }
 ::view-transition-old(.row) {
@@ -122,7 +122,7 @@
 }
 ::view-transition-old(tab-row),
 ::view-transition-new(tab-row) {
-  animation-duration: 260ms;
+  animation-duration: 110ms;
 }
 ::view-transition-old(top),
 ::view-transition-old(tabs) {
@@ -149,7 +149,7 @@
   animation: none;
 }
 .turning::view-transition-new(root) {
-  animation: turn-in 620ms cubic-bezier(0.4, 0, 0.1, 1);
+  animation: turn-in 220ms cubic-bezier(0.4, 0, 0.1, 1);
 }
 
 /* the next page is late */
@@ -174,7 +174,7 @@
   animation-play-state: paused;
 }
 .meter i {
-  animation: grow 420ms var(--ease) backwards;
+  animation: grow 180ms var(--ease) backwards;
 }
 @keyframes grow {
   from {
@@ -182,65 +182,15 @@
   }
 }
 
-/* light on a card, where the pointer is */
-@media (hover: hover) and (pointer: fine) {
-  :is(.panel, .fact) {
-    position: relative;
-  }
-  :is(.panel, .fact, .stage, .learner-head)::after {
-    --mx: inherit;
-    --my: inherit;
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    corner-shape: inherit;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 260ms;
-    background: radial-gradient(
-      300px circle at var(--mx) var(--my),
-      color-mix(in oklab, var(--b, var(--light, var(--accent))) 7%, transparent),
-      transparent 72%
-    );
-  }
-  :is(.panel, .fact, .stage, .learner-head):hover::after {
-    opacity: 1;
-  }
+/* The rim of the search and of a menu bends the page behind it (components/ui/lens.tsx). Not of a bar: it is there on every
+   page, and would be bent anew on every frame of a scroll. */
+.lens .finder.glass::before {
+  -webkit-backdrop-filter: blur(16px) saturate(1.7) url(#lens-sheet);
+  backdrop-filter: blur(16px) saturate(1.7) url(#lens-sheet);
 }
-
-/* the rim of the glass bends the page behind it (components/ui/lens.tsx) */
-.lens:not(.flowing, .moving) :is(.top, .foot, .dock, .tab-row, .filter-bar, .digest-bar, .pickbar, .tabbar).glass::before {
-  -webkit-backdrop-filter: blur(7px) saturate(1.9) brightness(1.03) url(#lens-bar);
-  backdrop-filter: blur(7px) saturate(1.9) brightness(1.03) url(#lens-bar);
-}
-.lens:not(.flowing) .finder.glass::before {
-  -webkit-backdrop-filter: blur(22px) saturate(1.9) url(#lens-sheet);
-  backdrop-filter: blur(22px) saturate(1.9) url(#lens-sheet);
-}
-/* The two bars that frame every page are lenses: clear along the rim, where the page is seen bent and its colours part, and
-   frosted in the middle, where the words are. */
-.lens:not(.flowing, .moving) :is(.top, .foot).glass::before {
-  -webkit-backdrop-filter: blur(1.5px) saturate(1.7) brightness(1.03) url(#lens-bar);
-  backdrop-filter: blur(1.5px) saturate(1.7) brightness(1.03) url(#lens-bar);
-}
-.lens:not(.flowing, .moving) :is(.top, .foot).glass::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 9px 16px;
-  border-radius: inherit;
-  background: radial-gradient(closest-side, var(--tint), var(--tint)) center / 100% 100%;
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  -webkit-mask: linear-gradient(transparent, #000 9px, #000 calc(100% - 9px), transparent);
-  mask: linear-gradient(transparent, #000 9px, #000 calc(100% - 9px), transparent);
-  pointer-events: none;
-}
-/* what passes under the top bar must get there with its edges still on */
-.lens:not(.flowing, .moving) body::before {
-  -webkit-backdrop-filter: blur(1px);
-  backdrop-filter: blur(1px);
+.lens .menu-box {
+  -webkit-backdrop-filter: blur(7px) saturate(1.8) url(#lens-menu);
+  backdrop-filter: blur(7px) saturate(1.8) url(#lens-menu);
 }
 /* no glass at all: solid panes */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -258,9 +208,6 @@
     background: var(--panel);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  :is(.panel, .fact, .stage, .learner-head)::after {
-    content: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

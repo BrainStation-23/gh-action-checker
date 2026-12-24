@@ -3,41 +3,40 @@
 Architecture: the design names and draws the architecture and data model; every part the learner submitted (stack
 and folder) exists, holds code and is named in the design; each backend part keeps its layers apart (entry points,
 logic, data); backend parts commit an OpenAPI document.
-Implementation: the project runs. A compose file is started and every service must stay up with one published port
-answering; without one, each part's run command from config/stacks.yml starts and its port must answer, and a
-frontend or mobile part must build. Limits come from config/settings.conf (ARCHITECTURE_*, RUN_*)."""
+Implementation: the project runs. A compose file is started, every service must stay up, and each of the project's own
+services that publishes a port must answer; a mail tool or a database that answers does not count. Without a compose file
+that starts the project itself, each part is started or built on its own (part_runs.py). Limits come from
+config/settings.conf (ARCHITECTURE_*, RUN_*)."""
 
 from __future__ import annotations
 
-import http.client
 import json
 import os
 import re
-import socket
+import shlex
 import subprocess
-import threading
 import time
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any
 
 import aidlc_check
+import compose_files
 import docker_check
 import env_files
 import rules
+from causes import cause_of
+from compose_files import has_code
+from part_runs import TIMED_OUT, each_part, no_result
+from part_runs import answers as _answers
+from part_runs import item_of as _item
 from submissions import Entry, stacks
-from test_check import reason, run_logged, stop_group
+from test_check import run_logged
 
 Item = dict[str, Any]
+Service = dict[str, Any]
 SKIP = rules.skip_folders("architecture")
 CODE = rules.code_extensions()
-TIMED_OUT = 124
-
-
-def _item(name: str, passed: bool | None, detail: str) -> Item:
-    status = "na" if passed is None else ("pass" if passed else "fail")
-    return {"name": name, "status": status, "detail": detail}
+ASIDE = rules.skip_folders("layers")
 
 
 def _folders(root: Path, depth: int = 6) -> list[Path]:
@@ -47,14 +46,6 @@ def _folders(root: Path, depth: int = 6) -> list[Path]:
         children[:] = [child for child in children if child not in SKIP and not child.startswith(".") and level < depth]
         found += [Path(folder) / child for child in children]
     return found
-
-
-def _has_code(folder: Path) -> bool:
-    for _, children, files in os.walk(folder):
-        children[:] = [child for child in children if child not in SKIP and not child.startswith(".")]
-        if any(Path(name).suffix.lower() in CODE for name in files):
-            return True
-    return False
 
 
 def _design_text(root: Path) -> str:
@@ -86,7 +77,7 @@ def _parts_in_place(entry: Entry, root: Path, catalogue: dict[str, Any]) -> Item
         where = f"{part['stack']} ({part['path']})"
         if not folder.is_dir():
             problems.append(f"{where}: folder missing")
-        elif not _has_code(folder):
+        elif not has_code(folder):
             problems.append(f"{where}: no source files")
         elif design and not _named(part, design, catalogue):
             problems.append(f"{where}: not named in the design")
@@ -117,182 +108,151 @@ def _projects_beside(folder: Path) -> list[Path]:
     return [path for path in near if path.name.startswith(f"{first}.")]
 
 
+def _kind_of(path: Path) -> str:
+    """What a file says it is by the end of its name: leave.service.ts, LeaveService.cs and leave_service.py are a service."""
+    words = re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])", path.stem)
+    return words[-1].lower() if words else ""
+
+
 def _layers(part: dict[str, str], root: Path, need: int, layers: dict[str, re.Pattern[str]]) -> Item:
     name = f"layers: {part['stack']} ({part['path']})"
     folder = root / part["path"]
     if not folder.is_dir():
         return _item(name, False, "folder missing")
     beside = _projects_beside(folder)
-    folders = [*_folders(folder), *beside, *(inner for project in beside for inner in _folders(project))]
+    folders = [path for path in _folders(folder) if not ASIDE & set(path.relative_to(folder).parts)]
+    folders += [*beside, *(inner for project in beside for inner in _folders(project))]
     names = {word for path in folders for word in (path.name.lower(), *path.name.lower().split("."))}
+    names |= {_kind_of(path) for place in (folder, *folders) for path in place.glob("*") if path.suffix.lower() in CODE and path.is_file()}
     found = [layer for layer, pattern in layers.items() if any(pattern.match(each) for each in names)]
     missing = [layer for layer in layers if layer not in found]
     detail = f"found: {', '.join(found) or 'none'}" + (f"; missing: {', '.join(missing)}" if missing else "")
     return _item(name, len(found) >= min(need, len(layers)), detail)
 
 
-def _answers(port: int, paths: list[str], wait: float, alive: Any = None) -> str:
-    """The first path that answers below 500 within the wait, or ''. alive(): False once the app has exited."""
-    deadline = time.monotonic() + wait
-    while time.monotonic() < deadline:
-        if alive is not None and not alive():
-            return ""
-        for path in paths:
-            url = f"http://127.0.0.1:{port}{path}"
-            try:
-                with urllib.request.urlopen(url, timeout=4) as answer:  # nosec B310 - local address built here
-                    if answer.status < 500:
-                        return path
-            except urllib.error.HTTPError as error:
-                if error.code < 500:
-                    return path
-            except (urllib.error.URLError, http.client.HTTPException, OSError):  # a mail port answers, and not in HTTP
-                continue
-        time.sleep(3)
-    return ""
-
-
 def _compose(path: Path, entry: Entry, env: dict[str, str]) -> list[Item]:
-    """Starts the project as the repo has it. When that fails and its .env still says CHANGE_ME, it is started once more
-    with those settings filled in, as its README asks: a database refuses such a password, and an app such a key."""
+    """Starts the project as the repo has it. When that fails, it is started again with the open settings of its .env
+    filled in, as its README asks: a database refuses CHANGE_ME as a password, and an app an empty key."""
     until = time.monotonic() + entry.settings.number("RUN_ALL_MINUTES") * 60
     env_files.prepare(path.parent)
     # What the tests brought up under the project's own name and left running holds its ports.
-    run_logged(f"docker compose -f {path.name} down -v --remove-orphans", path.parent, env, 120)
-    first = _start(path, entry, env, until)
-    if first["status"] != "fail" or until - time.monotonic() < 120 or not env_files.fill(path.parent):
+    run_logged(f"docker compose {compose_files.flags(path)} down -v --remove-orphans", path.parent, env, 120)
+    first = item = _start(path, entry, env, until)
+    for fill in (env_files.fill, compose_files.fill_blank):
+        if item["status"] != "fail" or until - time.monotonic() < 120:
+            break
+        if fill(path.parent):
+            item = _start(path, entry, env, until)
+    if item is first or item["status"] != "pass":
         return [first]
-    second = _start(path, entry, env, until)
-    return [{**second, "detail": f"{second['detail']}; open settings of .env filled in"} if second["status"] == "pass" else first]
+    return [{**item, "detail": f"{item['detail']}; open settings of .env filled in"}]
 
 
 def _start(path: Path, entry: Entry, env: dict[str, str], until: float) -> Item:
     settings = entry.settings
     folder = path.parent
-    base = f"docker compose -f {path.name} -p gac-run"
+    base = f"docker compose {compose_files.flags(path)} -p gac-run"
     timeout = min(settings.number("RUN_TIMEOUT_MINUTES") * 60 or 600, max(until - time.monotonic(), 60))
     name = f"runs: {path.name}"
     try:
-        code, _ = run_logged(f"{base} up -d --build --wait --wait-timeout {int(settings.number('RUN_WAIT_SECONDS'))}",
-                             folder, env, timeout)
+        code, said = run_logged(f"{base} up -d --build --wait --wait-timeout {int(settings.number('RUN_WAIT_SECONDS'))}",
+                                folder, env, timeout)
         if code == TIMED_OUT:
-            return {"name": name, "status": "missing", "detail": "docker compose up stopped at the time limit; re-run it"}
-        listing = subprocess.run(f"{base} ps -a --format json", shell=True, cwd=folder, capture_output=True,  # nosec B602
-                                 text=True, check=False).stdout
-        services = _services(listing)
-        down = [service.get("Service", "?") for service in services if not _up(service)]
-        ports = sorted({int(publisher["PublishedPort"]) for service in services
-                        for publisher in service.get("Publishers") or [] if publisher.get("PublishedPort")})
-        if down or not services:
-            return _item(name, False, f"docker compose up (exit {code}); not running: {', '.join(down) or 'no service'}")
-        answered = [f"{port}{found}" for port in ports if (found := _answers(port, settings.items_of("RUN_PATHS"), 15))]
-        if not answered:
-            return _item(name, False, f"{len(services)} service(s) up, but no published port answered ({ports or 'none published'})")
-        return _item(name, True, f"{len(services)} service(s) up; answers on :{', :'.join(answered)}")
+            return no_result(name, "docker compose up stopped at the time limit")
+        services = _listed(base, folder)
+        gone = [_name(service) for service in services if not _up(service) and service.get("State") != "restarting"]
+        cause = cause_of(said)
+        if code != 0 and cause.ours and (gone or not services):
+            return no_result(name, f"docker compose up did not finish, {cause.why}")
+        if gone or not services:
+            return _item(name, False, f"docker compose up (exit {code}); not running: {', '.join(gone) or 'no service'}")
+        return _answered(name, path, base, services, (entry, env, until))
     finally:
         run_logged(f"{base} logs --tail 40", folder, env, 60)
         run_logged(f"{base} down -v --remove-orphans", folder, env, 300)
 
 
-def _up(service: dict[str, Any]) -> bool:
+def _answered(name: str, path: Path, base: str, services: list[Service], job: tuple[Entry, dict[str, str], float]) -> Item:
+    """Every service of the project's own that publishes a port must answer on it, and still run after that."""
+    entry, env, until = job
+    ready, doors = compose_files.ready_made(path), compose_files.front_doors(path)
+    own = [service for service in services if _name(service) not in ready]
+    asked = [service for service in own if _ports(service)] or [
+        service for service in services if _name(service) in doors and _ports(service)]
+    if not asked:
+        names = ", ".join(_name(service) for service in own) or "none of its own"
+        return _item(name, False, f"{len(services)} service(s) up, but no service of the project publishes a port ({names})")
+    end = min(time.monotonic() + entry.settings.number("RUN_WAIT_SECONDS"), until)
+    found = {_name(service): _answer_of(service, base, path.parent, entry.settings.items_of("RUN_PATHS"), end) for service in asked}
+    silent = [service for service in asked if not found[_name(service)]]
+    answered = ", ".join(f":{answer}" for answer in found.values() if answer)
+    if silent:
+        told = "; ".join(_silence(service, base, path.parent, env) for service in silent)
+        return _item(name, False, f"{len(services)} service(s) up, but {told}" + (f"; answers on {answered}" if answered else ""))
+    after = _parsed(run_logged(f"{base} ps -a --format json", path.parent, env, 60)[1])
+    stopped = [_name(service) for service in after if _name(service) in found and not _up(service)]
+    if stopped:
+        return _item(name, False, f"answers on {answered}, but stopped after the start: {', '.join(stopped)}")
+    return _item(name, True, f"{len(services)} service(s) up; answers on {answered}")
+
+
+def _answer_of(service: Service, base: str, folder: Path, paths: list[str], end: float) -> str:
+    """The first port that answers and on which path. A port may speak something else than HTTP, so all get their turn."""
+
+    def alive() -> bool:
+        now = [one for one in _listed(base, folder) if _name(one) == _name(service)]
+        return any(one.get("State") in {"running", "restarting"} for one in now)
+
+    while True:
+        for port in _ports(service):
+            if found := _answers(port, paths, 1):
+                return f"{port}{found}"
+        if time.monotonic() > end or not alive():
+            return ""
+
+
+def _silence(service: Service, base: str, folder: Path, env: dict[str, str]) -> str:
+    _, said = run_logged(f"{base} logs --tail 40 --no-log-prefix {shlex.quote(_name(service))}", folder, env, 60)
+    why = cause_of(said).text()
+    ports = ", ".join(f":{port}" for port in _ports(service))
+    return f"{_name(service)} did not answer on {ports}" + (f" (its log: {why})" if why else "")
+
+
+def _name(service: Service) -> str:
+    return str(service.get("Service", "?"))
+
+
+def _ports(service: Service) -> list[int]:
+    return sorted({int(one["PublishedPort"]) for one in service.get("Publishers") or [] if one.get("PublishedPort")})
+
+
+def _up(service: Service) -> bool:
     """Running, or a one-off service (migrations, seed) that finished cleanly."""
     return service.get("State") == "running" or (service.get("State") == "exited" and service.get("ExitCode") == 0)
 
 
-def _services(listing: str) -> list[dict[str, Any]]:
+def _parsed(listing: str) -> list[Service]:
+    """`docker compose ps` gives one list, or one service a line, by its version."""
     text = listing.strip()
-    if not text:
-        return []
     if text.startswith("["):
         data = json.loads(text)
         return [item for item in data if isinstance(item, dict)]
     return [json.loads(line) for line in text.splitlines() if line.strip().startswith("{")]
 
 
-def _serve(part: dict[str, str], command: str, folder: Path, env: dict[str, str], entry: Entry, port: int) -> Item:
-    name = f"runs: {part['stack']} ({part['path']})"
-    print(f"$ {command}  (PORT={port})", flush=True)
-    process = subprocess.Popen(command, shell=True, cwd=folder, env={**env, "PORT": str(port)},  # nosec B602
-                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace",
-                               start_new_session=True)
-    tail: list[str] = []
-
-    def read() -> None:
-        for line in process.stdout or []:
-            print(line, end="", flush=True)
-            tail.append(line)
-
-    threading.Thread(target=read, daemon=True).start()
-    try:
-        path = _answers(port, entry.settings.items_of("RUN_PATHS"), entry.settings.number("RUN_WAIT_SECONDS"),
-                        alive=lambda: process.poll() is None)
-    finally:
-        stop_group(process)
-    if path:
-        return _item(name, True, f"starts and answers on :{port}{path}")
-    if process.returncode not in (None, -9):
-        return _item(name, False, f"exited before answering (code {process.returncode}): {reason(tail)}")
-    return _item(name, False, f"started, but :{port} did not answer within {entry.settings.number('RUN_WAIT_SECONDS'):.0f}s; "
-                              "an app that needs a database should ship a compose file")
-
-
-def _free_port(start: int) -> int:
-    """Another program on the port would answer for the learner's app, so each app gets a port nobody holds."""
-    for port in range(start, start + 200):
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-            if probe.connect_ex(("127.0.0.1", port)) != 0:
-                return port
-    return start
-
-
-def _build(part: dict[str, str], command: str, folder: Path, env: dict[str, str], entry: Entry) -> Item:
-    name = f"runs: {part['stack']} ({part['path']})"
-    code, output = run_logged(command, folder, env, entry.settings.number("RUN_TIMEOUT_MINUTES") * 60 or None)
-    if code == TIMED_OUT:
-        return {"name": name, "status": "missing", "detail": f"`{command}` stopped at the time limit; re-run it"}
-    if code != 0:
-        return _item(name, False, f"`{command}` failed: {reason(output.splitlines())}")
-    return _item(name, True, f"builds (`{command}`)")
-
-
-def _install(part: dict[str, str], config: dict[str, Any], folder: Path, env: dict[str, str], entry: Entry) -> Item | None:
-    """Installs the part's packages when the unit tests did not leave them there (their install may have failed or
-    used another command), so the start says something about the app, not about a missing package."""
-    command = str(config.get("install") or "").strip()
-    has_node_packages = (folder / "node_modules").is_dir() and "npm" in command
-    if not command or command == "true" or has_node_packages:
-        return None
-    code, output = run_logged(command, folder, env, entry.settings.number("RUN_TIMEOUT_MINUTES") * 60 or None)
-    name = f"runs: {part['stack']} ({part['path']})"
-    if code == TIMED_OUT:
-        return {"name": name, "status": "missing", "detail": f"`{command}` stopped at the time limit; re-run it"}
-    if code != 0:
-        return _item(name, False, f"install failed (`{command}`): {reason(output.splitlines())}")
-    return None
+def _listed(base: str, folder: Path) -> list[Service]:
+    return _parsed(subprocess.run(f"{base} ps -a --format json", shell=True, cwd=folder, capture_output=True,  # nosec B602
+                                  text=True, check=False).stdout)
 
 
 def _runs(entry: Entry, root: Path, catalogue: dict[str, Any]) -> list[Item]:
     if not entry.settings.switch("RUN_APP"):
         return [_item("runs", None, "switched off (RUN_APP=false)")]
     env = {**os.environ, **entry.settings, "CI": "true"}
-    compose, _ = docker_check.find(root)
-    if compose:
-        return _compose(compose[0], entry, env)
-    items = []
-    port = int(entry.settings.number("RUN_PORT") or 18080)
-    for part in entry.parts:
-        config = catalogue.get(part["stack"], {})
-        folder = root / part["path"]
-        if not folder.is_dir():
-            items.append(_item(f"runs: {part['stack']} ({part['path']})", False, "folder missing"))
-        elif problem := _install(part, config, folder, env, entry):
-            items.append(problem)
-        elif config.get("run"):
-            port = _free_port(port)
-            items.append(_serve(part, str(config["run"]), folder, env, entry, port))
-            port += 1
-        elif config.get("build"):
-            items.append(_build(part, str(config["build"]), folder, env, entry))
+    compose = compose_files.project_file(docker_check.find(root)[0])
+    if compose and not compose_files.only_ready_made(compose):
+        return _compose(compose, entry, env)
+    items = each_part(entry, root, catalogue, env, compose)
     return items or [_item("runs", None, "no part has a run or build command (config/stacks.yml)")]
 
 

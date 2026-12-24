@@ -1,6 +1,7 @@
 // The bar over a drawn report: which of the two, whose it is, and what to do with it. It stays while the page passes.
 import { Joined } from '@/components/ui/joined'
 import { Button } from '@/components/ui/button'
+import { ClosedWhileHidden } from '@/components/ui/closed'
 import type { Option } from '@/components/ui/option'
 import { Select } from '@/components/ui/select'
 import { Strip } from '@/components/ui/strip'
@@ -68,28 +69,30 @@ export function DigestBar({ name, subject, places }: BarProps) {
             </div>
           )}
           {isKnown && (
-            <div className={`digest-do save ${busy ? 'busy' : ''}`}>
-              <Select
-                label={translate('dig.save')}
-                text={translate('dig.save')}
-                icon={busy ? 'sync' : 'download'}
-                options={ORDER.map(form => ({ value: form, label: translate(`format.${form}`), icon: FORMAT_ICON[form] }))}
-                value={[]}
-                testid="digest-save"
-                onPick={([form]) => {
-                  if (FORMATS.isValue(form)) save(digestFile(name, subject, form, lang))
-                }}
-              />
-              <Button
-                icon="printer"
-                data-testid="digest-print"
-                onClick={() => {
-                  window.print()
-                }}
-              >
-                {translate('dig.print')}
-              </Button>
-            </div>
+            <ClosedWhileHidden label={translate('dig.save')} testid="digest-save">
+              <div className={`digest-do save ${busy ? 'busy' : ''}`}>
+                <Select
+                  label={translate('dig.save')}
+                  text={translate('dig.save')}
+                  icon={busy ? 'sync' : 'download'}
+                  options={ORDER.map(form => ({ value: form, label: translate(`format.${form}`), icon: FORMAT_ICON[form] }))}
+                  value={[]}
+                  testid="digest-save"
+                  onPick={([form]) => {
+                    if (FORMATS.isValue(form)) save(digestFile(name, subject, form, lang))
+                  }}
+                />
+                <Button
+                  icon="printer"
+                  data-testid="digest-print"
+                  onClick={() => {
+                    window.print()
+                  }}
+                >
+                  {translate('dig.print')}
+                </Button>
+              </div>
+            </ClosedWhileHidden>
           )}
         </div>
       )}

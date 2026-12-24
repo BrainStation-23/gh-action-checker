@@ -36,6 +36,19 @@ export const Track = ({ sizes, className = '' }: { sizes: readonly Size[]; class
 
 export const Choose = ({ size }: { size: Size }) => <Pill className="btn plain" size={size} signs={2} />
 
+/** The bar of glass a page's filters stand on: the button that opens them, and how many are shown. */
+export const FilterShape = ({ count, children }: { count: Size; children?: ReactNode }) => (
+  <div className="filter-bar glass">
+    <div className="filter-line">
+      <Pill className="btn plain" size={[6, 6]} signs={1} />
+      {children}
+      <span className="count">
+        <Say size={count} />
+      </span>
+    </div>
+  </div>
+)
+
 export const Facts = ({ facts }: { facts: readonly (readonly [label: Size, note: Size])[] }) => (
   <ul className="facts">
     {facts.map(([label, note], index) => (

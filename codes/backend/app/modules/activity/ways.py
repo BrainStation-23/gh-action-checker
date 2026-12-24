@@ -188,7 +188,7 @@ def _skills(look: Look, way: Way, _: WayRules) -> Found:
     for path in (path for path in found if path.endswith(".json")):
         try:
             listed = json.loads(look.text(path)).get("skills", {})
-        except (ValueError, AttributeError):
+        except (ValueError, AttributeError, RecursionError):
             continue
         names.update(listed if isinstance(listed, dict) else ())
     return len(names), found

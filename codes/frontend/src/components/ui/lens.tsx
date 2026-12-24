@@ -1,6 +1,7 @@
-// Liquid glass: the rim of a pane bends what lies behind it. A displacement map of a rounded box is drawn once and used by
-// every pane of that shape (after the "Liquid Glass Sheet" of transitions.dev, MIT). Only Chromium bends a backdrop, and
-// only a machine with a pointer and some cores is asked to; everyone else keeps the plain frosted glass.
+// Liquid glass: the rim of the search panel and of a menu bends what lies behind it, by a displacement map of a rounded box that is drawn
+// once (after the "Liquid Glass Sheet" of transitions.dev, MIT). A bar does not bend: it lies over every page, and would be
+// worked out again on every frame of a scroll. Only Chromium bends a backdrop, and only a machine with a pointer and some
+// cores is asked to; everyone else keeps the plain frosted glass.
 import { Fragment, useEffect, useState } from 'react'
 
 interface Shape {
@@ -13,8 +14,8 @@ interface Shape {
   bend: number
 }
 const SHAPES: readonly Shape[] = [
-  { id: 'lens-bar', width: 1200, height: 56, radius: 28, rim: 24, bend: 30 },
   { id: 'lens-sheet', width: 640, height: 460, radius: 26, rim: 22, bend: 16 },
+  { id: 'lens-menu', width: 330, height: 400, radius: 26, rim: 20, bend: 18 },
 ]
 const LONGEST = 600
 /** A lens parts the colours of what it bends: how far red, green and blue go, as a share of the whole way. */

@@ -7,15 +7,17 @@
 #   packages: matched against the names of the packages the repo asks for
 #   images:   matched against the container images it starts from or runs
 #   files:    matched against its paths
+#   late:     true for one that says little of the repo: it comes after the others where there is little room
+#   over:     the plainer one it stands on: a part checked as that one is called by this name
 #   said:     matched against its settings (`settings` below), for a choice only a setting shows, such as a database
 # One proof is enough. All are regular expressions, and packages and images must match as a whole.
 # A stack nobody listed yet still shows, by its own name and a plain icon.
 
 # Files that list packages. A new package manager is one entry: the lists of a JSON file, or a pattern whose groups
-# are the names.
+# are the names. `spare` are the lists of what only the work on the repo needs, not the app.
 manifests:
-  npm: { files: '(^|/)package\.json$', lists: [dependencies, devDependencies, peerDependencies, optionalDependencies] }
-  composer: { files: '(^|/)composer\.json$', lists: [require, require-dev] }
+  npm: { files: '(^|/)package\.json$', lists: [dependencies, peerDependencies, optionalDependencies], spare: [devDependencies] }
+  composer: { files: '(^|/)composer\.json$', lists: [require], spare: [require-dev] }
   deno: { files: '(^|/)(deno|import_map)\.jsonc?$', names: '"(?:npm|jsr):/?(@?[\w.-]+(?:/[\w.-]+)?)' }
   python: { files: '(^|/)(requirements[\w.-]*\.txt|requirements/[\w.-]+\.txt|pyproject\.toml|Pipfile|setup\.(py|cfg)|environment\.ya?ml)$', names: '(?:^[^\S\n]*(?:-[^\S\n]+)?["'']?|[\[,(]\s*["''])([A-Za-z][\w.-]*)(?:\[[\w,\s-]*\])?\s*(?:[=<>~!^;"'',@]|$)' }
   nuget: { files: '\.(cs|fs|vb)proj$|(^|/)(Directory\.Packages\.props|packages\.config)$', names: '<Package(?:Reference|Version)\s[^>]*?Include="([^"]+)"|<package\s[^>]*?id="([^"]+)"' }
@@ -33,24 +35,26 @@ locks: '^(?!(.*/)?(node_modules|vendor)/)(.*/)?(package-lock\.json|npm-shrinkwra
 images: '(^|/)([\w.-]*(Dockerfile|Containerfile)[\w.-]*|(docker-)?compose[\w.-]*\.ya?ml|(k8s|kubernetes)/.*\.ya?ml)$'
 # Files read for `said`.
 settings: '(^|/)(\.env[\w.-]*(example|sample|template|dist)|\.env\.\w+\.example|schema\.prisma|appsettings[\w.]*\.json|application[\w-]*\.(ya?ml|properties)|settings\.py|(docker-)?compose[\w.-]*\.ya?ml)$'
+# Where tests live. A database that nothing but tests and spare lists show is not what the app keeps its data in.
+tests: '(^|/)(tests?|__tests__|spec|e2e)/|[\w.]*\.?Tests?\.(cs|fs|vb)proj$'
 # At most this many files of each sort are read from one repo, and as many paths are given as proof.
-limits: { files: 40, samples: 4 }
+limits: { files: 200, samples: 4 }
 
 tech:
 
   # languages, and the frameworks an app stands on
-  node: { name: Node.js, bn: নোড জেএস, kind: framework, files: '(^|/)package\.json$', images: 'node' }
-  static: { name: HTML and CSS, bn: এইচটিএমএল ও সিএসএস, kind: framework }  # no proof of its own: the learner names it as a stack
+  node: { name: Node.js, bn: নোড জেএস, kind: framework, late: true, files: '(^|/)package\.json$', images: 'node' }
+  static: { name: HTML and CSS, bn: এইচটিএমএল ও সিএসএস, kind: framework, late: true }  # no proof of its own: the learner names it as a stack
   react: { name: React, bn: রিঅ্যাক্ট, kind: framework, packages: 'react' }
   react-native: { name: React Native, bn: রিঅ্যাক্ট নেটিভ, kind: framework, mono: true, packages: 'react-native' }
-  expo: { name: Expo, bn: এক্সপো, kind: framework, mono: true, packages: 'expo' }
-  nextjs: { name: Next.js, bn: নেক্সট জেএস, kind: framework, mono: true, packages: 'next' }
+  expo: { name: Expo, bn: এক্সপো, kind: framework, over: react-native, mono: true, packages: 'expo' }
+  nextjs: { name: Next.js, bn: নেক্সট জেএস, kind: framework, over: react, mono: true, packages: 'next' }
   angular: { name: Angular, bn: অ্যাঙ্গুলার, kind: framework, packages: '@angular/core' }
   vue: { name: Vue, bn: ভিউ, kind: framework, packages: 'vue' }
-  nuxt: { name: Nuxt, bn: নাক্সট, kind: framework, packages: 'nuxt' }
+  nuxt: { name: Nuxt, bn: নাক্সট, kind: framework, over: vue, packages: 'nuxt' }
   svelte: { name: Svelte, bn: স্ভেল্ট, kind: framework, packages: 'svelte' }
-  nestjs: { name: NestJS, bn: নেস্ট জেএস, kind: framework, packages: '@nestjs/core' }
-  express: { name: Express, bn: এক্সপ্রেস, kind: framework, mono: true, packages: 'express' }
+  nestjs: { name: NestJS, bn: নেস্ট জেএস, kind: framework, over: node, packages: '@nestjs/core' }
+  express: { name: Express, bn: এক্সপ্রেস, kind: framework, over: node, mono: true, packages: 'express' }
   dotnet: { name: .NET, bn: ডট নেট, kind: framework, files: '\.(cs|fs|vb)proj$', images: 'mcr\.microsoft\.com/dotnet/.*' }
   python: { name: Python, bn: পাইথন, kind: framework, files: '(^|/)(requirements[\w.-]*\.txt|pyproject\.toml|manage\.py)$', images: 'python' }
   django: { name: Django, bn: জ্যাঙ্গো, kind: framework, packages: 'django' }
@@ -98,13 +102,13 @@ tech:
   webassembly: { name: WebAssembly, bn: ওয়েবঅ্যাসেম্বলি, kind: framework, files: '\.(wasm|wat)$', packages: 'wasm-bindgen|wasm-pack' }
   bun: { name: Bun, bn: বান, kind: framework, files: '(^|/)(bun\.lockb?|bunfig\.toml)$', images: 'oven/bun' }
   deno: { name: Deno, bn: ডেনো, kind: framework, mono: true, files: '(^|/)deno\.(jsonc?|lock)$', images: 'denoland/deno' }
-  fastify: { name: Fastify, bn: ফাস্টিফাই, kind: framework, mono: true, packages: 'fastify|@fastify/.*|@nestjs/platform-fastify' }
-  koa: { name: Koa, bn: কোয়া, kind: framework, mono: true, packages: 'koa' }
-  hono: { name: Hono, bn: হোনো, kind: framework, packages: 'hono' }
-  adonisjs: { name: AdonisJS, bn: অ্যাডোনিস জেএস, kind: framework, packages: '@adonisjs/core' }
+  fastify: { name: Fastify, bn: ফাস্টিফাই, kind: framework, over: node, mono: true, packages: 'fastify|@fastify/.*|@nestjs/platform-fastify' }
+  koa: { name: Koa, bn: কোয়া, kind: framework, over: node, mono: true, packages: 'koa' }
+  hono: { name: Hono, bn: হোনো, kind: framework, over: node, packages: 'hono' }
+  adonisjs: { name: AdonisJS, bn: অ্যাডোনিস জেএস, kind: framework, over: node, packages: '@adonisjs/core' }
   strapi: { name: Strapi, bn: স্ট্র্যাপি, kind: framework, packages: '@strapi/strapi' }
-  remix: { name: Remix, bn: রিমিক্স, kind: framework, mono: true, packages: '@remix-run/.*' }
-  gatsby: { name: Gatsby, bn: গ্যাটসবি, kind: framework, packages: 'gatsby' }
+  remix: { name: Remix, bn: রিমিক্স, kind: framework, over: react, mono: true, packages: '@remix-run/.*' }
+  gatsby: { name: Gatsby, bn: গ্যাটসবি, kind: framework, over: react, packages: 'gatsby' }
   astro: { name: Astro, bn: অ্যাস্ট্রো, kind: framework, packages: 'astro|@astrojs/.*' }
   solidjs: { name: SolidJS, bn: সলিড জেএস, kind: framework, packages: 'solid-js' }
   qwik: { name: Qwik, bn: কুইক, kind: framework, packages: '@builder\.io/qwik|@qwik\.dev/.*' }
@@ -152,8 +156,8 @@ tech:
   eleventy: { name: Eleventy, bn: ইলেভেন্টি, kind: framework, mono: true, packages: '@11ty/eleventy' }
 
   # what a page or an API is put together from
-  alpinejs: { name: Alpine.js, bn: আলপাইন জেএস, kind: library, packages: 'alpinejs|@alpinejs/.*' }
-  tailwindcss: { name: Tailwind CSS, bn: টেইলউইন্ড সিএসএস, kind: library, packages: 'tailwindcss' }
+  alpinejs: { name: Alpine.js, bn: আলপাইন জেএস, kind: framework, over: static, packages: 'alpinejs|@alpinejs/.*' }
+  tailwindcss: { name: Tailwind CSS, bn: টেইলউইন্ড সিএসএস, kind: framework, packages: 'tailwindcss' }
   bootstrap: { name: Bootstrap, bn: বুটস্ট্র্যাপ, kind: library, packages: 'bootstrap|react-bootstrap|@ng-bootstrap/ng-bootstrap|bootstrap-vue(-next)?|django-bootstrap.*|crispy-bootstrap\d', files: '(^|/)bootstrap[\w.-]*\.(css|js)$' }
   mui: { name: MUI, bn: এমইউআই, kind: library, packages: '@mui/material|@material-ui/core' }
   antd: { name: Ant Design, bn: অ্যান্ট ডিজাইন, kind: library, packages: 'antd|ant-design-vue|ng-zorro-antd' }
@@ -211,7 +215,7 @@ tech:
   filament: { name: Filament, bn: ফিলামেন্ট, kind: library, packages: 'filament/filament' }
   hotwire: { name: Hotwire, bn: হটওয়্যার, kind: library, mono: true, packages: 'turbo-rails|stimulus-rails|@hotwired/.*' }
   thymeleaf: { name: Thymeleaf, bn: থাইমলিফ, kind: library, packages: '(spring-boot-starter-)?thymeleaf.*' }
-  drf: { name: Django REST Framework, bn: জ্যাঙ্গো রেস্ট ফ্রেমওয়ার্ক, kind: library, mono: true, packages: 'djangorestframework(-.*)?' }
+  drf: { name: Django REST Framework, bn: জ্যাঙ্গো রেস্ট ফ্রেমওয়ার্ক, kind: framework, mono: true, packages: 'djangorestframework(-.*)?' }
   auth0: { name: Auth0, bn: অথ জিরো, kind: library, packages: 'auth0(-.*)?|@auth0/.*' }
   openid: { name: OpenID Connect, bn: ওপেন আইডি কানেক্ট, kind: library, packages: 'openiddict(\..*)?|openid-client|passport-openidconnect|microsoft\.aspnetcore\.authentication\.openidconnect' }
   jwt: { name: JSON Web Token, bn: জেসন ওয়েব টোকেন, kind: library, packages: 'jsonwebtoken|jose|jwt|@nestjs/jwt|express-jwt|passport-jwt|pyjwt|python-jose|djangorestframework[-_]simplejwt|(tymon|firebase|php-open-source-saver)/(php-)?jwt(-auth)?|jjwt(-.*)?|java-jwt|microsoft\.aspnetcore\.authentication\.jwtbearer|(system|microsoft)\.identitymodel\.(tokens\.jwt|jsonwebtokens)|.*/golang-jwt/jwt' }
@@ -313,8 +317,8 @@ tech:
   celery: { name: Celery, bn: সেলারি, kind: delivery, packages: 'celery' }
   github-actions: { name: GitHub Actions, bn: গিটহাব অ্যাকশনস, kind: delivery, files: '^\.github/workflows/[^/]+\.ya?ml$' }
   gitlab: { name: GitLab CI, bn: গিটল্যাব সিআই, kind: delivery, files: '^\.gitlab-ci\.yml$' }
-  bash: { name: Shell scripts, bn: শেল স্ক্রিপ্ট, kind: delivery, mono: true, files: '\.(sh|bash|zsh)$' }
-  make: { name: Make, bn: মেক, kind: delivery, mono: true, files: '(^|/)Makefile[\w.-]*$' }
+  bash: { name: Shell scripts, bn: শেল স্ক্রিপ্ট, kind: delivery, late: true, mono: true, files: '\.(sh|bash|zsh)$' }
+  make: { name: Make, bn: মেক, kind: delivery, late: true, mono: true, files: '(^|/)Makefile[\w.-]*$' }
   vite: { name: Vite, bn: ভিট, kind: delivery, packages: 'vite' }
   helm: { name: Helm, bn: হেলম, kind: delivery, files: '(^|/)(Chart|helmfile)\.yaml$' }
   podman: { name: Podman, bn: পডম্যান, kind: delivery, files: '(^|/)Containerfile$', images: 'quay\.io/podman/.*' }
@@ -350,10 +354,10 @@ tech:
   haproxy: { name: HAProxy, bn: এইচএ প্রক্সি, kind: delivery, mono: true, images: '(.*/)?haproxy', files: '(^|/)haproxy\.cfg$' }
   envoy: { name: Envoy, bn: এনভয়, kind: delivery, images: 'envoyproxy/.*' }
   tomcat: { name: Tomcat, bn: টমক্যাট, kind: delivery, images: '(.*/)?tomcat' }
-  uvicorn: { name: Uvicorn, bn: ইউভিকর্ন, kind: delivery, mono: true, packages: 'uvicorn' }
+  uvicorn: { name: Uvicorn, bn: ইউভিকর্ন, kind: delivery, late: true, mono: true, packages: 'uvicorn' }
   pm2: { name: PM2, bn: পিএম২, kind: delivery, packages: 'pm2', files: '(^|/)ecosystem\.config\.[cm]?js$' }
   nodemon: { name: nodemon, bn: নোডমন, kind: delivery, packages: 'nodemon' }
-  tsnode: { name: ts-node, bn: টিএস নোড, kind: delivery, packages: 'ts-node|ts-node-dev' }
+  tsnode: { name: ts-node, bn: টিএস নোড, kind: delivery, late: true, packages: 'ts-node|ts-node-dev' }
   mailpit: { name: Mailpit, bn: মেলপিট, kind: delivery, images: '(.*/)?mailpit' }
   nats: { name: NATS, bn: ন্যাটস, kind: delivery, packages: 'nats(-py|\.net|\.client)?|@nats-io/.*|github\.com/nats-io/nats\.go', images: 'nats' }
   pulsar: { name: Apache Pulsar, bn: অ্যাপাচি পালসার, kind: delivery, packages: 'pulsar-client', images: 'apachepulsar/.*' }
@@ -371,25 +375,25 @@ tech:
   sentry: { name: Sentry, bn: সেন্ট্রি, kind: delivery, packages: '@sentry/.*|sentry-sdk|sentry(\..*)?|sentry/.*|sentry_flutter' }
   datadog: { name: Datadog, bn: ডেটাডগ, kind: delivery, packages: 'dd-trace|ddtrace|datadog(\..*)?', images: 'datadog/.*' }
   newrelic: { name: New Relic, bn: নিউ রেলিক, kind: delivery, mono: true, packages: 'newrelic(\..*)?|@newrelic/.*' }
-  powershell: { name: PowerShell, bn: পাওয়ারশেল, kind: delivery, files: '\.ps1$' }
+  powershell: { name: PowerShell, bn: পাওয়ারশেল, kind: delivery, late: true, files: '\.ps1$' }
   gradle: { name: Gradle, bn: গ্রেডল, kind: delivery, files: '(^|/)(build|settings)\.gradle(\.kts)?$' }
   maven: { name: Maven, bn: মেভেন, kind: delivery, files: '(^|/)pom\.xml$', images: 'maven' }
   cmake: { name: CMake, bn: সিমেক, kind: delivery, files: '^(?!.*(windows|linux|macos|ios|android)/).*CMakeLists\.txt$' }
   bazel: { name: Bazel, bn: ব্যাজেল, kind: delivery, files: '(^|/)(WORKSPACE|MODULE)(\.bazel)?$' }
-  npm: { name: npm, bn: এনপিএম, kind: delivery, files: '(^|/)(package-lock\.json|npm-shrinkwrap\.json|\.npmrc)$' }
-  yarn: { name: Yarn, bn: ইয়ার্ন, kind: delivery, files: '(^|/)(yarn\.lock|\.yarnrc(\.yml)?)$' }
-  pnpm: { name: pnpm, bn: পিএনপিএম, kind: delivery, files: '(^|/)pnpm-(lock|workspace)\.yaml$' }
+  npm: { name: npm, bn: এনপিএম, kind: delivery, late: true, files: '(^|/)(package-lock\.json|npm-shrinkwrap\.json|\.npmrc)$' }
+  yarn: { name: Yarn, bn: ইয়ার্ন, kind: delivery, late: true, files: '(^|/)(yarn\.lock|\.yarnrc(\.yml)?)$' }
+  pnpm: { name: pnpm, bn: পিএনপিএম, kind: delivery, late: true, files: '(^|/)pnpm-(lock|workspace)\.yaml$' }
   composer: { name: Composer, bn: কম্পোজার, kind: delivery, mono: true, files: '(^|/)composer\.lock$', images: 'composer' }
   poetry: { name: Poetry, bn: পোয়েট্রি, kind: delivery, files: '(^|/)poetry\.lock$', packages: 'poetry(-core)?' }
-  uv: { name: uv, bn: ইউভি, kind: delivery, files: '(^|/)uv\.(lock|toml)$', images: '(.*/)?astral-sh/uv' }
-  nuget: { name: NuGet, bn: নুগেট, kind: delivery, files: '(^|/)(nuget\.config|packages\.config|Directory\.Packages\.props)$' }
+  uv: { name: uv, bn: ইউভি, kind: delivery, packages: 'uv', files: '(^|/)uv\.(lock|toml)$', images: '(.*/)?astral-sh/uv' }
+  nuget: { name: NuGet, bn: নুগেট, kind: delivery, late: true, files: '(^|/)(nuget\.config|packages\.config|Directory\.Packages\.props)$' }
   cocoapods: { name: CocoaPods, bn: কোকোপডস, kind: delivery, files: '(^|/)Podfile$' }
   turborepo: { name: Turborepo, bn: টার্বোরেপো, kind: delivery, packages: 'turbo', files: '(^|/)turbo\.json$' }
   nx: { name: Nx, bn: এনএক্স, kind: delivery, mono: true, packages: 'nx|@nx/.*|@nrwl/.*', files: '(^|/)nx\.json$' }
   lerna: { name: Lerna, bn: লার্না, kind: delivery, packages: 'lerna', files: '(^|/)lerna\.json$' }
-  webpack: { name: webpack, bn: ওয়েবপ্যাক, kind: delivery, packages: 'webpack|webpack-cli|@angular-devkit/build-angular', files: '(^|/)webpack[\w.-]*\.[cm]?[jt]s$' }
+  webpack: { name: webpack, bn: ওয়েবপ্যাক, kind: delivery, packages: 'webpack|webpack-cli', files: '(^|/)webpack[\w.-]*\.[cm]?[jt]s$' }
   rollup: { name: Rollup, bn: রোলআপ, kind: delivery, packages: 'rollup|@rollup/.*' }
-  esbuild: { name: esbuild, bn: ইএসবিল্ড, kind: delivery, mono: true, packages: 'esbuild|@angular/build' }
+  esbuild: { name: esbuild, bn: ইএসবিল্ড, kind: delivery, late: true, mono: true, packages: 'esbuild|@angular/build' }
   parcel: { name: Parcel, bn: পার্সেল, kind: delivery, packages: 'parcel(-bundler)?' }
   babel: { name: Babel, bn: বেবেল, kind: delivery, mono: true, packages: '@babel/core' }
   swc: { name: SWC, bn: এসডব্লিউসি, kind: delivery, mono: true, packages: '@swc/(core|cli)|@vitejs/plugin-react-swc' }
@@ -407,7 +411,7 @@ tech:
   mocha: { name: Mocha, bn: মোকা, kind: tests, packages: 'mocha' }
   chai: { name: Chai, bn: চাই, kind: tests, packages: 'chai' }
   testinglibrary: { name: Testing Library, bn: টেস্টিং লাইব্রেরি, kind: tests, packages: '@testing-library/.*' }
-  puppeteer: { name: Puppeteer, bn: পাপেটিয়ার, kind: tests, packages: 'puppeteer(-core)?|puppeteersharp' }
+  puppeteer: { name: Puppeteer, bn: পাপেটিয়ার, kind: library, packages: 'puppeteer(-core)?|puppeteersharp' }
   selenium: { name: Selenium, bn: সেলেনিয়াম, kind: tests, packages: 'selenium(-webdriver|-java|\..*)?|capybara', images: 'selenium/.*' }
   webdriverio: { name: WebdriverIO, bn: ওয়েবড্রাইভার আইও, kind: tests, packages: 'webdriverio|@wdio/.*' }
   testcafe: { name: TestCafe, bn: টেস্টক্যাফে, kind: tests, packages: 'testcafe' }
@@ -424,12 +428,12 @@ tech:
   testcontainers: { name: Testcontainers, bn: টেস্টকন্টেইনারস, kind: tests, mono: true, packages: 'testcontainers(\..*)?|@testcontainers/.*' }
   msw: { name: Mock Service Worker, bn: মক সার্ভিস ওয়ার্কার, kind: tests, packages: 'msw' }
   supertest: { name: SuperTest, bn: সুপারটেস্ট, kind: tests, icon: api, packages: 'supertest' }
-  jsdom: { name: jsdom, bn: জেএসডম, kind: tests, packages: 'jsdom|jest-environment-jsdom' }
+  jsdom: { name: jsdom, bn: জেএসডম, kind: tests, late: true, packages: 'jsdom|jest-environment-jsdom' }
   fastcheck: { name: fast-check, bn: ফাস্ট চেক, kind: tests, icon: repeat, packages: 'fast-check|@fast-check/.*' }
   axe: { name: axe, bn: এক্স, kind: tests, icon: eye, packages: 'axe-core|@axe-core/.*|jest-axe|vitest-axe|cypress-axe' }
   fluentassertions: { name: FluentAssertions, bn: ফ্লুয়েন্ট অ্যাসারশনস, kind: tests, icon: chat, packages: 'fluentassertions|shouldly|awesomeassertions' }
   nsubstitute: { name: NSubstitute, bn: এনসাবস্টিটিউট, kind: tests, icon: swap, packages: 'nsubstitute' }
-  coverage: { name: Coverage, bn: কাভারেজ, kind: tests, packages: 'coverage|pytest-cov|coverlet\..*|@vitest/coverage-.*|nyc|c8|simplecov|jacoco-maven-plugin' }
+  coverage: { name: Coverage, bn: কাভারেজ, kind: tests, late: true, packages: 'coverage|pytest-cov|coverlet\..*|@vitest/coverage-.*|nyc|c8|simplecov|jacoco-maven-plugin' }
   k6: { name: k6, bn: কে৬, kind: tests, images: '(grafana|loadimpact)/k6', files: '(^|/)k6/.*\.[jt]s$' }
   locust: { name: Locust, bn: লোকাস্ট, kind: tests, mono: true, packages: 'locust', files: '(^|/)locustfile\.py$' }
   gatling: { name: Gatling, bn: গ্যাটলিং, kind: tests, packages: 'gatling-.*' }
@@ -454,7 +458,7 @@ tech:
   golangci: { name: golangci-lint, bn: গোল্যাং সিআই লিন্ট, kind: quality, mono: true, files: '(^|/)\.golangci\.(ya?ml|toml)$', images: 'golangci/.*' }
   sonar: { name: SonarQube, bn: সোনারকিউব, kind: quality, files: '(^|/)(sonar-project\.properties|\.sonarcloud\.properties)$', packages: 'sonarqube-scanner|sonar-scanner', images: 'sonarqube' }
   storybook: { name: Storybook, bn: স্টোরিবুক, kind: quality, packages: 'storybook|@storybook/.*' }
-  editorconfig: { name: EditorConfig, bn: এডিটরকনফিগ, kind: quality, mono: true, files: '(^|/)\.editorconfig$' }
+  editorconfig: { name: EditorConfig, bn: এডিটরকনফিগ, kind: quality, late: true, mono: true, files: '(^|/)\.editorconfig$' }
   precommit: { name: pre-commit, bn: প্রি কমিট, kind: quality, files: '(^|/)\.pre-commit-config\.ya?ml$', packages: 'pre-commit' }
   husky: { name: Husky, bn: হাস্কি, kind: quality, mono: true, packages: 'husky', files: '(^|/)\.husky/' }
   commitlint: { name: commitlint, bn: কমিটলিন্ট, kind: quality, packages: '@commitlint/.*' }

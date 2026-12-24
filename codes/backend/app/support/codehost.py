@@ -26,7 +26,7 @@ class CodeHost:
     key: str
     name: str
     runs: str
-    bn: Mapping[str, str]
+    own: Mapping[str, Mapping[str, str]]
     speaks: str
     icon: str
     runs_icon: str
@@ -59,7 +59,7 @@ class CodeHost:
     @classmethod
     def _of(cls, found: str, told: Mapping[str, Any]) -> Self:
         entry = {("runs_icon" if name == "runsIcon" else name): value for name, value in told.items()}
-        host = cls(key=found, **{"bn": {}, **entry})
+        host = cls(key=found, own={lang: entry.pop(lang) for lang in Lang if lang in entry}, **entry)
         if not host.web or not host.api or not set(HostLink) <= set(host.links):
             raise ValueError(f"hosts.yml: {found} lacks an address")
         for address in filter(None, (host.web, host.api, host.raw)):
@@ -79,13 +79,13 @@ class CodeHost:
 
     def named(self, lang: Lang) -> tuple[str, str]:
         """What the pages of a language call the host, and its checks."""
-        names = self.bn if lang is Lang.BN else {}
+        names = self.own.get(lang, {})
         return names.get("name", self.name), names.get("runs", self.runs)
 
     def look(self, lang: Lang) -> dict[str, object]:
         """What the pages are told of it."""
         told = asdict(self)
-        told.pop("bn")
+        told.pop("own")
         told["runsIcon"] = told.pop("runs_icon")
         name, runs = self.named(lang)
         return {**told, "name": name, "runs": runs, "links": dict(self.links)}

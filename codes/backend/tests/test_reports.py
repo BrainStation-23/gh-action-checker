@@ -97,6 +97,16 @@ class Told:
         return None
 
 
+class Odd(Told):
+    """One repo nobody read yet, and one with a folder that is called like a formula."""
+
+    def report(self) -> Json:
+        told = super().report()
+        told["learners"]["learner-1"]["claims"]["list"][0]["file"] = "=1+1/README.md"
+        told["learners"]["learner-2"] = {"state": "waiting"}
+        return told
+
+
 class ReportsTest(unittest.TestCase):
     def setUp(self) -> None:
         self.reports = Reports(Texts(Settings.read({})), Saved(), Told())
@@ -171,6 +181,12 @@ class ReportsTest(unittest.TestCase):
                 self.assertEqual(sorted(self.ids(("q", word), ("unseen", hidden))), found)
         with self.assertRaises(BadQuestion):
             self.ids(("unseen", "nobody"))
+        self.assertEqual([self.ask(ReportName.AI, ("q", "work"), *hidden)["total"] for hidden in ((), (("unseen", "branch"),))], [1, 0])
+
+    def test_a_repo_that_waits_has_no_approvals_yet(self) -> None:
+        reports = Reports(Texts(Settings.read({})), Saved(), Odd())
+        row = json.loads(reports.page(ReportName.AI, Lang.EN, [("is.learner", "learner-2")]).body)["rows"][0]
+        self.assertEqual((row["approvals"], row["questions"]), (None, None))
 
     def test_a_range_goes_by_the_authors_own_clock(self) -> None:
         def titles(*asked: tuple[str, str]) -> list[str]:
@@ -186,6 +202,7 @@ class ReportsTest(unittest.TestCase):
 
     def test_refuses_what_a_report_does_not_have(self) -> None:
         wrong = [("is.repo", "x"), ("sort", "nope"), ("min.learner", "1"), ("min.percent", "1e9"), ("page", "0"), ("per", "7"), ("from", "today")]
+        wrong += [("from", "2026-02-31"), ("from", "২০২৬-০৩-০১"), ("page", "x")]
         wrong += [("cols", "nope"), ("board", "title"), ("drop", "x"), ("q", "a" * 200)]
         for asked in wrong:
             with self.subTest(asked), self.assertRaises(BadQuestion):
@@ -209,6 +226,15 @@ class ReportsTest(unittest.TestCase):
         self.assertNotIn("<f>1+", book.read("xl/worksheets/sheet1.xml").decode())
         self.assertIn("\\| seen", self.file(ReportName.CHECKS, ExportFormat.MD).decode())
 
+    def test_a_heading_from_a_repo_never_runs_either(self) -> None:
+        reports = Reports(Texts(Settings.read({})), Saved(), Odd())
+        text = reports.file(ReportName.CLAIMS, Lang.EN, [("group", "claim"), ("split", "file")], ExportFormat.CSV).body.decode("utf-8-sig")
+        self.assertIn("'=1+1/README.md", next(csv.reader(io.StringIO(text))))
+
+    def test_every_column_may_be_named(self) -> None:
+        keys = [column["key"] for column in self.ask(ReportName.LEARNERS)["columns"]]
+        self.assertEqual(len(self.ask(ReportName.LEARNERS, ("cols", ",".join(keys)))["rows"]), 3)
+
     def test_files_speak_the_readers_language(self) -> None:
         text = self.file(ReportName.LEARNERS, ExportFormat.MD, lang=Lang.BN).decode()
         self.assertIn("# শিক্ষার্থী", text)
@@ -225,6 +251,29 @@ class ReportsTest(unittest.TestCase):
         self.assertEqual([column["title"] for column in split["grouped"]][1:3], [words(Lang.EN)["act.kind.feat"], words(Lang.EN)["act.kind.fix"]])
         text = self.file(ReportName.COMMITS, ExportFormat.MD, [("group", "learner"), ("split", "kind")]).decode()
         self.assertIn("| অনন্যা | 1 | 1 | 2 |", text)
+
+    def test_a_grouped_table_is_sorted_by_its_own_columns(self) -> None:
+        def kinds(*asked: tuple[str, str]) -> list[str]:
+            return [row["kind"] for row in self.ask(ReportName.COMMITS, ("group", "kind"), *asked)["rows"]]
+
+        self.assertEqual((kinds(("sort", "rows")), kinds(("sort", "-rows"))), (["fix", "feat"], ["feat", "fix"]))
+        split = [("group", "learner"), ("split", "kind"), ("measure", "added")]
+        for key in ("total", "kind:feat"):
+            self.assertEqual(self.ask(ReportName.COMMITS, *split, ("sort", key))["rows"][-1]["learner"], "learner-1" if key == "total" else "learner-2")
+        with self.assertRaises(BadQuestion):
+            self.ask(ReportName.COMMITS, ("sort", "rows"))
+
+    def test_the_last_line_counts_every_row_once(self) -> None:
+        found = self.ask(ReportName.LEARNERS, ("group", "stack"))
+        self.assertEqual(found["totals"]["rows"], 3)
+        self.assertNotEqual(sum(row["rows"] for row in found["rows"]), 3)
+
+    def test_the_total_in_a_spreadsheet_is_the_total_on_the_page(self) -> None:
+        asked = [("group", "band")]
+        book = zipfile.ZipFile(io.BytesIO(self.file(ReportName.LEARNERS, ExportFormat.XLSX, asked)))
+        page = book.read("xl/worksheets/sheet1.xml").decode()
+        self.assertIn("<v>0.583</v>", page)
+        self.assertNotRegex(page, r"<f>SUBTOTAL[^<]*</f><v>0\.583</v>")
 
     def test_an_average_is_of_every_learner_never_of_averages(self) -> None:
         found = self.ask(ReportName.LEARNERS, ("group", "band"))

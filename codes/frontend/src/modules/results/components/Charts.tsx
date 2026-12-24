@@ -247,7 +247,7 @@ function LevelsCard({ module, onFilter }: ChartProps) {
 const Levels = guarded({ id: 'levels', icon: 'level-3', title: 'chart.levels' }, LevelsCard)
 
 function StacksCard({ module, onFilter }: ChartProps) {
-  const { translate, num, digits, site } = useWords()
+  const { translate, digits, site } = useWords()
   const runs = groupBy(
     module.learners
       .flatMap(learner => learner.checks.test?.items ?? [])
@@ -310,7 +310,6 @@ function StacksCard({ module, onFilter }: ChartProps) {
             })}
         </ul>
       )}
-      <span className="sr">{num(runs.size)}</span>
     </Panel>
   )
 }

@@ -19,7 +19,7 @@ class ToldTest(unittest.TestCase):
     def told(self, tool: str, data: object) -> str:
         path = self.out / f"{tool}.json"
         path.write_text(json.dumps(data), encoding="utf-8")
-        return findings.told(tool, path)
+        return findings.told(findings.read(tool, path))
 
     def test_a_secret_is_told_by_its_place(self) -> None:
         found = {"RuleID": "jwt", "File": "api/.env", "StartLine": 3, "Commit": "0123456789", "Secret": "hidden", "Match": "hidden"}
@@ -37,13 +37,13 @@ class ToldTest(unittest.TestCase):
         self.assertTrue(said.endswith(" and 2 more"))
 
     def test_without_a_report_nothing_is_told(self) -> None:
-        self.assertEqual(findings.told("trivy", self.out / "none.json"), "")
+        self.assertEqual(findings.told(findings.read("trivy", self.out / "none.json")), "")
         self.assertEqual(self.told("semgrep", ["odd"]), "")
 
     def test_a_linters_own_log_gives_its_first_trouble(self) -> None:
         logs = self.out / findings.LOGS
         logs.mkdir()
-        (logs / "ERROR-TS.log").write_text("Results of TS linter\n\nCannot find config file\nmore: 1\n", encoding="utf-8")
+        (logs / "ERROR-TS.log").write_text("Results of TS linter\nSee documentation on https://example.com/ts\n\nCannot find config file\nmore: 1\n", encoding="utf-8")
         self.assertEqual(findings.lint_line(self.out, "TS"), "Cannot find config file")
         self.assertEqual(findings.lint_line(self.out, "PY"), "")
 

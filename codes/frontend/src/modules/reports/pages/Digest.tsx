@@ -75,6 +75,8 @@ const PARTS: readonly PagePart[] = [
 
 function Pages({ digest }: { digest: Drawn }) {
   const { translate, lang } = useWords()
+  /* the margins of a page cannot be blurred */
+  const title = useHidden() && digest.name === 'student' ? '' : digest.title
   const parts = useMemo(() => {
     const ids = new Set(restOf(digest).map(part => `part-${part.key}`))
     const found = PARTS.filter(([id]) => ids.has(id))
@@ -83,7 +85,7 @@ function Pages({ digest }: { digest: Drawn }) {
   usePageParts(digest.name, parts)
   return (
     <>
-      <style>{onPaper(digest, translate(`dig.${digest.name}`), translate('app'), lang)}</style>
+      <style>{onPaper({ title, checked: digest.checked }, translate(`dig.${digest.name}`), translate('app'), lang)}</style>
       <Safe id="digest-lead" icon="report" title={digest.title} wide>
         <Lead digest={digest} />
       </Safe>

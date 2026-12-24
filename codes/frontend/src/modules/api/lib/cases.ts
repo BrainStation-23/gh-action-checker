@@ -26,6 +26,7 @@ export const CASE_ICON: Readonly<Record<ApiCase, string>> = {
   gone: 'ignore',
   off: 'pause',
   wrong_host: 'badge',
+  hidden: 'eye-off',
   stranger: 'shield',
   unknown: 'question',
   busy: 'sync',

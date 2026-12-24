@@ -19,7 +19,7 @@ from app.modules.reports.files import WRITERS
 from app.modules.reports.files.sheet import Sheet
 from app.modules.reports.groups import Grouped, group
 from app.modules.reports.looks import icons, tones
-from app.modules.reports.query import Found, Question, find, totals, values_of
+from app.modules.reports.query import ROWS_TELL, Found, Question, find, tells, totals, values_of
 from app.modules.reports.scale import Counted, counted
 from app.modules.reports.sets import REPORTS
 from app.modules.reports.sets.base import about_labels, about_learners
@@ -53,9 +53,10 @@ class Reports:
         return pack(
             {
                 "columns": [_about(held.table, column) for column in table.columns],
-                "grouped": [_about(held.table, column) for column in held.table.columns] if question.group else None,
+                "counts": ROWS_TELL.get(name, ""),
+                "grouped": [_about(held.table, column, question.measure) for column in held.table.columns] if question.group else None,
                 "when": table.when.key if table.when else None,
-                "sort": question.sort,
+                "sort": question.ordered if question.group else question.sort,
                 "page": question.page,
                 "per": question.per,
                 "total": len(held.rows),
@@ -180,7 +181,7 @@ def _fitting(table: Table, asked: Asked) -> list[tuple[str, str]]:
     kept: list[tuple[str, str]] = []
     for name, value in asked:
         part, _, key = name.partition(".")
-        if part in {"q", "lang"} or (part in {"is", "not"} and table.column(key)) or (part in {"from", "to"} and table.when):
+        if part in {"q", "lang", "unseen"} or (part in {"is", "not"} and table.column(key)) or (part in {"from", "to"} and table.when):
             kept.append((name, value))
     return kept
 
@@ -201,13 +202,14 @@ def _counts(table: Table, found: Found) -> dict[str, list[tuple[str, int]]]:
     return {key: [(table.label(key, value), count) for value, count in _ordered(table, key, one)] for key, one in split.items() if len(one) > 1}
 
 
-def _about(table: Table, column: Column) -> Json:
+def _about(table: Table, column: Column, measure: str = "") -> Json:
     key = column.key
     return {
         "key": key,
         "kind": column.kind.value,
         "title": column.title,
         "total": column.total.value,
+        "tells": tells(table, key, measure),
         "shown": column.shown,
         "labels": table.labels.get(key, {}),
         "icons": table.icons.get(key, {}),

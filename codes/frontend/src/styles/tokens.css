@@ -57,23 +57,25 @@
   --bone: color-mix(in oklab, oklch(0.42 0.03 258) 11%, transparent);
   --bone-light: oklch(1 0 0 / 0.6);
   --glass-solid: oklch(0.99 0.002 265);
-  --blur: blur(28px) saturate(1.9) brightness(1.04);
-  /* the light a thick pane catches: bright along the top, softer down the left, a bounce along the bottom */
-  --lens:
-    inset 0 1.5px 1px -0.5px oklch(1 0 0 / 0.95), inset 1.5px 0 1px -0.5px oklch(1 0 0 / 0.6), inset 0 -1.5px 1px -0.5px oklch(1 0 0 / 0.6),
-    inset 0 0 22px -5px oklch(1 0 0 / 0.75), inset 4px 5px 14px -8px oklch(0.76 0.12 236 / 0.4),
-    inset -4px -5px 14px -8px oklch(0.8 0.12 40 / 0.42);
-  --pane: linear-gradient(168deg, oklch(1 0 0 / 0.74), oklch(1 0 0 / 0.44) 54%, oklch(1 0 0 / 0.6));
-  --pane-lead: linear-gradient(168deg, oklch(1 0 0 / 0.64), oklch(1 0 0 / 0.34) 54%, oklch(1 0 0 / 0.5));
-  --pane-edge: oklch(1 0 0 / 0.62);
+  --blur: blur(12px) saturate(1.6);
+  /* the light a pane catches along its top edge */
+  --lens: inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 28px 40px -34px oklch(1 0 0 / 0.9);
+  --pane: linear-gradient(180deg, oklch(1 0 0 / 0.76), oklch(1 0 0 / 0.56) 220px);
+  --pane-lead: linear-gradient(180deg, oklch(1 0 0 / 0.66), oklch(1 0 0 / 0.44) 320px);
+  --pane-edge: oklch(1 0 0 / 0.66);
   --lit-share: 13%;
   --gleam: oklch(1 0 0 / 0.24);
   --well: oklch(1 0 0 / 0.42);
   /* a key or a field on the glass, and a sheet that words pass under */
   --key: linear-gradient(180deg, oklch(1 0 0 / 0.86), oklch(1 0 0 / 0.6));
   --sheet: oklch(0.985 0.006 268 / 0.7);
-  --rest: 0 1px 2px oklch(0.36 0.05 268 / 0.07), 0 14px 30px -18px oklch(0.36 0.07 268 / 0.28);
-  --lift: 0 1px 2px oklch(0.36 0.05 268 / 0.08), 0 26px 54px -26px oklch(0.36 0.08 268 / 0.42);
+  --rest: 0 1px 1px oklch(0.36 0.05 268 / 0.05), 0 6px 18px -8px oklch(0.36 0.06 268 / 0.12), 0 24px 44px -28px oklch(0.36 0.07 268 / 0.24);
+  --lift:
+    0 1px 2px oklch(0.36 0.05 268 / 0.06), 0 12px 28px -12px oklch(0.36 0.06 268 / 0.16), 0 36px 64px -32px oklch(0.36 0.08 268 / 0.36);
+  /* what stands together in a menu, on a sheet of its own; what is under the pointer there; a chip */
+  --cell: oklch(1 0 0 / 0.55);
+  --near: oklch(0.38 0.03 268 / 0.075);
+  --chip-share: 12%;
   --chosen: linear-gradient(180deg, oklch(1 0 0), oklch(1 0 0 / 0.88));
   --thumb: inset 0 1px 0 oklch(1 0 0), 0 1px 2px oklch(0.3 0.02 265 / 0.12), 0 4px 12px -4px oklch(0.3 0.03 265 / 0.2);
   /* the light behind the glass: a sky on the left, a dawn on the right, and ribbons that carry one into the other */
@@ -94,6 +96,10 @@
   --round-part: 10px;
   --round-small: 8px;
   --round-dot: 4px;
+  --round-menu: 24px;
+  --round-tile: 11px;
+  /* a corner that runs into its sides without a break (corner-shape) needs this much more radius to look as round */
+  --smooth: 1;
   --bar: 80px;
   --gutter: 24px;
 
@@ -198,7 +204,7 @@ html:lang(bn) {
   --bone: color-mix(in oklab, oklch(0.88 0.02 258) 11%, transparent);
   --bone-light: oklch(1 0 0 / 0.15);
   --glass-solid: oklch(0.23 0.009 265);
-  --blur: blur(24px) saturate(1.5);
+  --blur: blur(12px) saturate(1.4);
   --lens: inset 0 1px 0 oklch(1 0 0 / 0.06);
   --pane: linear-gradient(180deg, oklch(0.285 0.01 265 / 0.62), oklch(0.24 0.01 265 / 0.6) 180px);
   --pane-lead: linear-gradient(180deg, oklch(0.29 0.01 265 / 0.58), oklch(0.25 0.01 265 / 0.55) 220px);
@@ -208,6 +214,9 @@ html:lang(bn) {
   --well: oklch(1 0 0 / 0.05);
   --key: linear-gradient(180deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.06));
   --sheet: oklch(0.215 0.009 265 / 0.8);
+  --cell: oklch(1 0 0 / 0.045);
+  --near: oklch(1 0 0 / 0.085);
+  --chip-share: 20%;
   --rest: 0 1px 2px oklch(0 0 0 / 0.3), 0 14px 30px -18px oklch(0 0 0 / 0.6);
   --lift: 0 1px 2px oklch(0 0 0 / 0.3), 0 26px 54px -24px oklch(0 0 0 / 0.75);
   --chosen: linear-gradient(180deg, oklch(1 0 0 / 0.11), oklch(1 0 0 / 0.09));
@@ -219,8 +228,14 @@ html:lang(bn) {
   --ribbon: linear-gradient(104deg, oklch(0.5 0.05 250), oklch(0.48 0.04 280) 50%, oklch(0.5 0.05 40));
   --ribbon-share: 0.05;
 }
+@supports (corner-shape: squircle) {
+  :root {
+    --smooth: 1.7;
+  }
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root:root {
+    --cell: var(--panel);
     --blur: none;
     --pane: var(--panel);
     --pane-lead: var(--panel);

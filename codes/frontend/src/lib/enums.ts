@@ -95,6 +95,7 @@ export const PROOF_ICON: Readonly<Record<ProofKind, string>> = {
   log: 'chat',
   setup: 'sliders',
   files: 'folder',
+  credit: 'user',
   named: 'search',
   hint: 's-partial',
 }

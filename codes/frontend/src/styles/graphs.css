@@ -1,6 +1,6 @@
 /* The graphs of the git and AI views. A mark appears once, by a transform or a clip, and then stays still. */
 .drawn {
-  animation: draw 520ms var(--ease) backwards;
+  animation: draw 220ms var(--ease) backwards;
 }
 @keyframes draw {
   from {
@@ -106,7 +106,7 @@
   width: min(100%, 22px);
   min-height: min-content;
   transform-origin: bottom;
-  animation: rise 400ms var(--ease) calc(var(--i) * 25ms) backwards;
+  animation: rise 170ms var(--ease) calc(var(--i) * 8ms) backwards;
 }
 .pile > i {
   flex: 0 1 0;
@@ -156,7 +156,7 @@
   background: linear-gradient(color-mix(in oklab, var(--b) 80%, transparent), color-mix(in oklab, var(--b) 24%, transparent));
   --b: var(--chart-rest);
   transform-origin: bottom;
-  animation: rise 500ms var(--ease) calc(var(--i) * 12ms) backwards;
+  animation: rise 210ms var(--ease) calc(var(--i) * 4ms) backwards;
 }
 .ticks [data-peak='true'] > i,
 .ticks .none {
@@ -201,8 +201,8 @@
   transform-origin: center;
   transition:
     scale 180ms var(--ease),
-    fill 560ms var(--ease),
-    stroke 560ms var(--ease);
+    fill 220ms var(--ease),
+    stroke 220ms var(--ease);
 }
 .comb a:hover polygon {
   scale: 1.18;
@@ -214,7 +214,7 @@
 }
 .comb a {
   outline: none;
-  transition: translate 560ms var(--ease);
+  transition: translate 220ms var(--ease);
 }
 
 /* what went where */
@@ -279,7 +279,7 @@
 }
 .rings .arc {
   stroke-linecap: round;
-  animation: arc 520ms var(--ease) backwards;
+  animation: arc 220ms var(--ease) backwards;
 }
 @keyframes arc {
   from {
@@ -351,7 +351,7 @@
   min-width: 20px;
   height: 100%;
   transform-origin: left;
-  animation: grow 420ms var(--ease) calc(var(--i) * 35ms) backwards;
+  animation: grow 180ms var(--ease) calc(var(--i) * 10ms) backwards;
 }
 
 @media (max-width: 640px) {
@@ -395,14 +395,14 @@
   stroke: color-mix(in oklab, var(--ink) 8%, transparent);
 }
 .gauge .reach {
-  animation: reach 520ms var(--ease) backwards;
+  animation: reach 220ms var(--ease) backwards;
 }
 .gauge .bead {
   fill: var(--panel);
   stroke: var(--b);
   stroke-width: 3.6;
   transform-origin: 100px 100px;
-  animation: swing 520ms var(--ease) backwards;
+  animation: swing 220ms var(--ease) backwards;
 }
 @keyframes swing {
   from {
@@ -461,7 +461,7 @@
   height: 12px;
   border-radius: 99px;
   background: color-mix(in oklab, var(--ink) 9%, transparent);
-  animation: appear 260ms ease-out calc(var(--i) * 22ms) backwards;
+  animation: appear 110ms ease-out calc(var(--i) * 7ms) backwards;
 }
 .dot-meter i[data-on] {
   background: var(--b);
@@ -544,7 +544,7 @@
 .run-bars a > i {
   width: min(100%, 20px);
   transform-origin: bottom;
-  animation: rise 420ms var(--ease) calc(var(--i) * 20ms) backwards;
+  animation: rise 180ms var(--ease) calc(var(--i) * 6ms) backwards;
 }
 .run-bars span {
   display: grid;
@@ -583,8 +583,8 @@
 .segment-rings path {
   fill: var(--b);
   fill-opacity: 0.15;
-  transition: fill-opacity 420ms ease-out;
-  animation: appear 420ms ease-out calc(var(--i) * 45ms) backwards;
+  transition: fill-opacity 180ms ease-out;
+  animation: appear 180ms ease-out calc(var(--i) * 14ms) backwards;
 }
 .segment-rings path[data-has] {
   fill-opacity: 1;

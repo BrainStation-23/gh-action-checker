@@ -56,7 +56,7 @@ def main_branch(heads: dict[str, str]) -> str:
 
 def _records(text: str, cells: int) -> Iterator[list[str]]:
     for record in text.split(RECORD)[1:]:
-        found = record.rstrip("\n").split(CELL)
+        found = record.rstrip("\n").split(CELL, cells - 1)
         if len(found) == cells:
             yield found
 
@@ -82,7 +82,7 @@ def refs(copy: GitCopy, _: Asking) -> Json:
 
 def _branch(copy: GitCopy, name: str, sha: str, base: str) -> Json:
     behind, _, ahead = copy.run("rev-list", "--left-right", "--count", f"{base}...{sha}").strip().partition("\t")
-    written, who = copy.run("log", "-1", f"--format=%cI{CELL}%an", sha).strip().split(CELL)
+    written, _, who = copy.run("log", "-1", f"--format=%cI{CELL}%an", sha).strip("\n").partition(CELL)
     return {"name": name, "sha": sha, "ahead": int(ahead), "behind": int(behind), "at": written, "by": who}
 
 
@@ -102,7 +102,10 @@ def latest(copy: GitCopy, asked: Asking) -> Json:
     entries: dict[str, Json] = {}
     for record in found.split(RECORD)[1:]:
         head, _, paths = record.partition("\n")
-        commit, name, written, title = head.split(CELL)
+        told = head.split(CELL, 3)
+        if len(told) < 4:  # the rest of a title that holds the sign between two records
+            continue
+        commit, name, written, title = told
         for path in filter(None, paths.split("\n")):
             entries.setdefault(path[start:].partition("/")[0], {"sha": commit, "name": name, "at": written, "title": title})
     return {"entries": entries}
@@ -188,7 +191,7 @@ def blame(copy: GitCopy, asked: Asking) -> Json:
     runs: list[list[str | int]] = []
     about: dict[str, Json] = {}
     sha = ""
-    for line in found.splitlines():
+    for line in found.split("\n"):
         head = OWNER.fullmatch(line)
         if head:
             sha = head[1]

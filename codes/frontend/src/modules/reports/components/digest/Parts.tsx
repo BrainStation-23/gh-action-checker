@@ -36,6 +36,7 @@ export const Facts = ({ part }: { part: DigestPart }) => (
         note={mark.note ?? ''}
         hue={markHue(mark)}
         {...(mark.value !== undefined && { share: mark.value })}
+        {...(mark.counts && { counts: mark.counts })}
       />
     ))}
   </ul>
@@ -146,7 +147,14 @@ export function Part({ part, digest }: PartProps) {
   const Drawn = DRAWN[part.picture]
   if (!Drawn) return null
   return (
-    <Panel id={`part-${part.key}`} icon={part.icon} title={part.title} note={part.says} wide={isWide(part)}>
+    <Panel
+      id={`part-${part.key}`}
+      icon={part.icon}
+      title={part.title}
+      note={part.says}
+      wide={isWide(part)}
+      {...(part.counts && { counts: part.counts })}
+    >
       <Drawn part={part} digest={digest} />
     </Panel>
   )

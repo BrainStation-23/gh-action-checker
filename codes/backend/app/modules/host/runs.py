@@ -1,5 +1,5 @@
-"""One run looked into while it goes on, or later. A finished run never changes, so it is asked about once and kept in the store;
-one that is going on is asked again only after `code_host_live` seconds, however many people watch it."""
+"""One run looked into while it goes on, or later. A finished run is asked about once and kept in the store, until it is
+started again; one that is going on is asked again only after `code_host_live` seconds, however many people watch it."""
 
 from __future__ import annotations
 
@@ -55,7 +55,8 @@ class HostRuns:
         self._repo_of = repo_of
         self._own_runs = own_runs
         self._group = f"{settings.code_host.key}/runs"
-        self._held: Kept[Key, tuple[float, Json]] = Kept(settings.run_cache_bytes, lambda one: len(json.dumps(one[1])))
+        self._held: Kept[Key, tuple[float, bytes]] = Kept(settings.run_cache_bytes, lambda one: len(one[1]))
+        """As text: a log takes several times as much room as objects."""
         self._rests_until = 0.0
         self._locks = [threading.Lock() for _ in range(AT_ONCE)]
 
@@ -71,21 +72,29 @@ class HostRuns:
         return pack({**told, "runs": self._own_runs(learner, told["runs"])[:NEWEST]})
 
     def one(self, learner: str, run: int) -> Answer | None:
-        """A run with its jobs, their steps and what they complained about."""
         repo = self._repo_of(learner)
         if repo is None:
             return None
         kept = self._store.get(self._group, _name(repo, run))
-        return pack(self._told(kept)) if "run" in kept else self._answer(("run", repo, run), lambda: self._run(repo, run))
+        if "run" in kept and not self._ran_again(repo, run, kept["run"]):
+            return pack(self._told(kept))
+        return pack({**kept, **self._asked(("run", repo, run), lambda: self._run(repo, run))})
+
+    def _ran_again(self, repo: str, run: int, kept: Json) -> bool:
+        """A run that is started again keeps its number. What was seen of it last tells, by itself or in the list of the newest."""
+        listed_at, newest = self._last(("newest", repo, 0))
+        asked_at, seen = self._last(("run", repo, run))
+        listed = [one for one in newest.get("runs", []) if one["id"] == run and listed_at > asked_at]
+        last = listed[0] if listed else seen.get("run", kept)
+        return bool((last["result"], last["seconds"]) != (kept["result"], kept["seconds"]))
 
     def log(self, learner: str, job: int) -> Answer | None:
-        """What a job printed so far."""
         repo = self._repo_of(learner)
         if repo is None:
             return None
         if self._dialect.paths.log_signed and not self._settings.code_host_token:
             return pack(self._told({"lines": [], "cut": False}, HostSays.SIGN_IN))
-        return self._answer(("log", repo, job), lambda: read_log(self._api.text(self._path(self._dialect.paths.log, repo, job=job))))
+        return pack(self._asked(("log", repo, job), lambda: read_log(self._api.text(self._path(self._dialect.paths.log, repo, job=job)))))
 
     @property
     def seconds(self) -> int:
@@ -95,12 +104,14 @@ class HostRuns:
     def _told(self, data: Json, says: HostSays = HostSays.READY) -> Json:
         return {"says": says.value, "again": self.seconds, **data}
 
-    def _answer(self, key: Key, ask: Callable[[], Json]) -> Answer:
-        return pack(self._asked(key, ask))
+    def _last(self, key: Key) -> tuple[float, Json]:
+        """What the host said last, and when."""
+        found = self._held.get(key)
+        return (found[0], json.loads(found[1])) if found else (0.0, {})
 
     def _asked(self, key: Key, ask: Callable[[], Json]) -> Json:
         with self._locks[hash(key) % AT_ONCE]:
-            asked_at, data = self._held.get(key) or (0.0, {})
+            asked_at, data = self._last(key)
             if data and time.time() - asked_at < self.seconds:
                 return self._told(data)
             if time.time() < self._rests_until:
@@ -118,7 +129,7 @@ class HostRuns:
             except Exception as error:
                 log.fault("what the host said about a run was not understood", error, about=key[0])
                 return self._told(data, HostSays.SILENT)
-            self._held.put(key, (time.time(), fresh))
+            self._held.put(key, (time.time(), json.dumps(fresh).encode()))
             return self._told(fresh)
 
     def _run(self, repo: str, run: int) -> Json:

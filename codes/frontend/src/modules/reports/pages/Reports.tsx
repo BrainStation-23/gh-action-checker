@@ -18,6 +18,7 @@ import { FROM_HOST, reportsOf } from '@/lib/reports'
 import { go, useRoute } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Bar } from '@/modules/reports/components/Bar'
+import { ClosedWhileHidden } from '@/components/ui/closed'
 import { Bundle } from '@/modules/reports/components/Bundle'
 import { Choices } from '@/modules/reports/components/digest/Choices'
 import { Filters } from '@/modules/reports/components/Filters'
@@ -125,7 +126,9 @@ function Tables({ id }: PageProps) {
     <main className="wrap reports" id="page" tabIndex={-1}>
       <PageHead icon="report" title={translate('rep.title')} lede={translate('rep.lede')}>
         <Quiet id="bundle">
-          <Bundle key={name} names={names} now={name} />
+          <ClosedWhileHidden label={translate('rep.bundle')} testid="reports-bundle">
+            <Bundle key={name} names={names} now={name} />
+          </ClosedWhileHidden>
         </Quiet>
       </PageHead>
       <div id="choices">

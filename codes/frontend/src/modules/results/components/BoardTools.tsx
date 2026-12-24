@@ -14,17 +14,7 @@ import { BAND_ICON, bandsOf, itemIcon, levelsOf, toneOf } from '@/lib/results'
 import { WORK_ICON } from '@/lib/uses'
 import { useWords, type Words } from '@/lib/words'
 import { Find } from '@/modules/results/components/Find'
-import {
-  CLEAR,
-  endUnder,
-  FACETS,
-  facetOptions,
-  isOffered,
-  markSteps,
-  marksAs,
-  type Facet,
-  type View,
-} from '@/modules/results/lib/state'
+import { CLEAR, endUnder, FACETS, facetOptions, isOffered, markSteps, marksAs, type Facet, type View } from '@/modules/results/lib/state'
 
 const FACET_ICON: Readonly<Record<Facet, string>> = { ...WORK_ICON, level: 'layers', band: 'medal', needs: 's-partial', mark: 'passed' }
 /** a step of the marks is split into whole per cents */
@@ -124,7 +114,12 @@ export function Tools({ module, view, list, onOpen }: { module: Module; view: Vi
         lead={<Find module={module} view={view} onOpen={onOpen} />}
         tail={
           <>
-            <CopyButton icon="link" text={window.location.href} label={translate('share')} />
+            <CopyButton
+              icon="link"
+              text={window.location.href}
+              label={translate('share')}
+              says={[translate('share.do'), translate('share.done')]}
+            />
             <ExportMenu label={translate('export.shown')} testid="results-export-shown" file={file} />
           </>
         }

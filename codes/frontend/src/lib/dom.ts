@@ -1,5 +1,5 @@
 // Small things asked of the page itself.
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type KeyboardEvent as Press } from 'react'
 
 /** What is open just now, the newest last: a list can be open inside a pane. */
 const opened: object[] = []
@@ -40,7 +40,7 @@ export function useDismiss<Box extends HTMLElement>(open: boolean, close: () => 
 }
 
 const FAR = 1e6
-const GLIDE: KeyframeAnimationOptions = { duration: 380, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
+const GLIDE: KeyframeAnimationOptions = { duration: 180, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' }
 /** What a change moves sideways glides to its new place from where it is now, also in the middle of another glide. */
 function glide(node: HTMLElement | null, change: () => void) {
   const from = node?.getBoundingClientRect().left ?? 0
@@ -98,6 +98,9 @@ export function useMiddle<Track extends HTMLElement>(open: string) {
   }, [open])
   return track
 }
+
+/** A press that is not for the page: a shortcut of the browser, or a keyboard still putting a Bangla letter together. */
+export const isTheirs = (event: Press) => event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing
 
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 

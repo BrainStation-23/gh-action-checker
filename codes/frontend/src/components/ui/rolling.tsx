@@ -8,7 +8,7 @@ const BANGLA = '০১২৩৪৫৬৭৮৯'
 /** Each digit by itself; what stands between them whole, or a Bangla word would lose its joined letters. */
 const PIECES = /[0-9০-৯]|[^0-9০-৯]+/g
 /** the roll and the cooling after it (styles/liquid.css) */
-const ROLL_MS = 1300
+const ROLL_MS = 420
 
 const valueOf = (char: string) => Math.max(LATIN.indexOf(char), BANGLA.indexOf(char))
 /** The digits of a figure, the last one first. */
@@ -61,7 +61,7 @@ export function Rolling({ text, counts = false }: { text: string; counts?: boole
   }, [turn])
   if (!turn.rolls) return <span className="rolling">{text}</span>
   return (
-    <span className="rolling">
+    <span className="rolling" data-whole="">
       <span className="sr">{text}</span>
       <span aria-hidden="true">
         <Strips text={turn.text} was={turn.was} />

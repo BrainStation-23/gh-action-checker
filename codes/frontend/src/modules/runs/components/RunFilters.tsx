@@ -110,7 +110,6 @@ export const runChange = (filter: string, values: readonly string[]) => ({
   [filter]: values.join(',') || null,
 })
 
-/** The days the runs fell on. */
 export function RunDays({ items, wanted, from, onSet }: Pick<RunFiltersProps, 'items' | 'wanted' | 'from' | 'onSet'>) {
   const days = daysOf(items)
   if (days.length < 2) return null

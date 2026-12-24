@@ -122,7 +122,7 @@
   border-radius: 34% 66% 0 0 / 16px 9px 0 0;
   translate: 0 calc(100% - var(--full) * 100%);
   background: linear-gradient(oklch(0.945 0.045 var(--hue)), oklch(0.875 0.08 var(--hue)));
-  transition: translate 680ms var(--spring);
+  transition: translate 410ms var(--spring);
 }
 .try.pass .level {
   border-radius: 0;
@@ -230,7 +230,7 @@
   right: auto;
   width: calc(var(--checked) * 1%);
   background: linear-gradient(90deg, oklch(var(--warm) 236deg), oklch(var(--warm) 318deg), oklch(var(--warm) 402deg));
-  transition: width 380ms var(--ease);
+  transition: width 230ms var(--ease);
 }
 .made .push {
   position: absolute;
@@ -242,8 +242,8 @@
   background: var(--panel);
   translate: -50% -50%;
   transition:
-    scale 380ms var(--spring),
-    border-color 240ms;
+    scale 230ms var(--spring),
+    border-color 140ms;
 }
 .made .push.counts {
   border-color: oklch(var(--warm) 300deg);
@@ -280,7 +280,7 @@
   font-weight: var(--weight-label);
   white-space: nowrap;
   translate: -50% 0;
-  transition: left 380ms var(--ease);
+  transition: left 230ms var(--ease);
 }
 .pane {
   position: absolute;
@@ -409,8 +409,8 @@
   margin-block: -23px;
   pointer-events: none;
   transition:
-    opacity 260ms,
-    translate 420ms var(--spring);
+    opacity 160ms,
+    translate 250ms var(--spring);
 }
 .sheets .slab {
   --near: oklch(0.945 0.012 262);
@@ -492,7 +492,7 @@
 }
 .outcome code b {
   font-weight: var(--weight-title);
-  animation: tell 360ms var(--spring);
+  animation: tell 220ms var(--spring);
 }
 @keyframes tell {
   from {
@@ -566,7 +566,7 @@
   background: linear-gradient(90deg, oklch(0.93 0.045 var(--hue)), oklch(0.84 0.095 var(--hue)));
   color: oklch(0.3 0.05 var(--hue));
   font-style: normal;
-  animation: span 760ms var(--ease) both;
+  animation: span 460ms var(--ease) both;
 }
 .spans .track > i b {
   font-weight: var(--weight-title);

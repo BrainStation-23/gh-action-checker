@@ -36,5 +36,7 @@ claims:
   files: '(^|/)(README|CLAUDE|AGENTS|GEMINI|CONTRIBUTING|ARCHITECTURE)[\w.-]*\.md$|(^|/)docs/.*\.md$'
   skip: '(^|/)(_bmad|\.aidlc|\.claude|\.agents|\.cursor|node_modules|vendor|_bmad-output|aidlc-docs)/'
   # A path that is made by running the project, or that only an example names.
-  made: '(^|/)(node_modules|dist|build|bin|obj|out|coverage|\.next|\.venv|venv|target|test-results|playwright-report|__pycache__)(/|$)|(^|/)\.env|^(path|your|my|foo|example)[\w-]*/|^(app|usr|etc|var|tmp|opt|home|root|data)/'
+  made: '(^|/)(node_modules|dist|build|bin|obj|out|coverage|htmlcov|\.next|\.venv|venv|target|test-results|playwright-report|__pycache__)(/|$)|(^|/)coverage\.xml$|\.\.\.|YYYY|(^|/)\.env|^(path|your|my|foo|example)[\w-]*/|^(app|usr|etc|var|tmp|opt|home|root|data)/'
+  # A line that says itself that git does not hold what it names.
+  apart: 'git-?ignore|\buntracked\b|\b(do not|don.t|never)\W+commit\b|\boutside (the )?(public )?(git|repo)\b|\bnot (supplied|committed)\b|\btemp(orary)? workspace\b'
   most: 60

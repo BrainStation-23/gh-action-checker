@@ -40,15 +40,22 @@ const Lines = memo(function Lines({
       window.clearTimeout(timer)
     }
   }, [shown, lines])
-  // Only the line the address came with is scrolled to, not one picked by a click.
+  // The line an address names is scrolled to, not one picked by a click: that one is in sight.
+  const clicked = useRef(0)
   useEffect(() => {
-    box.current?.querySelector('.here')?.scrollIntoView({ block: 'center' })
-  }, [])
+    if (line !== clicked.current) box.current?.querySelector('.here')?.scrollIntoView({ block: 'center' })
+  }, [line])
   const pick = (event: MouseEvent<HTMLDivElement>) => {
     const row = event.target instanceof HTMLElement ? event.target.closest<HTMLElement>('[data-n]') : null
-    if (row && event.clientX - event.currentTarget.getBoundingClientRect().left < 56) onLine(Number(row.dataset.n))
+    if (row && event.clientX - event.currentTarget.getBoundingClientRect().left < 56) {
+      clicked.current = Number(row.dataset.n)
+      onLine(clicked.current)
+    }
   }
-  const chunks = Array.from({ length: Math.ceil(Math.min(shown, lines.length) / CHUNK) }, (_, index) => index * CHUNK)
+  const chunks = Array.from(
+    { length: Math.ceil(Math.min(Math.max(shown, line + CHUNK), lines.length) / CHUNK) },
+    (_, index) => index * CHUNK,
+  )
   return (
     <div className="code" ref={box} tabIndex={0} role="region" aria-label={translate('tab.code')} onClick={pick}>
       {chunks.map(from => (
@@ -86,6 +93,11 @@ export function File({ learner, host, reference, path, size, to, param, href, go
   const kind = kindOf(path)
   const line = Number(param('line')) || 0
   const [view, setView] = useState<'page' | 'code' | 'blame'>(line ? 'code' : 'page')
+  const [lastLine, setLastLine] = useState(line)
+  if (line !== lastLine) {
+    setLastLine(line)
+    if (line && view === 'page') setView('code')
+  }
   const large = size > site.learner.maxFileKb * 1024
   const asked = useAsked(`${reference}:${path}`, () => (kind.image || large ? Promise.resolve('') : host.text(reference, path)))
   const page = linkTo(site.host, 'file', learner.repo, reference, path)

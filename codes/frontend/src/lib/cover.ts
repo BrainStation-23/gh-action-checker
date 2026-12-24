@@ -5,11 +5,15 @@ const COVERED = /--_([A-Za-z0-9]+)/g
 /** All that `code` lets through: anything else was never written by it. */
 const PRINTED = /^[\x20-\x7e]*$/
 const PERSON = /^[a-z0-9][a-z0-9-]*$/
-const OPEN_VALUE = /([?&](?:ref|commit|at|branch|q|find|is\.checked)=)([^&#~][^&#]*)/g
-const COVERED_VALUE = /([?&](?:ref|commit|at|branch|q|find|is\.checked)=)~([\w.]+)/g
+const OPEN_VALUE = /([?&](?:ref|commit|at|branch|q|find|(?:is|not)\.(?:checked|branch))=)([^&#~][^&#]*)/g
+const COVERED_VALUE = /([?&](?:ref|commit|at|branch|q|find|(?:is|not)\.(?:checked|branch))=)~([\w.]+)/g
 
 /* no dash in it, as two of them part the module from the person */
-const code = (text: string) => btoa(text.replace(/[^\x20-\x7e]+/gu, encodeURIComponent)).replace(/=+$/, '').replaceAll('+', '.').replaceAll('/', '_')
+const code = (text: string) =>
+  btoa(text.replace(/[^\x20-\x7e]+/gu, encodeURIComponent))
+    .replace(/=+$/, '')
+    .replaceAll('+', '.')
+    .replaceAll('/', '_')
 /** An address that was cut or typed wrong stays as it is. */
 function decode(whole: string, coded: string): string {
   try {

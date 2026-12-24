@@ -13,7 +13,7 @@ from app.contracts import Json
 from app.enums import DigestName, DocumentFormat, DocumentName, ExportFormat, RuleKey, SearchGroup
 from app.support.projects import project_name
 
-HEADING: Final = re.compile(r"(#{1,3})\s+(\S.*?)\s*#*")
+HEADING: Final = re.compile(r"(#{1,3})\s+(\S.*?)(?:\s+#+)?\s*")
 FENCE: Final = re.compile(r"\s*(```|~~~)")
 MARKS: Final = re.compile(r"\*\*|__|[*_`]")
 LINK: Final = re.compile(r"\[([^\]]+)\]\([^)]*\)")

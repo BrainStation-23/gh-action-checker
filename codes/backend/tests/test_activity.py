@@ -154,6 +154,8 @@ class ActivityTest(unittest.TestCase):
         before = service.revision
         service._read(good, fetch=False)
         self.assertEqual(service.revision, before)
+        service.follow([bad])
+        self.assertEqual((set(service._found), set(service._seen)), ({"learner-2"}, set()), "whoever left the list is let go")
 
     @staticmethod
     def proofs(data: dict[str, object]) -> dict[str, list[str]]:

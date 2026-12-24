@@ -161,7 +161,7 @@ def check_sonar(entry: Entry, work: Path, shell: Shell, steps: Steps) -> Outcome
     try:
         ensure_project(host, token, settings["SONAR_ORGANIZATION"], key, f"{entry.name} ({entry.project or 'checker'})")
     except (RuntimeError, urllib.error.URLError) as error:
-        return "fail", str(error)
+        return "missing", f"{error}; re-run it"
     props = _properties(entry, work, key)
     code = _dotnet_scan(entry, work, props, shell, steps) if builds else _plain_scan(entry, work, props, shell)
     link = f"{host}/project/overview?id={key}"

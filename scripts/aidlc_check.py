@@ -21,12 +21,14 @@ from pathlib import Path, PurePosixPath
 import ignore_check
 import rules
 from config import Settings, load
-from documents import Document, Library, shown
+from documents import Document, Library, plain, shown
 from one_folder import SHARED
 from submissions import docs_folders
 
-EMPTY_ANSWER = re.compile(r"^\s*\[Answer\]:\s*$", re.MULTILINE)
-ANY_ANSWER = re.compile(r"^\s*\[Answer\]:", re.MULTILINE)
+# The tag may stand in a list, a quote or in bold.
+EMPTY_ANSWER = re.compile(r"^[ \t>*_-]*\[Answer\]:[*_\s]*$", re.MULTILINE)
+ANY_ANSWER = re.compile(r"^[ \t>*_-]*\[Answer\]:", re.MULTILINE)
+ABOUT_REQUIREMENTS = re.compile(r"question|clarif|review|audit", re.IGNORECASE)
 DESIGN = re.compile(r"design|architect|component|data|diagram|schema|\berd?\b|reverse-engineering", re.IGNORECASE)
 PLAN = re.compile(r"design|plan|stor|architect", re.IGNORECASE)
 MOVED = re.compile(r"\b(done|complete|completed|approved|in[ -]progress)\b", re.IGNORECASE)
@@ -45,6 +47,7 @@ GIVEN = re.compile(r"^[^\n]*?\bgiven\b[^\n]*?\bwhen\b", re.IGNORECASE | re.MULTI
 STATE = "aidlc-state.md"
 STORIES = "inception/user-stories/stories.md"
 REQUIREMENTS = "inception/requirements/requirements.md"
+SPECIFICATIONS = ("brd.md", "prd.md", "srs.md")
 SUMMARY = "construction/build-and-test/build-and-test-summary.md"
 
 
@@ -141,9 +144,11 @@ def check_state(docs: Library) -> Result:
 
 
 def check_requirements(docs: Library) -> Result:
-    named = [document for document in docs.planned if "requirement" in document.name]
-    found = named or docs.find(REQUIREMENTS)
-    return _long_enough("requirements", found, RULES.requirement_words, "no inception/**/requirements*.md")
+    """The questions about the requirements, or a review of them, are not the requirements."""
+    named = [document for document in docs.planned if "requirement" in document.name and not ABOUT_REQUIREMENTS.search(document.label)]
+    others = [document for name in (REQUIREMENTS, *SPECIFICATIONS) for document in docs.find(name)]
+    found = [*named, *(document for document in others if document not in named)]
+    return _long_enough("requirements", found, RULES.requirement_words, "no requirements, BRD, PRD or SRS document")
 
 
 def check_questions(docs: Library) -> Result:
@@ -188,10 +193,16 @@ def check_audit(docs: Library) -> Result:
     return Result("audit log", bool(found), "audit.md found" if found else "no audit.md", required=RULES.audit)
 
 
+def _is_drawn(docs: Library, name: str) -> bool:
+    """A data model may be drawn inside another design document in place of a file of its own."""
+    kinds, image_name = _diagram_kinds().get(name, (set(), re.compile("$^")))
+    return _drawn([document.text for document in _design(docs)], [], kinds, image_name)
+
+
 def required_files(track: str) -> Check:
     def check_files(docs: Library) -> Result:
         found = {name: docs.find(name) for name in RULES.files(track)}
-        missing = [name for name, documents in found.items() if not documents]
+        missing = [name for name, documents in found.items() if not documents and not _is_drawn(docs, plain(name))]
         if missing:
             return Result("AI-DLC files", False, "missing: " + ", ".join(missing))
         every = [document for documents in found.values() for document in documents]
@@ -259,9 +270,13 @@ def check_readme(docs: Library) -> Result:
 
 def check_ignore_files(docs: Library) -> Result:
     problems, dockerfiles = ignore_check.problems(docs.root, RULES.ignored)
+    if problems:
+        return Result("ignore files", False, "; ".join(problems), required=RULES.ignore_required)
     docker = f", .dockerignore for {dockerfiles} Dockerfile(s)" if dockerfiles else ""
-    detail = "; ".join(problems) or f".gitignore covers secrets and AI tool folders, none committed{docker}"
-    return Result("ignore files", not problems, detail, required=RULES.ignore_required)
+    advice = ignore_check.advice(docs.root, RULES.ignored)
+    covers = "secrets, no AI tool folder committed" if advice else "secrets and AI tool folders, none committed"
+    detail = f".gitignore covers {covers}{docker}" + (f"; {advice}" if advice else "")
+    return Result("ignore files", True, detail, required=RULES.ignore_required)
 
 
 def check_api_docs(docs: Library) -> Result:

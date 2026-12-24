@@ -448,6 +448,7 @@ tools:
   gemini: ["Google's coding assistant for the terminal.", "টার্মিনালের জন্য Google-এর কোডিং সহকারী।"]
   windsurf: ["A code editor with an AI agent inside.", "ভেতরে এআই এজেন্টসহ কোড এডিটর।"]
   kiro: ["An AI editor that starts from written specs.", "লিখিত স্পেক থেকে শুরু করে, এমন এআই এডিটর।"]
+  antigravity: ["Google's coding agent, in an editor and in the terminal.", "গুগলের কোডিং এজেন্ট, এডিটরে আর টার্মিনালে চলে।"]
   aider: ["Pair programming with AI in the terminal.", "টার্মিনালে এআইয়ের সাথে পেয়ার প্রোগ্রামিং।"]
   agents: ["A file that tells any AI assistant how to work in this repo.", "এই রিপোতে কীভাবে কাজ করতে হবে, যেকোনো এআই সহকারীকে তা বলে দেওয়া ফাইল।"]
 

@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import Final
 
 from app.contracts import Json
-from app.enums import CommitKind, Picture, Strength, ToolKind
+from app.enums import CommitKind, Picture, Strength, ToolKind, Veil
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Mark, Part
 from app.modules.reports.digests.read import HUES, REST, Work, columns, hue_at, name_of, work_of
 from app.modules.reports.sets.ai import rules_kept
 from app.modules.reports.sets.base import tools_of
+from app.support.journal import Journal
+from app.support.parts import Parts
 from app.support.projects import project_name
 from app.support.say import Say
 
@@ -20,6 +22,7 @@ KIND_HUES: Final = dict(zip(CommitKind, (*(f"chart-{index}" for index in range(1
 """The colours the other pages give a kind of commit."""
 type Pair = tuple[Json, Json]
 """A learner and what their git history says."""
+log = Journal("reports")
 
 
 def read_ones(facts: Facts, learners: Sequence[Json]) -> list[Pair]:
@@ -33,6 +36,15 @@ def not_read(say: Say, learners: Sequence[Json], pairs: Sequence[Pair]) -> tuple
     return (say("dig.left.git", n=missing),) if missing else ()
 
 
+def drawn(say: Say, made: Mapping[str, Callable[[], Part | None]]) -> tuple[tuple[Part, ...], tuple[str, ...]]:
+    """The parts that could be drawn, by the word that names each, and a line on those that could not."""
+    parts = Parts(log, "digest")
+    found = [parts.take((title,), make, None) for title, make in made.items()]
+    lost = parts.broken
+    left = (say("dig.left.broken", parts=say.names([say(title) for title in lost]), number=next(iter(lost.values()))),) if lost else ()
+    return tuple(part for part in found if part), left
+
+
 def by_project(say: Say, module: Json, pairs: Sequence[Pair]) -> Part | None:
     """Commits of the group over time, in the colours of its projects."""
     work = work_of((day, learner["project"], commits) for learner, repo in pairs for day, commits, *_ in repo["days"])
@@ -43,7 +55,7 @@ def by_project(say: Say, module: Json, pairs: Sequence[Pair]) -> Part | None:
     axes = [Mark(key, project_name(say, module, key), hue=hue_at(index)) for index, key in enumerate(keys)]
     days = len({day for _, repo in pairs for day, *_ in repo["days"]})
     title = "dig.weeks" if work.weeks else "dig.days"
-    return Part("days", Picture.COLUMNS, "calendar", say(title), _busiest(say, work, days), columns(say, work, axes), tuple(axes))
+    return Part("days", Picture.COLUMNS, "calendar", say(title), _busiest(say, work, days), columns(say, work, axes), tuple(axes), Veil.COMMIT)
 
 
 def _busiest(say: Say, work: Work, days: int) -> str:
@@ -65,7 +77,7 @@ def by_kind(say: Say, repo: Json) -> Part | None:
     axes = [Mark(kind, say(f"act.kind.{kind}"), hue=hue) for kind, hue in KIND_HUES.items() if repo["kinds"].get(kind)]
     says = _busiest(say, work, len(repo["days"]))
     title = "dig.my.weeks" if work.weeks else "dig.my.days"
-    return Part("days", Picture.COLUMNS, "calendar", say(title), says, columns(say, work, axes), tuple(axes))
+    return Part("days", Picture.COLUMNS, "calendar", say(title), says, columns(say, work, axes), tuple(axes), Veil.COMMIT)
 
 
 def _dial(say: Say, key: str, icon: str, hue: str, had: int, whole: int, told: int | None = None) -> Mark | None:

@@ -1,38 +1,20 @@
 /* Liquid glass: what floats over a page. The fill is thin enough to see what passes under, the rim is one hairline that is
-   bright where light would strike it, and a soft glint follows the pointer (lib/glint.ts). */
-/* not inherited: what is written on a card at every move of the pointer must not restyle all that is in it */
-@property --sheen {
-  syntax: '<number>';
-  inherits: false;
-  initial-value: 0;
-}
-@property --mx {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 50%;
-}
-@property --my {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 0px;
-}
+   bright where light would strike it. One light blur to a bar and nothing that follows the pointer: a bar lies over every page. */
 :root {
-  --tint: oklch(0.99 0.002 265 / 0.58);
-  --tint-2: oklch(0.99 0.002 265 / 0.26);
+  --tint: oklch(0.99 0.002 265 / 0.8);
+  --tint-2: oklch(0.99 0.002 265 / 0.62);
   --rim-hi: oklch(1 0 0);
   --rim-mid: oklch(1 0 0 / 0.62);
   --rim-lo: oklch(0.5 0.012 265 / 0.2);
-  --glint: 0.62;
   --deep: inset 0 -16px 28px -24px oklch(0.4 0.02 265 / 0.26), inset 0 0 24px -6px oklch(1 0 0 / 0.55);
   --float: 0 1px 2px oklch(0.3 0.02 265 / 0.08), 0 22px 48px -26px oklch(0.3 0.03 265 / 0.42);
 }
 :root[data-theme='dark'] {
-  --tint: oklch(0.26 0.009 265 / 0.62);
-  --tint-2: oklch(0.225 0.009 265 / 0.46);
+  --tint: oklch(0.26 0.009 265 / 0.84);
+  --tint-2: oklch(0.225 0.009 265 / 0.74);
   --rim-hi: oklch(1 0 0 / 0.24);
   --rim-mid: oklch(1 0 0 / 0.13);
   --rim-lo: oklch(1 0 0 / 0.07);
-  --glint: 0.06;
   --deep: inset 0 1px 0 oklch(1 0 0 / 0.05);
   --float: 0 1px 2px oklch(0 0 0 / 0.3), 0 24px 52px -26px oklch(0 0 0 / 0.8);
 }
@@ -42,15 +24,8 @@
   isolation: isolate;
   border-radius: 999px;
   box-shadow: var(--float);
-  transition: --sheen 420ms var(--ease);
-}
-.glass:hover {
-  --sheen: 1;
 }
 .glass::before {
-  --mx: inherit;
-  --my: inherit;
-  --sheen: inherit;
   content: '';
   position: absolute;
   inset: 0;
@@ -58,9 +33,7 @@
   border-radius: inherit;
   corner-shape: inherit;
   box-shadow: var(--deep);
-  background:
-    radial-gradient(340px circle at var(--mx) var(--my), oklch(1 0 0 / calc(var(--sheen) * var(--glint))), transparent 72%),
-    linear-gradient(160deg, var(--tint), var(--tint-2) 55%, var(--tint));
+  background: linear-gradient(160deg, var(--tint), var(--tint-2) 55%, var(--tint));
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
 }
@@ -127,20 +100,11 @@
 body::before,
 :is(.tab-row, .filter-bar, .grow-bar, .digest-bar)::after {
   content: '';
-  background: color-mix(in oklab, var(--ground) 26%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  -webkit-mask: linear-gradient(#000 calc(100% - 52px), transparent);
-  mask: linear-gradient(#000 calc(100% - 52px), transparent);
+  background: linear-gradient(color-mix(in oklab, var(--ground) 88%, transparent) calc(100% - 52px), transparent);
   pointer-events: none;
 }
 :is(.tab-row, .filter-bar, .grow-bar, .digest-bar)::after {
   inset-inline: calc(-1 * var(--gutter));
-}
-.moving body::before,
-.flowing body::before {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 /* The first cell of a row stays while the others scroll under it: its glass comes with the first step to the side. */
@@ -155,8 +119,6 @@ body::before,
   z-index: -1;
   inset: -1px -10px -1px -4px;
   background: var(--sheet);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
   -webkit-mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
   mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
   pointer-events: none;
@@ -183,24 +145,26 @@ body::before,
 }
 
 /* A pane over the page: thicker glass, so words stay easy to read. */
-.menu-box,
-.menu-sheet {
-  --mx: 30%;
-  --my: 0px;
-}
 /* on the box itself: a layer of its own would scroll away with what is in it */
 .menu-box {
   border: 0;
-  outline: 1px solid var(--pane-edge);
+  --body: linear-gradient(165deg, oklch(1 0 0 / 0.66), oklch(0.99 0.004 265 / 0.46) 46%, oklch(1 0 0 / 0.6));
+  --gleams:
+    inset 0 0 0 1px oklch(1 0 0 / 0.5), inset 1px 1.5px 1px -0.5px oklch(1 0 0), inset -1px -1.5px 1px -0.5px oklch(1 0 0 / 0.9),
+    inset 0 0 22px -4px oklch(1 0 0 / 0.7);
+  outline: 1px solid transparent;
   outline-offset: -1px;
-  background: color-mix(in oklab, var(--panel) 72%, transparent);
-  box-shadow: var(--deep), var(--lift);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
+  background: var(--body);
+  box-shadow: var(--gleams), var(--lift);
+  -webkit-backdrop-filter: blur(9px) saturate(1.8);
+  backdrop-filter: blur(9px) saturate(1.8);
 }
 /* in the dark a menu is a step lighter than the card it opens over */
 [data-theme='dark'] .menu-box {
-  background: oklch(0.255 0.01 265 / 0.88);
+  --body: linear-gradient(165deg, oklch(0.3 0.012 265 / 0.74), oklch(0.235 0.01 265 / 0.66) 46%, oklch(0.27 0.011 265 / 0.72));
+  --gleams:
+    inset 0 0 0 1px oklch(1 0 0 / 0.08), inset 1px 1.5px 1px -0.5px oklch(1 0 0 / 0.3), inset -1px -1.5px 1px -0.5px oklch(1 0 0 / 0.16),
+    inset 0 0 22px -6px oklch(1 0 0 / 0.1);
 }
 
 /* a photo or a white label passing under a dark bar must not swallow its words */
@@ -227,8 +191,7 @@ body::before,
 }
 
 /* It turns solid while something moves under it: a live blur would be redrawn on every frame. */
-:is(.moving, .flowing) .glass::before,
-.flowing .report::before {
+.moving .glass::before {
   background: var(--glass-solid);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -239,6 +202,10 @@ body::before,
     background: var(--glass-solid);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .menu-box.menu-box {
+    outline-color: var(--pane-edge);
+    box-shadow: var(--lift);
   }
   .rim {
     background: var(--ink-3);

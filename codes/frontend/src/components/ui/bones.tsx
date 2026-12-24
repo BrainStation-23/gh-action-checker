@@ -1,20 +1,20 @@
 // The parts of a loading shape. They wear the classes of the real thing, so its paddings, columns and breakpoints are
 // the real ones; lib/ink.ts paints what they mark.
 import type { ReactNode } from 'react'
-import { LANGS } from '@/lib/enums'
-import type { Lang } from '@/lib/enums.generated'
+import { LANG, LANGUAGES } from '@/lib/enums.generated'
 import { ink, inStep } from '@/lib/ink'
+import { pageLang } from '@/lib/lang'
 import { measured } from '@/lib/measured'
 
-/** Letters of the usual width, in words of the usual length. They are never seen. */
-const LETTERS: Record<Lang, string> = { en: 'Learn hold mode di circa erat ', bn: 'কম নামি তার রেখা মনে সাদর ' }
-/** How many letters a text has, or how many in English and in Bangla. */
-export type Size = number | readonly [english: number, bangla: number]
+/** How many letters a text has, or how many in each language, in the order of langs.yml; one that is not told is like the first. */
+export type Size = number | readonly [first: number, ...others: number[]]
 
 function fill(size: Size): string {
-  const lang = LANGS.or(document.documentElement.lang, 'en')
-  const count = typeof size === 'number' ? size : size[lang === 'bn' ? 1 : 0]
-  return LETTERS[lang].repeat(Math.ceil(count / LETTERS[lang].length)).slice(0, count)
+  const lang = pageLang()
+  const { filler } = LANGUAGES[lang]
+  const count = typeof size === 'number' ? size : (size[LANG.indexOf(lang)] ?? size[0])
+  /* these letters are never seen */
+  return filler.repeat(Math.ceil(count / filler.length)).slice(0, count)
 }
 export const times = (count: number, make: (index: number) => ReactNode) => Array.from({ length: count }, (_, index) => make(index))
 /** One of a row of different sizes, the same at every visit. */

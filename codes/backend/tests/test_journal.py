@@ -51,12 +51,14 @@ class LinesTest(JournalCase):
     def test_a_line_says_when_who_what_where_and_why(self) -> None:
         self.open()
         ASKED.set("1a2b3c4d")
-        Journal("host").note("the round is over", "every repo was asked", repos=11)
+        Journal("host").note("the round is over", "every repo was asked", took_ms=1200, repos=11)
         line = self.told()[0]
-        self.assertEqual(list(line), ["when", "level", "who", "what", "where", "why", "id", "repos"])
-        self.assertEqual((line["level"], line["who"], line["id"], line["repos"]), ("info", "host", "1a2b3c4d", "11"))
-        self.assertRegex(line["where"], r"^codes/backend/tests/test_journal\.py:\d+$")
-        self.assertRegex(line["when"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}[+-]\d\d:\d\d$")
+        self.assertEqual(list(line), ["time", "level", "msg", "who", "what", "where", "when", "why", "request_id", "repos"])
+        self.assertEqual((line["level"], line["msg"], line["request_id"], line["repos"]), ("info", "the round is over", "1a2b3c4d", 11))
+        self.assertEqual((line["who"], line["what"], line["when"]), ({"part": "host"}, {"outcome": "ok"}, {"took_ms": 1200}))
+        self.assertEqual((line["why"], line["where"]["service"]), ({"reason": "every repo was asked"}, "checker"))
+        self.assertRegex(line["where"]["source"], r"^codes/backend/tests/test_journal\.py:\d+$")
+        self.assertRegex(line["time"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}[+-]\d\d:\d\d$")
 
     def test_a_fault_comes_with_the_way_that_led_there(self) -> None:
         self.open()
@@ -65,9 +67,19 @@ class LinesTest(JournalCase):
         except ValueError as error:
             Journal("site").fault("a file broke", error)
         line = self.told()[0]
-        self.assertTrue(line["why"].startswith("JSONDecodeError: "))
-        self.assertIn("test_journal.py", line["where"])
+        self.assertEqual(line["what"], {"outcome": "failed", "error": "JSONDecodeError"})
+        self.assertTrue(line["why"]["reason"].startswith("JSONDecodeError: "))
+        self.assertIn("test_journal.py", line["where"]["source"])
         self.assertIn("Traceback", line["trace"])
+
+    def test_a_trace_commands_no_terminal(self) -> None:
+        self.open(LOG_FORM="text")
+        try:
+            raise ValueError("\x1b[31mred")
+        except ValueError as error:
+            Journal("site").fault("it broke", error)
+        self.assertIn("Traceback", self.text())
+        self.assertNotIn("\x1b", self.text())
 
     def test_nobody_is_named_in_a_line_or_in_its_trace(self) -> None:
         self.open()
@@ -83,13 +95,13 @@ class LinesTest(JournalCase):
     def test_a_secret_is_never_written(self) -> None:
         self.open(CODE_HOST_TOKEN="not-a-real-token", REDIS_URL="redis://:not%24real@db:6379/0")
         Journal("store").warn("it refused", ConnectionError("not-a-real-token, not$real and not%24real"))
-        self.assertEqual(self.told()[0]["why"], "ConnectionError: …, … and …")
+        self.assertEqual(self.told()[0]["why"]["reason"], "ConnectionError: …, … and …")
 
     def test_a_text_line_stays_one_line(self) -> None:
         self.open(LOG_FORM="text")
         Journal("page").warn("a card broke", "first\nERROR who=nobody", build="7")
         self.assertEqual(len(self.text().splitlines()), 1)
-        self.assertIn('why="first\\nERROR who=nobody" build=7', self.text())
+        self.assertIn('why.reason="first\\nERROR who=nobody" build=7', self.text())
 
     def test_a_text_line_gives_a_terminal_no_orders(self) -> None:
         self.open(LOG_FORM="text")
@@ -116,7 +128,7 @@ class ChannelsTest(JournalCase):
             self.open(LOG_CHANNEL="syslog", LOG_SYSLOG=f"127.0.0.1:{server.getsockname()[1]}")
             Journal("site").note("the site starts")
             line = server.recv(4096).decode()
-        self.assertRegex(line, r'^<\d+>checker: \{.*"what": "the site starts".*\}$')
+        self.assertRegex(line, r'^<\d+>checker: \{.*"msg": "the site starts".*\}$')
 
     def test_off_writes_nothing(self) -> None:
         with redirect_stderr(io.StringIO()) as stream:
@@ -173,7 +185,7 @@ class LibraryTest(JournalCase):
         font = logging.getLogger("fontTools.subset")
         font.info("glyf pruned")
         font.warning("no such glyph")
-        self.assertEqual([line["what"] for line in self.told()], ["no such glyph"])
+        self.assertEqual([line["msg"] for line in self.told()], ["no such glyph"])
 
 
 class WatchTest(JournalCase):
@@ -188,11 +200,26 @@ class WatchTest(JournalCase):
         MASK.hide("learners", ["learner-1"])
         app.add_middleware(Watch, slow_ms=1000)
         status, headers, said = ask(app, "/api/repos/learner-1")
-        self.assertEqual((status, said), (500, {"fault": headers["x-request-id"]}))
+        self.assertEqual((status, said), (503, {"detail": "broke", "fault": headers["x-request-id"]}))
         fault, answered = self.told()
-        self.assertEqual({fault["id"], answered["id"]}, {said["fault"]})
-        self.assertEqual((answered["where"], answered["level"]), ("GET /api/repos/{learner}", "warning"))
+        self.assertEqual({fault["request_id"], answered["request_id"]}, {said["fault"]})
+        self.assertEqual((answered["where"]["route"], answered["level"]), ("GET /api/repos/{learner}", "warning"))
+        self.assertEqual((answered["what"], fault["what"]["error"]), ({"outcome": "failed", "status": 503}, "RuntimeError"))
         self.assertNotIn("learner-1", self.text())
+
+    def test_a_question_keeps_the_number_the_page_gave_it(self) -> None:
+        app = FastAPI()
+        app.add_api_route("/api/results", lambda: {})
+        app.add_middleware(Watch, slow_ms=1000)
+        self.open()
+        given = "0123456789abcdef"
+        self.assertEqual(ask(app, "/api/results", number=given)[1]["x-request-id"], given)
+        for odd in ("", "0123456789ABCDEF", "short", "0123456789abcdef\n{"):
+            with self.subTest(odd):
+                number = ask(app, "/api/results", number=odd)[1]["x-request-id"]
+                self.assertRegex(number, r"^[0-9a-f]{16}$")
+                self.assertNotEqual(number, given)
+        self.assertEqual(self.told()[0]["request_id"], given)
 
     def test_a_line_names_the_page_and_never_the_learner(self) -> None:
         app = FastAPI()
@@ -202,7 +229,7 @@ class WatchTest(JournalCase):
         self.open()
         for path in ("/api/results", "/api/learner-1", "/api/repos/learner-1/tree"):
             ask(app, path)
-        self.assertEqual([line["where"] for line in self.told()], ["GET /api/results", "GET /api/{name}", "GET /api/repos/{learner}/tree"])
+        self.assertEqual([line["where"]["route"] for line in self.told()], ["GET /api/results", "GET /api/{name}", "GET /api/repos/{learner}/tree"])
 
     def test_whoever_asks_by_the_clock_is_not_written_down(self) -> None:
         app = FastAPI()
@@ -212,7 +239,7 @@ class WatchTest(JournalCase):
         self.open()
         for path in ("/api/health/ready", "/api/results"):
             ask(app, path)
-        self.assertEqual([line["where"] for line in self.told()], ["GET /api/results"])
+        self.assertEqual([line["where"]["route"] for line in self.told()], ["GET /api/results"])
 
 
 if __name__ == "__main__":

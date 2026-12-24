@@ -4,9 +4,10 @@
 import { useLayoutEffect } from 'react'
 import { isDated } from '@/lib/dated'
 import { recall, remember } from '@/lib/dom'
+import { closed } from '@/lib/enums'
 import { VEIL, type Veil } from '@/lib/enums.generated'
 import { pullFocus, type Point } from '@/lib/focus'
-import { learnSpoken, toldAlone, toldBy } from '@/lib/secrets'
+import { learnCounted, learnSpoken, toldAlone, toldBy } from '@/lib/secrets'
 import { storeOf } from '@/lib/store'
 
 const KEY = 'gac-names'
@@ -17,6 +18,11 @@ const MARK = 'data-veiled'
 const WHOLE = '[data-whole]'
 /** A part of a page that is about one person, where a date is a date of theirs. */
 const OWN = '[data-own]'
+/** The number of a question to this server: it looks like a commit, tells of nobody, and has to be read out. */
+const OURS = '[data-ours]'
+/** A figure or a chart that counts what can be hidden, by the kind it counts: its bare numbers tell it, no word does. */
+const COUNTS = 'data-counts'
+const NUMBER = /^[\p{Nd}\s,.]*\p{Nd}[\p{Nd}\s,.]*$/u
 /** What a repo holds is no word of the page. */
 const WORK = '.code, .md, .ln'
 const isOwn = (box: Element) => box.closest(OWN) !== null && box.closest(WORK) === null
@@ -39,6 +45,17 @@ export const hiddenKinds = (): readonly Veil[] => hiddenIn(veil.read())
 export const useHiddenKinds = (): readonly Veil[] => hiddenIn(veil.useValue())
 export const isHidden = (): boolean => veil.read().hidden
 export const useHidden = (): boolean => veil.useValue().hidden
+
+/** The word for a reader who hides nothing, as the setting HIDDEN has it. */
+const NOTHING = 'off'
+/** The address with what is hidden: the server makes no file about people while anything is. */
+export function saysHidden(url: string): string {
+  const to = new URL(url, location.origin)
+  to.searchParams.delete('unseen')
+  const hidden = hiddenKinds()
+  for (const kind of hidden.length ? hidden : [NOTHING]) to.searchParams.append('unseen', kind)
+  return `${to.pathname}${to.search}`
+}
 
 /** A text as a search may know it. One that is blurred finds nothing: a match would tell what is under the blur.
     `tells` is what the text cannot say of itself. */
@@ -85,11 +102,18 @@ function mark(box: Element, told: readonly string[]): void {
   if (says) box.setAttribute(MARK, says)
   else box.removeAttribute(MARK)
 }
+const KINDS = closed(VEIL)
+function toldOfCount(box: Element, texts: readonly string[]): Veil[] {
+  if (!texts.some(text => NUMBER.test(text))) return []
+  const kind = box.closest(`[${COUNTS}]`)?.getAttribute(COUNTS)
+  return KINDS.isValue(kind) ? [kind] : []
+}
 const toldOfOne = (text: string): Veil[] => (isDated(text) ? [...toldAlone(text), 'date'] : toldAlone(text))
 function check(box: Element): void {
+  if (box.matches(OURS)) return
   const whole = box.closest(WHOLE)
   const texts = whole ? [whole.textContent] : ownText(box)
-  mark(whole ?? box, [...texts.flatMap(toldBy), ...(isOwn(box) ? texts.flatMap(toldOfOne) : [])])
+  mark(whole ?? box, [...texts.flatMap(toldBy), ...toldOfCount(box, texts), ...(isOwn(box) ? texts.flatMap(toldOfOne) : [])])
 }
 function checkField(field: EventTarget | null): void {
   if (field instanceof HTMLInputElement) mark(field, toldBy(field.value))
@@ -108,6 +132,10 @@ function sweep(from: Node): void {
   if (from instanceof Element) from.querySelectorAll('input').forEach(checkField)
 }
 function follow({ type, target, addedNodes }: MutationRecord): void {
+  if (type === 'attributes') {
+    sweep(target)
+    return
+  }
   if (type === 'characterData') {
     if (target.parentElement) check(target.parentElement)
     return
@@ -127,12 +155,13 @@ export function useVeil(texts: Readonly<Record<string, string>>): void {
   const hidden = kinds.length > 0
   useLayoutEffect(() => {
     learnSpoken(Object.values(texts))
+    learnCounted(texts['names.counted'] ?? '')
     if (!hidden) return undefined
     sweep(document.body)
     const watch = new MutationObserver(records => {
       records.forEach(follow)
     })
-    watch.observe(document.body, { subtree: true, childList: true, characterData: true })
+    watch.observe(document.body, { subtree: true, childList: true, characterData: true, attributeFilter: [COUNTS] })
     document.addEventListener('input', onInput)
     return () => {
       document.removeEventListener('input', onInput)

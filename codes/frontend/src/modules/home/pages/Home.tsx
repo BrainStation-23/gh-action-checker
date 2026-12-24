@@ -63,7 +63,6 @@ function RuleRing({ module }: { module: Module }) {
           </li>
         ))}
       </ul>
-      <p className="ring-says-how">{translate('home.ring.text')}</p>
     </>
   )
 }
@@ -92,10 +91,6 @@ function Hero({ modules, module, onModule }: HeroProps) {
           <Link className="btn solid" href={`/results?module=${module.key}`} data-testid="home-results-go">
             <Icon name="results" />
             <span>{translate('home.go')}</span>
-          </Link>
-          <Link className="btn plain" href="/how" data-testid="home-how-go">
-            <Icon name="route" />
-            <span>{translate('nav.route')}</span>
           </Link>
         </nav>
         <Orb />

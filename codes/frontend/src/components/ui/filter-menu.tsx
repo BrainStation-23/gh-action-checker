@@ -1,11 +1,12 @@
 // Every filter of a list behind one button: the filters on one side, the values of the one that is open on the other, and a
 // search that goes through the values of all of them at once.
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from 'react'
 import { FilterValues, type Hit } from '@/components/ui/filter-values'
 import { Icon } from '@/components/ui/icon'
 import { isFound } from '@/components/ui/option'
 import { Rolling } from '@/components/ui/rolling'
-import { useDismiss } from '@/lib/dom'
+import { isTheirs, useDismiss } from '@/lib/dom'
+import type { Veil } from '@/lib/enums.generated'
 import { isScale, isSet, leaving, wanting, type Field } from '@/lib/filters'
 import { hasAll } from '@/lib/has-all'
 import { showRow, standOver } from '@/lib/over'
@@ -19,6 +20,7 @@ interface PanesProps {
   from: string
   /** how many are left of how many */
   count: string
+  countTells?: Veil | undefined
   onOpen: (key: string) => void
   onSet: (key: string, values: string[]) => void
 }
@@ -32,14 +34,14 @@ const isHit = ({ field, option }: Hit, query: string) =>
 const STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 }
 const TURNS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 }
 
-function Panes({ fields, here, from, count, onOpen, onSet }: PanesProps) {
+function Panes({ fields, here, from, count, countTells, onOpen, onSet }: PanesProps) {
   const { translate, digits } = useWords()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const id = useId()
   const input = useRef<HTMLInputElement>(null)
   const typed = query.trim()
-  const hits = typed ? fields.flatMap(hitsOf).filter(hit => isHit(hit, typed)) : hitsOf(here)
+  const hits = (typed ? fields.flatMap(hitsOf).filter(hit => isHit(hit, typed)) : hitsOf(here)).slice(0, MOST)
   const named = typed ? fields.filter(isScale).find(field => hasAll(typed, field.label)) : undefined
   const scale = isScale(here) && !typed ? here : hits.length ? undefined : named
   /* a finger would only get a keyboard over the list */
@@ -61,6 +63,7 @@ function Panes({ fields, here, from, count, onOpen, onSet }: PanesProps) {
     onSet(field.key, leaving(field.picked, option.value))
   }
   const keys = (event: KeyboardEvent) => {
+    if (isTheirs(event)) return
     const [step, turn] = [STEPS[event.key], query ? undefined : TURNS[event.key]]
     const hit = hits[active]
     if (step && hits.length) setActive((active + step + hits.length) % hits.length)
@@ -124,7 +127,7 @@ function Panes({ fields, here, from, count, onOpen, onSet }: PanesProps) {
           <FilterValues
             key={typed ? '' : here.key}
             id={id}
-            hits={hits.slice(0, MOST)}
+            hits={hits}
             label={typed ? translate('filters') : here.label}
             query={typed}
             active={active}
@@ -135,7 +138,7 @@ function Panes({ fields, here, from, count, onOpen, onSet }: PanesProps) {
           />
         )}
       </div>
-      <p className="filter-left" role="status">
+      <p className="filter-left" role="status" data-tells={countTells}>
         <Rolling text={count} />
       </p>
     </>
@@ -145,9 +148,10 @@ function Panes({ fields, here, from, count, onOpen, onSet }: PanesProps) {
 interface MenuProps extends Omit<PanesProps, 'here'> {
   /** the key of the open filter, or null while the menu is shut */
   opened: string | null
+  button: Ref<HTMLButtonElement>
   onClose: () => void
 }
-export function FilterMenu({ opened, onClose, ...panes }: MenuProps) {
+export function FilterMenu({ opened, button, onClose, ...panes }: MenuProps) {
   const { translate, digits } = useWords()
   const { fields, from, onOpen } = panes
   const box = useDismiss<HTMLDivElement>(opened !== null, onClose)
@@ -157,6 +161,7 @@ export function FilterMenu({ opened, onClose, ...panes }: MenuProps) {
   return (
     <div className="select" ref={box}>
       <button
+        ref={button}
         type="button"
         className={`btn plain ${chosen ? 'set' : ''}`}
         aria-haspopup="dialog"

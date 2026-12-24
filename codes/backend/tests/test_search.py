@@ -9,7 +9,7 @@ from unittest import mock
 
 from app.contracts import Json
 from app.enums import CacheStore, DocumentFormat, DocumentName, ExportFormat, Lang, SearchGroup
-from app.modules.search.lines import slug
+from app.modules.search.lines import _headings, slug
 from app.modules.search.service import Index
 from app.settings import Settings
 from app.support.answers import Texts
@@ -121,6 +121,9 @@ class SearchTest(unittest.TestCase):
             self.assertEqual(set(files), papers | drawn)
             self.assertTrue(all("pdf" in line["more"] for address, line in files.items() if ".pdf?" in address))
             self.assertFalse([line for line in files.values() if "href" in line])
+
+    def test_a_heading_keeps_a_sign_that_is_part_of_its_last_word(self) -> None:
+        self.assertEqual(list(_headings("# C#\n## Use F# ##\n### Closed ###  \n")), [(1, "C#"), (2, "Use F#"), (3, "Closed")])
 
     def test_a_heading_leads_to_its_place(self) -> None:
         found = [line["href"] for line in self.lines() if line["group"] == "documents"]

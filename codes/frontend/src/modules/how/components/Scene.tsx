@@ -8,6 +8,7 @@ import { Tags } from '@/modules/how/components/Tags'
 import { marksAt, placeOf } from '@/modules/how/parts'
 import { useTour } from '@/modules/how/tour'
 import { cityOf, spotOf } from '@/lib/city'
+import { isTheirs } from '@/lib/dom'
 import type { How } from '@/lib/dto'
 import { measured } from '@/lib/measured'
 import { itemIcon } from '@/lib/results'
@@ -63,7 +64,7 @@ export function Scene({ how }: { how: How }) {
   const room = plan.rooms.find(one => one.key === tour.open)
   const spot = spotOf(plan.view, room ?? plan.pads[tour.open] ?? plan.plate)
   const press = (event: KeyboardEvent) => {
-    const move = KEYS[event.key]
+    const move = isTheirs(event) ? undefined : KEYS[event.key]
     if (!move) return
     event.preventDefault()
     tour.step(move)

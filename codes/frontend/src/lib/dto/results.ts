@@ -53,6 +53,8 @@ export interface Built {
   key: string
   count: number
   files: string[]
+  /** a database that only the tests use */
+  tests?: boolean
 }
 /** What a repo is worked on with: the keys of its tools, its models and languages by name. */
 export type Uses = Record<UseKind, string[]>

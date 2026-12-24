@@ -10,7 +10,7 @@ import type { Item, Learner, Module } from '@/lib/dto'
 import { measured } from '@/lib/measured'
 import { bandTone, isLost, itemIcon, nameParts, partId, partsOf, passRule, projected, toneOfBand, type Worth } from '@/lib/results'
 import { Link, withQuery } from '@/lib/router'
-import { techLook } from '@/lib/tech'
+import { partLook } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 import { Hint, type TabProps } from '@/modules/learner/components/kit'
 import { InModules } from '@/modules/learner/components/InModules'
@@ -115,8 +115,8 @@ export function Head({ module, learner, fixed, item, branch, href, onClear }: He
           <LockChip lock={learner.lock} />
           {learner.stacks.map(part => (
             <Link key={`${part.stack}/${part.path}`} href={href({ tab: 'code', path: part.path, ref: '' })} data-tip={part.path}>
-              <Icon name={techLook(site, part.stack).icon} />
-              {techLook(site, part.stack).name}
+              <Icon name={partLook(site, learner, part).icon} />
+              {partLook(site, learner, part).name}
             </Link>
           ))}
           {site.activity && (

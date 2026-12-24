@@ -132,7 +132,7 @@ html:lang(bn) .swell i {
   /* the light fades out before the canvas ends: the ring itself stands on the page's edge */
   margin-left: -14px;
   border-radius: 50%;
-  transition: scale 240ms var(--spring);
+  transition: scale 100ms var(--spring);
 }
 .orb-wait {
   width: 66%;
@@ -169,7 +169,7 @@ html:lang(bn) .swell i {
 }
 .block-ring a {
   outline: none;
-  transition: translate 320ms var(--spring);
+  transition: translate 130ms var(--spring);
 }
 .block-ring a:is(:hover, :focus-visible) {
   translate: 0 -4px;
@@ -252,14 +252,6 @@ html:lang(bn) .swell i {
   color: var(--ink);
   font-weight: var(--weight-title);
   font-variant-numeric: tabular-nums;
-}
-.ring-says-how {
-  max-width: 60ch;
-  margin-top: 6px;
-  color: var(--ink-3);
-  font-size: var(--text-2);
-  text-align: center;
-  text-wrap: balance;
 }
 
 .places h2 {
@@ -356,7 +348,7 @@ html:lang(bn) .swell i {
   min-height: 250px;
   padding: 20px 22px;
   border: 1px solid var(--pane-edge);
-  border-radius: var(--round);
+  border-radius: calc(var(--round) * var(--smooth));
   corner-shape: squircle;
   overflow: hidden;
   color: var(--ink);
@@ -366,8 +358,8 @@ html:lang(bn) .swell i {
     radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--b) 20%, transparent), transparent 62%),
     radial-gradient(90% 80% at 0% 110%, color-mix(in oklab, var(--b) 9%, transparent), transparent 70%), var(--pane);
   transition:
-    translate 260ms var(--spring),
-    box-shadow 260ms var(--ease),
+    translate 110ms var(--spring),
+    box-shadow 110ms var(--ease),
     border-color 200ms;
 }
 .tile.low > a {

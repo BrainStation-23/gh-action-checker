@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { callout, type Callout } from '@/lib/callout'
 import { curveOf, underOf, type Point } from '@/lib/curve'
+import type { Veil } from '@/lib/enums.generated'
 import { measured } from '@/lib/measured'
 import { pageHue } from '@/lib/pages'
 import { Link } from '@/lib/router'
@@ -17,10 +18,12 @@ interface TileProps {
   size: string
   figure?: string
   unit?: string
+  /** what the figure counts, when that can be hidden */
+  counts?: Veil
   children?: ReactNode
 }
 
-export function Tile({ href, icon, size, figure, unit, children }: TileProps) {
+export function Tile({ href, icon, size, figure, unit, counts, children }: TileProps) {
   const { translate } = useWords()
   return (
     <li className={`tile ${size} ${pageHue(icon)}`}>
@@ -35,7 +38,7 @@ export function Tile({ href, icon, size, figure, unit, children }: TileProps) {
         <span className="tile-says">{translate(`seek.page.${icon}`)}</span>
         {figure !== undefined && (
           <span className="tile-figure">
-            <b className="figure">
+            <b className="figure" data-counts={counts}>
               <Rolling text={figure} counts />
             </b>
             <small>{unit}</small>
@@ -101,7 +104,6 @@ export function MiniBars({ bars, ends }: MiniBarsProps) {
 }
 
 const [WIDE, HIGH] = [240, 56]
-/** `ends`: the first and the last day of the line */
 export function MiniLine({ values, ends }: { values: readonly number[]; ends: readonly [string, string] }) {
   const id = useId()
   const most = Math.max(1, ...values)

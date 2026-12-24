@@ -200,6 +200,7 @@ export function Diagram({ code }: { code: string }) {
         <summary>
           <Icon name="code" />
           {translate('diagram.source')}
+          <Icon name="next" />
         </summary>
         <pre>
           <code>{code}</code>

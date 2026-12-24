@@ -69,7 +69,7 @@ class Rounds:
         try:
             return self._work(full)
         except Exception as error:
-            log.fault("a round failed, the next one still comes", error, who=self._name)
+            log.fault("a round failed, the next one still comes", error, part=self._name)
             return None
 
     def _pause(self, sooner: float | None) -> float | None:

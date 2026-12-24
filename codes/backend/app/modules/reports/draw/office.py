@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 import zipfile
 from collections.abc import Iterable, Sequence
 from typing import Final
@@ -40,6 +41,10 @@ def twips(millimetres: float) -> int:
     return round(millimetres * TWIPS)
 
 
+CONTROLS: Final = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
+"""Letters that no XML may hold."""
+
+
 def run(text: str, size: float = 9, *, bold: bool = False, ink: str = "ink", fill: Color | None = None) -> str:
     """`fill` washes the ground of the words alone, as a pill does on the page."""
     if not text:
@@ -47,7 +52,7 @@ def run(text: str, size: float = 9, *, bold: bool = False, ink: str = "ink", fil
     look = f'{"<w:b/><w:bCs/>" if bold else ""}<w:color w:val="{hexed(color(ink))}"/><w:sz w:val="{round(size * 2)}"/><w:szCs w:val="{round(size * 2)}"/>'
     if fill:
         look += f'<w:shd w:val="clear" w:color="auto" w:fill="{hexed(fill)}"/>'
-    return f'<w:r><w:rPr>{look}</w:rPr><w:t xml:space="preserve">{escape(text)}</w:t></w:r>'
+    return f'<w:r><w:rPr>{look}</w:rPr><w:t xml:space="preserve">{escape(CONTROLS.sub("", text))}</w:t></w:r>'
 
 
 def field(name: str, size: float, ink: str) -> str:

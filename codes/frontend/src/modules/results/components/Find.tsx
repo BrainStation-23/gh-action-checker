@@ -34,19 +34,28 @@ export function Find({ module, view, onOpen }: { module: Module; view: View; onO
     if (active >= 0) showRow(document.getElementById(`${id}-${active}`))
   }, [active, id])
   const isBlurred = view.hidden.includes('person')
-  const found = text.trim() && !isBlurred ? module.learners.filter(learner => matches(module, learner, { ...view, find: text }, words)).slice(0, SUGGEST) : []
+  const found =
+    text.trim() && !isBlurred
+      ? module.learners.filter(learner => matches(module, learner, { ...view, find: text }, words)).slice(0, SUGGEST)
+      : []
+  const close = () => {
+    setOpen(false)
+    setActive(-1)
+  }
   const pick = (learner: Learner | undefined) => {
     if (learner) {
-      setOpen(false)
+      close()
       onOpen(learner.id)
     }
   }
   const keys = (event: KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (step && found.length) {
       event.preventDefault()
       setOpen(true)
-      setActive((active + step + found.length) % found.length)
+      const from = active < 0 && step < 0 ? 0 : active
+      setActive((from + step + found.length) % found.length)
       return
     }
     if (event.key === 'Enter' && active >= 0) {
@@ -56,18 +65,13 @@ export function Find({ module, view, onOpen }: { module: Module; view: View; onO
     }
     if (event.key === 'Escape' && open) {
       event.stopPropagation()
-      setOpen(false)
+      close()
     }
   }
   const asks = translate(isBlurred ? 'find.hidden' : 'find')
   const shown = open && found.length > 0
   return (
-    <div
-      className="find"
-      onBlur={() => {
-        setOpen(false)
-      }}
-    >
+    <div className="find" onBlur={close}>
       <label className="field">
         <Icon name="search" />
         <input

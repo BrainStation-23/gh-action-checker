@@ -24,7 +24,7 @@ export function Pager({ data, view, endless }: { data: ReportPage; view: View; e
   const from = (data.page - 1) * data.per + 1
   return (
     <nav className="turner" aria-label={translate('rep.pages')}>
-      <p role="status">
+      <p role="status" data-tells={data.counts || undefined}>
         <Rolling
           text={
             endless

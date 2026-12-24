@@ -20,6 +20,10 @@ export interface TechEntry extends Look {
   /** the name in the other language, for whoever types that */
   also: string
   kind: TechKind
+  /** says little of a repo, so it comes after the others */
+  late?: boolean
+  /** the plainer one it stands on */
+  over?: string
 }
 export interface Flow {
   stages: string[][]
@@ -73,7 +77,7 @@ export interface Site {
   /** the page that lists the API */
   api: boolean
   /** `auto`: a new visitor's page looks by itself */
-  asking: { auto: boolean; checkSeconds: number; choices: number[]; seconds: number; retries: number }
+  asking: { auto: boolean; checkSeconds: number; choices: number[]; seconds: number; retries: number; waitMs: number }
   terms: Term[]
   icons: {
     items: Record<string, string>

@@ -17,7 +17,7 @@ interface Shown extends Named {
   width: number
 }
 /* as long as `--move` and on the same curve, so the numbers stay on their points */
-const BEND: KeyframeAnimationOptions = { duration: 560, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+const BEND: KeyframeAnimationOptions = { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 const bend = (path: SVGPathElement | null, shapes: readonly string[]) => {
   path?.animate({ d: shapes.map(shape => `path("${shape}")`) }, BEND)
 }

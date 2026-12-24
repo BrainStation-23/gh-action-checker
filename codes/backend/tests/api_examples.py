@@ -24,7 +24,7 @@ from serve import HEADER
 type Headers = Mapping[str, str]
 
 PAGE: Final[Headers] = {HEADER: "1"}
-NUMBER: Final = "7f3a91c2"
+NUMBER: Final = "7f3a91c2b8d40e65"
 KEPT: Final = ("Content-Type", "Cache-Control", "ETag", "Retry-After", "Content-Disposition", "X-Request-ID")
 """The headers a caller has a use for. The rest is the same on every answer."""
 SAMPLES: Final[Mapping[str, str]] = {"learner": "learner-1", "run": "102", "job": "501", "form": "csv", "key": "readme", "part": "refs", "ref": "main", "path": "docs/logo.svg"}
@@ -43,7 +43,7 @@ OWN: Final[Mapping[tuple[str, str], str]] = {
     ("deadline", "until"): "2027-01-10T18:00:00Z",
 }
 """A sample that only one address takes."""
-FAULT: Final = {"card": "marks", "page": "/results", "why": "TypeError: rows is not iterable", "build": "18f3c3f5"}
+FAULT: Final = {"kind": "card", "card": "marks", "page": "results", "why": "TypeError: rows is not iterable", "build": "18f3c3f5", "source": "index.js:12:345", "lang": "en", "screen": "1440x900"}
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,11 +172,12 @@ MORE: Final[Mapping[str, Sequence[Ask]]] = {
         Ask(ApiCase.FILTER, "/api/reports/learners?sort=nothing"),
     ],
     "report_file": [
-        Ask(ApiCase.READY, "/api/reports/learners/file.csv?cols=learner,percent,band", "csv"),
-        Ask(ApiCase.READY, "/api/reports/learners/file.md?cols=learner,percent,band", "md"),
-        Ask(ApiCase.READY, "/api/reports/learners/file.xlsx", "xlsx"),
-        Ask(ApiCase.EMPTY, "/api/reports/learners/file.csv?cols=learner,percent&q=nobody"),
-        Ask(ApiCase.FILTER, "/api/reports/learners/file.csv?is.nothing=one"),
+        Ask(ApiCase.HIDDEN, "/api/reports/learners/file.csv?unseen=person"),
+        Ask(ApiCase.READY, "/api/reports/learners/file.csv?cols=learner,percent,band&unseen=off", "csv"),
+        Ask(ApiCase.READY, "/api/reports/learners/file.md?cols=learner,percent,band&unseen=off", "md"),
+        Ask(ApiCase.READY, "/api/reports/learners/file.xlsx?unseen=off", "xlsx"),
+        Ask(ApiCase.EMPTY, "/api/reports/learners/file.csv?cols=learner,percent&q=nobody&unseen=off"),
+        Ask(ApiCase.FILTER, "/api/reports/learners/file.csv?is.nothing=one&unseen=off"),
     ],
     "digest": [
         Ask(ApiCase.READY, "/api/digests/group", "group"),
@@ -184,15 +185,17 @@ MORE: Final[Mapping[str, Sequence[Ask]]] = {
         Ask(ApiCase.UNKNOWN, "/api/digests/student?of=nobody"),
     ],
     "digest_file": [
-        Ask(ApiCase.READY, "/api/digests/group/file.md", "md"),
-        Ask(ApiCase.READY, "/api/digests/student/file.json?of=learner-1", "json"),
-        Ask(ApiCase.READY, "/api/digests/group/file.pdf", "pdf"),
-        Ask(ApiCase.UNKNOWN, "/api/digests/student/file.md?of=nobody"),
+        Ask(ApiCase.HIDDEN, "/api/digests/group/file.md?unseen=person"),
+        Ask(ApiCase.READY, "/api/digests/group/file.md?unseen=off", "md"),
+        Ask(ApiCase.READY, "/api/digests/student/file.json?of=learner-1&unseen=off", "json"),
+        Ask(ApiCase.READY, "/api/digests/group/file.pdf?unseen=off", "pdf"),
+        Ask(ApiCase.UNKNOWN, "/api/digests/student/file.md?of=nobody&unseen=off"),
     ],
     "document_file": [
+        Ask(ApiCase.HIDDEN, "/api/documents/results/file.md?unseen=person"),
         Ask(ApiCase.READY, "/api/documents/questions/file.md", "md"),
-        Ask(ApiCase.READY, "/api/documents/results/file.pdf", "pdf"),
-        Ask(ApiCase.UNKNOWN, "/api/documents/results/file.md?of=nobody"),
+        Ask(ApiCase.READY, "/api/documents/results/file.pdf?unseen=off", "pdf"),
+        Ask(ApiCase.UNKNOWN, "/api/documents/results/file.md?of=nobody&unseen=off"),
         Ask(ApiCase.VALUE, "/api/documents/questions/file.md?until=soon"),
     ],
     "deadline": [
@@ -200,9 +203,10 @@ MORE: Final[Mapping[str, Sequence[Ask]]] = {
         Ask(ApiCase.VALUE, "/api/documents/deadline.ics?until=soon"),
     ],
     "bundle_file": [
-        Ask(ApiCase.READY, "/api/bundle/file.json?names=learners,ai", "json"),
-        Ask(ApiCase.READY, "/api/bundle/file.csv?names=learners,ai", "csv"),
-        Ask(ApiCase.FILTER, "/api/bundle/file.json?names=learners,nothing"),
+        Ask(ApiCase.HIDDEN, "/api/bundle/file.json?names=learners,ai&unseen=person"),
+        Ask(ApiCase.READY, "/api/bundle/file.json?names=learners,ai&unseen=off", "json"),
+        Ask(ApiCase.READY, "/api/bundle/file.csv?names=learners,ai&unseen=off", "csv"),
+        Ask(ApiCase.FILTER, "/api/bundle/file.json?names=learners,nothing&unseen=off"),
     ],
     "repo_raw": [Ask(ApiCase.DOWN, "/api/repos/learner-1/raw?ref=main&path=docs/logo.svg", site="mute"), Ask(ApiCase.READY, "/api/repos/learner-1/raw?ref=main&path=docs/logo.svg", "svg"), Ask(ApiCase.READY, "/api/repos/learner-1/raw?ref=main&path=docs/logo.png", "png")],
     "repo_part": [
@@ -328,7 +332,7 @@ def example(key: str, method: str, ask: Ask, reply: Reply) -> Json:
     if key in WHOLE:
         body, cut = json.loads(reply.body), False
     if ask.case is ApiCase.BROKE:
-        body = {"fault": NUMBER}
+        body = {"detail": "broke", "fault": NUMBER}
     sent = {name: value for name, value in ask.headers.items() if name != "Host" or ask.case is ApiCase.WRONG_HOST}
     given = ask.body if not ask.body or ask.case is not ApiCase.LONG else {**ask.body, "why": "aaaa…"}
     return {

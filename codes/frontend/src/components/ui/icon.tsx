@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import markUrl from '@/icon.svg?url'
 import spriteUrl from '@/sprite.svg?url'
-import type { Status } from '@/lib/dto'
-import type { Part } from '@/lib/dto'
+import type { Part, Status } from '@/lib/dto'
 import { keyOf, partIcon } from '@/lib/results'
 import { useWords } from '@/lib/words'
 import { measured } from '@/lib/measured'
 
 const INKED = '/logos/mono/'
+/** The address of a picture as it is now. */
+const marked = (path: string) => `${path}?${LOGOS_MARK}`
 
 interface IconProps {
   name: string
@@ -18,8 +19,8 @@ interface IconProps {
 /** A line of the sprite, or a picture when the name is a path. A logo of one colour wears the text's own. */
 export function Icon({ name, className = '', now = false }: IconProps) {
   if (name.startsWith(INKED))
-    return <span className={`i inked ${className}`} {...measured({ logo: `url("${name}")` })} aria-hidden="true" />
-  if (name.startsWith('/')) return <Picture src={name} className={className} now={now} />
+    return <span className={`i inked ${className}`} {...measured({ logo: `url("${marked(name)}")` })} aria-hidden="true" />
+  if (name.startsWith('/')) return <Picture key={name} src={name} className={className} now={now} />
   return (
     <svg className={`i ${className}`} data-i={name} aria-hidden="true">
       <use href={`${spriteUrl}#${name}`} />
@@ -37,7 +38,7 @@ function Picture({ src, className, now }: { src: string; className: string; now:
   return (
     <img
       className={`i logo ${className}`}
-      src={src}
+      src={marked(src)}
       alt=""
       width="18"
       height="18"

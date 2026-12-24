@@ -1,5 +1,5 @@
-# Creates a new module from the browser: Actions → new-module → Run workflow, fill in the boxes.
-# It adds modules/<key>/ (module.yml, project briefs, empty learner list) and commits it to main.
+# Adds modules/<key>/ (module.yml, guide.yml, project briefs, an empty learner list) and commits it to main.
+# Actions → new-module → Run workflow.
 name: new-module
 
 on:
@@ -75,10 +75,9 @@ jobs:
             echo "## Module \`$KEY\` created"
             echo
             echo "1. Write the briefs: [modules/$KEY/projects]($SERVER/$REPO/tree/main/modules/$KEY/projects)"
-            echo "2. Tell them as stories (optional): [modules/$KEY/problem-statements.md]($SERVER/$REPO/edit/main/modules/$KEY/problem-statements.md)"
-            echo "3. Write the stories for the candidate guide (no level, no stack): [modules/$KEY/guide.yml]($SERVER/$REPO/edit/main/modules/$KEY/guide.yml)"
-            echo "4. Set the deadline and limits: [modules/$KEY/module.yml]($SERVER/$REPO/edit/main/modules/$KEY/module.yml)"
-            echo "5. List the learners from their SUBMISSION.md: [modules/$KEY/submissions.yml]($SERVER/$REPO/edit/main/modules/$KEY/submissions.yml)"
+            echo "2. Write the stories for the candidate guide (no level, no stack): [modules/$KEY/guide.yml]($SERVER/$REPO/edit/main/modules/$KEY/guide.yml)"
+            echo "3. Set the deadline and limits: [modules/$KEY/module.yml]($SERVER/$REPO/edit/main/modules/$KEY/module.yml)"
+            echo "4. List the learners from their SUBMISSION.md: [modules/$KEY/submissions.yml]($SERVER/$REPO/edit/main/modules/$KEY/submissions.yml)"
             echo
             echo "Permitted stack names and examples: [SUBMISSION-FORMAT.md]($SERVER/$REPO/blob/main/SUBMISSION-FORMAT.md)"
             echo

@@ -125,7 +125,7 @@ class DescriptionTest(unittest.TestCase):
             routed = {int(code) for code in plain["responses"]} - (set() if self.can_refuse(plain) else {422})
             shown = {case["status"] for case in known[about["operationId"]]}
             self.assertEqual(shown, routed, f"{path}: the route's codes, and the statuses of its examples")
-            self.assertTrue({"400", "500"} <= set(about["responses"]), path)
+            self.assertTrue({"400", "503"} <= set(about["responses"]), path)
 
     def can_refuse(self, plain: Json) -> bool:
         """Free text is refused only where the route says so itself, though FastAPI says so of every parameter."""

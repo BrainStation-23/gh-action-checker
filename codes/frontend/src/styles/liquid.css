@@ -181,8 +181,8 @@
   font-style: normal;
   white-space: pre;
   translate: 0 calc(var(--to) * -1lh);
-  transition: translate 720ms var(--spring);
-  animation: cool 1200ms ease-out;
+  transition: translate 220ms var(--spring);
+  animation: cool 220ms ease-out;
 }
 @starting-style {
   .digit i {

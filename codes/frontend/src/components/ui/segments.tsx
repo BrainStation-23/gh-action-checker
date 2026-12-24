@@ -1,7 +1,7 @@
 import { startTransition, useOptimistic, type KeyboardEvent } from 'react'
 import { Icon } from '@/components/ui/icon'
 import { Drop } from '@/components/ui/strip'
-import { useMiddle } from '@/lib/dom'
+import { isTheirs, useMiddle } from '@/lib/dom'
 import { useGlass } from '@/lib/glass'
 import { pick } from '@/lib/router'
 import { useWords } from '@/lib/words'
@@ -53,6 +53,7 @@ export function Segments<Value extends string>({
     options.findIndex(option => option.value === value),
   )
   const onKey = (event: KeyboardEvent) => {
+    if (isTheirs(event)) return
     const step = STEPS[event.key]
     const next = step && options[(chosen + step + options.length) % options.length]
     if (!next) return

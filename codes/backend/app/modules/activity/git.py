@@ -86,15 +86,26 @@ class GitCopy:
 
     def branches(self) -> dict[str, str]:
         """Every branch of the repo with its last commit."""
-        lines = self.run("for-each-ref", "--format=%(refname:lstrip=2)%00%(objectname)", "refs/heads").splitlines()
-        return {name: commit for name, _, commit in (line.partition("\0") for line in lines)}
+        lines = self.run("for-each-ref", "--format=%(refname:lstrip=2)%00%(objectname)", "refs/heads").split("\n")
+        return {name: commit for name, _, commit in (line.partition("\0") for line in lines) if commit}
+
+    def refs(self) -> str:
+        """Every branch and tag with what it points at: the same text as long as nothing new came."""
+        return self.run("for-each-ref", "--format=%(refname) %(objectname)", "refs/heads", "refs/tags")
 
     def heads(self) -> dict[str, str]:
         """The branches that are counted. A later module has its own branch; the first one has all the others."""
         every, share = self.branches(), self.share
         if share.before:
             return {share.branch: every[share.branch]} if share.branch in every else every
-        return {name: sha for name, sha in every.items() if name not in share.others} or every
+        return self._related({name: sha for name, sha in every.items() if name not in share.others} or every)
+
+    def _related(self, heads: dict[str, str]) -> dict[str, str]:
+        """Without the branches that share no history with the marked one: another project kept in the same repo."""
+        marked = heads.get(self.share.branch)
+        if marked is None or len(self.run("rev-list", "--max-parents=0", *heads.values()).split()) < 2:
+            return heads
+        return {name: sha for name, sha in heads.items() if sha == marked or not self._call("merge-base", marked, sha).returncode}
 
     def narrow(self, branch: str) -> str:
         """Counts this branch alone from here on and names its last commit. One without the project's folder is counted whole."""
@@ -174,11 +185,25 @@ class GitCopy:
         rows = (row.split("\0", 2) for row in found.split("\n")[:most])
         return [(row[0].removeprefix(f"{tree}:"), int(row[1]), row[2]) for row in rows if len(row) == 3 and row[1].isdigit()]
 
+    def whole(self, commit: str) -> list[str]:
+        """Every path of the repo, seen from its top."""
+        return [path for path in self.run("ls-tree", "-r", "-z", "--name-only", commit).split("\0") if path]
+
+    def workflows_above(self, commit: str) -> list[str]:
+        """The workflows at the top of the repo that name the project's folder: they are the project's too."""
+        folder = self.share.folder
+        if not folder:
+            return []
+        found = self._call("grep", "-l", "-z", "-F", "-e", folder, commit, "--", ".github/workflows")
+        return [path.partition(":")[2] for path in found.stdout.decode(errors="replace").split("\0") if path]
+
     def text(self, commit: str, path: str, most: int = 65_536) -> str:
         return self.first(most, "cat-file", "blob", self._file(commit, path))
 
     def size(self, commit: str, path: str) -> int | None:
-        """How large a file is in bytes, or None when the commit has no such file."""
+        """How large a file is in bytes, or None when the commit has no such file. A folder is none."""
+        if self._call("cat-file", "-t", self._file(commit, path)).stdout.strip() != b"blob":
+            return None
         found = self._call("cat-file", "-s", self._file(commit, path))
         return None if found.returncode else int(found.stdout)
 
@@ -212,9 +237,11 @@ class GitCopy:
             with subprocess.Popen(self._command(words), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=_environment()) as git:
                 late = threading.Timer(self._seconds, git.kill)
                 late.start()
-                found = git.stdout.read(most) if git.stdout else b""
-                late.cancel()
-                git.kill()
+                try:
+                    found = git.stdout.read(most) if git.stdout else b""
+                finally:
+                    late.cancel()
+                    git.kill()
         except OSError as error:
             raise GitError(type(error).__name__) from error
         if monotonic() >= ends:

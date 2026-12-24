@@ -6,26 +6,49 @@ import re
 from collections import Counter
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Final, Self
 
 from app.contracts import Asked, BadQuestion, Json
-from app.enums import ColumnKind, ColumnTotal, PageSize, Period, Veil
+from app.enums import ColumnKind, ColumnTotal, PageSize, Period, ReportName, Veil
 from app.modules.reports.columns import NUMBERS, Column, Row, Table, Value
+from app.settings import NOTHING
 
-TIME: Final = re.compile(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?")
-NUMBER: Final = re.compile(r"-?\d{1,9}(\.\d{1,3})?")
+TIME: Final = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9]{2}:[0-9]{2})?")
+NUMBER: Final = re.compile(r"-?[0-9]{1,9}(\.[0-9]{1,3})?")
 MOST_WORDS: Final = 60
 LONGEST: Final = 120
+LONGEST_LIST: Final = 1200
+"""The names of all columns of the widest report fit in it."""
 MOST_PAGES: Final = 9999
+ROWS: Final = "rows"
+REST: Final = "rest"
+TOTAL: Final = "total"
+"""The columns a grouped table has of its own."""
 TELLS: Final[Mapping[str, Veil]] = {
     "learner": Veil.PERSON,
     "repo": Veil.PERSON,
     "branch": Veil.BRANCH,
     "checked": Veil.BRANCH,
+    "place": Veil.BRANCH,
     "sha": Veil.COMMIT,
     "title": Veil.COMMIT,
+    "commits": Veil.COMMIT,
+    "signed": Veil.COMMIT,
 }
-"""The columns that tell who a person is, each by the kind a reader can hide."""
+"""The columns that tell who a person is, each by the kind a reader can hide. How many commits there are is one of them."""
+ROWS_TELL: Final[Mapping[str, Veil]] = {ReportName.COMMITS: Veil.COMMIT}
+"""What the number of rows tells, where a row is something that can be hidden."""
+KINDS: Final[Mapping[str, frozenset[Veil]]] = {**{kind.value: frozenset({kind}) for kind in Veil}, NOTHING: frozenset()}
+"""What a word of `unseen` hides."""
+OF_ROWS: Final = frozenset({ROWS, REST, TOTAL})
+
+
+def tells(table: Table, key: str, measure: str = "") -> str:
+    """The kind a column tells of, or nothing. In a table that was added up it is that of what was added."""
+    if key in TELLS or (key not in OF_ROWS and ":" not in key):
+        return TELLS.get(key, "")
+    return (TELLS if measure else ROWS_TELL).get(measure or table.name, "")
 
 
 def _columns(table: Table, text: str) -> tuple[Column, ...]:
@@ -44,6 +67,10 @@ def _number(text: str) -> float:
 def _time(text: str, rest: str) -> str:
     if not TIME.fullmatch(text):
         raise BadQuestion("a time")
+    try:
+        datetime.fromisoformat(text)
+    except ValueError:
+        raise BadQuestion("a time") from None
     return text if "T" in text else f"{text}T{rest}"
 
 
@@ -60,6 +87,8 @@ class Question:
     since: str = ""
     until: str = ""
     sort: str = ""
+    ordered: str = ""
+    """The order that was asked for, empty when it is the report's own."""
     page: int = 1
     per: int = int(PageSize.SOME)
     board: str = ""
@@ -71,20 +100,29 @@ class Question:
 
     @classmethod
     def read(cls, asked: Asked, table: Table, sort: str) -> Self:
-        if len(asked) > MOST_WORDS or any(len(value) > LONGEST for _, value in asked):
+        if len(asked) > MOST_WORDS or any(len(value) > (LONGEST_LIST if name == "cols" else LONGEST) for name, value in asked):
             raise BadQuestion("too long")
         question = cls(sort=sort, columns=tuple(column for column in table.columns if column.shown))
         for name, value in asked:
             question._take(name, value, table)
+        question._order(table)
         return question
+
+    def _order(self, table: Table) -> None:
+        key = self.ordered.removeprefix("-")
+        own = {ROWS, REST, TOTAL, self.group} if self.group else set()
+        if not key or key in own or (self.split and key.startswith(f"{self.split}:")):
+            return
+        self._known(table, key, numbers=False)
+        self.sort = self.ordered
 
     def _take(self, name: str, value: str, table: Table) -> None:
         part, _, key = name.partition(".")
         match part:
             case "q":
                 self.find = " ".join(value.casefold().split())
-            case "unseen" if value in Veil:
-                self.unseen.add(Veil(value))
+            case "unseen" if value in KINDS:
+                self.unseen |= KINDS[value]
             case "is" | "not":
                 (self.picked if part == "is" else self.refused).setdefault(self._known(table, key, facet=True), set()).add(value)
             case "min" | "max":
@@ -94,12 +132,9 @@ class Question:
             case "to":
                 self.until = _time(value, "23:59")
             case "sort":
-                self._known(table, value.removeprefix("-"), numbers=False)
-                self.sort = value
-            case "page" if value.isdecimal() and 0 < int(value) <= MOST_PAGES:
-                self.page = int(value)
-            case "per" if value in PageSize:
-                self.per = int(value)
+                self.ordered = value
+            case "page" | "per":
+                self._turn(part, value)
             case "board":
                 self.board = self._known(table, value, facet=True)
             case "group":
@@ -114,6 +149,15 @@ class Question:
                 return
             case _:
                 raise BadQuestion(name)
+
+    def _turn(self, part: str, value: str) -> None:
+        """Which page, and how many rows are on one."""
+        if part == "page" and value.isdecimal() and 0 < int(value) <= MOST_PAGES:
+            self.page = int(value)
+        elif part == "per" and value in PageSize:
+            self.per = int(value)
+        else:
+            raise BadQuestion(part)
 
     @staticmethod
     def _grouping(table: Table, key: str) -> str:
@@ -165,7 +209,10 @@ def _said(table: Table, row: Row, unseen: Collection[Veil]) -> str:
 
 
 def _reads(table: Table, question: Question, row: Row) -> bool:
-    return not question.find or all(word in _said(table, row, question.unseen) for word in question.find.split())
+    if not question.find:
+        return True
+    said = _said(table, row, question.unseen)
+    return all(word in said for word in question.find.split())
 
 
 def _day(when: Column | None, row: Row) -> str:

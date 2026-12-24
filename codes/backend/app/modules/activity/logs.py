@@ -6,14 +6,35 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Final, Self
 
 from app.contracts import Json
 from app.enums import LogEvent
+from app.support.say import here
 
 LABEL: Final = re.compile(r"^[-*\s]*\*\*([A-Za-z][^*\n]{0,60}?):?\*\*:?\s*(.*)$")
 DAY: Final = re.compile(r"\d{4}-\d\d-\d\d")
+MOMENT: Final = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?(?:\.\d+)?Z")
+HEADED: Final = re.compile(r"^#+\s*(\d{4}-\d\d-\d\d)")
 DATED: Final = re.compile(r"^[-*\s]*(?:[\[(][\[(*]*)?(\d{4}-\d\d-\d\d)")
+
+
+def real_day(found: re.Match[str] | None) -> str:
+    """The day a pattern found; empty when no calendar has it, as with a 2026-02-31 somebody typed."""
+    try:
+        return date.fromisoformat(found[found.lastindex or 0]).isoformat() if found else ""
+    except ValueError:
+        return ""
+
+
+def _day_here(text: str) -> str:
+    """The day of a tool's own stamp, by the clock of this server."""
+    moment = MOMENT.search(text)
+    try:
+        return here(moment.group())[:10] if moment else ""
+    except (ValueError, OverflowError):
+        return ""
 
 
 def pattern(text: str) -> re.Pattern[str]:
@@ -122,6 +143,8 @@ class _Block:
     waits: bool = False
     """The person's words are on a line of their own below the label."""
     event: str = ""
+    headed: bool = False
+    """It began with a heading that has the day."""
     amounts: dict[str, str] = field(default_factory=dict)
 
 
@@ -146,9 +169,15 @@ class _Columns:
 class _Reading:
     """One log, read line by line. A block of labels, a row, a heading and a dated line are each an entry."""
 
-    def __init__(self, path: str, rules: LogRules) -> None:
-        self.entries: list[Entry] = []
-        self.dated: list[Entry] = []
+    def __init__(self, path: str, rules: LogRules, *, by_tool: bool = False) -> None:
+        self._entries: list[Entry] = []
+        self._asides: list[Entry] = []
+        """Questions and answers told by a heading: a log with events tells them again."""
+        self._dated: list[Entry] = []
+        self._headed: list[Entry] = []
+        self._by_tool = by_tool
+        """Only a tool's own clock is trusted to mean the zone it writes."""
+        self._has_events = False
         self.bills: list[Bill] = []
         self.moves: list[Move] = []
         self._path, self._rules = path, rules
@@ -168,8 +197,14 @@ class _Reading:
         return self
 
     @property
+    def entries(self) -> list[Entry]:
+        """Dated lines and headings only count in a log that has no other form of entry: elsewhere they are part of one."""
+        told = self._entries + ([] if self._has_events else self._asides)
+        return told or max(self._dated, self._headed, key=len)
+
+    @property
     def machine(self) -> bool:
-        return any(entry.kind is LogEvent.CHECK for entry in self.entries) or bool(self.moves)
+        return any(entry.kind is LogEvent.CHECK for entry in self._entries) or bool(self.moves)
 
     def _line(self, line: str, line_number: int) -> None:
         if line.startswith("#"):
@@ -182,16 +217,21 @@ class _Reading:
         if self._block and self._block.waits:
             self._said(self._block, line)
             return
-        day = DATED.match(line)
+        day = real_day(DATED.match(line))
         if day:
-            self.dated.append(Entry(LogEvent.OTHER, day.group(1), self._path, line_number))
+            self._dated.append(Entry(LogEvent.OTHER, day, self._path, line_number))
 
     def _heading(self, line: str, line_number: int) -> None:
         if not line.startswith("###"):
             self._close()
+        day = real_day(HEADED.match(line))
+        if day:
+            self._close()
+            self._day = day
+            self._block = _Block(self._day, line_number, headed=True)
         for kind, words in self._rules.headings:
             if words.match(line):
-                self.entries.append(Entry(kind, self._day, self._path, line_number, kind is LogEvent.ANSWER))
+                self._asides.append(Entry(kind, self._day, self._path, line_number, kind is LogEvent.ANSWER))
 
     def _label(self, label: str, value: str, line_number: int) -> None:
         labels, block = self._rules.labels, self._block
@@ -204,6 +244,7 @@ class _Reading:
             return
         block.waits = False
         if labels["event"].match(label):
+            self._has_events = True
             block.event = value
             block.kind = self._rules.events.get(value, LogEvent.OTHER)
             block.asked = block.kind is LogEvent.PROMPT
@@ -218,10 +259,12 @@ class _Reading:
             block.amounts[self._rules.bill[label]] = value
 
     def _time(self, label: str, value: str, line_number: int) -> None:
-        day = DAY.search(value)
+        day = real_day(DAY.search(value))
         if not day:
             return
-        self._day = day.group()
+        self._day = (_day_here(value) if self._by_tool else "") or day
+        if self._block is not None and not self._block.times:
+            self._block.day = self._day
         if self._block is None or label in self._block.times:
             self._close()
             self._block = _Block(self._day, line_number)
@@ -237,7 +280,8 @@ class _Reading:
         block, self._block = self._block, None
         if block is None:
             return
-        self.entries.append(Entry(block.kind, block.day, self._path, block.line, block.asked))
+        kept = self._headed if block.headed and not block.times else self._entries
+        kept.append(Entry(block.kind, block.day, self._path, block.line, block.asked))
         if block.event == self._rules.billed and block.amounts:
             self.bills.append(Bill(block.amounts, self._path, block.line))
 
@@ -247,9 +291,9 @@ class _Reading:
             self._in_table, self._columns = True, _Columns.of(cells, self._rules.table)
             return
         columns = self._columns
-        day = DAY.search(cells[columns.time]) if columns and columns.time < len(cells) else None
+        day = real_day(DAY.search(cells[columns.time])) if columns and columns.time < len(cells) else ""
         if columns and day:
-            self.entries.append(Entry(self._did(cells, columns), day.group(), self._path, line_number))
+            self._entries.append(Entry(self._did(cells, columns), day, self._path, line_number))
 
     def _did(self, cells: Sequence[str], columns: _Columns) -> LogEvent:
         def cell(column: int | None) -> str:
@@ -265,11 +309,15 @@ class _Reading:
         return LogEvent.STEP if actor else LogEvent.OTHER
 
 
+def _read(path: str, text: str, rules: LogRules) -> _Reading:
+    first = _Reading(path, rules).read(text)
+    return _Reading(path, rules, by_tool=True).read(text) if first.machine else first
+
+
 def read_logs(texts: Mapping[str, str], rules: LogRules) -> Log:
-    """Dated lines only count in a log that has no other form of entry: elsewhere they are part of one."""
-    read = [_Reading(path, rules).read(text) for path, text in texts.items()]
+    read = [_read(path, text, rules) for path, text in texts.items()]
     return Log(
-        tuple(entry for one in read for entry in one.entries or one.dated),
+        tuple(entry for one in read for entry in one.entries),
         tuple(bill for one in read for bill in one.bills),
         tuple(move for one in read for move in one.moves),
         frozenset(path for path, one in zip(texts, read, strict=True) if one.machine),

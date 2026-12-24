@@ -8,6 +8,7 @@ import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Final, Self
+from urllib.parse import unquote
 
 from app.contracts import Json
 from app.enums import ClaimKind
@@ -18,8 +19,8 @@ CODE: Final = re.compile(r"`([^`\n]+)`")
 PATH: Final = re.compile(r"(?:\./)?[\w.@()-]+(?:/[\w.@()\[\]-]+)*\.[A-Za-z][A-Za-z0-9]{0,6}|(?:\./)?[\w.@()-]+(?:/[\w.@()\[\]-]+)+/?")
 FENCE: Final = re.compile(r"^\s*(```|~~~)")
 ELSEWHERE: Final = re.compile(r"^([a-z][a-z0-9+.-]*:|#|//|/)", re.IGNORECASE)
-TARGET: Final = re.compile(r"^([A-Za-z0-9_.-]+)\s*:(?!=)", re.MULTILINE)
-MAKE: Final = re.compile(r"\bmake\s+(?:-C\s+\S+\s+)?([a-z][\w-]*)\b")
+TARGETS: Final = re.compile(r"^([A-Za-z0-9_.-]+(?:[ \t]+[A-Za-z0-9_.-]+)*)[ \t]*:(?!=)", re.MULTILINE)
+MAKE: Final = re.compile(r"\bmake\s+(?!targets?\b)(?:-C\s+\S+\s+)?([a-z][\w-]*)\b")
 SCRIPT: Final = re.compile(r"\b(?:npm|pnpm|yarn|bun)\s+run\s+([\w:.-]+)")
 DOTTED: Final = re.compile(r"^\w+(\.\w+)+$")
 FILE_END: Final = re.compile(r"\.(md|ya?ml|json|py|[cm]?[jt]sx?|cs|csproj|slnx?|sql|sh|ps1|html?|css|php|java|go|rb|toml|txt|xml|env|cshtml|razor|puml|svg|png|jpe?g)$")
@@ -30,12 +31,15 @@ class ClaimRules:
     files: re.Pattern[str]
     skip: re.Pattern[str]
     made: re.Pattern[str]
+    apart: re.Pattern[str]
+    """A line that says itself that git does not hold what it names."""
     most: int
 
     @classmethod
     def read(cls, data: Json) -> Self:
         rules = data["claims"]
-        return cls(re.compile(rules["files"], re.IGNORECASE), re.compile(rules["skip"]), re.compile(rules["made"]), rules["most"])
+        files, apart = (re.compile(rules[name], re.IGNORECASE) for name in ("files", "apart"))
+        return cls(files, re.compile(rules["skip"]), re.compile(rules["made"]), apart, rules["most"])
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,7 +55,9 @@ class Claim:
 class Known:
     """What is really in the commit."""
 
+    folder: str
     paths: frozenset[str]
+    """Every path and folder of the repo, seen from its top."""
     ends: frozenset[str]
     """Every path and folder from each of its parts on, so `src/app.ts` is found inside `web/src/app.ts`."""
     targets: frozenset[str]
@@ -60,12 +66,13 @@ class Known:
     @classmethod
     def of(cls, copy: GitCopy, commit: str) -> Self:
         files = [path for path, _ in copy.files(commit)]
-        folders = {folder for path in files for folder in _above(path)}
-        every = {*files, *folders}
+        whole = copy.whole(commit)
+        every = {*whole, *(folder for path in whole for folder in _above(path))}
         ends = {end for path in every for end in _ends(path)}
         makes = [copy.text(commit, path) for path in files if posixpath.basename(path) in {"Makefile", "makefile", "GNUmakefile"} or path.endswith(".mk")]
         packs = [copy.text(commit, path) for path in files if posixpath.basename(path) == "package.json"]
-        return cls(frozenset(every), frozenset(ends), frozenset(name for text in makes for name in TARGET.findall(text)), frozenset(_scripts(packs)))
+        targets = {name for text in makes for names in TARGETS.findall(text) for name in names.split()}
+        return cls(copy.share.folder, frozenset(every), frozenset(ends), frozenset(targets), frozenset(_scripts(packs)))
 
 
 def _above(path: str) -> Iterator[str]:
@@ -85,14 +92,14 @@ def _scripts(texts: Sequence[str]) -> Iterator[str]:
     for text in texts:
         try:
             data = json.loads(text)
-        except ValueError:
+        except (ValueError, RecursionError):
             continue
         scripts = data.get("scripts") if isinstance(data, dict) else None
         yield from scripts if isinstance(scripts, dict) else ()
 
 
 def _linked(target: str, file: str, known: Known) -> bool:
-    path = posixpath.normpath(posixpath.join(posixpath.dirname(file), target))
+    path = posixpath.normpath(posixpath.join(known.folder, posixpath.dirname(file), target))
     return path in known.paths or path == "."
 
 
@@ -104,10 +111,12 @@ def _is_path(said: str) -> bool:
 
 
 def _in_words(line: str, line_number: int, file: str, known: Known, rules: ClaimRules) -> Iterator[Claim]:
+    if rules.apart.search(line):
+        return
     for target in LINK.findall(line):
         said = target.partition("#")[0].partition("?")[0]
         if said and not ELSEWHERE.match(said) and not rules.made.search(said):
-            yield Claim(ClaimKind.LINK, said, file, line_number, _linked(said, file, known))
+            yield Claim(ClaimKind.LINK, said, file, line_number, _linked(unquote(said), file, known))
     for said in CODE.findall(line):
         if _is_path(said) and not rules.made.search(said.removeprefix("./")):
             path = said.removeprefix("./").rstrip("/")

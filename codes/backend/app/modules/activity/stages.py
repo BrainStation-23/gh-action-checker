@@ -10,7 +10,7 @@ from typing import Final, Self
 
 from app.contracts import Json
 from app.enums import StagePhase, StageState
-from app.modules.activity.logs import DAY, pattern
+from app.modules.activity.logs import DAY, pattern, real_day
 
 BOX: Final = re.compile(r"^(\s*)[-*+]\s+\[(.)\]\s+(.*)$")
 BOX_WORDS: Final = r"[-*+] \[.\]"
@@ -92,8 +92,7 @@ def _boxed(text: str, rules: StageRules) -> Iterator[Stage]:
         state = rules.state(said, marked)
         if StageState.DONE in (marked, state) and state is not StageState.SKIPPED:
             state = marked
-        day = DAY.search(said) if state is StageState.DONE else None
-        yield Stage(_name(said), state, phase, day.group() if day else "")
+        yield Stage(_name(said), state, phase, real_day(DAY.search(said)) if state is StageState.DONE else "")
 
 
 def _in_table(text: str, rules: StageRules) -> Iterator[Stage]:

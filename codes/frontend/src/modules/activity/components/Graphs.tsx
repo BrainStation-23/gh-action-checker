@@ -46,7 +46,13 @@ function GrowthCard({ repos }: ReposProps) {
     }),
   }))
   return (
-    <Panel hint="sum" icon="trend" title={translate('act.growth')} note={translate('act.growth.text')}>
+    <Panel
+      hint="sum"
+      icon="trend"
+      {...(metric === 'commits' && { counts: 'commit' })}
+      title={translate('act.growth')}
+      note={translate('act.growth.text')}
+    >
       <Segments
         label={translate('act.show')}
         testid="activity-growth"
@@ -76,7 +82,7 @@ function DayKindsCard({ repos }: ReposProps) {
   const used = COMMIT_KINDS.values.filter(kind => repos.some(repo => repo.kinds[kind]))
   return (
     <Panel hint="daykinds" icon="layers" title={translate('act.daykinds')} note={translate('act.daykinds.text')}>
-      <StackColumns columns={columns} label={translate('act.daykinds')} />
+      <StackColumns columns={columns} label={translate('act.daykinds')} counts="commit" />
       <Legend parts={used.map(kind => ({ key: kind, label: name(kind), hue: COMMIT_HUE[kind] }))} />
     </Panel>
   )
@@ -96,6 +102,7 @@ function ClockCard({ repos }: ReposProps) {
       <p className="chart-says">{translate('act.clock.peak', { hour: name(peak), commits: commits(peak) })}</p>
       <div>
         <Ticks
+          counts="commit"
           label={translate('act.clock')}
           ticks={HOURS.map(hour => ({
             key: hour,
@@ -174,7 +181,7 @@ function SizesCard({ repos, sizes }: ReposProps & { sizes: Activity['sizes'] }) 
       : translate('act.size.above', { n: full(sizes[index - 1]?.[1] ?? 0) })
   }
   return (
-    <Panel hint="sizes" icon="rows" title={translate('act.sizes')} note={translate('act.sizes.text')}>
+    <Panel hint="sizes" icon="rows" counts="commit" title={translate('act.sizes')} note={translate('act.sizes.text')}>
       <Pills
         hue="hue-chart-2"
         share={useShare()}

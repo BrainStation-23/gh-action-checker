@@ -41,11 +41,11 @@
 }
 .solids .shade {
   stop-color: color-mix(in oklab, var(--near) calc(var(--light) * 1%), var(--far));
-  transition: stop-color 320ms;
+  transition: stop-color 130ms;
 }
 .solids .top {
   fill: var(--face);
-  transition: fill 320ms;
+  transition: fill 130ms;
 }
 .solids .edge {
   stroke-width: 1;

@@ -77,5 +77,11 @@ export function withWhole(card: Callout | null, cut: HTMLElement | null): Callou
   const titleTells = (cut.closest<HTMLElement>(TELLS) ?? cut.querySelector<HTMLElement>(TELLS))?.dataset.tells
   if (!card) return { title: whole, titleTells }
   if (plain(JSON.stringify(card)).includes(plain(JSON.stringify(whole).slice(1, -1)))) return card
-  return { ...card, title: whole, titleTells, noteTells: card.titleTells ?? card.noteTells, note: [card.title, card.note].filter(Boolean).join('\n\n') }
+  return {
+    ...card,
+    title: whole,
+    titleTells,
+    noteTells: card.titleTells ?? card.noteTells,
+    note: [card.title, card.note].filter(Boolean).join('\n\n'),
+  }
 }

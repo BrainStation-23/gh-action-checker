@@ -1,5 +1,5 @@
-"""The ignore files of a project: .gitignore covers secrets and AI tool folders, none of those folders is committed, and
-every Dockerfile builds behind a .dockerignore that keeps the history and the secrets out of the image."""
+"""The ignore files of a project: .gitignore covers secrets, no AI tool folder is committed, and every Dockerfile builds
+behind a .dockerignore that keeps the history and the secrets out of the image."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ class Cover:
 def _patterns(path: Path) -> list[str]:
     if not path.is_file():
         return []
-    lines = (line.strip() for line in path.read_text(encoding="utf-8", errors="replace").splitlines())
+    lines = (line.strip() for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines())
     return [line for line in lines if line and not line.startswith(("#", "!"))]
 
 
@@ -45,14 +45,27 @@ def _dockerfiles(root: Path, ai_dirs: list[str]) -> list[Path]:
     )
 
 
-def _gitignore(root: Path, cover: Cover) -> list[str]:
+def _gitignores(root: Path) -> list[Path]:
     """git reads the .gitignore of every folder above a file, so the one at the top of a shared repo counts as well."""
-    files = [path for path in (root / ".gitignore", root / SHARED / ".gitignore") if path.is_file()]
-    if not files:
+    return [path for path in (root / ".gitignore", root / SHARED / ".gitignore") if path.is_file()]
+
+
+def _uncovered(root: Path, names: list[str]) -> list[str]:
+    patterns = [pattern for path in _gitignores(root) for pattern in _patterns(path)]
+    return [name for name in names if not _covers(patterns, name)]
+
+
+def _gitignore(root: Path, cover: Cover) -> list[str]:
+    if not _gitignores(root):
         return ["no .gitignore at the repo root"]
-    patterns = [pattern for path in files for pattern in _patterns(path)]
-    missing = [name for name in [*cover.git, *cover.ai_dirs] if not _covers(patterns, name)]
+    missing = _uncovered(root, cover.git)
     return [".gitignore does not cover: " + ", ".join(missing)] if missing else []
+
+
+def advice(root: Path, cover: Cover) -> str:
+    """The AI tool folders .gitignore does not name yet. A tool nobody used is no fault; a committed folder is a problem."""
+    missing = _uncovered(root, cover.ai_dirs)
+    return "worth adding to .gitignore: " + ", ".join(missing) if missing else ""
 
 
 def _dockerignore(root: Path, dockerfile: Path, cover: Cover) -> str:

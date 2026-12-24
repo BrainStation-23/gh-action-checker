@@ -86,6 +86,7 @@ export function Glance({ data, view }: { data: ReportPage; view: View }) {
           label={translate('rep.rows')}
           value={full(data.found)}
           note={translate('rep.of', { n: data.all })}
+          {...(data.counts && { counts: data.counts, noteTells: data.counts })}
           hue="hue-chart-1"
           {...(data.found < data.all ? { share: data.found / data.all } : {})}
         />
@@ -101,12 +102,13 @@ export function Glance({ data, view }: { data: ReportPage; view: View }) {
               value={isShare ? `${num(total)}%` : total < 10_000 ? full(total) : short(total)}
               note={translate(mean ? 'rep.mean.note' : 'rep.sum.note')}
               hue={`hue-chart-${index + 2}`}
+              {...(column.tells && { counts: column.tells })}
               {...(isShare ? { share: total / 100 } : {})}
             />
           )
         })}
       </ul>
-      <div className="glance" {...measured({ n: splits.length })}>
+      <div className="glance" data-counts={data.counts || undefined} {...measured({ n: splits.length })}>
         {data.when && data.days.length > 1 && (
           <section className="split over-days">
             <h2 className="with-icon">

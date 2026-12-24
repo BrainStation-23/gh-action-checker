@@ -20,7 +20,6 @@ export function placeOf(how: How, order: readonly string[], item: string) {
   return places.at(-1)
 }
 
-/** The marks that are decided at each stop. */
 export function marksAt(how: How, order: readonly string[]): Record<string, number> {
   const marks = Object.fromEntries(order.map(key => [key, 0]))
   for (const item of how.scoring.items) {

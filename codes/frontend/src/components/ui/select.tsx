@@ -138,7 +138,17 @@ export function Select({
     )
     setOpen(true)
   }
+  /* first to the button that takes the choice away, then out */
+  const tab = (event: KeyboardEvent, isOnClear: boolean) => {
+    if (event.shiftKey || !clear.current || isOnClear) {
+      close()
+      return
+    }
+    event.preventDefault()
+    clear.current.focus({ preventScroll: true })
+  }
   const keys = (event: KeyboardEvent) => {
+    if (event.nativeEvent.isComposing) return
     const isOnClear = event.target === clear.current
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
     if (step) {
@@ -152,13 +162,8 @@ export function Select({
       return
     }
     if (!open) return
-    if (event.key === 'Tab' && !event.shiftKey && clear.current && !isOnClear) {
-      event.preventDefault()
-      clear.current.focus({ preventScroll: true })
-      return
-    }
     if (event.key === 'Tab') {
-      close()
+      tab(event, isOnClear)
       return
     }
     if (isOnClear) return
@@ -187,7 +192,7 @@ export function Select({
       >
         {look !== 'arrow' && (marked ? <Picked option={marked} /> : <Icon name={icon} />)}
         {look !== 'arrow' && (
-          <span data-tells={text ?? chosen.length > 1 ? undefined : first?.tells}>
+          <span data-tells={(text ?? chosen.length > 1) ? undefined : first?.tells}>
             {(text ?? chosen.length > 1) ? <Rolling text={says} /> : says}
           </span>
         )}

@@ -7,7 +7,7 @@ import { allowance, HostError, linkTo, type Branch, type CodeHost, type Trouble 
 import { kindOf } from '@/lib/highlight'
 import { callout } from '@/lib/callout'
 import type { Learner } from '@/lib/dto'
-import type { Veil } from '@/lib/enums.generated'
+import { LANGUAGES, type Veil } from '@/lib/enums.generated'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Waits } from '@/components/shapes/tabs'
@@ -106,7 +106,7 @@ export function Wait({ children }: { children: ReactNode }) {
 function Refused({ asked, repo }: { asked: Asked<unknown>; repo: string }) {
   const error = asked.error || 'failed'
   const { translate, digits, lang, site } = useWords()
-  const time = new Date(asked.resetAt).toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
+  const time = new Date(asked.resetAt).toLocaleTimeString(LANGUAGES[lang].locale, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -190,11 +190,11 @@ export function MarkedFlag() {
     </span>
   )
 }
+/** What is left of the code host's free requests. The server's own copy asks for none. */
 export function Allowance({ host }: { host: CodeHost }) {
   const { translate } = useWords()
-  if (host.deep) return <p className="note">{translate('gh.own')}</p>
-  const left = allowance()
-  return <p className="note">{left ? translate('gh.left', { a: left.rest, b: left.limit }) : translate('gh.live')}</p>
+  const left = host.deep ? null : allowance()
+  return left && <p className="note">{translate('gh.left', { a: left.rest, b: left.limit })}</p>
 }
 /** The marked version first, then every branch. */
 export function RefMenu({

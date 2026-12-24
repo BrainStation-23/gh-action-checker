@@ -26,7 +26,7 @@ def catalogue(lang: Lang) -> Mapping[str, Json]:
 
     def shown(entry: tuple[str, Json]) -> tuple[str, Json]:
         key, one = entry
-        return key, {**_names(one, lang), "kind": TechKind(one["kind"]), "icon": _icon(key, one)}
+        return key, {**_names(one, lang), "kind": TechKind(one["kind"]), "icon": _icon(key, one), **_order(one)}
 
     known = READER.each(FILE, list(tech_file().get("tech", {}).items()), shown)
     return dict(sorted(known, key=lambda pair: order.index(pair[1]["kind"])))
@@ -50,10 +50,14 @@ def _unlisted(key: str) -> Json:
 
 
 def _names(one: Json, lang: Lang) -> Json:
-    """The name in this language and in the other one, so typing either finds it."""
-    english = str(one["name"])
-    bangla = str(one.get("bn", english))
-    return {"name": bangla, "also": english} if lang is Lang.BN else {"name": english, "also": bangla}
+    """The name in this language and in the others, so typing any of them finds it."""
+    names = {each: str(one.get(each, one["name"])) for each in Lang}
+    return {"name": names[lang], "also": " ".join(dict.fromkeys(name for each, name in names.items() if each is not lang))}
+
+
+def _order(one: Json) -> Json:
+    """Whether it comes after the others, and the plainer one it stands on."""
+    return {name: one[name] for name in ("late", "over") if one.get(name)}
 
 
 def _icon(key: str, one: Json) -> str:

@@ -111,7 +111,7 @@ export function Compare({ module, learners, onOpen }: { module: Module; learners
               </th>
               {learners.map(learner => (
                 <td key={learner.id}>
-                  <Logos learner={learner} most={5} />
+                  <Logos learner={learner} most={7} />
                 </td>
               ))}
             </tr>

@@ -3,6 +3,7 @@ import '@/styles/how-rules.css'
 import '@/styles/rule-book.css'
 import { use } from 'react'
 import { PageHead } from '@/components/ui/page-head'
+import { GroupName } from '@/components/ui/titled'
 import { Safe } from '@/components/ui/safe'
 import { ask } from '@/lib/api'
 import { usePageParts, type PagePart } from '@/lib/dock'
@@ -38,14 +39,14 @@ export default function How() {
         <Scene how={how} />
       </Safe>
       <div className="how-grid">
-        <h2 className="group-name">{translate('how.part.marks')}</h2>
+        <GroupName icon="percent">{translate('how.part.marks')}</GroupName>
         <Safe id="try" icon="medal" title={translate('how.try')} wide>
           <TryMarks rules={how.scoring} />
         </Safe>
         <Safe id="rules" icon="rule" title={translate('how.rules')} wide>
           <RuleBook how={how} />
         </Safe>
-        <h2 className="group-name">{translate('how.part.runs')}</h2>
+        <GroupName icon="play">{translate('how.part.runs')}</GroupName>
         <Safe id="lock" icon="calendar" title={translate('how.lock')}>
           <LockLine />
         </Safe>

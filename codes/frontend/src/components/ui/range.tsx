@@ -202,7 +202,7 @@ function Figure({
 }
 
 export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick, testid }: RangeProps) {
-  const { translate, digits } = useWords()
+  const { translate, full } = useWords()
   const id = useId()
   const notch = 1 / parts
   const last = steps.length
@@ -210,7 +210,7 @@ export function Range({ label, icon, steps, parts = 1, unit = '', value, onPick,
   const { held, isByHand, hand } = useHand(newest, last, notch, put)
   const values = valuesOf(steps, places)
   const names = { low: translate('rep.min'), high: translate('rep.max') }
-  const say = (index: number) => digits((values[index] ?? 0).toLocaleString('en'))
+  const say = (index: number) => full(values[index] ?? 0)
   const [from, until] = [places[0] / last, places[1] / last]
   const line = measured({ a: from, b: until, low: warmHue(from), high: warmHue(until) })
   return (

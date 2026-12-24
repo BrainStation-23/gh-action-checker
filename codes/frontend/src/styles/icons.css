@@ -1,9 +1,9 @@
 /* An icon answers the control it belongs to: it moves once the way its meaning goes, then rests. */
 .i {
   transition:
-    translate 260ms var(--spring),
-    rotate 420ms var(--spring),
-    scale 260ms var(--spring);
+    translate 110ms var(--spring),
+    rotate 180ms var(--spring),
+    scale 110ms var(--spring);
 }
 :is(h2, h3, th, dt, caption, legend, summary) > .i:first-child {
   display: inline-block;
@@ -75,7 +75,7 @@
   /* the lines of a card's own icon are drawn again */
   :is(.fact, .panel > header):hover .i:not([data-i^='tool-']) {
     stroke-dasharray: 70;
-    animation: trace 720ms var(--ease);
+    animation: trace 220ms var(--ease);
   }
   @keyframes trace {
     from {

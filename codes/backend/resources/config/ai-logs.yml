@@ -10,7 +10,7 @@ skip: [_bmad, .aidlc, node_modules, vendor, dist, package-lock.json]
 
 # The logs. An entry is a block of bold labels, a row of a table, a heading or a line that starts with a date.
 logs:
-  files: '(^|/)aidlc-docs/audit\.md$|(^|/)aidlc/spaces/.*/audit/[^/]+\.md$'
+  files: '(^|/)aidlc-docs/(.+/)?audit\.md$|(^|/)aidlc/spaces/.*/audit/[^/]+\.md$'
   labels:
     time: '^(timestamp|date|time)\b'
     event: '^event$'
@@ -21,10 +21,10 @@ logs:
     question: '^#+\s*question asked\b'
     answer: '^#+\s*answer received\b'
   # How the words of a person start. The first that fits names the entry; anything else is a prompt.
-  nothing: '^\W*(none|no (additional|further|new|other|user)\b|n/?a\b|not (provided|applicable|captured)|automatic)'
+  nothing: '^\W*(none|no (additional|further|new|other|user)\b|n/?a\b|not (provided|applicable|captured)|automatic|awaiting (response|input|reply|approval|user)|not yet (received|given|provided|captured)|(covered by the )?standing (directive|authori[sz]ation|approval))'
   person:
     sent_back: '^\W*(request(ed)? changes|reject|not approved)'
-    approval: '^\W*((i|we) )?(approv|accept|lgtm|looks good|confirm|go ahead|proceed|continue|next|ok(ay)?\b|yes\b)'
+    approval: '^\W*((i|we) )?(approv|accept|lgtm|looks good|confirm|go ahead|proceed|continue(?! working)|next|ok(ay)?\b|yes\b)'
     answer: '^\W*(answer|done|all answered|option [a-e]\b|[a-e]\))'
   # The names of events in a log that a tool writes by itself.
   events:
@@ -55,11 +55,11 @@ logs:
 stages:
   files: '(^|/)aidlc-state\.md$'
   most: 3
-  marks: { x: done, '-': doing, '?': waiting, ' ': open }
+  marks: { x: done, s: skipped, '-': doing, '?': waiting, ' ': open }
   # Words in a row that say more than its box. The one that comes first counts.
   words:
     open: '\b(not started|pending|planned|to ?do)\b'
-    skipped: '\bskip(ped)?\b|not applicable|\bn/a\b'
+    skipped: '\bskip(ped)?\b|not applicable|\bn/a\b|\bplaceholder\b'
     waiting: '\b(under|in|for) review\b|\breview\W*$|awaiting|\bwaiting\b'
     doing: 'in progress|ongoing|(?<!not )\bstarted\b'
     done: '(?<!not )\b(done|completed?|approved|finished)\b'

@@ -16,8 +16,7 @@ ERROR = re.compile(r"\berr(?:or)?\b|exception|cannot|not found|failed|missing|de
 NOISE = re.compile(r"npm (?:error|ERR!) (?:A complete log|code|path|command|errno|Lifecycle|workspace|location)|^make(?:\[\d+\])?: \*\*\*|^\s*at |^#\d+ (?:DONE|CACHED)")
 COLOUR = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 STAMP = re.compile(r"^#\d+ (?:\d+\.\d+ )?")
-"""A password inside an address, as in postgres://name:secret@host."""
-PASSWORD = re.compile(r"(\w+://[^\s:/@]+:)[^\s@]+@")
+PASSWORD = re.compile(r"(\w+://[^\s:/@]+:)[^\s@]+@")  # in an address: postgres://name:secret@host
 
 
 @dataclass(frozen=True)

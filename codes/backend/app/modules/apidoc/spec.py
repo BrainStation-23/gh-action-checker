@@ -38,7 +38,7 @@ def spec(schema: Json, said: Said, servers: Sequence[tuple[str, str]]) -> Json:
     doc["components"]["responses"] = {f"Any{status}": _response(status, cases, said) for status, cases in shared.items()}
     for about in (about for methods in doc["paths"].values() for method, about in methods.items() if method.upper() in HttpMethod):
         _describe(about, _by_status(known.get(about["operationId"], [])), doc["components"], said)
-        about["responses"].update({str(status): {"$ref": f"#/components/responses/Any{status}"} for status in shared})
+        about["responses"] = {**{str(status): {"$ref": f"#/components/responses/Any{status}"} for status in shared}, **about["responses"]}
         about["responses"] = dict(sorted(about["responses"].items()))
     return doc
 

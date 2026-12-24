@@ -30,9 +30,8 @@ export function RingParts({ parts, children }: { parts: readonly RingPart[]; chi
             span && (
               <path
                 key={key}
-                className={`${className} ${hue}`}
+                className={`${className ?? ''} ${hue}`}
                 d={sectorPath(span, RING)}
-
                 data-follow
                 {...callout({ hue, ...card, share })}
               />

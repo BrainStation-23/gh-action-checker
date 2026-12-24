@@ -2,6 +2,7 @@
 import { RingParts } from '@/components/charts/RingParts'
 import type { Amount } from '@/components/charts/types'
 import { Rolling } from '@/components/ui/rolling'
+import type { Veil } from '@/lib/enums.generated'
 
 interface DonutProps {
   parts: readonly Amount[]
@@ -10,16 +11,18 @@ interface DonutProps {
   /** a part's amount and its share, as text */
   amount: (value: number) => string
   share: (part: number) => string
+  /** what the amounts count, when that can be hidden */
+  counts?: Veil
 }
 
 /** A figure longer than this needs smaller type to stay clear of the ring. */
 const SHORT = 6
 
-export function Donut({ parts, center, unit, amount, share }: DonutProps) {
+export function Donut({ parts, center, unit, amount, share, counts }: DonutProps) {
   const list = parts.filter(part => part.value > 0)
   const total = list.reduce((sum, part) => sum + part.value, 0)
   return (
-    <div className="donut">
+    <div className="donut" data-counts={counts}>
       <RingParts
         parts={list.map(part => {
           const size = part.value / total

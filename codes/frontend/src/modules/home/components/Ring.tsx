@@ -6,7 +6,7 @@ import type { Run } from '@/lib/dto'
 
 const WIDE = 96
 const PHONE = 80
-const REST_MS = 8000
+const REST_MS = 2000
 const FEELS: Readonly<Record<Run['result'], VoiceOrbEmotion | null>> = {
   running: 'calm',
   passed: 'positive',

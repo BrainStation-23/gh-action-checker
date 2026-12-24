@@ -99,7 +99,7 @@
 }
 .book h3 button > .i {
   color: var(--ink-3);
-  transition: rotate 240ms var(--ease-out);
+  transition: rotate 100ms var(--ease-out);
 }
 .book > .open h3 button > .i {
   rotate: 180deg;
@@ -108,13 +108,13 @@
   display: grid;
   grid-template-rows: 0fr;
   align-self: center;
-  transition: grid-template-rows 300ms var(--ease-out);
+  transition: grid-template-rows 130ms var(--ease-out);
 }
 .book .fold > ul {
   min-height: 0;
   overflow: hidden;
   visibility: hidden;
-  transition: visibility 0s 300ms;
+  transition: visibility 0s 130ms;
 }
 .book > .open > .fold {
   grid-template-rows: 1fr;

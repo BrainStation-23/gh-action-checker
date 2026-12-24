@@ -14,7 +14,7 @@ from typing import Final
 from app.contracts import Json
 from app.enums import Lang, Status
 from app.settings import RESOURCES
-from app.support.answers import numerals
+from app.support.locales import numerals
 from app.support.reading import READER, until_changed
 from app.support.tech import catalogue
 

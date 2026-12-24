@@ -81,8 +81,10 @@ def pages_built() -> bool:
 
 def pages_mark() -> str:
     """Changes with every build of the pages, so an open page learns that a newer one is here."""
-    built = DIST / INDEX
-    return f"{built.stat().st_mtime_ns:x}" if built.is_file() else ""
+    try:
+        return f"{(DIST / INDEX).stat().st_mtime_ns:x}"
+    except OSError:
+        return ""
 
 
 def install_card(texts: Texts, lang: Lang) -> dict[str, Any]:

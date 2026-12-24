@@ -26,54 +26,81 @@ const firstOf = (word: string) => (letters ? [...letters.segment(word)][0]?.segm
 
 const hueOf = (name: string) => [...name].reduce((sum, char, index) => sum + (char.codePointAt(0) ?? 0) * (index + 1), 0) % 360
 
+/** What is known of a picture once it came: whether it is a photo, and the same photo so soft that nobody is known by it. */
+interface Look {
+  isPhoto: boolean
+  soft: string
+}
+const SIDE = 20
+const FEW = 3
+
 /* A host may draw a two-tone pattern on light grey for an account with no photo: the initials say more. */
-function isPattern(picture: HTMLImageElement): boolean {
+function isPattern(pen: CanvasRenderingContext2D): boolean {
+  const pixels = pen.getImageData(0, 0, SIDE, SIDE).data
+  const tones = new Set(Array.from({ length: SIDE * SIDE }, (_, index) => pixels.slice(index * 4, index * 4 + 3).join()))
+  return tones.size <= 2 && tones.has('240,240,240')
+}
+/** A few points of the picture, drawn large again: soft once and for all, where a filter would be worked out on every scroll. */
+function softened(canvas: HTMLCanvasElement, pen: CanvasRenderingContext2D): string {
+  pen.imageSmoothingEnabled = true
+  pen.imageSmoothingQuality = 'high'
+  pen.drawImage(canvas, 0, 0, SIDE, SIDE, 0, 0, FEW, FEW)
+  pen.drawImage(canvas, 0, 0, FEW, FEW, 0, 0, SIDE, SIDE)
+  return canvas.toDataURL()
+}
+function lookAt(picture: HTMLImageElement): Look {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 20
+  canvas.width = canvas.height = SIDE
   const pen = canvas.getContext('2d', { willReadFrequently: true })
-  if (!pen) return false
+  if (!pen) return { isPhoto: true, soft: '' }
   pen.imageSmoothingEnabled = false
   try {
-    pen.drawImage(picture, 0, 0, 20, 20)
-    const pixels = pen.getImageData(0, 0, 20, 20).data
-    const tones = new Set(Array.from({ length: 400 }, (_, index) => pixels.slice(index * 4, index * 4 + 3).join()))
-    return tones.size <= 2 && tones.has('240,240,240')
+    pen.drawImage(picture, 0, 0, SIDE, SIDE)
+    return isPattern(pen) ? { isPhoto: false, soft: '' } : { isPhoto: true, soft: softened(canvas, pen) }
   } catch {
-    return false
+    return { isPhoto: true, soft: '' }
   }
 }
 
-const shown = new Map<string, boolean>()
+const known = new Map<string, Look>()
+
+function Photo({ picture }: { picture: string }) {
+  const [look, setLook] = useState(() => known.get(picture))
+  const settle = (next: Look) => {
+    known.set(picture, next)
+    setLook(next)
+  }
+  if (look && !look.isPhoto) return null
+  return (
+    <>
+      {look?.soft && <img src={look.soft} alt="" className="soft" />}
+      <img
+        src={picture}
+        alt=""
+        width="48"
+        height="48"
+        loading="lazy"
+        decoding="async"
+        crossOrigin="anonymous"
+        referrerPolicy="no-referrer"
+        className={look ? 'on' : ''}
+        onLoad={event => {
+          settle(known.get(picture) ?? lookAt(event.currentTarget))
+        }}
+        onError={() => {
+          settle({ isPhoto: false, soft: '' })
+        }}
+      />
+    </>
+  )
+}
 
 export function Avatar({ name, repo, size = '' }: Face & { size?: '' | 'sm' | 'lg' | 'xl' }) {
   const { site } = useWords()
   const picture = pictureOf(site.host, repo)
-  const [state, setState] = useState(picture ? shown.get(picture) : false)
-  const settle = (ok: boolean) => {
-    shown.set(picture, ok)
-    setState(ok)
-  }
   return (
     <span className={`ava ${size}`} {...measured({ hue: hueOf(name) })} data-short={initialsOf(name)} aria-hidden="true">
-      {state !== false && (
-        <img
-          src={picture}
-          alt=""
-          width="48"
-          height="48"
-          loading="lazy"
-          decoding="async"
-          crossOrigin="anonymous"
-          referrerPolicy="no-referrer"
-          className={state ? 'on' : ''}
-          onLoad={event => {
-            settle(!isPattern(event.currentTarget))
-          }}
-          onError={() => {
-            settle(false)
-          }}
-        />
-      )}
+      {picture && <Photo key={picture} picture={picture} />}
     </span>
   )
 }

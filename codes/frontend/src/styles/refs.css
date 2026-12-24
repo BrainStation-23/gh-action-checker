@@ -54,14 +54,15 @@
   height: 22px;
   margin-right: 8px;
   padding: 4px;
-  border-radius: 7px;
+  border-radius: calc(6px * var(--smooth));
+  corner-shape: squircle;
   background: color-mix(in oklab, var(--b) 20%, transparent);
   color: color-mix(in oklab, var(--b) 62%, var(--ink));
 }
 
 .git-ref,
 .work-tag.of-git {
-  border-radius: 9px;
+  border-radius: 999px;
   background: color-mix(in oklab, var(--ink) 6%, transparent);
 }
 .git-ref {
@@ -71,7 +72,7 @@
   overflow: hidden;
 }
 .work-tag.of-git {
-  padding: 0 10px 0 8px;
+  padding: 0 11px 0 10px;
   font-family: var(--mono);
   font-size: calc(var(--text-2) * 0.96);
 }

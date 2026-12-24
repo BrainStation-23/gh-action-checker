@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from functools import cache
+from functools import lru_cache
 from math import cos, radians, sin
 from typing import Final
 
@@ -45,12 +45,16 @@ SKY, DAWN = 236, 402
 """Where the warmth of a loss starts and ends on the colour wheel."""
 
 
+MOST_SHADES: Final = 512
+"""A mark's warmth can be any number, so there is no end of shades."""
+
+
 def _curved(light: float) -> int:
     clear = min(1.0, max(0.0, light))
     return round(255 * (12.92 * clear if clear <= 0.0031308 else 1.055 * clear ** (1 / 2.4) - 0.055))
 
 
-@cache
+@lru_cache(MOST_SHADES)
 def _drawn(light: float, strength: float, hue: float) -> Color:
     green_red, blue_yellow = strength * cos(radians(hue)), strength * sin(radians(hue))
     long = (light + 0.3963377774 * green_red + 0.2158037573 * blue_yellow) ** 3

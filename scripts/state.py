@@ -21,7 +21,7 @@ from typing import Any
 
 from submissions import ROOT, Entry, sonar_on
 
-CHECKER_FILES = ("scripts/*.py", "config/stacks.yml", "config/rules.yml", ".github/workflows/check-all.yml",
+CHECKER_FILES = ("scripts/*.py", "config/stacks.yml", "config/rules.yml", "config/gitleaks.toml", ".github/workflows/check-all.yml",
                  ".github/actions/toolchain/action.yml")
 TIMEOUT = 20
 HISTORY_TIMEOUT = 60
@@ -154,7 +154,7 @@ def _text(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
 
 
-def save(entry: Entry, plan: dict[str, str], checks: dict[str, Any]) -> None:
+def save(entry: Entry, plan: dict[str, Any], checks: dict[str, Any]) -> None:
     path = path_of(entry)
     path.parent.mkdir(parents=True, exist_ok=True)
     data = {"fingerprint": plan.get("fingerprint", ""), "asked": plan.get("asked", ""), "head": plan.get("head", ""), "checks": checks,
@@ -163,8 +163,26 @@ def save(entry: Entry, plan: dict[str, str], checks: dict[str, Any]) -> None:
     path.write_text(_text(data), encoding="utf-8")
 
 
+def is_whole(result: dict[str, Any]) -> bool:
+    """A check that ended, with every part of it."""
+    parts = result.get("items")
+    found = [result, *(part for part in parts if isinstance(part, dict))] if isinstance(parts, list) else [result]
+    return all(one.get("status", "missing") != "missing" for one in found)
+
+
+def with_earlier(entry: Entry, plan: dict[str, Any], results: dict[str, Any], commits: set[str]) -> dict[str, Any]:
+    """A check that did not end keeps what it found earlier on the same commit. `commits`: what this run looked at. The
+    plan of a targeted run repeats the saved commit, so each result is asked for its own."""
+    saved = load(entry)
+    if any((saved.get(key) or "") != (plan.get(key) or "") for key in ("asked", "sources")):
+        return results
+    earlier = {key: found for key, found in (saved.get("checks") or {}).items()
+               if found.get("commit") in commits and is_whole(found) and not is_whole(results.get(key, {}))}
+    return {**results, **earlier}
+
+
 def end_recheck(entry: Entry, plan: dict[str, Any]) -> None:
-    """A recheck: that left a check without a result is over too, so it does not hold up everybody else for ever.
+    """A recheck: that left no result at all is over too, so it does not hold up everybody else for ever.
     Without a fingerprint the learner gets a full check in the next run."""
     saved = load(entry)
     if saved:

@@ -5,6 +5,7 @@ import { Bubble, CalloutBody, type Placer } from '@/components/ui/callout'
 import type { Edges } from '@/lib/bubble'
 import { calloutOf, cutText, hueOf, withWhole, type Callout } from '@/lib/callout'
 import type { Term } from '@/lib/dto'
+import { isScrolling } from '@/lib/scrolled'
 import { useWords } from '@/lib/words'
 
 interface Spot {
@@ -13,8 +14,9 @@ interface Spot {
   term: string
   hue: string
   open: boolean
-  glides: boolean
+  follows: boolean
   own: boolean
+  counts: string | undefined
 }
 const MARKS = '[data-card], [data-tip], [data-term]'
 /* The pointer crosses gaps between marks: the callout waits this long before it goes. */
@@ -53,11 +55,12 @@ function useSpot() {
   useEffect(() => {
     let [timer, frame] = [0, 0]
     let current: HTMLElement | null = null
+    let isPassedBy = false
     const hide = () => {
       window.clearTimeout(timer)
       timer = 0
       current = null
-      setSpot(one => one && { ...one, open: false })
+      setSpot(one => (one?.open ? { ...one, open: false } : one))
     }
     const show = (event: Event) => {
       const mark = markOf(event)
@@ -84,12 +87,24 @@ function useSpot() {
           term: mark.dataset.term ?? '',
           hue,
           own: mark.closest('[data-own]') !== null,
+          counts: mark.closest<HTMLElement>('[data-counts]')?.dataset.counts,
           open: true,
-          glides: Boolean(last?.open) && !('follow' in mark.dataset),
+          follows: Boolean(last?.open),
         }))
       })
     }
+    /* What slides past under a pointer that rests is not asked about. The first move after the scroll asks, also about the
+       mark the pointer never left. */
+    const over = (event: PointerEvent) => {
+      isPassedBy = event.pointerType !== 'touch' && isScrolling(performance.now())
+      if (!isPassedBy) show(event)
+    }
+    const scroll = () => {
+      isPassedBy = true
+      hide()
+    }
     const move = (event: PointerEvent) => {
+      if (isPassedBy && event.pointerType !== 'touch') over(event)
       if (!current || !('follow' in current.dataset) || frame) return
       frame = requestAnimationFrame(() => {
         frame = 0
@@ -113,14 +128,14 @@ function useSpot() {
     }
     const stop = new AbortController()
     const options = { passive: true, signal: stop.signal }
-    document.addEventListener('pointerover', show, options)
+    document.addEventListener('pointerover', over, options)
     document.addEventListener('pointermove', move, options)
     document.addEventListener('focusin', show, options)
     document.addEventListener('focusout', hide, options)
     document.addEventListener('click', press, options)
     document.addEventListener('keydown', key, options)
     document.documentElement.addEventListener('pointerleave', leave, options)
-    window.addEventListener('scroll', hide, { ...options, capture: true })
+    window.addEventListener('scroll', scroll, { ...options, capture: true })
     return () => {
       stop.abort()
       window.clearTimeout(timer)
@@ -138,7 +153,7 @@ export function Tip() {
   const card = explained(spot.card, entries.get(spot.term))
   if (!card) return null
   return (
-    <Bubble mark={spot.mark} open={spot.open} glides={spot.glides} own={spot.own} placer={placer}>
+    <Bubble mark={spot.mark} open={spot.open} follows={spot.follows} own={spot.own} counts={spot.counts} placer={placer}>
       <CalloutBody card={card} hue={spot.hue} />
     </Bubble>
   )

@@ -23,7 +23,7 @@ from app.support.stores import Store
 log = Journal("host")
 AGAIN: Final = 10
 """Times `refresh_seconds` before a repo is asked about again because someone pressed the button."""
-KEPT: Final = 4
+KEPT: Final = 5
 """Raised when the shape of what is kept changes: an older file is shown until the host is asked again."""
 WHOLE: Final = Share()
 CHECKER: Final = "checker"
@@ -82,6 +82,9 @@ class HostNews:
         if wanted == self._repos:
             return
         self._repos = wanted
+        followed = {self._own, *(ref.repo for ref in wanted)}
+        with self._lock:
+            self._found = {repo: one for repo, one in self._found.items() if repo in followed}
         self._rounds.wake()
 
     def report(self) -> Json:
@@ -164,7 +167,14 @@ class HostNews:
 
     def _ask(self, repo: str, saved: Json) -> None:
         for name, part in self._parts.items():
-            self._ask_part(repo, saved, name, part)
+            try:
+                self._ask_part(repo, saved, name, part)
+            except (LimitReached, HostError):
+                raise
+            except Exception as error:
+                log.fault("a part of what the host said was not understood", error, about=name, hint="the last one stays")
+        if len(saved["parts"]) < len(self._parts):
+            self._fail(repo)
         saved["asked"] = time.time()
         self._store.put(self._group, folder_name(repo), saved)
         self._show(repo, saved)

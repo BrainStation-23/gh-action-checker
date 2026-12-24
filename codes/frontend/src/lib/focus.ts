@@ -1,5 +1,5 @@
 // How people come into focus and go out of it: a wave that runs from the control that was pressed over what is on screen.
-// The browser moves only a filter and a scale, off the main thread (styles/veil.css), and works the styles out once for
+// A name goes soft by a filter and a face gives way to its soft picture (styles/veil.css), and works the styles out once for
 // all of them. What is out of sight changes at once.
 import { calm } from '@/lib/dom'
 
@@ -8,9 +8,9 @@ const PEOPLE = '[data-tells], [data-veiled], .ava[data-short]'
 const PULLED = 'data-pulled'
 /** how far the wave gets in a millisecond, in px, and how long it may keep anybody waiting */
 const PACE = 4
-const LATEST_MS = 260
+const LATEST_MS = 110
 /** the wait of the last one and its own way, as long as in styles/veil.css */
-const WHOLE_MS = LATEST_MS + 480
+const WHOLE_MS = LATEST_MS + 220
 /** With more on screen than this, the ones farthest away change at once. */
 const MOST = 90
 

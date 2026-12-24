@@ -42,7 +42,7 @@ export function SizesArt({ steps, tally }: ArtProps) {
   const sizes = sizesOf(steps, tally)
   const most = Math.max(1, ...sizes.map(one => one.count))
   return (
-    <ul className="art art-sizes">
+    <ul className="art art-sizes" data-counts="commit">
       {sizes.map(({ size, count, small }, index) => (
         <li key={size} data-on={small || undefined}>
           <b>{digits(count)}</b>
@@ -73,7 +73,7 @@ export function DaysArt({ steps }: ArtProps) {
             {...callout({ title, value: translate('act.commits.n', { n: count }), icon: 'calendar' })}
           >
             <i {...measured({ v: count / most, i: index })} />
-            {cells.length <= NAMED && <small>{digits(Number(first.slice(8)))}</small>}
+            {cells.length <= NAMED && <small data-counts="date">{digits(Number(first.slice(8)))}</small>}
           </li>
         )
       })}

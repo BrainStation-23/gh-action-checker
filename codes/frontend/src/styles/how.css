@@ -33,7 +33,7 @@
   width: var(--span);
   aspect-ratio: var(--wide) / var(--high);
   translate: clamp(100cqw - var(--span) - var(--spare), 50cqw - var(--fx) * var(--span), var(--spare)) 0;
-  transition: translate 760ms var(--ease);
+  transition: translate 460ms var(--ease);
 }
 /* narrower than the drawing: room at both ends for the names of the first and the last stop */
 @container (max-width: 900px) {
@@ -97,7 +97,7 @@
 .street.lit {
   stroke: oklch(0.86 0.095 48 / 0.85);
   stroke-dasharray: 1;
-  animation: pave 1250ms cubic-bezier(0.65, 0, 0.35, 1);
+  animation: pave 750ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 @keyframes pave {
   from {
@@ -150,10 +150,10 @@
   opacity: 0.62;
 }
 .city :is(.place, .room) {
-  transition: opacity 420ms;
+  transition: opacity 250ms;
 }
 .rise {
-  transition: translate 720ms var(--spring);
+  transition: translate 430ms var(--spring);
 }
 .rise[data-down] {
   translate: 0 calc(var(--by) * 1px);
@@ -193,7 +193,7 @@
   color: oklch(0.97 0.02 290);
 }
 .begun .now .hand {
-  animation: wind 1500ms var(--ease) both;
+  animation: wind 900ms var(--ease) both;
 }
 @keyframes wind {
   from {
@@ -203,8 +203,8 @@
 
 .layer {
   transition:
-    opacity 240ms calc(var(--n) * 90ms),
-    translate 620ms calc(var(--n) * 90ms) var(--spring);
+    opacity 140ms calc(var(--n) * 27ms),
+    translate 370ms calc(var(--n) * 27ms) var(--spring);
 }
 .tower[data-waits] .layer {
   opacity: 0;
@@ -299,7 +299,7 @@
   transition:
     background-color 180ms,
     border-color 180ms,
-    opacity 320ms,
+    opacity 190ms,
     scale 140ms var(--ease-out);
 }
 .tag::after {
@@ -432,7 +432,7 @@
   background: var(--peach);
   transform-origin: left;
   scale: var(--full) 1;
-  transition: scale 420ms var(--ease);
+  transition: scale 250ms var(--ease);
 }
 .track-line li:hover i {
   background: color-mix(in oklab, var(--ink) 22%, transparent);
@@ -592,13 +592,13 @@
 .tell .fold {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 340ms var(--spring);
+  transition: grid-template-rows 200ms var(--spring);
 }
 .tell .fold > div {
   min-height: 0;
   overflow: hidden;
   visibility: hidden;
-  transition: visibility 0s 340ms;
+  transition: visibility 0s 200ms;
 }
 .tell .fold > div > * {
   margin: 0 12px 0 55px;

@@ -328,10 +328,10 @@
   translate: 0 0;
   transition:
     opacity 180ms ease-out,
-    scale 320ms var(--spring),
-    translate 320ms var(--spring),
-    overlay 320ms allow-discrete,
-    display 320ms allow-discrete;
+    scale 130ms var(--spring),
+    translate 130ms var(--spring),
+    overlay 130ms allow-discrete,
+    display 130ms allow-discrete;
 }
 @starting-style {
   .finder[open] {

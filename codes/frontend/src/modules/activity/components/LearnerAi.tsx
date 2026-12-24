@@ -128,15 +128,12 @@ function Tools({ activity, repo, href }: WorkProps) {
           <Samples gives={source === 'signed' ? 'commit' : 'file'} samples={samples} repo={repo} href={href} />
         )}
       />
-      <p className="note">
-        {unseen.length > 0 && `${translate('act.unseen', { tools: list(unseen) })} `}
-        {translate('act.ai.limit')}
-      </p>
+      {unseen.length > 0 && <p className="note">{translate('act.unseen', { tools: list(unseen) })}</p>}
     </Panel>
   )
 }
 
-function TokenGuess({ activity, repo }: Omit<WorkProps, 'href'>) {
+function TokenGuess({ repo }: Pick<WorkProps, 'repo'>) {
   const { translate, short, full } = useWords()
   const share = useShare()
   const { tokens } = repo
@@ -165,13 +162,6 @@ function TokenGuess({ activity, repo }: Omit<WorkProps, 'href'>) {
           </div>
         ))}
       </dl>
-      <p className="note">
-        {translate('ai.tokens.how', {
-          question: full(activity.guess.perQuestion),
-          helper: full(activity.guess.perHelper),
-          chars: activity.guess.charsPerToken,
-        })}
-      </p>
     </Panel>
   )
 }
@@ -278,11 +268,10 @@ export default function LearnerAi({ learner, branch, href }: { learner: Learner;
         <Boxes repo={repo} href={href} />
         <Papers rows={[{ learner, repo }]} />
         <Spent repo={repo} />
-        <TokenGuess activity={activity} repo={repo} />
+        <TokenGuess repo={repo} />
         <Rules rules={rules} />
         <WrongClaims repo={repo} href={href} />
       </div>
-      <p className="note">{translate(activity.minutes ? 'act.source' : 'act.source.asked', { n: activity.minutes })}</p>
     </div>
   )
 }

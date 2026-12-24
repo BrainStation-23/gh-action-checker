@@ -73,7 +73,8 @@ const MOST = 3
 const STACK = 'stack'
 function Choices({ column, values }: { column: ReportColumn; values: readonly string[] }) {
   const { translate, digits, site } = useWords()
-  if (column.key === STACK) return <TechIcons marks={values.map(key => ({ key, name: column.labels[key] ?? key, icon: optionIcon(site, column, key) }))} />
+  if (column.key === STACK)
+    return <TechIcons marks={values.map(key => ({ key, name: column.labels[key] ?? key, icon: optionIcon(site, column, key) }))} />
   const shown = values.length > MOST + 1 ? values.slice(0, MOST) : values
   const rest = values.slice(shown.length)
   return (
@@ -150,7 +151,12 @@ export function Value({ column, row, inModule = false }: ValueProps) {
         {repo}
       </Link>
     )
-  if (typeof value === 'number') return <Amount value={value} isShare={column.kind === 'percent'} />
+  if (typeof value === 'number')
+    return (
+      <span data-counts={column.tells || undefined}>
+        <Amount value={value} isShare={column.kind === 'percent'} />
+      </span>
+    )
   if (Array.isArray(value)) return <Choices column={column} values={value} />
   if (column.kind === 'choice') return <Choice column={column} value={value} />
   if (column.kind === 'moment') return clock(text(value), 'dated')

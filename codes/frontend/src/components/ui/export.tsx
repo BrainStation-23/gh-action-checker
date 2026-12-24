@@ -4,6 +4,7 @@ import { closed } from '@/lib/enums'
 import { DOCUMENT_FORMAT, type DocumentFormat } from '@/lib/enums.generated'
 import { useSave } from '@/lib/save'
 import { useWords } from '@/lib/words'
+import { ClosedWhileHidden } from '@/components/ui/closed'
 import { Select } from '@/components/ui/select'
 import { say } from '@/components/ui/toast'
 
@@ -18,8 +19,7 @@ interface ExportProps {
   testid: string
 }
 
-/** A menu of file formats. The server makes the file in the language of the page. */
-export function ExportMenu({ file, label, testid }: ExportProps) {
+function Formats({ file, label, testid }: ExportProps) {
   const { translate } = useWords()
   const { busy, save } = useSave()
   const [done, setDone] = useState(false)
@@ -51,5 +51,15 @@ export function ExportMenu({ file, label, testid }: ExportProps) {
         }}
       />
     </div>
+  )
+}
+
+/** A menu of file formats. The server makes the file in the language of the page, and none while people are hidden. */
+export function ExportMenu(props: ExportProps) {
+  const { translate } = useWords()
+  return (
+    <ClosedWhileHidden label={translate('export')} testid={props.testid}>
+      <Formats {...props} />
+    </ClosedWhileHidden>
   )
 }

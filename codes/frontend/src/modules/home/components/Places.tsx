@@ -66,6 +66,7 @@ function GitTile({ module }: { module: Module }) {
       size="w4"
       figure={full(sumOf(repos, repo => repo.commits))}
       unit={translate('home.commits')}
+      counts="commit"
     >
       <MiniLine values={buckets.map(bucket => amountIn(days, bucket, 'commits'))} ends={[date(first, 'short'), date(last, 'short')]} />
     </Tile>

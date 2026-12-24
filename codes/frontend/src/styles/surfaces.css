@@ -41,7 +41,7 @@ html[data-theme='dark']::before {
 .picks,
 .read-grid > article {
   border: 1px solid var(--pane-edge);
-  border-radius: var(--round);
+  border-radius: calc(var(--round) * var(--smooth));
   corner-shape: squircle;
   background: var(--pane);
   box-shadow: var(--lens), var(--rest);
@@ -125,18 +125,19 @@ html[data-theme='dark']::before {
 /* a state that changes goes over into its new colour */
 .chip {
   transition:
-    background-color 260ms ease-out,
-    color 260ms ease-out;
+    background-color 110ms ease-out,
+    color 110ms ease-out;
 }
 .reading.busy .i {
   animation: turn 1.4s linear infinite;
 }
 
-/* cards of one row are as high as the highest: what stands in a lower one shares the room that is left */
+/* cards of one row are as high as the highest: what stands in a lower one shares the room that is left, and its key keeps
+   its own distance below it */
 :is(.act-grid, .charts, .digest-parts) > .panel {
   display: flex;
   flex-direction: column;
 }
-:is(.act-grid, .charts, .digest-parts) > .panel > :nth-last-child(1 of :not(header, .sr)) {
+:is(.act-grid, .charts, .digest-parts) > .panel > :nth-last-child(1 of :not(header, .sr, .key, .legend)) {
   margin-block: auto;
 }

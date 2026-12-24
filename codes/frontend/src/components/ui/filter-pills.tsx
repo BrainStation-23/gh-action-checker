@@ -11,6 +11,8 @@ interface PillsProps {
   from: string
   onOpen: (key: string) => void
   onSet: (key: string, values: string[]) => void
+  /** the button that was pressed goes away with its pill */
+  onGone: () => void
 }
 /** So many values are named, the rest are a number. */
 const NAMED = 2
@@ -24,7 +26,7 @@ const Away = ({ label, testid, onAway }: { label: string; testid: string; onAway
   )
 }
 
-function ScalePill({ field, from, onOpen }: { field: ScaleField } & Pick<PillsProps, 'from' | 'onOpen'>) {
+function ScalePill({ field, from, onOpen, onGone }: { field: ScaleField } & Pick<PillsProps, 'from' | 'onOpen' | 'onGone'>) {
   return (
     <li className="asked-pill">
       <button
@@ -38,14 +40,21 @@ function ScalePill({ field, from, onOpen }: { field: ScaleField } & Pick<PillsPr
         <span>{field.label}</span>
         <b>{field.said}</b>
       </button>
-      <Away label={field.label} testid={`${from}-pill-${field.key}-away`} onAway={field.onClear} />
+      <Away
+        label={field.label}
+        testid={`${from}-pill-${field.key}-away`}
+        onAway={() => {
+          onGone()
+          field.onClear()
+        }}
+      />
     </li>
   )
 }
 
 const nameOf = (option: Option | undefined, value: string) => option?.short ?? option?.label ?? value
 
-function ChoicePill({ field, out, from, onOpen, onSet }: { field: ChoiceField; out: boolean } & Omit<PillsProps, 'fields'>) {
+function ChoicePill({ field, out, from, onOpen, onSet, onGone }: { field: ChoiceField; out: boolean } & Omit<PillsProps, 'fields'>) {
   const { translate, digits } = useWords()
   const { key, label, icon, options, picked } = field
   const values = sided(picked, out)
@@ -86,6 +95,7 @@ function ChoicePill({ field, out, from, onOpen, onSet }: { field: ChoiceField; o
         aria-label={translate(out ? 'filter.turn.in' : 'filter.turn.out')}
         data-testid={`${testid}-turn`}
         onClick={() => {
+          onGone()
           onSet(key, turned(picked, out))
         }}
         {...callout({ title: translate(out ? 'filter.turn.in' : 'filter.turn.out') })}
@@ -96,6 +106,7 @@ function ChoicePill({ field, out, from, onOpen, onSet }: { field: ChoiceField; o
         label={label}
         testid={`${testid}-away`}
         onAway={() => {
+          onGone()
           const others = new Set(values.map(value => (out ? `-${value}` : value)))
           onSet(
             key,
@@ -111,11 +122,13 @@ export function FilterPills({ fields, ...rest }: PillsProps) {
   const { translate } = useWords()
   return (
     <ul className="asked-pills" aria-label={translate('filter.now')}>
-      {fields.filter(isSet).flatMap(field =>
-        isScale(field)
-          ? [<ScalePill key={field.key} field={field} {...rest} />]
-          : [false, true].map(out => <ChoicePill key={`${field.key}/${String(out)}`} field={field} out={out} {...rest} />),
-      )}
+      {fields
+        .filter(isSet)
+        .flatMap(field =>
+          isScale(field)
+            ? [<ScalePill key={field.key} field={field} {...rest} />]
+            : [false, true].map(out => <ChoicePill key={`${field.key}/${String(out)}`} field={field} out={out} {...rest} />),
+        )}
     </ul>
   )
 }

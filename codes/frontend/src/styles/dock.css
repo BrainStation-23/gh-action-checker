@@ -22,15 +22,15 @@
   color: var(--ink-2);
   font-size: var(--text-2);
   transition:
-    translate 420ms var(--spring),
+    translate 180ms var(--spring),
     visibility 0s;
 }
 :root[data-foot-away] .foot {
   translate: 0 calc(100% + 16px);
   visibility: hidden;
   transition:
-    translate 320ms var(--ease),
-    visibility 0s 320ms;
+    translate 130ms var(--ease),
+    visibility 0s 130ms;
 }
 .foot p {
   display: flex;
@@ -83,16 +83,16 @@
   visibility: hidden;
   transform-origin: 100% 50%;
   transition:
-    translate 460ms var(--spring),
-    scale 460ms var(--spring),
-    visibility 0s 460ms;
+    translate 190ms var(--spring),
+    scale 190ms var(--spring),
+    visibility 0s 190ms;
 }
 .dock[data-live] {
   translate: -50% calc(-1 * var(--stand));
   visibility: visible;
   transition:
-    translate 460ms var(--spring),
-    scale 460ms var(--spring),
+    translate 190ms var(--spring),
+    scale 190ms var(--spring),
     visibility 0s;
 }
 /* a page without parts: the footer takes the bar's place at the end; a player that stands there keeps it */
@@ -100,17 +100,17 @@
   translate: -50% calc(100% + 24px);
   visibility: hidden;
   transition:
-    translate 320ms var(--ease),
-    visibility 0s 320ms;
+    translate 130ms var(--ease),
+    visibility 0s 130ms;
 }
 :root[data-folded] .dock.dock {
   translate: calc(50vw - 100% - 26px) -20px;
   scale: 0.08;
   visibility: hidden;
   transition:
-    translate 420ms var(--spring),
-    scale 420ms var(--spring),
-    visibility 0s 300ms;
+    translate 180ms var(--spring),
+    scale 180ms var(--spring),
+    visibility 0s 130ms;
 }
 .dock > :not(.rim, .dock-read) {
   transition: opacity 160ms;
@@ -310,14 +310,14 @@
   visibility: hidden;
   scale: 0.4;
   transition:
-    scale 420ms var(--spring),
+    scale 180ms var(--spring),
     visibility 0s 200ms;
 }
 :root[data-folded] .pocket[data-live] {
   visibility: visible;
   scale: 1;
   transition:
-    scale 460ms 60ms var(--spring),
+    scale 190ms 60ms var(--spring),
     visibility 0s 60ms;
 }
 :root[data-folded] .foot {
@@ -361,6 +361,10 @@
   max-width: none;
   padding: 14px;
   border-radius: 26px;
+  --tile: oklch(1 0 0 / 0.42);
+}
+[data-theme='dark'] .pocket-pane {
+  --tile: oklch(1 0 0 / 0.06);
 }
 .pocket-pane > .dock-facts {
   flex: none;
@@ -390,7 +394,7 @@
   gap: 1px 8px;
   padding: 9px 12px;
   border-radius: var(--round-row);
-  background: color-mix(in oklab, var(--ink) 4%, transparent);
+  background: var(--tile);
 }
 .named .i {
   grid-row: 1 / 3;

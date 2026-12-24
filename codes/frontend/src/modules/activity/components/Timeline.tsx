@@ -18,7 +18,14 @@ function TimelineCard({ rows }: { rows: readonly Row[] }) {
   const buckets = bucketsOf(rows.map(row => row.repo))
   const repoOf = (id: string) => rows.find(row => row.learner.id === id)?.repo
   return (
-    <Panel id="when" wide icon="calendar" title={translate('act.days')} note={translate('act.days.text')}>
+    <Panel
+      id="when"
+      wide
+      icon="calendar"
+      {...(metric === 'commits' && { counts: 'commit' })}
+      title={translate('act.days')}
+      note={translate('act.days.text')}
+    >
       <Segments
         label={translate('act.show')}
         testid="activity-metric"

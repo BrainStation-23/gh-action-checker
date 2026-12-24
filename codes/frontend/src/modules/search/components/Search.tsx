@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { Bone, Ink, Say, times, uneven } from '@/components/ui/bones'
 import { Icon } from '@/components/ui/icon'
 import { Safe } from '@/components/ui/safe'
-import { useHiddenKinds } from '@/lib/veil'
+import { searchable, useHiddenKinds } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 import { Found, type Keys } from '@/modules/search/components/Found'
 import type { Action } from '@/modules/search/lib/entries'
@@ -34,9 +34,12 @@ interface SearchProps {
 }
 export default function Search({ open, onClose, onAct }: SearchProps) {
   const { translate } = useWords()
-  const isBlurred = useHiddenKinds().includes('person')
+  const hidden = useHiddenKinds()
+  const isBlurred = hidden.includes('person')
   const asks = translate(isBlurred ? 'seek.field.hidden' : 'seek.field')
   const [query, setQuery] = useState('')
+  /* what was typed before it was hidden does not come back with the panel */
+  if (query && !open && !searchable(query, hidden)) setQuery('')
   const [active, setActive] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const field = useRef<HTMLInputElement>(null)
@@ -52,6 +55,9 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
     }
     if (!node?.open) node?.showModal()
     field.current?.select()
+    return () => {
+      document.documentElement.classList.remove('finding')
+    }
   }, [open])
 
   const focusField = useCallback(() => {

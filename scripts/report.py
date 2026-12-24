@@ -10,7 +10,7 @@ from typing import Any
 from scoring import Mark, Summary, number, pass_text
 from submissions import Entry
 
-MARKS = {"pass": "✅", "partial": "🟡", "fail": "❌", "na": "n/a", "missing": "⚠️", "warn": "⚠️"}
+MARKS = {"pass": "✅", "partial": "🟡", "fail": "❌", "na": "n/a", "missing": "⚠️", "warn": "ℹ️"}
 TITLES = {
     "aidlc": "AI-DLC, BMAD and docs",
     "lint": "Lint",
@@ -110,7 +110,7 @@ def learner_report(entry: Entry, status: dict[str, str], detail: dict[str, str],
     lines = [
         f"# {entry.name} · {entry.module.title}",
         "",
-        "[Back to the scoreboard](../SCOREBOARD.md) · " + LEGEND,
+        "[Back to the scoreboard](../SCOREBOARD.md) · " + LEGEND + " · ℹ️ worth a look, costs nothing",
         "",
         *_table(head, [[repo, f"`{commit}`" if commit else None, entry.project_title,
                         entry.module.level_of(entry.project) or None, entry.track, stacks, result, score]]),

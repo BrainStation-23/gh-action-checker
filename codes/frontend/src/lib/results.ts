@@ -43,6 +43,9 @@ export const levelsOf = (module: Module) =>
   [...new Set([...Object.values(module.levels), ...module.learners.map(learner => learner.level)])].filter(Boolean)
 /** With every module joined to one, the modules are its items. */
 export const itemIcon = (site: Site, key: string) => site.icons.items[key] ?? moduleIcon(key)
+/** An item in one word, for the head of a narrow column; one nobody shortened keeps its title. */
+export const shortOf = ({ translate, has }: Pick<Words, 'translate' | 'has'>, { key, title }: Item) =>
+  has(`short.${key}`) ? translate(`short.${key}`) : title
 /** What the rules and the icons know a part by; its `name` is what the page calls it. */
 export const keyOf = (part: Part): string => part.key ?? part.name ?? ''
 /** "node (api)" and "node, react (Makefile)" have the logo of the stack they name first. */
@@ -99,8 +102,12 @@ export interface ItemParts {
 }
 export const qualityOf = (learner: Learner): Part[] =>
   Object.entries(learner.quality_parts).map(([key, part]) => ({ key, name: key, ...part }))
-/* A name in only or except also means what begins with it and a dash: codeql is codeql-csharp too. */
-const isNamed = (names: readonly string[], part: Part) => names.some(name => `${keyOf(part)}-`.startsWith(`${name}-`))
+/* As scripts/scoring.py does: a name in only or except also means what begins with it and a dash or a bracket, so codeql
+   is codeql-csharp too, and gitleaks is gitleaks (web), a repo of its own. */
+const isNamed = (names: readonly string[], part: Part) => {
+  const key = keyOf(part)
+  return names.some(name => key === name || key.startsWith(`${name}-`) || key.startsWith(`${name} (`))
+}
 function checkedParts(learner: Learner, item: Item): Part[] {
   const found = item.check === 'quality' ? qualityOf(learner) : (learner.checks[item.check]?.items ?? [])
   return found.filter(part => (!item.only || isNamed(item.only, part)) && !isNamed(item.except ?? [], part))

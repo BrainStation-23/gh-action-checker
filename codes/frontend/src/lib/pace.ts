@@ -5,6 +5,7 @@ import { useSyncExternalStore } from 'react'
 import { checkNow, wonder } from '@/lib/api'
 import { recall, remember } from '@/lib/dom'
 import type { Reading } from '@/lib/dto'
+import { answerOf, headerOf, readJson } from '@/lib/http'
 
 export interface Turn {
   /** it looks by itself */
@@ -20,8 +21,7 @@ export type Answered = 'started' | { again: number } | 'refused'
 
 const [KEY, PACE_KEY] = ['gac-every', 'gac-pace']
 const READ_AGAIN = '/api/refresh'
-const HEADERS = { 'X-Checker-Sync': '1' }
-const [ACCEPTED, TOO_SOON] = [202, 429]
+const [ANSWERED, ACCEPTED, TOO_SOON] = [200, 202, 429]
 /** between two questions whether the server is done reading */
 const STEP_MS = 2500
 
@@ -43,16 +43,17 @@ function wait(): void {
   if (turn.on && turn.pace) timer = window.setTimeout(() => void look(), turn.pace * 1000)
 }
 
-const send = (address: string) => fetch(address, { method: 'POST', headers: HEADERS }).catch(() => null)
+const send = (address: string) => answerOf(address, { method: 'post' })
 async function isReading(): Promise<boolean> {
-  const answer = await fetch(READ_AGAIN, { cache: 'no-store' }).catch(() => null)
-  if (!answer?.ok) return false
-  return ((await answer.json()) as Reading).reading
+  const answer = await answerOf(READ_AGAIN)
+  return answer?.status === ANSWERED && Boolean((readJson(answer.data) as Reading | null)?.reading)
 }
 
+let isFollowing = false
 /** Brings in what the server reads, repo by repo, until it is done. */
 async function follow(): Promise<void> {
-  if (turn.reading) return
+  if (isFollowing) return
+  isFollowing = true
   while (await isReading()) {
     set({ reading: true })
     await new Promise(done => {
@@ -60,6 +61,7 @@ async function follow(): Promise<void> {
     })
     await checkNow().catch(wonder)
   }
+  isFollowing = false
   set({ reading: false })
 }
 
@@ -84,7 +86,7 @@ export async function readAgain(): Promise<Answered> {
   }
   if (answer?.status !== TOO_SOON) return 'refused'
   void checkNow().catch(wonder)
-  return { again: Number(answer.headers.get('Retry-After') ?? 0) }
+  return { again: Number(headerOf(answer, 'Retry-After') ?? 0) }
 }
 
 export function setSync(on: boolean): void {

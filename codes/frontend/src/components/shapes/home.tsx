@@ -59,7 +59,6 @@ const Ring = () => (
         </li>
       ))}
     </ul>
-    <Say as="p" className="ring-says-how" size={[72, 56]} />
   </div>
 )
 
@@ -77,7 +76,6 @@ export const Home = () => (
         </div>
         <div className="hero-goes">
           <Pill className="btn solid" size={[15, 11]} />
-          <Pill className="btn plain" size={[13, 11]} />
         </div>
         <a className="orb-line">
           <Bone className="orb" />

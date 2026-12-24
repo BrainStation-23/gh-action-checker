@@ -1,7 +1,6 @@
 /* The callout: a glass box and a tail that touches its mark. The rim round both is one path, drawn by lib/bubble.ts. */
 .callout {
-  --tint: linear-gradient(165deg, rgb(255 255 255 / 0.46), rgb(255 255 255 / 0.22));
-  --glow: 1.03;
+  --tint: linear-gradient(165deg, rgb(255 255 255 / 0.86), rgb(255 255 255 / 0.72));
   --shade: rgb(28 32 46 / 0.3);
   --rim: rgb(28 32 46 / 0.13);
   --tail: rgb(255 255 255 / 0.5);
@@ -19,19 +18,17 @@
   color: inherit;
   overflow: visible;
   pointer-events: none;
+  /* what is in it never has the page laid out again */
+  contain: layout style;
 }
 [data-theme='dark'] .callout {
-  --tint: linear-gradient(165deg, rgb(58 58 68 / 0.56), rgb(34 34 42 / 0.46));
-  --glow: 0.72;
+  --tint: linear-gradient(165deg, rgb(52 52 62 / 0.9), rgb(34 34 42 / 0.86));
   --shade: rgb(0 0 0 / 0.72);
   --rim: rgb(0 0 0 / 0.5);
   --tail: rgb(44 44 52 / 0.66);
   --hi: 0.5;
   --mid: 0.2;
   --low: 0.05;
-}
-.callout[data-glides='true'] {
-  transition: translate 140ms var(--ease-out);
 }
 .callout-pop {
   transform-origin: var(--from);
@@ -46,13 +43,13 @@
   visibility: visible;
   transition: none;
 }
-.callout[data-open='true']:not([data-glides='true']) .callout-pop {
-  animation: pop 140ms var(--ease-out);
+.callout[data-open='true']:not([data-follows='true']) .callout-pop {
+  animation: pop 90ms var(--ease-out);
 }
 @keyframes pop {
   from {
-    opacity: 0.35;
-    scale: 0.94;
+    opacity: 0.6;
+    scale: 0.97;
   }
 }
 .callout :is(.callout-frost, .callout-rim) {
@@ -70,8 +67,8 @@
   border-radius: 17px;
   background: var(--tint);
   box-shadow: 0 8px 24px -4px var(--shade);
-  -webkit-backdrop-filter: blur(22px) saturate(1.7) brightness(var(--glow));
-  backdrop-filter: blur(22px) saturate(1.7) brightness(var(--glow));
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
 }
 .callout-rim path {
   fill: none;
@@ -171,14 +168,6 @@
   .callout .callout-rim .edge {
     stroke: var(--ink-3);
   }
-}
-:root.flowing .callout {
-  --tail: var(--glass-solid);
-}
-:root.flowing .callout-frost {
-  background: var(--glass-solid);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .callout-pop.callout-pop {

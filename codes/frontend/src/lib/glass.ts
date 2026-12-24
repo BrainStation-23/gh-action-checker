@@ -18,11 +18,11 @@ async function load(): Promise<Glass | null> {
   if (!getGlassEngine()) return null
   /* The kit's own times are for a showpiece, over a second to come to rest, and a tab is pressed all day. The front of the
      lens leads and its end follows, so it is never in one place on one frame and beside it on the next. */
-  Object.assign(SPRINGS.slide, { omega: 24, zeta: 0.84 })
-  Object.assign(SPRINGS.tail, { omega: 19, zeta: 1 })
-  Object.assign(SPRINGS.land, { omega: 48, zeta: 1 })
+  Object.assign(SPRINGS.slide, { omega: 46, zeta: 0.92 })
+  Object.assign(SPRINGS.tail, { omega: 38, zeta: 1 })
+  Object.assign(SPRINGS.land, { omega: 80, zeta: 1 })
   /* it is clear before it has gone far, so the words it passes are never seen twice */
-  Object.assign(SPRINGS.press, { omega: 70, zeta: 1 })
+  Object.assign(SPRINGS.press, { omega: 110, zeta: 1 })
   Object.assign(LIGHT, { rise: 0.08, fade: 0.1 })
   Object.assign(GLOW_BRIEF, { hold: 0.01, fadeSpeed: 42, spreadSpeed: 34 })
   const drawn = new DOMParser().parseFromString(sprite, 'image/svg+xml')

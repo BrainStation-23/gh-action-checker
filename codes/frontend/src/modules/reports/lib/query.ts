@@ -21,6 +21,8 @@ const hrefOf = (name: ReportName, query: URLSearchParams) => {
 export function changed(name: ReportName, query: URLSearchParams, changes: Changes): string {
   const next = new URLSearchParams(query)
   if (!('page' in changes)) next.delete('page')
+  /* a grouped table has columns of its own, so an order by one of them ends with it */
+  if ('group' in changes || 'split' in changes) next.delete('sort')
   for (const [key, value] of Object.entries(changes)) {
     next.delete(key)
     for (const one of typeof value === 'string' ? [value] : (value ?? [])) if (one) next.append(key, one)
@@ -47,8 +49,8 @@ function unseen(asked: URLSearchParams, hidden: readonly Veil[]): URLSearchParam
 export const forServer = (query: URLSearchParams, hidden: readonly Veil[]): string =>
   unseen(only(query, query.get('group') ? [...ROWS, 'cols'] : ROWS), hidden).toString()
 
-export function forFile(query: URLSearchParams, lang: string, hidden: readonly Veil[]): string {
-  const next = unseen(only(query, FILE), hidden)
+export function forFile(query: URLSearchParams, lang: string): string {
+  const next = only(query, FILE)
   next.set('lang', lang)
   return next.toString()
 }

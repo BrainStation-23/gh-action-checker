@@ -10,9 +10,11 @@ window.addEventListener(
   () => {
     moved = performance.now()
   },
-  { passive: true },
+  /* a table or a piece of code that scrolls in itself counts too */
+  { passive: true, capture: true },
 )
-/** While the page scrolls, water stands still: the scroll has the frame for itself. */
+/** While something scrolls, water stands still and nothing answers what slides past under the pointer: the scroll has the
+    frame for itself. */
 export const isScrolling = (now: number): boolean => now - moved < STOPPED
 
 /** the page has to move this far before the bar comes, in px */

@@ -10,12 +10,16 @@ from typing import Final
 from app.enums import ColumnKind, ColumnTotal, Lang, Period
 from app.modules.reports.columns import NUMBERS, Column, Row, Table, Value
 from app.modules.reports.query import Question, values_of
-from app.support.answers import numerals
+from app.support.locales import numerals
 from app.support.say import Say
 
 BLANK: Final = "–"
 YES: Final = "yes"
 NO: Final = "no"
+
+
+def _plain(value: float | None) -> str:
+    return "" if value is None else f"{value:,.3f}".rstrip("0").rstrip(".")
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,7 +85,7 @@ class Sheet:
             yield self.head(key), self.say("filter.but", values=", ".join(self.table.label(key, value) for value in sorted(refused)))
         for key in sorted(asked.least.keys() | asked.most.keys()):
             low, high = asked.least.get(key), asked.most.get(key)
-            yield self.head(key), self.digits(f"{'' if low is None else f'{low:g}'} – {'' if high is None else f'{high:g}'}".strip())
+            yield self.head(key), self.digits(f"{_plain(low)} – {_plain(high)}".strip())
         if asked.since or asked.until:
             yield self.say("rep.range"), " – ".join(self.dates.moment(end) if end else "" for end in (asked.since.removesuffix("T00:00"), asked.until.removesuffix("T23:59"))).strip()
 

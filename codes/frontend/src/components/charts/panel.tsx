@@ -2,6 +2,7 @@
 import { type ReactNode } from 'react'
 import { Hint } from '@/components/charts/Hint'
 import { Icon } from '@/components/ui/icon'
+import type { Veil } from '@/lib/enums.generated'
 import { whenQuiet } from '@/lib/quiet'
 
 /* A chart draws itself when the reader gets to it. */
@@ -55,6 +56,7 @@ export function Panel({
   note,
   hint = id,
   wide = false,
+  counts,
   children,
 }: {
   id?: string
@@ -64,10 +66,12 @@ export function Panel({
   /** the name of its explanation, its id when it has one */
   hint?: string | undefined
   wide?: boolean
+  /** what all its bare numbers count, when that can be hidden */
+  counts?: Veil
   children: ReactNode
 }) {
   return (
-    <section ref={watch} id={id} className={`panel ${wide ? 'wide' : ''}`} data-seen="false">
+    <section ref={watch} id={id} className={`panel ${wide ? 'wide' : ''}`} data-seen="false" data-counts={counts}>
       <header>
         <h2 className="titled">
           <span className="well">

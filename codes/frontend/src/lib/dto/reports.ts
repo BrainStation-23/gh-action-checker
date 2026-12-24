@@ -1,5 +1,5 @@
 import type { Step } from '@/lib/range'
-import type { ColumnKind, ColumnTotal, Tone } from '@/lib/enums.generated'
+import type { ColumnKind, ColumnTotal, Tone, Veil } from '@/lib/enums.generated'
 
 export type Cell = string | number | string[] | null
 export type ReportRow = Record<string, Cell>
@@ -7,6 +7,8 @@ export interface ReportColumn {
   key: string
   kind: ColumnKind
   total: ColumnTotal
+  /** what its values tell of a person, or nothing */
+  tells: Veil | ''
   shown: boolean
   /** its head when the rows are added up and it stands for one value */
   title?: string
@@ -26,6 +28,8 @@ export interface ReportLane {
 /** One page of a report (codes/backend/app/modules/reports/service.py). */
 export interface ReportPage {
   columns: ReportColumn[]
+  /** what the number of rows tells, or nothing */
+  counts: Veil | ''
   when: string | null
   sort: string
   page: number

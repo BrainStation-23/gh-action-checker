@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unittest
 from typing import Final
+from unittest import mock
 
 import config
 from app.contracts import Json
@@ -22,6 +23,15 @@ class HowTest(unittest.TestCase):
     def setUp(self) -> None:
         self.stops = stops_with_parts({}, SCORING, {}, {})
         self.parts = [part for stop in self.stops.values() for part in stop["parts"]]
+
+    def starts(self, cron: str) -> list[str]:
+        with mock.patch("app.modules.site.how.schedule", return_value=cron):
+            return [part["by"] for part in stops_with_parts({}, SCORING, {}, {})["trigger"]["parts"]]
+
+    def test_the_clock_is_a_way_to_start_only_while_there_is_a_schedule(self) -> None:
+        self.assertIn("schedule", self.starts("0 18 * * 0"))
+        self.assertNotIn("schedule", self.starts(""))
+        self.assertGreater(len(self.starts("")), 0)
 
     def test_every_rule_is_a_result_or_a_note(self) -> None:
         self.assertLessEqual({rule["key"] for part in self.parts for rule in part["rules"]}, {*Status, "note"})

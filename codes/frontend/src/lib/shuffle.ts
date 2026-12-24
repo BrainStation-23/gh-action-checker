@@ -11,8 +11,8 @@ interface List {
   stood: Places
 }
 /** a move adds itself to one that is still on its way, so a second change never makes a row jump */
-const MOVE: KeyframeAnimationOptions = { duration: 380, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', composite: 'add' }
-const COME: KeyframeAnimationOptions = { duration: 260, easing: 'ease-out' }
+const MOVE: KeyframeAnimationOptions = { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', composite: 'add' }
+const COME: KeyframeAnimationOptions = { duration: 140, easing: 'ease-out' }
 
 /** Where a row stands in its box, whatever became of the box. */
 const placeOf = (row: HTMLElement, box: HTMLElement): Place => {

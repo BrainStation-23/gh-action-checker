@@ -26,6 +26,8 @@ export interface Option {
   /** what else tells it apart, quiet under the name */
   note?: string
   count?: number
+  /** what the count counts, when that can be hidden */
+  counts?: Veil
   /** the heading it stands under; options of one group come one after another */
   group?: string
 }
@@ -68,7 +70,7 @@ export function useWhose() {
 /** `line`: whose it is, or what else tells it apart. */
 export function OptionBody({ option, line }: { option: Option; line: string }) {
   const { digits } = useWords()
-  const { label, count, people, tells } = option
+  const { label, count, counts, people, tells } = option
   return (
     <>
       <Mark option={option} />
@@ -78,7 +80,7 @@ export function OptionBody({ option, line }: { option: Option; line: string }) {
       </span>
       {people && people.length > 0 && <AvatarStack people={people} title={label} most={FACES} />}
       {count !== undefined && (
-        <small className="how-many">
+        <small className="how-many" data-counts={counts}>
           <Rolling text={digits(count)} />
         </small>
       )}

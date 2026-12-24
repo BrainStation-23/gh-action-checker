@@ -54,7 +54,7 @@ class AskedTest(unittest.TestCase):
         cls.app = cls.site.app("")
 
     def ask(self, path: str) -> Any:
-        return send(self.app, "get", f"/api/documents/{path}", {})
+        return send(self.app, "get", f"/api/documents/{path}{'&' if '?' in path else '?'}unseen=off", {})
 
     def test_every_file_opens_in_both_languages(self) -> None:
         for name in DocumentName:

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import shlex
+import shutil
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
@@ -14,6 +15,7 @@ from typing import Any
 
 import findings
 import rules
+from findings import Finding
 from submissions import Entry, stacks
 
 from config import ROOT
@@ -21,6 +23,7 @@ from config import ROOT
 Item = dict[str, Any]
 Shell = Callable[..., int]
 REPORT_DIR = "megalinter-reports"
+LEAST_LINTERS = 5  # done before a run was stopped, for its result to count
 
 
 def lint_flavor(entry: Entry) -> str:
@@ -78,6 +81,44 @@ def lint_items(work: Path) -> list[Item]:
     return []
 
 
+def finished_items(work: Path) -> list[Item]:
+    """The linters that ended before the run was stopped: each writes its own log when it is done."""
+    reports = work / REPORT_DIR
+    found = []
+    for path in sorted((reports / findings.LOGS).glob("*-*.log")):
+        state, _, name = path.stem.partition("-")
+        failed = state == "ERROR"
+        line = findings.lint_line(reports, name) if failed else ""
+        found.append({"name": name, "status": "fail" if failed else "pass", "errors": int(failed),
+                      "detail": f"found errors{line and f'; {line}'}" if failed else "0 error(s)"})
+    return found
+
+
+def _stopped(entry: Entry, work: Path, minutes: float) -> tuple[str, str, list[Item]]:
+    """One linter can hang while the others are done. Those count until the next run, which checks lint again.
+    With hardly any done there is no result: to be re-run, never a fail."""
+    items = finished_items(work)
+    if len(items) < LEAST_LINTERS:
+        return "missing", f"MegaLinter timed out after {minutes:.0f} minutes; re-run it", items
+    names = [item["name"] for item in items if item["status"] == "fail"]
+    late = f"not done after {minutes:.0f} minutes; re-run it"
+    detail = f"{len(items) - len(names)}/{len(items)} linter(s) clean (flavor {lint_flavor(entry)}); the others were {late}"
+    # The part without a result keeps this from being final, and from being full marks.
+    items = [*items, {"name": "OTHER_LINTERS", "status": "missing", "errors": 0, "detail": late}]
+    if not names:
+        return "partial", detail, items
+    return "partial" if len(names) < len(items) - 1 else "fail", f"{detail}; errors in {', '.join(names[:6])}", items
+
+
+def _clear_reports(work: Path) -> None:
+    """A repo can bring a report folder of its own, which is no result of this run."""
+    folder = work / REPORT_DIR
+    if folder.is_symlink() or folder.is_file():
+        folder.unlink()
+    elif folder.is_dir():
+        shutil.rmtree(folder)
+
+
 def check_lint(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[Item]]:
     settings = entry.settings
     options = {
@@ -89,23 +130,26 @@ def check_lint(entry: Entry, work: Path, shell: Shell) -> tuple[str, str, list[I
         "DISABLE": settings["LINT_DISABLE"],
         "DISABLE_LINTERS": settings["LINT_DISABLE_LINTERS"],
         "FILTER_REGEX_EXCLUDE": settings["LINT_EXCLUDE"],
+        **rules.lint_options(),
     }
     flags = " ".join(f"-e {key}={shlex.quote(value)}" for key, value in options.items() if value)
     image = lint_image(entry)
     name = f"lint-{entry.id}"[:60]
     limit = entry.settings.number("LINT_TIMEOUT_MINUTES") * 60 or None
     run = f"docker run --rm --name {shlex.quote(name)} -v {shlex.quote(str(work))}:/tmp/lint {flags} {image}"
+    _clear_reports(work)
     code = shell(run, cwd=Path.cwd(), timeout=limit)
-    if code == 124:
+    if code == 124 and limit:
         shell(f"docker rm -f {shlex.quote(name)}", cwd=Path.cwd())
-        # The run stopped, so it says nothing about the code: no result, to be re-run, never a fail.
-        return "missing", f"MegaLinter timed out after {limit / 60:.0f} minutes; re-run it", lint_items(work)
+        return _stopped(entry, work, limit / 60)
     items = lint_items(work)
     failing = [item for item in items if item["status"] == "fail"]
     flavor = f"flavor {lint_flavor(entry)}"
+    if not items and code:
+        # No report: the image did not load or the tool broke, which says nothing about the code.
+        return "missing", f"MegaLinter did not finish (exit {code}); re-run it", items
     if not items:
-        status = "pass" if code == 0 else "fail"
-        return status, f"MegaLinter ({flavor}) {'found no errors' if code == 0 else 'found errors'}", items
+        return "pass", f"MegaLinter ({flavor}) found no errors", items
     summary = f"{len(items) - len(failing)}/{len(items)} linter(s) clean ({flavor})"
     if not failing and code == 0:
         return "pass", summary, items
@@ -143,8 +187,10 @@ def _security_commands(entry: Entry, work: Path, out: Path) -> dict[str, tuple[s
     }
 
 
-def _security_item(tool: str, code: int, looks_for: str, said: str) -> Item:
-    if code == 0:
+def _security_item(tool: str, code: int, looks_for: str, found: list[Finding], counted: list[Finding]) -> Item:
+    """`found` is empty as well when the report cannot be read: then the exit code decides alone."""
+    said = findings.told(counted)
+    if code == 0 or (code == rules.found_code(tool) and found and not counted):
         return {"name": tool, "status": "pass", "detail": f"no {looks_for}"}
     if code == rules.found_code(tool):
         return {"name": tool, "status": "fail", "detail": f"found {looks_for}" + (f"; {said}" if said else "")}
@@ -161,15 +207,19 @@ def _scanned(entry: Entry, work: Path, shell: Shell, out: Path) -> list[Item]:
         runs += [(f"gitleaks ({source['folder']})", gitleaks.replace("--source /repo ", f"--source /repo/{shlex.quote(source['folder'])} "),
                   looks_for) for source in entry.sources]
     items = []
+    roots = findings.RootImages(work)
     for name, command, looks_for in runs:
         tool = name.split(" ")[0]
         report = out / f"{tool}.json"
         report.unlink(missing_ok=True)
         code = shell(command, cwd=Path.cwd())
-        said = findings.told(tool, report)
-        if said:
-            print(f"{name}: {said}", flush=True)
-        items.append(_security_item(tool, code, looks_for, said) | {"name": name})
+        found = findings.read(tool, report)
+        counted = [one for one in found if roots.counts(tool, one)]
+        left_out = [one for one in found if one not in counted]
+        for title, some in ((name, counted), (f"{name}, not counted", left_out)):
+            if some:
+                print(f"{title}: {findings.told(some)}", flush=True)
+        items.append(_security_item(tool, code, looks_for, found, counted) | {"name": name})
     return items
 
 

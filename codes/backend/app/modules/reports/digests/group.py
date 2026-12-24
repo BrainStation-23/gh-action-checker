@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Final
 
 from app.contracts import Json
-from app.enums import DigestName, Picture
+from app.enums import DigestName, Picture, Veil
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Digest, Mark, Part
 from app.modules.reports.digests.read import (
@@ -22,7 +22,7 @@ from app.modules.reports.digests.read import (
     name_of,
     was_run,
 )
-from app.modules.reports.digests.work import Pair, ai_dials, by_project, not_read, read_ones, tools, with_ai
+from app.modules.reports.digests.work import Pair, ai_dials, by_project, drawn, not_read, read_ones, tools, with_ai
 from app.support.projects import project_name
 from app.support.say import Say, here
 
@@ -34,12 +34,15 @@ def group_digest(facts: Facts, say: Say, module: Json) -> Digest:
     learners: list[Json] = module["learners"]
     pairs = read_ones(facts, learners)
     lost = losses(module, learners)
-    parts = [
-        *_marks(facts, say, module, lost),
-        by_project(say, module, pairs),
-        _ai(say, facts, pairs),
-        tools(say, facts, pairs),
-    ]
+    parts, broken = drawn(
+        say,
+        {
+            **_marks(facts, say, module, lost),
+            "dig.days": lambda: by_project(say, module, pairs),
+            "dig.ai": lambda: _ai(say, facts, pairs),
+            "dig.tools": lambda: tools(say, facts, pairs),
+        },
+    )
     mean = mean_of(learners)
     return Digest(
         name=DigestName.GROUP,
@@ -50,8 +53,8 @@ def group_digest(facts: Facts, say: Say, module: Json) -> Digest:
         more=_dearest(say, lost),
         checked=say("dig.checked", day=say.full_day(here(module.get("updated", "")))) if module.get("updated") else "",
         score=_average(say, module, mean) if learners else None,
-        parts=tuple(part for part in parts if part),
-        left=not_read(say, learners, pairs),
+        parts=parts,
+        left=(*not_read(say, learners, pairs), *broken),
     )
 
 
@@ -78,19 +81,19 @@ def _average(say: Say, module: Json, mean: float) -> Mark:
     return Mark("mean", say("chart.mean"), say.number(mean * 100), mean, note=band.get("title", ""), hue=band.get("tone", "grey"))
 
 
-def _marks(facts: Facts, say: Say, module: Json, lost: Sequence[Loss]) -> list[Part | None]:
+def _marks(facts: Facts, say: Say, module: Json, lost: Sequence[Loss]) -> dict[str, Callable[[], Part | None]]:
     """The parts that need marks: none of them is there while nobody was checked."""
     learners: list[Json] = module["learners"]
     if not learners:
-        return []
-    return [
-        _next(facts, say, learners, lost),
-        _scale(say, module, learners),
-        _facts(facts, say, learners),
-        _projects(say, module, learners),
-        _items(facts, say, learners, lost),
-        _help(facts, say, learners, lost),
-    ]
+        return {}
+    return {
+        "dig.next": lambda: _next(facts, say, learners, lost),
+        "chart.strip": lambda: _scale(say, module, learners),
+        "dig.facts": lambda: _facts(facts, say, learners),
+        "dig.projects": lambda: _projects(say, module, learners),
+        "dig.items": lambda: _items(facts, say, learners, lost),
+        "dig.help": lambda: _help(facts, say, learners, lost),
+    }
 
 
 def _scale(say: Say, module: Json, learners: Sequence[Json]) -> Part | None:
@@ -150,7 +153,7 @@ def _facts(facts: Facts, say: Say, learners: Sequence[Json]) -> Part:
         commits, ai = sum(repo["commits"] for _, repo in pairs), len(with_ai(facts, pairs))
         days = {day for _, repo in pairs for day, *_ in repo["days"]}
         marks += [
-            Mark("commits", say("act.commits"), say.number(commits), note=say("dig.fact.commits.note", n=len(days)), icon="commit", hue="tile-sky"),
+            Mark("commits", say("act.commits"), say.number(commits), note=say("dig.fact.commits.note", n=len(days)), icon="commit", hue="tile-sky", counts=Veil.COMMIT),
             Mark("ai", say("dig.fact.ai"), say("of", a=ai, b=len(pairs)), ai / len(pairs), note=say("dig.fact.ai.note"), icon="spark", hue="tile-violet"),
         ]
     return Part("facts", Picture.FACTS, "gauge", say("dig.facts"), "", tuple(marks))

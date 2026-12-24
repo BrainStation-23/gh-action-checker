@@ -2,10 +2,10 @@
 
 Each module's rows are kept in modules/<key>/site.json, written with its scoreboard, so a run of one module never
 drops another module from the site. docs/data/site.js joins every module's file with the default scoring rules,
-the glossary and the how-it-works steps (config/site/), the guide (config/guide.yml plus each module's
-guide.yml) and the markdown files the reader page shows (config/guide.yml docs, plus every brief). It also writes
-each module's problem-statements.md, the question paper as markdown, from the same guide data. It is a script, not JSON, so the pages also work opened from disk, where a browser blocks fetch.
-Each module carries its own scoring rules, so the pages draw whatever config/scoring.yml says.
+the glossary and the how-it-works steps (config/site/), the guide (config/guide.yml plus each module's guide.yml) and
+the markdown files the reader page shows (config/guide.yml docs, plus every brief). It is a script, not JSON, so the
+pages also work opened from disk, where a browser blocks fetch. Each module's problem-statements.md, the question paper
+as markdown, is written from the same guide data.
 
 Run it by hand after editing config/site/ or a guide file: python3 scripts/site_data.py
 """

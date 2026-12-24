@@ -47,6 +47,7 @@ SHOWN: Final[tuple[tuple[str, str], ...]] = (
     ("PAGE_CHECK_CHOICES", "page_check_choices"),
     ("PAGE_SECONDS", "page_seconds"),
     ("PAGE_RETRIES", "page_retries"),
+    ("PAGE_WAIT_MS", "page_wait_ms"),
     ("API_DOCS", "api_docs"),
     ("LOG_LEVEL", "log_level"),
     ("LOG_FORM", "log_form"),

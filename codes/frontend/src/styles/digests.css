@@ -285,7 +285,7 @@
   font-size: var(--text-1);
   text-decoration: none;
   transition:
-    var(--move),
+    background-color 160ms var(--ease),
     scale 200ms var(--spring),
     background-color 160ms;
 }
@@ -391,7 +391,7 @@ a.stands:focus-visible {
   border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in oklab, var(--b), var(--lighter)), var(--b));
   transform-origin: left;
-  animation: grow 420ms var(--ease) calc(var(--i) * 80ms + 200ms) backwards;
+  animation: grow 180ms var(--ease) calc(var(--i) * 24ms + 200ms) backwards;
 }
 .next-track .had {
   background: color-mix(in oklab, var(--ink) 15%, transparent);
@@ -577,7 +577,7 @@ a.stands:focus-visible {
   border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in oklab, var(--b), var(--lighter)), var(--b));
   transform-origin: left;
-  animation: grow 520ms var(--ease) calc(var(--i) * 70ms) backwards;
+  animation: grow 220ms var(--ease) calc(var(--i) * 21ms) backwards;
 }
 .stair-track i[data-down] {
   background: linear-gradient(270deg, color-mix(in oklab, var(--b), var(--lighter)), var(--b));
@@ -748,7 +748,7 @@ a.stands:focus-visible {
   border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in oklab, var(--green), var(--lighter)), var(--green));
   transform-origin: left;
-  animation: grow 420ms var(--ease) calc(var(--i) * 35ms) backwards;
+  animation: grow 180ms var(--ease) calc(var(--i) * 10ms) backwards;
 }
 .fixes ul {
   display: grid;
@@ -862,7 +862,7 @@ a.stands:focus-visible {
   background: var(--panel);
   box-shadow: 0 24px 50px -22px color-mix(in oklab, var(--light) 50%, oklch(0.3 0.03 265 / 0.5));
   translate: 6px 6px;
-  transition: translate 420ms var(--spring);
+  transition: translate 180ms var(--spring);
 }
 .digest-choice:is(:hover, :focus-visible) .choice-sheet {
   translate: 0 0;
@@ -882,7 +882,7 @@ a.stands:focus-visible {
   position: absolute;
   bottom: calc(var(--row) * min(31px, (100% - 50px) / var(--rows)) + 14px);
   margin-left: -14px;
-  animation: land 520ms var(--spring) calc(var(--i) * 34ms) backwards;
+  animation: land 220ms var(--spring) calc(var(--i) * 10ms) backwards;
 }
 .sheet-scale > b {
   position: absolute;
@@ -917,7 +917,7 @@ a.stands:focus-visible {
   border-radius: 99px;
   background: linear-gradient(90deg, color-mix(in oklab, var(--b), white 34%), var(--b));
   transform-origin: left;
-  animation: grow 480ms var(--ease) calc(var(--i) * 45ms) backwards;
+  animation: grow 200ms var(--ease) calc(var(--i) * 14ms) backwards;
 }
 .sheet-stairs .i {
   width: 11px;

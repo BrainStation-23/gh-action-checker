@@ -57,7 +57,6 @@ export const signOf = (value: string, filter: Filter): string => SIGN[filter]?.(
 
 /** What belongs to one module: only the picked ones' is offered, and another module drops it from the address. */
 export const OF_ONE_MODULE: Readonly<Partial<Record<Filter, null>>> = { project: null, repo: null, branch: null, stack: null, uses: null }
-/** Takes every filter out of the address. */
 export const ANY_RUN = { result: null, from: null, to: null, module: null, workflow: null, event: null, ...OF_ONE_MODULE }
 
 export interface Wanted {

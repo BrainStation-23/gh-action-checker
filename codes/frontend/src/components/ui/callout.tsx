@@ -23,14 +23,16 @@ export type Placer = (mark: Edges) => void
 interface BubbleProps {
   mark: Edges
   open: boolean
-  /** slides from the last mark instead of appearing at this one */
-  glides: boolean
+  /** another one was open: this one is there at once, without its entrance */
+  follows: boolean
   /** it speaks of one person (lib/veil.ts) */
   own: boolean
+  /** what the numbers of its mark count, when that can be hidden */
+  counts: string | undefined
   placer: RefObject<Placer | null>
   children: ReactNode
 }
-export function Bubble({ mark, open, glides, own, placer, children }: BubbleProps) {
+export function Bubble({ mark, open, follows, own, counts, placer, children }: BubbleProps) {
   const bubble = useRef<HTMLDivElement>(null)
   /* shown last, it stands highest in the top layer: over a list that is open too */
   useLayoutEffect(() => {
@@ -45,7 +47,16 @@ export function Bubble({ mark, open, glides, own, placer, children }: BubbleProp
     }
   })
   return (
-    <div ref={bubble} id="tip" role="tooltip" className="callout" data-open={open} data-glides={glides} data-own={own ? '' : undefined}>
+    <div
+      ref={bubble}
+      id="tip"
+      role="tooltip"
+      className="callout"
+      data-open={open}
+      data-follows={follows}
+      data-own={own ? '' : undefined}
+      data-counts={counts}
+    >
       <div className="callout-pop">
         <span className="callout-frost" aria-hidden="true" />
         <svg className="callout-rim" aria-hidden="true">

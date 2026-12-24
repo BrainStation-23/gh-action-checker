@@ -69,13 +69,18 @@ export function learn(answer: unknown): void {
   learnFields(answer as Fields)
   for (const one of Object.values(answer)) learn(one)
 }
+/** How many commits there are, as the site says it: each form of `names.counted` with a number in it. */
+let counted: RegExp | null = null
+export function learnCounted(forms: string): void {
+  const said = forms.split('|').map(form => form.replace('{n}', '\\p{Nd}[\\p{Nd},.]*'))
+  counted = new RegExp(`(?<!\\p{Nd})(?:${said.join('|')})`, 'iu')
+}
 /** The words of the site itself: a commit may have one of them for its title. */
 export function learnSpoken(texts: Iterable<string>): void {
   for (const text of texts) spoken.add(plain(text))
 }
 
-const isPerson = (word: string) =>
-  people.has(word) || (JOINT.test(word) && word.split(JOINT).some(part => people.has(part)))
+const isPerson = (word: string) => people.has(word) || (JOINT.test(word) && word.split(JOINT).some(part => people.has(part)))
 /** What a text tells: a commit's title can hold a name too. */
 export function toldBy(text: string): Veil[] {
   if (text.length < LEAST) return []
@@ -85,7 +90,7 @@ export function toldBy(text: string): Veil[] {
   const words = whole.match(WORDS) ?? []
   const told: Veil[] = phrase ? [phrase] : []
   if (words.some(isPerson)) told.push('person')
-  if (words.some(word => COMMIT.test(word))) told.push('commit')
+  if (words.some(word => COMMIT.test(word)) || counted?.test(whole)) told.push('commit')
   return told
 }
 export function toldAlone(text: string): Veil[] {

@@ -107,7 +107,8 @@ def _mapping(raw: bytes, parse: Parse) -> Json:
         raise
     except UnicodeDecodeError as error:
         raise Broken(FaultKind.LINE, _line(raw, error.start)) from error
-    except (yaml.YAMLError, ValueError, RecursionError) as error:
+    except (yaml.YAMLError, ValueError, RecursionError, LookupError, AttributeError) as error:
+        # The last two are PyYAML's own, over a value that does not fit its tag: `!!int ""`, `!!timestamp x`.
         raise Broken(FaultKind.SHAPE) from error
     if not isinstance(data, dict):
         raise Broken(FaultKind.SHAPE)
@@ -184,7 +185,7 @@ class Reader:
         self._drop_older(path)
         self._faults[path, kind, position] = fault
         self.revision += 1
-        log.warn("a file is broken", error, file=fault.place, at=position or "", instead=instead.value)
+        log.warn("a file is broken", error, file=fault.place, at=position or "", hint=instead.value)
 
     def faults(self) -> list[Fault]:
         """Every file that is broken as it is now. One that changed since is read again before it is named again."""

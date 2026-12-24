@@ -3,6 +3,7 @@ import { Water } from '@/components/charts/Water'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { callout, type Callout } from '@/lib/callout'
+import type { Veil } from '@/lib/enums.generated'
 
 export interface FactProps {
   icon: string
@@ -15,9 +16,12 @@ export interface FactProps {
   /** a word of the glossary the label is explained by */
   term?: string
   card?: Callout
+  /** what its figure counts, when that can be hidden */
+  counts?: Veil
+  noteTells?: Veil
 }
 
-export const Fact = ({ icon, label, value, note, hue, share, term, card }: FactProps) => (
+export const Fact = ({ icon, label, value, note, hue, share, term, card, counts, noteTells }: FactProps) => (
   <li className={`fact ${hue}`} data-full={share !== undefined || undefined} {...(card && callout({ hue, ...card }))}>
     {share !== undefined && <Water share={share} />}
     <p>
@@ -28,9 +32,9 @@ export const Fact = ({ icon, label, value, note, hue, share, term, card }: FactP
         <Icon name={icon} />
       </span>
     </p>
-    <b className="figure">
+    <b className="figure" data-counts={counts}>
       <Rolling text={value} />
     </b>
-    <small>{note}</small>
+    <small data-tells={noteTells}>{note}</small>
   </li>
 )

@@ -93,7 +93,7 @@
 .part-ring path {
   fill: var(--b);
   transform-origin: 60px 60px;
-  transition: scale 260ms var(--ease);
+  transition: scale 110ms var(--ease);
 }
 .part-ring path:hover {
   scale: 1.045;
@@ -133,7 +133,7 @@
   place-items: center;
   width: 128px;
   height: 128px;
-  transition: --run 900ms var(--ease);
+  transition: --run 220ms var(--ease);
 }
 @starting-style {
   .ring-face {
@@ -188,13 +188,8 @@
   --fill: var(--b);
 }
 
-/* With new data a mark goes to its new place and size. How it appears first is said where it is drawn. */
-:root {
-  --move:
-    opacity 180ms, background-color 560ms var(--ease), height 560ms var(--ease), width 560ms var(--ease), left 560ms var(--ease),
-    top 560ms var(--ease), bottom 560ms var(--ease), flex-grow 560ms var(--ease), flex-basis 560ms var(--ease), margin 560ms var(--ease),
-    min-width 560ms var(--ease);
-}
+/* With new data a mark is in its new place at once and only its colour is blended: a size that grows step by step has the
+   page laid out again on every frame. How it appears first is said where it is drawn. */
 :is(
     .run-bars a,
     .mini-bars,
@@ -211,42 +206,17 @@
     .talk td,
     .stair-track,
     .next-track,
-    .fix-track,
-    .sheet-scale,
-    .sheet-stairs li
+    .fix-track
   )
   > i,
-.pile,
-.thin::before,
-.run-lines span,
-.zone,
-.mean,
-.mark-flow li,
-.next-track small,
-.stand-zone,
-.stand-mean,
-.stand-way,
-.sheet-scale > :is(span, b) {
-  transition: var(--move);
-}
-.day-bars li {
-  transition: grid-template-rows 560ms var(--ease);
-}
-.day-bars li::after {
-  transition: top 560ms var(--ease);
+.run-lines span {
+  transition: background-color 160ms var(--ease);
 }
 :is(.drawn, .rings, .mark-flow > svg) :is(path, rect, circle),
 .point circle {
-  transition-property: d, x, y, width, height, cx, cy, r, stroke-dasharray, fill, stroke;
-  transition-duration: 560ms;
-  transition-timing-function: var(--ease);
-}
-/* bent by components/charts/DrawnLine.tsx */
-.drawn path.bends {
-  transition-property: fill, stroke;
-}
-:is(.area-chart, .day-wave) text {
-  transition: translate 560ms var(--ease);
+  transition:
+    fill 160ms var(--ease),
+    stroke 160ms var(--ease);
 }
 
 /* The way out to a repo on its host. */

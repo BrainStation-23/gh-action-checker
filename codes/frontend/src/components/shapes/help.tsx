@@ -1,4 +1,4 @@
-import { Lines, Named, PageHead, Sign, Track } from '@/components/shapes/parts'
+import { Lines, Named, PageHead, Sign, Title, Track } from '@/components/shapes/parts'
 import { Bone, Pill, Say, times, uneven, type Size } from '@/components/ui/bones'
 import { SITE_PART } from '@/lib/enums.generated'
 
@@ -325,11 +325,14 @@ export const Docs = () => (
     <div className="read-grid">
       <article>
         <div className="md">
-          <Say as="h1" size={21} />
+          <h1 className="titled">
+            <Bone className="well" />
+            <Say size={21} />
+          </h1>
           <Lines sizes={[90, 250, 260, 130]} />
-          <Say as="h2" size={12} />
+          <Title size={12} />
           <Lines sizes={[240, 160, 300, 220]} />
-          <Say as="h2" size={16} />
+          <Title size={16} />
           <Lines sizes={[280, 190]} />
         </div>
       </article>
@@ -339,7 +342,7 @@ export const Docs = () => (
         </h2>
         {times(16, index => (
           <a key={index}>
-            <Say size={uneven(index, 8, 24)} />
+            <Named size={uneven(index, 8, 24)} />
           </a>
         ))}
       </nav>

@@ -3,6 +3,7 @@
 // has two, so its letters get a fuller outline. A phone or a calm reader has plain text.
 import { useEffect, useRef } from 'react'
 import { calm } from '@/lib/dom'
+import { isScrolling } from '@/lib/scrolled'
 
 /** how far from the pointer a letter still feels it, in px */
 const REACH = 190
@@ -12,8 +13,11 @@ const CUTS = 9
 const [EASE, THERE] = [0.2, 0.02]
 
 const cutOf = (near: number) => Math.round(near * (CUTS - 1))
+/* For Firefox before 125, which cannot cut letters itself: a letter with its signs, and what a hasanta joins to it. */
+const LETTER = /\P{M}(?:[\p{M}\u200c\u200d]|(?<=\u09cd\u200d?)\p{L})*/gu
 /** What a reader calls a letter: a Bangla one with its vowel signs is one. */
-const lettersOf = (text: string, lang: string) => Array.from(new Intl.Segmenter(lang).segment(text), ({ segment }) => segment)
+const lettersOf = (text: string, lang: string) =>
+  'Segmenter' in Intl ? Array.from(new Intl.Segmenter(lang).segment(text), ({ segment }) => segment) : (text.match(LETTER) ?? [])
 
 interface Letter {
   node: HTMLElement
@@ -67,6 +71,7 @@ function follow(line: HTMLElement): () => void {
   }
   /* The first and the last letter feel a pointer beside the line as well as one on it, so the whole window is watched. */
   const move = (event: PointerEvent) => {
+    if (isScrolling(performance.now())) return
     const box = line.getBoundingClientRect()
     pointerX = event.clientX - box.left
     pointerY = event.clientY - box.top

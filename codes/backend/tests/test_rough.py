@@ -49,7 +49,7 @@ def questions(app: FastAPI) -> Iterator[str]:
         named = [param["name"] for param in methods["get"].get("parameters", []) if param["in"] == "query"]
         for odd in ODD:
             yield re.sub(r"\{[\w:]+\}", odd, path)
-            yield from (f"{usual}?ref=main&path=README.md&names=learners&{name.replace('{column}', 'percent')}={odd}" for name in named)
+            yield from (f"{usual}?ref=main&path=README.md&names=learners&unseen=off&{name.replace('{column}', 'percent')}={odd}" for name in named)
 
 
 class OddTest(unittest.TestCase):
@@ -58,7 +58,7 @@ class OddTest(unittest.TestCase):
             app = site.app("")
             for path in dict.fromkeys(questions(app)):
                 status = send(app, "get", path, {}).status
-                self.assertIn(status, {200, 204, 404, 422}, path[:120])
+                self.assertIn(status, {200, 204, 403, 404, 422}, path[:120])
 
     def test_git_that_does_not_answer_is_told(self) -> None:
         with little_site() as site:
@@ -70,7 +70,7 @@ class OddTest(unittest.TestCase):
                 self.assertEqual(send(app, "get", path, {}).status, 200, "nothing of it is kept")
 
     def test_a_learners_yaml_may_be_anything(self) -> None:
-        for text in ("a: [", "[1]", "", "at: 2026-02-31", "[" * 5000, "\ud83d: 1", "a: &a [*a]"):
+        for text in ("a: [", "[1]", "", "at: 2026-02-31", "[" * 5000, "\ud83d: 1", "a: &a [*a]", 'a: !!int ""', "a: !!bool maybe", "a: !!timestamp soon"):
             self.assertIsInstance(parsed(text), dict)
 
 

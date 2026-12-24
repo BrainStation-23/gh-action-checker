@@ -20,9 +20,9 @@ function usePlace(): HTMLElement | null {
 
 export const JoinHere = () => <div className="trail-join" ref={place.write} />
 
-/** `instead`: the choices name the last step of the way as well, so that step makes room for them. */
 interface JoinedProps {
   children: ReactNode
+  /** the choices name the last step of the way as well, so that step makes room for them */
   instead?: boolean
   /** the page is on its way: shapes hold the place, so nothing moves down when the choices come */
   waiting?: boolean

@@ -1,9 +1,6 @@
 """Marks, categories and the pass decision, all read from config/scoring.yml; a module's `scoring:` block in
 module.yml overrides it (categories and items merge by key; pass, bands and partial replace). The scoreboard, the reports
-and the results site use only this module, so a rule changes in one file.
-
-Each item reads one check's result, or some of its parts (`only` / `except` by part name). A partial result earns
-the share of its parts that passed (`partial: ratio`), a fixed half (`half`) or nothing (`none`).
+and the results site use only this module, so a rule changes in one file. What each key means stands in that file.
 """
 
 from __future__ import annotations
@@ -88,11 +85,11 @@ class Summary:
 
 def is_picked(item: dict[str, Any], name: object) -> bool:
     """Whether a part of the check counts for this item. A name in only / except also means what begins with it and a
-    dash: codeql is codeql-csharp too."""
+    dash or a bracket: codeql is codeql-csharp too, and gitleaks is gitleaks (web), a repo of sources:."""
     part = str(name).lower()
 
     def named(key: str) -> bool:
-        return any(part == word or part.startswith(f"{word}-") for word in (str(one).lower() for one in item.get(key) or []))
+        return any(part == word or part.startswith((f"{word}-", f"{word} (")) for word in (str(one).lower() for one in item.get(key) or []))
 
     return (not item.get("only") or named("only")) and not named("except")
 

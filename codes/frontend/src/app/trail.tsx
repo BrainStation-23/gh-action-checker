@@ -2,6 +2,7 @@
 // that follow one another have the one before and the one after at the end of the row.
 import { learnerChoices } from '@/lib/results'
 import { Suspense, use } from 'react'
+import { Hiding } from '@/app/hiding'
 import { helpOf, isHere, tabsOf } from '@/app/routes'
 import type { Place } from '@/lib/pages'
 import { pageOf, StepsShape } from '@/components/shapes/bar'
@@ -280,7 +281,10 @@ function Row({ steps }: { steps: readonly Step[] }) {
         </nav>
         <JoinHere />
       </div>
-      {last.turns && last.beside && <Turn places={last.beside} here={last.href ?? ''} testid="trail-turn" />}
+      <div className="trail-end">
+        <Hiding />
+        {last.turns && last.beside && <Turn places={last.beside} here={last.href ?? ''} testid="trail-turn" />}
+      </div>
     </div>
   )
 }

@@ -8,7 +8,7 @@ interface SettleProps {
 }
 type Tops = ReadonlyMap<HTMLElement, number>
 /** a move adds itself to one that is still on its way */
-const MOVE: KeyframeAnimationOptions = { duration: 380, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', composite: 'add' }
+const MOVE: KeyframeAnimationOptions = { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', composite: 'add' }
 const LEAST = 2
 
 export class Settle extends Component<SettleProps> {

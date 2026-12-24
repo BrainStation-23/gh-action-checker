@@ -3,6 +3,7 @@ import { createContext, use, useMemo, type ReactNode } from 'react'
 import { ask, useRound, type Lang } from '@/lib/api'
 import { today, DAY_MS } from '@/lib/calendar'
 import type { Site } from '@/lib/dto'
+import { LANGUAGES } from '@/lib/enums.generated'
 
 type Values = Record<string, string | number>
 export interface Words {
@@ -36,8 +37,7 @@ export interface Words {
 }
 
 const Context = createContext<Words | null>(null)
-const LOCALE: Record<Lang, string> = { en: 'en-GB', bn: 'bn-BD' }
-/** A time of day, 00 to 23 in both languages: Bangla would write an English AM or PM behind it. */
+/** A time of day, 00 to 23 in every language: Bangla would write an English AM or PM behind it. */
 const HOURS = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 31_536_000],
@@ -88,7 +88,7 @@ function datesIn(locale: string) {
 }
 
 function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLang: (lang: Lang) => void): Words {
-  const locale = LOCALE[lang]
+  const { locale, compact: compactDisplay } = LANGUAGES[lang]
   const write = datesIn(locale)
   const numerals = [...new Intl.NumberFormat(locale, { useGrouping: false }).format(1234567890)]
   const figures = Object.fromEntries('1234567890'.split('').map((digit, index) => [digit, numerals[index] ?? digit]))
@@ -103,10 +103,9 @@ function makeWords(lang: Lang, texts: Record<string, string>, site: Site, setLan
     long: { second: lengthIn('second', 'long'), minute: lengthIn('minute', 'long') },
     short: { second: lengthIn('second', 'short'), minute: lengthIn('minute', 'short') },
   }
-  /* Bangla has no short form people know: 34,400 is "৩৪.৪ হাজার", never "৩৪.৪ হা". */
   const compact = new Intl.NumberFormat(locale, {
     notation: 'compact',
-    compactDisplay: lang === 'bn' ? 'long' : 'short',
+    compactDisplay,
     maximumFractionDigits: 1,
   })
   /* a number stays on the line of the word it counts */

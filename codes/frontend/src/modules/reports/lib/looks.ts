@@ -140,7 +140,6 @@ export function toneClass(column: ReportColumn, value: string): string {
   const tone = column.tones[value]
   return tone ? `tone-${tone}` : (SAID[`${column.key}/${value}`] ?? '')
 }
-/** The icon or picture the server gives a value. */
 export const iconOf = (column: ReportColumn, value: string): string | undefined => column.icons[value]
 
 /** The place of a project in its own module: a value is `<module>/<project>`, in the order the module has them. */

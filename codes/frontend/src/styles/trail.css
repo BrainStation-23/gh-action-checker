@@ -51,8 +51,10 @@
   margin-inline: 8px;
   background: var(--line-2);
 }
+/* it scrolls on a phone, and what scrolls is cut at its edge: the shadow of the raised choice needs this room */
 .joined > .seg {
-  padding: 0;
+  margin: -2px -8px -16px;
+  padding: 2px 8px 16px;
   background: none;
 }
 /* one raised choice in the bar: the last step is plain once a choice stands beside it */
@@ -167,7 +169,7 @@
 }
 .trail-arrow.trail-arrow .caret {
   rotate: -90deg;
-  transition: rotate 260ms var(--spring);
+  transition: rotate 110ms var(--spring);
 }
 .trail-arrow.trail-arrow[aria-expanded='true'] .caret {
   rotate: 0deg;

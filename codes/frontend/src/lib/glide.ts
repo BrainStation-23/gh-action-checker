@@ -5,7 +5,7 @@ import { calm } from '@/lib/dom'
 
 type Values = Readonly<Record<string, number>>
 
-const GLIDE_MS = 620
+const GLIDE_MS = 280
 /** Starts at once and comes to rest softly, never past its goal. */
 const ease = (part: number) => 1 - (1 - part) ** 4
 const isSame = (one: Values, two: Values) =>

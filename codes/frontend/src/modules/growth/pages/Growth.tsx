@@ -57,7 +57,6 @@ interface RepoProps {
   linkTo: (id: string) => string
   onBranch: (name: string | null) => void
 }
-/** One repo: its picture, and what can be measured about it. */
 function Repo({ module, learner, held, why, linkTo, onBranch }: RepoProps) {
   const { translate } = useWords()
   const { query } = useRoute()

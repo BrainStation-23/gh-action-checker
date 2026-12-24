@@ -1,5 +1,6 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { Icon } from '@/components/ui/icon'
+import { copied } from '@/lib/copy'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon?: string; look?: 'plain' | 'solid' | 'quiet'; children?: ReactNode }
 
@@ -36,15 +37,10 @@ export function CopyButton({ text, label, icon = 'copy', says }: CopyProps) {
       icon={done ? 's-pass' : icon}
       data-done={done || undefined}
       aria-label={says ? undefined : label}
-      title={label}
+      data-tip={label}
       data-testid="copy"
       onClick={() => {
-        navigator.clipboard.writeText(text).then(
-          () => {
-            setDone(true)
-          },
-          () => undefined,
-        )
+        void copied(text).then(setDone)
       }}
     >
       {says?.[done ? 1 : 0]}

@@ -71,7 +71,13 @@ function List({ learner, param, href }: TabProps) {
   )
 }
 
-function Found({ learner, param, href, runs, children }: Pick<TabProps, 'learner' | 'param' | 'href'> & { runs: readonly Run[]; children: ReactNode }) {
+function Found({
+  learner,
+  param,
+  href,
+  runs,
+  children,
+}: Pick<TabProps, 'learner' | 'param' | 'href'> & { runs: readonly Run[]; children: ReactNode }) {
   const { translate, site } = useWords()
   const items = runs.map(run => ({ id: learner.id, repo: learner.repo, run, learner }))
   const wanted = wantedOf(name => param(name === 'branch' ? 'ref' : name))

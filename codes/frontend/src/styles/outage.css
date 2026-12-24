@@ -28,7 +28,7 @@
   width: min(100%, 520px);
   padding: 34px 32px 26px;
   border: 1px solid var(--pane-edge);
-  border-radius: var(--round);
+  border-radius: calc(var(--round) * var(--smooth));
   corner-shape: squircle;
   background: radial-gradient(ellipse 80% 220px at 50% 0%, color-mix(in oklab, var(--red) 9%, transparent), transparent 100%), var(--pane);
   box-shadow: var(--lift);
@@ -47,7 +47,7 @@
   place-items: center;
   width: 58px;
   height: 58px;
-  border-radius: 19px;
+  border-radius: calc(19px * var(--smooth));
   corner-shape: squircle;
   background: var(--red-soft);
   color: var(--red-ink);

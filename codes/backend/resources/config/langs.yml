@@ -1,0 +1,12 @@
+# The languages of the pages, one for each value of Lang in app/enums.py. The first is what a page falls back on.
+# `make enums` gives this list to the frontend, which needs it before the server has answered.
+#
+#   name      what the language calls itself; its letters also say which font is fetched first
+#   switch    "read this page in ...", in the language itself
+#   locale    how the browser writes its dates and numbers
+#   compact   how a large number is cut short (long: Bangla has no short form people know)
+#   digits    its own 0 to 9, where they are not ours
+#   filler    letters of the usual width in words of the usual length, for the shape of a text still to come
+#   scale     how much wider its letters are on the scale of the drawn report
+en: { name: English, switch: Read in English, locale: en-GB, compact: short, filler: 'Learn hold mode di circa erat ', scale: 1 }
+bn: { name: বাংলা, switch: বাংলায় দেখুন, locale: bn-BD, compact: long, digits: ০১২৩৪৫৬৭৮৯, filler: 'কম নামি তার রেখা মনে সাদর ', scale: 1.08 }

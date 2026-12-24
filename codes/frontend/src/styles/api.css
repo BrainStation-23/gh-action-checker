@@ -52,7 +52,7 @@
 .takes-box .get {
   grid-area: get;
   color: var(--ink-3);
-  transition: translate 260ms var(--spring);
+  transition: translate 110ms var(--spring);
 }
 .takes-box a:hover .get {
   translate: 0 2px;
@@ -87,8 +87,8 @@
   background: color-mix(in oklab, var(--tone) 18%, transparent);
   color: var(--tone-ink);
   transition:
-    background-color 300ms,
-    color 300ms;
+    background-color 130ms,
+    color 130ms;
 }
 .beat[data-beats]::after {
   content: '';
@@ -138,8 +138,8 @@
   color: var(--tone-ink, var(--ink-2));
   font-size: var(--text-4);
   transition:
-    background-color 260ms ease-out,
-    color 260ms ease-out;
+    background-color 110ms ease-out,
+    color 110ms ease-out;
 }
 .now .disc {
   grid-area: disc;
@@ -182,7 +182,7 @@
   background: color-mix(in oklab, var(--tone) 72%, var(--panel));
   transform: scaleX(var(--v));
   transform-origin: left;
-  transition: transform 500ms var(--spring);
+  transition: transform 210ms var(--spring);
 }
 
 /* every address, beside the open one */
@@ -512,9 +512,6 @@
 .painted code {
   font-size: inherit;
 }
-.painted .row {
-  white-space: pre;
-}
 .painted .btn {
   min-height: 34px;
   margin: 6px;
@@ -581,30 +578,6 @@
   grid-column: 2;
   max-width: 60ch;
   margin: 0;
-}
-.x-c {
-  color: var(--ink-3);
-  font-style: italic;
-}
-.x-s {
-  color: var(--green-ink);
-}
-.x-k {
-  color: oklch(0.5 0.17 300);
-}
-.x-n,
-.x-a {
-  color: var(--orange-ink);
-}
-.x-f,
-.x-p {
-  color: var(--accent);
-}
-.x-t {
-  color: var(--blue-ink);
-}
-[data-theme='dark'] .x-k {
-  color: oklch(0.79 0.11 305);
 }
 
 .edges {

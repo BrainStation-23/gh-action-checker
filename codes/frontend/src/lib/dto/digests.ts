@@ -1,4 +1,4 @@
-import type { DigestName, Picture } from '@/lib/enums.generated'
+import type { DigestName, Picture, Veil } from '@/lib/enums.generated'
 
 /** One thing in a picture. What the server leaves out is empty (codes/backend/app/modules/reports/digests/model.py). */
 export interface DigestMark {
@@ -17,6 +17,8 @@ export interface DigestMark {
   repo?: string
   href?: string
   parts?: DigestMark[]
+  /** what its number counts, when that can be hidden */
+  counts?: Veil
 }
 export interface DigestPart {
   key: string
@@ -26,6 +28,8 @@ export interface DigestPart {
   says: string
   marks: DigestMark[]
   axes?: DigestMark[]
+  /** the same of all its numbers */
+  counts?: Veil
 }
 /** A drawn report: the page and every file are made from it. */
 export interface Digest {

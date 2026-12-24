@@ -38,7 +38,7 @@ function ProofMark({ tool, repo }: { tool: Tool; repo: RepoActivity }) {
     >
       <Icon name={PROOF_ICON[best.kind]} />
       <span>{translate(`act.proof.${best.kind}.short`)}</span>
-      <b>{full(best.count)}</b>
+      <b data-counts={best.kind === 'signed' ? 'commit' : undefined}>{full(best.count)}</b>
     </span>
   )
 }

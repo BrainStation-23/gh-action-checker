@@ -82,6 +82,27 @@ class RunsTest(unittest.TestCase):
         self.assertEqual(self.read(self.runs(again).one("learner-1", 7)), found)
         self.assertEqual((len(api.asked), again.asked), (3, []))
 
+    def test_a_run_that_is_started_again_is_asked_about_again(self) -> None:
+        api = Told("failure")
+        runs = self.runs(api, code_host_token="x", code_host_live=0)
+
+        def seen() -> tuple[str, str]:
+            found = self.read(runs.one("learner-1", 7))
+            return found["says"], found["run"]["result"]
+
+        self.assertEqual(seen(), ("ready", "failed"))
+        api.result = None
+        self.assertEqual(seen(), ("ready", "failed"), "nobody asked for the newest runs yet")
+        runs.newest("learner-1")
+        api.error = HostError("404")
+        self.assertEqual(seen(), ("missing", "failed"), "what was kept is shown while the host says nothing")
+        api.error = None
+        self.assertEqual(seen(), ("ready", "running"))
+        api.result = "success"
+        self.assertEqual(seen(), ("ready", "passed"), "the list is older than what was seen of the run")
+        asked = len(api.asked)
+        self.assertEqual((seen(), len(api.asked)), (("ready", "passed"), asked))
+
     def test_a_run_that_goes_on_is_shared_by_everyone_who_watches(self) -> None:
         api = Told(None)
         runs = self.runs(api)

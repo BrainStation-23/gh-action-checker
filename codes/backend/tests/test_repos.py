@@ -8,7 +8,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from app.contracts import Asking, BadQuestion, Json, RepoRef
 from app.enums import RepoPart
@@ -17,7 +17,7 @@ from app.modules.activity.git import GitCopy, GitError
 from app.modules.activity.reader import RepoReader
 from app.modules.activity.service import Activity
 from app.settings import Settings
-from app.support.kept import Kept
+from app.support.kept import EACH, Kept
 from test_activity import REPO, Repo
 
 README = """# Shop
@@ -130,6 +130,22 @@ class RepoTest(unittest.TestCase):
         self.assertEqual([line[:2] for line in self.look(RepoPart.SEARCH, ref="idea", find="TWO =")["lines"]], [["api/main.py", 2]])
         self.assertEqual(self.look(RepoPart.COMPARE, base="main", ref="idea"), {"ahead": 1, "behind": 0})
 
+    def test_odd_signs_in_titles_and_files_mix_nothing_up(self) -> None:
+        self.repo.commit("fix: a\x1fb", {"api/odd.py": "one\x0cauthor Nobody\ntwo\u2028three\n"}, "2026-03-05T09:00:00+06:00")
+        sha = self.copy.heads()["idea"]
+        self.assertEqual(self.look(RepoPart.LATEST, ref="idea", path="api")["entries"]["odd.py"]["title"], "fix: a\x1fb")
+        self.assertEqual(self.look(RepoPart.COMMIT, ref=sha)["message"], "fix: a\x1fb")
+        blame = self.look(RepoPart.BLAME, ref="idea", path="api/odd.py")
+        self.assertEqual((blame["runs"], blame["commits"][sha]["name"]), ([[sha, 1, 2]], "শিক্ষার্থী"))
+        nameless = Mock(run=Mock(side_effect=["0\t1\n", "2026-03-05T09:00:00+06:00\x1f\n"]))
+        self.assertEqual(browse._branch(nameless, "idea", sha, "")["by"], "")
+
+    def test_a_new_tag_is_seen_without_a_new_commit(self) -> None:
+        self.assertEqual((self.told()["tags"], len(self.look(RepoPart.REFS)["tags"])), (1, 1))
+        self.repo.git("tag", "v2")
+        self.activity.read_kept()
+        self.assertEqual((self.told()["tags"], len(self.look(RepoPart.REFS)["tags"])), (2, 2))
+
     def test_refuses_what_is_no_name_of_anything(self) -> None:
         for asked in ({"ref": "--output=x"}, {"ref": "main..idea"}, {"ref": "nope"}, {"ref": "main", "path": "/etc/passwd"}, {"ref": "main", "path": "gone.py"}, {"ref": "main", "path": "api/../../x"}):
             with self.subTest(asked), self.assertRaises(BadQuestion):
@@ -166,12 +182,18 @@ class RepoTest(unittest.TestCase):
 
 class KeptTest(unittest.TestCase):
     def test_the_one_unused_for_the_longest_goes_first(self) -> None:
-        kept: Kept[str, str] = Kept(6, len)
+        kept: Kept[str, str] = Kept(2 * EACH + 100, len)
         for key in ("a", "b"):
             kept.put(key, "xxx")
         kept.get("a")
         kept.put("c", "xxx")
         self.assertEqual([kept.get(key) for key in "abc"], ["xxx", None, "xxx"])
+
+    def test_many_small_answers_count_for_what_they_take(self) -> None:
+        kept: Kept[int, str] = Kept(10 * EACH, len)
+        for key in range(100):
+            kept.put(key, "")
+        self.assertLess(sum(kept.get(key) is not None for key in range(100)), 10)
 
 
 if __name__ == "__main__":

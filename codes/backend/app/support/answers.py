@@ -35,8 +35,8 @@ class Texts:
         self._settings = settings
 
     def __call__(self, lang: Lang) -> dict[str, str]:
-        """A text the language does not have is there in English, and one that is missing there in Bangla."""
-        names, said = self.names(lang), {**words(Lang.BN), **words(Lang.EN), **words(lang)}
+        """A text the language does not have is there in the first language that has it."""
+        names, said = self.names(lang), {key: text for one in (*reversed(Lang), lang) for key, text in words(one).items()}
         return {key: NAMED.sub(lambda found: _ended(names[found[1]], found[2]), text) for key, text in said.items()}
 
     def names(self, lang: Lang) -> dict[str, str]:
@@ -75,14 +75,6 @@ def _look() -> Json:
 def look() -> Json:
     """site.yml: how the pages draw the data. Whoever asks may change it."""
     return copy.deepcopy(_look())
-
-
-BENGALI: Final = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
-
-
-def numerals(lang: Lang, text: str) -> str:
-    """The digits of a text, written the way of the language."""
-    return text.translate(BENGALI) if lang is Lang.BN else text
 
 
 def _written(data: Any) -> str:

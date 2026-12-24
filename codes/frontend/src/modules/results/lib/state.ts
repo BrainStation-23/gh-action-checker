@@ -157,7 +157,11 @@ function textsOf(module: Module, learner: Learner, view: View, words: Words): st
   const built = builtKeys(learner).flatMap(key => [techLook(site, key).name, techLook(site, key).also])
   const project = [projectName(words, module, learner.project), module.projects[learner.project] ?? '']
   const { hidden } = view
-  const own = [searchable(learner.name, hidden, 'person'), searchable(learner.repo, hidden, 'person'), searchable(learner.branch, hidden, 'branch')]
+  const own = [
+    searchable(learner.name, hidden, 'person'),
+    searchable(learner.repo, hidden, 'person'),
+    searchable(learner.branch, hidden, 'branch'),
+  ]
   return [...own, ...[...project, learner.band, learner.level, ...built].map(text => searchable(text, hidden))]
 }
 export const matches = (module: Module, learner: Learner, view: View, words: Words): boolean =>

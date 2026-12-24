@@ -37,7 +37,7 @@ export const isTravelling = () => travelling
 /** One page takes the place of another, or the search lies over it: what only decorates stands still. */
 export const isTurning = () => travelling || arriving > 0 || document.documentElement.matches('.moving, .finding')
 /* The bars get a layer of their own only while something travels: with one they could not see the page to blur it. */
-const SETTLED_MS = 600
+const SETTLED_MS = 280
 let settling = 0
 const setMoving = (moving: boolean) => {
   window.clearTimeout(settling)
@@ -82,6 +82,9 @@ export function pick(act: () => void): void {
     isPlainPick = false
   }
 }
+/** the lens of the bar, and the time it gets to reach the tab that was pressed */
+const LENS = '.top .nav[data-glass-host]'
+const HEAD_START_MS = 70
 const tell = (glide = false) => {
   const follow = () => {
     for (const one of watchers) one()
@@ -101,11 +104,19 @@ const tell = (glide = false) => {
   setTravelling(true)
   asked.tell()
   if (isPictured) setMoving(true)
-  startTransition(() => {
-    if (isPictured) addTransitionType('page')
-    follow()
-  })
-  void showLate(shown, follow)
+  const [path, draw] = [
+    shown,
+    () => {
+      startTransition(() => {
+        if (isPictured) addTransitionType('page')
+        follow()
+      })
+    },
+  ]
+  /* drawing a page stops everything for a moment, and a lens on its way would be seen to stick */
+  if (document.querySelector(LENS)) window.setTimeout(draw, HEAD_START_MS)
+  else draw()
+  void showLate(path, follow)
 }
 async function showLate(path: string, follow: () => void): Promise<void> {
   const late = await Promise.race([
@@ -120,10 +131,17 @@ async function showLate(path: string, follow: () => void): Promise<void> {
   if (path === shown && !location.hash && travelling) follow()
 }
 window.addEventListener('popstate', () => {
+  /* a page that was asked for and never came must not send this one to its top */
+  toTop = false
+  dress()
   tell()
 })
+/* another tab hid the names or showed them */
+window.addEventListener('storage', () => {
+  dress()
+})
 
-const ARRIVING_MS = 560
+const ARRIVING_MS = 260
 /** The page asked for is on screen: stops the waiting line, and starts at the top unless the browser went back. */
 export function arrive(): void {
   const isPlainTurn = travelling && !document.documentElement.classList.contains('moving')
@@ -238,8 +256,11 @@ export function go(address: string, { replace = false, keepScroll = false, glide
     location.assign(href)
     return
   }
-  history[replace ? 'replaceState' : 'pushState'](null, '', href)
-  toTop = !samePage && !keepScroll
+  /* a press on the page that is open is no step of its own: one press of Back still leaves it */
+  const isHere = new URL(href, location.href).href === location.href
+  if (isHere && travelling) return
+  history[replace || isHere ? 'replaceState' : 'pushState'](null, '', href)
+  if (!samePage) toTop = !keepScroll
   tell(glide)
   if (samePage && location.hash) requestAnimationFrame(toAnchor)
 }

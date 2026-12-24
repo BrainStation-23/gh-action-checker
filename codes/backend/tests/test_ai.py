@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Final
 
 import yaml
-from app.contracts import Json
+from app.contracts import Json, Share
 from app.enums import Lang, LogEvent, StagePhase, StageState, Strength
 from app.modules.activity.git import GitCopy
 from app.modules.activity.logs import Log, LogRules, read_logs
@@ -74,6 +74,35 @@ class LogTest(unittest.TestCase):
         self.assertEqual(self.kinds(dated), {"other": 2})
         self.assertEqual(self.kinds(self.block("2026-03-02", "**User Input**: Hello") + dated), {"prompt": 1})
 
+    def test_a_heading_with_the_day_is_an_entry_where_nothing_else_is(self) -> None:
+        headed = "## 2026-03-02 - Requirements\nWrote them.\n\n## 2026-03-03 - Design\nDrew it.\n"
+        self.assertEqual(self.read(headed).json()["days"], [["2026-03-02", 1, 0], ["2026-03-03", 1, 0]])
+
+    def test_words_that_wait_for_an_answer_are_none(self) -> None:
+        self.assertEqual(self.kinds(self.block("2026-03-02", "**User Input**: Awaiting response")), {"other": 1})
+        self.assertEqual(self.kinds(self.block("2026-03-02", "**User Input**: Continue working on the form")), {"prompt": 1})
+
+    def test_a_tools_own_clock_is_told_in_the_day_of_the_place(self) -> None:
+        late = "**Timestamp**: 2026-03-02T21:00:00Z\n**Event**: SENSOR_PASSED\n---\n"
+        self.assertEqual(self.read(late).json()["days"][0][0], "2026-03-03")
+        self.assertEqual(self.read(late.replace("**Event**: SENSOR_PASSED", "**User Input**: Hello")).json()["days"][0][0], "2026-03-02")
+
+    def test_a_day_in_no_calendar_is_no_entry_and_breaks_nothing(self) -> None:
+        for day in ("2026-02-31", "২০২৬-০৩-০২"):
+            text = f"## {day} - Design\n- {day}: done\n| Timestamp | Action |\n|---|---|\n| {day} | Wrote it |\n\n**Timestamp**: {day}T09:00:00Z\n**User Input**: Hi\n"
+            self.assertEqual(self.read(text).json()["entries"], 0, day)
+        for clock in ("2026-03-02T99:00:00Z", "2026-03-02T09:77:00Z"):
+            self.assertEqual(self.read(f"**Timestamp**: {clock}\n**Event**: SENSOR_PASSED\n---\n").json()["days"][0][0], "2026-03-02")
+
+    def test_an_amount_that_is_no_number_counts_as_none(self) -> None:
+        text = self.block("2026-03-04", "**Event**: STAGE_COMPLETED", "**Tokens In**: nan", "**Tokens Out**: 1e999", "**Cost USD**: inf", "**By Model**: opus-5-5=nan")
+        spent = add_up(self.read(text).bills, ModelRules.read(rules("ai-insight.yml")))
+        self.assertEqual((spent["stages"], spent["input"], spent["output"], spent["cost"], spent["models"][0]["cost"]), (1, 0, 0, 0, 0))
+
+    def test_a_question_told_by_heading_and_event_counts_once(self) -> None:
+        text = "## Question Asked\n" + self.block("2026-03-02", "**Event**: QUESTION_ASKED")
+        self.assertEqual(self.kinds(text), {"question": 1})
+
     def test_the_event_file_of_a_tool(self) -> None:
         def event(name: str, *labels: str) -> str:
             return self.block("2026-03-04", f"**Event**: {name}", *labels)
@@ -126,6 +155,9 @@ class StageTest(unittest.TestCase):
                 ["Feasibility", StageState.OPEN, StagePhase.CONSTRUCTION, ""],
             ],
         )
+
+    def test_a_stage_done_on_a_day_in_no_calendar_has_none(self) -> None:
+        self.assertEqual(self.road("- [x] Workspace detection (2026-02-31)\n")["list"][0][3], "")
 
     def test_a_table_of_stages(self) -> None:
         road = self.road(
@@ -222,6 +254,40 @@ class WayTest(unittest.TestCase):
         data = self.reader.read(copy, copy.heads()["main"])
         self.assertEqual((data["place"]["branch"], data["log"]["asked"], data["papers"]["files"]), ("work", 1, 2))
         self.assertEqual(data["surest"], Strength.SURE)
+
+    def test_a_branch_without_a_common_start_is_another_project(self) -> None:
+        self.repo.commit("feat: a", {"src/a.py": "a\n"}, MORNING)
+        self.repo.git("switch", "--quiet", "--orphan", "other")
+        self.repo.commit("docs: other", {AUDIT: "**Timestamp**: 2026-03-02\n**User Input**: Hi\n", "aidlc-docs/plan.md": "a\n"}, MORNING)
+        self.repo.git("switch", "--quiet", "main")
+        copy = GitCopy(self.folder, REPO, 20, share=Share(branch="main"))
+        self.assertEqual(list(copy.heads()), ["main"])
+        data = self.reader.read(copy, copy.heads()["main"])
+        self.assertEqual((data["commits"], data["place"]["branch"]), (1, ""))
+
+    def test_older_work_in_a_line_that_began_after_the_lock(self) -> None:
+        self.repo.commit("feat: a", {"src/a.py": "a\n"}, MORNING)
+        self.repo.git("switch", "--quiet", "--orphan", "late")
+        self.repo.commit("feat: b", {"src/b.py": "b\n"}, "2026-03-10T09:00:00+06:00")
+        self.repo.git("merge", "--quiet", "--allow-unrelated-histories", "-m", "merge", "main", at="2026-03-10T10:00:00+06:00")
+        self.repo.git("branch", "--quiet", "-D", "main")
+        data = self.reader.read(GitCopy(self.folder, REPO, 20), "", "2026-03-05T00:00:00+06:00")
+        self.assertEqual((data["commits"], data["later"], data["place"]["branch"]), (1, 2, ""))
+
+    def test_json_too_deep_to_read_costs_only_itself(self) -> None:
+        deep = "[" * 60_000
+        self.repo.commit("chore: a", {"skills-lock.json": deep, "package.json": deep, "a.py": "a\n"}, MORNING)
+        self.assertEqual(self.read()["commits"], 1)
+
+    def test_a_link_with_a_space_and_a_rule_of_two_targets_are_there(self) -> None:
+        readme = "See [the plan](docs/the%20plan.md).\n\n```\nmake down\n```\n"
+        self.repo.commit("docs: a", {"README.md": readme, "docs/the plan.md": "x\n", "Makefile": "up down: api\n\techo\n"}, MORNING)
+        claims = self.read()["claims"]
+        self.assertEqual((claims["checked"], claims["wrong"]), (2, 0))
+
+    def test_an_agent_that_is_credited(self) -> None:
+        self.repo.commit("docs: a", {"docs/a.md": "BMAD agent: Mary (Analyst)\n"}, MORNING)
+        self.assertEqual([(tool["key"], tool["strength"]) for tool in self.read()["tools"]], [("bmad", Strength.LIKELY)])
 
     def test_the_same_document_in_two_folders_counts_once(self) -> None:
         log = "**Timestamp**: 2026-03-02T09:00:00Z\n**User Input**: Build it\n"

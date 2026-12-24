@@ -22,7 +22,7 @@ const Lines = ({ rows, columns, from }: { rows: readonly ReportRow[]; columns: r
   return rows.map((row, index) => (
     <tr key={from + index}>
       {columns.map(column => (
-        <td key={column.key} className={looks(column)} {...measured({ v: shares?.(row, column) })}>
+        <td key={column.key} className={looks(column)} data-shares={column.tells || undefined} {...measured({ v: shares?.(row, column) })}>
           <Value column={column} row={row} inModule={inModule} />
         </td>
       ))}
@@ -150,7 +150,7 @@ export function Rows({
                 {columns.map((column, index) => {
                   const total = data.totals[column.key]
                   return (
-                    <td key={column.key} className={looks(column)}>
+                    <td key={column.key} className={looks(column)} data-counts={column.tells || undefined}>
                       {total === undefined ? (
                         index === 0 && translate('total')
                       ) : (

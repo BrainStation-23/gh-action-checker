@@ -70,7 +70,7 @@ def _apart(sheets: Sequence[Sheet], end: str, write: Callable[[Sheet], bytes]) -
 def _cells(sheet: Sheet, between: str) -> bytes:
     text = io.StringIO()
     out = csv.writer(text, delimiter=between)
-    out.writerow(sheet.heads)
+    out.writerow([safe(head) for head in sheet.heads])
     for row in sheet.rows:
         out.writerow(
             [

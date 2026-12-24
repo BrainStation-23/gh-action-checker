@@ -9,8 +9,13 @@ const quoted = (text: string) => `"${text.replace(/[\\"<>\n]/g, ' ')}"`
 
 /** What stands in the margins of every page. A page rule reads no variable, so its words are written into it; the rest of
     how paper looks is in styles/digests.css and at the end of base.css. */
-export const onPaper = ({ title, checked }: Digest, report: string, app: string, lang: Lang): string => `@page digest {
-@top-left { content: ${quoted(`${report} · ${title}`)}; }
+export const onPaper = (
+  { title, checked }: Pick<Digest, 'title' | 'checked'>,
+  report: string,
+  app: string,
+  lang: Lang,
+): string => `@page digest {
+@top-left { content: ${quoted([report, title].filter(Boolean).join(' · '))}; }
 @top-right { content: ${quoted(checked)}; }
 @bottom-left { content: ${quoted(app)}; }
 @bottom-right { content: counter(page, ${COUNTED[lang]}) " / " counter(pages, ${COUNTED[lang]}); }

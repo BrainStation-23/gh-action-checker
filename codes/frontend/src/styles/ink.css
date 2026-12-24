@@ -105,13 +105,6 @@ body > .ink {
   align-items: center;
   min-height: 35px;
 }
-.bit-list > li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-}
 .bit-code {
   padding: 20px 24px;
   font: var(--text-2)/var(--lead-text) var(--mono);

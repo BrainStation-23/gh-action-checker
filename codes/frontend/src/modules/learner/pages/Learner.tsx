@@ -72,7 +72,7 @@ function useSide(place: number): 'before' | 'after' {
 }
 
 function Page({ module, learner }: { module: Module; learner: One }) {
-  const { translate, has, site } = useWords()
+  const { translate, site } = useWords()
   const { query } = useRoute()
   const { all } = useChoices()
   const { fixed, flip, clear } = useTried()
@@ -141,7 +141,6 @@ function Page({ module, learner }: { module: Module; learner: One }) {
         />
         {tab === 'marks' && <OtherBranch learner={learner} branch={branch} back={href({ tab: 'marks', item, ref: '' })} />}
       </Quiet>
-      {has(`tab.${tab}.says`) && <p className="tab-says">{translate(`tab.${tab}.says`)}</p>}
       <div className="tab-body" data-from={side} key={tab}>
         <Safe
           id={`tab-${tab}`}

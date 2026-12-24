@@ -6,6 +6,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--between);
 }
+/* a bar of filters brings this room with its own first line; what stands there without one has to ask for it */
+main.activity > :first-child:not(.filter-top) {
+  margin-top: var(--between);
+}
 .activity > .seg {
   justify-self: start;
 }
@@ -182,7 +186,7 @@
 }
 .heat td > i {
   transition:
-    var(--move),
+    background-color 160ms var(--ease),
     scale 200ms var(--ease);
 }
 .heat td > i:hover {
@@ -205,7 +209,7 @@
   margin-top: 12px;
   color: var(--ink-3);
   font-size: var(--text-2);
-  animation: tip 260ms var(--ease) 220ms backwards;
+  animation: tip 110ms var(--ease) 220ms backwards;
 }
 .heat-scale span {
   display: flex;

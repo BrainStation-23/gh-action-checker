@@ -5,6 +5,7 @@ import { Gloss } from '@/components/ui/tip'
 import { RuleLines } from '@/modules/how/components/RuleLines'
 import { isSharedIn, marksIn, valuesOf } from '@/modules/how/parts'
 import type { Tour } from '@/modules/how/tour'
+import { calm } from '@/lib/dom'
 import type { How, Rules, StopPart } from '@/lib/dto'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
@@ -103,7 +104,8 @@ export function StepCard({ how, tour, marks }: { how: How; tour: Tour; marks: nu
   const stop = how.stops[open]
   useEffect(() => {
     const [box, row] = [list.current, list.current?.children[part] as HTMLElement | undefined]
-    if (box && row && box.scrollHeight > box.clientHeight) box.scrollTo({ top: row.offsetTop - box.clientHeight / 3, behavior: 'smooth' })
+    if (box && row && box.scrollHeight > box.clientHeight)
+      box.scrollTo({ top: row.offsetTop - box.clientHeight / 3, behavior: calm() ? 'auto' : 'smooth' })
   }, [open, part])
   if (!stop) return null
   const isShared = isSharedIn(how)

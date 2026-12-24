@@ -57,7 +57,12 @@ function Row({ learner, commit, href }: Pick<TabProps, 'learner' | 'href'> & { c
       >
         <Icon name="code" />
       </Link>
-      <OutLink href={linkTo(site.host, 'commit', learner.repo, commit.sha)} label={translate('gh.open.commit')} note={title} tells="commit" />
+      <OutLink
+        href={linkTo(site.host, 'commit', learner.repo, commit.sha)}
+        label={translate('gh.open.commit')}
+        note={title}
+        tells="commit"
+      />
     </li>
   )
 }
@@ -344,12 +349,6 @@ function Pulls({ learner, host, param, go }: TabProps) {
                     <Icon name="next" />
                     <code data-tells="branch">{pull.base}</code>
                   </small>
-                  <OutLink
-                    href={linkTo(site.host, 'pull', learner.repo, pull.number)}
-                    label={translate('gh.open.pull')}
-                    note={`#${pull.number} ${pull.title}`}
-                    tells="commit"
-                  />
                 </li>
               ))}
             </ul>

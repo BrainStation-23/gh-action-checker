@@ -6,7 +6,8 @@ A check may also write "items" (one per part, tool or linter) and the status "pa
 
 Usage: python3 checks.py <check> <submission-id>
   checks: aidlc, lint, architecture, security, docker, complexity, duplication, test, codeql, sonar
-Helpers: python3 checks.py deadline <id>      move the clone to its last commit up to the lock or SUBMISSION_DEADLINE,
+Helpers: python3 checks.py sources <id>       clone the learner's other repos and branches into their folders
+         python3 checks.py deadline <id>      move the clone to its last commit up to the lock or SUBMISSION_DEADLINE,
                                               and with folder: keep only that folder
          python3 checks.py setting <id> <KEY>  print one of that learner's settings
          python3 checks.py images <id>         print the container images its scan uses (to pull ahead)
@@ -94,8 +95,11 @@ def check_complexity(entry: Entry) -> Outcome:
     allowed = int(entry.settings.number("COMPLEXITY_ALLOWED_WARNINGS"))
     excludes = " ".join(f"-x {shlex.quote(pattern.replace('**', '*'))}" for pattern in _excluded(entry))
     shell("python3 -m pip install --quiet --disable-pip-version-check lizard", cwd=Path.cwd())
-    _, output = capture(f"cd {shlex.quote(str(WORK))} && python3 -m lizard -C {limit} -w {excludes} .")
+    code, output = capture(f"cd {shlex.quote(str(WORK))} && python3 -m lizard -C {limit} -w {excludes} .")
     warnings = [line for line in output.splitlines() if "warning:" in line]
+    if code != 0 and not warnings:
+        # It ends with 1 when it warns; without a warning it broke down, and that must not read as clean code.
+        return "missing", f"lizard did not finish (exit {code}); re-run it"
     items = [{"name": line.split(" warning: ")[0].removeprefix("./"), "status": "fail",
               "detail": line.split(" warning: ", 1)[-1]} for line in warnings[:20]]
     detail = f"{len(warnings)} function(s) above complexity {limit} (allowed {allowed})"
@@ -144,6 +148,8 @@ def check_codeql(entry: Entry) -> Outcome:
         detail += f"; errors in {wrong} of {every} file(s), {percent:.1f}% (allowed {allowed:g}%)"
     return ("fail" if over else "pass"), detail, items
 
+
+SOURCES_READY = "sources-ready"  # left in .git once every extra repo or branch is in its folder
 
 CHECKS: dict[str, Callable[[Entry], Outcome]] = {
     "aidlc": check_aidlc,
@@ -212,9 +218,19 @@ def deadline(entry: Entry) -> int:
     return shell(f"git log -1 --format='Checking %h (%ci), the last commit before {when}.'")
 
 
+def _sources() -> list[dict[str, Any]]:
+    try:
+        given = json.loads(os.environ.get("SOURCES") or "[]")
+    except ValueError:
+        return []
+    return given if isinstance(given, list) else []
+
+
 def ready(entry: Entry) -> bool:
-    """The clone stands at a commit that counts, and nothing but the learner's folder is left of it."""
-    return in_time(entry) and (not entry.folder or (WORK / ".git" / CUT).is_file())
+    """The clone stands at a commit that counts, nothing but the learner's folder is left of it, and the extra repos are
+    there: a clone that failed must not read as work that is missing."""
+    cut = not entry.folder or (WORK / ".git" / CUT).is_file()
+    return in_time(entry) and cut and (not _sources() or (WORK / ".git" / SOURCES_READY).is_file())
 
 
 def _before(folder: Path, entry: Entry) -> None:
@@ -231,12 +247,8 @@ def _before(folder: Path, entry: Entry) -> None:
 
 def fetch_sources(entry: Entry) -> int:
     """Clones each extra repo or branch (sources:) into its folder, at the commit the plan read (SOURCES)."""
-    try:
-        given = json.loads(os.environ.get("SOURCES") or "[]")
-    except ValueError:
-        given = []
     failed = 0
-    for source in given:
+    for source in _sources():
         folder = (WORK / str(source.get("folder", ""))).resolve()
         if WORK not in folder.parents:
             print(f"::error::{entry.name}: sources folder {source.get('folder')} is outside the repo")
@@ -252,7 +264,10 @@ def fetch_sources(entry: Entry) -> int:
             continue
         _before(folder, entry)
         print(f"{source['folder']}: {source['repo']} at {source.get('ref') or 'the default branch'}")
-    return 1 if failed else 0
+    if failed:
+        return 1
+    (WORK / ".git" / SOURCES_READY).touch()
+    return 0
 
 
 def main(argv: list[str]) -> int:
@@ -280,7 +295,7 @@ def main(argv: list[str]) -> int:
         print(" ".join(scan_tools.images(entry)))
         return 0
     if not ready(entry):
-        print(f"::error::{entry.name} · {check}: the clone is not at a commit up to the lock date, or not cut to its folder; nothing is written.")
+        print(f"::error::{entry.name} · {check}: the clone is not at a commit up to the lock date, not cut to its folder, or without its other repos; nothing is written.")
         return 1
     if not applies(entry, check):
         write(entry, check, "na", f"not checked for track {entry.track}")

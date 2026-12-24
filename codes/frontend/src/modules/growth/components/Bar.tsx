@@ -27,6 +27,7 @@ export function Branch({ grown, from, onBranch }: BranchProps) {
         tells: 'branch',
         icon: one.checked ? 'medal' : 'branch',
         count: one.commits,
+        counts: 'commit',
         group: translate(one.checked ? 'branch.checked' : 'branch.others'),
       }))}
       value={[branch]}

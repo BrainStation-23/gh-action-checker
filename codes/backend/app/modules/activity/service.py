@@ -19,6 +19,7 @@ from app.settings import Settings
 from app.support.answers import pack
 from app.support.journal import Journal, reason
 from app.support.kept import Kept
+from app.support.parts import BROKEN
 from app.support.rounds import Rounds
 
 log = Journal("activity")
@@ -50,10 +51,16 @@ def _uses(found: Json, kinds: dict[str, str]) -> dict[str, list[str]]:
 
 
 def _shown(found: Json) -> Json:
-    return {key: value for key, value in found.items() if key not in HELD}
+    shown = {key: value for key, value in found.items() if key not in HELD}
+    if BROKEN in shown:
+        shown[BROKEN] = {key: number for key, number in shown[BROKEN].items() if key not in HELD}
+    return shown
 
 
 def _listed(found: Json, commits: int) -> Json:
+    """A repo that lacks a count is no row beside the others, where it would pass for a zero. Its own page shows what there is."""
+    if found.get(BROKEN):
+        return {"state": RepoState.FAILED.value, BROKEN: found[BROKEN]}
     if "claims" not in found:
         return found
     return {
@@ -63,6 +70,12 @@ def _listed(found: Json, commits: int) -> Json:
         "ways": [{**way, "samples": []} for way in found["ways"]],
         "claims": {**found["claims"], "list": []},
     }
+
+
+def _grown(found: Json) -> Json:
+    if "growth" in found.get(BROKEN, {}):
+        return {"state": RepoState.FAILED.value}
+    return {"state": found.get("state", RepoState.WAITING.value), **found.get("growth", {})}
 
 
 class Activity:
@@ -77,11 +90,11 @@ class Activity:
         self._lock = threading.Lock()
         self._repos: tuple[RepoRef, ...] = ()
         self._found: dict[str, Json] = {}
-        self._seen: dict[str, tuple[RepoRef, dict[str, str]]] = {}
+        self._seen: dict[str, tuple[RepoRef, str]] = {}
         self._revision = 0
         self._online = True
         self._rounds = Rounds("activity", settings.activity_minutes, self.refresh, by_clock=settings.auto_sync)
-        self._looked: Kept[tuple[int, str, RepoPart, Asking], Answer] = Kept(settings.repo_cache_bytes, lambda answer: len(answer.body))
+        self._looked: Kept[tuple[int, str, RepoPart, Asking], Answer] = Kept(settings.repo_cache_bytes, lambda answer: len(answer.body) + len(answer.packed))
         self._looking = threading.BoundedSemaphore(AT_ONCE)
 
     def _loaded(self) -> RepoReader | None:
@@ -91,7 +104,7 @@ class Activity:
         except Exception as error:
             why = reason(error)
             if why != self._unfit:
-                log.warn("the git history is left out, its rules were not understood", error, now="tried again when a file changes")
+                log.warn("the git history is left out, its rules were not understood", error, hint="tried again when a file changes")
             self._unfit = why
             return None
 
@@ -127,7 +140,15 @@ class Activity:
         elif wanted == self._repos:
             return
         self._repos = wanted
+        self._let_go()
         self._rounds.wake()
+
+    def _let_go(self) -> None:
+        """Nothing is kept of whoever is not followed any more."""
+        followed = {ref.learner for ref in self._repos}
+        with self._lock:
+            self._found = {learner: one for learner, one in self._found.items() if learner in followed}
+            self._seen = {learner: one for learner, one in self._seen.items() if learner in followed}
 
     def _about(self) -> Json:
         return self._reader.about() if self._reader else {"tools": []}
@@ -168,10 +189,9 @@ class Activity:
         }
 
     def growth(self) -> Json:
-        """How each repo grew, small enough for a page of all of them."""
         with self._lock:
             found = {ref.learner: self._found.get(ref.learner, {}) for ref in self._repos}
-        return {"learners": {learner: {"state": one.get("state", RepoState.WAITING.value), **one.get("growth", {})} for learner, one in found.items()}}
+        return {"learners": {learner: _grown(one) for learner, one in found.items()}}
 
     def grown(self, learner: str, branch: str) -> Answer | None:
         """Every commit of a branch and what stood after it; without a name, of the branch that is marked."""
@@ -226,7 +246,7 @@ class Activity:
             yield
         except BadQuestion:
             raise
-        except (GitError, ValueError, StopIteration) as error:
+        except (GitError, ValueError, LookupError, StopIteration) as error:
             log.warn("git did not answer a lookup", error)
             raise NoAnswer("git") from error
         finally:
@@ -288,7 +308,7 @@ class Activity:
                 copy.fetch()
             if not copy.exists:
                 return False
-            state = (ref, copy.branches())
+            state = (ref, copy.refs())
             if self._seen.get(ref.learner) == state:
                 return True
             if self._reader is None:
@@ -304,7 +324,7 @@ class Activity:
             return False
         self._seen[ref.learner] = state
         self._keep(ref.learner, {"state": RepoState.READY.value, "at": datetime.now(UTC).isoformat(timespec="seconds"), **found})
-        log.note("a repo was read", "it is new or has changed", repo=place, took=f"{time.monotonic() - started:.1f} s")
+        log.note("a repo was read", "it is new or has changed", repo=place, took_ms=round((time.monotonic() - started) * 1000))
         return True
 
     def _fail(self, learner: str) -> None:

@@ -14,6 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import compose_files
 import docker_check
 import env_files
 from submissions import Entry
@@ -33,12 +34,11 @@ def better(first: Item, second: Item) -> Item:
 
     if second["status"] == "missing" or worth(second) < worth(first):
         return first
-    return second  # as good as the first, its reason is the true one: a missing database no longer hides it
+    return second  # when it is as good, its reason is the true one: a missing database no longer hides it
 
 
 def _ready_made(compose: Path) -> list[str]:
-    """The services that need no build of the project's own code."""
-    done = subprocess.run(["docker", "compose", "-f", compose.name, "config", "--format", "json"], cwd=compose.parent,
+    done = subprocess.run(["docker", "compose", *compose_files.flags(compose).split(), "config", "--format", "json"], cwd=compose.parent,
                           capture_output=True, text=True, check=False)
     try:
         services = json.loads(done.stdout or "{}").get("services") or {}
@@ -58,7 +58,7 @@ def _name_them(compose: Path, names: list[str]) -> None:
     """An .env made for the compose network says `db:5432`. On the runner each service is given that name too."""
     if os.environ.get("GITHUB_ACTIONS") != "true":  # never on a person's own machine
         return
-    base = ["docker", "compose", "-f", compose.name]
+    base = ["docker", "compose", *compose_files.flags(compose).split()]
     lines = []
     for name in names:
         found = subprocess.run([*base, "ps", "-q", name], cwd=compose.parent, capture_output=True, text=True, check=False).stdout.split()
@@ -80,7 +80,7 @@ class Services:
 
     def _do(self, words: str, limit: float) -> int:
         assert self.compose is not None
-        command = f"docker compose -f {shlex.quote(self.compose.name)} {words}"
+        command = f"docker compose {compose_files.flags(self.compose)} {words}"
         return self.run(command, self.compose.parent, self.env, min(limit, max(self.until - time.monotonic(), 30)))[0]
 
     def start(self, folders: list[Path]) -> None:

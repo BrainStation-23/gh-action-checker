@@ -1,4 +1,5 @@
 // How the rows are shown and what they are saved as.
+import { ClosedWhileHidden } from '@/components/ui/closed'
 import { Icon } from '@/components/ui/icon'
 import { Segments } from '@/components/ui/segments'
 import { Select } from '@/components/ui/select'
@@ -9,7 +10,6 @@ import { FORMAT_ICON } from '@/lib/documents'
 import { useWords } from '@/lib/words'
 import { Adding } from '@/modules/reports/components/Adding'
 import { columnIcon, SPLITS } from '@/modules/reports/lib/looks'
-import { hiddenKinds } from '@/lib/veil'
 import { forFile } from '@/modules/reports/lib/query'
 import { useSave } from '@/lib/save'
 import type { View } from '@/modules/reports/lib/view'
@@ -28,7 +28,7 @@ function Save({ data, view }: { data: ReportPage; view: View }) {
         options={EXPORT_FORMAT.map(format => ({ value: format, label: translate(`format.${format}`), icon: FORMAT_ICON[format] }))}
         onPick={([format]) => {
           if (!format) return
-          if (data.total) save(`/api/reports/${view.name}/file.${format}?${forFile(view.query, lang, hiddenKinds())}`)
+          if (data.total) save(`/api/reports/${view.name}/file.${format}?${forFile(view.query, lang)}`)
           else say(translate('export.none'))
         }}
       />
@@ -91,7 +91,9 @@ export function Bar({ data, columns, view }: { data: ReportPage; columns: readon
           }}
         />
       )}
-      <Save data={data} view={view} />
+      <ClosedWhileHidden label={translate('export')} testid="reports-export">
+        <Save data={data} view={view} />
+      </ClosedWhileHidden>
     </div>
   )
 }

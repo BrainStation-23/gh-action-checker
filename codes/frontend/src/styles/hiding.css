@@ -1,0 +1,190 @@
+/* What the page says about what is hidden: one word at the foot of the window, the sign at the end of the way, and the
+   buttons that are closed meanwhile. */
+.toast {
+  position: fixed;
+  z-index: 55;
+  left: 50%;
+  bottom: calc(var(--stand) + 60px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(560px, 100vw - 24px);
+  padding: 10px 16px;
+  translate: -50% 10px;
+  border: 1px solid var(--pane-edge);
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--panel) 90%, transparent);
+  box-shadow:
+    var(--lens),
+    0 1px 2px oklch(0.2 0.02 265 / 0.1),
+    0 18px 40px -16px oklch(0.2 0.03 265 / 0.42);
+  color: var(--ink);
+  font-size: var(--text-3);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 160ms ease-out,
+    translate 200ms var(--ease),
+    visibility 200ms;
+}
+.toast.on {
+  opacity: 1;
+  translate: -50% 0;
+  visibility: visible;
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+.toast.full {
+  padding: 12px;
+}
+.toast p {
+  flex: 1;
+  min-width: 0;
+}
+.toast :is(b, small) {
+  display: block;
+}
+.toast b {
+  font-weight: var(--weight-label);
+}
+.toast small {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  text-wrap: pretty;
+}
+.toast .btn {
+  flex: none;
+  background: var(--key);
+  border-color: var(--line-2);
+}
+.toast .btn:hover {
+  border-color: var(--edge-near);
+}
+.toast-sign {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-5);
+}
+.trail-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.trail-end:empty {
+  display: none;
+}
+.hiding {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 5px 0 12px;
+  border: 1px solid var(--pane-edge);
+  border-radius: 999px;
+  background: var(--pane-lead);
+  box-shadow: var(--lens);
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  font-weight: var(--weight-label);
+  white-space: nowrap;
+  transition:
+    color 150ms,
+    border-color 150ms,
+    scale 100ms ease-out;
+}
+.hiding:hover {
+  border-color: var(--edge-near);
+  color: var(--ink);
+}
+.hiding:active {
+  scale: 0.97;
+}
+.hiding > .i {
+  color: var(--accent);
+}
+.hiding-kinds {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.hiding-kinds b {
+  display: none;
+  font-weight: var(--weight-label);
+}
+.btn.closed {
+  background: var(--sunk);
+  border: 1px dashed var(--line-2);
+  color: var(--ink-2);
+}
+.btn.closed:hover {
+  border-color: var(--edge-near);
+  color: var(--ink);
+}
+.btn.closed .i {
+  color: var(--accent);
+}
+/* a page with no way of its own, such as the first one, has the sign on the settings */
+[data-hiding] {
+  position: relative;
+}
+[data-hiding]::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (pointer: coarse) {
+  .hiding {
+    min-height: 40px;
+  }
+}
+@media (max-width: 760px) {
+  .toast.full {
+    width: calc(100vw - 24px);
+  }
+  /* the signs say it, the word is in the callout and in the name of the button */
+  .hiding > span:not(.i, .hiding-kinds) {
+    display: none;
+  }
+  .hiding {
+    padding-left: 10px;
+  }
+}
+@media (max-width: 480px) {
+  /* no room for the signs beside the name of the page: how many there are stands for them */
+  .hiding-kinds > .i {
+    display: none;
+  }
+  .hiding-kinds b {
+    display: block;
+  }
+  .toast.full {
+    flex-wrap: wrap;
+  }
+  .toast.full .btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .toast {
+    background: var(--panel);
+    backdrop-filter: none;
+  }
+}

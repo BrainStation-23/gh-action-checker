@@ -25,6 +25,53 @@ const DOCUMENTS: Named = [
 ]
 export const documentIcon = (name: string): string => byName(DOCUMENTS, name) ?? 'file'
 
+/** What a section of the app's own documents is about. The documents are in English on every page. */
+const SECTIONS: Named = [
+  [/contents|read on/i, 'list'],
+  [/entry, field by field/i, 'rows'],
+  [/permitted stack|a stack/i, 'layers'],
+  [/which projects need/i, 'folders'],
+  [/examples by/i, 'copies'],
+  [/tracks other/i, 'swap'],
+  [/several repos|inside one run/i, 'branch'],
+  [/two modules/i, 'columns'],
+  [/some sections again|checked again/i, 'repeat'],
+  [/own commands|^commands/i, 'terminal'],
+  [/mistakes|something is wrong/i, 'issue'],
+  [/start it|starts it/i, 'play'],
+  [/^the jobs/i, 'server'],
+  [/saves time/i, 'timer'],
+  [/^the checks/i, 's-pass'],
+  [/document is found/i, 'search'],
+  [/lock/i, 'calendar'],
+  [/commit gets its marks|start to end/i, 'route'],
+  [/marks/i, 'medal'],
+  [/settings/i, 'setting'],
+  [/the results app/i, 'results'],
+  [/the pages/i, 'pages'],
+  [/it borrows/i, 'merged'],
+  [/it looks for/i, 'eye'],
+  [/stays current/i, 'sync'],
+  [/patterns/i, 'design'],
+  [/files and formats/i, 'files'],
+  [/project structure|what is where/i, 'dir'],
+  [/sonarcloud/i, 'it-sonar'],
+  [/set up/i, 'flag'],
+  [/secret leaks/i, 'it-secrets'],
+  [/workflows are kept safe|security/i, 'shield'],
+  [/before every push/i, 'commit'],
+  [/reporting a problem/i, 'chat'],
+  [/work on the checker/i, 'code'],
+  [/add something/i, 'plus'],
+  [/a person/i, 'user'],
+  [/a module/i, 'cube'],
+  [/a project/i, 'folder'],
+  [/this repo holds/i, 'box'],
+  [/the parts/i, 'it-arch'],
+  [/বাংলা/, 'lang'],
+]
+export const sectionIcon = (name: string): string => byName(SECTIONS, name) ?? 'paper'
+
 /** Who made a model, by the families `makers` in ai-insight.yml knows. */
 const MODELS: Named = [
   [/opus|sonnet|haiku|fable|claude/i, 'tool-claude'],

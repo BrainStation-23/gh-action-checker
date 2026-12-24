@@ -181,7 +181,7 @@
   width: calc(var(--v) * 100%);
   min-width: 8px;
   height: 8px;
-  transition: var(--move);
+  transition: background-color 160ms var(--ease);
 }
 @starting-style {
   .split li button > i {
@@ -245,7 +245,7 @@
   --b: var(--chart-1);
   width: min(100%, 20px);
   transform-origin: bottom;
-  transition: var(--move);
+  transition: background-color 160ms var(--ease);
 }
 .day-brush li:hover {
   background: color-mix(in oklab, var(--ink) 5%, transparent);

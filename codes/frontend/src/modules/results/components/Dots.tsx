@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { calm } from '@/lib/dom'
 
 const LAP_MS = 15_000
-const REST_AFTER_MS = 9000
+const REST_AFTER_MS = 3500
 const SCROLL_REST_MS = 140
 const FRAME_MS = 15
 const MOST = 1000
@@ -127,7 +127,6 @@ export function Dots({ playing, ...scene }: Scene & { playing: boolean }) {
       frame = 0
       const awake = isAwake(time)
       const moving = awake && !scrolling
-      root.classList.toggle('flowing', awake)
       if (moving && time - last < FRAME_MS) {
         frame = requestAnimationFrame(step)
         return
@@ -149,7 +148,6 @@ export function Dots({ playing, ...scene }: Scene & { playing: boolean }) {
       window.clearTimeout(timer)
       timer = window.setTimeout(() => {
         scrolling = false
-        /* out of sight too: the last step takes the mark for moving off the page */
         wake()
       }, SCROLL_REST_MS)
     }
@@ -162,8 +160,8 @@ export function Dots({ playing, ...scene }: Scene & { playing: boolean }) {
       },
       { threshold: 0.12 },
     )
-    const theme = new MutationObserver(() => {
-      ink = inkOf(node, state.scene.lanes, ratio)
+    const theme = new MutationObserver(changes => {
+      if (changes.some(one => one.attributeName === 'data-theme')) ink = inkOf(node, state.scene.lanes, ratio)
       wake()
     })
     sight.observe(node)
@@ -180,7 +178,6 @@ export function Dots({ playing, ...scene }: Scene & { playing: boolean }) {
       box?.removeEventListener('pointermove', touch)
       box?.removeEventListener('focusin', touch)
       window.removeEventListener('scroll', scrolled)
-      root.classList.remove('flowing')
     }
   }, [lanes.length, hues, width, height])
 

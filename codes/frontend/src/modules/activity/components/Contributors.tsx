@@ -32,7 +32,7 @@ function PeopleCard({ repo }: { repo: RepoActivity }) {
             <span className="share">
               <i className="as-wide" {...measured({ v: person.share })} />
             </span>
-            <small title={`${full(person.added)} / ${full(person.removed)}`}>
+            <small data-tip={`${full(person.added)} / ${full(person.removed)}`}>
               {translate('act.commits.n', { n: person.commits })} ·{' '}
               {translate('act.updown', { up: short(person.added), down: short(person.removed) })} ·{' '}
               {translate('act.lastday', { day: date(person.last, 'short') })}

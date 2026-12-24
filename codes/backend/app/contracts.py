@@ -50,7 +50,7 @@ class RepoRef:
 
 @dataclass(frozen=True, slots=True)
 class File:
-    """A report as a file."""
+    """A report, a document or a picture, ready to be sent."""
 
     name: str
     media: str

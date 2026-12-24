@@ -1,6 +1,7 @@
 """Docker check: a repo may run with or without Docker. When it has a compose file or Dockerfiles, they must be valid
-and build; optionally the compose stack is started and a URL must answer. Without Docker files the check is n/a,
-unless DOCKER_REQUIRED=true."""
+and build; optionally the compose stack is started and a URL must answer. A compose file with ready-made services only
+(a database) builds nothing, so then the Dockerfiles are built. Without Docker files the check is n/a, unless
+DOCKER_REQUIRED=true."""
 
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ import urllib.request
 from collections.abc import Callable
 from pathlib import Path
 
+import compose_files
 import env_files
 import rules
 from causes import Cause, cause_of
@@ -23,7 +25,7 @@ SKIP = rules.skip_folders("docker")
 MAX_DEPTH = 2
 MAX_DOCKERFILES = 5
 Outcome = tuple[str, str]
-"""Runs a command in a folder within a time: its exit code and the end of what it said."""
+# Runs a command in a folder within a time: its exit code and the end of what it said.
 Shell = Callable[[str, Path, float | None], tuple[int, str]]
 
 
@@ -37,8 +39,9 @@ def _walk(root: Path) -> list[Path]:
 
 
 def find(root: Path) -> tuple[list[Path], list[Path]]:
+    """Compose files, the one nearest the top first, and Dockerfiles."""
     files = _walk(root)
-    compose = sorted(path for path in files if path.name in COMPOSE_NAMES)
+    compose = sorted((path for path in files if path.name in COMPOSE_NAMES), key=lambda path: (len(path.parts), path))
     dockerfiles = sorted(path for path in files if path.name == "Dockerfile" or path.name.endswith(".Dockerfile"))
     return compose, dockerfiles
 
@@ -53,13 +56,12 @@ def _answers(url: str, wait: float) -> bool:
             with urllib.request.urlopen(url, timeout=5) as answer:  # nosec B310 - http(s) checked above
                 if answer.status < 500:
                     return True
-        except (urllib.error.URLError, http.client.HTTPException, OSError):
+        except (urllib.error.URLError, http.client.HTTPException, OSError):  # not up yet, or no web page
             pass
         time.sleep(3)
     return False
 
 
-# A step stopped by the time limit says nothing about the work: no result, to be re-run.
 TIMED_OUT = 124
 AGAIN_WITHIN = 480.0  # seconds: a build that failed sooner than this is tried once more
 
@@ -94,14 +96,14 @@ def _valid(base: str, folder: Path, shell: Shell) -> tuple[bool, Cause]:
     return code == 0, cause_of(said)
 
 
+def _base(path: Path) -> str:
+    return f"docker compose {compose_files.flags(path)} -p gac-check"
+
+
 def _compose(entry: Entry, path: Path, shell: Shell, timeout: float | None) -> Outcome:
     settings = entry.settings
     folder = path.parent
-    env_files.prepare(folder)
-    base = f"docker compose -f {shlex.quote(path.name)} -p gac-check"
-    valid, cause = _valid(base, folder, shell)
-    if not valid:
-        return "fail", f"{path.name} is not valid (docker compose config): {cause.text()}"
+    base = _base(path)
     if settings.switch("DOCKER_BUILD"):
         code, cause = _build(f"{base} build", shell, folder, timeout)
         if code != 0:
@@ -119,6 +121,13 @@ def _compose(entry: Entry, path: Path, shell: Shell, timeout: float | None) -> O
         return "pass", f"dockerized: {path.name} builds, starts and {url} answers"
     finally:
         shell(f"{base} down -v --remove-orphans", folder, 300)
+
+
+def _checked(path: Path, shell: Shell) -> Outcome | None:
+    """Nothing when the compose file is valid."""
+    env_files.prepare(path.parent)
+    valid, cause = _valid(_base(path), path.parent, shell)
+    return None if valid else ("fail", f"{path.name} is not valid (docker compose config): {cause.text()}")
 
 
 def _dockerfiles(entry: Entry, root: Path, paths: list[Path], shell: Shell, timeout: float | None) -> Outcome:
@@ -139,16 +148,23 @@ def _dockerfiles(entry: Entry, root: Path, paths: list[Path], shell: Shell, time
         if not built_here:
             return _not_built(name, "docker build", *(tried[-1] if stopped else tried[0]))
         built.append(name)
-    return "pass", f"dockerized: {', '.join(built)} build"
+    left = f"; {len(paths) - len(built)} more not built" if len(paths) > len(built) else ""
+    return "pass", f"dockerized: {', '.join(built)} build{left}"
 
 
 def check_docker(entry: Entry, root: Path, shell: Shell) -> Outcome:
-    compose, dockerfiles = find(root)
+    found, dockerfiles = find(root)
     timeout = entry.settings.number("DOCKER_TIMEOUT_MINUTES") * 60 or None
-    if compose:
-        return _compose(entry, compose[0], shell, timeout)
+    compose = compose_files.project_file(found)
+    if compose and (wrong := _checked(compose, shell)):
+        return wrong
+    if compose and not compose_files.only_ready_made(compose):
+        return _compose(entry, compose, shell, timeout)
     if dockerfiles:
         return _dockerfiles(entry, root, dockerfiles, shell, timeout)
     if entry.settings.switch("DOCKER_REQUIRED"):
-        return "fail", "no Dockerfile or compose file, and DOCKER_REQUIRED is true"
+        return "fail", "no Dockerfile or compose file that builds the project, and DOCKER_REQUIRED is true"
+    if compose:
+        names = ", ".join(sorted(compose_files.ready_made(compose)))
+        return "na", f"not dockerized: {compose.name} only starts {names}, and there is no Dockerfile"
     return "na", "not dockerized (runs without Docker)"

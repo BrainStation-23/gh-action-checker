@@ -149,6 +149,7 @@ function choiceField({ column, data, view, known }: Facet, { translate, site }: 
       icon: optionIcon(site, column, value),
       tone: toneClass(column, value),
       count: counts.get(value) ?? 0,
+      ...(data.counts && { counts: data.counts }),
       ...whoseOf(column, value, known),
       ...(repo ? { face: { name: label, repo } } : {}),
       ...(heading ? { group: heading } : {}),
@@ -193,6 +194,7 @@ export function Filters(props: FiltersProps) {
         from="reports"
         fields={fieldsOf(props, words)}
         count={translate('rep.count', { a: data.found, b: data.all })}
+        countTells={data.counts || undefined}
         narrowed={asked.length > 0}
         onSet={view.pick}
         onClear={() => {

@@ -38,11 +38,13 @@ function Card({ row, columns }: { row: ReportRow; columns: readonly ReportColumn
 
 function Lane({
   lane,
+  counts,
   grouping,
   columns,
   view,
 }: {
   lane: ReportLane
+  counts: ReportPage['counts']
   grouping: ReportColumn
   columns: readonly ReportColumn[]
   view: View
@@ -59,7 +61,7 @@ function Lane({
             <Choice column={{ ...grouping, tones: {}, key: 'lane' }} value={lane.value} />
           )}
         </span>
-        <b>
+        <b data-counts={counts || undefined}>
           <Rolling text={full(lane.total)} />
         </b>
       </h3>
@@ -77,7 +79,9 @@ function Lane({
             view.set({ [`is.${grouping.key}`]: lane.value, board: null })
           }}
         >
-          <Rolling text={translate('rep.lane.all', { n: lane.total })} />
+          <span data-tells={counts || undefined}>
+            <Rolling text={translate('rep.lane.all', { n: lane.total })} />
+          </span>
         </Button>
       )}
     </section>
@@ -85,13 +89,14 @@ function Lane({
 }
 
 export function Lanes({ data, columns, view }: { data: ReportPage; columns: readonly ReportColumn[]; view: View }) {
+  const { translate } = useWords()
   const grouping = data.columns.find(column => column.key === view.query.get('board'))
   if (!grouping || !data.lanes) return null
   const rest = columns.filter(column => column !== grouping)
   return (
-    <div className="lanes" data-own="" tabIndex={0} role="group" aria-label={grouping.key}>
+    <div className="lanes" data-own="" tabIndex={0} role="group" aria-label={grouping.title || translate(`rep.col.${grouping.key}`)}>
       {data.lanes.map(lane => (
-        <Lane key={lane.value} lane={lane} grouping={grouping} columns={rest} view={view} />
+        <Lane key={lane.value} lane={lane} counts={data.counts} grouping={grouping} columns={rest} view={view} />
       ))}
     </div>
   )

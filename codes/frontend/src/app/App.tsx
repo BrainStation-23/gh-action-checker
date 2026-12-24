@@ -9,6 +9,7 @@ import { say } from '@/components/ui/toast'
 import { ask } from '@/lib/api'
 import { crossfade } from '@/lib/crossfade'
 import type { Lang } from '@/lib/enums.generated'
+import { nameSite } from '@/lib/lang'
 import { keepPace } from '@/lib/pace'
 import { Trouble } from '@/lib/trouble'
 import { WordsProvider } from '@/lib/words'
@@ -39,7 +40,10 @@ export function App({ first }: { first: Lang }) {
   useEffect(() => {
     const root = document.documentElement
     /* even the same language written again has the styles of the whole page worked out anew */
-    if (root.lang !== lang) root.lang = lang
+    if (root.lang !== lang) {
+      root.lang = lang
+      nameSite(lang)
+    }
     spoken.current?.()
   }, [lang])
   useEffect(keepPace, [])

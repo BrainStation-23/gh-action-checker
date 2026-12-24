@@ -22,10 +22,13 @@ BAR: Final = f"#{hexed(soft(color('chart-4'), 0.4))}"
 WIDEST: Final = 46
 FIRST: Final = 4
 """The rows above the table: its title, what it holds, its filters, a gap."""
+PARTS: Final = "#,##0.0#"
+CLOSE: Final = 0.06
+"""How far apart two ways to round one total may be."""
 MONTHS: Final = {Lang.EN: "[$-409]", Lang.BN: "[$-845]"}
 """The language the months are named in, whatever the machine speaks."""
 FORMATS: Final = {
-    ColumnKind.NUMBER: "#,##0.##",
+    ColumnKind.NUMBER: "#,##0",
     ColumnKind.PERCENT: "0.0%",
     ColumnKind.DAY: "d mmm yyyy",
     ColumnKind.MOMENT: "d mmm yyyy, hh:mm",
@@ -48,6 +51,20 @@ def _total(sheet: Sheet, column: Column) -> float:
     return sheet.totals.get(column.key, 0) / (100 if column.kind is ColumnKind.PERCENT else 1)
 
 
+def _is_plain(sheet: Sheet, column: Column) -> bool:
+    """Whether a formula over the column gives its total. It does not where a row stands in several groups, or a repo counts once."""
+    numbers = [value for row in sheet.rows if isinstance(value := row.get(column.key), int | float)]
+    whole = sum(numbers) if column.total is ColumnTotal.SUM else sum(numbers) / max(1, len(numbers))
+    return abs(whole - sheet.totals.get(column.key, 0)) < CLOSE
+
+
+def _format(sheet: Sheet, column: Column) -> str:
+    """A column that has parts of a number shows them in every row."""
+    if column.kind is ColumnKind.NUMBER and any(isinstance(row.get(column.key), float) for row in sheet.rows):
+        return PARTS
+    return FORMATS.get(column.kind, "@")
+
+
 def _width(sheet: Sheet, column: Column) -> int:
     longest = max((len(sheet.text(column, row.get(column.key))) for row in sheet.rows), default=0)
     return min(WIDEST, max(len(sheet.head(column.key)) + 5, longest + 2))
@@ -64,7 +81,7 @@ def _tinted(book: Any, sheet: Sheet, column: Column, row: Row) -> Any:
 def _column(book: Any, page: Any, sheet: Sheet, index: int, column: Column) -> dict[str, Any]:
     """Writes the values of one column, and says how its head and its total look."""
     side = "right" if column.kind in NUMBERS else "left"
-    form = book.add_format({**FONT, **RULE, "num_format": f"{MONTHS[sheet.lang] if column.kind in TIMES else ''}{FORMATS.get(column.kind, '@')}", "text_wrap": column.kind not in NUMBERS | TIMES, "bold": column.key == "learner", "align": side})
+    form = book.add_format({**FONT, **RULE, "num_format": f"{MONTHS[sheet.lang] if column.kind in TIMES else ''}{_format(sheet, column)}", "text_wrap": column.kind not in NUMBERS | TIMES, "bold": column.key == "learner", "align": side})
     page.set_column(index, index, _width(sheet, column), form)
     head = book.add_format({**FONT, "bold": True, "text_wrap": True, "bg_color": SUNK, "align": side})
     total = {ColumnTotal.SUM: "sum", ColumnTotal.MEAN: "average"}.get(column.total)
@@ -73,7 +90,7 @@ def _column(book: Any, page: Any, sheet: Sheet, index: int, column: Column) -> d
         if value is not None:
             page.write(line, index, value, _tinted(book, sheet, column, row) or form)
     told = {"header": sheet.head(column.key), "format": form, "header_format": head}
-    return {**told, "total_function": total, "total_value": _total(sheet, column)} if total else told
+    return {**told, "total_function": total, "total_value": _total(sheet, column)} if total and _is_plain(sheet, column) else told
 
 
 def _table(book: Any, sheet: Sheet) -> None:
@@ -90,6 +107,9 @@ def _table(book: Any, sheet: Sheet) -> None:
     page.add_table(
         FIRST, 0, FIRST + max(1, len(sheet.rows)) + 1, len(columns) - 1, {"columns": columns, "total_row": True, "style": None}
     )
+    for index, column in enumerate(sheet.table.columns):
+        if index and column.key in sheet.totals and "total_function" not in columns[index]:
+            page.write_number(FIRST + max(1, len(sheet.rows)) + 1, index, _total(sheet, column), columns[index]["format"])
     page.freeze_panes(FIRST + 1, 1)
     page.set_landscape()
     page.set_paper(9)

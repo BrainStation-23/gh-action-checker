@@ -10,14 +10,12 @@ import {
   itemsWithMarks,
   isWeighed,
   itemIcon,
-  lostOf,
   moduleKeyOf,
   nameParts,
   qualityOf,
   reasonsOf,
   statusOf,
   statusWord,
-  toFix,
   toneOf,
   toneOfBand,
 } from '@/lib/results'
@@ -28,7 +26,6 @@ import { Avatar } from '@/components/ui/avatar'
 import { Band } from '@/components/ui/band'
 import { Button } from '@/components/ui/button'
 import { useBeside } from '@/lib/dock'
-import { calm } from '@/lib/dom'
 import { Icon, PartIcon, StatusIcon } from '@/components/ui/icon'
 import { Meter } from '@/components/ui/feedback'
 import { Reasons } from '@/components/ui/reasons'
@@ -37,6 +34,7 @@ import { Safe } from '@/components/ui/safe'
 import { Gloss } from '@/components/ui/tip'
 import { WorkTags } from '@/components/ui/work-tags'
 import { Compare } from '@/modules/results/components/Compare'
+import { FixFirst } from '@/modules/results/components/FixFirst'
 
 const TOOLS = ['lint', 'security', 'aidlc', 'architecture'] as const
 
@@ -76,54 +74,6 @@ function Parts({ list }: { list: Part[] }) {
         </li>
       ))}
     </ul>
-  )
-}
-
-function FixFirst({ module, learner }: { module: Module; learner: Learner }) {
-  const { translate, num, site } = useWords()
-  const list = toFix(module, learner)
-  const lead = list[0]
-  if (!lead) return null
-  const lost = list.reduce((sum, { mark }) => sum + lostOf(mark), 0)
-  const jump = (key: string) => {
-    const row = document.getElementById(`mark-${key}`)
-    row?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' })
-    row?.animate([{ background: 'var(--accent-soft)' }, { background: 'transparent' }], { duration: 1200 })
-  }
-  return (
-    <section>
-      <h3>
-        <span className="with-icon">
-          <Icon name="target" />
-          {translate('report.fix')}
-        </span>
-        <small>{translate('winback', { n: lost })}</small>
-      </h3>
-      <ol className="fixes">
-        {list.map(({ item, mark }) => (
-          <li key={item.key}>
-            <button
-              type="button"
-              className={mark.status}
-              data-testid={`report-fix-${item.key}`}
-              onClick={() => {
-                jump(item.key)
-              }}
-            >
-              <span>
-                <b>
-                  <Icon name={itemIcon(site, item.key)} />
-                  {item.title}
-                </b>
-                <small>{reasonsOf(mark.detail)[0]}</small>
-              </span>
-              <Meter share={lostOf(mark) / lostOf(lead.mark)} tone={mark.status} />
-              <em>−{num(lostOf(mark))}</em>
-            </button>
-          </li>
-        ))}
-      </ol>
-    </section>
   )
 }
 
@@ -299,10 +249,12 @@ function One({ module, learner }: { module: Module; learner: Learner }) {
       <Marks module={module} learner={learner} />
       <Checks module={module} learner={learner} />
       <nav className="report-links">
-        <Link href={homeOf(site.host, learner)}>
-          {learner.repo}
-          <Icon name="out" />
-        </Link>
+        {isJoined(module) && (
+          <Link href={homeOf(site.host, learner)}>
+            {learner.repo}
+            <Icon name="out" />
+          </Link>
+        )}
         {learner.commit && (
           <Link href={linkTo(site.host, 'commit', learner.repo, learner.commit)}>
             {translate('commit')} <code>{learner.commit.slice(0, 7)}</code>
@@ -332,17 +284,27 @@ export function Report({ module, list, learner, compare, onOpen, onClose }: Repo
   const file = useResultFile(module, compare ?? (learner ? [learner] : []))
   const { translate } = words
   const box = useRef<HTMLElement>(null)
+  /** What had the keyboard before the report opened: it gets it back. */
+  const opener = useRef<HTMLElement | null>(null)
   const index = learner ? list.findIndex(one => one.id === learner.id) : -1
   const [before, after] = [compare ? undefined : list[index - 1], compare || index < 0 ? undefined : list[index + 1]]
   const shown = compare ? 'compare' : learner?.id
   useEffect(() => {
+    const now = document.activeElement
+    if (!shown) {
+      if (now === document.body) opener.current?.focus({ preventScroll: true })
+      opener.current = null
+      return
+    }
+    if (!opener.current && now instanceof HTMLElement && !now.matches('body, input')) opener.current = now
     box.current?.focus({ preventScroll: true })
     box.current?.querySelector('.report-body')?.scrollTo(0, 0)
   }, [shown])
   useEffect(() => {
     const keys = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || (event.target instanceof Element && event.target.closest('input, select, textarea, [role=listbox]')))
-        return
+      /* with one of these an arrow is the browser's own: Alt and Left goes back */
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.target instanceof Element && event.target.closest('input, select, textarea, [role=listbox]')) return
       if (event.key === 'Escape') onClose()
       if (event.key === 'ArrowLeft' && before) onOpen(before.id)
       if (event.key === 'ArrowRight' && after) onOpen(after.id)

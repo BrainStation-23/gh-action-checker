@@ -6,6 +6,7 @@ import { askDoc } from '@/lib/api'
 import { linkTo } from '@/lib/host'
 import { Markdown, pathFrom } from '@/lib/markdown'
 import { anchor, Link, useRoute } from '@/lib/router'
+import { documentIcon, sectionIcon } from '@/lib/signs'
 import { titleOf } from '@/lib/title'
 import { useWords } from '@/lib/words'
 import { Icon } from '@/components/ui/icon'
@@ -50,7 +51,8 @@ function Contents({ heads }: { heads: { id: string; text: string }[] }) {
       </h2>
       {heads.map(head => (
         <a key={head.id} href={`#${head.id}`} aria-current={head.id === now ? 'true' : undefined} data-testid="read-toc-link">
-          {head.text}
+          <Icon name={sectionIcon(head.text)} />
+          <span>{head.text}</span>
         </a>
       ))}
     </nav>
@@ -71,13 +73,17 @@ export default function Read({ id: name = '' }: { id?: string }) {
   /* before the first picture, so the list never pushes the text down */
   useLayoutEffect(() => {
     setHeads([...(article.current?.querySelectorAll('h2') ?? [])].map(head => ({ id: head.id, text: head.textContent })))
-    if (location.hash) document.getElementById(anchor())?.scrollIntoView()
   }, [doc])
+  /* only when it is opened: the same document read again leaves the reader where they are */
+  useLayoutEffect(() => {
+    if (location.hash) document.getElementById(anchor())?.scrollIntoView()
+  }, [name])
   const body = useMemo(
     () =>
       doc && (
         <Markdown
           text={doc.text}
+          signOf={(text, depth) => (depth === 1 ? documentIcon(doc.path) : sectionIcon(text))}
           resolve={url => {
             if (url.startsWith('#') || /^https?:/i.test(url)) return url
             if (/^[a-z][\w+.-]*:/i.test(url)) return null
@@ -99,13 +105,13 @@ export default function Read({ id: name = '' }: { id?: string }) {
           <span>{translate(label)}</span>
         </Link>
         <Link className="with-icon" href={repo + doc.path} data-testid="read-source">
-          <Icon name="file" />
+          <Icon name={documentIcon(doc.path)} />
           {doc.path}
         </Link>
       </div>
       <div className="read-grid">
         <article ref={article}>
-          <Safe id="document" icon="file" title={title} look="part">
+          <Safe id="document" icon={documentIcon(name)} title={title} look="part">
             {body}
           </Safe>
         </article>

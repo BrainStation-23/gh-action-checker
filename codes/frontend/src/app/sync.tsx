@@ -1,16 +1,18 @@
 // Sync pulls the saved results and rebuilds them on the server, then this page reads the new data in place.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { refresh } from '@/lib/api'
 import type { SyncState } from '@/lib/dto'
+import { answerOf, readJson } from '@/lib/http'
 import { useWords } from '@/lib/words'
 import { say } from '@/components/ui/toast'
 
 const POLL_MS = 1200
 const PULL = 'Pull saved results'
 const read = async (): Promise<SyncState> => {
-  const answer = await fetch('/api/sync', { cache: 'no-store' })
-  if (answer.status !== 200) throw new Error(String(answer.status))
-  return (await answer.json()) as SyncState
+  const answer = await answerOf('/api/sync')
+  const state = answer?.status === 200 ? readJson(answer.data) : null
+  if (!state) throw new Error(String(answer?.status))
+  return state as SyncState
 }
 const rest = () =>
   new Promise(done => {
@@ -42,7 +44,11 @@ export function useSync(): SyncTurn {
     [translate],
   )
 
+  /* another language makes `follow` anew while the old one still asks */
+  const isFollowing = useRef(false)
   const follow = useCallback(async () => {
+    if (isFollowing.current) return
+    isFollowing.current = true
     setState('busy')
     try {
       let now = await read()
@@ -54,6 +60,8 @@ export function useSync(): SyncTurn {
     } catch {
       setState('idle')
       say(translate('sync.lost'))
+    } finally {
+      isFollowing.current = false
     }
   }, [finish, translate])
 
@@ -71,7 +79,7 @@ export function useSync(): SyncTurn {
 
   const start = async () => {
     setState('busy')
-    const answer = await fetch('/api/sync', { method: 'POST', headers: { 'X-Checker-Sync': '1' } }).catch(() => null)
+    const answer = await answerOf('/api/sync', { method: 'post' })
     if (answer?.status === 202 || answer?.status === 409) {
       await follow()
       return

@@ -4,7 +4,7 @@ import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { callout } from '@/lib/callout'
 import type { DigestMark, DigestPart } from '@/lib/dto'
-import type { Lang } from '@/lib/enums.generated'
+import { LANGUAGES } from '@/lib/enums.generated'
 import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { useWidth } from '@/lib/width'
@@ -22,8 +22,6 @@ interface Sizes {
 }
 const SCREEN: Sizes = { plain: 96, letter: 7.2, most: 236, face: 16 }
 const PAPER: Sizes = { plain: 74, letter: 5.4, most: 190, face: 12 }
-/** Bangla is written a little larger, and the names with it. */
-const LARGER: Readonly<Record<Lang, number>> = { en: 1, bn: 1.08 }
 /** The width of a printed page: nothing can be measured there. */
 const SHEET = 688
 const GAP = 8
@@ -105,8 +103,8 @@ export function Scale({ part, mean }: { part: DigestPart; mean?: DigestMark | un
   const [field, width] = useWidth<HTMLDivElement>()
   const bands = [...(part.axes ?? [])].reverse()
   const named = part.marks.length <= NAMED
-  const people = placed(part.marks, Math.max(280, width), SCREEN, LARGER[lang])
-  const printed = placed(part.marks, SHEET, PAPER, LARGER[lang])
+  const people = placed(part.marks, Math.max(280, width), SCREEN, LANGUAGES[lang].scale)
+  const printed = placed(part.marks, SHEET, PAPER, LANGUAGES[lang].scale)
   const only = part.marks.length === 1 ? part.marks[0] : undefined
   const next = only && bands.find(band => (band.value ?? 0) > (only.value ?? 0))
   return (

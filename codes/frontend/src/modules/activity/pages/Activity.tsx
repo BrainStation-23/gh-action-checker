@@ -9,6 +9,7 @@ import { Fact } from '@/components/charts/Fact'
 import { ActivityCards } from '@/components/shapes/work'
 import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
 import { Joined } from '@/components/ui/joined'
+import { GroupName } from '@/components/ui/titled'
 import { Empty } from '@/components/ui/feedback'
 import { LockChip } from '@/components/ui/lock'
 import { guarded, Quiet, Safe, With } from '@/components/ui/safe'
@@ -54,6 +55,7 @@ function FactsCard({ rows }: { rows: readonly Row[] }) {
         icon="commit"
         hue="hue-tile-sky"
         label={translate('act.commits')}
+        counts="commit"
         value={full(commits)}
         note={translate('act.people.n', { n: people })}
       />
@@ -89,6 +91,7 @@ function FactsCard({ rows }: { rows: readonly Row[] }) {
         icon="spark"
         hue="hue-chart-1"
         label={translate('act.signed')}
+        counts="commit"
         value={full(signed)}
         note={translate('act.of.commits', { n: commits })}
         share={commits ? signed / commits : 0}
@@ -107,15 +110,14 @@ function WaveCard({ rows }: { rows: readonly Row[] }) {
     const card = { title: text(bucket), value: digits(commits), note: translate('act.commits.n', { n: commits }) }
     return { key: bucket.key, label: date(bucket.from, 'short'), value: commits, text: digits(commits), card }
   })
-  return days.length > 1 ? <DayWave days={days} label={translate('act.wave')} /> : null
+  return days.length > 1 ? <DayWave days={days} label={translate('act.wave')} counts="commit" /> : null
 }
 
 const Wave = guarded({ id: 'wave', icon: 'pulse', title: 'act.wave', look: 'line' }, WaveCard)
 const Facts = guarded({ id: 'facts', icon: 'pulse', title: 'tab.activity', look: 'line' }, FactsCard)
 
 function Lead({ module, rows }: { module: Module; rows: readonly Row[] }) {
-  const { translate, full } = useWords()
-  const commits = sumOf(rows, row => row.repo.commits)
+  const { translate } = useWords()
   const helped = rows.filter(row => row.repo.tools.length).length
   const later = sumOf(module.learners, learner => learner.lock?.later ?? 0)
   return (
@@ -123,9 +125,8 @@ function Lead({ module, rows }: { module: Module; rows: readonly Row[] }) {
       <header data-lock={module.lock && ''}>
         <PageSign icon="pulse" />
         <h1>{translate('nav.pulse')}</h1>
-        <p>{translate('act.lede')}</p>
+        <p>{translate('seek.page.pulse')}</p>
         <p>
-          <Rolling text={translate('act.lead', { commits: full(commits), n: rows.length })} />{' '}
           <Rolling text={translate('act.lead.ai', { n: helped, all: rows.length, module: module.title })} />
         </p>
         <LockChip lock={module.lock && { ...module.lock, later }} />
@@ -136,7 +137,6 @@ function Lead({ module, rows }: { module: Module; rows: readonly Row[] }) {
   )
 }
 
-/* the cards about AI, each with its own guard */
 const SafeDials = guarded({ id: 'ai', icon: 'gauge', title: 'ai.dials', wide: true }, AiDials)
 const SafeWays = guarded({ id: 'ai-ways', icon: 'search', title: 'ai.ways', wide: true }, AiWays)
 const SafeMatrix = guarded({ id: 'ai-tools', icon: 'spark', title: 'act.ai', wide: true }, AiMatrix)
@@ -156,10 +156,11 @@ const PARTS: readonly PagePart[] = [
 /* without the code host, and while no repo is on the page */
 const QUIET = PARTS.slice(0, -1)
 
-/** What the cards under it are about, in plain words. */
-function PartName({ part }: { part: 'when' | 'work' | 'repos' | 'ai' | 'host' }) {
+const PART_ICON = { when: 'clock', work: 'commit', repos: 'folders', ai: 'spark', host: 'play' } as const
+
+function PartName({ part }: { part: keyof typeof PART_ICON }) {
   const { translate } = useWords()
-  return <h2 className="group-name">{translate(`act.part.${part}`)}</h2>
+  return <GroupName icon={PART_ICON[part]}>{translate(`act.part.${part}`)}</GroupName>
 }
 
 function Counted() {
@@ -191,18 +192,20 @@ function Counted() {
       <Joined>
         <ModulePick modules={modules} value={module.key} onPick={onModule} testid="activity-module" />
       </Joined>
-      <FilterBar
-        from="activity"
-        fields={workFields(words, KINDS, { modules: [module], learners: all.map(row => row.learner), tools: tech?.tools ?? [] }, asked)}
-        narrowed={rows.length < all.length}
-        count={translate('repos.of', { a: rows.length, b: all.length })}
-        onSet={(kind, values) => {
-          set({ [kind]: values.join(',') || null })
-        }}
-        onClear={() => {
-          set(ANY_WORK)
-        }}
-      />
+      {all.length > 0 && (
+        <FilterBar
+          from="activity"
+          fields={workFields(words, KINDS, { modules: [module], learners: all.map(row => row.learner), tools: tech?.tools ?? [] }, asked)}
+          narrowed={rows.length < all.length}
+          count={translate('repos.of', { a: rows.length, b: all.length })}
+          onSet={(kind, values) => {
+            set({ [kind]: values.join(',') || null })
+          }}
+          onClear={() => {
+            set(ANY_WORK)
+          }}
+        />
+      )}
       {!activity && (
         <>
           <PageHead icon="pulse" title={translate('nav.pulse')} lede={translate('seek.page.pulse')} />
@@ -250,7 +253,6 @@ function Counted() {
             {site.news && <PartName part="host" />}
             {site.news && <HostNews learners={module.learners} />}
           </Settle>
-          <p className="note">{translate(activity.minutes ? 'act.source' : 'act.source.asked', { n: activity.minutes })}</p>
         </>
       )}
     </main>

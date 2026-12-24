@@ -21,10 +21,10 @@ interface Glass {
   /** how fast its time runs, from 0 at rest to 1 */
   pace: number
 }
-const DENSEST = 2
+const DENSEST = 1.5
 /** A little under one frame at 60 and at 30 frames a second. */
 const [QUICK, SLOW] = [14, 30]
-const REST_MS = 6000
+const REST_MS = 2500
 /** Water does not stop at once, and does not start at once either. */
 const EASE_MS = 600
 /** Where the words of the card stand, from its top: there the edge of the surface keeps to the free side of the card. */

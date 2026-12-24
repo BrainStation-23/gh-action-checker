@@ -59,11 +59,11 @@ class Health:
             return
         self._down = self._down ^ {part}
         if found.up:
-            log.note("a part of the site answers again", "it was looked at", who=part.value, said=found.said)
+            log.note("a part of the site answers again", "it was looked at", part=part.value, said=found.said)
         elif broke:
-            log.fault("a part of the site does not answer", broke, who=part.value)
+            log.fault("a part of the site does not answer", broke, part=part.value)
         else:
-            log.warn("a part of the site does not answer", probe.why, who=part.value, said=found.said)
+            log.warn("a part of the site does not answer", probe.why, part=part.value, said=found.said)
 
 
 def disk(folder: Path, least: int) -> Found:

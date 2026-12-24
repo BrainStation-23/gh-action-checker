@@ -12,7 +12,7 @@ input[type='checkbox'] {
   height: 20px;
   margin: 0;
   border: 1px solid color-mix(in oklab, var(--ink-3) 62%, transparent);
-  border-radius: 7px;
+  border-radius: calc(6px * var(--smooth));
   corner-shape: squircle;
   background: var(--key);
   cursor: pointer;
@@ -31,7 +31,7 @@ input[type='checkbox']::before {
   scale: 0.4;
   transition:
     opacity 120ms,
-    scale 260ms var(--spring);
+    scale 110ms var(--spring);
 }
 input[type='checkbox']::after {
   content: '';
@@ -60,7 +60,7 @@ input[type='checkbox']:is(:checked, :indeterminate)::before {
 }
 input[type='checkbox']:is(:checked, :indeterminate)::after {
   clip-path: inset(0);
-  transition: clip-path 240ms 70ms var(--ease);
+  transition: clip-path 100ms 70ms var(--ease);
 }
 input[type='checkbox']:active {
   scale: 0.86;
@@ -260,7 +260,6 @@ input[type='checkbox']:disabled {
   flex: none;
   width: 34px;
   height: 34px;
-  overflow: hidden;
   border-radius: 50%;
   color: oklch(0.33 0.09 var(--hue));
   font-size: var(--text-1);
@@ -318,11 +317,12 @@ input[type='checkbox']:disabled {
   inset: 0;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
   object-fit: cover;
   opacity: 0;
-  transition: opacity 260ms;
+  transition: opacity 110ms;
 }
-.ava img.on {
+.ava img:is(.on, .soft) {
   opacity: 1;
 }
 .ava.more,
@@ -342,7 +342,11 @@ input[type='checkbox']:disabled {
 .ava-stack > .ava.ava {
   width: var(--side);
   height: var(--side);
-  transition: translate 280ms var(--spring);
+  transition: translate 120ms var(--spring);
+}
+/* so many small ones may stand on a page that the light over each is left out */
+.ava-stack > .ava::after {
+  content: none;
 }
 .ava-stack > .ava + .ava {
   margin-left: calc(-1 * var(--over));
@@ -355,6 +359,25 @@ input[type='checkbox']:disabled {
   );
   -webkit-mask: var(--cut);
   mask: var(--cut);
+}
+/* the same cut as a shape: a mask costs a layer for each */
+@supports (clip-path: shape(from 0 0, close)) {
+  .ava-stack > .ava:not(:last-child) {
+    --bite: calc(var(--side) / 2 + 2px);
+    -webkit-mask: none;
+    mask: none;
+    clip-path: shape(
+      evenodd from 0 0,
+      hline to 100%,
+      vline to 100%,
+      hline to 0,
+      close,
+      move to calc(150% - var(--over) - var(--bite)) 50%,
+      arc by calc(2 * var(--bite)) 0 of var(--bite) small cw,
+      arc by calc(-2 * var(--bite)) 0 of var(--bite) small cw,
+      close
+    );
+  }
 }
 /* the last one says how many more there are */
 .ava-stack > .ava.more.more {
@@ -389,7 +412,7 @@ input[type='checkbox']:disabled {
 
 .menu-box .menu-group {
   min-height: 0;
-  padding: 10px 11px 4px;
+  padding: 12px 12px 4px;
   color: var(--ink-3);
   font-size: var(--text-2);
   font-weight: var(--weight-label);
@@ -440,7 +463,7 @@ input[type='checkbox']:disabled {
   padding: 7px 7px 7px 20px;
   translate: -50% 0;
   font-size: var(--text-3);
-  animation: come 420ms var(--spring);
+  animation: come 180ms var(--spring);
 }
 @keyframes come {
   from {
@@ -475,13 +498,14 @@ input[type='checkbox']:disabled {
     display 130ms allow-discrete;
 }
 .menu-sheet.glass {
-  border-radius: 28px;
+  border-radius: calc(30px * var(--smooth));
+  corner-shape: squircle;
 }
 .menu-sheet.glass::before {
   background: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--panel) 82%, transparent),
-    color-mix(in oklab, var(--panel) 70%, transparent)
+    color-mix(in oklab, var(--panel) 80%, transparent),
+    color-mix(in oklab, var(--panel) 72%, transparent)
   );
 }
 .menu-sheet[open] {
@@ -489,9 +513,9 @@ input[type='checkbox']:disabled {
   scale: 1;
   transition:
     opacity 180ms ease-out,
-    scale 360ms var(--spring),
-    overlay 360ms allow-discrete,
-    display 360ms allow-discrete;
+    scale 150ms var(--spring),
+    overlay 150ms allow-discrete,
+    display 150ms allow-discrete;
 }
 @starting-style {
   .menu-sheet[open] {
@@ -504,7 +528,7 @@ input[type='checkbox']:disabled {
 }
 .menu-in {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -516,15 +540,22 @@ input[type='checkbox']:disabled {
   padding-left: 12px;
   font-weight: var(--weight-title);
 }
-.menu-pages {
+/* what belongs together lies on a sheet of its own */
+:is(.menu-pages, .menu-docs, .setting-group) {
   display: grid;
-  gap: 2px;
+  align-content: start;
+  gap: 1px;
+  padding: 5px;
+  border-radius: calc(17px * var(--smooth));
+  corner-shape: squircle;
+  background: var(--cell);
 }
 :is(.menu-pages, .menu-docs) h2 {
   display: flex;
+  grid-column: 1 / -1;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px 4px;
+  padding: 7px 11px 4px;
   color: var(--ink-3);
   font-size: var(--text-2);
   font-weight: var(--weight-label);
@@ -533,36 +564,17 @@ input[type='checkbox']:disabled {
 .menu-sheet .menu-pages {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.menu-sheet .menu-pages h2 {
-  grid-column: 1 / -1;
-}
 .menu-docs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-inline: 6px;
-}
-.menu-docs h2 {
-  width: 100%;
-  padding-left: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .menu-docs a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 13px;
-  border-radius: 99px;
-  background: color-mix(in oklab, var(--ink) 6%, transparent);
-  color: var(--ink);
+  gap: 9px;
+  min-height: 40px;
+  padding: 4px 11px;
   font-size: var(--text-3);
-  text-decoration: none;
-}
-.menu-docs a:hover {
-  background: color-mix(in oklab, var(--ink) 10%, transparent);
-}
-.menu-docs [aria-current] {
-  background: color-mix(in oklab, var(--accent) 11%, transparent);
+  line-height: var(--lead-title);
 }
 .menu-docs .i {
   color: var(--ink-3);
@@ -574,25 +586,28 @@ input[type='checkbox']:disabled {
   align-content: center;
   gap: 0 13px;
   min-height: 54px;
-  padding: 7px 12px;
-  border-radius: 16px;
+  padding: 7px 9px;
+}
+:is(.menu-pages, .menu-docs) a {
+  border-radius: calc(var(--round-row) * var(--smooth));
+  corner-shape: squircle;
   color: var(--ink);
   text-decoration: none;
   transition:
     background-color 140ms,
     scale 100ms ease-out;
 }
-.menu-pages a:hover {
-  background: color-mix(in oklab, var(--ink) 6%, transparent);
+:is(.menu-pages, .menu-docs) a:hover {
+  background: var(--near);
 }
-.menu-pages a:active {
-  scale: 0.985;
+:is(.menu-pages, .menu-docs) a:active {
+  scale: 0.975;
 }
 .menu-pages .hue {
   grid-row: span 2;
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: calc(var(--round-tile) * var(--smooth));
   corner-shape: squircle;
   font-size: var(--text-4);
 }
@@ -604,19 +619,17 @@ input[type='checkbox']:disabled {
   font-size: var(--text-2);
   line-height: var(--lead-row);
 }
-.menu-pages [aria-current] {
+:is(.menu-pages, .menu-docs) [aria-current] {
   background: color-mix(in oklab, var(--accent) 11%, transparent);
 }
 .menu-does {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 12px 6px 4px;
-  border-top: 1px solid var(--line);
 }
 .menu-does .btn {
   flex: 1 1 auto;
-  background: color-mix(in oklab, var(--ink) 6%, transparent);
+  background: var(--cell);
 }
 
 /* A phone: the sheet stands over the bar that opened it, and all of it is seen at once. */

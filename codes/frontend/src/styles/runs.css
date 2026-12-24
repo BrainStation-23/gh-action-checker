@@ -47,8 +47,8 @@
   background: color-mix(in oklab, var(--tone) 17%, transparent);
   color: var(--tone-ink);
   transition:
-    background-color 260ms ease-out,
-    color 260ms ease-out;
+    background-color 110ms ease-out,
+    color 110ms ease-out;
 }
 .run-mark.large {
   width: 58px;

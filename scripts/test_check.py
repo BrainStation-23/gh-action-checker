@@ -23,9 +23,12 @@ import coverage
 import second_try
 import test_report
 from causes import cause_of
+from stack_commands import fitted
 from submissions import Entry, stacks
 
 Item = dict[str, Any]
+TIMED_OUT = 124
+BEGAN = time.time()
 
 
 @dataclass
@@ -34,7 +37,7 @@ class Unit:
     stack: str
     folder: Path
     install: str
-    test: str
+    test: str  # empty: a stack with nothing to test, such as plain HTML
 
 
 def stop_group(process: subprocess.Popen[Any]) -> None:
@@ -71,15 +74,8 @@ def run_logged(command: str, cwd: Path, env: dict[str, str], timeout: float | No
         timer.cancel()
     if killed:
         print(f"timed out after {timeout:.0f}s")
-        return 124, "".join(tail)
+        return TIMED_OUT, "".join(tail)
     return code, "".join(tail)
-
-
-def reason(lines: list[str]) -> str:
-    """The last error line of the output, else its last line: the line a learner needs to fix it."""
-    kept = [line.strip() for line in lines if line.strip()]
-    errors = [line for line in kept if re.search(r"error|exception|cannot|not found", line, re.IGNORECASE)]
-    return (errors or kept or [""])[-1][:160]
 
 
 def _make(work: Path) -> str:
@@ -91,10 +87,13 @@ def _make(work: Path) -> str:
 
 
 def _has_target(work: Path, target: str) -> bool:
+    """To make, a folder named test/ is a target that is done, so what it says counts too."""
     if not (work / "Makefile").is_file():
         return False
-    done = subprocess.run([*_make(work).split(), "-n", target], cwd=work, capture_output=True, check=False)  # nosec B603 B607
-    return done.returncode == 0
+    done = subprocess.run([*_make(work).split(), "-n", target], cwd=work, capture_output=True, text=True, errors="replace",  # nosec B603 B607
+                          env={**os.environ, "LC_ALL": "C"}, check=False)
+    idle = re.search(rf"^make: (?:Nothing to be done for )?[`']{target}'(?: is up to date)?\.$", done.stdout, re.MULTILINE)
+    return done.returncode == 0 and not idle
 
 
 def units(entry: Entry, work: Path) -> list[Unit]:
@@ -116,16 +115,15 @@ def of_parts(entry: Entry, work: Path) -> list[Unit]:
     found = []
     for part in entry.parts:
         stack = catalogue[part["stack"]]
-        found.append(
-            Unit(part["path"], part["stack"], (work / part["path"]).resolve(), str(stack.get("install") or "true"),
-                 str(stack.get("test") or "true"))
-        )
+        folder = (work / part["path"]).resolve()
+        install, test = (fitted(str(stack.get(key) or ""), folder, work) for key in ("install", "test"))
+        found.append(Unit(part["path"], part["stack"], folder, install or "true", test))
     return found
 
 
 def steps(entry: Entry, work: Path) -> list[tuple[Path, str]]:
     """(folder, command) pairs in run order, for tools that only need the commands (SonarCloud's .NET build)."""
-    return [pair for unit in units(entry, work) for pair in ((unit.folder, unit.install), (unit.folder, unit.test))]
+    return [(unit.folder, command) for unit in units(entry, work) for command in (unit.install, unit.test) if command]
 
 
 def _base(unit: Unit, work: Path) -> Item:
@@ -140,9 +138,6 @@ def _detail(item: Item) -> str:
         parts.append(f"coverage {item['coverage']}%")
     parts.append(f"{item.get('seconds', 0)}s")
     return ", ".join(parts)
-
-
-TIMED_OUT = 124
 
 
 def _timed_out(item: Item, command: str, step: str, start: float, timeout: float | None) -> Item:
@@ -169,6 +164,9 @@ def run_unit(unit: Unit, work: Path, env: dict[str, str], timeout: float | None)
     if not unit.folder.is_relative_to(work) or not unit.folder.is_dir():
         item["detail"] = f"folder {item['path']} not found in the repo"
         return item
+    if not unit.test:
+        item.update(status="na", detail=f"the stack {unit.stack} has no tests of its own")
+        return item
     start = time.time()
     limit = float(env.get("INSTALL_TIMEOUT_MINUTES") or 0) * 60 or timeout
     limit = min(limit, timeout) if limit and timeout else limit
@@ -187,11 +185,16 @@ def run_unit(unit: Unit, work: Path, env: dict[str, str], timeout: float | None)
     return {**tried, "step": "install", "detail": f"{tried['detail']}; the install before it did not finish"}
 
 
+def _counted(output: str, unit: Unit, start: float, code: int) -> test_report.Counts | None:
+    """Gradle does not repeat tests that passed a moment ago, so the report of an earlier command of this check counts."""
+    return test_report.counts_of(output, unit.folder, start) or (test_report.from_junit(unit.folder, BEGAN) if code == 0 else None)
+
+
 def _tested(unit: Unit, item: Item, env: dict[str, str], timeout: float | None, start: float) -> Item:
     code, output = run_logged(unit.test, unit.folder, env, timeout)
     if code == TIMED_OUT:
         return _timed_out(item, unit.test, "test", start, timeout)
-    counts = test_report.counts_of(output, unit.folder, start)
+    counts = _counted(output, unit, start, code)
     percent, _ = coverage.line_coverage(unit.folder)
     item.update(
         status="pass" if code == 0 else "fail",
@@ -205,8 +208,25 @@ def _tested(unit: Unit, item: Item, env: dict[str, str], timeout: float | None, 
         failed=counts.failed if counts else None,
         skipped=counts.skipped if counts else None,
     )
-    item["detail"] = _detail(item) if code == 0 else f"`{unit.test}` exit {code}; {_detail(item)}; why: {cause_of(output).text()}"
-    return item
+    if code == 0:
+        return _with_tests({**item, "detail": _detail(item)})
+    cause = cause_of(output)
+    if cause.ours and not (counts and counts.total):
+        return {**item, "status": "missing", "detail": f"no test was started, {cause.why}; re-run it"}
+    return {**item, "detail": f"`{unit.test}` exit {code}; {_detail(item)}; why: {cause.text()}"}
+
+
+def _with_tests(item: Item) -> Item:
+    """A test command can end well without a test that passed: it found none, or it hides a failure (`|| true`)."""
+    if item["status"] != "pass" or (item.get("passed") and not item.get("failed")):
+        return item
+    if item.get("failed"):
+        why = f"{item['failed']} test(s) failed, though the command ended well"
+    elif item.get("skipped"):
+        why = "every test was skipped"
+    else:
+        why = "no test was counted: neither the output nor a JUnit XML report shows one"
+    return {**item, "status": "fail", "detail": f"{why}; {item.get('detail', '')}"}
 
 
 def _totals(items: list[Item]) -> str:
@@ -246,20 +266,13 @@ def _tested_all(entry: Entry, work: Path, found: list[Unit], env: dict[str, str]
     return _once_more(entry, work, found, items, env, until)
 
 
-def _with_tests(item: Item) -> Item:
-    """A test command that found no test ends well too (dotnet test beside no test project): that is no pass."""
-    if item["status"] != "pass" or item.get("passed"):
-        return item
-    return {**item, "status": "fail", "detail": f"no test was counted; {item.get('detail', '')}"}
-
-
 def _each_alone(entry: Entry, work: Path, items: list[Item], env: dict[str, str], until: float) -> list[Item]:
     """The parts on their own, after a Makefile that failed, when more of the work shows that way."""
-    alone = [unit for unit in of_parts(entry, work) if unit.folder != work and unit.folder.is_dir()]
-    if items[0]["status"] == "pass" or len(alone) < 2 or until - time.monotonic() < second_try.LEAST:
+    alone = of_parts(entry, work)
+    if items[0]["status"] == "pass" or len({unit.folder for unit in alone}) < 2 or until - time.monotonic() < second_try.LEAST:
         return items
     print("`make test` failed: each part on its own")
-    parts = [_with_tests(item) for item in _tested_all(entry, work, alone, env, until)]
+    parts = _tested_all(entry, work, alone, env, until)
     if not any(item["status"] == "pass" for item in parts) or any(item["status"] == "missing" for item in parts):
         return items
     return parts
@@ -277,15 +290,15 @@ def check_test(entry: Entry, work: Path) -> tuple[str, str, list[Item]]:
         return "fail", f"none of the folders {names} is on the checked branch; see ref: and folder: in submissions.yml", items
     if not items:
         return "fail", "nothing to test (no stack, parts or test command)", items
-    if all(item["status"] == "missing" for item in items):
-        return "missing", "; ".join(str(item.get("detail")) for item in items), items
-    good = sum(1 for item in items if item["status"] == "pass")
-    stopped = sum(1 for item in items if item["status"] == "missing")
+    ended = [str(item["status"]) for item in items if item["status"] != "na"]
+    if not ended or set(ended) == {"missing"}:
+        return "missing" if ended else "na", "; ".join(str(item.get("detail")) for item in items), items
+    good, stopped = ended.count("pass"), ended.count("missing")
     percent, files = coverage.line_coverage(work)
     shown = "no coverage report" if percent is None else f"coverage {percent}%"
-    passed_text = f"{good}/{len(items)} part(s) passed" + (f" ({stopped} did not finish, re-run)" if stopped else "")
+    passed_text = f"{good}/{len(ended)} part(s) passed" + (f" ({stopped} did not finish, re-run)" if stopped else "")
     summary = ", ".join(text for text in (passed_text, _totals(items), shown) if text)
-    status = "pass" if good == len(items) else ("partial" if good else "fail")
+    status = "pass" if good == len(ended) else ("partial" if good else "fail")
     minimum = entry.settings.number("MIN_COVERAGE")
     if status == "pass" and minimum and (percent is None or percent < minimum):
         return "fail", f"{summary} (needs {minimum:g}% coverage)", items

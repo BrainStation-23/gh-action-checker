@@ -26,7 +26,9 @@ function Tags({ tags, href }: { tags: readonly Tag[]; href: TabProps['href'] }) 
           <li key={tag.name}>
             <Icon name="tag" />
             <div>
-              <Link href={href({ tab: 'code', ref: tag.name })}><span data-tells="branch">{tag.name}</span></Link>
+              <Link href={href({ tab: 'code', ref: tag.name })}>
+                <span data-tells="branch">{tag.name}</span>
+              </Link>
               <small>
                 <Ago time={tag.at} />
               </small>

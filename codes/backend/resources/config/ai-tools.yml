@@ -6,6 +6,7 @@
 #   log:    the names a tool gives its own steps, matched against the steps a log lists
 #   named:  matched against documents and logs; a hint, and a line that names more than two tools is only a list of them.
 #           git looks for the tool's key first, or for `word` when its name is written another way
+#   credit: a line of a document that names the tool as the one who wrote it
 #   ignore: matched against .gitignore; only a hint, and dropped when a file lists more than `hintLimit` tools,
 #           because installers write every tool's folder there
 hintLimit: 3
@@ -25,7 +26,8 @@ tools:
   gemini:   { name: Gemini CLI, icon: tool-gemini, kind: assistant, signed: '\bgemini\b', files: '(^|/)(GEMINI\.md$|\.gemini/)', setup: [gemini, gemini-cli], log: '^(write_file|run_shell_command)$', named: '\bgemini\b', ignore: '\.gemini\b' }
   windsurf: { name: Windsurf, icon: tool-windsurf, kind: assistant, signed: '\bwindsurf\b', files: '(^|/)(\.windsurf/|\.windsurfrules$)', setup: [windsurf], named: '\bwindsurf\b', ignore: '\.windsurf\b' }
   kiro:     { name: Kiro, icon: chip, kind: assistant, signed: '\bkiro\b', files: '(^|/)\.kiro/', setup: [kiro], named: '\bkiro\b', ignore: '\.kiro\b' }
+  antigravity: { name: Google Antigravity, icon: spark, kind: assistant, signed: '\bantigravity\b', files: '(^|/)(\.antigravity/|reviews/agy/)', setup: [antigravity], named: '\bantigravity\b', ignore: '\.antigravity\b' }
   aider:    { name: Aider, icon: code, kind: assistant, signed: '\baider\b', files: '(^|/)\.aider', named: '\baider\b', ignore: '\.aider' }
   agents:   { name: AGENTS.md, icon: md, kind: method, files: '(^|/)(AGENTS\.md$|\.agents/)' }
   aidlc:    { name: AI-DLC, icon: it-aidlc, kind: method, files: '(^|/)(\.aidlc/|aidlc-docs/|aidlc/spaces/)' }
-  bmad:     { name: BMAD, icon: it-bmad, kind: method, files: '(^|/)_bmad(-output)?/' }
+  bmad:     { name: BMAD, icon: it-bmad, kind: method, files: '(^|/)_bmad(-output)?/', credit: '^\W*bmad agent\b[^:]*:\W*\w' }

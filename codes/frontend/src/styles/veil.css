@@ -1,5 +1,5 @@
-/* What tells who a person is, while its kind is hidden (lib/veil.ts). A picture is blurred inside its circle, so the circle and a ring around it stay whole; a
-   name is blurred as it stands. How the blur comes and goes is in lib/focus.ts. */
+/* What tells who a person is, while its kind is hidden (lib/veil.ts). A picture gives way to the soft one under it (components/ui/avatar.tsx), which costs
+   nothing when the page scrolls; a name is blurred as it stands. How the blur comes and goes is in lib/focus.ts. */
 [data-veil~='person'] :is([data-tells~='person'], [data-veiled~='person']),
 [data-veil~='branch'] :is([data-tells~='branch'], [data-veiled~='branch']),
 [data-veil~='commit'] :is([data-tells~='commit'], [data-veiled~='commit']),
@@ -7,21 +7,16 @@
   filter: blur(0.46em);
   user-select: none;
 }
-[data-veil~='person'] .ava::before {
-  filter: blur(0.4em);
+[data-veil~='person'] .ava[data-short]::before {
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 0.85em currentColor;
 }
-[data-veil~='person'] .ava img {
-  scale: 1.4;
-  filter: blur(5px);
+[data-veil~='person'] .ava img.on {
+  opacity: 0;
 }
-[data-veil~='person'] .ava.sm img {
-  filter: blur(4px);
-}
-[data-veil~='person'] .ava.lg img {
-  filter: blur(7px);
-}
-[data-veil~='person'] .ava.xl img {
-  filter: blur(10px);
+/* a bar as long as a hidden number would tell it */
+[data-veil~='commit'] .report-table td[data-shares='commit'].n {
+  background: none;
 }
 /* the ground of a label would be a grey cloud behind the name */
 [data-veil] .stands small[data-veiled] {
@@ -44,12 +39,16 @@
   text-shadow: 0 0 0.92em currentColor;
 }
 /* the wave of lib/focus.ts: each waits until it is there */
-[data-pulled]:is([data-tells], [data-veiled]),
-.ava[data-pulled][data-short]::before,
-.ava[data-pulled][data-short] img {
+[data-pulled]:is([data-tells], [data-veiled]) {
+  transition: filter 180ms var(--ease) var(--wait);
+}
+.ava[data-pulled][data-short]::before {
   transition:
-    filter 420ms var(--ease) var(--wait),
-    scale 420ms var(--ease) var(--wait);
+    -webkit-text-fill-color 180ms var(--ease) var(--wait),
+    text-shadow 180ms var(--ease) var(--wait);
+}
+.ava[data-pulled][data-short] img {
+  transition: opacity 180ms var(--ease) var(--wait);
 }
 /* Safari does not blur a part of a drawing: there the text goes */
 @supports (font: -apple-system-body) {
@@ -70,7 +69,8 @@
 .menu-box.settings-menu {
   --gap: 14px;
   --align: end;
-  width: 372px;
+  gap: 8px;
+  width: 384px;
   max-width: calc(100vw - 24px);
   padding: 8px;
 }
@@ -79,9 +79,14 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 18px 16px;
-  border-radius: calc(var(--round-box) - 6px);
-  background: linear-gradient(120deg, color-mix(in oklab, var(--blue) 13%, transparent), color-mix(in oklab, var(--accent) 11%, transparent));
+  padding: 16px;
+  border-radius: calc(17px * var(--smooth));
+  corner-shape: squircle;
+  background: linear-gradient(
+    120deg,
+    color-mix(in oklab, var(--blue) 13%, transparent),
+    color-mix(in oklab, var(--accent) 11%, transparent)
+  );
 }
 .seen-as p {
   display: grid;
@@ -103,39 +108,54 @@
 .seen-as code {
   font-size: inherit;
 }
-/* one press each: what is hidden is filled, what is shown is only outlined */
+/* one press each: the sign of what is hidden is lit, like the switches of a control centre */
 .hidden-kinds {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  padding: 0 8px 12px;
+  padding: 0 5px 5px;
 }
 .hidden-kinds button {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  corner-shape: squircle;
+  gap: 9px;
+  min-height: 48px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: var(--near);
   color: var(--ink-2);
   font-size: var(--text-2);
+  font-weight: var(--weight-label);
+  line-height: var(--lead-title);
   text-align: start;
   transition:
-    background-color 160ms var(--ease),
     color 160ms var(--ease),
-    scale 160ms var(--ease);
+    scale 100ms ease-out;
+}
+.hidden-kinds .i:first-child {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 9px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease);
+}
+.hidden-kinds .i:last-child {
+  color: var(--ink-3);
 }
 .hidden-kinds button:active {
   scale: 0.97;
 }
 .hidden-kinds button[aria-pressed='true'] {
-  border-color: transparent;
-  background: color-mix(in oklab, var(--accent) 12%, transparent);
   color: var(--ink);
-  font-weight: var(--weight-label);
+}
+.hidden-kinds button[aria-pressed='true'] .i:first-child {
+  background: color-mix(in oklab, var(--accent) 17%, transparent);
+  color: var(--accent);
 }
 @media (hover: hover) {
   .hidden-kinds button:hover {
@@ -147,16 +167,16 @@
   grid-template-columns: 38px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
-  min-height: 62px;
-  padding: 10px 8px;
+  min-height: 58px;
+  padding: 9px 7px;
 }
 .setting + .setting {
-  border-top: 1px solid var(--line);
+  background: linear-gradient(var(--line), var(--line)) 57px 0 / 100% 1px no-repeat;
 }
 .setting .hue {
   width: 38px;
   height: 38px;
-  border-radius: 12px;
+  border-radius: calc(var(--round-tile) * var(--smooth));
   corner-shape: squircle;
   font-size: var(--text-4);
 }

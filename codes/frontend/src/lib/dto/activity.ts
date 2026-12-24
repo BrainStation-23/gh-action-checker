@@ -115,6 +115,8 @@ export type Day = [day: string, commits: number, added: number, removed: number,
 /** What a repo's git history says (codes/backend/app/modules/activity). */
 export interface RepoActivity {
   state: 'ready'
+  /** the fields the server could not make, each with the number of its line in the log */
+  broken?: Record<string, string>
   /** when it was read; a branch counted on request has none */
   at?: string
   /** the folder the project lives in; empty: the whole repo */

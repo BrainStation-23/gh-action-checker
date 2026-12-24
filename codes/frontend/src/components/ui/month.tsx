@@ -20,14 +20,10 @@ interface MonthProps {
   onFar?: (day: string) => void
 }
 export function MonthGrid({ month, first, last, counts = NONE, onDay, onFar }: MonthProps) {
-  const { digits, date, translate, full, lang } = useWords()
+  const { digits, date, translate, full, month: inWords } = useWords()
   const most = Math.max(1, ...counts.values())
   const now = today()
-  const title = new Date(`${month}-01T00:00:00Z`).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', {
-    timeZone: 'UTC',
-    month: 'long',
-    year: 'numeric',
-  })
+  const title = inWords(month)
   const move = (event: KeyboardEvent<HTMLButtonElement>, day: string) => {
     const step = STEPS[event.key]
     if (!step) return

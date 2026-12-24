@@ -3,15 +3,16 @@
 // its card, another page or a server that answers again asks anew.
 import { announcer } from '@/lib/store'
 import { use, useSyncExternalStore } from 'react'
-import { noteBuild } from '@/lib/build'
-import { LANGS } from '@/lib/enums'
+import { FALLBACK, pageLang } from '@/lib/lang'
 import { suspect } from '@/lib/outage'
 import type { Answers, ApiList, Digest, Doc, Grown, Lang, RepoAnswers, ReportPage, Site } from '@/lib/dto'
 import type { DigestName, ReportName } from '@/lib/enums.generated'
+import { tellQuestion } from '@/lib/faults'
 import { keepFew } from '@/lib/few'
 import { became, held } from '@/lib/held'
+import { insist, setRules, tell } from '@/lib/http'
 import { learn } from '@/lib/secrets'
-import { kindOf, onNextPage, Trouble } from '@/lib/trouble'
+import { kindOf, NO_QUESTION, onNextPage, Trouble } from '@/lib/trouble'
 import { startHiding } from '@/lib/veil'
 
 export type { Lang }
@@ -21,100 +22,40 @@ type Get<Data = unknown> = (url: string) => Promise<Data>
 interface Kept {
   asked: Promise<unknown>
   get: Get
+  /** the refresh it came with, or the last one before it */
+  turn: number
 }
 const kept = new Map<string, Kept>()
 const changes = announcer()
 let round = 0
+let turns = 0
 let version = ''
-
-const SERVER_FAULT = 500
-const NOT_READY: readonly number[] = [408, 425, 429, 502, 503, 504]
-const FIRST_WAIT_MS = 400
-/* What the server's settings say; these hold until its first answer. */
-let asking: Site['asking'] = { auto: false, checkSeconds: 30, choices: [], seconds: 30, retries: 2 }
-
-declare global {
-  interface Window {
-    /** The answers public/theme.js asked for while the code was still on its way; null where none came. */
-    early?: Map<string, Promise<Response | null>>
-  }
-}
-function earlyOf(url: string): Promise<Response | null> | undefined {
-  const found = window.early?.get(url)
-  window.early?.delete(url)
-  return found
-}
-
-type Again = () => Promise<void>
-const noAnswer = (again: Again) => new Trouble(navigator.onLine ? 'silent' : 'offline', again)
-const troubleOf = (status: number): Trouble['kind'] => {
-  if (NOT_READY.includes(status)) return 'silent'
-  return status >= SERVER_FAULT ? 'server' : 'absent'
-}
-/** The number the server's log has for its own fault. */
-async function numberOf(answer: Response): Promise<string> {
-  const said: unknown = await answer.json().catch(() => null)
-  const number = typeof said === 'object' && said !== null && 'fault' in said ? said.fault : answer.headers.get('X-Request-ID')
-  return typeof number === 'string' ? number : ''
-}
-/** The answer's data. One cut short, or that is no data at all, is a trouble of its own. */
-async function dataOf(answer: Response, again: Again): Promise<object> {
-  const data: unknown = await answer.json().catch((error: unknown) => {
-    if (error instanceof SyntaxError) return null
-    throw noAnswer(again)
-  })
-  if (typeof data === 'object' && data !== null) return data
-  throw new Trouble('garbled', again)
-}
 
 /** The mark the server gave an answer (its ETag): the same mark is the same answer. */
 const marks = new WeakMap<object, string>()
 const markOf = (data: unknown) => (typeof data === 'object' && data !== null ? marks.get(data) : undefined)
 
+type Again = () => Promise<void>
 /** Reads an address once. What goes wrong is a `Trouble`; `again` is what its card does when it is told to. */
 export async function once<Data>(url: string, again: Again = () => refresh([url])): Promise<Data> {
-  const early = await earlyOf(url)
-  const answer =
-    early ??
-    (await fetch(url, { signal: AbortSignal.timeout(asking.seconds * 1000) }).catch(() => {
-      throw noAnswer(again)
-    }))
-  if (!answer.ok) {
-    const kind = troubleOf(answer.status)
-    throw new Trouble(kind, again, kind === 'server' ? await numberOf(answer) : '')
-  }
-  noteBuild(answer.headers.get('X-Pages'))
-  const data = await dataOf(answer, again)
+  const { data, mark } = await tell(url, again)
   learn(data)
   if (url.startsWith('/api/site?')) startHiding((data as Site).hidden)
-  const mark = answer.headers.get('ETag')
   if (mark) marks.set(data, mark)
   return data as Data
 }
-
-/** Tries again when no whole answer came; each wait is twice as long. */
-async function read<Data>(url: string, tried = 0): Promise<Data> {
-  try {
-    return await once<Data>(url)
-  } catch (error) {
-    const mayPass = ['silent', 'garbled'].includes(kindOf(error))
-    if (!mayPass || tried >= asking.retries) throw error
-    await new Promise(done => {
-      window.setTimeout(done, FIRST_WAIT_MS * 2 ** tried)
-    })
-    return read(url, tried + 1)
-  }
-}
+const read = <Data>(url: string): Promise<Data> => insist(() => once<Data>(url))
 
 const isUnanswered = (error: unknown) => ['silent', 'offline'].includes(kindOf(error))
 /** A read that got no answer, or a server's own fault, may be the whole server. */
 export const wonder = (error: unknown) => {
   if (['silent', 'server'].includes(kindOf(error))) void suspect()
 }
-function hold<Data>(url: string, asked: Promise<Data>, get: Get<Data>): Promise<Data> {
-  kept.set(url, { asked, get })
+function hold<Data>(url: string, asked: Promise<Data>, get: Get<Data>, turn = turns): Promise<Data> {
+  kept.set(url, { asked, get, turn })
   asked.catch((error: unknown) => {
     wonder(error)
+    tellQuestion(error)
     onNextPage(() => {
       if (kept.get(url)?.asked === asked) kept.delete(url)
     })
@@ -163,10 +104,22 @@ export const askGrown = (learner: string, branch = ''): Promise<Grown | null> =>
     return grown ?? (branch ? askGrown(learner) : null)
   })
 
+/** A field the server could not make is a trouble of the card that reads it, and of no other. */
+function withLacking(work: RepoAnswers['work'], url: string): RepoAnswers['work'] {
+  const again = () => refresh([url])
+  for (const [field, number] of Object.entries(work.broken ?? {}))
+    Object.defineProperty(work, field, {
+      get: () => {
+        throw new Trouble('server', again, { ...NO_QUESTION, asked: `/api/repos/{id}/work/${field}`, number })
+      },
+    })
+  return work
+}
 /** One branch of a repo counted by itself; without a name, the whole repo with all its details. Null when there is no such branch. */
 export const askWork = (learner: string, branch: string): Promise<RepoAnswers['work'] | null> =>
-  keepRecent<RepoAnswers['work'] | null>(`/api/repos/${encodeURIComponent(learner)}/work${branch && `?ref=${encodeURIComponent(branch)}`}`, url =>
-    read<RepoAnswers['work']>(url).catch(absent),
+  keepRecent<RepoAnswers['work'] | null>(
+    `/api/repos/${encodeURIComponent(learner)}/work${branch && `?ref=${encodeURIComponent(branch)}`}`,
+    url => read<RepoAnswers['work']>(url).then(work => withLacking(work, url), absent),
   )
 
 /** A drawn report of a group or a person; the current group without one. Null when there is no such one. */
@@ -188,17 +141,21 @@ const isSame = (one: Promise<unknown> | undefined, other: Promise<unknown>): boo
   const mark = markOf(became(one).value)
   return mark !== undefined && mark === markOf(became(other).value)
 }
-/** Loads the new answers first and shows them together, so nothing on the page blinks. What was good before stays. */
+/** Loads the new answers first and shows them together, so nothing on the page blinks. What was good before stays, and so
+    does what a later refresh brought sooner. */
 export async function refresh(urls: readonly string[] = [...kept.keys()]): Promise<void> {
+  turns += 1
+  const turn = turns
   const fresh = urls.map(url => {
     const before = kept.get(url)
     const get = before?.get ?? read
-    return { url, get, asked: held(get(url)), isGone: () => before !== undefined && !kept.has(url) }
+    const isLate = () => (kept.get(url)?.turn ?? (before ? Infinity : 0)) > turn
+    return { url, get, asked: held(get(url)), isLate }
   })
   await Promise.allSettled(fresh.map(({ asked }) => asked))
-  const changed = fresh.filter(({ url, asked, isGone }) => !isGone() && !isSame(kept.get(url)?.asked, asked))
+  const changed = fresh.filter(({ url, asked, isLate }) => !isLate() && !isSame(kept.get(url)?.asked, asked))
   for (const { url, get, asked } of changed)
-    if (became(asked).status === 'fulfilled' || became(kept.get(url)?.asked).status !== 'fulfilled') void hold(url, asked, get)
+    if (became(asked).status === 'fulfilled' || became(kept.get(url)?.asked).status !== 'fulfilled') void hold(url, asked, get, turn)
   if (!changed.some(({ asked }) => became(asked).status === 'fulfilled')) return
   round += 1
   changes.tell()
@@ -209,10 +166,10 @@ export const useRound = (): number => useSyncExternalStore(changes.watch, () => 
 /** Reads the pages again when the files on the server are newer, and gives what the site says of itself. */
 export async function checkNow(): Promise<Site> {
   /* the first look is at the answer the page was drawn from */
-  const site = version ? read<Site>('/api/site?lang=en') : ask('site', LANGS.or(document.documentElement.lang, 'en'))
+  const site = version ? read<Site>(`/api/site?lang=${FALLBACK}`) : ask('site', pageLang())
   const found = await site
   const now = found.version
-  asking = found.asking
+  setRules(found.asking)
   if (version && now !== version) await refresh()
   /* the server answers again: what it did not answer before is asked anew */
   const unanswered = [...kept].filter(([, { asked }]) => isUnanswered(became(asked).reason)).map(([url]) => url)

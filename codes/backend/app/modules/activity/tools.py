@@ -34,6 +34,7 @@ class Tool:
     setup: tuple[str, ...]
     log: re.Pattern[str] | None
     named: re.Pattern[str] | None
+    credit: re.Pattern[str] | None
     word: str
     """What git searches for before `named` is matched."""
 
@@ -75,6 +76,7 @@ class ToolRules:
                 tuple(one.get("setup", ())),
                 matcher(one.get("log")),
                 matcher(one.get("named")),
+                matcher(one.get("credit")),
                 one.get("word", key),
             )
             for key, one in data["tools"].items()
@@ -168,6 +170,10 @@ def _in_log(tool: Tool, moves: Sequence[Move]) -> Proof | None:
     return _spots(ProofKind.LOG, [(move.path, move.line) for move in moves if tool.log and tool.log.search(move.name)])
 
 
+def _credited(tool: Tool, lines: Sequence[Line]) -> Proof | None:
+    return _spots(ProofKind.CREDIT, [(path, line_number) for path, line_number, line in lines if tool.credit and tool.credit.search(line)])
+
+
 def _set_up(tool: Tool, setups: Mapping[str, str]) -> Proof | None:
     files = tuple(dict.fromkeys(setups[name] for name in tool.setup if name in setups))
     return Proof(ProofKind.SETUP, 1, files) if files else None
@@ -203,7 +209,8 @@ def detect(evidence: Evidence, rules: ToolRules) -> tuple[Json, frozenset[str]]:
     for tool in rules.tools:
         named = _spots(ProofKind.NAMED, written.get(tool.key, []))
         hint = _spots(ProofKind.HINT, [hints[tool.key][:2]]) if tool.key in hints else None
-        every = (_signed(tool, signatures), _in_log(tool, evidence.moves), _set_up(tool, evidence.setups), _files(tool, evidence.paths), named, hint)
+        shown = (_signed(tool, signatures), _in_log(tool, evidence.moves), _set_up(tool, evidence.setups), _files(tool, evidence.paths))
+        every = (*shown, _credited(tool, evidence.written), named, hint)
         proofs = [proof for proof in every if proof]
         if proofs:
             tools.append({"key": tool.key, "proofs": [proof.json() for proof in proofs]})

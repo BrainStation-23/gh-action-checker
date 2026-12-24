@@ -130,7 +130,7 @@ function Everything() {
   usePageParts('runs', list.length ? PARTS : NO_PARTS)
   return (
     <main className="wrap runs" id="page">
-      <PageHead icon="play" title={translate('run.title')} lede={translate('run.lead', { n: items.length })}>
+      <PageHead icon="play" title={translate('run.title')} lede={translate('run.lead')}>
         <LiveMark moving={live.moving} seconds={live.data?.again ?? 0} onAgain={live.again} />
       </PageHead>
       {!news && (

@@ -1,8 +1,7 @@
 # Submission format
 
-How a learner hands in a project, and exactly what goes into the module's `submissions.yml`. Learners fill in
-`SUBMISSION.md` in their own repo (it comes with `starter/`); the trainer copies its YAML block into
-`modules/<module>/submissions.yml`.
+How to hand in a project: fill in `SUBMISSION.md` in your own repo (it comes with `starter/`) and send the repo link to the
+trainer. Sections 1 to 7 are for everyone, 8 and 10 for work in more than one repo, branch or module, and 9 for the trainer.
 
 ```mermaid
 flowchart LR
@@ -10,21 +9,6 @@ flowchart LR
   B --> C["Trainer copies the YAML block<br/>into submissions.yml"]
   C --> D["Saving starts a check;<br/>mistakes show on the scoreboard"]
 ```
-
-## Contents
-
-1. [The entry, field by field](#1-the-entry-field-by-field)
-2. [Permitted stack names](#2-permitted-stack-names)
-3. [Which projects need what](#3-which-projects-need-what)
-4. [Examples by project and stack](#4-examples-by-project-and-stack)
-5. [Tracks other than code](#5-tracks-other-than-code)
-6. [Own commands](#6-own-commands)
-7. [Mistakes the checker reports](#7-mistakes-the-checker-reports)
-8. [Several repos or branches, one project](#8-several-repos-or-branches-one-project)
-9. [Check only some sections again (recheck)](#9-check-only-some-sections-again-recheck)
-10. [Two modules in one repo (`ref`, `folder`)](#10-two-modules-in-one-repo-ref-folder)
-
----
 
 ## 1. The entry, field by field
 
@@ -42,28 +26,31 @@ flowchart LR
 
 | Field | Required | Allowed values | Notes |
 |---|---|---|---|
-| `name` | yes | any text, Bangla allowed | Shown on the scoreboard; unique within the module |
+| `name` | yes | any text, Bangla allowed | Shown on the scoreboard; unique within the module. In a team module, the name of the team |
 | `repo` | yes | `owner/name` or `https://github.com/owner/name` | Must be **public** |
-| `project` | yes | a key from the module's `module.yml` | HR and CRM: `project-1`, `project-2`, `project-3` |
-| `track` | no | `code`, `design`, `service-desk` | Default `code` |
+| `project` | yes | a key from the module's `module.yml` | `project-1`, `project-2` or `project-3` in the modules here |
+| `track` | no | `code`, `design`, `service-desk` | Default `code` ([other tracks](#5-tracks-other-than-code)) |
 | `stack` | code track, one app | one name from [the list](#2-permitted-stack-names), or a list `[node, react]` | The app is at the repo root |
 | `parts` | code track, several apps | list of `{ path, stack }` | `path` is the folder from the repo root, or from `folder` |
-| `ref` | no | branch or tag | Default: the repo's default branch. A second module in the same repo names its branch here |
-| `folder` | no | a folder of the repo | Only this folder is checked, as if it were the whole repo: for a repo that holds two modules ([section 10](#10-two-modules-in-one-repo-ref-folder)) |
-| `docs` | no | `aidlc-docs`, `docs`, or a folder in one | Trainer only, with `folder`: the documents at the top of the repo that are this project's, whatever their age |
+| `ref` | no | branch or tag | Default: the repo's default branch |
+| `folder` | no | a folder of the repo | Only this folder is checked, for a repo that holds two modules ([section 10](#10-two-modules-in-one-repo-ref-folder)) |
 | `sources` | no | list of `{ folder, repo, ref }` | Other repos or branches of the same project ([section 8](#8-several-repos-or-branches-one-project)) |
-| `recheck` | no | `true`, a list `[lint, test]`, or `{ lint: true, test: false }` | Trainer only: the next run checks just these ([section 9](#9-check-only-some-sections-again-recheck)) |
 | `install`, `test` | no | shell commands | Replace the automatic commands ([own commands](#6-own-commands)) |
-| `env` | no | settings from `config/settings.conf` | Trainer only: an exception for one learner |
-| `lock` | no | a day or a time, e.g. `2026-12-20` | Trainer only: later commits never count or change the result. Wins over the module's own `lock` |
-| `skip` | no | `true` | Trainer only: leaves the entry out |
 
 Rules:
 - Use **two spaces** for indentation, never tabs. Each entry starts with `  - name:`.
 - Use `stack` **or** `parts`, not both. With `parts`, each folder must exist in the repo.
-- Stack names are case-insensitive; spaces become dashes (`React Native` = `react-native`).
+- Capitals in a stack name make no difference, and a space counts as a dash (`React Native` = `react-native`).
 
----
+Only the trainer sets these:
+
+| Field | Allowed values | Notes |
+|---|---|---|
+| `lock` | a day or a time, e.g. `2026-12-20` | Later commits never count. Wins over the module's own `lock` |
+| `env` | settings from `config/settings.conf` | An exception for one learner |
+| `docs` | `aidlc-docs`, `aidlc`, `docs`, `_bmad-output`, or a folder in one | With `folder`: the documents at the top of the repo that are this project's, whatever their age |
+| `recheck` | `true`, a list `[lint, test]`, or `{ lint: true, test: false }` | The next run checks just these ([section 9](#9-check-only-some-sections-again-recheck)) |
+| `skip` | `true` | Leaves the entry out |
 
 ## 2. Permitted stack names
 
@@ -93,10 +80,7 @@ Write the **name** or any of its **other accepted spellings**. Anything else is 
 "Needs OpenAPI": the repo must commit an OpenAPI document (a file named like `openapi`, `swagger` or
 `api-docs`, for example `docs/api/openapi.yaml`). The list comes from `API_DOCS_STACKS` in `config/settings.conf`.
 
-What runs for each stack (install and test commands, coverage report) is in `config/stacks.yml`. A stack that
-is not listed can be added there by the trainer.
-
----
+What runs for each stack is in `config/stacks.yml`. The trainer can add a stack there.
 
 ## 3. Which projects need what
 
@@ -105,19 +89,16 @@ is not listed can be added there by the trainer.
 | HR | `project-1` Leave Management | Back end with REST API and database; a simple web page is optional | `stack: node` or `parts: api + web` |
 | HR | `project-2` Recruitment | Back end with REST API and database; public job pages and an HR screen | `parts: api + web` |
 | HR | `project-3` Fleet Management | Back end with REST API, versioned mobile API, rules and letters; **no app** | `stack: go` (or any back end) |
-| CRM | `project-1` Leads and Pipeline | Back end with REST API and database, with pages for the leads and their steps | `parts: api + web` |
-| CRM | `project-2` Sales Follow-ups | Back end with REST API and database, with pages for the calls to make | `parts: api + web` |
-| CRM | `project-3` Quotations | Back end with REST API and database, with pages for the deals and quotations | `parts: api + web` |
+| CRM | `project-1` Leads and Pipeline, `project-2` Sales Follow-ups, `project-3` Quotations | Back end with REST API and database, with simple pages | `parts: api + web` |
+| HR and CRM teams | all three | Back end with API and database, screens for each role, and a start with `docker compose up` | `parts: api + web` |
 
 Every code project also needs (checked automatically): BMAD installed, the documents filled in, `README.md`, tests, and
-an OpenAPI document for the back end. A document counts in `aidlc-docs/`, `docs/` or `_bmad-output/`, at the starter's path
-or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/rules.yml`).
-
----
+an OpenAPI document for the back end. A document counts in `aidlc-docs/`, `aidlc/`, `docs/` or `_bmad-output/`, at the
+starter's path or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/rules.yml`).
 
 ## 4. Examples by project and stack
 
-**Project 1, one Node.js app at the root**
+**One app at the root**
 ```yaml
   - name: Learner One
     repo: learner-one/hr-leave
@@ -125,7 +106,7 @@ or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/r
     stack: node
 ```
 
-**Project 1, Laravel API with a Vue page in folders**
+**An API and a web app in folders**
 ```yaml
   - name: Learner Two
     repo: learner-two/hr-leave
@@ -135,20 +116,10 @@ or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/r
       - { path: web, stack: vue }
 ```
 
-**Project 2, ASP.NET Core API with an Angular front end**
-```yaml
-  - name: Learner Three
-    repo: https://github.com/learner-three/hr-recruitment
-    project: project-2
-    parts:
-      - { path: backend, stack: dotnet }
-      - { path: frontend, stack: angular }
-```
-
-**Project 2, Django API with a Next.js front end, on a branch**
+**The same, on a branch, with the repo as a link**
 ```yaml
   - name: Learner Four
-    repo: learner-four/recruitment
+    repo: https://github.com/learner-four/recruitment
     project: project-2
     ref: submission
     parts:
@@ -156,15 +127,7 @@ or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/r
       - { path: client, stack: nextjs }
 ```
 
-**Project 3, Go API only**
-```yaml
-  - name: Learner Five
-    repo: learner-five/hr-fleet
-    project: project-3
-    stack: golang
-```
-
-**Project 3, Spring Boot API with Playwright API tests in a folder**
+**An API at the root with Playwright tests in a folder**
 ```yaml
   - name: Learner Six
     repo: learner-six/fleet-platform
@@ -173,8 +136,6 @@ or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/r
       - { path: ., stack: spring-boot }
       - { path: e2e, stack: playwright }
 ```
-
----
 
 ## 5. Tracks other than code
 
@@ -195,8 +156,6 @@ or under a usual name such as `docs/02-prd.md` (`aidlc.other_names` in `config/r
     project: project-2
     track: service-desk
 ```
-
----
 
 ## 6. Own commands
 
@@ -219,36 +178,33 @@ A `Makefile` in the repo is the cleanest option. Use `install:`/`test:` only whe
     test: cd api && npm run test:coverage
 ```
 
----
-
 ## 7. Mistakes the checker reports
 
 Shown in the *Entries with mistakes* section of the module scoreboard. The other learners still run.
 
-| Message | Cause | Fix |
-|---|---|---|
-| `name is missing` | No `name:` | Add a name |
-| `repo must be owner/name or a github.com link` | Typo, or a link to another site | Use `owner/name` |
-| `project 'x' is not one of project-1, project-2, project-3` | Wrong key | Use a key from `module.yml` |
-| `track 'x' is unknown` | Misspelt track | `code`, `design` or `service-desk` |
-| `unknown stack 'x'` | Name not in [the list](#2-permitted-stack-names) | Use a permitted name, or ask the trainer to add it |
-| `a code track needs stack:, parts: or test:` | Code track with nothing to run | Add `stack:` or `parts:` |
-| `env X is not a setting` | Misspelt setting name | Use a name from `config/settings.conf` |
-| All jobs red at checkout | Repo private, renamed or deleted | Make it public, or fix `repo:` |
-| `sources: folder 'x' must be a folder inside the repo` | Empty folder, `.`, a leading `/` or `..` | Use a plain folder name such as `web` |
-| `sources: folder 'x' is used twice` | Two sources in one folder | Give each its own folder |
-| `docs 'x' must be aidlc-docs or ...` | A folder the checker does not read documents from | Use a folder from the message, or one inside it |
-| `recheck: 'x' is not one of ...` | Misspelt check, or one the track does not run | Use a name from the message |
-| Step *Other repos and branches* red | A `sources:` repo is private or the branch does not exist | Make it public, or fix `repo:`/`ref:` |
-
----
+| Message | Do |
+|---|---|
+| `name is missing` | Add `name:` |
+| `repo must be owner/name or a github.com link` | Use `owner/name`; other sites are not read |
+| `project 'x' is not one of project-1, project-2, project-3` | Use a key from the module's `module.yml` |
+| `track 'x' is unknown` | `code`, `design` or `service-desk` |
+| `unknown stack 'x'` | Use a name from [the list](#2-permitted-stack-names), or ask the trainer to add it |
+| `a code track needs stack:, parts: or test:` | Add `stack:` or `parts:` |
+| `env X is not a setting` | Use a name from `config/settings.conf` |
+| `lock 'x' is not a day like ...` | Write `2026-12-22`, or a time with its zone: `2026-12-22T17:00:00+06:00` |
+| `folder 'x' must be a folder inside the repo`, also for `sources:` | Use a plain folder name such as `web`: not empty, no `.`, no leading `/`, no `..` |
+| `sources: folder 'x' is used twice` | Give each source its own folder |
+| `docs 'x' must be aidlc-docs or ...` | Use a folder from the message, or one inside it |
+| `docs: only goes with folder:` | Take `docs:` out; without `folder:` the whole repo is read |
+| `recheck: 'x' is not one of ...` | Use a name from the message |
+| All jobs red at checkout | The repo is private, renamed or deleted: make it public, or fix `repo:` |
+| Step *Other repos and branches* red | A `sources:` repo is private or the branch does not exist: make it public, or fix `repo:`/`ref:` |
 
 ## 8. Several repos or branches, one project
 
-When a project lives in more than one repo, or in more than one branch of one repo, list the others under
-`sources:`. Each is cloned into its own folder of the checked tree, at its own latest commit (or the last one
-before `SUBMISSION_DEADLINE`), and then every check reads the whole tree as one project. `repo:` stays the main
-repo: its root holds the AI-DLC docs and the architecture document.
+When a project lives in more than one repo, or in more than one branch of one repo, list the others under `sources:`. Each is
+cloned into its own folder, at its latest commit (or the last one before the lock date), and every check reads the whole tree
+as one project. `repo:` stays the main repo: its root holds the AI-DLC docs and the architecture document.
 
 ```yaml
   - name: Learner Two
@@ -266,17 +222,13 @@ repo: its root holds the AI-DLC docs and the architecture document.
 ```
 
 - `folder` (required): where it goes, from the main repo's root. A folder the main repo already has is replaced.
-- `repo` (default: the main repo) and `ref` (default: that repo's default branch).
+- `repo` (default: the main repo, and public like it) and `ref` (default: that repo's default branch).
 - A new commit in any of them makes the next run check the learner again.
-- Secrets: Gitleaks reads each source's own history too, shown as `gitleaks (web)`.
-- Each source must be public, like the main repo.
-
----
+- Secrets are looked for in each source's own history too, shown as `gitleaks (web)`.
 
 ## 9. Check only some sections again (recheck)
 
-A full check of everyone takes a long time. To check only some learners, and only some sections of each, add
-`recheck:` to those entries and push:
+For the trainer. To check only some learners, and only some sections of each, add `recheck:` to those entries and push:
 
 ```yaml
   - name: Learner One
@@ -284,43 +236,23 @@ A full check of everyone takes a long time. To check only some learners, and onl
     project: project-1
     stack: node
     recheck: [lint, test, architecture]
-
-  - name: Learner Two
-    repo: learner-two/hr-leave
-    project: project-2
-    stack: dotnet
-    recheck: [aidlc, security, docker]
 ```
 
-Or say it check by check, `true` to check and `false` to skip; or `recheck: true` to check one learner in full,
-alone:
+Two other ways to write it:
 
 ```yaml
-    recheck:              # only these: true runs, false is skipped
-      aidlc: false
-      lint: true
-      architecture: true
-      test: true
-      security: false
-      docker: false
-      quality: false
-      sonar: false
-
-    recheck: true         # this learner only, every check
+    recheck: { lint: true, test: true, docker: false }   # true runs; false, or left out, is skipped
+    recheck: true                                        # every check of this learner
 ```
 
-- The next run checks **only** these two learners, Learner One for lint, unit tests and architecture, Learner
-  Two for AI-DLC, secrets and Docker. Every other result, theirs and everyone else's, stays as saved.
+- The next run checks **only** the learners with a new `recheck:`, and only what it names. Every other result stays as saved.
 - Names: `aidlc`, `lint`, `architecture`, `test`, `security`, `docker`, `quality` (complexity, duplication and
   CodeQL), `sonar`. SonarCloud reads the unit tests' coverage, so list `sonar` with `test`.
-- It runs once. A later push does not repeat it; change the list (or run the workflow with *force*) to run it
-  again. You can leave the line in place or delete it.
-- Learners waiting with a new commit are checked in full by the next run that has no pending `recheck:`
-  (the daily run, or *Run workflow*). A learner with no saved result yet always gets a full check.
+- It runs once. A later push does not repeat it; change the list to run it again. The line may stay or go.
+- Learners with a new commit wait for the next run that has no pending `recheck:` (after a change in `modules/` or `config/`, or *Run workflow*). A
+  learner with no saved result yet always gets a full check.
 - A recheck that leaves a check without a result is over too; the next run then checks that learner in full.
 - *Run workflow* with *force* on, or with *only* set to one learner, ignores `recheck:` and checks in full.
-
----
 
 ## 10. Two modules in one repo (`ref`, `folder`)
 

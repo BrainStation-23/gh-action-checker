@@ -4,26 +4,31 @@ import '@/styles/outage.css'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, CopyButton } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
-import { LANGS, PART_ICON } from '@/lib/enums'
+import { PART_ICON } from '@/lib/enums'
 import { useNow } from '@/lib/clock'
 import type { HealthCheck } from '@/lib/dto'
+import { LANGUAGES } from '@/lib/enums.generated'
+import { FALLBACK, pageLang } from '@/lib/lang'
 import { askHealth, useOutage, type Outage } from '@/lib/outage'
-import bn from '@words/outage.bn.json'
-import en from '@words/outage.en.json'
+import type en from '@words/outage.en.json'
 import { measured } from '@/lib/measured'
 
 type Word = keyof typeof en
-const TEXTS: Readonly<Record<'en' | 'bn', Readonly<Record<Word, string>>>> = { en, bn }
-const LOCALE = { en: 'en-GB', bn: 'bn-BD' } as const
+type Texts = Readonly<Record<Word, string>>
+const FILES = import.meta.glob<Texts>('@words/outage.*.json', { eager: true, import: 'default' })
+const BY_LANG = new Map(Object.entries(FILES).map(([file, texts]) => [file.split('.').at(-2), texts]))
+const FIRST = BY_LANG.get(FALLBACK)
+const textOf = (lang: string, key: Word): string => BY_LANG.get(lang)?.[key] ?? FIRST?.[key] ?? key
 
 export function outageWords() {
-  const lang = LANGS.or(document.documentElement.lang, 'en')
+  const lang = pageLang()
+  const { locale } = LANGUAGES[lang]
   return {
     translate: (key: Word, values: Readonly<Record<string, string>> = {}) =>
-      TEXTS[lang][key].replace(/\{(\w+)\}/g, (whole, name: string) => values[name] ?? whole),
-    count: (value: number) => new Intl.NumberFormat(LOCALE[lang], { useGrouping: false }).format(value),
-    pair: (value: number) => new Intl.NumberFormat(LOCALE[lang], { minimumIntegerDigits: 2 }).format(value),
-    list: (items: string[]) => new Intl.ListFormat(LOCALE[lang]).format(items),
+      textOf(lang, key).replace(/\{(\w+)\}/g, (whole, name: string) => values[name] ?? whole),
+    count: (value: number) => new Intl.NumberFormat(locale, { useGrouping: false }).format(value),
+    pair: (value: number) => new Intl.NumberFormat(locale, { minimumIntegerDigits: 2 }).format(value),
+    list: (items: string[]) => new Intl.ListFormat(locale).format(items),
   }
 }
 
@@ -37,7 +42,7 @@ const COMMANDS = [
 type State = 'up' | 'down' | 'asking' | 'unknown'
 const STATE_ICON: Readonly<Record<State, string>> = { up: 's-pass', down: 's-fail', asking: 'sync', unknown: 's-na' }
 
-const isWord = (key: string): key is Word => key in en
+const isWord = (key: string): key is Word => FIRST !== undefined && key in FIRST
 /** A part may say in words of its own how it is. */
 const stateWord = (part: string, state: State): Word => {
   const own = `${part}.${state}`

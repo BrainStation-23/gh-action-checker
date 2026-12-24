@@ -1,10 +1,11 @@
 """Reads how many tests passed, failed and were skipped from a test run's output, for every supported stack.
 JUnit XML reports (Gradle, Maven, pytest --junitxml and others) are the fallback when the output says nothing.
-Best effort: None when nothing recognisable was printed or written.
+None when nothing recognisable was printed or written; a command that ended well then counts as one that ran no test.
 """
 
 from __future__ import annotations
 
+import collections
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -43,35 +44,34 @@ def _last(pattern: str, output: str) -> re.Match[str] | None:
     return found[-1] if found else None
 
 
+def _added(pattern: str, output: str) -> collections.Counter[str]:
+    """The numbers of every summary line by their word: one command can run a tool twice, for the API and for the web."""
+    found: collections.Counter[str] = collections.Counter()
+    for line in re.finditer(pattern, output, re.MULTILINE):
+        found.update({word: int(number) for number, word in re.findall(r"(\d+) (\w+)", line.group("line"))})
+    return found
+
+
 def _jest(output: str) -> Counts | None:
-    line = _last(r"^Tests:\s+(?P<line>.*\d+ total)", output)
-    if line is None:
-        return None
-    text = line.group("line")
-    words = {word: int(number) for number, word in re.findall(r"(\d+) (failed|skipped|todo|passed)", text)}
-    return Counts(words.get("passed", 0), words.get("failed", 0), words.get("skipped", 0) + words.get("todo", 0))
+    words = _added(r"^Tests:\s+(?P<line>.*)\d+ total", output)
+    return Counts(words["passed"], words["failed"], words["skipped"] + words["todo"]) if words else None
 
 
 def _vitest(output: str) -> Counts | None:
-    line = _last(r"^\s*Tests\s+(?P<line>.*\(\d+\))", output)
-    if line is None:
-        return None
-    text = line.group("line")
-    words = {word: int(number) for number, word in re.findall(r"(\d+) (failed|skipped|todo|passed)", text)}
-    return Counts(words.get("passed", 0), words.get("failed", 0), words.get("skipped", 0) + words.get("todo", 0))
+    words = _added(r"^\s*Tests\s+(?P<line>.*)\(\d+\)", output)
+    return Counts(words["passed"], words["failed"], words["skipped"] + words["todo"]) if words else None
 
 
 def _pytest(output: str) -> Counts | None:
-    line = _last(r"^(?:=+ )?(?P<line>\d+ (?:passed|failed|error)[^=\n]*?) in [\d.]+s", output)
-    if line is None:
-        return None
-    words = {word: int(number) for number, word in re.findall(r"(\d+) (\w+)", line.group("line"))}
-    failed = words.get("failed", 0) + words.get("error", 0) + words.get("errors", 0)
-    return Counts(words.get("passed", 0), failed, words.get("skipped", 0) + words.get("xfailed", 0))
+    words = _added(r"^(?:=+ )?(?P<line>\d+ (?:passed|failed|error)[^=\n]*?) in [\d.]+s", output)
+    failed = words["failed"] + words["error"] + words["errors"]
+    return Counts(words["passed"], failed, words["skipped"] + words["xfailed"]) if words else None
 
 
 def _dotnet(output: str) -> Counts | None:
     rows = re.findall(r"Failed:\s+(\d+), Passed:\s+(\d+), Skipped:\s+(\d+), Total:\s+\d+", output)
+    # The newer test platform and the terminal logger end with one summary of their own.
+    rows = rows or re.findall(r"^\s*(?:Test summary: )?total: \d+,?\s+failed: (\d+),?\s+succeeded: (\d+),?\s+skipped: (\d+)", output, re.MULTILINE)
     if not rows:
         return None
     return Counts(sum(int(row[1]) for row in rows), sum(int(row[0]) for row in rows), sum(int(row[2]) for row in rows))
@@ -102,7 +102,7 @@ def _go(output: str) -> Counts | None:
     if sum(cases.values()):
         return Counts(cases["PASS"], cases["FAIL"], cases["SKIP"])
     # The time or "(cached)" after the package tells these lines from other tools' "ok 1 - name" and "FAIL a.test.ts".
-    passed = len(re.findall(r"^ok\s+\S+\s+(?:[\d.]+s|\(cached\))", output, re.MULTILINE))
+    passed = len(re.findall(r"^ok\s+\S+\s+(?:[\d.]+s|\(cached\))(?!.*\[no tests to run\])", output, re.MULTILINE))
     failed = len(re.findall(r"^FAIL\s+\S+\s+(?:[\d.]+s\s*$|\[)", output, re.MULTILINE))
     if passed + failed == 0:
         return None
@@ -110,13 +110,12 @@ def _go(output: str) -> Counts | None:
 
 
 def _maven(output: str) -> Counts | None:
-    line = _last(r"Tests run: (?P<run>\d+), Failures: (?P<fail>\d+), Errors: (?P<err>\d+), Skipped: (?P<skip>\d+)$",
-                 output)
-    if line is None:
+    """One summary for each module; the line of a single class goes on with its time."""
+    rows = re.findall(r"Tests run: (\d+), Failures: (\d+), Errors: (\d+), Skipped: (\d+)$", output, re.MULTILINE)
+    if not rows:
         return None
-    failed = _number(line, "fail") + _number(line, "err")
-    skipped = _number(line, "skip")
-    return Counts(_number(line, "run") - failed - skipped, failed, skipped)
+    run, failures, errors, skipped = (sum(int(row[place]) for row in rows) for place in range(4))
+    return Counts(run - failures - errors - skipped, failures + errors, skipped)
 
 
 def _flutter(output: str) -> Counts | None:
@@ -128,11 +127,8 @@ def _flutter(output: str) -> Counts | None:
 
 
 def _playwright(output: str) -> Counts | None:
-    words = {word: int(number) for number, word in re.findall(r"^\s+(\d+) (passed|failed|flaky|skipped)\b", output,
-                                                               re.MULTILINE)}
-    if not words:
-        return None
-    return Counts(words.get("passed", 0) + words.get("flaky", 0), words.get("failed", 0), words.get("skipped", 0))
+    words = _added(r"^\s+(?P<line>\d+ (?:passed|failed|flaky|skipped))\b", output)
+    return Counts(words["passed"] + words["flaky"], words["failed"], words["skipped"]) if words else None
 
 
 def _cypress(output: str) -> Counts | None:
@@ -151,10 +147,10 @@ def _xcode(output: str) -> Counts | None:
 
 
 def _karma(output: str) -> Counts | None:
-    line = _last(r"Executed (?P<done>\d+) of (?P<all>\d+)(?P<rest>.*)(?:SUCCESS|FAILED|ERROR)", output)
+    line = _last(r"Executed (?P<done>\d+) of \d+(?P<rest>.*)$", output)
     if line is None:
         return None
-    failed = int(re.search(r"\((\d+) FAILED\)", line.group("rest")).group(1)) if "FAILED" in line.group("rest") else 0
+    failed = _number(re.search(r"\((?P<fail>\d+) FAILED\)", line.group("rest")), "fail")
     skipped = _number(re.search(r"skipped (?P<skip>\d+)", line.group("rest")), "skip")
     return Counts(_number(line, "done") - failed, failed, skipped)
 
@@ -168,28 +164,75 @@ def _node(output: str) -> Counts | None:
     return Counts(sums["pass"], sums["fail"] + sums["cancelled"], sums["skipped"] + sums["todo"])
 
 
+def _unittest(output: str) -> Counts | None:
+    """Python's own runner, which Django's `manage.py test` uses too."""
+    rows = re.findall(r"^Ran (\d+) tests? in [\d.]+s\s+(?:OK|FAILED)(?: \((.*)\))?", output, re.MULTILINE)
+    if not rows:
+        return None
+    words: collections.Counter[str] = collections.Counter()
+    for _, rest in rows:
+        words.update({word: int(number) for word, number in re.findall(r"(\w+)=(\d+)", rest)})
+    failed, skipped = words["failures"] + words["errors"], words["skipped"]
+    return Counts(sum(int(ran) for ran, _ in rows) - failed - skipped, failed, skipped)
+
+
+def _mocha(output: str) -> Counts | None:
+    """Cypress prints these lines too, beside its own table."""
+    if "Passing:" in output:
+        return None
+    words = _added(r"^\s+(?P<line>\d+ (?:passing|failing|pending))\b", output)
+    return Counts(words["passing"], words["failing"], words["pending"]) if words else None
+
+
+def _jasmine(output: str) -> Counts | None:
+    rows = re.findall(r"^(\d+) specs?, (\d+) failures?(?:, (\d+) pending)?", output, re.MULTILINE)
+    if not rows:
+        return None
+    ran, failed, pending = (sum(int(row[place] or 0) for row in rows) for place in range(3))
+    return Counts(ran - failed - pending, failed, pending)
+
+
+def _pest(output: str) -> Counts | None:
+    words = _added(r"^\s*Tests:\s+(?P<line>.*?)\(\d+ assertions?\)", output)
+    return Counts(words["passed"], words["failed"], words["skipped"] + words["todo"] + words["incomplete"]) if words else None
+
+
+def _bun(output: str) -> Counts | None:
+    words = _added(r"^\s*(?P<line>\d+ (?:pass|fail|skip|todo))$", output)
+    return Counts(words["pass"], words["fail"], words["skip"] + words["todo"]) if words else None
+
+
+def _swift(output: str) -> Counts | None:
+    """Swift Testing; Xcode's older runner then says it executed 0 tests."""
+    rows = re.findall(r"Test run with (\d+) tests?.*? (?:passed|failed) after [\d.]+ seconds(?: with (\d+) issues?)?", output)
+    if not rows:
+        return None
+    ran, issues = (sum(int(row[place] or 0) for row in rows) for place in range(2))
+    failed = min(ran, issues)
+    return Counts(ran - failed, failed)
+
+
 PARSERS: tuple[Callable[[str], Counts | None], ...] = (
     _jest, _vitest, _pytest, _dotnet, _phpunit, _cargo, _maven, _flutter, _playwright, _cypress, _xcode, _karma, _go, _node,
+    _unittest, _mocha, _jasmine, _pest, _bun, _swift,
 )
 
 
 def _junit_file(path: Path) -> Counts | None:
+    counts = Counts()
     try:
         root = parse_xml(path)
+        suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+        for suite in suites:
+            tests = int(suite.get("tests", 0))
+            failed = int(suite.get("failures", 0)) + int(suite.get("errors", 0))
+            skipped = int(suite.get("skipped", 0) or suite.get("disabled", 0))
+            counts.passed += tests - failed - skipped
+            counts.failed += failed
+            counts.skipped += skipped
     except (OSError, ValueError, ElementTree.ParseError):
         return None
-    suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
-    if not suites:
-        return None
-    counts = Counts()
-    for suite in suites:
-        tests = int(suite.get("tests", 0))
-        failed = int(suite.get("failures", 0)) + int(suite.get("errors", 0))
-        skipped = int(suite.get("skipped", 0) or suite.get("disabled", 0))
-        counts.passed += tests - failed - skipped
-        counts.failed += failed
-        counts.skipped += skipped
-    return counts
+    return counts if suites else None
 
 
 def from_junit(folder: Path, since: float) -> Counts | None:
@@ -210,7 +253,6 @@ def from_junit(folder: Path, since: float) -> Counts | None:
 
 
 def counts_of(output: str, folder: Path, since: float) -> Counts | None:
-    """One command may run several tools (Jest for the API, Vitest for the web), so what each printed is added up."""
     plain = COLOUR.sub("", output)
     found = [counts for parser in PARSERS if (counts := parser(plain)) is not None and counts.total]
     if not found:

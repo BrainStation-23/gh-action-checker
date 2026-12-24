@@ -88,7 +88,7 @@ function CommitKindsCard({ repos }: ReposProps) {
   const total = sumOf(parts, part => part.value)
   return (
     <Panel hint="kinds" icon="commit" title={translate('act.kinds')} note={translate('act.kinds.text')}>
-      <Donut parts={parts} center={full(total)} unit={translate('act.commits')} amount={full} share={useShare()} />
+      <Donut parts={parts} center={full(total)} unit={translate('act.commits')} amount={full} share={useShare()} counts="commit" />
     </Panel>
   )
 }

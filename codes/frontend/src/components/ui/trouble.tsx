@@ -107,7 +107,7 @@ export function TroubleNote(props: TroubleProps) {
   const { translate } = outageWords()
   const { trying, again } = useAgain(props)
   const kind = kindOf(error)
-  const number = error instanceof Trouble ? error.number : ''
+  const number = error instanceof Trouble && error.kind !== 'offline' ? error.question.number : ''
   const [what, why] = [translate(`trouble.${kind}`), translate(`trouble.${kind}.why`)]
   return (
     <Notice kind={kind} title={subject ?? what} why={subject ? <Two first={what} then={why} /> : why} busy={trying}>
@@ -130,7 +130,7 @@ export function TroubleNote(props: TroubleProps) {
         <p className="trouble-number">
           {translate('trouble.number')}{' '}
           <span>
-            <code>{number}</code>
+            <code data-ours>{number}</code>
             <CopyButton text={number} label={translate('trouble.copy')} />
           </span>
         </p>

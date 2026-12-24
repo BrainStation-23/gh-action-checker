@@ -1,18 +1,34 @@
-// What kept a card from being shown: an error that knows its kind, the number the server's log has for it, and how to ask
-// again for what failed. An error of any other class is one of the drawing.
+// What kept a card from being shown: an error that knows its kind, the question that failed, and how to ask again for it. An
+// error of any other class is one of the drawing.
 import type { CardTrouble } from '@/lib/enums.generated'
+
+/** The question to the server that failed, as both logs know it. */
+export interface Question {
+  /** its address, without what may tell who it is about */
+  asked: string
+  /** its number in the server's log */
+  number: string
+  /** 0 when nothing answered */
+  status: number
+  tookMs: number
+}
+export const NO_QUESTION: Question = { asked: '', number: '', status: 0, tookMs: 0 }
 
 export class Trouble extends Error {
   readonly kind: CardTrouble
-  readonly number: string
+  readonly question: Question
   /** Asks anew and settles when the answer is in, whatever it is. */
   readonly again: () => Promise<void>
-  constructor(kind: CardTrouble, again: () => Promise<void>, number = '') {
-    super(number ? `${kind}, ${number} in the server's log` : kind)
+  constructor(kind: CardTrouble, again: () => Promise<void>, question = NO_QUESTION) {
+    super(kind)
     this.name = 'Trouble'
     this.kind = kind
     this.again = again
-    this.number = number
+    this.question = question
+  }
+  /** The same trouble with another way to ask again. */
+  with(again: () => Promise<void>): Trouble {
+    return new Trouble(this.kind, again, this.question)
   }
 }
 export const kindOf = (error: unknown): CardTrouble => (error instanceof Trouble ? error.kind : 'drawing')

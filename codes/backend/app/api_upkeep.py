@@ -7,15 +7,15 @@ from typing import Annotated, Final
 
 from fastapi import HTTPException, Request, Response
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from serve import HEADER, SYNC
 
 from app.contracts import Refresh
-from app.enums import ApiPart
+from app.enums import ApiPart, LogOutcome, PageFault
 from app.routes import Routes
 from app.settings import Settings
 from app.support.health import Health, Probe
-from app.support.journal import Journal
+from app.support.journal import NUMBER, Journal
 from app.support.rounds import Few
 
 LOOPBACK: Final = ("127.0.0.1", "localhost", "[::1]")
@@ -25,16 +25,56 @@ log = Journal("page")
 
 type Short = Annotated[str, StringConstraints(max_length=80)]
 type Long = Annotated[str, StringConstraints(max_length=400)]
+type Asked = Annotated[str, StringConstraints(max_length=200, pattern=r"^(/api/[^\s?#]*)?$")]
+type Number = Annotated[str, StringConstraints(pattern=rf"^({NUMBER.pattern})?$")]
 
 
 class Broken(BaseModel):
-    """What a page tells about a part of it that broke: which card, on which page, and why. It names nobody."""
+    """What a page tells of something that broke in the browser: what, where, when and why. It names nobody."""
 
     model_config = ConfigDict(extra="forbid")
     card: Short
     page: Short
     why: Long
     build: Short = ""
+    kind: PageFault = PageFault.CARD
+    trouble: Short = ""
+    """What kept a card from being shown: a CardTrouble."""
+    asked: Asked = ""
+    """The address that failed, without its query: that may hold a name."""
+    status: int = Field(default=0, ge=0, le=599)
+    took_ms: int = Field(default=0, ge=0, le=3_600_000)
+    request_id: Number = ""
+    source: Short = ""
+    """The file, line and column of the script."""
+    lang: Short = ""
+    screen: Short = ""
+
+
+TOLD: Final = {
+    PageFault.CARD: "a part of a page broke",
+    PageFault.QUESTION: "a page got no answer",
+    PageFault.SCRIPT: "a script of a page broke",
+    PageFault.PROMISE: "a script of a page broke while it waited",
+}
+
+
+def _of_page(broken: Broken) -> dict[str, object]:
+    """The words of its line. It carries the number of the question that failed, so both sides are found together."""
+    number = {"request_id": broken.request_id} if broken.request_id else {}
+    return {
+        "who": "browser",
+        "outcome": LogOutcome.FAILED.value,
+        "error": broken.trouble,
+        "status": broken.status or None,
+        "page": broken.page,
+        "card": broken.card,
+        "route": broken.asked,
+        "source": broken.source,
+        "took_ms": broken.took_ms or None,
+        "browser": {"build": broken.build, "lang": broken.lang, "screen": broken.screen},
+        **number,
+    }
 
 
 def _own_page(request: Request, settings: Settings) -> None:
@@ -90,7 +130,7 @@ def _add_faults(routes: Routes, settings: Settings) -> None:
         _own_page(request, settings)
         if not few():
             raise HTTPException(429, headers={"Retry-After": "60"})
-        log.warn("a part of a page broke", broken.why, where=f"{broken.page} {broken.card}", build=broken.build)
+        log.warn(TOLD[broken.kind], broken.why, **_of_page(broken))
         return Response(status_code=204)
 
 

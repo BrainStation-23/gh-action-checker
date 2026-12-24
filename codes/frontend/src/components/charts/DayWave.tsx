@@ -3,6 +3,7 @@ import { useId } from 'react'
 import { DrawnLine } from '@/components/charts/DrawnLine'
 import { callout, type Callout } from '@/lib/callout'
 import type { Point } from '@/lib/curve'
+import type { Veil } from '@/lib/enums.generated'
 import { measured } from '@/lib/measured'
 import { peaksOf } from '@/lib/peaks'
 import { warm } from '@/lib/warmth'
@@ -20,7 +21,7 @@ const [HEIGHT, ABOVE, BELOW, SIDE] = [176, 30, 26, 18]
 const TEXT = 0.94
 const STOPS = [0, 0.35, 0.7, 1]
 
-export function DayWave({ days, label }: { days: readonly WaveDay[]; label: string }) {
+export function DayWave({ days, label, counts }: { days: readonly WaveDay[]; label: string; counts?: Veil }) {
   const [watch, width] = useWidth<HTMLDivElement>()
   const id = useId()
   const most = Math.max(1, ...days.map(day => day.value))
@@ -32,7 +33,7 @@ export function DayWave({ days, label }: { days: readonly WaveDay[]; label: stri
   const said = peaksOf(values, texts, step, TEXT)
   const isEnd = (index: number) => index === 0 || index === days.length - 1
   return (
-    <div ref={watch} className="day-wave px-tall" {...measured({ tall: HEIGHT })}>
+    <div ref={watch} className="day-wave px-tall" data-counts={counts} {...measured({ tall: HEIGHT })}>
       {width > 0 && (
         <svg width={width} height={HEIGHT} role="img" aria-label={`${label}. ${days.map(day => `${day.label}: ${day.text}`).join(', ')}`}>
           <linearGradient id={`${id}-way`} x1="0" x2="1">

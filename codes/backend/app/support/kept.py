@@ -5,6 +5,10 @@ from __future__ import annotations
 import threading
 from collections import OrderedDict
 from collections.abc import Callable, Hashable
+from typing import Final
+
+EACH: Final = 1000
+"""Bytes an entry takes beside its key and its value: many small answers are not free."""
 
 
 class Kept[Key: Hashable, Value]:
@@ -24,8 +28,10 @@ class Kept[Key: Hashable, Value]:
     def put(self, key: Key, value: Value) -> None:
         with self._lock:
             before = self._held.pop(key, None)
-            self._total += self._size(value) - (self._size(before) if before is not None else 0)
+            self._total += self._weight(key, value) - (self._weight(key, before) if before is not None else 0)
             self._held[key] = value
             while self._total > self._most and len(self._held) > 1:
-                _, oldest = self._held.popitem(last=False)
-                self._total -= self._size(oldest)
+                self._total -= self._weight(*self._held.popitem(last=False))
+
+    def _weight(self, key: Key, value: Value) -> int:
+        return EACH + len(repr(key)) + self._size(value)

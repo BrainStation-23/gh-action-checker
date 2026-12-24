@@ -69,7 +69,7 @@ export function WayMark({ way, count }: { way: Way; count?: number }) {
     >
       <Icon name={way.icon} />
       <span>{name}</span>
-      {amount && <b>{amount}</b>}
+      {amount && <b data-counts={way.gives === 'commit' ? 'commit' : undefined}>{amount}</b>}
     </li>
   )
 }

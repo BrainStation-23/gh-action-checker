@@ -16,15 +16,17 @@ import { Quiet } from '@/components/ui/safe'
 import { Drop } from '@/components/ui/strip'
 import { Tip } from '@/components/ui/tip'
 import { Toast } from '@/components/ui/toast'
-import type { Lang } from '@/lib/enums.generated'
+import { LANGUAGES, type Lang } from '@/lib/enums.generated'
+import { nextLang } from '@/lib/lang'
 import { ask } from '@/lib/api'
 import { remember, useDismiss } from '@/lib/dom'
 import { measured } from '@/lib/measured'
 import { standOver } from '@/lib/over'
 import { useGlass, type Glass } from '@/lib/glass'
-import { followPointer } from '@/lib/glint'
+import { shieldRush } from '@/lib/rush'
 import { arrive, Link, readyBy, useAsked, useRoute } from '@/lib/router'
 import { useKeptScope, useWayTo } from '@/lib/scope'
+import { readySprings } from '@/lib/moves'
 import { flipTheme } from '@/lib/theme'
 import { useVeil } from '@/lib/veil'
 import { useWords } from '@/lib/words'
@@ -76,7 +78,9 @@ function useReadyPages(lang: Lang) {
       }
     }
     const rest = window.setTimeout(() => {
-      if (!isSparing()) void fetchAll()
+      if (isSparing()) return
+      void fetchAll()
+      readySprings()
     }, REST_MS)
     return () => {
       isHere = false
@@ -87,8 +91,9 @@ function useReadyPages(lang: Lang) {
 
 /** The line under the window's edge while the next page is on its way. */
 function Travel() {
-  const { path } = useRoute()
-  useLayoutEffect(arrive, [path])
+  /* the whole route and not its path: who goes back before the next page came is on the same path as before */
+  const route = useRoute()
+  useLayoutEffect(arrive, [route])
   return <div className="travel" aria-hidden="true" />
 }
 
@@ -166,7 +171,7 @@ function Nav() {
 }
 
 /** A phone's tabs, with the rest of the site behind the last one. */
-function TabBar({ onMenu }: { onMenu: () => void }) {
+function TabBar({ open, onMenu }: { open: boolean; onMenu: () => void }) {
   const { translate, site } = useWords()
   const path = useAsked()
   const tabs = tabsOf(site).slice(0, PHONE_TABS)
@@ -189,6 +194,7 @@ function TabBar({ onMenu }: { onMenu: () => void }) {
       <button
         type="button"
         aria-haspopup="dialog"
+        aria-expanded={open}
         aria-current={elsewhere ? 'page' : undefined}
         data-testid="nav-menu-tab"
         onClick={onMenu}
@@ -216,12 +222,12 @@ function Switches({ other, onLang, named = false }: SwitchesProps) {
         type="button"
         className="btn quiet switch"
         lang={other}
-        aria-label={translate('lang.switch')}
+        aria-label={LANGUAGES[other].switch}
         data-testid={`${from}-lang`}
         onClick={onLang}
       >
         <Icon name="lang" />
-        <span>{translate('lang.other')}</span>
+        <span>{LANGUAGES[other].name}</span>
       </button>
       <button
         type="button"
@@ -261,11 +267,14 @@ export function Shell({ children }: { children: ReactNode }) {
   useWarmLinks(lang)
   useReadyPages(lang)
   useKeptScope()
-  useEffect(followPointer, [])
-  const other = lang === 'en' ? 'bn' : 'en'
+  useEffect(shieldRush, [])
+  const other = nextLang(lang)
+  const speak = (next: Lang) => {
+    remember('gac-lang', next)
+    setLang(next)
+  }
   const swap = () => {
-    remember('gac-lang', other)
-    setLang(other)
+    speak(other)
   }
   return (
     <>
@@ -292,7 +301,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </Quiet>
           <Switches other={other} onLang={swap} />
           <Quiet id="settings">
-            <Settings onLang={swap} />
+            <Settings onLang={speak} />
           </Quiet>
           <button
             type="button"
@@ -320,7 +329,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Switches other={other} onLang={swap} named />
       </Menu>
       <Dock />
-      <TabBar onMenu={openMenu} />
+      <TabBar open={menu} onMenu={openMenu} />
       <Travel />
       {EXTRAS.map(([id, Extra]) => (
         <Quiet key={id} id={id}>

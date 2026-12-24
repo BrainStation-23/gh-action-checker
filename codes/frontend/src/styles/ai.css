@@ -315,7 +315,7 @@
 }
 .road path[data-lit] {
   stroke: color-mix(in oklab, var(--b) 40%, var(--panel));
-  animation: appear 300ms ease-out calc(var(--i) * 45ms) backwards;
+  animation: appear 130ms ease-out calc(var(--i) * 14ms) backwards;
 }
 .road li {
   position: absolute;
@@ -472,7 +472,7 @@
   height: 13px;
   border-radius: 99px;
   background: color-mix(in oklab, var(--ink) 9%, transparent);
-  animation: appear 260ms ease-out calc(var(--i) * 25ms) backwards;
+  animation: appear 110ms ease-out calc(var(--i) * 8ms) backwards;
 }
 .stops i[data-state='done'] {
   background: linear-gradient(color-mix(in oklab, var(--b) 78%, transparent), color-mix(in oklab, var(--b) 52%, transparent));

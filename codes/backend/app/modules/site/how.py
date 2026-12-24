@@ -51,6 +51,12 @@ def _part(part: Json, settings: dict[str, str], marks: dict[str, float]) -> Json
     return {**part, "run": run, "limits": limits, "items": items, "rules": rules, "points": points}
 
 
+def _parts(stop: Json, settings: dict[str, str], marks: dict[str, float]) -> list[Json]:
+    """A part that `needs` a setting is left out while that is empty, and so is what a file cut in two left of one."""
+    whole = [part for part in stop.get("parts") or () if isinstance(part, dict)]
+    return [_part(part, settings, marks) for part in whole if settings.get(part.get("needs", ""), "on")]
+
+
 def _filled(value: Any, names: dict[str, str], settings: dict[str, str]) -> Any:
     if isinstance(value, str):
         said = SETTING.sub(lambda name: ", ".join(settings.get(name[1], name[0]).split(",")), value)
@@ -81,7 +87,7 @@ def stops_with_parts(stops: dict[str, Json], scoring: Json, texts: dict[str, str
     marks = {item["key"]: item["marks"] for item in scoring["items"]}
     drawn = _drawn().get("stops", {})
     whole = {
-        key: {**EMPTY, **stops.get(key, {}), **stop, "parts": [_part(part, settings, marks) for part in stop.get("parts", ())]}
+        key: {**EMPTY, **stops.get(key, {}), **stop, "parts": _parts(stop, settings, marks)}
         for key in (*stops, *(key for key in drawn if key not in stops))
         for stop in (drawn.get(key, {}),)
     }

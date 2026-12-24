@@ -12,10 +12,11 @@ from app.contracts import Answer, Json, LibrarySource
 from app.enums import Lang
 from app.modules.search.lines import Say, lines_of
 from app.settings import Settings
-from app.support.answers import Texts, numerals, pack
+from app.support.answers import Texts, pack
 from app.support.endpoints import SHOWN
 from app.support.examples import ANYWHERE, examples
 from app.support.journal import Journal
+from app.support.locales import numerals
 from app.support.stores import Store
 
 log = Journal("search")

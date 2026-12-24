@@ -1,8 +1,11 @@
 // Public answers of the code host, read by the visitor's browser: no token, nothing sent but the repo's name. Answers are
 // kept for a while (site.yml), because a host allows only so many unsigned questions an hour.
+import type { CardTrouble } from '@/lib/enums.generated'
 import { keepFew } from '@/lib/few'
 import { HostError } from '@/lib/host/types'
+import { tell } from '@/lib/http'
 import { learn } from '@/lib/secrets'
+import { kindOf } from '@/lib/trouble'
 
 let left: { rest: number; limit: number } | null = null
 /** Questions left this hour, when the host says so. */
@@ -12,6 +15,16 @@ const numberOf = (answer: Response, name: string): number | null => {
   const said = answer.headers.get(`x-ratelimit-${name}`) ?? answer.headers.get(`ratelimit-${name}`)
   return said === null ? null : Number(said)
 }
+
+const OF_TROUBLE: Readonly<Partial<Record<CardTrouble, HostError['kind']>>> = { offline: 'offline', absent: 'missing' }
+/** The site's own server, by the one way all pages ask it. */
+async function askOwn(url: string): Promise<unknown> {
+  const { data } = await tell(url, () => Promise.resolve()).catch((error: unknown) => {
+    throw new HostError(OF_TROUBLE[kindOf(error)] ?? 'failed')
+  })
+  return data
+}
+const askJson = async (url: string): Promise<unknown> => (url.startsWith('/') ? askOwn(url) : (await ask(url)).json())
 
 async function ask(url: string): Promise<Response> {
   const answer = await fetch(url, { referrerPolicy: 'no-referrer', credentials: 'omit' }).catch(() => {
@@ -72,10 +85,9 @@ export function keeper(address: string, minutes: number) {
     }
     const found = waiting.get(url)
     if (found) return found as Promise<Kept>
-    const run = ask(url)
-      .then(answer => answer.json() as Promise<Raw>)
+    const run = askJson(url)
       .then(data => {
-        const kept = keep(data)
+        const kept = keep(data as Raw)
         learn(kept)
         store(url, { at: Date.now(), data: kept })
         return kept

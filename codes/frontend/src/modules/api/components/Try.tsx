@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Icon } from '@/components/ui/icon'
 import type { Endpoint } from '@/lib/dto'
+import { answerOf, headerOf } from '@/lib/http'
 import { useWords } from '@/lib/words'
 import { sizeOf, statusIcon, toneOf } from '@/modules/api/lib/cases'
 import { Painted } from '@/modules/api/components/Painted'
@@ -24,9 +25,10 @@ function readable(text: string, media: string): string {
 
 async function ask(url: string): Promise<Reply> {
   const start = performance.now()
-  const answer = await fetch(url, { cache: 'no-store' })
-  const text = await answer.text()
-  const media = answer.headers.get('content-type') ?? ''
+  const answer = await answerOf(url)
+  if (!answer) throw new Error('no answer')
+  const text = answer.data
+  const media = headerOf(answer, 'Content-Type') ?? ''
   return { code: answer.status, ms: Math.round(performance.now() - start), bytes: new Blob([text]).size, text: readable(text, media) }
 }
 

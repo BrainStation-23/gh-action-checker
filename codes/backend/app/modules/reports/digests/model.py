@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, fields, is_dataclass
 from typing import Any, Final
 
-from app.enums import DigestName, Picture
+from app.enums import DigestName, Picture, Veil
 
 
 @dataclass(frozen=True, slots=True)
@@ -30,6 +30,8 @@ class Mark:
     """The repo of a person, for the picture."""
     href: str = ""
     parts: tuple[Mark, ...] = ()
+    counts: Veil | None = None
+    """What its number counts, when a reader can hide that."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +44,8 @@ class Part:
     marks: tuple[Mark, ...]
     axes: tuple[Mark, ...] = ()
     """What the marks are laid out against: the bands of a scale, the columns of a grid, the colours of a chart."""
+    counts: Veil | None = None
+    """The same of all its numbers."""
 
 
 @dataclass(frozen=True, slots=True)

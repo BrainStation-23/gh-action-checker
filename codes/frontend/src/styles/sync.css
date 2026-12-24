@@ -20,7 +20,7 @@
     0 1px 2px oklch(0.2 0.02 265 / 0.22),
     0 3px 8px -2px oklch(0.2 0.02 265 / 0.24);
   transition:
-    translate 260ms var(--spring),
+    translate 110ms var(--spring),
     width 180ms var(--ease-out);
 }
 /* room for a finger around it */
@@ -76,7 +76,7 @@
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows 240ms var(--ease-out),
+    grid-template-rows 100ms var(--ease-out),
     opacity 160ms;
 }
 .sync-auto[data-on] .sync-pace {

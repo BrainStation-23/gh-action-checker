@@ -12,6 +12,7 @@ from app.modules.activity.logs import Bill
 from app.modules.activity.models import ModelRules
 
 AMOUNTS: Final = ("input", "output", "cacheRead", "cacheWrite")
+MOST: Final = 1e12
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,10 +42,12 @@ def estimate(papers: Mapping[str, int], log: Json, commits: Sequence[Json], rule
 
 
 def _number(text: str) -> float:
+    """An amount of a log. What is none, like "nan" or "1e999", is 0."""
     try:
-        return float(text.replace(",", "").strip().lstrip("$"))
+        amount = float(text.replace(",", "").strip().lstrip("$"))
     except ValueError:
         return 0
+    return amount if 0 <= amount < MOST else 0
 
 
 def add_up(bills: Sequence[Bill], rules: ModelRules) -> Json:

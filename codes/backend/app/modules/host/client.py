@@ -142,8 +142,9 @@ class HostApi:
                 self._note(answer.headers)
                 return read(answer)
         except HTTPError as error:
-            self._note(error.headers)
-            return self._refused(error, path, etag)
+            with error:
+                self._note(error.headers)
+                return self._refused(error, path, etag)
         except (ValueError, RecursionError) as error:
             raise HostError("not JSON") from error
 

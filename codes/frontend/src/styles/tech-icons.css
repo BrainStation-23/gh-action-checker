@@ -1,22 +1,22 @@
-/* What something is built with, as logos alone (components/ui/tech-icons.tsx): each in a quiet tile of its own. The one under
-   the pointer rises and grows, and the two beside it lean in, as icons do in a dock. */
+/* What something is built with, as logos alone (components/ui/tech-icons.tsx), on no ground of their own. The one under the
+   pointer rises and grows, and the two beside it lean in, as icons do in a dock. */
 .tech-icons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   width: max-content;
   max-width: 403px;
+  margin-left: -4px;
 }
 .tech-icons > * {
   position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 27px;
+  height: 28px;
   border-radius: 8px;
-  background: color-mix(in oklab, var(--ink) 5%, transparent);
   cursor: default;
 }
 /* only the picture moves: what is under the pointer keeps its place, so nothing flickers at an edge */
@@ -32,19 +32,19 @@
 .tech-icons > span::before,
 .tech-icons .i {
   transition:
-    scale 260ms var(--spring),
-    translate 260ms var(--spring),
+    scale 110ms var(--spring),
+    translate 110ms var(--spring),
     opacity 140ms ease-out;
 }
 .tech-icons .i {
   position: relative;
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
 }
 .board td .tech-icons > small,
 .tech-icons > small {
   color: var(--ink-2);
-  font-size: var(--text-1);
+  font-size: var(--text-2);
   font-weight: var(--weight-label);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--track-title);
@@ -59,11 +59,11 @@
   }
   .tech-icons > span:hover::before {
     opacity: 1;
-    scale: 1.62;
+    scale: 1.5;
     translate: 0 -3px;
   }
   .tech-icons > span:hover .i {
-    scale: 1.72;
+    scale: 1.5;
     translate: 0 -3px;
   }
   .tech-icons > :is(span:hover + span, span:has(+ span:hover)) .i {
@@ -82,12 +82,12 @@
     gap: 5px;
   }
   .tech-icons > * {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
   .tech-icons .i {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

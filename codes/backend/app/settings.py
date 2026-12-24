@@ -1,4 +1,4 @@
-"""What the environment may change, read once. A wrong value falls back to the default, and the log names it."""
+"""What the environment may change, read once. A wrong value falls back to the default; the log names one that is not among its choices."""
 
 from __future__ import annotations
 
@@ -148,6 +148,8 @@ class Settings:
     page_check_choices: tuple[int, ...]
     page_seconds: int
     page_retries: int
+    #: before the first new try; each one after waits twice as long
+    page_wait_ms: int
 
     @classmethod
     def read(cls, env: Mapping[str, str] = os.environ) -> Self:
@@ -159,7 +161,7 @@ class Settings:
             allowed_hosts=_names(env, "ALLOWED_HOSTS"),
             api_docs=_on(env, "API_DOCS"),
             log_level=_one_of(env, "LOG_LEVEL", LogLevel.INFO),
-            log_form=_one_of(env, "LOG_FORM", LogForm.TEXT),
+            log_form=_one_of(env, "LOG_FORM", LogForm.JSON),
             log_slow_ms=_number(env, "LOG_SLOW_MS", 1000),
             log_channels=_some_of(env, "LOG_CHANNEL", LogChannel.STDERR),
             log_file=Path(env.get("LOG_FILE") or STORAGE / "logs" / "site.log"),
@@ -197,4 +199,5 @@ class Settings:
             page_check_choices=_choices(env, "PAGE_CHECK_CHOICES", (30, 60, 300, 900)),
             page_seconds=_number(env, "PAGE_SECONDS", 30, least=5),
             page_retries=_number(env, "PAGE_RETRIES", 2, least=0),
+            page_wait_ms=_number(env, "PAGE_WAIT_MS", 400, least=50),
         )
