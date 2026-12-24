@@ -2,7 +2,7 @@
 title: HR module
 week: Week 1
 # Active modules run on the schedule; any module can still be run by hand.
-active: false
+active: true
 # Lock (optional): commits after this day never count or change a result. One learner's own date: the same line in submissions.yml.
 # Two learners cleared this work off their main branch for the next module, the first at 21:04 on this day.
 lock: 2026-12-18T21:00:00+06:00
