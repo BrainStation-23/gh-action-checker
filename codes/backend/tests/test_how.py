@@ -10,7 +10,7 @@ from unittest import mock
 import config
 from app.contracts import Json
 from app.enums import Status
-from app.modules.site.how import stops_with_parts
+from app.modules.site.how import _limits, stops_with_parts
 from app.settings import RESOURCES
 from app.support.answers import words
 from app.support.reading import READER
@@ -46,9 +46,15 @@ class HowTest(unittest.TestCase):
             asked = {name for text in said for name in HOLE.findall(text)} - {"points", "app", "host", "ci"}
             self.assertLessEqual(asked, set(part["limits"]), part["name"])
 
+    def test_a_limit_names_the_modules_only_where_they_differ(self) -> None:
+        kept = [("One", {"MOST": "3"}), ("Two", {"MOST": "8"}), ("Three", {"MOST": "3"})]
+        self.assertEqual(_limits("MOST", "5", kept), [{"value": 3, "of": ["One", "Three"]}, {"value": 8, "of": ["Two"]}])
+        self.assertEqual(_limits("MOST", "5", kept[:1]), [{"value": 3, "of": []}])
+        self.assertEqual(_limits("MOST", "5", []), [{"value": 5, "of": []}])
+
     def test_a_list_counts_as_many_as_it_holds(self) -> None:
         documents = next(part for part in self.parts if part["points"])
-        self.assertEqual(documents["limits"]["files"], len(config.load()[0]["AIDLC_FILES_CODE"].split(",")))
+        self.assertEqual(documents["limits"]["files"], [{"value": len(config.load()[0]["AIDLC_FILES_CODE"].split(",")), "of": []}])
         self.assertEqual(documents["items"], {"aidlc": 15})
 
     def test_every_rule_has_its_bangla(self) -> None:

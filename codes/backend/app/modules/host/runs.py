@@ -29,7 +29,6 @@ AT_ONCE: Final = 8
 """Questions that may be on their way together. Two for the same thing wait for one answer."""
 REST_SECONDS: Final = 10
 """A host that did not answer is left alone for so long: whoever waited behind the first is told at once."""
-NEWEST: Final = 40
 NOTED: Final = 6
 """Jobs of a run whose complaints are asked for: each is a question of the hourly limit."""
 
@@ -69,7 +68,7 @@ class HostRuns:
         told = self._asked(("newest", repo, 0), lambda: {"runs": part.keep(self._get(part.path, repo))[HELD]})
         if "runs" not in told:
             return pack(told)
-        return pack({**told, "runs": self._own_runs(learner, told["runs"])[:NEWEST]})
+        return pack({**told, "runs": self._own_runs(learner, told["runs"])})
 
     def one(self, learner: str, run: int) -> Answer | None:
         repo = self._repo_of(learner)

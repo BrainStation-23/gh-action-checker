@@ -113,14 +113,14 @@ export function Glance({ data, view }: { data: ReportPage; view: View }) {
           <section className="split over-days">
             <h2 className="with-icon">
               <Icon name="calendar" />
-              {translate('rep.days.title')}
+              {translate(`rep.col.${data.when}`)}
               <small>{translate('rep.days.hint')}</small>
             </h2>
             <DayBrush
               days={data.days}
               from={view.query.get('from') ?? ''}
               to={view.query.get('to') ?? ''}
-              label={translate('rep.days.title')}
+              label={translate(`rep.col.${data.when}`)}
               onPick={(first, last) => {
                 view.set({ from: `${first}T00:00`, to: `${last}T23:59` })
               }}

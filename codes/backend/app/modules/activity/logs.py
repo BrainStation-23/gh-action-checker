@@ -20,6 +20,10 @@ HEADED: Final = re.compile(r"^#+\s*(\d{4}-\d\d-\d\d)")
 DATED: Final = re.compile(r"^[-*\s]*(?:[\[(][\[(*]*)?(\d{4}-\d\d-\d\d)")
 
 
+PERSON: Final = frozenset({LogEvent.PROMPT, LogEvent.ANSWER, LogEvent.APPROVAL, LogEvent.SENT_BACK})
+"""A person's turns in the talk with the AI."""
+
+
 def real_day(found: re.Match[str] | None) -> str:
     """The day a pattern found; empty when no calendar has it, as with a 2026-02-31 somebody typed."""
     try:
@@ -86,8 +90,10 @@ class Entry:
     day: str
     path: str
     line: int
-    asked: bool = False
-    """A person's turn in the talk with the AI."""
+
+    @property
+    def asked(self) -> bool:
+        return self.kind in PERSON
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,7 +144,6 @@ class _Block:
     line: int
     times: set[str] = field(default_factory=set)
     kind: LogEvent = LogEvent.OTHER
-    asked: bool = False
     replied: bool = False
     waits: bool = False
     """The person's words are on a line of their own below the label."""
@@ -231,7 +236,7 @@ class _Reading:
             self._block = _Block(self._day, line_number, headed=True)
         for kind, words in self._rules.headings:
             if words.match(line):
-                self._asides.append(Entry(kind, self._day, self._path, line_number, kind is LogEvent.ANSWER))
+                self._asides.append(Entry(kind, self._day, self._path, line_number))
 
     def _label(self, label: str, value: str, line_number: int) -> None:
         labels, block = self._rules.labels, self._block
@@ -247,10 +252,9 @@ class _Reading:
             self._has_events = True
             block.event = value
             block.kind = self._rules.events.get(value, LogEvent.OTHER)
-            block.asked = block.kind is LogEvent.PROMPT
         elif labels["prompt"].match(label):
             block.replied = True
-        elif labels["person"].match(label) and not block.asked and not block.event:
+        elif labels["person"].match(label) and block.kind not in PERSON and not block.event:
             block.replied = block.replied or label.endswith("response")
             block.waits = not value
             if value:
@@ -274,14 +278,14 @@ class _Reading:
         block.waits = False
         kind = self._rules.said(words, LogEvent.ANSWER if block.replied else LogEvent.PROMPT)
         if kind:
-            block.kind, block.asked = kind, True
+            block.kind = kind
 
     def _close(self) -> None:
         block, self._block = self._block, None
         if block is None:
             return
         kept = self._headed if block.headed and not block.times else self._entries
-        kept.append(Entry(block.kind, block.day, self._path, block.line, block.asked))
+        kept.append(Entry(block.kind, block.day, self._path, block.line))
         if block.event == self._rules.billed and block.amounts:
             self.bills.append(Bill(block.amounts, self._path, block.line))
 

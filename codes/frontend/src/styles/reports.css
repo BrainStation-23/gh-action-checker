@@ -468,8 +468,10 @@
   opacity: 0;
   transition: opacity 120ms ease-out 140ms;
 }
-.asked[data-stale] :is(tbody td, .lane li) {
+.asked[data-stale] :is(tbody td:not(.stays), .lane li) {
   position: relative;
+}
+.asked[data-stale] :is(tbody td, .lane li) {
   color: transparent;
   transition: color 120ms ease-out 140ms;
 }
@@ -689,6 +691,23 @@
   }
   .report-table :is(th, td):first-child {
     padding-left: 14px;
+  }
+  /* the name leaves room for what is said of it */
+  .report-table .row-person {
+    width: 172px;
+  }
+  .report-table .row-who {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  .report-table .row-who > span:last-child {
+    overflow-wrap: anywhere;
+  }
+  .report-table .row-who small {
+    display: block;
+    margin-left: 0;
   }
   .lanes {
     grid-auto-columns: min(82vw, 300px);

@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/icon'
 import { Quiet, Safe } from '@/components/ui/safe'
 import { Strip } from '@/components/ui/strip'
 import { askRows, useMaybe } from '@/lib/api'
+import { useArrival } from '@/lib/arrival'
 import { usePageParts, type PagePart } from '@/lib/dock'
 import { useTitle } from '@/lib/dom'
 import type { Module } from '@/lib/dto'
@@ -64,6 +65,7 @@ function Report({ name }: { name: ReportName }) {
   /* both are asked for before either is waited for */
   const asking = askRows(name, lang, query)
   const results = useMaybe('results', lang)
+  const box = useArrival<HTMLDivElement>(query, 'tbody, .lanes')
   const data = use(asking)
   if (!data)
     return (
@@ -83,7 +85,7 @@ function Report({ name }: { name: ReportName }) {
   const endless = view.query.get('flow') === 'more'
   const unread = data.all === 0 && FROM_HOST.has(name)
   return (
-    <div className="asked" data-stale={asked !== query || undefined} aria-busy={asked !== query}>
+    <div className="asked" ref={box} data-stale={asked !== query || undefined} aria-busy={asked !== query}>
       {!unread && (
         <Safe id="glance" icon={REPORT_ICON[name]} title={translate(`rep.${name}`)} look="line">
           <Glance data={data} view={view} />

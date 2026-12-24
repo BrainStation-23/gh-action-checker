@@ -1,10 +1,18 @@
 // What the parts of the stops say about the marks: how many one decides, and where each scored item stands.
-import type { How, StopPart } from '@/lib/dto'
+import type { How, Limit, StopPart } from '@/lib/dto'
+import type { Words } from '@/lib/words'
 
 export const marksIn = (part: StopPart) => Object.values(part.items).reduce((sum, marks) => sum + marks, 0)
 
 /** The numbers its words may hold. */
-export const valuesOf = (part: StopPart) => ({ ...part.limits, points: part.points.length })
+export function valuesOf(part: StopPart, { num, list }: Pick<Words, 'num' | 'list'>): Record<string, string | number> {
+  const said = (limits: readonly Limit[]) => {
+    const [first, ...others] = limits
+    if (first && !others.length) return first.value
+    return limits.map(({ value, of }) => `${num(value)} (${list([...of])})`).join(', ')
+  }
+  return { ...Object.fromEntries(Object.entries(part.limits).map(([name, limits]) => [name, said(limits)])), points: part.points.length }
+}
 
 /** Whether other parts have a share in the same marks. */
 export function isSharedIn(how: How) {

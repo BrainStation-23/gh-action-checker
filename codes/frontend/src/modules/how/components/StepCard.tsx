@@ -50,7 +50,8 @@ interface PartProps {
   onOpen: () => void
 }
 function Part({ part, statuses, open, done, shared, index, onOpen }: PartProps) {
-  const { translate, say, num } = useWords()
+  const words = useWords()
+  const { translate, say, num } = words
   const marks = marksIn(part)
   return (
     <li className={open ? 'tell open' : done ? 'tell done' : 'tell'}>
@@ -69,7 +70,7 @@ function Part({ part, statuses, open, done, shared, index, onOpen }: PartProps) 
       <div className="fold">
         <div>
           <p>
-            <Gloss>{say(part.text, valuesOf(part))}</Gloss>
+            <Gloss>{say(part.text, valuesOf(part, words))}</Gloss>
           </p>
           <RuleLines part={part} statuses={statuses} />
           <p className="with">

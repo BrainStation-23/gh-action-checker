@@ -5,7 +5,8 @@ import { useWords } from '@/lib/words'
 import { valuesOf } from '@/modules/how/parts'
 
 export function RuleLines({ part, statuses }: { part: StopPart; statuses: Rules['statuses'] }) {
-  const { translate, say } = useWords()
+  const words = useWords()
+  const { translate, say } = words
   if (!part.rules.length) return null
   return (
     <ul className="rule-lines">
@@ -17,7 +18,7 @@ export function RuleLines({ part, statuses }: { part: StopPart; statuses: Rules[
               {key === 'note' ? <Icon name="bulb" /> : <StatusIcon status={key} />}
               <span className="sr">{title}: </span>
             </span>
-            {say(text, valuesOf(part))}
+            {say(text, valuesOf(part, words))}
           </li>
         )
       })}

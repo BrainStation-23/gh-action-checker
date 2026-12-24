@@ -2,7 +2,8 @@
 import { Icon } from '@/components/ui/icon'
 import { callout } from '@/lib/callout'
 import { useNow } from '@/lib/clock'
-import type { Lock } from '@/lib/dto'
+import type { Lock, Module } from '@/lib/dto'
+import { sumOf } from '@/lib/numbers'
 import { useWords } from '@/lib/words'
 
 const MINUTE = 60_000
@@ -13,8 +14,10 @@ const UNITS = [
   ['minute', 1],
 ] as const
 
+/** `apart`: how many of a module's learners have a date of their own */
+type Shown = Lock & { apart?: number }
 interface ChipProps {
-  lock: Lock
+  lock: Shown
   state: 'open' | 'soon' | 'shut'
   note: string
 }
@@ -32,16 +35,17 @@ function Chip({ lock, state, note }: ChipProps) {
       <Icon name="f-lock" />
       <b>{translate(state === 'shut' ? 'lock.since' : 'lock.at', { when: moment })}</b>
       {note && <small> {note}</small>}
+      {!!lock.apart && <small> {translate('lock.apart', { n: lock.apart })}</small>}
     </span>
   )
 }
 
-function Shut({ lock }: { lock: Lock }) {
+function Shut({ lock }: { lock: Shown }) {
   const { translate } = useWords()
   return <Chip lock={lock} state="shut" note={lock.later ? translate('lock.later', { n: lock.later }) : ''} />
 }
 
-function Open({ lock }: { lock: Lock }) {
+function Open({ lock }: { lock: Shown }) {
   const { translate } = useWords()
   const minutes = Math.ceil((Date.parse(lock.at) - useNow()) / MINUTE)
   if (minutes <= 0) return <Shut lock={lock} />
@@ -49,7 +53,15 @@ function Open({ lock }: { lock: Lock }) {
   return <Chip lock={lock} state={minutes < DAY ? 'soon' : 'open'} note={translate(`lock.${unit}`, { n: Math.floor(minutes / size) })} />
 }
 
-export function LockChip({ lock }: { lock: Lock | undefined }) {
+export function LockChip({ lock }: { lock: Shown | undefined }) {
   if (!lock) return null
   return lock.passed ? <Shut lock={lock} /> : <Open lock={lock} />
+}
+
+/** The lock of a module, with what came too late in all its repos and who has another date. */
+export function ModuleLock({ module: { lock, learners } }: { module: Module }) {
+  if (!lock) return null
+  const later = sumOf(learners, learner => learner.lock?.later ?? 0)
+  const apart = learners.filter(learner => learner.lock && learner.lock.at !== lock.at).length
+  return <LockChip lock={{ ...lock, later, apart }} />
 }

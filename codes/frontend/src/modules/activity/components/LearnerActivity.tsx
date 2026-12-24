@@ -12,9 +12,9 @@ import type { Learner, RepoActivity } from '@/lib/dto'
 import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
-import { Clock, Comb, DayKinds, Growth, Habits, Moves, Sizes } from '@/modules/activity/components/Graphs'
+import { Comb, Growth, Habits, Kinds, Moves, Sizes } from '@/modules/activity/components/Graphs'
 import { People } from '@/modules/activity/components/Contributors'
-import { CommitKinds, FileKinds, Hours, Languages, Lines } from '@/modules/activity/components/Panels'
+import { FileKinds, Hours, Languages, Lines } from '@/modules/activity/components/Panels'
 import { Waiting } from '@/modules/activity/components/Waiting'
 import { emptyWord, isRead } from '@/modules/activity/lib/activity'
 
@@ -122,14 +122,12 @@ export default function LearnerActivity({ learner, branch, href }: { learner: Le
       <div className="act-grid">
         <Comb rows={[{ learner, repo }]} />
         <Growth repos={repos} />
-        <DayKinds repos={repos} />
+        <Lines repos={repos} />
         <Hours repos={repos} />
-        <Clock repos={repos} />
+        <Kinds repos={repos} />
         <Moves repos={repos} />
         <Habits repos={repos} />
         <Sizes repos={repos} sizes={activity.sizes} />
-        <Lines repos={repos} />
-        <CommitKinds repos={repos} />
         <FileKinds repos={repos} />
         <Languages repos={repos} />
         <People repo={repo} />

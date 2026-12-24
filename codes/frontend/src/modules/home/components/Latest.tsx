@@ -81,9 +81,11 @@ export function Pushes({ learners }: { learners: readonly Learner[] }) {
                 </small>
               </span>
               <span className="lines">
-                <b aria-label={translate('act.updown', { up: added, down: removed })}>
-                  <i>+{full(added)}</i> <i>−{full(removed)}</i>
-                </b>
+                {added + removed > 0 && (
+                  <b aria-label={translate('act.updown', { up: added, down: removed })}>
+                    <i>+{full(added)}</i> <i>−{full(removed)}</i>
+                  </b>
+                )}
                 <time className="with-icon" dateTime={time}>
                   <Icon name="clock" />
                   {ago(time)}

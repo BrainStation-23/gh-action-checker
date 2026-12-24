@@ -447,6 +447,14 @@
   color: var(--ink-2);
   white-space: nowrap;
 }
+@media (min-width: 1240px) {
+  .roads > li {
+    grid-template-columns: 392px minmax(0, 1fr) 106px 292px;
+  }
+  .way-rows > li {
+    grid-template-columns: 392px minmax(0, 1fr);
+  }
+}
 .phases {
   display: flex;
   gap: 12px;
@@ -496,7 +504,7 @@
   font-weight: var(--weight-label);
   line-height: var(--lead-title);
   vertical-align: bottom;
-  white-space: nowrap;
+  text-wrap: balance;
 }
 .talk tbody th {
   font-size: var(--text-3);
@@ -510,6 +518,7 @@
   white-space: nowrap;
 }
 .talk tbody th b {
+  max-width: 156px;
   overflow: hidden;
   font-weight: var(--weight-label);
   text-overflow: ellipsis;
@@ -611,7 +620,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
-  .way-rows .about {
+  .way-rows .whose-tags {
     grid-row: 2;
     grid-column: 1 / -1;
   }
@@ -636,6 +645,9 @@
   }
   .strengths li {
     align-items: start;
+  }
+  .way-rows > li > div:first-child {
+    grid-template-columns: minmax(0, 1fr);
   }
   .way {
     min-height: 28px;

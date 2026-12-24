@@ -15,10 +15,9 @@ from app.enums import RunResult
 from app.modules.host.jobs import RunPaths
 from app.support.say import here
 
-LAST: Final = 24
 SHA: Final = 10
 HELD: Final = "every_run"
-"""Kept for the reports, left out of the page's own answer."""
+"""All the runs that were read, as they are kept; the page calls them `last`."""
 WORKFLOWS: Final = 8
 
 
@@ -78,6 +77,11 @@ def _middle(values: Iterable[int | None]) -> int | None:
     return round(median(known)) if known else None
 
 
+def _typical(found: Iterable[Run]) -> int | None:
+    """How long half of the runs took less than. One that was stopped, or still goes on, says nothing of it."""
+    return _middle(run.seconds for run in found if run.result in (RunResult.PASSED, RunResult.FAILED))
+
+
 def _minutes(found: Iterable[Request]) -> int | None:
     middle = _middle(seconds_between(one.start, one.end) for one in found)
     return None if middle is None else round(middle / 60)
@@ -96,11 +100,10 @@ def runs_told(found: Sequence[Run], total: int) -> Json:
         "total": total,
         "read": len(found),
         "results": [[result.value, results[result]] for result in RunResult],
-        "seconds": _middle(run.seconds for run in found if run.result in (RunResult.PASSED, RunResult.FAILED)),
+        "seconds": _typical(found),
         "days": [[day, *(count[result] for result in RunResult)] for day, count in sorted(days.items())],
         "events": Counter(run.event for run in found).most_common(),
         "workflows": [_workflow(name, ran) for name, ran in busiest],
-        "last": [run_told(run) for run in found[:LAST]],
         HELD: [run_told(run) for run in found],
     }
 
@@ -134,7 +137,7 @@ def _workflow(name: str, ran: Sequence[Run]) -> Json:
         "runs": len(ran),
         "passed": sum(run.result is RunResult.PASSED for run in ran),
         "failed": sum(run.result is RunResult.FAILED for run in ran),
-        "seconds": _middle(run.seconds for run in ran),
+        "seconds": _typical(ran),
     }
 
 

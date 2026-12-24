@@ -19,6 +19,11 @@ export interface PartRule {
   key: Status | 'note'
   text: string
 }
+/** A number in force, and the modules it is for when they do not agree. */
+export interface Limit {
+  value: number
+  of: readonly string[]
+}
 /** One thing a stop does. Its text may hold {limits} that the checker's settings say. */
 export interface StopPart {
   name: string
@@ -30,7 +35,7 @@ export interface StopPart {
   logos?: string[]
   /** the page of this site that shows it */
   href?: string
-  limits: Record<string, number>
+  limits: Record<string, readonly Limit[]>
   rules: PartRule[]
   /** what it looks at one by one */
   points: { name: string; text: string }[]

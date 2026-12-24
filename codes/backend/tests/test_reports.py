@@ -241,7 +241,6 @@ class ReportsTest(unittest.TestCase):
         self.assertIn("৮০%", text)
         self.assertEqual(self.file(ReportName.LEARNERS, ExportFormat.PDF, lang=Lang.BN)[:5], b"%PDF-")
 
-
     def test_adds_rows_up_by_any_choice_or_time(self) -> None:
         found = self.ask(ReportName.COMMITS, ("group", "kind"))
         self.assertEqual([(row["kind"], row["rows"], row["added"]) for row in found["rows"]], [("feat", 2, 10), ("fix", 1, 5)])
@@ -274,6 +273,12 @@ class ReportsTest(unittest.TestCase):
         page = book.read("xl/worksheets/sheet1.xml").decode()
         self.assertIn("<v>0.583</v>", page)
         self.assertNotRegex(page, r"<f>SUBTOTAL[^<]*</f><v>0\.583</v>")
+
+    def test_a_spreadsheet_has_a_total_only_when_there_is_something_to_add_up(self) -> None:
+        for name, says in ((ReportName.PARTS, False), (ReportName.CLAIMS, False), (ReportName.COMMITS, True)):
+            with self.subTest(name):
+                book = zipfile.ZipFile(io.BytesIO(self.file(name, ExportFormat.XLSX)))
+                self.assertEqual("totalsRowCount" in book.read("xl/tables/table1.xml").decode(), says)
 
     def test_an_average_is_of_every_learner_never_of_averages(self) -> None:
         found = self.ask(ReportName.LEARNERS, ("group", "band"))

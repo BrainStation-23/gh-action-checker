@@ -60,7 +60,11 @@ export function LockLine() {
               {translate('how.lock.checked')}
             </span>
           )}
-          {lockDay > DAYS / 5 && <span className="tally">{translate('how.lock.count', { n: counted.length })}</span>}
+          {lockDay > DAYS / 5 && (
+            <span className="tally" data-ours="">
+              {translate('how.lock.count', { n: counted.length })}
+            </span>
+          )}
           {later > 0 && (
             <span className={lockDay > DAYS * 0.75 ? 'tally later turned' : 'tally later'}>
               {translate('how.lock.later', { n: later })}

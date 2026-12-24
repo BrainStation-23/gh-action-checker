@@ -16,6 +16,9 @@ export function learnerOf(module: Module, query: URLSearchParams, growth: Growth
   return [...module.learners].sort((one, next) => steps(next) - steps(one))[0]
 }
 
+/** The step the picture comes to rest at: the last one that counts, or the last of all when none does. */
+export const restOf = ({ steps, locked }: Grown): number => (locked || steps.length) - 1
+
 const SHORT = 8
 export const shortSha = (sha: string) => sha.slice(0, SHORT)
 /** The step a commit id stands for, -1 when the branch has no such commit. */

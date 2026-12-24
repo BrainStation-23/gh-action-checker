@@ -452,6 +452,11 @@ html:lang(bn) .swell i {
   height: 80px;
   padding-top: 18px;
 }
+/* so few that they share the whole width */
+.mini-bars[data-said] > span,
+.mini-bars[data-said] ~ .mini-signs span {
+  max-width: none;
+}
 .mini-bars i {
   position: relative;
   width: 100%;
@@ -641,6 +646,7 @@ html:lang(bn) .swell i {
 }
 .pushes a > span:not(.ava) {
   display: grid;
+  grid-template-columns: minmax(0, auto);
   gap: 3px;
   min-width: 0;
 }
@@ -717,6 +723,28 @@ html:lang(bn) .swell i {
   }
   .home-pair .panel {
     min-height: 0;
+  }
+}
+/* on a tablet the words stand on one side, and what to do next on the other */
+@media (min-width: 621px) and (max-width: 860px) {
+  .hero-says {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 32px;
+  }
+  .hero-says > :is(.hero-find, .orb-line) {
+    grid-column: 2;
+  }
+  .hero-find {
+    grid-row: 1;
+    align-self: center;
+    margin-top: 0;
+  }
+  .orb-line {
+    grid-row: 2 / span 2;
+    align-self: center;
+    margin-top: 0;
   }
 }
 @media (max-width: 430px) {

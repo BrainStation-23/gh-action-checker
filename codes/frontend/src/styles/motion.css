@@ -83,16 +83,6 @@
   animation-timing-function: var(--spring);
   z-index: 2;
 }
-::view-transition-group(.row) {
-  animation-duration: 140ms;
-  animation-timing-function: var(--spring);
-}
-::view-transition-old(.row) {
-  display: none;
-}
-::view-transition-new(.row) {
-  animation: none;
-}
 /* the bar stays over what changes under it; it is solid for that moment (lib/router.tsx) */
 .moving .top {
   view-transition-name: top;

@@ -90,11 +90,8 @@ const tell = (glide = false) => {
     for (const one of watchers) one()
   }
   if (location.pathname === shown) {
-    if (glide && !isPlainPick) {
-      setMoving(true)
-      startTransition(follow)
-      settle()
-    } else follow()
+    if (glide && !isPlainPick) startTransition(follow)
+    else follow()
     return
   }
   const isPictured = isOfPerson(location.pathname) || isOfPerson(shown)
@@ -248,7 +245,7 @@ export function useRoute(): Route {
 /** The path that was asked for last, at once; `useRoute` has it when its page is there. */
 export const useAsked = () => useSyncExternalStore(asked.watch, () => askedPath)
 
-/** `glide`: what is still on the page moves to its new place. Not for a field being typed in. */
+/** `glide`: the page follows in small steps, so it answers a press on the way. Not for a field being typed in. */
 export function go(address: string, { replace = false, keepScroll = false, glide = false } = {}): void {
   const href = dressed(address)
   const samePage = new URL(href, location.href).pathname === location.pathname

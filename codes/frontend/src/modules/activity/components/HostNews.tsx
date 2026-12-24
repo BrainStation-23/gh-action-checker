@@ -26,6 +26,8 @@ import { BASICS, countOf, isTold, toldOf, type Told } from '@/modules/activity/l
 
 type Runs = RepoNews['runs']
 const HUES = ['hue-chart-1', 'hue-chart-2', 'hue-chart-3', 'hue-chart-4', 'hue-chart-5', 'hue-chart-6']
+/** the newest ones, as many as stand beside each other */
+const BARS = 24
 const hueAt = (index: number) => HUES[index] ?? 'hue-chart-rest'
 
 function RunFacts({ runs }: { runs: Runs }) {
@@ -58,19 +60,22 @@ function RunFacts({ runs }: { runs: Runs }) {
 function LastRuns({ runs }: { runs: Runs }) {
   const { translate, when, date, site } = useWords()
   const length = useLength()
-  const bars = runs.last.toReversed().map(run => {
-    const [result, time] = [translate(`gh.result.${run.result}`), length(run.seconds)]
-    return {
-      key: run.id,
-      href: `/runs/checker/${run.id}`,
-      hue: RUN_HUE[run.result],
-      icon: RUN_ICON[run.result],
-      value: run.seconds ?? 0,
-      day: date(run.at.slice(0, 10), 'short'),
-      says: translate('news.run.says', { name: run.name, result, time, when: when(run.at) }),
-      card: { title: run.name, value: time, note: `${result}, ${when(run.at)}`, hue: RUN_HUE[run.result] },
-    }
-  })
+  const bars = runs.last
+    .slice(0, BARS)
+    .toReversed()
+    .map(run => {
+      const [result, time] = [translate(`gh.result.${run.result}`), length(run.seconds)]
+      return {
+        key: run.id,
+        href: `/runs/checker/${run.id}`,
+        hue: RUN_HUE[run.result],
+        icon: RUN_ICON[run.result],
+        value: run.seconds ?? 0,
+        day: date(run.at.slice(0, 10), 'short'),
+        says: translate('news.run.says', { name: run.name, result, time, when: when(run.at) }),
+        card: { title: run.name, value: time, note: `${result}, ${when(run.at)}`, hue: RUN_HUE[run.result] },
+      }
+    })
   return (
     <Panel id="host" wide icon={site.host.runsIcon} title={translate('news.checker')} note={translate('news.checker.text')}>
       <RunFacts runs={runs} />

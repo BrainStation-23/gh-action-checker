@@ -14,7 +14,8 @@ import type { View } from '@/modules/reports/lib/view'
 import { measured } from '@/lib/measured'
 
 const isNumber = (column: ReportColumn) => column.kind === 'number' || column.kind === 'percent'
-const looks = (column: ReportColumn) => `${isNumber(column) ? 'n' : ''} is-${column.key}`
+/* whose row it is stays while the rest scrolls under it */
+const looks = (column: ReportColumn) => `${isNumber(column) ? 'n' : ''} is-${column.key} ${column.key === 'learner' ? 'stays' : ''}`
 
 const Lines = ({ rows, columns, from }: { rows: readonly ReportRow[]; columns: readonly ReportColumn[]; from: number }) => {
   const shares = useMemo(() => sharesOf(rows, columns), [rows, columns])

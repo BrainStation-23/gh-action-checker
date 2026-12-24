@@ -7,9 +7,11 @@ settings and scoring, so the page never says a number that is not in force.
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import Any, Final
 
 import config
+from config import ROOT
 
 from app.contracts import Json
 from app.enums import SettingLayer
@@ -42,19 +44,36 @@ def _limit(value: str) -> float:
         return float(len(value.split(",")))
 
 
-def _part(part: Json, settings: dict[str, str], marks: dict[str, float]) -> Json:
+def _modules() -> list[tuple[str, dict[str, str]]]:
+    """The title of each active module and the settings in force there."""
+    found = [READER.yaml(path) for path in sorted((ROOT / "modules").glob("[!_]*/module.yml"))]
+    active = [module for module in found if module.get("active", True)]
+    return [(str(module.get("title", "")), dict(config.load(own if isinstance(own := module.get("env"), dict) else {})[0])) for module in active]
+
+
+def _limits(key: str, usual: str, modules: Sequence[tuple[str, dict[str, str]]]) -> list[Json]:
+    """The number a setting stands at, with the modules it is for where they do not agree."""
+    held: dict[float, list[str]] = {}
+    for title, settings in modules:
+        held.setdefault(_limit(settings.get(key, "")), []).append(title)
+    if len(held) < 2:
+        return [{"value": next(iter(held), _limit(usual)), "of": []}]
+    return [{"value": value, "of": titles} for value, titles in sorted(held.items())]
+
+
+def _part(part: Json, settings: dict[str, str], marks: dict[str, float], modules: Sequence[tuple[str, dict[str, str]]]) -> Json:
     run = SETTING.sub(lambda name: settings.get(name[1], name[0]), part.get("run", ""))
-    limits = {name: _limit(settings.get(key, "")) for name, key in part.get("limits", {}).items()}
+    limits = {name: _limits(key, settings.get(key, ""), modules) for name, key in part.get("limits", {}).items()}
     items = {key: marks[key] for key in part.get("items", ()) if key in marks}
     rules = [{"key": kind, "text": text} for rule in part.get("rules", ()) for kind, text in rule.items()]
     points = [{"name": name, "text": text} for name, text in part.get("points", {}).items()]
     return {**part, "run": run, "limits": limits, "items": items, "rules": rules, "points": points}
 
 
-def _parts(stop: Json, settings: dict[str, str], marks: dict[str, float]) -> list[Json]:
+def _parts(stop: Json, settings: dict[str, str], marks: dict[str, float], modules: Sequence[tuple[str, dict[str, str]]]) -> list[Json]:
     """A part that `needs` a setting is left out while that is empty, and so is what a file cut in two left of one."""
     whole = [part for part in stop.get("parts") or () if isinstance(part, dict)]
-    return [_part(part, settings, marks) for part in whole if settings.get(part.get("needs", ""), "on")]
+    return [_part(part, settings, marks, modules) for part in whole if settings.get(part.get("needs", ""), "on")]
 
 
 def _filled(value: Any, names: dict[str, str], settings: dict[str, str]) -> Any:
@@ -84,10 +103,11 @@ def stops_with_parts(stops: dict[str, Json], scoring: Json, texts: dict[str, str
     """The stops of config/site/how-it-works.json and those only this site has, each with its parts. A text is put into
     the language before the names and settings are, so its translation is found."""
     settings = _settings()
+    modules = _modules()
     marks = {item["key"]: item["marks"] for item in scoring["items"]}
     drawn = _drawn().get("stops", {})
     whole = {
-        key: {**EMPTY, **stops.get(key, {}), **stop, "parts": _parts(stop, settings, marks)}
+        key: {**EMPTY, **stops.get(key, {}), **stop, "parts": _parts(stop, settings, marks, modules)}
         for key in (*stops, *(key for key in drawn if key not in stops))
         for stop in (drawn.get(key, {}),)
     }

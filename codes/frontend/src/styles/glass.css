@@ -107,7 +107,8 @@ body::before,
   inset-inline: calc(-1 * var(--gutter));
 }
 
-/* The first cell of a row stays while the others scroll under it: its glass comes with the first step to the side. */
+/* The first cell of a row stays while the others go under it: its ground comes with the first step to the side, and no
+   word shows through it. */
 .stays {
   position: sticky;
   left: 0;
@@ -117,11 +118,15 @@ body::before,
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -1px -10px -1px -4px;
-  background: var(--sheet);
+  /* the line over the row stays in sight */
+  inset: 1px -10px -1px -4px;
+  background: var(--panel);
   -webkit-mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
   mask: linear-gradient(90deg, #000 calc(100% - 12px), transparent);
   pointer-events: none;
+}
+thead .stays::before {
+  background: color-mix(in oklab, var(--ink) 4.5%, var(--panel));
 }
 @supports (animation-timeline: scroll()) {
   .stays::before {

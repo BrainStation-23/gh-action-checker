@@ -14,7 +14,8 @@ import { CommitCard, Firsts, Numbers } from '@/modules/growth/components/Now'
 import { Player } from '@/modules/growth/components/Player'
 import { Tank } from '@/modules/growth/components/Tank'
 import { makeFilm, type Film } from '@/modules/growth/lib/film'
-import { shortSha, stepOf } from '@/modules/growth/lib/place'
+import { countedOf } from '@/modules/growth/lib/checks'
+import { restOf, shortSha, stepOf } from '@/modules/growth/lib/place'
 
 interface StageProps {
   learner: Learner
@@ -27,13 +28,13 @@ interface StageProps {
 const KEEP_MS = 500
 
 function useFilm(grown: Grown, sha: string | null): Film {
-  const last = grown.steps.length - 1
+  const rest = restOf(grown)
   const asked = stepOf(grown, sha)
-  const [film] = useState(() => makeFilm(grown.steps.length, asked >= 0 ? asked : calm() ? last : null))
+  const [film] = useState(() => makeFilm(grown.steps.length, asked >= 0 ? asked : calm() ? rest : null, rest))
   return film
 }
 
-/** The commit the reader rests on is in the address; the last one is what the page shows anyway. */
+/** The commit the reader rests on is in the address; the last one that counts is what the page shows anyway. */
 function useKept(grown: Grown, stepIndex: number, plays: boolean): void {
   const first = useRef(true)
   useEffect(() => {
@@ -43,7 +44,7 @@ function useKept(grown: Grown, stepIndex: number, plays: boolean): void {
     }
     const timer = window.setTimeout(() => {
       const query = queryNow()
-      const sha = stepIndex === grown.steps.length - 1 ? null : shortSha(grown.steps[stepIndex]?.sha ?? '')
+      const sha = stepIndex === restOf(grown) ? null : shortSha(grown.steps[stepIndex]?.sha ?? '')
       if ((query.get('at') ?? null) !== sha) go(withQuery('/growth', query, { at: sha }), { replace: true, keepScroll: true })
     }, KEEP_MS)
     return () => {
@@ -86,6 +87,8 @@ export function Stage({ learner, grown, sha, onBranch }: StageProps) {
   useKept(grown, stepIndex, plays)
   const [first, last, step] = [grown.steps[0], grown.steps.at(-1), grown.steps[stepIndex]]
   if (!first || !last || !step) return null
+  const counted = countedOf(grown).length
+  const late = grown.steps.length - counted
   const days = [...new Set([first.at, last.at].map(one => date(one.slice(0, 10), 'short')))]
   const flip = (kind: FileKind) => {
     const next = new Set(hidden)
@@ -98,7 +101,8 @@ export function Stage({ learner, grown, sha, onBranch }: StageProps) {
         learner={learner}
         facts={
           <>
-            <span>{translate('act.commits.n', { n: grown.steps.length + grown.skipped })}</span>
+            <span>{translate('act.commits.n', { n: counted ? counted + grown.skipped : 0 })}</span>
+            {late > 0 && <span>{translate('lock.later', { n: late })}</span>}
             <span>{days.length > 1 ? translate('grow.from', { a: days[0] ?? '', b: days[1] ?? '' }) : days[0]}</span>
             {grown.skipped > 0 && <span>{translate('grow.skipped', { count: full(grown.skipped) })}</span>}
             {grown.checked === null && grown.branches.some(one => one.checked) && <span>{translate('grow.other')}</span>}

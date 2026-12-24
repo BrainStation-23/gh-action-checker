@@ -59,6 +59,11 @@ class LogTest(unittest.TestCase):
         text = "## Stage\n**Timestamp**: 2026-03-02\n**User Input**:\n> Add a roster page\n\n### Question Asked\nWhich shifts?\n### Answer Received\nTwo\n"
         self.assertEqual(self.kinds(text), {"prompt": 1, "answer": 1, "question": 1})
 
+    def test_whatever_a_person_said_is_a_message_of_theirs(self) -> None:
+        events = ("HUMAN_TURN", "QUESTION_ANSWERED", "GATE_APPROVED", "GATE_REJECTED", "QUESTION_ASKED", "STAGE_STARTED")
+        log = self.read("".join(self.block("2026-03-02", f"**Event**: {event}") for event in events)).json()
+        self.assertEqual((log["entries"], log["asked"]), (6, 4))
+
     def test_a_table_tells_a_person_from_an_agent(self) -> None:
         text = (
             "| Timestamp | Action | Actor | Gate |\n|---|---|---|---|\n"

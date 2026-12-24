@@ -10,7 +10,7 @@ export interface Film {
   isPlaying: () => boolean
   /** between two steps while it moves; -1 is before the first commit */
   place: () => number
-  /** from here to the end, or all over again from there; `seconds` when it should not take its usual time */
+  /** from here to the end, or all over again from there and from where it rests; `seconds` when it should not take its usual time */
   play: (seconds?: number) => void
   pause: () => void
   /** The picture has come into sight: the opening runs, once. */
@@ -32,8 +32,8 @@ const ARRIVED = 0.0008
 
 const openingSeconds = (count: number) => within(count * 0.16, 1.4, 3.2)
 
-/** `start` null: from nothing to the last commit by itself, as soon as somebody looks. */
-export function makeFilm(count: number, start: number | null): Film {
+/** `start` null: from nothing to `rest` by itself, as soon as somebody looks. */
+export function makeFilm(count: number, start: number | null, rest: number): Film {
   const last = count - 1
   const changes = announcer()
   const stepOf = (place: number) => within(Math.ceil(place - 0.01), 0, last)
@@ -51,10 +51,10 @@ export function makeFilm(count: number, start: number | null): Film {
     isPlaying: () => pace > 0,
     place: () => place,
     play(seconds) {
-      if (place > last - 0.01) place = -1
-      goal = last
+      if (place > last - 0.01 || Math.abs(place - rest) < 0.01) place = -1
+      goal = seconds === undefined ? last : rest
       opening = seconds === undefined ? 'over' : 'runs'
-      pace = count / (seconds ?? within(count * EACH, SHORTEST, LONGEST))
+      pace = seconds === undefined ? count / within(count * EACH, SHORTEST, LONGEST) : (rest + 1) / seconds
       tell()
     },
     pause() {
@@ -63,11 +63,11 @@ export function makeFilm(count: number, start: number | null): Film {
       tell()
     },
     arrive() {
-      if (opening === 'waits') this.play(openingSeconds(count))
+      if (opening === 'waits') this.play(openingSeconds(rest + 1))
     },
     leave() {
       if (!pace) return
-      if (opening === 'runs') this.to(last)
+      if (opening === 'runs') this.to(rest)
       else this.pause()
     },
     to(step) {

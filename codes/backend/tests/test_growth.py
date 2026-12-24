@@ -133,6 +133,13 @@ class GrowthTest(unittest.TestCase):
         self.assertEqual((row["branch"], row["commits"], row["sizes"], len(row["points"])), ("main", 3, [30, 5, 1, 12, 0], 3))
         self.assertNotIn("growth", service.report()["learners"][ONE])
 
+    def test_the_overview_says_what_counts_and_draws_what_came_later(self) -> None:
+        self.three()
+        row = self.service(until="2026-03-03T23:59:00+06:00").growth()["learners"][ONE]
+        self.assertEqual((row["commits"], row["sizes"], len(row["points"])), (2, [30, 5, 0, 12, 0], 3))
+        late = self.service(until="2026-03-01T00:00:00+06:00").growth()["learners"][ONE]
+        self.assertEqual((late["commits"], late["sizes"]), (0, [0, 0, 0, 0, 0]))
+
     def test_the_path_before_a_rename(self) -> None:
         paths = ("a.py", "a.py => b.py", "src/{old => new}/a.py", "src/{ => new}/a.py", "src/{old => }/a.py")
         self.assertEqual([old_path(path) for path in paths], ["", "a.py", "src/old/a.py", "src/a.py", "src/old/a.py"])

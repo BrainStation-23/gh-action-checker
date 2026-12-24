@@ -188,11 +188,21 @@ export const toFix = (module: Module, learner: Learner) =>
   itemsWithMarks(module, learner)
     .filter(({ mark }) => mark.status !== 'na' && lostOf(mark) >= 0.05)
     .sort((one, two) => lostOf(two.mark) - lostOf(one.mark))
-/** The items where people who have not passed still lose marks: the one that holds back the most people first, then the dearest. */
+/** What keeps somebody from passing: an item that is needed in full, and, below the pass mark, whatever loses marks. */
+function holdsBack({ scoring }: Module, learner: Learner) {
+  const isShort = !isEnough(scoring, learner.percent)
+  return ({ item, mark }: { item: Item; mark: Mark }) =>
+    mark.status !== 'pass' && (isShort || scoring.categories[item.category]?.required === true)
+}
+/** The items that keep people from passing: the one that holds back the most people first, then the dearest. */
 export function stopsOf(module: Module) {
   const open = module.learners
     .filter(learner => !learner.passed)
-    .flatMap(learner => toFix(module, learner).map(one => ({ ...one, learner })))
+    .flatMap(learner =>
+      toFix(module, learner)
+        .filter(holdsBack(module, learner))
+        .map(one => ({ ...one, learner })),
+    )
   return module.scoring.items
     .map(item => open.filter(one => one.item.key === item.key))
     .flatMap(found =>

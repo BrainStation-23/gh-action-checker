@@ -9,8 +9,10 @@ import { Panel } from '@/components/charts/panel'
 import { Legend } from '@/components/charts/StackBar'
 import { Treemap } from '@/components/charts/Treemap'
 import { guarded } from '@/components/ui/safe'
+import { callout } from '@/lib/callout'
+import { measured } from '@/lib/measured'
 import { useWords } from '@/lib/words'
-import { bucketsOf, commitKinds, fileKinds, hoursOf, languagesOf, within, type Bucket } from '@/modules/activity/lib/activity'
+import { bucketsOf, fileKinds, hoursOf, languagesOf, within, type Bucket } from '@/modules/activity/lib/activity'
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const
@@ -21,40 +23,76 @@ export function useBucketText(): (bucket: Bucket) => string {
   const { date } = useWords()
   return bucket => (bucket.from === bucket.to ? date(bucket.from, 'full') : `${date(bucket.from, 'short')} – ${date(bucket.to, 'short')}`)
 }
+/** What would be rounded to nothing, or to all, is neither. */
+const LEAST = 0.001
 export function useShare(): (part: number) => string {
   const { num } = useWords()
   return part => {
-    if (part > 0 && part < 0.01) return `<${num(1)}%`
-    if (part > 0.99 && part < 1) return `>${num(99)}%`
-    return `${num(Math.round(part * 100))}%`
+    if (part > 0 && part < LEAST) return `<${num(LEAST * 100)}%`
+    if (part > 1 - LEAST && part < 1) return `>${num(100 - LEAST * 100)}%`
+    return `${num(part * 100)}%`
   }
+}
+
+/** The commits of one hour on all seven days, as a bar over its column. */
+function HourSum({ value, most, title }: { value: number; most: number; title: string }) {
+  const { translate, digits } = useWords()
+  return (
+    <span
+      className="hour-sum"
+      data-peak={value === most || undefined}
+      {...callout({ title, value: translate('act.commits.n', { n: value }) })}
+    >
+      {value > 0 && (
+        <i className="pc-tall" {...measured({ tall: Math.max(3, (value / most) * 100) })}>
+          <b data-counts="commit">{digits(value)}</b>
+        </i>
+      )}
+    </span>
+  )
 }
 
 function HoursCard({ repos }: ReposProps) {
   const { translate, lang, digits } = useWords()
   const hours = hoursOf(repos)
+  const madeAt = (day: number, hour: number) => hours[day * 24 + hour] ?? 0
+  const [byHour, byDay] = [
+    HOURS.map(hour => sumOf(WEEKDAYS, day => madeAt(day, hour))),
+    WEEKDAYS.map(day => sumOf(HOURS, hour => madeAt(day, hour))),
+  ]
+  const [busiest, fullest] = [Math.max(1, ...byHour), Math.max(1, ...byDay)]
+  const peaks = HOURS.filter(hour => byHour[hour] === busiest)
   const name = (day: number, weekday: 'short' | 'long') => weekdayDate(day).toLocaleDateString(lang, { weekday, timeZone: 'UTC' })
+  const clock = (hour = 0) => digits(`${String(hour).padStart(2, '0')}:00`)
   return (
-    <Panel hint="hours" icon="clock" title={translate('act.hours')} note={translate('act.hours.text')}>
-      <div>
+    <Panel hint="hours" wide icon="clock" title={translate('act.hours')} note={translate('act.hours.text')}>
+      {peaks.length === 1 && (
+        <p className="chart-says">
+          {translate('act.clock.peak', { hour: clock(peaks[0]), commits: translate('act.commits.n', { n: busiest }) })}
+        </p>
+      )}
+      <div className="week-map">
         <HeatGrid
           label={translate('act.hours')}
           className="small"
           rows={WEEKDAYS.map(day => ({ key: day, label: name(day, 'short'), says: name(day, 'long') }))}
-          columns={HOURS.map(hour => ({
-            key: hour,
-            label: hour % 3 ? '' : digits(hour),
-            says: `${digits(String(hour).padStart(2, '0'))}:${digits('00')}`,
-          }))}
-          value={(day, hour) => hours[day * 24 + hour] ?? 0}
+          columns={HOURS.map(hour => ({ key: hour, label: hour % 3 ? '' : digits(hour), says: clock(hour) }))}
+          value={madeAt}
           says={value => translate('act.commits.n', { n: value })}
+          over={hour => <HourSum value={byHour[hour] ?? 0} most={busiest} title={clock(hour)} />}
+          end={day => (
+            <span className="day-sum">
+              <i className="thin hue-chart-1" {...measured({ v: (byDay[day] ?? 0) / fullest })} />
+              <b data-counts="commit">{digits(byDay[day] ?? 0)}</b>
+            </span>
+          )}
         />
         <p className="axis-name">{translate('act.axis.hour')}</p>
       </div>
     </Panel>
   )
 }
-export const Hours = guarded({ id: 'hours', icon: 'clock', title: 'act.hours' }, HoursCard)
+export const Hours = guarded({ id: 'hours', icon: 'clock', title: 'act.hours', wide: true }, HoursCard)
 
 function LanguagesCard({ repos }: ReposProps) {
   const { translate, short, full, site } = useWords()
@@ -81,18 +119,6 @@ function LanguagesCard({ repos }: ReposProps) {
   )
 }
 export const Languages = guarded({ id: 'code', icon: 'code', title: 'act.languages', wide: true }, LanguagesCard)
-
-function CommitKindsCard({ repos }: ReposProps) {
-  const { translate, full } = useWords()
-  const parts = commitKinds(repos, kind => translate(`act.kind.${kind}`))
-  const total = sumOf(parts, part => part.value)
-  return (
-    <Panel hint="kinds" icon="commit" title={translate('act.kinds')} note={translate('act.kinds.text')}>
-      <Donut parts={parts} center={full(total)} unit={translate('act.commits')} amount={full} share={useShare()} counts="commit" />
-    </Panel>
-  )
-}
-export const CommitKinds = guarded({ id: 'commit-kinds', icon: 'commit', title: 'act.kinds' }, CommitKindsCard)
 
 function FileKindsCard({ repos }: ReposProps) {
   const { translate, full, short } = useWords()

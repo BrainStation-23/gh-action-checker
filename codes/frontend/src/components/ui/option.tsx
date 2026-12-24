@@ -38,10 +38,14 @@ export const Mark = ({ option }: { option: Option }) => {
   return option.icon ? <Icon name={option.icon} {...(option.tone && { className: `st ${option.tone}` })} /> : null
 }
 
-export function isFound({ label, note = '', people = [], tells }: Option, query: string): boolean {
+/** The name a value goes by in every language: `react` finds React on a Bangla page too. Numbers and what tells of a person
+    say nothing here. */
+const keyOf = ({ value, face, tells }: Option) => (face || tells || !/^[a-z][a-z.+#-]+$/i.test(value) ? '' : value)
+export function isFound(option: Option, query: string): boolean {
+  const { label, note = '', people = [], tells } = option
   const hidden = hiddenKinds()
   const names = people.map(one => searchable(one.name, hidden, 'person'))
-  return hasAll(query.trim(), searchable(label, hidden, tells), searchable(note, hidden), ...names)
+  return hasAll(query.trim(), searchable(label, hidden, tells), searchable(keyOf(option), hidden), searchable(note, hidden), ...names)
 }
 const nameOf = (face: Face) => nameParts(face.name).name
 

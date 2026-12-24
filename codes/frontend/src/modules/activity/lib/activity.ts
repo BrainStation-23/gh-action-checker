@@ -129,6 +129,9 @@ export const proofsOf = (repo: RepoActivity, tool: string): Proof[] => repo.tool
 /** The surest proof there is: PROOF_KIND lists them from the surest down. */
 export const surest = (proofs: readonly Proof[]): Proof | undefined =>
   proofs.toSorted((one, two) => PROOF_KINDS.values.indexOf(one.kind) - PROOF_KINDS.values.indexOf(two.kind))[0]
+/** Whether more than a hint says that a tool was used. */
+export const isUsed = (repos: readonly RepoActivity[], tool: string): boolean =>
+  repos.some(repo => repo.tools.some(one => one.key === tool && one.strength !== 'hint'))
 export const toolsSeen = (activity: Activity, repos: readonly RepoActivity[]): { seen: Tool[]; unseen: Tool[] } => {
   const isSeen = (tool: Tool) => repos.some(repo => proofsOf(repo, tool.key).length)
   return { seen: activity.tools.filter(isSeen), unseen: activity.tools.filter(tool => !isSeen(tool)) }

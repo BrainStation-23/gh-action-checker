@@ -102,14 +102,14 @@ def _table(book: Any, sheet: Sheet) -> None:
     columns = [_column(book, page, sheet, index, column) for index, column in enumerate(sheet.table.columns)]
     for line, high in enumerate((30, 18, 18, 8)):
         page.set_row(line, high, book.add_format(FONT))
-    if not columns[0].get("total_function"):
+    is_summed = bool(sheet.totals)
+    if is_summed and not columns[0].get("total_function"):
         columns[0]["total_string"] = sheet.say("total")
-    page.add_table(
-        FIRST, 0, FIRST + max(1, len(sheet.rows)) + 1, len(columns) - 1, {"columns": columns, "total_row": True, "style": None}
-    )
+    last = FIRST + max(1, len(sheet.rows)) + int(is_summed)
+    page.add_table(FIRST, 0, last, len(columns) - 1, {"columns": columns, "total_row": is_summed, "style": None})
     for index, column in enumerate(sheet.table.columns):
         if index and column.key in sheet.totals and "total_function" not in columns[index]:
-            page.write_number(FIRST + max(1, len(sheet.rows)) + 1, index, _total(sheet, column), columns[index]["format"])
+            page.write_number(last, index, _total(sheet, column), columns[index]["format"])
     page.freeze_panes(FIRST + 1, 1)
     page.set_landscape()
     page.set_paper(9)

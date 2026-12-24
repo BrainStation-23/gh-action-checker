@@ -119,10 +119,18 @@ export function daysOf(items: readonly RunItem[]): { day: string; counts: Record
   })
 }
 
-/** The time half of the runs took less than. */
+const hasEnded = ({ result }: Run) => result === 'passed' || result === 'failed'
+/** The time half of the runs took less than. One that was stopped says nothing of how long a run takes. */
 export function middleOf(items: readonly RunItem[]): number | null {
-  const times = items
-    .flatMap(({ run }) => (run.result === 'running' || run.seconds === null ? [] : [run.seconds]))
-    .toSorted((one, two) => one - two)
-  return times[Math.floor(times.length / 2)] ?? null
+  const times = items.flatMap(({ run }) => (hasEnded(run) && run.seconds !== null ? [run.seconds] : [])).toSorted((one, two) => one - two)
+  const [low, high] = [times[Math.ceil(times.length / 2) - 1], times[Math.floor(times.length / 2)]]
+  return low === undefined || high === undefined ? null : Math.round((low + high) / 2)
+}
+
+/** Runs from before the newest ones that are read. */
+export function olderIn(news: News | null, items: readonly RunItem[]): number {
+  if (!news) return 0
+  const ids = new Set(items.map(({ id }) => id))
+  const entries = [...ids].map(id => (id === CHECKER ? news.checker : news.learners[id]))
+  return entries.reduce((sum, entry) => sum + (entry?.state === 'ready' ? entry.runs.total - entry.runs.read : 0), 0)
 }

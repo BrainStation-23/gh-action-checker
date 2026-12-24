@@ -1198,6 +1198,19 @@ a.small-card:focus-visible {
 .small-says > span {
   margin-left: auto;
 }
+.small-late {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: var(--text-1);
+}
+.small-late svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
 .small-who .chip {
   flex: none;
   min-height: 26px;

@@ -18,15 +18,13 @@ import type { Row } from '@/modules/activity/lib/activity'
 import { keptOf, rangeOf, rulesOf } from '@/modules/activity/lib/ai'
 
 const HEADS = [
-  { key: 'ai.tools', icon: 'spark', term: '' },
-  { key: 'ai.models', icon: 'chip', term: 'model' },
+  { key: 'ai.used', icon: 'spark', term: 'model' },
   { key: 'ai.sureness', icon: 'search', term: '' },
   { key: 'ai.signed', icon: 'commit', term: 'signed' },
   { key: 'ai.asked', icon: 'chat', term: 'prompt' },
   { key: 'ai.staged', icon: 'route', term: '' },
   { key: 'ai.ticked', icon: 'list', term: '' },
   { key: 'ai.tokens', icon: 'sigma', term: 'token' },
-  { key: 'ai.spent.short', icon: 'paper', term: 'token' },
   { key: 'ai.followed', icon: 'rule', term: 'instructions' },
   { key: 'ai.wrong.short', icon: 'target', term: 'hallucination' },
 ] as const
@@ -89,10 +87,6 @@ function Line({ activity, row: { learner, repo }, most }: { activity: Activity; 
               )
             )
           })}
-        </span>
-      </td>
-      <td>
-        <span className="cell-tools">
           {models.map(([model, [found]]) => (
             <span key={model}>
               <Icon name={(found && activity.makers[found.maker]?.icon) ?? 'chip'} className="tool" />
@@ -113,16 +107,7 @@ function Line({ activity, row: { learner, repo }, most }: { activity: Activity; 
       <td>
         {rangeOf(short, tokens)}
         <i className="thin cell-meter hue-chart-4" {...measured({ v: tokens.most / most })} />
-      </td>
-      <td>
-        {spent.stages ? (
-          <>
-            {short(spent.output)}
-            <p>{price(spent.cost)}</p>
-          </>
-        ) : (
-          <None>{translate('ai.spent.none')}</None>
-        )}
+        {spent.stages > 0 && <p>{translate('ai.spent.cell', { count: short(spent.output), cost: price(spent.cost) })}</p>}
       </td>
       <PartOf some={keptOf(rules)} all={rules.length} hue="hue-green" none="ai.table.unchecked" />
       <PartOf some={claims.wrong} all={claims.checked} hue="hue-red" none="ai.table.unclaimed" />

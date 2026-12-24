@@ -129,6 +129,12 @@ function Card({ learner, row, span, isHere, sort, linkTo }: CardProps) {
         ) : (
           <span className="small-says">{translate(`grow.${state}`)}</span>
         )}
+        {shown !== null && shown.later > 0 && (
+          <span className="small-late">
+            <Icon name="f-lock" />
+            {translate('lock.later', { n: shown.later })}
+          </span>
+        )}
         <WorkTags learner={learner} />
       </Link>
       <RepoLink learner={learner} from="grow-pick" bare />

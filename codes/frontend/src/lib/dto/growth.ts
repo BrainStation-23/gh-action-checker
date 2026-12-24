@@ -10,9 +10,13 @@ export type Signs = Readonly<Record<GrowthSign, Tally | null>>
 export interface GrowthRow {
   state: RepoState
   branch: string
+  /** the ones that count */
   commits: number
+  /** made after the lock */
+  later: number
   first: string
   last: string
+  /** the lines at the last commit that counts */
   sizes: Sizes
   /** seconds since 1970, then the lines by kind */
   points: readonly (readonly number[])[]

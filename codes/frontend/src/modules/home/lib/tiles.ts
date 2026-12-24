@@ -41,12 +41,11 @@ export function worthOf({ scoring }: Module): Share[] {
   return scoring.items.map(({ key, marks }) => ({ key, share: marks / most })).toSorted((one, two) => two.share - one.share)
 }
 
-/** The newest runs of the checker and of these repos, the oldest first. */
-export function runsOf(news: News, learners: readonly Learner[], most: number): Run[] {
+/** The runs that are known of the checker and of these repos, the oldest first. */
+export function runsOf(news: News, learners: readonly Learner[]): Run[] {
   const all = [news.checker, ...learners.flatMap(one => news.learners[one.id] ?? [])]
   return all
     .flatMap(entry => (entry.state === 'ready' ? entry.runs.last : []))
     .toSorted((one, two) => two.at.localeCompare(one.at))
-    .slice(0, most)
     .toReversed()
 }

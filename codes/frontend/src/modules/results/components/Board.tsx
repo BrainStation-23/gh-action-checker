@@ -1,5 +1,5 @@
 // The table of learners.
-import { Fragment, ViewTransition, use, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { Fragment, ViewTransition, use, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { ask } from '@/lib/api'
 import { elsewhere, isJoined } from '@/lib/joined'
 import { measured } from '@/lib/measured'
@@ -20,6 +20,7 @@ import { callout } from '@/lib/callout'
 import { PAGE_ICON } from '@/lib/enums'
 import { dressed, go, Link, queryNow, withQuery } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
+import { useShuffle } from '@/lib/shuffle'
 import { useWords } from '@/lib/words'
 import { AiMarks } from '@/components/ui/ai-marks'
 import { Avatar, AvatarStack } from '@/components/ui/avatar'
@@ -122,7 +123,13 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
     else go(pageOf(learner))
   }
   return (
-    <tr aria-current={open || undefined} className={picked ? 'picked' : ''} onClick={visit} data-testid={`results-row-${learner.id}`}>
+    <tr
+      data-row={learner.id}
+      aria-current={open || undefined}
+      className={picked ? 'picked' : ''}
+      onClick={visit}
+      data-testid={`results-row-${learner.id}`}
+    >
       <td className="tick">
         <label>
           <input
@@ -218,16 +225,16 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
   const { translate, num, digits, site } = words
   const [size, setSize] = useState('25')
   const [page, setPage] = useState(0)
-  const body = useRef<HTMLTableSectionElement>(null)
   const each = size === 'all' ? Math.max(1, list.length) : Number(size)
   const pages = Math.ceil(list.length / each)
   const index = Math.min(page, Math.max(0, pages - 1))
   const rows = list.slice(index * each, (index + 1) * each)
   const all = list.length > 0 && list.every(learner => picks.has(learner.id))
   const { items } = module.scoring
-  const keys = (event: KeyboardEvent) => {
+  const body = useShuffle<HTMLTableSectionElement>(rows.map(learner => learner.id).join())
+  const keys = (event: KeyboardEvent<HTMLElement>) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
-    const links = [...(body.current?.querySelectorAll<HTMLElement>('[data-row-link]') ?? [])]
+    const links = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-row-link]')]
     const next = step && links[links.indexOf(document.activeElement as HTMLElement) + step]
     if (!next || !document.activeElement?.matches('[data-row-link]')) return
     event.preventDefault()
@@ -309,17 +316,15 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                   {view.group && levelsOf(module).length > 0 && learner.level !== rows[index - 1]?.level && (
                     <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 6} />
                   )}
-                  <ViewTransition update="row" default="none">
-                    <Row
-                      module={module}
-                      learner={learner}
-                      open={view.open === learner.id}
-                      picked={picks.has(learner.id)}
-                      onlyWith={filter => withQuery('/results', view.query, filter)}
-                      onOpen={onOpen}
-                      onPick={onPick}
-                    />
-                  </ViewTransition>
+                  <Row
+                    module={module}
+                    learner={learner}
+                    open={view.open === learner.id}
+                    picked={picks.has(learner.id)}
+                    onlyWith={filter => withQuery('/results', view.query, filter)}
+                    onOpen={onOpen}
+                    onPick={onPick}
+                  />
                 </Fragment>
               ))}
             </tbody>

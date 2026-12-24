@@ -232,13 +232,15 @@ def _points(steps: Sequence[Step]) -> list[list[int]]:
 
 
 def _short(branch: Branch, mark: Mark, rules: GrowthRules) -> Json:
-    steps = branch.steps
+    """Its numbers are of what counts; the points go on to the last commit."""
+    steps, counted = branch.steps, branch.counted
     return {
         "branch": branch.name,
-        "commits": len(steps),
+        "commits": len(counted),
+        "later": len(steps) - len(counted),
         "first": steps[0].commit.written.isoformat(),
         "last": steps[-1].commit.written.isoformat(),
-        "sizes": list(steps[-1].sizes),
+        "sizes": list(counted[-1].sizes) if counted else [0 for _ in FileKind],
         "points": _points(steps),
         "signs": _signs(branch, rules),
         "until": mark.until,

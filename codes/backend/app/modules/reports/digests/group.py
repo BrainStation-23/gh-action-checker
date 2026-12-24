@@ -178,12 +178,12 @@ def _items(facts: Facts, say: Say, learners: Sequence[Json], lost: Sequence[Loss
 
 
 def _help(facts: Facts, say: Say, learners: Sequence[Json], lost: Sequence[Loss]) -> Part | None:
-    """People against items, the one who loses the most first. An item nobody ran helps nobody choose."""
+    """People against items: who has not passed first, then who loses the most. An item nobody ran helps nobody choose."""
     ran = [loss for loss in lost if loss.ran]
     if not ran:
         return None
     axes = tuple(Mark(loss.key, loss.title, icon=icon_of(facts, loss.key)) for loss in ran)
-    ranked = sorted(learners, key=lambda learner: -sum(lost_of(mark_of(learner, loss.key)) for loss in ran))
+    ranked = sorted(learners, key=lambda learner: (bool(learner["passed"]), -sum(lost_of(mark_of(learner, loss.key)) for loss in ran)))
     rows = tuple(
         Mark(
             learner["id"],
@@ -195,9 +195,14 @@ def _help(facts: Facts, say: Say, learners: Sequence[Json], lost: Sequence[Loss]
         )
         for learner in ranked
     )
-    first = max(ran, key=lambda loss: lost_of(mark_of(ranked[0], loss.key)))
-    says = say("dig.help.says", name=rows[0].name, item=first.title, n=round(lost_of(mark_of(ranked[0], first.key)), 1))
-    return Part("help", Picture.GRID, "help", say("dig.help"), says, rows, axes)
+    return Part("help", Picture.GRID, "help", say("dig.help"), _first(say, ranked[0], ran), rows, axes)
+
+
+def _first(say: Say, learner: Json, ran: Sequence[Loss]) -> str:
+    if not learner["passed"]:
+        return say("dig.help.open", name=name_of(learner), items=say.names(learner["needs"]))
+    dearest = max(ran, key=lambda loss: lost_of(mark_of(learner, loss.key)))
+    return say("dig.help.says", name=name_of(learner), item=dearest.title, n=round(lost_of(mark_of(learner, dearest.key)), 1))
 
 
 def _cell(say: Say, learner: Json, loss: Loss) -> Mark:

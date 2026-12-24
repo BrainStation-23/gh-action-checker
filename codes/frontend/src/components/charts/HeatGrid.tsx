@@ -17,6 +17,8 @@ export interface HeatGridProps<Row extends string | number, Column extends strin
   mark?: (value: number) => string
   /** what stands after a row, such as its total */
   end?: (row: Row) => ReactNode
+  /** what stands over a column, such as a bar of its total */
+  over?: (column: Column) => ReactNode
   className?: string
 }
 
@@ -40,7 +42,7 @@ const Line = ({ columns, moves, name, children }: { columns: string; moves: bool
 )
 
 export function HeatGrid<Row extends string | number, Column extends string | number>(props: HeatGridProps<Row, Column>) {
-  const { label, rows, columns, value, says, mark, end, className = '' } = props
+  const { label, rows, columns, value, says, mark, end, over, className = '' } = props
   const [watch, width] = useWidth<HTMLDivElement>()
   const every = mark ? everyHead(width, columns.length) : 1
   const most = Math.max(1, ...rows.flatMap(row => columns.map(column => value(row.key, column.key))))
@@ -52,6 +54,15 @@ export function HeatGrid<Row extends string | number, Column extends string | nu
       <table className={`heat ${className}`}>
         <caption className="sr">{label}</caption>
         <thead>
+          {over && (
+            <tr className="over">
+              <td className="stays" />
+              {columns.map(column => (
+                <td key={column.key}>{over(column.key)}</td>
+              ))}
+              {end && <td />}
+            </tr>
+          )}
           <Line columns={across} moves={moves} name="head">
             <td className="stays" />
             {columns.map((column, index) => (

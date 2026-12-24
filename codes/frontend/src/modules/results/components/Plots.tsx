@@ -16,12 +16,28 @@ import { Radar } from '@/components/charts/Radar'
 const [NAMED, DOT] = [110, 40]
 const MOST_NAMES = 24
 
+/** The steps an axis may count in, and how many of them at most. */
+const [STEPS, MOST_STEPS] = [[5, 10, 20, 25], 6]
+const ROUND = 10
+
+/** Where the scale starts: a band with no one in it, below everyone, takes no room. */
+function startOf(learners: readonly Learner[], floors: readonly number[]): number {
+  const least = Math.min(100, ...learners.map(learner => learner.percent))
+  const floor = Math.max(0, ...floors.filter(value => value <= least))
+  return Math.min(100 - ROUND, Math.floor(floor / ROUND) * ROUND)
+}
+function axisOf(start: number): number[] {
+  const span = 100 - start
+  const step = STEPS.find(size => span % size === 0 && span / size <= MOST_STEPS) ?? span
+  return Array.from({ length: span / step + 1 }, (_, index) => start + index * step)
+}
+
 /* Each dot takes the lowest row where it does not touch a dot already placed. */
-function rowsOf(learners: Learner[], width: number, room: number): Map<string, number> {
+function rowsOf(learners: Learner[], width: number, room: number, start: number): Map<string, number> {
   const taken: number[][] = []
   const rows = new Map<string, number>()
   for (const learner of [...learners].sort((one, two) => one.percent - two.percent)) {
-    const x = (learner.percent / 100) * width
+    const x = ((learner.percent - start) / (100 - start)) * width
     let row = 0
     while (taken[row]?.some(other => Math.abs(other - x) < room)) row += 1
     taken[row] = [...(taken[row] ?? []), x]
@@ -35,23 +51,29 @@ function StripCard({ module, open, onOpen }: ChartProps) {
   const [field, width] = useWidth<HTMLDivElement>()
   const { learners } = module
   const named = learners.length <= MOST_NAMES
-  const rows = rowsOf(learners, Math.max(200, width), named ? NAMED : DOT)
-  const bands = bandsOf(module).reverse()
+  const every = bandsOf(module).reverse()
+  const start = startOf(
+    learners,
+    every.map(band => band.min),
+  )
+  const along = (percent: number) => ((Math.max(start, percent) - start) / (100 - start)) * 100
+  const rows = rowsOf(learners, Math.max(200, width), named ? NAMED : DOT, start)
+  const bands = every.filter((_, index) => (every[index + 1]?.min ?? 101) > start)
   const mean = meanOf(learners)
   return (
-    <Panel id="standing" icon="trend" wide title={translate('chart.strip')} note={translate('chart.strip.text')}>
+    <Panel id="standing" icon="trend" wide title={translate('chart.strip')} note={translate('chart.strip.text', { n: start })}>
       <div className="stands" ref={field} data-named={named} {...measured({ rows: Math.max(0, ...rows.values()) + 1 })}>
         {bands.map((band, index) => (
           <span
             key={band.title}
             className={`zone ${toneOf(band.tone)} pc-left pc-wide`}
-            {...measured({ left: band.min, breadth: (bands[index + 1]?.min ?? 100) - band.min })}
+            {...measured({ left: along(band.min), breadth: along(bands[index + 1]?.min ?? 100) - along(band.min) })}
           >
             <small>{band.title}</small>
           </span>
         ))}
         {learners.length > 0 && (
-          <span className="mean pc-left" {...measured({ left: mean })}>
+          <span className="mean pc-left" {...measured({ left: along(mean) })}>
             <small>
               <Rolling text={translate('average.n', { n: mean })} />
             </small>
@@ -74,7 +96,7 @@ function StripCard({ module, open, onOpen }: ChartProps) {
               })}
               aria-label={says}
               data-testid="results-strip-dot"
-              {...measured({ left: learner.percent, row: rows.get(learner.id) })}
+              {...measured({ left: along(learner.percent), row: rows.get(learner.id) })}
               onClick={() => {
                 onOpen(learner.id)
               }}
@@ -86,7 +108,7 @@ function StripCard({ module, open, onOpen }: ChartProps) {
         })}
       </div>
       <p className="axis" aria-hidden="true">
-        {[0, 25, 50, 75, 100].map(value => (
+        {axisOf(start).map(value => (
           <span key={value}>{digits(value)}%</span>
         ))}
       </p>

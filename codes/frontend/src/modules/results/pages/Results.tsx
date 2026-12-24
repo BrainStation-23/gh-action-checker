@@ -16,7 +16,7 @@ import { NO_PARTS, useBeside, usePageParts, type PagePart } from '@/lib/dock'
 import { scrollTo, useTitle } from '@/lib/dom'
 import { ModulePick } from '@/components/ui/module-pick'
 import { ExportMenu } from '@/components/ui/export'
-import { LockChip } from '@/components/ui/lock'
+import { ModuleLock } from '@/components/ui/lock'
 import { Averages } from '@/modules/results/components/Averages'
 import { Board } from '@/modules/results/components/Board'
 import { Charts } from '@/modules/results/components/Charts'
@@ -67,7 +67,7 @@ function Summary({ module, modules, all, waiting, view, onModule }: SummaryProps
           <Rolling text={after} />
         </h1>
         {isClear && <p>{translate('lead.clear')}</p>}
-        <LockChip lock={module.lock} />
+        <ModuleLock module={module} />
         {!isAll && (
           <Link className="btn plain" href={digestLink('group', module.key)} data-testid="results-digest">
             <Icon name="report" />

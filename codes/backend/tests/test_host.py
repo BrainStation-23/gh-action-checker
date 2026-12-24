@@ -241,10 +241,11 @@ class ServiceTest(unittest.TestCase):
         totals = [runs_of(told, share, "main")["total"] for share in (Share("main", "", (), ("crm",)), Share("crm", "", ("main",)))]
         self.assertEqual(totals, [138, 2])
 
-    def test_every_run_is_for_the_reports_only(self) -> None:
+    def test_the_page_has_every_run_that_was_read(self) -> None:
         service = self.service(Told(), "acme/shop")
-        self.assertNotIn("every_run", service.report()["learners"]["learner-1"]["runs"])
-        self.assertEqual(len(service.runs()["learner-1"]), 5)
+        runs = service.report()["learners"]["learner-1"]["runs"]
+        self.assertNotIn("every_run", runs)
+        self.assertEqual((runs["read"], runs["last"]), (5, service.runs()["learner-1"]))
 
 
 class Headers(dict[str, str]):

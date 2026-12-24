@@ -17,7 +17,7 @@ import { ProjectTag } from '@/components/ui/work-tags'
 import { ask, useMaybe } from '@/lib/api'
 import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
 import { useTitle } from '@/lib/dom'
-import type { Learner } from '@/lib/dto'
+import type { Learner, News } from '@/lib/dto'
 import { RUN_HUE, RUN_ICON, RUN_RESULTS } from '@/lib/enums'
 import { useLength } from '@/lib/length'
 import { moduleKeyOf, nameParts } from '@/lib/results'
@@ -31,7 +31,19 @@ import { Results } from '@/modules/runs/components/Results'
 import { runChange, RunDays, useRunFields } from '@/modules/runs/components/RunFilters'
 import { RunRows } from '@/modules/runs/components/RunRows'
 import { RunView } from '@/modules/runs/components/RunView'
-import { ANY_RUN, countBy, daysOf, FILTERS, isOf, isWanted, itemsOf, middleOf, wantedOf, type RunItem } from '@/modules/runs/lib/list'
+import {
+  ANY_RUN,
+  countBy,
+  daysOf,
+  FILTERS,
+  isOf,
+  isWanted,
+  itemsOf,
+  middleOf,
+  olderIn,
+  wantedOf,
+  type RunItem,
+} from '@/modules/runs/lib/list'
 import { PageHead } from '@/components/ui/page-head'
 
 const SHOWN = 60
@@ -70,8 +82,8 @@ function Facts({ items }: { items: readonly RunItem[] }) {
         hue="hue-red"
         label={translate('gh.result.failed')}
         value={full(failed)}
-        note={translate('run.of', { n: items.length })}
-        share={items.length ? failed / items.length : 0}
+        note={translate('run.of', { n: ended })}
+        share={ended ? failed / ended : 0}
       />
       <Fact
         icon="timer"
@@ -81,6 +93,19 @@ function Facts({ items }: { items: readonly RunItem[] }) {
         note={translate('news.time.note')}
       />
     </ul>
+  )
+}
+
+/** What the numbers above leave out, and why a run of the checker can be red. */
+function Notes({ items, news }: { items: readonly RunItem[]; news: News | null }) {
+  const { translate } = useWords()
+  const older = olderIn(news, items)
+  const isRed = items.some(({ id, run }) => id === CHECKER && run.result === 'failed')
+  if (!older && !isRed) return null
+  return (
+    <p className="note">
+      {[isRed ? translate('run.red') : '', older ? translate('run.older', { n: older }) : ''].filter(Boolean).join(' ')}
+    </p>
   )
 }
 
@@ -154,6 +179,7 @@ function Everything() {
       </FilterBar>
       <Safe id="runs-facts" icon="play" title={translate('run.title')} look="line">
         <Facts items={list} />
+        <Notes items={list} news={news} />
       </Safe>
       <Days items={list} />
       <section className="panel" id="runs-list">

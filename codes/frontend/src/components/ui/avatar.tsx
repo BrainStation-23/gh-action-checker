@@ -24,7 +24,9 @@ function initialsOf(name: string): string {
 const letters = 'Segmenter' in Intl ? new Intl.Segmenter() : null
 const firstOf = (word: string) => (letters ? [...letters.segment(word)][0]?.segment : /^.\p{M}*/u.exec(word)?.[0]) ?? ''
 
-const hueOf = (name: string) => [...name].reduce((sum, char, index) => sum + (char.codePointAt(0) ?? 0) * (index + 1), 0) % 360
+/* by the name alone: some places know the person without the code behind it */
+const hueOf = (name: string) =>
+  [...nameParts(name).name].reduce((sum, char, index) => sum + (char.codePointAt(0) ?? 0) * (index + 1), 0) % 360
 
 /** What is known of a picture once it came: whether it is a photo, and the same photo so soft that nobody is known by it. */
 interface Look {

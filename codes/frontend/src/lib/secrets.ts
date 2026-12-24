@@ -69,10 +69,11 @@ export function learn(answer: unknown): void {
   learnFields(answer as Fields)
   for (const one of Object.values(answer)) learn(one)
 }
-/** How many commits there are, as the site says it: each form of `names.counted` with a number in it. */
+/** How many commits there are, as the site says it: each form of `names.counted` with a number in it.
+    Between the number and its word stands a space that does not break. */
 let counted: RegExp | null = null
 export function learnCounted(forms: string): void {
-  const said = forms.split('|').map(form => form.replace('{n}', '\\p{Nd}[\\p{Nd},.]*'))
+  const said = forms.split('|').map(form => form.replace('{n}', '\\p{Nd}[\\p{Nd},.]*').replaceAll(' ', '\\s'))
   counted = new RegExp(`(?<!\\p{Nd})(?:${said.join('|')})`, 'iu')
 }
 /** The words of the site itself: a commit may have one of them for its title. */

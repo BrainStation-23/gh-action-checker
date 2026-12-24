@@ -30,10 +30,12 @@ CHECKER: Final = "checker"
 """The checker's own repo, where a learner's id would stand."""
 
 
-def _without_held(one: Json) -> Json:
+def _for_page(one: Json) -> Json:
+    """The runs under the page's name for them. What an older version kept may have the newest alone."""
     if "runs" not in one:
         return one
-    return {**one, "runs": {key: value for key, value in one["runs"].items() if key != HELD}}
+    runs = {key: value for key, value in one["runs"].items() if key != HELD}
+    return {**one, "runs": {**runs, "last": one["runs"].get(HELD, runs.get("last", []))}}
 
 
 class HostNews:
@@ -95,8 +97,8 @@ class HostNews:
             "minutes": self._settings.code_host_minutes if self._settings.auto_sync else 0,
             "most": self._settings.code_host_most,
             "signed": bool(self._settings.code_host_token),
-            "checker": _without_held(checker),
-            "learners": {learner: _without_held(one) for learner, one in found.items()},
+            "checker": _for_page(checker),
+            "learners": {learner: _for_page(one) for learner, one in found.items()},
         }
 
     def runs(self) -> dict[str, list[Json]]:

@@ -205,7 +205,7 @@ stops:
         rules:
           - fail: "The file is wrong, or an image does not build."
           - note: "A build that fails is tried once more, and the result names the reason. When a download server did not answer, there is no result and no fail: it runs again."
-          - na: "No Docker files: no marks, and it never stops a pass."
+          - na: "No Docker files: no marks, and it never stops a pass. In a module that asks for Docker, such a repo fails this check."
   test:
     gets: The repo at that commit
     who: ["{ci-icon}", "{ci}"]

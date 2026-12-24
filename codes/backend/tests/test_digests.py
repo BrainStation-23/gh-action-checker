@@ -148,6 +148,15 @@ class GroupTest(unittest.TestCase):
     def test_who_loses_the_most_is_helped_first(self) -> None:
         self.assertEqual([row["name"] for row in part(self.digest, "help")["marks"]], ["Learner 2", "Learner 3", "Learner 1"])
         self.assertEqual(part(self.digest, "help")["marks"][0]["text"], "68")
+        self.assertIn("has not passed yet", part(self.digest, "help")["says"])
+
+    def test_who_has_not_passed_comes_before_who_lost_more(self) -> None:
+        passed, short = {**learner(1, (0, 0.2, 1)), "passed": True}, {**learner(2, (1, 0.6, 1)), "passed": False}
+        told = part(asked(reports((passed, short))), "help")
+        self.assertEqual([row["name"] for row in told["marks"]], ["Learner 2", "Learner 1"])
+        everyone = part(asked(reports((passed, {**short, "passed": True}))), "help")
+        self.assertEqual(everyone["marks"][0]["name"], "Learner 1")
+        self.assertTrue(everyone["says"].startswith("Everyone has passed. Learner 1"))
 
     def test_a_day_without_work_is_there_and_a_repo_not_read_is_named(self) -> None:
         self.assertEqual([(day["key"], day["value"]) for day in part(self.digest, "days")["marks"]], [("2026-03-02", 4), ("2026-03-03", 0), ("2026-03-04", 9)])

@@ -3,6 +3,7 @@ import type { ReposProps } from '@/modules/activity/lib/props'
 import { sumOf } from '@/lib/numbers'
 import { useState } from 'react'
 import { AreaChart } from '@/components/charts/AreaChart'
+import { Donut } from '@/components/charts/Donut'
 import { Honeycomb } from '@/components/charts/Honeycomb'
 import { Panel } from '@/components/charts/panel'
 import { Pills } from '@/components/charts/Pills'
@@ -10,7 +11,6 @@ import { Ribbons } from '@/components/charts/Ribbons'
 import { Rings } from '@/components/charts/Rings'
 import { Legend } from '@/components/charts/StackBar'
 import { StackColumns } from '@/components/charts/StackColumns'
-import { Ticks } from '@/components/charts/Ticks'
 import { guarded } from '@/components/ui/safe'
 import { Segments } from '@/components/ui/segments'
 import type { Activity, LatestCommit } from '@/lib/dto'
@@ -20,8 +20,8 @@ import { useWords } from '@/lib/words'
 import { useBucketText, useShare } from '@/modules/activity/components/Panels'
 import {
   bucketsOf,
+  commitKinds,
   dayKindsIn,
-  hoursOf,
   METRIC_ICON,
   METRICS,
   movesOf,
@@ -66,8 +66,8 @@ function GrowthCard({ repos }: ReposProps) {
 }
 export const Growth = guarded({ id: 'growth', icon: 'trend', title: 'act.growth' }, GrowthCard)
 
-function DayKindsCard({ repos }: ReposProps) {
-  const { translate, digits, date, list } = useWords()
+function KindsCard({ repos }: ReposProps) {
+  const { translate, digits, full, date, list } = useWords()
   const text = useBucketText()
   const name = (kind: (typeof COMMIT_KINDS.values)[number]) => translate(`act.kind.${kind}`)
   const columns = bucketsOf(repos).map(bucket => {
@@ -79,46 +79,24 @@ function DayKindsCard({ repos }: ReposProps) {
     const says = [`${text(bucket)}: ${translate('act.commits.n', { n: total })}`, ...(named.length ? [list(named)] : [])].join('. ')
     return { key: bucket.key, label: date(bucket.from, 'short'), total: digits(total), parts, says, card }
   })
-  const used = COMMIT_KINDS.values.filter(kind => repos.some(repo => repo.kinds[kind]))
+  const parts = commitKinds(repos, name)
   return (
-    <Panel hint="daykinds" icon="layers" title={translate('act.daykinds')} note={translate('act.daykinds.text')}>
-      <StackColumns columns={columns} label={translate('act.daykinds')} counts="commit" />
-      <Legend parts={used.map(kind => ({ key: kind, label: name(kind), hue: COMMIT_HUE[kind] }))} />
-    </Panel>
-  )
-}
-export const DayKinds = guarded({ id: 'day-kinds', icon: 'layers', title: 'act.daykinds' }, DayKindsCard)
-
-const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
-function ClockCard({ repos }: ReposProps) {
-  const { translate, digits } = useWords()
-  const week = hoursOf(repos)
-  const day = HOURS.map(hour => sumOf([0, 1, 2, 3, 4, 5, 6], weekday => week[weekday * 24 + hour] ?? 0))
-  const peak = day.indexOf(Math.max(...day))
-  const name = (hour: number) => digits(`${String(hour).padStart(2, '0')}:00`)
-  const commits = (hour: number) => translate('act.commits.n', { n: day[hour] ?? 0 })
-  return (
-    <Panel hint="clock" icon="clock" title={translate('act.clock')} note={translate('act.clock.text')}>
-      <p className="chart-says">{translate('act.clock.peak', { hour: name(peak), commits: commits(peak) })}</p>
-      <div>
-        <Ticks
+    <Panel hint="kinds" wide icon="commit" title={translate('act.kinds')} note={translate('act.kinds.text')}>
+      <div className="days-and-all">
+        <StackColumns columns={columns} label={translate('act.kinds')} counts="commit" />
+        <Donut
+          parts={parts}
+          center={full(sumOf(parts, part => part.value))}
+          unit={translate('act.commits')}
+          amount={full}
+          share={useShare()}
           counts="commit"
-          label={translate('act.clock')}
-          ticks={HOURS.map(hour => ({
-            key: hour,
-            label: hour % 3 ? '' : digits(hour),
-            value: day[hour] ?? 0,
-            text: digits(day[hour] ?? 0),
-            says: `${name(hour)}: ${commits(hour)}`,
-            card: { title: name(hour), note: commits(hour), hue: 'hue-chart-1' },
-          }))}
         />
-        <p className="axis-name">{translate('act.axis.hour')}</p>
       </div>
     </Panel>
   )
 }
-export const Clock = guarded({ id: 'clock', icon: 'clock', title: 'act.clock' }, ClockCard)
+export const Kinds = guarded({ id: 'commit-kinds', icon: 'commit', title: 'act.kinds', wide: true }, KindsCard)
 
 const MOST_CELLS = 600
 function CombCard({ rows }: { rows: readonly Row[] }) {

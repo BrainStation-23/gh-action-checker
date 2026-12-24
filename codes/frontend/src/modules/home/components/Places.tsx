@@ -15,12 +15,13 @@ import { Link } from '@/lib/router'
 import { CHECKER } from '@/lib/runs'
 import { useWords } from '@/lib/words'
 import { Waiting } from '@/modules/activity/components/Waiting'
-import { bucketsOf, amountIn, isRead, toolsSeen } from '@/modules/activity/lib/activity'
+import { bucketsOf, amountIn, isRead, isUsed, isWaiting, toolsSeen } from '@/modules/activity/lib/activity'
 import { FORMAT_ICON } from '@/lib/documents'
 import { MiniBars, MiniLine, Tile } from '@/modules/home/components/Tile'
 import { groupOf, LEAST_GROUP, runsOf, worthOf, type Share } from '@/modules/home/lib/tiles'
 
-const RUNS = 28
+/** as many bars as the card has room for; its figure counts every run */
+const BARS = 28
 
 /** The group's average, never one person's mark: a group too small to hide anyone shows what is checked instead. */
 function ResultsTile({ module }: { module: Module }) {
@@ -50,12 +51,13 @@ function ResultsTile({ module }: { module: Module }) {
 function useRepos({ learners }: Module) {
   const { lang } = useWords()
   const activity = use(ask('activity', lang))
-  return { activity, repos: learners.map(one => activity.learners[one.id]).filter(isRead) }
+  const entries = learners.map(one => activity.learners[one.id])
+  return { activity, repos: entries.filter(isRead), isWhole: !entries.some(isWaiting) }
 }
 
 function GitTile({ module }: { module: Module }) {
   const { translate, full, date } = useWords()
-  const { repos } = useRepos(module)
+  const { repos, isWhole } = useRepos(module)
   const days = repos.flatMap(repo => repo.days)
   const buckets = bucketsOf(repos)
   const [first, last] = [buckets[0]?.from ?? '', buckets.at(-1)?.to ?? '']
@@ -65,7 +67,7 @@ function GitTile({ module }: { module: Module }) {
       icon="pulse"
       size="w4"
       figure={full(sumOf(repos, repo => repo.commits))}
-      unit={translate('home.commits')}
+      unit={translate(isWhole ? 'home.commits' : 'home.commits.sofar')}
       counts="commit"
     >
       <MiniLine values={buckets.map(bucket => amountIn(days, bucket, 'commits'))} ends={[date(first, 'short'), date(last, 'short')]} />
@@ -75,16 +77,16 @@ function GitTile({ module }: { module: Module }) {
 
 function AiTile({ module }: { module: Module }) {
   const { translate, num } = useWords()
-  const { activity, repos } = useRepos(module)
+  const { activity, repos, isWhole } = useRepos(module)
   const [signed, commits] = [sumOf(repos, repo => repo.signed), sumOf(repos, repo => repo.commits)]
-  const { seen } = toolsSeen(activity, repos)
+  const seen = toolsSeen(activity, repos).seen.filter(tool => isUsed(repos, tool.key))
   return (
     <Tile
       href={`/activity?module=${module.key}#ai`}
       icon="spark"
       size="w4"
       figure={`${num(commits ? (signed / commits) * 100 : 0)}%`}
-      unit={translate('home.signed')}
+      unit={translate(isWhole ? 'home.signed' : 'home.signed.sofar')}
     >
       <span className="icon-row small">
         {seen.map(tool => (
@@ -101,8 +103,9 @@ function AiTile({ module }: { module: Module }) {
 function RunsTile({ module }: { module: Module }) {
   const { translate, lang, num, when, date } = useWords()
   const length = useLength()
-  const runs = runsOf(use(ask('host', lang)), module.learners, RUNS)
-  const ended = runs.filter(run => run.result === 'passed' || run.result === 'failed')
+  const every = runsOf(use(ask('host', lang)), module.learners)
+  const runs = every.slice(-BARS)
+  const ended = every.filter(run => run.result === 'passed' || run.result === 'failed')
   const passed = ended.filter(run => run.result === 'passed').length
   const most = Math.max(1, ...runs.map(run => run.seconds ?? 0))
   const dayOf = (run?: Run) => (run ? date(run.at.slice(0, 10), 'short') : '')

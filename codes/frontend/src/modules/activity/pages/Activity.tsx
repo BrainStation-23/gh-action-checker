@@ -11,7 +11,7 @@ import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
 import { Joined } from '@/components/ui/joined'
 import { GroupName } from '@/components/ui/titled'
 import { Empty } from '@/components/ui/feedback'
-import { LockChip } from '@/components/ui/lock'
+import { ModuleLock } from '@/components/ui/lock'
 import { guarded, Quiet, Safe, With } from '@/components/ui/safe'
 import { ModulePick } from '@/components/ui/module-pick'
 import { NoLearners } from '@/components/ui/no-learners'
@@ -31,8 +31,8 @@ import { AiMatrix } from '@/modules/activity/components/AiMatrix'
 import { AiTable } from '@/modules/activity/components/AiTable'
 import { Teams } from '@/modules/activity/components/Contributors'
 import { HostNews } from '@/modules/activity/components/HostNews'
-import { Clock, Comb, DayKinds, Growth, Habits, Moves, Sizes } from '@/modules/activity/components/Graphs'
-import { CommitKinds, Hours, Languages, Lines, useBucketText } from '@/modules/activity/components/Panels'
+import { Comb, Growth, Habits, Kinds, Moves, Sizes } from '@/modules/activity/components/Graphs'
+import { Hours, Languages, Lines, useBucketText } from '@/modules/activity/components/Panels'
 import { Repos } from '@/modules/activity/components/Repos'
 import { Roads } from '@/modules/activity/components/Roads'
 import { Timeline } from '@/modules/activity/components/Timeline'
@@ -119,7 +119,6 @@ const Facts = guarded({ id: 'facts', icon: 'pulse', title: 'tab.activity', look:
 function Lead({ module, rows }: { module: Module; rows: readonly Row[] }) {
   const { translate } = useWords()
   const helped = rows.filter(row => row.repo.tools.length).length
-  const later = sumOf(module.learners, learner => learner.lock?.later ?? 0)
   return (
     <section className="stage lead">
       <header data-lock={module.lock && ''}>
@@ -129,7 +128,7 @@ function Lead({ module, rows }: { module: Module; rows: readonly Row[] }) {
         <p>
           <Rolling text={translate('act.lead.ai', { n: helped, all: rows.length, module: module.title })} />
         </p>
-        <LockChip lock={module.lock && { ...module.lock, later }} />
+        <ModuleLock module={module} />
       </header>
       <Wave rows={rows} />
       <Facts rows={rows} />
@@ -170,7 +169,7 @@ function Counted() {
   const modules = useMemo(() => withBuilt(results, tech), [results, tech])
   const activity = useMaybe('activity', lang)
   const { query } = useRoute()
-  const [module, onModule] = useModule(modules, { without: ANY_WORK })
+  const [module, onModule] = useModule(modules, { without: ANY_WORK, glide: true })
   const asked = askedOf(query)
   const all = module && activity ? rowsOf(activity, module.learners) : []
   const rows = all.filter(row => isAsked(row.learner, asked))
@@ -183,7 +182,7 @@ function Counted() {
       </main>
     )
   const set = (changes: Record<string, string | null>) => {
-    go(withQuery('/activity', queryNow(), changes), { replace: true, keepScroll: true })
+    go(withQuery('/activity', queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }
   const repos = rows.map(row => row.repo)
   const isFirst = activity !== null && !all.length && module.learners.some(learner => isWaiting(activity.learners[learner.id]))
@@ -235,12 +234,10 @@ function Counted() {
             <Growth repos={repos} />
             <Lines repos={repos} />
             <Hours repos={repos} />
-            <Clock repos={repos} />
             <PartName part="work" />
             <Teams rows={rows} />
             <Comb rows={rows} />
-            <DayKinds repos={repos} />
-            <CommitKinds repos={repos} />
+            <Kinds repos={repos} />
             <Moves repos={repos} />
             <Habits repos={repos} />
             <Sizes repos={repos} sizes={activity.sizes} />

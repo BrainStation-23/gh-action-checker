@@ -84,7 +84,8 @@ main.activity > :first-child:not(.filter-top) {
   letter-spacing: var(--track-title);
 }
 .act-grid .wide,
-.act-grid .panel:last-child:nth-child(even) {
+.act-grid .panel:last-child:nth-child(even),
+.act-grid .panel:nth-child(odd of .panel:not(.wide)):not(:has(~ .panel:not(.wide))) {
   grid-column: 1 / -1;
 }
 .act-grid .seg {
@@ -234,6 +235,74 @@ main.activity > :first-child:not(.filter-top) {
 .heat.small thead th {
   overflow: visible;
   padding: 0;
+}
+/* the week as a map: each hour of all days adds up over its column, each day at the end of its row */
+.week-map .heat.small td > i {
+  height: 28px;
+}
+.week-map .heat .end,
+.week-map .heat thead td:last-child {
+  width: 148px;
+}
+.hour-sum {
+  display: flex;
+  align-items: flex-end;
+  height: 92px;
+  padding-top: 18px;
+}
+.hour-sum > i {
+  position: relative;
+  width: 100%;
+  border-radius: var(--round-small) var(--round-small) 3px 3px;
+  background: linear-gradient(
+    color-mix(in oklab, var(--tile-violet) 46%, transparent),
+    color-mix(in oklab, var(--tile-sky) 16%, transparent)
+  );
+}
+.hour-sum[data-peak] > i {
+  background: linear-gradient(
+    color-mix(in oklab, var(--tile-peach) 88%, transparent),
+    color-mix(in oklab, var(--tile-peach) 26%, transparent)
+  );
+}
+.hour-sum b {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  translate: -50% 0;
+  color: var(--ink-3);
+  font-size: var(--text-1);
+  font-style: normal;
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--lead-title);
+}
+.hour-sum[data-peak] b {
+  color: var(--ink);
+  font-weight: var(--weight-title);
+}
+.day-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.4ch;
+  align-items: center;
+  gap: 10px;
+  padding-left: 14px;
+}
+.day-sum b {
+  font-size: var(--text-2);
+  font-weight: var(--weight-label);
+}
+/* the day goes by once, from midnight on */
+.panel[data-seen='true'] .week-map .heat {
+  animation: day-goes-by 620ms var(--ease) backwards;
+}
+@keyframes day-goes-by {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 :is(.people-days, .matrix, .repo-bars) a:not(.work-tag) {
   display: flex;
@@ -392,8 +461,13 @@ main.activity > :first-child:not(.filter-top) {
 .models code {
   font-size: var(--text-1);
 }
-.panel > .models + .note {
-  margin-top: 18px;
+.panel > .models:has(+ .note) {
+  margin-bottom: 16px;
+}
+/* under a gauge the list takes what height is left, each row its share */
+.panel > .gauge + .meters:is(ul) {
+  flex: 1;
+  margin-block: 22px 0;
 }
 
 /* the work with AI in one repo */
@@ -563,6 +637,11 @@ main.activity > :first-child:not(.filter-top) {
   align-items: center;
   gap: 14px;
   padding-block: 5px;
+}
+@media (min-width: 1240px) {
+  .repo-bars li {
+    grid-template-columns: 400px minmax(0, 1fr) 150px;
+  }
 }
 /* the tags of a repo stand under its owner's name, past the picture */
 .whose {
@@ -773,6 +852,12 @@ main.activity > :first-child:not(.filter-top) {
   height: 262px;
   padding-block: 20px 42px;
 }
+/* the number over the first and the last bar is wider than its bar */
+@media (max-width: 640px) {
+  .day-bars {
+    padding-inline: 14px;
+  }
+}
 .day-bars li {
   position: relative;
   display: grid;
@@ -906,6 +991,16 @@ main.activity > :first-child:not(.filter-top) {
     white-space: normal;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
+  }
+  .week-map .hour-sum:not([data-peak]) b {
+    display: none;
+  }
+  .week-map .heat .end,
+  .week-map .heat thead td:last-child {
+    width: 34px;
+  }
+  .day-sum .thin {
+    display: none;
   }
   .heat.small {
     border-spacing: 1px;

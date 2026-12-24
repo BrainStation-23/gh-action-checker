@@ -38,7 +38,8 @@ interface CheckProps {
   most: number
 }
 function Check({ part, statuses, shared, most }: CheckProps) {
-  const { translate, say, num } = useWords()
+  const words = useWords()
+  const { translate, say, num } = words
   const marks = marksIn(part)
   return (
     <li className="check">
@@ -50,15 +51,11 @@ function Check({ part, statuses, shared, most }: CheckProps) {
         <small>{part.by}</small>
       </p>
       <p className="asks">
-        <Gloss>{say(part.text, valuesOf(part))}</Gloss>
+        <Gloss>{say(part.text, valuesOf(part, words))}</Gloss>
       </p>
       <RuleLines part={part} statuses={statuses} />
       {marks > 0 && (
-        <b
-          className={`worth-of ${warm(marks / most)}`}
-
-          data-tip={shared ? translate('how.shared') : translate('marks.n', { n: marks })}
-        >
+        <b className={`worth-of ${warm(marks / most)}`} data-tip={shared ? translate('how.shared') : translate('marks.n', { n: marks })}>
           {shared && <i>≤</i>}
           {num(marks)}
         </b>
@@ -68,7 +65,7 @@ function Check({ part, statuses, shared, most }: CheckProps) {
           {part.points.map(point => (
             <li key={point.name}>
               <b>{point.name}</b>
-              {say(point.text, valuesOf(part))}
+              {say(point.text, valuesOf(part, words))}
             </li>
           ))}
         </ul>
@@ -77,13 +74,15 @@ function Check({ part, statuses, shared, most }: CheckProps) {
   )
 }
 
-const textsOf = (part: StopPart, say: Words['say']) => {
-  const values = valuesOf(part)
+const textsOf = (part: StopPart, words: Words) => {
+  const { say } = words
+  const values = valuesOf(part, words)
   return [part.name, part.by, say(part.text, values), ...part.points.flatMap(point => [point.name, say(point.text, values)])]
 }
 
 export function RuleBook({ how }: { how: How }) {
-  const { translate, say, site } = useWords()
+  const words = useWords()
+  const { translate, site } = words
   const [find, setFind] = useState('')
   const wanted = useDeferredValue(find.trim())
   const { stages, icons } = site.flow
@@ -101,7 +100,7 @@ export function RuleBook({ how }: { how: How }) {
   const book = order.flatMap((key, index) => {
     const stop = how.stops[key]
     if (!stop) return []
-    const parts = hasAll(wanted, stop.title) ? stop.parts : stop.parts.filter(part => hasAll(wanted, ...textsOf(part, say)))
+    const parts = hasAll(wanted, stop.title) ? stop.parts : stop.parts.filter(part => hasAll(wanted, ...textsOf(part, words)))
     return parts.length ? [{ key, index, stop, parts }] : []
   })
   const sizeOf = (list: readonly { parts: readonly StopPart[] }[]) => list.reduce((sum, { parts }) => sum + parts.length, 0)

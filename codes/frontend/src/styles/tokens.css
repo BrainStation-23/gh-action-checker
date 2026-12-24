@@ -68,7 +68,6 @@
   --well: oklch(1 0 0 / 0.42);
   /* a key or a field on the glass, and a sheet that words pass under */
   --key: linear-gradient(180deg, oklch(1 0 0 / 0.86), oklch(1 0 0 / 0.6));
-  --sheet: oklch(0.985 0.006 268 / 0.7);
   --rest: 0 1px 1px oklch(0.36 0.05 268 / 0.05), 0 6px 18px -8px oklch(0.36 0.06 268 / 0.12), 0 24px 44px -28px oklch(0.36 0.07 268 / 0.24);
   --lift:
     0 1px 2px oklch(0.36 0.05 268 / 0.06), 0 12px 28px -12px oklch(0.36 0.06 268 / 0.16), 0 36px 64px -32px oklch(0.36 0.08 268 / 0.36);
@@ -213,7 +212,6 @@ html:lang(bn) {
   --gleam: oklch(1 0 0 / 0.08);
   --well: oklch(1 0 0 / 0.05);
   --key: linear-gradient(180deg, oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.06));
-  --sheet: oklch(0.215 0.009 265 / 0.8);
   --cell: oklch(1 0 0 / 0.045);
   --near: oklch(1 0 0 / 0.085);
   --chip-share: 20%;
@@ -240,7 +238,6 @@ html:lang(bn) {
     --pane: var(--panel);
     --pane-lead: var(--panel);
     --key: var(--panel);
-    --sheet: var(--panel);
     --ribbon: none;
     --light-1: var(--ground);
     --light-2: var(--ground);
