@@ -40,7 +40,7 @@ const FACT: Readonly<Record<DockFigure, (known: Known) => Fact>> = {
     const next = nextOf(site.schedule, now)
     const stamp = next === null ? '' : new Date(next).toISOString()
     return {
-      text: stamp ? ago(stamp) : translate('dock.unknown'),
+      text: stamp ? ago(stamp) : translate('dock.none'),
       tip: stamp ? translate('dock.next.tip', { when: when(stamp) }) : translate('dock.next.none'),
       href: '/how',
     }

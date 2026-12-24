@@ -18,6 +18,11 @@
   hidden, and the blur covered it. The name stood in a box of its own that did not give way, so it was never cut short.
 - Now a script measures, with names shown, whether any letters or signs lie on each other. It finds the fault in the old
   version and none in the new one: 1440, 1024 and 390 px, light and dark, English and Bangla.
+- The corner menu was cut at its right edge on the guide, and the options menu of a learner's page hid some choices: their
+  rows did not give way to long names. A name that does not fit beside another now has a row of its own. A script opens the
+  menus of 11 pages and measures what leaves their boxes: 1440 and 390 px, dark, Bangla, 76 menus, no fault; the guide, the
+  results and a learner's page also at 1024 px, light, English.
+- The menu said "Not known" for the next check although no check starts by itself. It says "None" now.
 
 ## Not checked
 

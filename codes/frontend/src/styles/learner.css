@@ -329,23 +329,33 @@
   font-size: var(--text-3);
 }
 .menu-box.options {
-  width: 350px;
+  width: 470px;
   max-width: calc(100vw - 32px);
   padding: 14px;
 }
+/* a track that does not fit whole beside its name goes under it */
 .options > div {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   padding-block: 5px;
 }
 .options > div > span {
   color: var(--ink-2);
   font-size: var(--text-3);
 }
+.options .seg {
+  max-width: 100%;
+}
 .options .seg button {
   padding-inline: 9px;
+}
+@media (max-width: 620px) {
+  .options .seg:has(> button:nth-of-type(5)) .i {
+    display: none;
+  }
 }
 .options > .btn {
   width: 100%;

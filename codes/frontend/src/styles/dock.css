@@ -407,15 +407,18 @@
   font-size: var(--text-3);
   white-space: normal;
 }
+/* two in a row where both names fit whole, else a row of its own */
 .pocket-pane .dock-parts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
 }
 .pocket-pane .dock-parts button {
+  flex: 1 1 calc(50% - 1px);
   justify-content: flex-start;
+  max-width: 100%;
   min-height: 40px;
 }
 .pocket-tools {
@@ -525,6 +528,24 @@
   .pocket[data-live] {
     visibility: visible;
     scale: 1;
+  }
+  /* low enough to stand over the button whole */
+  .pocket-pane {
+    width: calc(100vw - 24px);
+  }
+  .pocket-pane > :is(.dock-parts, .pocket-tools) {
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+  .pocket-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pocket-tools .btn {
+    padding: 0 10px;
+  }
+  /* a phone has no bar to show again */
+  .pocket-tools .btn:nth-child(3) {
+    display: none;
   }
   :root[data-parts] main {
     padding-bottom: 24px;
