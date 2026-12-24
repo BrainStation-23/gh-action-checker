@@ -78,6 +78,7 @@
 
 .run-rows {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .run-rows li + li {
   border-top: 1px solid var(--line);
@@ -476,7 +477,11 @@
     gap: 4px 12px;
   }
   .run-rows .run-mark {
-    grid-row: span 2;
+    grid-area: 1 / 1 / span 2;
+  }
+  .run-what {
+    grid-row: 1;
+    grid-column: 2;
   }
   .run-who {
     grid-row: 2;

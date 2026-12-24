@@ -2,7 +2,7 @@
 // the real one will be.
 import { cssOf } from '@/app/routes'
 import { Missing, SHAPES } from '@/components/shapes'
-import { pageOf, PhoneBarShape, StepsShape, TopShape } from '@/components/shapes/bar'
+import { JoinedShape, pageOf, PhoneBarShape, StepsShape, TopShape } from '@/components/shapes/bar'
 import { Ink } from '@/components/ui/bones'
 import { useRoute } from '@/lib/router'
 
@@ -13,7 +13,7 @@ export function Bones({ first = false }: { first?: boolean }) {
   return (
     <>
       {first && <TopShape page={page} />}
-      {first && <StepsShape page={page} />}
+      {first ? <StepsShape page={page} /> : <JoinedShape page={page} />}
       <div className="page-css bones" data-css={cssOf(path)} inert>
         <Shape />
         <Ink name="page" />

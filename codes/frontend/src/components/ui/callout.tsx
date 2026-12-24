@@ -25,10 +25,12 @@ interface BubbleProps {
   open: boolean
   /** slides from the last mark instead of appearing at this one */
   glides: boolean
+  /** it speaks of one person (lib/veil.ts) */
+  own: boolean
   placer: RefObject<Placer | null>
   children: ReactNode
 }
-export function Bubble({ mark, open, glides, placer, children }: BubbleProps) {
+export function Bubble({ mark, open, glides, own, placer, children }: BubbleProps) {
   const bubble = useRef<HTMLDivElement>(null)
   /* shown last, it stands highest in the top layer: over a list that is open too */
   useLayoutEffect(() => {
@@ -43,7 +45,7 @@ export function Bubble({ mark, open, glides, placer, children }: BubbleProps) {
     }
   })
   return (
-    <div ref={bubble} id="tip" role="tooltip" className="callout" data-open={open} data-glides={glides}>
+    <div ref={bubble} id="tip" role="tooltip" className="callout" data-open={open} data-glides={glides} data-own={own ? '' : undefined}>
       <div className="callout-pop">
         <span className="callout-frost" aria-hidden="true" />
         <svg className="callout-rim" aria-hidden="true">
@@ -64,15 +66,30 @@ export function Bubble({ mark, open, glides, placer, children }: BubbleProps) {
 }
 
 export function CalloutBody({ card, hue }: { card: Callout; hue: string }) {
-  const { title, value, note, icon, tone = '', share, rows = [], lines = [] } = card
+  const { title, value, about, note, icon, tone = '', share, rows = [], lines = [], marks = [], titleTells, noteTells } = card
   return (
     <div className={`${tone} ${hue}`}>
       <p className="callout-head">
         {icon ? <Icon name={icon} className={tone ? 'st' : ''} now /> : hue && <i />}
-        <b>{title}</b>
+        <b data-tells={titleTells}>{title}</b>
         {value && <span className="figure">{value}</span>}
       </p>
-      {note && <p className="callout-note">{note}</p>}
+      {about && <p className="callout-note">{about}</p>}
+      {note && (
+        <p className="callout-note" data-tells={noteTells}>
+          {note}
+        </p>
+      )}
+      {marks.length > 0 && (
+        <ul className="callout-marks">
+          {marks.map(mark => (
+            <li key={mark.name}>
+              <Icon name={mark.icon} now />
+              {mark.name}
+            </li>
+          ))}
+        </ul>
+      )}
       {lines.map(line => (
         <p key={line.label} className="callout-note callout-line">
           <b>{line.label}</b> {line.text}
@@ -89,7 +106,7 @@ export function CalloutBody({ card, hue }: { card: Callout; hue: string }) {
             <li key={row.label}>
               {row.hue && <i className={row.hue} />}
               <span>{row.label}</span>
-              <b>{row.value}</b>
+              <b data-tells={row.tells}>{row.value}</b>
             </li>
           ))}
         </ul>

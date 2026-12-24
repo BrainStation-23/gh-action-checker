@@ -15,6 +15,7 @@ import { hostOf, ownCopy } from '@/lib/host'
 import { firstItem, nameParts, pathIn } from '@/lib/results'
 import { go, Link, useRoute, withQuery } from '@/lib/router'
 import { withBuilt } from '@/lib/tech'
+import { useHidden } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 import { Built } from '@/modules/learner/components/Built'
 import { Head } from '@/modules/learner/components/Head'
@@ -75,7 +76,8 @@ function Page({ module, learner }: { module: Module; learner: One }) {
   const { query } = useRoute()
   const { all } = useChoices()
   const { fixed, flip, clear } = useTried()
-  useTitle(`${nameParts(learner.name).name} · ${translate('app')}`)
+  const hidden = useHidden()
+  useTitle(`${hidden ? translate('learner') : nameParts(learner.name).name} · ${translate('app')}`)
   const host = useMemo(() => {
     const outer = hostOf(site.host, learner.repo, site.learner)
     return site.activity ? ownCopy(learner.id, outer, site.learner) : outer
@@ -103,6 +105,7 @@ function Page({ module, learner }: { module: Module; learner: One }) {
     <main
       className="wrap learner"
       id="page"
+      data-own=""
       data-size={all.size}
       data-wrap={all.wrap}
       data-numbers={all.numbers}

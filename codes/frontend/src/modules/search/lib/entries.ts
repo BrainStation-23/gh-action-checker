@@ -1,19 +1,22 @@
 // Everything that can be found: the server's index, and what only the app knows, its pages and its switches.
-import { DIGEST_NAME, REPORT_NAME, SEARCH_GROUP } from '@/lib/enums.generated'
+import { DIGEST_NAME, REPORT_NAME, SEARCH_GROUP, type Veil } from '@/lib/enums.generated'
 import type { PagePart } from '@/lib/dock'
 import type { IndexLine } from '@/lib/dto'
 import type { Place } from '@/lib/pages'
+import { questionsOf } from '@/lib/questions'
+import { isHidden, searchable } from '@/lib/veil'
 import type { Words } from '@/lib/words'
 import { REPORT_ICON } from '@/lib/enums'
 import { tabsOf } from '@/modules/learner/lib/tabs'
 import { DIGEST_ICON, digestLink } from '@/modules/reports/lib/digest'
 import type { Findable } from '@/modules/search/lib/match'
 
-export const GROUPS = ['recent', 'pages', 'here', 'reports', ...SEARCH_GROUP, 'work', 'actions'] as const
+export const GROUPS = ['recent', 'questions', 'pages', 'here', 'reports', ...SEARCH_GROUP, 'work', 'actions'] as const
 export type Group = (typeof GROUPS)[number]
 export const GROUP_ICON: Readonly<Record<Group, string>> = {
   recent: 'clock',
   here: 'list',
+  questions: 'question',
   pages: 'columns',
   reports: 'report',
   learners: 'people',
@@ -32,8 +35,13 @@ export const GROUP_ICON: Readonly<Record<Group, string>> = {
   work: 'commit',
   actions: 'sliders',
 }
-const ACTIONS = { theme: 'moon', lang: 'lang' } as const
+const ACTIONS = { theme: 'moon', lang: 'lang', names: 'eye' } as const
 export type Action = keyof typeof ACTIONS
+const ACTION_WORD: Readonly<Record<Action, () => string>> = {
+  theme: () => 'theme',
+  lang: () => 'lang.switch',
+  names: () => (isHidden() ? 'names.show' : 'names.hide'),
+}
 
 export interface Entry extends Findable, Omit<IndexLine, 'group' | 'note' | 'more'> {
   group: Group
@@ -58,6 +66,11 @@ const pages = (tabs: readonly Place[], { translate }: Words) =>
       href,
       more: translate(`seek.more.${icon}`),
     }),
+  )
+
+const questions = ({ translate, site }: Words) =>
+  questionsOf(site).map(({ key, icon, href }) =>
+    entry({ key: `question-${key}`, group: 'questions', title: translate(`question.${key}`), note: '', more: translate(`question.more.${key}`), icon, href }),
   )
 
 const reports = ({ translate }: Words) =>
@@ -96,7 +109,7 @@ const actions = ({ translate }: Words) =>
     entry({
       key: action,
       group: 'actions',
-      title: translate(action === 'lang' ? 'lang.switch' : 'theme'),
+      title: translate(ACTION_WORD[action]()),
       note: translate(`seek.do.${action}`),
       icon: ACTIONS[action],
       action,
@@ -124,16 +137,30 @@ interface Known {
   tabs: readonly Place[]
   parts: readonly PagePart[]
   lines: readonly IndexLine[]
+  /** what the reader hides */
+  hidden: readonly Veil[]
 }
-export const entriesOf = (words: Words, { tabs, parts, lines }: Known): Entry[] => [
-  ...pages(tabs, words),
-  ...here(parts, words),
-  ...drawn(words),
-  ...reports(words),
-  ...lines.map(line => entry({ ...line, note: line.note ?? '' })),
-  ...work(
-    lines.filter(line => line.group === 'learners'),
-    words,
-  ),
-  ...actions(words),
-]
+/** Only what is about no one, and no word that tells who it is. */
+const impersonal = (lines: readonly IndexLine[], hidden: readonly Veil[]) =>
+  lines.flatMap(({ note = '', more = '', ...line }) =>
+    line.group === 'learners' || !searchable(line.title, hidden)
+      ? []
+      : [{ ...line, note: searchable(note, hidden), more: searchable(more, hidden) }],
+  )
+
+export function entriesOf(words: Words, { tabs, parts, lines, hidden }: Known): Entry[] {
+  const known = hidden.includes('person') ? impersonal(lines, hidden) : lines
+  return [
+    ...questions(words),
+    ...pages(tabs, words),
+    ...here(parts, words),
+    ...drawn(words),
+    ...reports(words),
+    ...known.map(line => entry({ ...line, note: line.note ?? '' })),
+    ...work(
+      known.filter(line => line.group === 'learners'),
+      words,
+    ),
+    ...actions(words),
+  ]
+}

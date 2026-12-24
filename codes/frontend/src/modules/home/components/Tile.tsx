@@ -32,6 +32,7 @@ export function Tile({ href, icon, size, figure, unit, children }: TileProps) {
           <b>{translate(`nav.${icon}`)}</b>
           <Icon name="next" className="goes-to" />
         </span>
+        <span className="tile-says">{translate(`seek.page.${icon}`)}</span>
         {figure !== undefined && (
           <span className="tile-figure">
             <b className="figure">
@@ -41,7 +42,6 @@ export function Tile({ href, icon, size, figure, unit, children }: TileProps) {
           </span>
         )}
         {children && <span className="tile-art">{children}</span>}
-        <span className="tile-says">{translate(`seek.page.${icon}`)}</span>
       </Link>
     </li>
   )

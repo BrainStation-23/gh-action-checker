@@ -154,7 +154,7 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
     ['timer', translate('run.took'), run.result === 'running' ? translate('gh.result.running') : length(run.seconds)],
   ]
   return (
-    <header className="run-head stage">
+    <header className="run-head stage" data-own="">
       <RunMark result={run.result} large />
       <div>
         <h2>
@@ -167,10 +167,10 @@ function Head({ live, data, props }: { live: Live<OneRun>; data: OneRun; props: 
       </div>
       <div className="right">
         <LiveMark moving={live.moving} seconds={data.again} onAgain={live.again} />
-        <a className="btn plain" href={linkTo(site.host, 'run', props.repo, run.id)} target="_blank" rel="noopener noreferrer">
+        <Link className="btn plain" href={linkTo(site.host, 'run', props.repo, run.id)}>
           <Icon name={site.host.icon} />
           <span>{translate('gh.open')}</span>
-        </a>
+        </Link>
       </div>
       <dl>
         {facts.map(([icon, label, value]) => (

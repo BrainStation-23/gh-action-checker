@@ -31,7 +31,7 @@ export function Honeycomb({ cells, label }: { cells: readonly Cell[]; label: str
   const columns = Math.max(4, Math.floor((width - ACROSS / 2) / ACROSS))
   const height = Math.ceil(cells.length / columns) * RADIUS * 1.5 + RADIUS / 2
   return (
-    <div ref={watch} className="comb">
+    <div ref={watch} className="comb" data-own="">
       {width > 0 && (
         <svg width={columns * ACROSS + ACROSS / 2} height={height} role="group" aria-label={label}>
           {cells.map((cell, index) => {

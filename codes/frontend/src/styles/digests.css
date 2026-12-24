@@ -104,6 +104,9 @@
   align-items: center;
   gap: 14px;
 }
+.lead-who > div {
+  min-width: 0;
+}
 .lead-who .page-sign {
   width: 46px;
   height: 46px;
@@ -274,7 +277,7 @@
   height: 32px;
   margin-left: -16px;
   padding: 0 12px 0 2px;
-  border: 1px solid color-mix(in oklab, var(--b) 50%, transparent);
+  border: 1px solid var(--line);
   border-radius: 99px;
   background: color-mix(in oklab, var(--panel) 86%, transparent);
   box-shadow: 0 6px 14px -10px oklch(0.3 0.03 265 / 0.5);

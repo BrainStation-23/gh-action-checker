@@ -539,6 +539,15 @@ class DockFigure(StrEnum):
     LEARNERS = "learners"
 
 
+class Veil(StrEnum):
+    """what can tell who a person is, and can be hidden on the pages"""
+
+    PERSON = "person"
+    BRANCH = "branch"
+    COMMIT = "commit"
+    DATE = "date"
+
+
 class PageSize(StrEnum):
     """how many rows of a report come at once"""
 
@@ -671,4 +680,5 @@ SHARED: tuple[type[StrEnum], ...] = (
     Missing,
     PageSize,
     DockFigure,
+    Veil,
 )

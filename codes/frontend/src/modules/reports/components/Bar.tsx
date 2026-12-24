@@ -9,6 +9,7 @@ import { FORMAT_ICON } from '@/lib/documents'
 import { useWords } from '@/lib/words'
 import { Adding } from '@/modules/reports/components/Adding'
 import { columnIcon, SPLITS } from '@/modules/reports/lib/looks'
+import { hiddenKinds } from '@/lib/veil'
 import { forFile } from '@/modules/reports/lib/query'
 import { useSave } from '@/lib/save'
 import type { View } from '@/modules/reports/lib/view'
@@ -27,7 +28,7 @@ function Save({ data, view }: { data: ReportPage; view: View }) {
         options={EXPORT_FORMAT.map(format => ({ value: format, label: translate(`format.${format}`), icon: FORMAT_ICON[format] }))}
         onPick={([format]) => {
           if (!format) return
-          if (data.total) save(`/api/reports/${view.name}/file.${format}?${forFile(view.query, lang)}`)
+          if (data.total) save(`/api/reports/${view.name}/file.${format}?${forFile(view.query, lang, hiddenKinds())}`)
           else say(translate('export.none'))
         }}
       />

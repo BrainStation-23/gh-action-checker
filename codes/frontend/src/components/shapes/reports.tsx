@@ -138,11 +138,10 @@ const Asked = () => (
         <Choose size={[7, 4]} />
         <Choose size={[6, 9]} />
       </div>
-      <div className="report-filters">
+      <div className="report-filters filter-line">
         <Bone className="field report-find" height={38} />
-        {times(5, index => (
-          <Choose key={index} size={uneven(index, 5, 10)} />
-        ))}
+        <Choose size={[7, 8]} />
+        <Say className="count" size={[14, 16]} />
       </div>
       <Table />
     </section>

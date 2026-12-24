@@ -51,7 +51,7 @@ export function LearnerWays({ activity, repo, href }: WorkProps) {
       {branch && (
         <p className="place" data-tip={translate('ai.place.text')}>
           <Icon name="branch" />
-          <Link href={href({ tab: 'code', ref: branch })}>{translate('ai.place', { branch })}</Link>
+          <Link href={href({ tab: 'code', ref: branch })} data-tells="branch">{translate('ai.place', { branch })}</Link>
         </p>
       )}
       {!found.length && <p className="note">{translate('ai.ways.nothing', { n: activity.ways.length })}</p>}

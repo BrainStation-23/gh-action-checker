@@ -208,7 +208,7 @@ const ListShape = ({ count }: { count: number }) => (
 )
 const RunsShape = () => (
   <section className="panel">
-    <div className="filters">
+    <div className="filter-line">
       <h2>
         <Named size={16} />
       </h2>

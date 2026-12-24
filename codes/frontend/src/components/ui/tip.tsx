@@ -14,6 +14,7 @@ interface Spot {
   hue: string
   open: boolean
   glides: boolean
+  own: boolean
 }
 const MARKS = '[data-card], [data-tip], [data-term]'
 /* The pointer crosses gaps between marks: the callout waits this long before it goes. */
@@ -26,7 +27,7 @@ const entriesOf = (terms: Term[]) =>
 function explained(card: Callout | null, entry: Term | undefined): Callout | null {
   if (!entry) return card
   if (!card?.icon) return { title: entry.term, value: entry.kind, note: entry.what, icon: entry.icon ?? 'book' }
-  return { ...card, note: [entry.what, card.note].filter(Boolean).join('\n\n') }
+  return { ...card, about: entry.what }
 }
 
 const pointOf = (event: PointerEvent): Edges => ({
@@ -82,6 +83,7 @@ function useSpot() {
           card,
           term: mark.dataset.term ?? '',
           hue,
+          own: mark.closest('[data-own]') !== null,
           open: true,
           glides: Boolean(last?.open) && !('follow' in mark.dataset),
         }))
@@ -136,7 +138,7 @@ export function Tip() {
   const card = explained(spot.card, entries.get(spot.term))
   if (!card) return null
   return (
-    <Bubble mark={spot.mark} open={spot.open} glides={spot.glides} placer={placer}>
+    <Bubble mark={spot.mark} open={spot.open} glides={spot.glides} own={spot.own} placer={placer}>
       <CalloutBody card={card} hue={spot.hue} />
     </Bubble>
   )

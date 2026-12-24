@@ -1086,8 +1086,8 @@ li[data-on] > .tank-stem {
 .grow-everyone > header p {
   color: var(--ink-2);
 }
-.grow-everyone > header .filters {
-  margin-left: auto;
+.grow-everyone > .filtering {
+  margin-bottom: 14px;
 }
 .grow-everyone > .empty {
   margin: 0;
@@ -1408,10 +1408,8 @@ a.small-card:focus-visible {
   .grow-everyone {
     padding: 18px 14px 20px;
   }
-  .grow-everyone > header .filters {
-    flex: 1 0 100%;
-    margin-inline: -14px;
-    padding-inline: 14px;
+  .grow-everyone > .filtering {
+    --slide: 14px;
   }
   .grow-everyone > ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -131,6 +131,7 @@ the Redis address it says only that they are there.
 |---|---|---|
 | `ALLOWED_HOSTS` | empty | names people open the site by, with commas; always behind a proxy |
 | `APP_NAME` | from `site.yml` | name in the header and the browser tab |
+| `HIDDEN` | `person,branch,commit,date` | what a new reader does not see; fewer of them with commas between, or `off` for nothing. Each reader changes it in the settings of the header, and it hides on the screen only: the API answers as before |
 | `API_DOCS` | `on` | the API page, its files for other tools and `/api/openapi.json`; `off` when readers do not need them |
 | `AUTO_SYNC` | `off` | `on` reads the repos by the clock and lets every page look by itself; `off` waits until a reader turns **Sync** on or presses the button |
 | `REFRESH_SECONDS` | `60` | wait before **Read the repos again** works once more |

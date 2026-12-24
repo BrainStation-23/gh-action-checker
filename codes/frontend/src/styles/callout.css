@@ -133,6 +133,7 @@
   margin-top: 2px;
   color: var(--ink-2);
   overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 .callout-body .meter {
   margin-top: 8px;
@@ -184,7 +185,8 @@
     animation-name: none !important;
   }
 }
-.callout-line {
+.callout-line,
+.callout-note + .callout-note {
   margin-top: 7px;
 }
 .callout-line b {

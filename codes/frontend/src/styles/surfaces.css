@@ -103,11 +103,10 @@ html[data-theme='dark']::before {
 /* what a choice brings comes in softly, and leaves at once */
 .empty,
 .reading,
-.filters .count {
+:is(.filters, .filter-line) .count {
   transition: opacity 200ms ease-out;
 }
-.filters > .btn.quiet,
-.report-filters > .btn.quiet {
+:is(.filters, .filter-line) > .btn.quiet {
   transition:
     opacity 200ms ease-out,
     background-color 150ms,
@@ -118,8 +117,8 @@ html[data-theme='dark']::before {
 @starting-style {
   .empty,
   .reading,
-  .filters .count,
-  :is(.filters, .report-filters) > .btn.quiet {
+  :is(.filters, .filter-line) .count,
+  :is(.filters, .filter-line) > .btn.quiet {
     opacity: 0;
   }
 }

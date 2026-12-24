@@ -63,7 +63,7 @@ function StripCard({ module, open, onOpen }: ChartProps) {
             <button
               key={learner.id}
               type="button"
-              className={`${learner.passed ? 'yes' : ''} pc-left`}
+              className="pc-left"
               aria-current={open === learner.id || undefined}
               {...callout({
                 title: nameParts(learner.name).name,

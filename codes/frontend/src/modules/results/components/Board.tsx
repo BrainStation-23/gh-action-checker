@@ -6,10 +6,10 @@ import { measured } from '@/lib/measured'
 import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectName, toneOf, toneOfBand, levelsOf } from '@/lib/results'
 import { callout } from '@/lib/callout'
 import { PAGE_ICON } from '@/lib/enums'
-import { go, Link, queryNow, withQuery } from '@/lib/router'
+import { dressed, go, Link, queryNow, withQuery } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
-import { Avatar } from '@/components/ui/avatar'
+import { Avatar, AvatarStack } from '@/components/ui/avatar'
 import { Band } from '@/components/ui/band'
 import { WorkTags } from '@/components/ui/work-tags'
 import { Button } from '@/components/ui/button'
@@ -24,7 +24,8 @@ import { type View } from '@/modules/results/lib/state'
 import { pageOf, Tools } from '@/modules/results/components/BoardTools'
 
 const PAGES = ['10', '25', '50', 'all'] as const
-const LOGOS = 8
+/** two lines of five */
+const LOGOS = 10
 /** So few columns of marks share the room they have. */
 const FEW = 4
 
@@ -73,7 +74,7 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
   const { name, code } = nameParts(learner.name)
   const visit = (event: MouseEvent) => {
     if ((event.target instanceof Element && event.target.closest('a, button, label, input')) || String(getSelection())) return
-    if (event.metaKey || event.ctrlKey) window.open(pageOf(learner), '_blank', 'noopener')
+    if (event.metaKey || event.ctrlKey) window.open(dressed(pageOf(learner)), '_blank', 'noopener')
     else go(pageOf(learner))
   }
   return (
@@ -100,26 +101,28 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
             <Link href={pageOf(learner)} data-row-link data-testid={`results-open-${learner.id}`}>
               {name}
             </Link>
+            {code && <small>{code}</small>}
             {isJoined(module) ? (
               <span className="work-tags">
-                <small>{[code, learner.project].filter(Boolean).join(' · ')}</small>
+                <small>{learner.project}</small>
                 <RepoLink learner={learner} from="results" bare />
               </span>
             ) : (
               <WorkTags learner={learner} from="results" linkTo={onlyWith} repo>
-                {(code || learner.level) && <small>{[code, learner.level].filter(Boolean).join(' · ')}</small>}
+                {learner.level && <small>{learner.level}</small>}
               </WorkTags>
             )}
-            <Logos learner={learner} most={LOGOS} />
           </div>
         </div>
+      </td>
+      <td className="tech">
+        <Logos learner={learner} most={LOGOS} />
       </td>
       <td className="res">
         <span className={`chip ${learner.passed ? 'pass' : 'fail'}`}>
           <Icon name={learner.passed ? 's-pass' : 's-fail'} />
           {translate(learner.passed ? 'passed' : 'notyet')}
         </span>
-        {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
         {!learner.passed && (
           <small data-tip={translate('needs', { list: learner.needs.join(', ') })}>
             {translate(isJoined(module) ? 'needs.modules' : 'needs.n', { n: learner.needs.length })}
@@ -138,6 +141,7 @@ function Row({ module, learner, open, picked, onlyWith, onOpen, onPick }: RowPro
           <small>%</small>
         </b>
         <Meter share={learner.percent / 100} />
+        {learner.band && <Band tone={toneOfBand(module, learner.band)}>{learner.band}</Band>}
       </td>
       <td className="acts">
         <Button
@@ -162,6 +166,7 @@ function GroupRow({ level, list, span }: { level: string; list: Learner[]; span:
       <th scope="rowgroup" colSpan={span}>
         <Icon name="layers" />
         <b>{level || translate('level.none')}</b>
+        <AvatarStack people={list} title={level || translate('level.none')} />
         <Rolling
           text={translate('group.line', { n: list.length, passed: list.filter(learner => learner.passed).length, mean: meanOf(list) })}
         />
@@ -232,6 +237,10 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                   {translate('learner')}
                 </th>
                 <th scope="col">
+                  <Icon name="cube" />
+                  {translate('tech.title')}
+                </th>
+                <th scope="col">
                   <Icon name="passed" />
                   {translate('result')}
                 </th>
@@ -248,9 +257,11 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                           view.set({ sort: queryNow().get('sort') === item.key ? null : item.key })
                         }}
                       >
-                        <Icon name={itemIcon(site, item.key)} />
+                        <i>
+                          <Icon name={itemIcon(site, item.key)} />
+                          <small>{num(item.marks)}</small>
+                        </i>
                         <span>{item.title}</span>
-                        <small>{num(item.marks)}</small>
                       </button>
                     </th>
                   )
@@ -268,7 +279,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
               {rows.map((learner, index) => (
                 <Fragment key={learner.id}>
                   {view.group && levelsOf(module).length > 0 && learner.level !== rows[index - 1]?.level && (
-                    <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 5} />
+                    <GroupRow level={learner.level} list={list.filter(one => one.level === learner.level)} span={items.length + 6} />
                   )}
                   <ViewTransition update="row" default="none">
                     <Row

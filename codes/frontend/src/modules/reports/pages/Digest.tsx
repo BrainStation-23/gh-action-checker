@@ -14,6 +14,7 @@ import { moduleOf } from '@/lib/module'
 import { nameParts } from '@/lib/results'
 import { go, useRoute } from '@/lib/router'
 import { moduleIcon } from '@/lib/signs'
+import { useHidden } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 import { DigestBar } from '@/modules/reports/components/digest/Bar'
 import { Lead, restOf } from '@/modules/reports/components/digest/Lead'
@@ -40,7 +41,8 @@ const placesOf = (name: DigestName, modules: readonly Module[]) =>
 function Body({ name, subject }: { name: DigestName; subject: string }) {
   const { translate, lang } = useWords()
   const digest = use(askDigest(name, subject, lang))
-  useTitle(`${digest ? `${digest.title} · ` : ''}${translate(`dig.${name}`)} · ${translate('app')}`)
+  const hidden = useHidden() && name === 'student'
+  useTitle(`${digest && !hidden ? `${digest.title} · ` : ''}${translate(`dig.${name}`)} · ${translate('app')}`)
   if (!digest)
     return (
       <Empty icon="user" title={translate('dig.none')}>
@@ -111,7 +113,7 @@ export default function Digest({ name }: { name: DigestName }) {
     if (!subject) document.title = `${translate(`dig.${name}`)} · ${translate('app')}`
   }, [subject, name, translate])
   return (
-    <main className={`wrap digest digest-${name}`} id="page" tabIndex={-1}>
+    <main className={`wrap digest digest-${name}`} id="page" data-own={name === 'student' ? '' : undefined} tabIndex={-1}>
       <i className="digest-top" aria-hidden="true" />
       <Quiet id="digest-bar">
         <DigestBar name={name} subject={subject} places={placesOf(name, modules)} />

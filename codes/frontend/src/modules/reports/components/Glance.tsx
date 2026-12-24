@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import type { ReportColumn, ReportPage } from '@/lib/dto'
+import { wanting } from '@/lib/filters'
 import { measured } from '@/lib/measured'
 import { nameParts } from '@/lib/results'
 import { useShuffle } from '@/lib/shuffle'
@@ -44,7 +45,7 @@ function Split({ column, data, view }: { column: ReportColumn; data: ReportPage;
                 className={same ? 'hue-chart-1' : hueOf(column, value)}
                 {...measured({ v: count / most, i: index })}
                 onClick={() => {
-                  view.set({ [`is.${column.key}`]: chosen ? picked.filter(one => one !== value) : [...picked, value] })
+                  view.pick(column.key, wanting(picked, value))
                 }}
               >
                 <span className="split-name">

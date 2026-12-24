@@ -289,6 +289,10 @@
   align-items: center;
   gap: 5px;
 }
+.finder-foot .left-out {
+  margin-left: auto;
+  color: var(--ink-2);
+}
 .finder::backdrop {
   background: rgb(236 238 243 / 0.42);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
@@ -358,7 +362,8 @@
     max-height: calc(100vh - 20px);
     max-height: calc(100dvh - 20px);
   }
-  .finder-foot,
+  .finder-foot:not([data-hidden]),
+  .finder-foot span:not(.left-out),
   .finder-list [role='option'] kbd {
     display: none;
   }

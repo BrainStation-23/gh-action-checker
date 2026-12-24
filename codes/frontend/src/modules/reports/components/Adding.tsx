@@ -1,5 +1,6 @@
 // Rows added up by one column, or by one against another: any report turned into any table of its own columns.
-import { Select, type Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
+import { Select } from '@/components/ui/select'
 import type { ReportPage } from '@/lib/dto'
 import { PERIOD } from '@/lib/enums.generated'
 import { useWords } from '@/lib/words'

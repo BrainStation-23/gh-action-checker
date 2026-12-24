@@ -22,7 +22,7 @@ export function RepoLink({ learner, bare = false, from }: RepoLinkProps) {
       href={homeOf(site.host, learner)}
       aria-label={`${title}: ${repo}`}
       data-testid={`${from}-repo-${learner.id}`}
-      {...callout({ title, note: [repo, branch].filter(Boolean).join(' · '), icon: site.host.icon })}
+      {...callout({ title, note: [repo, branch].filter(Boolean).join(' · '), icon: site.host.icon, noteTells: 'person' })}
     >
       <Icon name={site.host.icon} />
       {!bare && <span>{repo.split('/')[1] ?? repo}</span>}

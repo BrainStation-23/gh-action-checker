@@ -24,6 +24,7 @@ export function Branch({ grown, from, onBranch }: BranchProps) {
       options={branches.map(one => ({
         value: one.name,
         label: one.name,
+        tells: 'branch',
         icon: one.checked ? 'medal' : 'branch',
         count: one.commits,
         group: translate(one.checked ? 'branch.checked' : 'branch.others'),

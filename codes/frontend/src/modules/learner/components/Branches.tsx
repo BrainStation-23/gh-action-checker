@@ -9,6 +9,7 @@ import { callout } from '@/lib/callout'
 import { linkTo, type Branch, type Tag } from '@/lib/host'
 import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
+import { searchable, useHiddenKinds } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 import { Ago, Allowance, Loaded, MarkedFlag, OutLink, useAsked, type TabProps } from '@/modules/learner/components/kit'
 
@@ -25,7 +26,7 @@ function Tags({ tags, href }: { tags: readonly Tag[]; href: TabProps['href'] }) 
           <li key={tag.name}>
             <Icon name="tag" />
             <div>
-              <Link href={href({ tab: 'code', ref: tag.name })}>{tag.name}</Link>
+              <Link href={href({ tab: 'code', ref: tag.name })}><span data-tells="branch">{tag.name}</span></Link>
               <small>
                 <Ago time={tag.at} />
               </small>
@@ -65,7 +66,7 @@ function Gap({ host, main, branch, now }: { host: TabProps['host']; main: string
   if (!asked.data) return <LoneBone width={160} />
   const most = Math.max(asked.data.ahead, asked.data.behind, 1)
   return (
-    <span className="gap" tabIndex={0} {...callout({ title: branch.name, note: translate('hint.gap'), icon: 'branch' })}>
+    <span className="gap" tabIndex={0} {...callout({ title: translate('compare'), note: translate('hint.gap'), icon: 'branch' })}>
       <span>
         <small>{translate('branch.behind', { n: asked.data.behind })}</small>
         <i className="as-wide" {...measured({ v: asked.data.behind / most })} />
@@ -82,6 +83,7 @@ const FIND_FROM = 6
 export function Branches({ learner, host, href }: TabProps) {
   const { translate, site } = useWords()
   const [find, setFind] = useState('')
+  const hidden = useHiddenKinds()
   const asked = useAsked('branches', () => Promise.all([host.branches(), host.main(), host.deep?.tags() ?? []]))
   return (
     <Loaded asked={asked} repo={learner.repo} wait={<TabShape tab="branches" />}>
@@ -89,11 +91,13 @@ export function Branches({ learner, host, href }: TabProps) {
         const others = branches.filter(branch => branch.name !== main)
         const inOrder = [...branches.filter(branch => branch.name === main), ...others]
         const wanted = find.trim().toLowerCase()
-        const list = inOrder.filter(branch => branch.name.toLowerCase().includes(wanted))
+        const list = inOrder.filter(({ name }) => !wanted || searchable(name, hidden, 'branch').toLowerCase().includes(wanted))
         return (
           <div className="history">
             <div className="gh-bar">
-              <p className="says">{translate('branch.lead', { n: branches.length, main })}</p>
+              <p className="says" data-tells="branch">
+                {translate('branch.lead', { n: branches.length, main })}
+              </p>
               {branches.length > FIND_FROM && (
                 <label className="field">
                   <Icon name="search" />
@@ -116,7 +120,9 @@ export function Branches({ learner, host, href }: TabProps) {
                 <li key={branch.name}>
                   <Icon name="branch" />
                   <div>
-                    <Link href={href({ tab: 'code', ref: branch.name })}>{branch.name}</Link>
+                    <Link href={href({ tab: 'code', ref: branch.name })} data-tells="branch">
+                      {branch.name}
+                    </Link>
                     {branch.name === learner.branch && <MarkedFlag />}
                     <small>
                       {translate('branch.latest')}{' '}
@@ -125,7 +131,7 @@ export function Branches({ learner, host, href }: TabProps) {
                       </Link>
                       {branch.at && (
                         <>
-                          , {branch.by}, <Ago time={branch.at} />
+                          , <span data-tells="person">{branch.by}</span>, <Ago time={branch.at} />
                         </>
                       )}
                     </small>
@@ -143,6 +149,7 @@ export function Branches({ learner, host, href }: TabProps) {
                     href={linkTo(site.host, 'folder', learner.repo, branch.name)}
                     label={translate('gh.open.branch')}
                     note={branch.name}
+                    tells="branch"
                   />
                 </li>
               ))}

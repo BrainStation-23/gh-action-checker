@@ -9,7 +9,8 @@ import { JoinHere } from '@/components/ui/joined'
 import type { Face } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Catch } from '@/components/ui/safe'
-import { Select, type Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
+import { Select } from '@/components/ui/select'
 import { Turn, turnTo } from '@/components/ui/turn'
 import { ask, askDoc, useRound } from '@/lib/api'
 import type { Doc, Growth, Module } from '@/lib/dto'
@@ -255,7 +256,7 @@ function Row({ steps }: { steps: readonly Step[] }) {
   return (
     <div className="trail-row wrap">
       <div className="trail-bar">
-        <nav className="trail" aria-label={words.translate('trail')}>
+        <nav className="trail" data-own="" aria-label={words.translate('trail')}>
           <ol>
             {steps.map((step, index) => (
               <li key={step.key}>

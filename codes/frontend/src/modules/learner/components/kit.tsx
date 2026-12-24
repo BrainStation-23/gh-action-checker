@@ -7,12 +7,14 @@ import { allowance, HostError, linkTo, type Branch, type CodeHost, type Trouble 
 import { kindOf } from '@/lib/highlight'
 import { callout } from '@/lib/callout'
 import type { Learner } from '@/lib/dto'
+import type { Veil } from '@/lib/enums.generated'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Waits } from '@/components/shapes/tabs'
 import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
 import { Refusal } from '@/components/ui/refusal'
+import type { Option } from '@/components/ui/option'
 import { Select } from '@/components/ui/select'
 
 export const FIELDS = [
@@ -141,7 +143,7 @@ export function Loaded<Data>({
 export function Ago({ time }: { time: string }) {
   const { ago, when } = useWords()
   return (
-    <time dateTime={time} title={when(time)}>
+    <time dateTime={time} data-tells="date" {...callout({ title: when(time), titleTells: 'date' })}>
       {ago(time)}
     </time>
   )
@@ -164,14 +166,14 @@ export const Hint = ({ title, note, children }: { title: string; note: string; c
   </span>
 )
 /** The way out of a row to the same thing on the code host. */
-export function OutLink({ href, label, note }: { href: string; label: string; note: string }) {
+export function OutLink({ href, label, note, tells }: { href: string; label: string; note: string; tells?: Veil }) {
   const { site } = useWords()
   return (
     <Link
       className="btn quiet square"
       href={href}
       aria-label={`${label}: ${note}`}
-      {...callout({ title: label, note, icon: site.host.icon })}
+      {...callout({ title: label, note, icon: site.host.icon, noteTells: tells })}
     >
       <Icon name="out" />
     </Link>
@@ -207,7 +209,7 @@ export function RefMenu({
   onPick: (ref: string) => void
 }) {
   const { translate } = useWords()
-  const options = branches.map(branch => ({ value: branch.name, label: branch.name, icon: 'branch' }))
+  const options: Option[] = branches.map(branch => ({ value: branch.name, label: branch.name, icon: 'branch', tells: 'branch' as const }))
   options.unshift({ value: learner.commit, label: `${translate('gh.version')}, ${learner.commit.slice(0, 7)}`, icon: 'medal' })
   if (!options.some(one => one.value === value)) options.push({ value, label: short(value), icon: 'commit' })
   return (

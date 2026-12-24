@@ -180,7 +180,7 @@ def _fitting(table: Table, asked: Asked) -> list[tuple[str, str]]:
     kept: list[tuple[str, str]] = []
     for name, value in asked:
         part, _, key = name.partition(".")
-        if part in {"q", "lang"} or (part == "is" and table.column(key)) or (part in {"from", "to"} and table.when):
+        if part in {"q", "lang"} or (part in {"is", "not"} and table.column(key)) or (part in {"from", "to"} and table.when):
             kept.append((name, value))
     return kept
 

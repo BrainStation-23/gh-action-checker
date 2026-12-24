@@ -288,6 +288,45 @@ html:lang(bn) .swell i {
   gap: var(--between);
   margin-top: 18px;
 }
+.questions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+.questions a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 18px;
+  border: 1px solid var(--pane-edge);
+  border-radius: 999px;
+  background: var(--pane);
+  color: var(--ink);
+  font-size: var(--text-4);
+  font-weight: var(--weight-label);
+  line-height: var(--lead-title);
+  text-decoration: none;
+  transition:
+    translate 200ms var(--spring),
+    border-color 160ms;
+}
+.questions a > .i:first-child {
+  color: var(--accent);
+}
+.questions a:active {
+  translate: 0 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .questions a:hover {
+    border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+  .questions a:hover .goes-to {
+    translate: 4px 0;
+    color: var(--ink);
+  }
+}
 .places > .reading {
   margin-top: 18px;
 }
@@ -305,11 +344,14 @@ html:lang(bn) .swell i {
 .w5 {
   grid-column: span 5;
 }
+.w6 {
+  grid-column: span 6;
+}
 .tile > a {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto auto auto 1fr;
   height: 100%;
   min-height: 250px;
   padding: 20px 22px;
@@ -374,8 +416,7 @@ html:lang(bn) .swell i {
   margin-top: 12px;
 }
 .tile-says {
-  align-self: end;
-  margin-top: 14px;
+  margin-top: 10px;
   color: var(--ink-2);
   font-size: var(--text-3);
   line-height: var(--lead-row);
@@ -664,7 +705,10 @@ html:lang(bn) .swell i {
     grid-column: span 6;
   }
   .places .low {
-    grid-column: span 2;
+    grid-column: span 3;
+  }
+  .questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 860px) {
@@ -695,6 +739,10 @@ html:lang(bn) .swell i {
   }
 }
 @media (max-width: 620px) {
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
   .places > ul {
     gap: 10px;
   }

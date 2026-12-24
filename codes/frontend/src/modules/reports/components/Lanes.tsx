@@ -89,7 +89,7 @@ export function Lanes({ data, columns, view }: { data: ReportPage; columns: read
   if (!grouping || !data.lanes) return null
   const rest = columns.filter(column => column !== grouping)
   return (
-    <div className="lanes" tabIndex={0} role="group" aria-label={grouping.key}>
+    <div className="lanes" data-own="" tabIndex={0} role="group" aria-label={grouping.key}>
       {data.lanes.map(lane => (
         <Lane key={lane.value} lane={lane} grouping={grouping} columns={rest} view={view} />
       ))}

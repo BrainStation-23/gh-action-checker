@@ -5,6 +5,7 @@ import { ask } from '@/lib/api'
 import { usePartsOfPage } from '@/lib/dock'
 import { recall, remember, scrollTo } from '@/lib/dom'
 import { useSave } from '@/lib/save'
+import { useHiddenKinds } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 import { helpOf, tabsOf } from '@/app/routes'
 import { reveal } from '@/lib/reveal'
@@ -40,8 +41,8 @@ interface FoundProps {
   onGone: () => void
 }
 
-const AT_REST: ReadonlySet<Group> = new Set(['pages', 'here', 'actions'])
-/** With nothing asked: what was opened last, the pages, the parts of this one and the actions. */
+const AT_REST: ReadonlySet<Group> = new Set(['questions', 'pages', 'here', 'actions'])
+/** With nothing asked: what was opened last, what people come to ask, the pages, the parts of this one and the actions. */
 function atRest(entries: readonly Entry[], keys: readonly string[]): Entry[] {
   const recent = keys.flatMap(key => entries.filter(entry => entry.key === key).map(entry => ({ ...entry, group: 'recent' as const })))
   return [...recent, ...entries.filter(entry => AT_REST.has(entry.group))]
@@ -115,7 +116,11 @@ export function Found({ query, id, keys, onQuery, onAct, onClose, onActive, onGo
   const { lines } = use(ask('search', lang))
   const { save } = useSave()
   const parts = usePartsOfPage().list
-  const entries = useMemo(() => entriesOf(words, { tabs: [...tabsOf(site), ...helpOf(site)], parts, lines }), [words, site, parts, lines])
+  const hidden = useHiddenKinds()
+  const entries = useMemo(
+    () => entriesOf(words, { tabs: [...tabsOf(site), ...helpOf(site)], parts, lines, hidden }),
+    [words, site, parts, lines, hidden],
+  )
   const late = useDeferredValue(query)
   const search = useMemo(() => searchOf(entries), [entries])
   const pattern = useMemo(() => patternOf(late), [late])

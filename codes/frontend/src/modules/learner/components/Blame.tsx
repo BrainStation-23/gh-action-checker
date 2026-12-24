@@ -36,10 +36,10 @@ export function BlameView({
                 <div key={from} className={`owned hue-chart-${(names.indexOf(who) % HUES) + 1}`}>
                   <Link
                     href={href({ tab: 'commits', commit: sha })}
-                    {...callout({ title: commit?.title ?? sha.slice(0, 7), value: who, note: time && when(time) })}
+                    {...callout({ title: commit?.title ?? sha.slice(0, 7), titleTells: 'commit', value: who, noteTells: 'date', note: time && when(time) })}
                   >
-                    <b>{who}</b>
-                    <small>{time && ago(time)}</small>
+                    <b data-tells="person">{who}</b>
+                    <small data-tells="date">{time && ago(time)}</small>
                   </Link>
                   <div className="code">
                     {lines.slice(from - 1, from - 1 + count).map((pieces, place) => (

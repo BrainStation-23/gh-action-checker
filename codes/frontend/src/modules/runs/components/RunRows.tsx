@@ -50,9 +50,9 @@ export function RunRows({ items, hrefOf }: RunRowsProps) {
                 icon: RUN_ICON[run.result],
                 rows: [
                   { label: translate('run.repo'), value: who },
-                  { label: translate('run.branch'), value: run.branch },
+                  { label: translate('run.branch'), value: run.branch, tells: 'branch' },
                   { label: translate('run.cause'), value: eventName(run.event) },
-                  { label: translate('run.start'), value: when(run.at) },
+                  { label: translate('run.start'), value: when(run.at), tells: 'date' },
                   { label: translate('run.took'), value: took },
                 ],
               })}
@@ -84,7 +84,7 @@ export function RunRows({ items, hrefOf }: RunRowsProps) {
                 </span>
                 <i className={`thin ${RUN_HUE[run.result]}`} {...measured({ v: (run.seconds ?? 0) / most })} />
               </span>
-              <time dateTime={run.at}>{ago(run.at)}</time>
+              <time dateTime={run.at} data-tells="date">{ago(run.at)}</time>
               <Icon name="next" />
             </Link>
             <RepoLink learner={home} from={`run-${run.id}`} bare />

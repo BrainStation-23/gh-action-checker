@@ -20,7 +20,12 @@ from app.support.examples import NO_BODY
 HOLE: Final = re.compile(r"\{(\w+)\}")
 VARIED: Final[Mapping[str, str]] = {"lang": "{{lang}}", "learner": "{{learner}}"}
 """Parameters that take their value from the environment."""
-COLUMNS: Final[Mapping[str, tuple[str, str]]] = {"is.{column}": ("is.module", "{{module}}"), "min.{column}": ("min.percent", "50"), "max.{column}": ("max.percent", "90")}
+COLUMNS: Final[Mapping[str, tuple[str, str]]] = {
+    "is.{column}": ("is.module", "{{module}}"),
+    "not.{column}": ("not.band", "Fair"),
+    "min.{column}": ("min.percent", "50"),
+    "max.{column}": ("max.percent", "90"),
+}
 """A filter names a column. These are ones most reports have."""
 
 

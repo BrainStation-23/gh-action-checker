@@ -1,6 +1,6 @@
 // The one before this page and the one after it, among its neighbours; each is named in the callout.
 import { Icon } from '@/components/ui/icon'
-import type { Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
 import { comeFrom, go, isPlain, Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 

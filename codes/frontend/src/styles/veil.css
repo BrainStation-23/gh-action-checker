@@ -1,0 +1,192 @@
+/* What tells who a person is, while its kind is hidden (lib/veil.ts). A picture is blurred inside its circle, so the circle and a ring around it stay whole; a
+   name is blurred as it stands. How the blur comes and goes is in lib/focus.ts. */
+[data-veil~='person'] :is([data-tells~='person'], [data-veiled~='person']),
+[data-veil~='branch'] :is([data-tells~='branch'], [data-veiled~='branch']),
+[data-veil~='commit'] :is([data-tells~='commit'], [data-veiled~='commit']),
+[data-veil~='date'] :is([data-tells~='date'], [data-veiled~='date']) {
+  filter: blur(0.46em);
+  user-select: none;
+}
+[data-veil~='person'] .ava::before {
+  filter: blur(0.4em);
+}
+[data-veil~='person'] .ava img {
+  scale: 1.4;
+  filter: blur(5px);
+}
+[data-veil~='person'] .ava.sm img {
+  filter: blur(4px);
+}
+[data-veil~='person'] .ava.lg img {
+  filter: blur(7px);
+}
+[data-veil~='person'] .ava.xl img {
+  filter: blur(10px);
+}
+/* the ground of a label would be a grey cloud behind the name */
+[data-veil] .stands small[data-veiled] {
+  background: none;
+}
+/* a cut name keeps room for its blur and fades out: no straight edge, no sharp dots behind it */
+[data-veil] :is(.trail-here, .trail a, .trail .trail-group) > span:has([data-veiled]) {
+  margin: -10px;
+  padding: 10px;
+  text-overflow: clip;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+}
+/* a filter would blur the ring of the keyboard too, so there the letters alone go soft */
+[data-veil~='person'] :is([data-tells~='person'], [data-veiled~='person']):focus-visible:not(input),
+[data-veil~='branch'] :is([data-tells~='branch'], [data-veiled~='branch']):focus-visible:not(input),
+[data-veil~='commit'] :is([data-tells~='commit'], [data-veiled~='commit']):focus-visible:not(input),
+[data-veil~='date'] :is([data-tells~='date'], [data-veiled~='date']):focus-visible:not(input) {
+  filter: none;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 0.92em currentColor;
+}
+/* the wave of lib/focus.ts: each waits until it is there */
+[data-pulled]:is([data-tells], [data-veiled]),
+.ava[data-pulled][data-short]::before,
+.ava[data-pulled][data-short] img {
+  transition:
+    filter 420ms var(--ease) var(--wait),
+    scale 420ms var(--ease) var(--wait);
+}
+/* Safari does not blur a part of a drawing: there the text goes */
+@supports (font: -apple-system-body) {
+  [data-veil~='person'] text[data-veiled~='person'],
+  [data-veil~='branch'] text[data-veiled~='branch'],
+  [data-veil~='commit'] text[data-veiled~='commit'],
+  [data-veil~='date'] text[data-veiled~='date'] {
+    fill-opacity: 0;
+  }
+}
+
+/* a way out that would show who it is: it looks like the words around it and leads nowhere */
+[data-closed] {
+  cursor: default;
+}
+
+/* The settings: what others see, then a row for each choice. */
+.menu-box.settings-menu {
+  --gap: 14px;
+  --align: end;
+  width: 372px;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+}
+.seen-as {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 16px;
+  border-radius: calc(var(--round-box) - 6px);
+  background: linear-gradient(120deg, color-mix(in oklab, var(--blue) 13%, transparent), color-mix(in oklab, var(--accent) 11%, transparent));
+}
+.seen-as p {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+}
+.seen-as b {
+  font-size: var(--text-4);
+  font-weight: var(--weight-title);
+  line-height: var(--lead-title);
+}
+.seen-as small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--ink-2);
+  font-size: var(--text-2);
+}
+.seen-as code {
+  font-size: inherit;
+}
+/* one press each: what is hidden is filled, what is shown is only outlined */
+.hidden-kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 8px 12px;
+}
+.hidden-kinds button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  corner-shape: squircle;
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  text-align: start;
+  transition:
+    background-color 160ms var(--ease),
+    color 160ms var(--ease),
+    scale 160ms var(--ease);
+}
+.hidden-kinds button:active {
+  scale: 0.97;
+}
+.hidden-kinds button[aria-pressed='true'] {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  color: var(--ink);
+  font-weight: var(--weight-label);
+}
+@media (hover: hover) {
+  .hidden-kinds button:hover {
+    color: var(--ink);
+  }
+}
+.setting {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 10px 8px;
+}
+.setting + .setting {
+  border-top: 1px solid var(--line);
+}
+.setting .hue {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  corner-shape: squircle;
+  font-size: var(--text-4);
+}
+.setting b {
+  display: block;
+  font-weight: var(--weight-label);
+  line-height: var(--lead-row);
+}
+.setting small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  line-height: var(--lead-row);
+  text-wrap: pretty;
+}
+.setting .seg button {
+  padding-inline: 12px;
+  font-size: var(--text-2);
+}
+.setting .switch-key {
+  margin-right: 4px;
+}
+@media (max-width: 380px) {
+  .setting .seg .i {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  :is(.setting .seg button, .hidden-kinds button) {
+    min-height: 44px;
+  }
+}

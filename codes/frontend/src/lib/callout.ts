@@ -1,8 +1,12 @@
 // What a callout says about a mark, carried on the mark itself, so one callout serves every chart on the page.
+import type { Look } from '@/lib/dto'
+import type { Veil } from '@/lib/enums.generated'
+
 export interface CalloutRow {
   label: string
   value: string
   hue?: string
+  tells?: Veil
 }
 export interface CalloutLine {
   label: string
@@ -11,6 +15,8 @@ export interface CalloutLine {
 export interface Callout {
   title: string
   value?: string
+  /** what the thing is, for one who never met it; the note is then about this one */
+  about?: string
   note?: string
   /** a colour class of styles/hues.css; the mark's own when it wears one */
   hue?: string
@@ -20,6 +26,11 @@ export interface Callout {
   /** 0 to 1, drawn as a bar */
   share?: number
   rows?: readonly CalloutRow[]
+  /** what the title or the note tells of a person, when the text cannot say it itself */
+  titleTells?: string | undefined
+  noteTells?: string | undefined
+  /** things with a sign of their own, each named */
+  marks?: readonly Look[]
   /** whole sentences, each under its own name */
   lines?: readonly CalloutLine[]
 }
@@ -57,12 +68,14 @@ export function cutText(from: Element): HTMLElement | null {
   return from.matches('a, button') ? ([...from.querySelectorAll('*')].slice(0, INSIDE).find(hidesEnd) ?? null) : null
 }
 
+const TELLS = '[data-tells]'
 const plain = (text: string) => text.replace(/\s+/g, ' ').trim()
 /** A mark's card, with the whole of a text whose end is hidden when the card does not say it yet. */
 export function withWhole(card: Callout | null, cut: HTMLElement | null): Callout | null {
   if (!cut) return card
   const whole = plain(cut.textContent)
-  if (!card) return { title: whole }
+  const titleTells = (cut.closest<HTMLElement>(TELLS) ?? cut.querySelector<HTMLElement>(TELLS))?.dataset.tells
+  if (!card) return { title: whole, titleTells }
   if (plain(JSON.stringify(card)).includes(plain(JSON.stringify(whole).slice(1, -1)))) return card
-  return { ...card, title: whole, note: [card.title, card.note].filter(Boolean).join('\n\n') }
+  return { ...card, title: whole, titleTells, noteTells: card.titleTells ?? card.noteTells, note: [card.title, card.note].filter(Boolean).join('\n\n') }
 }

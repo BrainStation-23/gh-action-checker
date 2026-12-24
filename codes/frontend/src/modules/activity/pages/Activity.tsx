@@ -16,14 +16,13 @@ import { ModulePick } from '@/components/ui/module-pick'
 import { NoLearners } from '@/components/ui/no-learners'
 import { Settle } from '@/components/ui/settle'
 import { FilterBar } from '@/components/ui/filter-bar'
-import { WorkFilters } from '@/components/ui/work-filters'
 import { ask, useMaybe } from '@/lib/api'
 import type { Module } from '@/lib/dto'
 import { useTitle } from '@/lib/dom'
 import { useModule } from '@/lib/module'
 import { go, queryNow, useRoute, withQuery } from '@/lib/router'
 import { withBuilt } from '@/lib/tech'
-import { ANY_WORK, askedOf, isAsked, KINDS } from '@/lib/uses'
+import { ANY_WORK, askedOf, isAsked, KINDS, workFields } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 import { Papers, Talk } from '@/modules/activity/components/AiLog'
 import { AiDials } from '@/modules/activity/components/AiDials'
@@ -164,7 +163,8 @@ function PartName({ part }: { part: 'when' | 'work' | 'repos' | 'ai' | 'host' })
 }
 
 function Counted() {
-  const { translate, lang, site } = useWords()
+  const words = useWords()
+  const { translate, lang, site } = words
   const [results, tech] = [use(ask('results', lang)), useMaybe('tech', lang)]
   const modules = useMemo(() => withBuilt(results, tech), [results, tech])
   const activity = useMaybe('activity', lang)
@@ -193,22 +193,16 @@ function Counted() {
       </Joined>
       <FilterBar
         from="activity"
+        fields={workFields(words, KINDS, { modules: [module], learners: all.map(row => row.learner), tools: tech?.tools ?? [] }, asked)}
         narrowed={rows.length < all.length}
         count={translate('repos.of', { a: rows.length, b: all.length })}
+        onSet={(kind, values) => {
+          set({ [kind]: values.join(',') || null })
+        }}
         onClear={() => {
           set(ANY_WORK)
         }}
-      >
-        <WorkFilters
-          modules={[module]}
-          learners={all.map(row => row.learner)}
-          tools={tech?.tools ?? []}
-          asked={asked}
-          kinds={KINDS}
-          from="activity"
-          onSet={set}
-        />
-      </FilterBar>
+      />
       {!activity && (
         <>
           <PageHead icon="pulse" title={translate('nav.pulse')} lede={translate('seek.page.pulse')} />

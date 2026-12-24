@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, use, type ReactNode } from 'react'
 import { Dock } from '@/app/dock'
 import { Finder } from '@/app/finder'
 import { Footer } from '@/app/footer'
@@ -6,6 +6,7 @@ import { Documents, Menu, Pages } from '@/app/menu'
 import { codeOf, helpOf, isHere, PHONE_TABS, ready, tabsOf, warm } from '@/app/routes'
 import type { Place } from '@/lib/pages'
 import { Live } from '@/app/live'
+import { Settings, turnNames } from '@/app/settings'
 import { Trail } from '@/app/trail'
 import { Fresh } from '@/app/fresh'
 import { Unread } from '@/app/unread'
@@ -16,6 +17,7 @@ import { Drop } from '@/components/ui/strip'
 import { Tip } from '@/components/ui/tip'
 import { Toast } from '@/components/ui/toast'
 import type { Lang } from '@/lib/enums.generated'
+import { ask } from '@/lib/api'
 import { remember, useDismiss } from '@/lib/dom'
 import { measured } from '@/lib/measured'
 import { standOver } from '@/lib/over'
@@ -24,6 +26,7 @@ import { followPointer } from '@/lib/glint'
 import { arrive, Link, readyBy, useAsked, useRoute } from '@/lib/router'
 import { useKeptScope, useWayTo } from '@/lib/scope'
 import { flipTheme } from '@/lib/theme'
+import { useVeil } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 
 const untilIdle = () =>
@@ -206,7 +209,7 @@ interface SwitchesProps {
 }
 function Switches({ other, onLang, named = false }: SwitchesProps) {
   const { translate } = useWords()
-  const place = named ? 'menu' : 'nav'
+  const from = named ? 'menu' : 'nav'
   return (
     <>
       <button
@@ -214,7 +217,7 @@ function Switches({ other, onLang, named = false }: SwitchesProps) {
         className="btn quiet switch"
         lang={other}
         aria-label={translate('lang.switch')}
-        data-testid={`${place}-lang`}
+        data-testid={`${from}-lang`}
         onClick={onLang}
       >
         <Icon name="lang" />
@@ -224,7 +227,7 @@ function Switches({ other, onLang, named = false }: SwitchesProps) {
         type="button"
         className={`btn quiet theme switch ${named ? '' : 'square'}`}
         aria-label={translate('theme')}
-        data-testid={`${place}-theme`}
+        data-testid={`${from}-theme`}
         onClick={event => {
           flipTheme(event.currentTarget)
         }}
@@ -247,6 +250,7 @@ const EXTRAS = [
 
 export function Shell({ children }: { children: ReactNode }) {
   const { translate, lang, setLang } = useWords()
+  useVeil(use(ask('lang', lang)))
   const [menu, setMenu] = useState(false)
   const closeMenu = useCallback(() => {
     setMenu(false)
@@ -279,6 +283,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <Finder
             onAct={(action, from) => {
               if (action === 'lang') swap()
+              else if (action === 'names') turnNames(from)
               else flipTheme(from)
             }}
           />
@@ -286,6 +291,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <Live />
           </Quiet>
           <Switches other={other} onLang={swap} />
+          <Quiet id="settings">
+            <Settings onLang={swap} />
+          </Quiet>
           <button
             type="button"
             className="btn quiet menu-open"

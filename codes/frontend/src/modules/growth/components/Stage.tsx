@@ -7,7 +7,7 @@ import { calm } from '@/lib/dom'
 import type { Grown, Learner } from '@/lib/dto'
 import type { FileKind } from '@/lib/enums.generated'
 import { moduleKeyOf, nameParts } from '@/lib/results'
-import { go, Link, withQuery } from '@/lib/router'
+import { go, Link, queryNow, withQuery } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Branch } from '@/modules/growth/components/Bar'
 import { CommitCard, Firsts, Numbers } from '@/modules/growth/components/Now'
@@ -42,7 +42,7 @@ function useKept(grown: Grown, stepIndex: number, plays: boolean): void {
       return
     }
     const timer = window.setTimeout(() => {
-      const query = new URLSearchParams(location.search)
+      const query = queryNow()
       const sha = stepIndex === grown.steps.length - 1 ? null : shortSha(grown.steps[stepIndex]?.sha ?? '')
       if ((query.get('at') ?? null) !== sha) go(withQuery('/growth', query, { at: sha }), { replace: true, keepScroll: true })
     }, KEEP_MS)
@@ -93,7 +93,7 @@ export function Stage({ learner, grown, sha, onBranch }: StageProps) {
     setHidden(next)
   }
   return (
-    <section className="stage grow-stage" id="growth">
+    <section className="stage grow-stage" id="growth" data-own="">
       <StageHead
         learner={learner}
         facts={

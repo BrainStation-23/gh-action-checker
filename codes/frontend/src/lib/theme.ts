@@ -1,14 +1,18 @@
 // The theme switch: the new theme opens as a circle from the control that asked for it.
 import { calm, remember } from '@/lib/dom'
+import { storeOf } from '@/lib/store'
 
 const LATE_MS = 300
 /* The last theme asked for: a browser still drawing an earlier switch must not bring that one back. */
 let wanted: string | undefined
+const dark = storeOf(document.documentElement.dataset.theme === 'dark')
+export const useDark = dark.useValue
 
 export function flipTheme(from?: Element | null): void {
   const root = document.documentElement
   const next = (wanted ?? root.dataset.theme) === 'dark' ? 'light' : 'dark'
   wanted = next
+  dark.write(next === 'dark')
   const set = () => {
     root.dataset.theme = wanted ?? next
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(root).backgroundColor)

@@ -1,4 +1,4 @@
-import type { HostKind, HostLink, TechKind } from '@/lib/enums.generated'
+import type { HostKind, HostLink, TechKind, Veil } from '@/lib/enums.generated'
 
 export interface Term {
   /** for a word a page explains by its key: a technology, a tool, an idea */
@@ -92,4 +92,8 @@ export interface Site {
   instructions: string[]
   footer: string[]
   faults: FileFault[]
+  /** the words that tell who a person is: parts of names, accounts and repos, in small letters */
+  people: string[]
+  /** what a reader who has not chosen yet does not see */
+  hidden: Veil[]
 }

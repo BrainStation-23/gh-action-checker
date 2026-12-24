@@ -125,7 +125,7 @@ export function Rows({
   const summed = columns.some(column => column.key in data.totals)
   return (
     <>
-      <div className="scroll report-scroll">
+      <div className="scroll report-scroll" data-own={data.grouped ? undefined : ''}>
         <table className={`report-table ${data.grouped ? (view.query.get('split') ? 'crossed' : 'summed') : ''}`}>
           <caption className="sr">{translate(`rep.${view.name}`)}</caption>
           <thead>

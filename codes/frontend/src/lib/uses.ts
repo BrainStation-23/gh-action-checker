@@ -1,6 +1,7 @@
 // Asking for repos by what they are about: whose they are, the project and the branch that is checked, what they are built
 // with, and the AI tools, methods, models and languages they are worked on with.
 import { branchKey, branchParts } from '@/lib/branch'
+import { offered, sided, type ChoiceField } from '@/lib/filters'
 import { groupBy } from '@/lib/group'
 import type { Learner, Module, Tool } from '@/lib/dto'
 import { USE_KIND, type UseKind } from '@/lib/enums.generated'
@@ -8,7 +9,7 @@ import { moduleKeyOf, nameParts, projectName, shortName } from '@/lib/results'
 import { modelIcon, projectIcon } from '@/lib/signs'
 import { builtKeys, languageLook, techGroups } from '@/lib/tech'
 import type { Words } from '@/lib/words'
-import type { Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
 
 /** What every list of repos can be narrowed by, under one name in the address of every page. */
 export const WORK = ['project', 'branch', 'stack', 'uses'] as const
@@ -43,9 +44,10 @@ const VALUES: Readonly<Record<WorkKind, (learner: Learner) => string[]>> = {
 export const workValues = (learner: Learner, kind: WorkKind): string[] => VALUES[kind](learner)
 
 const kindOf = (value: string) => (value.includes(':') ? (value.split(':', 1)[0] ?? '') : '')
-/** Values of one kind widen what fits; another kind narrows it. */
-export const fits = (has: readonly string[], wanted: readonly string[]): boolean =>
-  [...groupBy(wanted, kindOf).values()].every(group => group.some(value => has.includes(value)))
+/** Values of one kind widen what fits; another kind narrows it, and so does a value that is left out. */
+export const fits = (has: readonly string[], asked: readonly string[], kind = kindOf): boolean =>
+  !sided(asked, true).some(value => has.includes(value)) &&
+  [...groupBy(sided(asked, false), kind).values()].every(group => group.some(value => has.includes(value)))
 
 export function askedOf(query: URLSearchParams): Asked {
   const list = (kind: WorkKind) => (query.get(kind) ?? '').split(',').filter(Boolean)
@@ -76,6 +78,7 @@ export function branchOption(name: string, whose: readonly Learner[], { modules,
   return {
     value: branchKey(name),
     label: name,
+    tells: 'branch',
     short: only && people.length === 1 ? `${shortName(only.name, learners)} · ${own}` : own,
     icon: 'branch',
     ...(people.length > 0 && { people }),
@@ -142,10 +145,22 @@ export function countedIn<Row>(
 }
 /** Every option of a kind, not counted yet. */
 export const workChoices = (words: Words, kind: WorkKind, pool: Pool): Option[] => OPTIONS[kind](words, pool)
-export function workOptions(words: Words, kind: WorkKind, pool: Pool, asked: Asked): Option[] {
+function workOptions(words: Words, kind: WorkKind, pool: Pool, asked: Asked): Option[] {
   const { learners } = pool
   const left = learners.filter(learner => isAsked(learner, { ...asked, [kind]: [] }))
   const options = countedIn(workChoices(words, kind, pool), learners, left, learner => workValues(learner, kind))
   /* a person is one, so only a 0 says something */
   return kind === 'who' ? options.map(({ count, ...option }) => (count ? option : { ...option, count: 0 })) : options
 }
+
+/** The filters every list of repos shares: whose they are, the project, the branch, what they are built and worked on with. */
+export const workFields = (words: Words, kinds: readonly WorkKind[], pool: Pool, asked: Asked): ChoiceField[] =>
+  offered(
+    kinds.map(kind => ({
+      key: kind,
+      label: words.translate(`facet.${kind}`),
+      icon: WORK_ICON[kind],
+      options: workOptions(words, kind, pool, asked),
+      picked: asked[kind],
+    })),
+  )

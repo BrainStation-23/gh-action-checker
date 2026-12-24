@@ -1,30 +1,37 @@
 // Every learner of the module in small, all on one time axis: to see who grew when, and to pick from.
 import type { Span } from '@/lib/geometry'
-import { useEffect, useId, type ReactNode } from 'react'
+import { useEffect, useId } from 'react'
 import { Hint } from '@/components/charts/Hint'
 import { Legend } from '@/components/charts/StackBar'
 import { Avatar } from '@/components/ui/avatar'
 import { Empty } from '@/components/ui/feedback'
+import { Filtering } from '@/components/ui/filtering'
 import { Icon } from '@/components/ui/icon'
 import { RepoLink } from '@/components/ui/repo-link'
 import { Rolling } from '@/components/ui/rolling'
-import { Select, type Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
+import { Select } from '@/components/ui/select'
 import { WorkTags } from '@/components/ui/work-tags'
 import { askGrown, checkSoon } from '@/lib/api'
 import type { Growth, GrowthRow, Learner } from '@/lib/dto'
 import { scrollTo } from '@/lib/dom'
 import { closed, FILE_HUE, FILE_KINDS, GROWTH_LOOK } from '@/lib/enums'
+import type { Field } from '@/lib/filters'
 import { nameParts } from '@/lib/results'
 import { isPlain, Link } from '@/lib/router'
 import { useShuffle } from '@/lib/shuffle'
+import { ANY_WORK } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 import { isGrown } from '@/modules/growth/lib/place'
 import { isSign, layersOf, placeIn, SORTS, spanOf, TALL, valueOf, WIDE, type Sort } from '@/modules/growth/lib/small'
 
 interface EveryoneProps {
   learners: readonly Learner[]
-  /** what they are narrowed by, drawn beside the order */
-  filters: ReactNode
+  /** what they are narrowed by, beside the order */
+  fields: readonly Field[]
+  /** how many there are without a filter */
+  of: number
+  onSet: (changes: Record<string, string | null>) => void
   growth: Growth
   here: string
   sort: string | null
@@ -129,7 +136,7 @@ function Card({ learner, row, span, isHere, sort, linkTo }: CardProps) {
   )
 }
 
-export function Everyone({ learners, filters, growth, here, sort: asked, linkTo, onSort }: EveryoneProps) {
+export function Everyone({ learners, fields, of, growth, here, sort: asked, linkTo, onSet, onSort }: EveryoneProps) {
   const { translate, date } = useWords()
   const sort = closed(SORTS).or(asked, 'name')
   const rows = learners.flatMap(learner => {
@@ -169,20 +176,30 @@ export function Everyone({ learners, filters, growth, here, sort: asked, linkTo,
           <Hint name="everyone" title={translate('grow.everyone')} />
         </h2>
         {rows.length > 0 && <p>{translate('grow.everyone.text', { a: from ?? '', b: to ?? '' })}</p>}
-        <div className="filters">
-          {filters}
-          <Select
-            label={translate('sort')}
-            icon="sort"
-            options={options}
-            value={[sort]}
-            testid="grow-sort"
-            onPick={([next]) => {
-              onSort(next && next !== 'name' ? next : null)
-            }}
-          />
-        </div>
       </header>
+      <Filtering
+        from="grow"
+        fields={fields}
+        narrowed={learners.length < of}
+        count={translate('count.of', { a: learners.length, b: of })}
+        onSet={(kind, values) => {
+          onSet({ [kind]: values.join(',') || null })
+        }}
+        onClear={() => {
+          onSet(ANY_WORK)
+        }}
+      >
+        <Select
+          label={translate('sort')}
+          icon="sort"
+          options={options}
+          value={[sort]}
+          testid="grow-sort"
+          onPick={([next]) => {
+            onSort(next && next !== 'name' ? next : null)
+          }}
+        />
+      </Filtering>
       {!list.length && <Empty icon="search" title={translate('empty.filter')} />}
       <ul ref={box}>
         {list.map(learner => (

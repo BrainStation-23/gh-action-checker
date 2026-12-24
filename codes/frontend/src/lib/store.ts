@@ -26,6 +26,7 @@ export interface Store<Value> {
   read: () => Value
   write: (next: Value) => void
   useValue: () => Value
+  watch: Announcer['watch']
 }
 
 export function storeOf<Value>(first: Value): Store<Value> {
@@ -40,5 +41,6 @@ export function storeOf<Value>(first: Value): Store<Value> {
       changes.tell()
     },
     useValue: () => useSyncExternalStore(changes.watch, read),
+    watch: changes.watch,
   }
 }

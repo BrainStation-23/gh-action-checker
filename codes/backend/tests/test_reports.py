@@ -153,6 +153,10 @@ class ReportsTest(unittest.TestCase):
         self.assertEqual(self.ids(("is.band", "Fair")), ["3", "2"])
         self.assertEqual(self.ids(("is.band", "Fair"), ("min.percent", "50")), ["3"])
         self.assertEqual(self.ids(("is.stack", "react"), ("is.stack", "node")), ["1", "3", "2"])
+        self.assertEqual(self.ids(("not.band", "Fair")), ["1"])
+        self.assertEqual(self.ids(("not.stack", "react"), ("not.stack", "node")), [])
+        left_out = self.ask(ReportName.LEARNERS, ("not.band", "Fair"))
+        self.assertEqual(left_out["facets"]["band"], [["Good", 1], ["Fair", 2]], "a value that is left out still says how many it has")
         found = self.ask(ReportName.LEARNERS, ("is.band", "Fair"))
         self.assertEqual((found["facets"]["band"], found["facets"]["passed"]), ([["Good", 1], ["Fair", 2]], [["no", 2]]))
 
@@ -160,6 +164,13 @@ class ReportsTest(unittest.TestCase):
         self.assertEqual(self.ids(("q", "অনন্যা")), ["1"])
         self.assertEqual(self.ids(("q", "claude node")), ["1"])
         self.assertEqual(self.ids(("q", "learner-1")), [])
+
+    def test_what_the_reader_hides_finds_nothing(self) -> None:
+        for word, hidden, found in (("babul", "person", []), ("shop-2", "person", []), ("babul", "branch", ["2"]), ("fair", "person", ["2", "3"])):
+            with self.subTest(word=word, hidden=hidden):
+                self.assertEqual(sorted(self.ids(("q", word), ("unseen", hidden))), found)
+        with self.assertRaises(BadQuestion):
+            self.ids(("unseen", "nobody"))
 
     def test_a_range_goes_by_the_authors_own_clock(self) -> None:
         def titles(*asked: tuple[str, str]) -> list[str]:

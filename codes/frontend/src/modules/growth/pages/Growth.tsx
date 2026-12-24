@@ -9,7 +9,6 @@ import { Safe } from '@/components/ui/safe'
 import { ModulePick } from '@/components/ui/module-pick'
 import { NoLearners } from '@/components/ui/no-learners'
 import { PageHead } from '@/components/ui/page-head'
-import { WorkFilters } from '@/components/ui/work-filters'
 import { ask, askGrown } from '@/lib/api'
 import type { Learner, Module } from '@/lib/dto'
 import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
@@ -17,7 +16,7 @@ import { useTitle } from '@/lib/dom'
 import { useModule } from '@/lib/module'
 import { go, queryNow, useRoute, withQuery } from '@/lib/router'
 import { nameParts } from '@/lib/results'
-import { ANY_WORK, askedOf, isAsked, type WorkKind } from '@/lib/uses'
+import { ANY_WORK, askedOf, isAsked, workFields, type WorkKind } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 import { Bar } from '@/modules/growth/components/Bar'
 import { Checks } from '@/modules/growth/components/Checks'
@@ -94,7 +93,8 @@ const COMING = (
 )
 
 function Shown() {
-  const { translate, lang } = useWords()
+  const words = useWords()
+  const { translate, lang } = words
   const { query } = useRoute()
   const [{ modules }, growth, { tools }] = [use(ask('results', lang)), use(ask('growth', lang)), use(ask('tech', lang))]
   const [module, onModule] = useModule(modules, { without: OF_MODULE, glide: true })
@@ -147,17 +147,9 @@ function Shown() {
       <Safe id="everyone" icon="people" title={translate('grow.everyone')} wide>
         <Everyone
           learners={module.learners.filter(one => isAsked(one, asked))}
-          filters={
-            <WorkFilters
-              modules={[module]}
-              learners={module.learners}
-              tools={tools}
-              asked={asked}
-              kinds={NARROWS}
-              from="grow"
-              onSet={set}
-            />
-          }
+          fields={workFields(words, NARROWS, { modules: [module], learners: module.learners, tools }, asked)}
+          of={module.learners.length}
+          onSet={set}
           growth={growth}
           here={learner.id}
           sort={sort}

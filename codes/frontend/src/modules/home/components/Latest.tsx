@@ -61,7 +61,7 @@ export function Pushes({ learners }: { learners: readonly Learner[] }) {
   if (!list.length) return null
   return (
     <Panel icon="commit" title={translate('home.pushes')} note={translate('home.pushes.text')}>
-      <ol className="pushes" ref={box}>
+      <ol className="pushes" ref={box} data-own="">
         {list.map(({ learner, commit: [sha, time, kind, , added, removed, files] }) => (
           <li key={`${learner.id}${sha}`} data-row={`${learner.id}${sha}`}>
             <Link href={`/learner/${learner.id}?tab=commits&commit=${sha}`} data-testid={`home-push-${sha}`}>

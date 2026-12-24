@@ -10,7 +10,9 @@ import type { Answers, ApiList, Digest, Doc, Grown, Lang, RepoAnswers, ReportPag
 import type { DigestName, ReportName } from '@/lib/enums.generated'
 import { keepFew } from '@/lib/few'
 import { became, held } from '@/lib/held'
+import { learn } from '@/lib/secrets'
 import { kindOf, onNextPage, Trouble } from '@/lib/trouble'
+import { startHiding } from '@/lib/veil'
 
 export type { Lang }
 
@@ -83,6 +85,8 @@ export async function once<Data>(url: string, again: Again = () => refresh([url]
   }
   noteBuild(answer.headers.get('X-Pages'))
   const data = await dataOf(answer, again)
+  learn(data)
+  if (url.startsWith('/api/site?')) startHiding((data as Site).hidden)
   const mark = answer.headers.get('ETag')
   if (mark) marks.set(data, mark)
   return data as Data

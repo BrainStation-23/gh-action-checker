@@ -27,6 +27,7 @@ SHOWN: Final[tuple[tuple[str, str], ...]] = (
     ("GIT_SECONDS", "git_seconds"),
     ("GIT_RETRIES", "git_retries"),
     ("APP_NAME", "app_name"),
+    ("HIDDEN", "hidden"),
     ("CODE_HOST", "code_host"),
     ("CODE_HOST_READ", "code_host_read"),
     ("CODE_HOST_TOKEN", "code_host_token"),

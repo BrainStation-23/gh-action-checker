@@ -10,17 +10,21 @@ import {
 } from 'react'
 
 import { isOld } from '@/lib/build'
+import { cover, uncover } from '@/lib/cover'
 import { calm } from '@/lib/dom'
+import { leadsTo } from '@/lib/secrets'
 import { announcer } from '@/lib/store'
 import { forgetTroubles } from '@/lib/trouble'
 import { unfold } from '@/lib/unfold'
+import { isHidden, useHidden } from '@/lib/veil'
 
 const watchers = new Set<() => void>()
 /* What was asked for, a moment before it is on screen: the menu answers the press itself, not the page's arrival. */
 const asked = announcer()
 let askedPath = location.pathname
 let shown = location.pathname
-let toTop = false
+/* a link that names a part of its page opens at that part, the first time too */
+let toTop = location.hash !== ''
 /* Kept here and not on the page's root: a sign there has the browser work out the style of the whole page. */
 let travelling = false
 let arriving = 0
@@ -184,6 +188,16 @@ function fromOldAddress(): string | null {
 const moved = fromOldAddress()
 if (moved) history.replaceState(null, '', moved)
 
+/** The present address with its names covered, or open again. */
+export function dress(): void {
+  const now = location.pathname + location.search + location.hash
+  const next = (isHidden() ? cover : uncover)(now)
+  if (next !== now) history.replaceState(null, '', next)
+}
+dress()
+/** An address of the site as it may be seen now. */
+export const dressed = (address: string): string => (isHidden() ? cover(address) : address)
+
 export interface Route {
   path: string
   query: URLSearchParams
@@ -194,7 +208,7 @@ function read(): Route {
   const now = location.pathname + location.search
   if (now !== current) {
     current = now
-    route = { path: readable(location.pathname), query: new URLSearchParams(location.search) }
+    route = { path: readable(uncover(location.pathname)), query: queryNow() }
   }
   return route
 }
@@ -217,7 +231,8 @@ export function useRoute(): Route {
 export const useAsked = () => useSyncExternalStore(asked.watch, () => askedPath)
 
 /** `glide`: what is still on the page moves to its new place. Not for a field being typed in. */
-export function go(href: string, { replace = false, keepScroll = false, glide = false } = {}): void {
+export function go(address: string, { replace = false, keepScroll = false, glide = false } = {}): void {
+  const href = dressed(address)
   const samePage = new URL(href, location.href).pathname === location.pathname
   if (!samePage && isOld()) {
     location.assign(href)
@@ -230,7 +245,7 @@ export function go(href: string, { replace = false, keepScroll = false, glide = 
 }
 
 /** The query as asked for last. A change starts from it and not from what is drawn, so a quick second one keeps the first. */
-export const queryNow = () => new URLSearchParams(location.search)
+export const queryNow = () => new URLSearchParams(uncover(location.search))
 
 /** `base` with these query values set; an empty value takes the name away. */
 export function withQuery(base: string, query: URLSearchParams, changes: Record<string, string | null | undefined>): string {
@@ -252,11 +267,14 @@ interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   keepScroll?: boolean
 }
 export function Link({ href, onClick, keepScroll = false, ...rest }: LinkProps) {
-  if (/^[a-z][\w+.-]*:/i.test(href)) return <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} {...rest} />
+  const hidden = useHidden()
+  const isOutside = /^[a-z][\w+.-]*:/i.test(href)
+  if (isOutside && hidden && leadsTo(href)) return <a {...rest} role="link" tabIndex={0} aria-disabled="true" data-closed="" />
+  if (isOutside) return <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} {...rest} />
   if (href.startsWith('#')) return <a href={href} onClick={onClick} {...rest} />
   return (
     <a
-      href={href}
+      href={hidden ? cover(href) : href}
       onClick={event => {
         onClick?.(event)
         if (!isPlain(event)) return

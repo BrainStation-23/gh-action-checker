@@ -4,6 +4,7 @@ import { Empty } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import type { Place } from '@/lib/pages'
 import { ask, askApi, askDigest, askDoc, askGrown, askRows } from '@/lib/api'
+import { uncover } from '@/lib/cover'
 import type { Site } from '@/lib/dto'
 import { closed } from '@/lib/enums'
 import { REPORT_NAME, type Lang, type PageName } from '@/lib/enums.generated'
@@ -14,6 +15,7 @@ import { useWayTo } from '@/lib/scope'
 import { useWords } from '@/lib/words'
 import { isGrown, learnerOf } from '@/modules/growth/lib/place'
 import { DIGESTS, digestOf } from '@/modules/reports/lib/digest'
+import { hiddenKinds } from '@/lib/veil'
 import { forServer } from '@/modules/reports/lib/query'
 
 /** A page gets what follows its name in the address: a learner's id, a document's key. */
@@ -57,7 +59,7 @@ async function warmGrowth(lang: Lang, query: URLSearchParams): Promise<unknown> 
 /** The drawn reports are a page each; every other name under /reports is a table. */
 function askReport(name: string, lang: Lang, query: URLSearchParams): Promise<unknown> {
   if (DIGESTS.isValue(name)) return askDigest(name, digestOf(name, query), lang)
-  return askRows(closed(REPORT_NAME).or(name, 'learners'), lang, forServer(query))
+  return askRows(closed(REPORT_NAME).or(name, 'learners'), lang, forServer(query, hiddenKinds()))
 }
 /** What a page reads that hangs on its address, not only on its name. */
 const OWN_READS: Readonly<Record<string, (rest: string, lang: Lang, search: string) => Promise<unknown>>> = {
@@ -75,7 +77,8 @@ export function warm(address: Address, lang: Lang): void {
   void ready(address, lang)
 }
 /** Settles once a page can be shown in a language without a wait, or never will be. */
-export async function ready({ pathname, search }: Address, lang: Lang): Promise<void> {
+export async function ready(address: Address, lang: Lang): Promise<void> {
+  const [pathname, search] = [uncover(address.pathname), uncover(address.search)]
   const [, name = '', rest = ''] = pathname.split('/')
   const found = pageOf(pathname)
   await Promise.allSettled([

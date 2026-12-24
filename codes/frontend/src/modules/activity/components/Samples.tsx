@@ -34,7 +34,7 @@ export function Samples({
     if (gives === 'branch')
       return (
         <Link key={sample} href={href({ tab: 'code', ref: sample })}>
-          <code>{sample}</code>
+          <code data-tells="branch">{sample}</code>
         </Link>
       )
     const [, path = sample, line = ''] = AT_LINE.exec(sample) ?? []

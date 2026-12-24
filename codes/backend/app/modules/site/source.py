@@ -22,6 +22,7 @@ import site_data
 from app.contracts import ActivitySource, Answer, Json, NewsSource, RepoRef
 from app.enums import Lang, PageName
 from app.modules.site.how import layers, stops_with_parts
+from app.modules.site.people import person_words
 from app.modules.site.saved import GUIDE, Saved
 from app.modules.site.shares import head_count, shares
 from app.settings import DIST, ROOT, Settings
@@ -273,7 +274,17 @@ class Source:
             "footer": [key for key in shown.pop("footer") if key in docs],
             **shown,
             "faults": self._faults(lang),
+            "people": self._people(shown["repo"]),
+            "hidden": self._settings.hidden,
         }
+
+    def _people(self, own: str) -> list[str]:
+        rows = [row for module in self._modules for row in module["learners"]]
+        entries = self._locks.entries
+        counted = self._activity.report()["learners"].values() if self._activity else ()
+        names = [*(row["name"] for row in rows), *(entry.name for entry in entries), *(one["name"] for repo in counted for one in repo.get("people", ()))]
+        repos = [*(row["repo"] for row in rows), *(entry.repo for entry in entries), *(source["repo"] for entry in entries for source in entry.sources)]
+        return person_words(names, repos, own, self._texts(Lang.EN))
 
     def _faults(self, lang: Lang) -> list[Json]:
         """The files that are broken now, and in the words of the page what is wrong with each."""

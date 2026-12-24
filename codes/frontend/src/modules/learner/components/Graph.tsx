@@ -99,16 +99,18 @@ export function Graph({ learner, href, deep }: Pick<TabProps, 'learner' | 'href'
               <ol>
                 {placed.map(({ commit, lane }) => (
                   <li key={commit.sha} className={hueOf(lane)}>
-                    <Link href={href({ tab: 'commits', commit: commit.sha })}>{commit.title}</Link>
+                    <Link href={href({ tab: 'commits', commit: commit.sha })} data-tells="commit">
+                      {commit.title}
+                    </Link>
                     {commit.refs.map(ref => (
                       <span key={ref} className="chip">
                         <Icon name={refIcon(ref)} />
-                        {ref.replace(/^tag: ?/, '')}
+                        <span data-tells="branch">{ref.replace(/^tag: ?/, '')}</span>
                       </span>
                     ))}
                     {isMarked(learner, commit.sha) && <MarkedFlag />}
                     <small>
-                      {commit.name}, <Ago time={commit.at} />
+                      <span data-tells="person">{commit.name}</span>, <Ago time={commit.at} />
                     </small>
                     <code>{commit.sha.slice(0, 7)}</code>
                   </li>

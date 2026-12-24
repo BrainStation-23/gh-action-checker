@@ -2,6 +2,7 @@
 // kept for a while (site.yml), because a host allows only so many unsigned questions an hour.
 import { keepFew } from '@/lib/few'
 import { HostError } from '@/lib/host/types'
+import { learn } from '@/lib/secrets'
 
 let left: { rest: number; limit: number } | null = null
 /** Questions left this hour, when the host says so. */
@@ -65,13 +66,17 @@ export function keeper(address: string, minutes: number) {
   return <Raw, Kept>(path: string, keep: (data: Raw) => Kept): Promise<Kept> => {
     const url = address + path
     const entry = stored(url)
-    if (entry && Date.now() - entry.at < minutes * 60_000) return Promise.resolve(entry.data as Kept)
+    if (entry && Date.now() - entry.at < minutes * 60_000) {
+      learn(entry.data)
+      return Promise.resolve(entry.data as Kept)
+    }
     const found = waiting.get(url)
     if (found) return found as Promise<Kept>
     const run = ask(url)
       .then(answer => answer.json() as Promise<Raw>)
       .then(data => {
         const kept = keep(data)
+        learn(kept)
         store(url, { at: Date.now(), data: kept })
         return kept
       })

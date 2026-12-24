@@ -1,23 +1,25 @@
 // The learner's own workflow runs: the list, or one run opened up.
 import '@/styles/calendar.css'
 import '@/styles/runs.css'
+import type { ReactNode } from 'react'
 import { TabShape } from '@/components/shapes/tabs'
-import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
+import { Filtering } from '@/components/ui/filtering'
 import { Icon } from '@/components/ui/icon'
 import { RepoLink } from '@/components/ui/repo-link'
 import { Refusal } from '@/components/ui/refusal'
 import { Rolling } from '@/components/ui/rolling'
 import { useMaybe } from '@/lib/api'
+import type { Run } from '@/lib/dto'
 import { linkTo } from '@/lib/host'
-import { go, queryNow, withQuery } from '@/lib/router'
+import { go, Link, queryNow, withQuery } from '@/lib/router'
 import { useNewestRuns } from '@/lib/runs'
 import { useWords } from '@/lib/words'
 import type { TabProps } from '@/modules/learner/components/kit'
 import { Wait } from '@/modules/learner/components/kit'
 import { LiveMark } from '@/modules/runs/components/LiveMark'
 import { Results } from '@/modules/runs/components/Results'
-import { RunFilters } from '@/modules/runs/components/RunFilters'
+import { runChange, RunDays, useRunFields } from '@/modules/runs/components/RunFilters'
 import { RunRows } from '@/modules/runs/components/RunRows'
 import { RunView } from '@/modules/runs/components/RunView'
 import { ANY_RUN, isOf, isWanted, wantedOf } from '@/modules/runs/lib/list'
@@ -56,16 +58,26 @@ function List({ learner, param, href }: TabProps) {
     return (
       <Empty icon={site.host.runsIcon} title={translate('run.none')}>
         <p>{translate('run.none.text')}</p>
-        <a className="btn plain" href={page} target="_blank" rel="noopener noreferrer">
+        <Link className="btn plain" href={page}>
           <Icon name={site.host.icon} />
           <span>{translate('gh.open')}</span>
-        </a>
+        </Link>
       </Empty>
     )
+  return (
+    <Found learner={learner} param={param} href={href} runs={runs}>
+      <LiveMark moving={live.moving} seconds={data?.again ?? 0} onAgain={live.again} />
+    </Found>
+  )
+}
+
+function Found({ learner, param, href, runs, children }: Pick<TabProps, 'learner' | 'param' | 'href'> & { runs: readonly Run[]; children: ReactNode }) {
+  const { translate, site } = useWords()
   const items = runs.map(run => ({ id: learner.id, repo: learner.repo, run, learner }))
   const wanted = wantedOf(name => param(name === 'branch' ? 'ref' : name))
   const list = items.filter(item => isWanted(item, wanted))
   const rows = list.filter(item => isOf(item, wanted.result))
+  const fields = useRunFields({ items, modules: [], tools: [], wanted, filters: OWN_FILTERS })
   const set = (changes: Record<string, string | null>) => {
     go(withQuery(`/learner/${learner.id}`, queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }
@@ -77,26 +89,25 @@ function List({ learner, param, href }: TabProps) {
           <Rolling text={translate('run.of.repo', { n: runs.length })} />
         </h2>
         <div className="right">
-          <LiveMark moving={live.moving} seconds={data?.again ?? 0} onAgain={live.again} />
+          {children}
           <RepoLink learner={learner} from="learner-runs" />
         </div>
       </header>
       <div className="run-list-head">
-        <div className="filters">
-          <RunFilters items={items} modules={[]} tools={[]} wanted={wanted} filters={OWN_FILTERS} from="learner-runs" onSet={set} />
-          {rows.length < items.length && (
-            <Button
-              look="quiet"
-              icon="undo"
-              data-testid="learner-runs-clear"
-              onClick={() => {
-                set({ ...ANY_RUN, ref: null })
-              }}
-            >
-              {translate('clear')}
-            </Button>
-          )}
-        </div>
+        <Filtering
+          from="learner-runs"
+          fields={fields}
+          narrowed={rows.length < items.length}
+          count={translate('run.count', { a: list.length, b: items.length })}
+          onSet={(filter, values) => {
+            set(runChange(filter, values))
+          }}
+          onClear={() => {
+            set({ ...ANY_RUN, ref: null })
+          }}
+        >
+          <RunDays items={items} wanted={wanted} from="learner-runs" onSet={set} />
+        </Filtering>
         <Results items={list} value={wanted.result} from="learner-runs" onSet={set} />
       </div>
       {rows.length ? (

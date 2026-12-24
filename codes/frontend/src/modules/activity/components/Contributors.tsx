@@ -22,11 +22,11 @@ function PeopleCard({ repo }: { repo: RepoActivity }) {
   const { people, peopleCount } = repo
   return (
     <Panel hint="people" icon="people" title={translate('act.people')} note={translate('act.people.text')}>
-      <ul className="ranks">
+      <ul className="ranks" data-own="">
         {(all ? people : people.slice(0, FIRST)).map((person, place) => (
           <li key={place}>
             <p>
-              <b>{person.name}</b>
+              <b data-tells="person">{person.name}</b>
               <strong>{share(person.share)}</strong>
             </p>
             <span className="share">

@@ -28,7 +28,7 @@ import { projectKey } from '@/lib/uses'
 import { useWords } from '@/lib/words'
 import { LiveMark } from '@/modules/runs/components/LiveMark'
 import { Results } from '@/modules/runs/components/Results'
-import { RunFilters } from '@/modules/runs/components/RunFilters'
+import { runChange, RunDays, useRunFields } from '@/modules/runs/components/RunFilters'
 import { RunRows } from '@/modules/runs/components/RunRows'
 import { RunView } from '@/modules/runs/components/RunView'
 import { ANY_RUN, countBy, daysOf, FILTERS, isOf, isWanted, itemsOf, middleOf, wantedOf, type RunItem } from '@/modules/runs/lib/list'
@@ -126,6 +126,7 @@ function Everything() {
   const set = (changes: Record<string, string | null>) => {
     go(withQuery('/runs', queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }
+  const fields = useRunFields({ items, modules, tools: tech?.tools ?? [], wanted, filters: FILTERS })
   usePageParts('runs', list.length ? PARTS : NO_PARTS)
   return (
     <main className="wrap runs" id="page">
@@ -139,13 +140,17 @@ function Everything() {
       )}
       <FilterBar
         from="runs"
+        fields={fields}
         narrowed={rows.length < items.length}
         count={translate('run.count', { a: list.length, b: items.length })}
+        onSet={(filter, values) => {
+          set(runChange(filter, values))
+        }}
         onClear={() => {
           set(ANY_RUN)
         }}
       >
-        <RunFilters items={items} modules={modules} tools={tech?.tools ?? []} wanted={wanted} filters={FILTERS} from="runs" onSet={set} />
+        <RunDays items={items} wanted={wanted} from="runs" onSet={set} />
       </FilterBar>
       <Safe id="runs-facts" icon="play" title={translate('run.title')} look="line">
         <Facts items={list} />

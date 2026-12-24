@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/icon'
 import { Again, Notice, SEEN_MS } from '@/components/ui/trouble'
 import type { HostSays } from '@/lib/enums.generated'
 import type { Trouble as HostTrouble } from '@/lib/host'
+import { Link } from '@/lib/router'
 import type { Trouble } from '@/lib/trouble'
 import { useWords } from '@/lib/words'
 
@@ -45,10 +46,10 @@ export function Refusal({ says, title, why, page, busy = false, testid, onAgain 
     <Notice kind={KIND[says]} {...(icon && { icon })} title={title} why={why} busy={busy || pressed}>
       <div className="trouble-goes">
         <Again busy={busy || pressed} testid={testid} onAgain={again} />
-        <a className="btn quiet" href={page} target="_blank" rel="noopener noreferrer">
+        <Link className="btn quiet" href={page}>
           <Icon name={site.host.icon} />
           <span>{translate('gh.open')}</span>
-        </a>
+        </Link>
       </div>
     </Notice>
   )

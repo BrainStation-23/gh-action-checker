@@ -1,0 +1,112 @@
+/* What something is built with, as logos alone (components/ui/tech-icons.tsx): each in a quiet tile of its own. The one under
+   the pointer rises and grows, and the two beside it lean in, as icons do in a dock. */
+.tech-icons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  max-width: 403px;
+}
+.tech-icons > * {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--ink) 5%, transparent);
+  cursor: default;
+}
+/* only the picture moves: what is under the pointer keeps its place, so nothing flickers at an edge */
+.tech-icons > span::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-solid);
+  box-shadow: 0 6px 16px -6px var(--shade);
+  content: '';
+  opacity: 0;
+}
+.tech-icons > span::before,
+.tech-icons .i {
+  transition:
+    scale 260ms var(--spring),
+    translate 260ms var(--spring),
+    opacity 140ms ease-out;
+}
+.tech-icons .i {
+  position: relative;
+  width: 17px;
+  height: 17px;
+}
+.board td .tech-icons > small,
+.tech-icons > small {
+  color: var(--ink-2);
+  font-size: var(--text-1);
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-title);
+}
+.tech-icons > small:hover {
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tech-icons > span:hover {
+    z-index: 2;
+  }
+  .tech-icons > span:hover::before {
+    opacity: 1;
+    scale: 1.62;
+    translate: 0 -3px;
+  }
+  .tech-icons > span:hover .i {
+    scale: 1.72;
+    translate: 0 -3px;
+  }
+  .tech-icons > :is(span:hover + span, span:has(+ span:hover)) .i {
+    scale: 1.18;
+  }
+  .tech-icons > span:hover + span .i {
+    translate: 4px 0;
+  }
+  .tech-icons > span:has(+ span:hover) .i {
+    translate: -4px 0;
+  }
+}
+/* a finger has no pointer to rest: the tiles are larger from the start */
+@media (hover: none) {
+  .tech-icons {
+    gap: 5px;
+  }
+  .tech-icons > * {
+    width: 30px;
+    height: 30px;
+  }
+  .tech-icons .i {
+    width: 20px;
+    height: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tech-icons > span::before,
+  .tech-icons .i {
+    transition: opacity 140ms ease-out;
+  }
+}
+.callout-body .callout-marks {
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 6px 18px;
+  margin-top: 9px;
+}
+.callout-body .callout-marks li {
+  min-width: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.callout-marks .i {
+  width: 17px;
+  height: 17px;
+}

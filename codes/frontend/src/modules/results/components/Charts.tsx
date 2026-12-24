@@ -23,7 +23,7 @@ import { useWords } from '@/lib/words'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { guarded } from '@/components/ui/safe'
-import { spreadLabel } from '@/modules/results/lib/state'
+import { spreadLabel, spreadMarks } from '@/modules/results/lib/state'
 import { Part, type ChartProps } from '@/modules/results/components/ChartPart'
 import { Panel } from '@/components/charts/panel'
 import { RingParts } from '@/components/charts/RingParts'
@@ -117,7 +117,7 @@ function SpreadCard({ module, onFilter }: ChartProps) {
               testid={`chart-spread-${index}`}
               tip={`${label}: ${translate('learners.n', { n: group.length })}, ${translate('passed.n', { n: yes })}`}
               onPick={() => {
-                onFilter({ bucket: String(index) })
+                onFilter({ marks: spreadMarks(words, index) })
               }}
             >
               <span className="col">

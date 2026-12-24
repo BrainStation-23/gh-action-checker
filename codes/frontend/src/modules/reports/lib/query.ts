@@ -1,16 +1,16 @@
 // The address holds everything that is asked of a report, so a view can be sent as a link.
 import type { ReportColumn } from '@/lib/dto'
-import type { ReportName } from '@/lib/enums.generated'
+import type { ReportName, Veil } from '@/lib/enums.generated'
 
 export type Changes = Readonly<Record<string, string | readonly string[] | null>>
 
-const FILTER = /^(q|from|to|is\..+|min\..+|max\..+)$/
+const FILTER = /^(q|from|to|is\..+|not\..+|min\..+|max\..+)$/
 /** What the server is asked besides the filters. Anything else in the address is the page's own, or not ours. */
 const ADDED = ['group', 'split', 'measure'] as const
 const ROWS = ['sort', 'page', 'per', 'board', ...ADDED] as const
 const FILE = ['sort', 'cols', ...ADDED] as const
 /** Every report has these, so they stay when another one is opened. */
-const SHARED = ['is.learner', 'is.module'] as const
+const SHARED = ['is.learner', 'is.module', 'not.learner', 'not.module'] as const
 
 const hrefOf = (name: ReportName, query: URLSearchParams) => {
   const text = query.toString()
@@ -37,11 +37,18 @@ export function other(name: ReportName, query: URLSearchParams): string {
 const only = (query: URLSearchParams, keys: readonly string[]) =>
   new URLSearchParams([...query].filter(([key]) => FILTER.test(key) || keys.includes(key)))
 
-/* a grouped table is made of the columns that were picked, an open one has them all and hides some */
-export const forServer = (query: URLSearchParams): string => only(query, query.get('group') ? [...ROWS, 'cols'] : ROWS).toString()
+/** What is blurred is not looked in, so a name that was typed finds nobody. */
+function unseen(asked: URLSearchParams, hidden: readonly Veil[]): URLSearchParams {
+  if (asked.get('q')) for (const kind of hidden) asked.append('unseen', kind)
+  return asked
+}
 
-export function forFile(query: URLSearchParams, lang: string): string {
-  const next = only(query, FILE)
+/* a grouped table is made of the columns that were picked, an open one has them all and hides some */
+export const forServer = (query: URLSearchParams, hidden: readonly Veil[]): string =>
+  unseen(only(query, query.get('group') ? [...ROWS, 'cols'] : ROWS), hidden).toString()
+
+export function forFile(query: URLSearchParams, lang: string, hidden: readonly Veil[]): string {
+  const next = unseen(only(query, FILE), hidden)
   next.set('lang', lang)
   return next.toString()
 }

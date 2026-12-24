@@ -1,38 +1,23 @@
-// Everything one repo is built with, as a line of logos; what does not fit is counted and named in the callout.
-import { Icon } from '@/components/ui/icon'
-import { callout } from '@/lib/callout'
+// Everything one repo is built with, as a line of logos.
+import { TechIcons } from '@/components/ui/tech-icons'
 import type { Learner } from '@/lib/dto'
+import type { TechKind } from '@/lib/enums.generated'
 import { builtKeys, proofOf, techGroups } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 
+/** What it stands on comes first; the libraries put into it are the last to find room. */
+const PART: TechKind = 'library'
+
 export function Logos({ learner, most }: { learner: Learner; most: number }) {
-  const { translate, digits, site } = useWords()
-  const looks = techGroups(site, builtKeys(learner)).flatMap(group => group.list)
-  const shown = looks.length > most + 1 ? looks.slice(0, most) : looks
-  const rest = looks.slice(shown.length)
-  if (!looks.length) return null
-  return (
-    <span className="stacks">
-      {shown.map(look => {
-        const folders = learner.stacks.filter(part => part.stack === look.key).map(part => part.path)
-        const where = (proofOf(learner, look.key)?.files ?? folders).filter(path => path !== '.')
-        return (
-          <span
-            key={look.key}
-            role="img"
-            aria-label={look.name}
-            data-term={look.key}
-            {...callout({ title: look.name, icon: look.icon, note: where.join('\n') })}
-          >
-            <Icon name={look.icon} />
-          </span>
-        )
-      })}
-      {rest.length > 0 && (
-        <small {...callout({ title: translate('tech.title'), icon: 'cube', note: rest.map(look => look.name).join(', ') })}>
-          +{digits(rest.length)}
-        </small>
-      )}
-    </span>
-  )
+  const { site } = useWords()
+  const groups = techGroups(site, builtKeys(learner))
+  const [parts, stands] = [groups.filter(({ kind }) => kind === PART), groups.filter(({ kind }) => kind !== PART)]
+  const marks = [...stands, ...parts]
+    .flatMap(group => group.list)
+    .map(({ key, name, icon }) => {
+      const folders = learner.stacks.filter(part => part.stack === key).map(part => part.path)
+      const where = (proofOf(learner, key)?.files ?? folders).filter(path => path !== '.')
+      return { key, name, icon, note: where.join('\n') }
+    })
+  return <TechIcons marks={marks} most={most} />
 }

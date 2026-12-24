@@ -85,10 +85,10 @@ export function wantedOf(read: (name: string) => string): Wanted {
 }
 
 const MOMENT = 16
-function isPicked(item: RunItem, filter: Filter, picked: readonly string[]): boolean {
-  const has = valuesOf(item, filter)
-  return !picked.length || (filter === 'uses' ? fits(has, picked) : picked.some(value => has.includes(value)))
-}
+/** Only the tools are of several kinds; a workflow can have a colon in its name. */
+const ONE_KIND = () => ''
+const isPicked = (item: RunItem, filter: Filter, picked: readonly string[]): boolean =>
+  fits(valuesOf(item, filter), picked, filter === 'uses' ? undefined : ONE_KIND)
 /** `but`: the filter whose own choices are being counted. */
 export function isWanted(item: RunItem, { picked, range }: Wanted, but?: Filter): boolean {
   const moment = item.run.at.slice(0, MOMENT)

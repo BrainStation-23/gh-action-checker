@@ -25,6 +25,7 @@ import { Glance } from '@/modules/reports/components/Glance'
 import { Lanes } from '@/modules/reports/components/Lanes'
 import { Pager } from '@/modules/reports/components/Pager'
 import { Rows } from '@/modules/reports/components/Rows'
+import { useHiddenKinds } from '@/lib/veil'
 import { forServer, other, shownColumns } from '@/modules/reports/lib/query'
 import { DIGESTS } from '@/modules/reports/lib/digest'
 import { useView } from '@/modules/reports/lib/view'
@@ -57,7 +58,7 @@ const NONE: readonly Module[] = []
 function Report({ name }: { name: ReportName }) {
   const { translate, lang } = useWords()
   const view = useView(name)
-  const asked = forServer(view.query)
+  const asked = forServer(view.query, useHiddenKinds())
   const query = useDeferredValue(asked)
   /* both are asked for before either is waited for */
   const asking = askRows(name, lang, query)

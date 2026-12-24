@@ -1301,16 +1301,8 @@ table.plain {
   .tools {
     margin-left: auto;
   }
-  /* the menu is in the bar at the foot, so its room here goes to the two switches */
+  /* the menu is in the bar at the foot */
   .top .menu-open {
-    display: none;
-  }
-  .top .tools > .switch {
-    display: inline-flex;
-    width: 44px;
-    padding: 0;
-  }
-  .top .tools > .switch > span:not(.i) {
     display: none;
   }
   .tabbar {
@@ -1401,12 +1393,6 @@ table.plain {
   }
   main {
     padding: 0 !important;
-  }
-}
-/* no room for the name and four buttons: the theme is in the menu */
-@media (max-width: 370px) {
-  .top .tools > .theme {
-    display: none;
   }
 }
 @media (max-width: 480px) {

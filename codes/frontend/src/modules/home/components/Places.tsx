@@ -10,6 +10,8 @@ import { RUN_HUE, RUN_ICON } from '@/lib/enums'
 import { EXPORT_FORMAT, REPORT_NAME } from '@/lib/enums.generated'
 import { useLength } from '@/lib/length'
 import { itemIcon, meanOf } from '@/lib/results'
+import { questionsOf } from '@/lib/questions'
+import { Link } from '@/lib/router'
 import { CHECKER } from '@/lib/runs'
 import { useWords } from '@/lib/words'
 import { Waiting } from '@/modules/activity/components/Waiting'
@@ -129,6 +131,9 @@ function RunsTile({ module }: { module: Module }) {
   )
 }
 
+/** The pages with no figure of their own fill their row, however many are on. */
+const LOW_SIZE: Readonly<Record<number, string>> = { 2: 'w6', 4: 'w3' }
+
 const STOPS = ['commit', 'play', 'passed', 'medal'] as const
 
 function Reading({ learners }: { learners: readonly Learner[] }) {
@@ -147,6 +152,12 @@ function SafeTile({ id, icon, title, size, children }: { id: string; icon: strin
 
 export function Places({ module }: { module: Module }) {
   const { translate, site, full } = useWords()
+  const lows = [
+    ...(site.activity ? [{ icon: 'trend', href: `/growth?module=${module.key}` }] : []),
+    { icon: 'sign', href: `/guide?module=${module.key}` },
+    { icon: 'paper', href: `/paper?module=${module.key}` },
+    ...(site.api ? [{ icon: 'api', href: '/endpoints' }] : []),
+  ]
   return (
     <section className="places" aria-labelledby="places-title">
       <h2 id="places-title" className="titled">
@@ -155,6 +166,15 @@ export function Places({ module }: { module: Module }) {
         </span>
         {translate('home.where')}
       </h2>
+      <nav className="questions" aria-labelledby="places-title">
+        {questionsOf(site, module.key).map(({ key, icon, href }) => (
+          <Link key={key} href={href} data-testid={`home-question-${key}`}>
+            <Icon name={icon} />
+            <span>{translate(`question.${key}`)}</span>
+            <Icon name="next" className="goes-to" />
+          </Link>
+        ))}
+      </nav>
       {site.activity && (
         <Suspense fallback={null}>
           <Quiet id="reading">
@@ -203,9 +223,9 @@ export function Places({ module }: { module: Module }) {
             ))}
           </span>
         </Tile>
-        <Tile href={`/guide?module=${module.key}`} icon="sign" size="w4 low" />
-        <Tile href={`/paper?module=${module.key}`} icon="paper" size="w4 low" />
-        {site.api && <Tile href="/endpoints" icon="api" size="w4 low" />}
+        {lows.map(({ icon, href }) => (
+          <Tile key={icon} href={href} icon={icon} size={`${LOW_SIZE[lows.length] ?? 'w4'} low`} />
+        ))}
       </ul>
     </section>
   )

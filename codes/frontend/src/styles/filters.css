@@ -1,0 +1,344 @@
+/* Narrowing a list (components/ui/filtering.tsx): one line, the menu of every filter, and a pill for each one in force. */
+.filtering {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.filter-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.filter-line > .count {
+  margin-left: auto;
+  padding-inline: 6px;
+  color: var(--ink-3);
+  font-size: var(--text-2);
+  white-space: nowrap;
+}
+.sum {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding-inline: 5px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-size: var(--text-1);
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the menu: a search over both sides, the filters, the values of the open one */
+.menu-box.filter-box {
+  width: min(620px, 100vw - 2 * var(--gutter));
+  max-width: none;
+  height: 452px;
+  padding: 8px;
+  overflow: hidden;
+}
+.filter-box > .field {
+  margin-bottom: 8px;
+}
+.filter-box > .filter-panes {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: 196px minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+.filter-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-right: 8px;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.filter-fields button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 5px 9px 5px 11px;
+  border-radius: var(--round-row);
+  color: var(--ink-2);
+  font-size: var(--text-3);
+  line-height: var(--lead-row);
+  text-align: left;
+  transition:
+    background-color 130ms,
+    color 130ms,
+    opacity 130ms;
+}
+.filter-fields button > span {
+  flex: 1;
+  min-width: 0;
+}
+.filter-fields button > small {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.filter-fields button[aria-pressed='true'] {
+  background: var(--sunk);
+  color: var(--ink);
+  font-weight: var(--weight-label);
+}
+.filter-fields button[data-off] {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .filter-fields button:not([aria-pressed='true']):hover {
+    background: color-mix(in oklab, var(--sunk) 55%, transparent);
+    color: var(--ink);
+  }
+}
+.menu-box .filter-values.filter-values {
+  max-height: none;
+  min-height: 0;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+.filter-scale {
+  align-self: start;
+  max-height: 100%;
+  padding: 10px 8px;
+  overflow-y: auto;
+}
+.filter-left {
+  padding: 9px 11px 3px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+
+/* a value: a box that says whether it is wanted, not wanted or neither */
+.tick-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+  color: var(--accent);
+  transition: background-color 130ms;
+}
+.tick-box .i {
+  width: 13px;
+  height: 13px;
+}
+.filter-values li[data-state='in'] .tick-box {
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+}
+.filter-values li[data-state='out'] .tick-box {
+  background: color-mix(in oklab, var(--red-ink) 16%, transparent);
+  color: var(--red-ink);
+}
+.filter-values li[data-state='out'] > span:not(.sr, .ava, .ava-stack) {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, var(--red-ink) 60%, transparent);
+}
+.filter-values .how-many {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.filter-values .leave {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: -3px -5px -3px -4px;
+  border-radius: 50%;
+  color: var(--ink-3);
+  opacity: 0;
+}
+.filter-values .leave .i {
+  width: 15px;
+  height: 15px;
+}
+.filter-values li:is([data-active], [data-state='out']) .leave {
+  opacity: 1;
+}
+.filter-values .leave:hover {
+  background: color-mix(in oklab, var(--red-ink) 13%, transparent);
+  color: var(--red-ink);
+}
+@media (hover: none) {
+  .filter-values .leave {
+    opacity: 0.7;
+  }
+}
+
+/* what is in force, and the way back out of all of it */
+.asked-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.asked-line > .btn {
+  flex: none;
+  min-height: 32px;
+  padding-block: 0;
+}
+.asked-pills {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.asked-pill {
+  --pill: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 32px;
+  padding-right: 3px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--pill) 10%, var(--panel));
+  font-size: var(--text-2);
+  animation: drop 180ms var(--ease);
+}
+.asked-pill[data-out] {
+  --pill: var(--red-ink);
+}
+.asked-pill > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  color: var(--ink-2);
+  transition: background-color 130ms;
+}
+.asked-pill > button .i {
+  width: 14px;
+  height: 14px;
+}
+.asked-pill > button:first-child {
+  flex: 0 1 auto;
+  gap: 7px;
+  width: auto;
+  height: 32px;
+  min-width: 0;
+  padding: 0 7px 0 12px;
+  border-radius: 16px;
+}
+.asked-pill > button:first-child > .i {
+  color: var(--pill);
+}
+.asked-pill .ava {
+  width: 20px;
+  height: 20px;
+  margin-left: -5px;
+}
+.asked-pill > button > :is(em, span, small) {
+  flex: none;
+}
+.asked-pill em {
+  color: var(--pill);
+  font-style: normal;
+  font-weight: var(--weight-label);
+}
+.asked-pill b {
+  overflow: hidden;
+  color: var(--ink);
+  font-weight: var(--weight-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asked-pill b > span + span::before {
+  color: var(--ink-3);
+  content: ', ';
+}
+.asked-pill > button:not(:first-child):hover {
+  background: color-mix(in oklab, var(--pill) 14%, transparent);
+  color: var(--pill);
+}
+
+/* on a tablet the choices of the results stand in a line of their own, with what is done to the list at its end */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .board-tools .filter-line > .seg {
+    order: 1;
+  }
+  .board-tools .filter-line > :is(.count, .count ~ *) {
+    order: 2;
+  }
+}
+@media (max-width: 760px) {
+  .board-tools .filter-line > .seg {
+    flex: 1 0 100%;
+    order: 1;
+  }
+  .board-tools .filter-line > .seg button {
+    flex: 1;
+  }
+  .board-tools .filter-line > :is(.count, .count ~ *) {
+    order: 2;
+  }
+  /* a sign alone, at the end of the line of the count */
+  .board-tools .export .btn > :is(span, .caret) {
+    display: none;
+  }
+  .board-tools .filter-line > .count {
+    margin: 0 auto 0 0;
+    padding-inline: 2px;
+  }
+  .menu-box.filter-box {
+    --edge: var(--gutter);
+    width: calc(100vw - 2 * var(--gutter));
+    height: 470px;
+  }
+  /* the filters slide in one line over the values */
+  .filter-box > .filter-panes {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .filter-fields {
+    flex-direction: row;
+    gap: 6px;
+    margin-inline: -8px;
+    padding: 0 8px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    overflow: auto hidden;
+  }
+  .filter-fields button {
+    min-height: 38px;
+    background: color-mix(in oklab, var(--sunk) 55%, transparent);
+    white-space: nowrap;
+  }
+  .filter-values li {
+    min-height: 44px;
+  }
+  .asked-pills {
+    flex-wrap: nowrap;
+    margin-left: calc(-1 * var(--slide, 0px));
+    padding-left: var(--slide, 0px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .asked-pill {
+    position: relative;
+    flex: none;
+    max-width: 86vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asked-pill {
+    animation: none;
+  }
+}

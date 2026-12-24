@@ -6,7 +6,7 @@ const Summary = () => (
   <header className="summary">
     <div>
       <Sign />
-      <Say as="h1" size={[47, 58]} />
+      <Say as="h1" size={[24, 58]} />
       <Say as="p" size={[57, 66]} />
       <Pill className="btn plain" size={[17, 18]} />
     </div>

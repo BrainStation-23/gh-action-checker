@@ -51,7 +51,7 @@ function Listing({ dirs, host, reference, path, to, href }: FolderProps) {
             </Link>
             <span className="last">
               {last && (
-                <Link href={href({ tab: 'commits', commit: last.sha })} data-tip={last.name}>
+                <Link href={href({ tab: 'commits', commit: last.sha })} data-tip={last.name} data-tells="commit">
                   {last.title}
                 </Link>
               )}

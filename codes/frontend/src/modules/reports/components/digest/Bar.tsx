@@ -1,7 +1,8 @@
 // The bar over a drawn report: which of the two, whose it is, and what to do with it. It stays while the page passes.
 import { Joined } from '@/components/ui/joined'
 import { Button } from '@/components/ui/button'
-import { Select, type Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
+import { Select } from '@/components/ui/select'
 import { Strip } from '@/components/ui/strip'
 import { Turn, turnTo } from '@/components/ui/turn'
 import { useStuck } from '@/lib/dom'

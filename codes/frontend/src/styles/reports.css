@@ -269,8 +269,7 @@
   min-width: 0;
   padding: 0;
 }
-.asked-bar,
-.report-filters {
+.asked-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -286,7 +285,7 @@
   --align: end;
 }
 .report-filters {
-  padding-block: 12px 16px;
+  padding: 12px 20px 16px;
   border-bottom: 1px solid var(--line);
 }
 .report-find {
@@ -428,16 +427,21 @@
 }
 .row-choices {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 0;
   width: max-content;
-  max-width: 560px;
+}
+.row-more {
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  font-variant-numeric: tabular-nums;
 }
 .row-choices > span:not(:last-child) {
   margin-right: 14px;
 }
-.row-choices > span:not(:last-child, :has(.with-icon, .chip))::after {
+.row-choices > span:not(:last-child, :has(.with-icon, .chip), .row-more)::after {
   content: ',';
   margin-right: -8px;
 }
@@ -458,31 +462,67 @@
   color: var(--ink-3);
 }
 
-/* What is on screen answers the question before this one: its texts turn into the shimmer until the new rows are in. */
-.asked[data-stale] :is(tbody td > *, .lane li, .fact .figure, .split li b) {
+/* What is on screen answers the question before this one: every cell turns into a bar of its own length until the new rows
+   are in, and one light goes over all of them. A quick answer comes before any of it shows. */
+.asked[data-stale] :is(tbody td > *, .lane li > *, .fact .figure, .split li b, .day-brush i) {
+  opacity: 0;
+  transition: opacity 120ms ease-out 140ms;
+}
+.asked[data-stale] :is(tbody td, .lane li) {
   position: relative;
-  border-radius: var(--round-small);
   color: transparent;
-  animation: dim 1ms 140ms both;
+  transition: color 120ms ease-out 140ms;
 }
-.asked[data-stale] tbody td {
-  color: transparent;
+.asked[data-stale] :is(tbody td, .lane li)::after {
+  position: absolute;
+  top: calc(50% - 6px);
+  left: 12px;
+  width: calc(var(--fill, 0.72) * (100% - 24px));
+  max-width: 220px;
+  height: 12px;
+  border-radius: 7px;
+  background: var(--bone);
+  content: '';
+  animation: bone-in 160ms ease-out 140ms both;
 }
-.asked[data-stale] tbody td {
-  background: linear-gradient(100deg, transparent 30%, var(--bone) 50%, transparent 70%) 0 0 / 300% 60% no-repeat content-box;
-  animation: sweep 1.2s linear 140ms infinite;
+.asked[data-stale] tbody td:nth-child(3n + 2) {
+  --fill: 0.54;
 }
-@keyframes sweep {
+.asked[data-stale] tbody tr:nth-child(2n) td {
+  --fill: 0.62;
+}
+.asked[data-stale] tbody tr:nth-child(3n) td:nth-child(2n + 1) {
+  --fill: 0.84;
+}
+.asked[data-stale] tbody td.n::after {
+  right: 12px;
+  left: auto;
+  width: 40px;
+}
+.asked[data-stale] .report-panel {
+  position: relative;
+  overflow: clip;
+}
+.asked[data-stale] .report-panel::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 38%, var(--bone-light) 50%, transparent 62%);
+  content: '';
+  pointer-events: none;
+  animation: light-over 1.3s linear 140ms infinite both;
+}
+@keyframes light-over {
   from {
-    background-position: 100% 50%;
+    transform: translateX(-70%);
   }
   to {
-    background-position: 0% 50%;
+    transform: translateX(70%);
   }
 }
-@keyframes dim {
-  to {
-    opacity: 0.35;
+@keyframes bone-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -637,12 +677,12 @@
     max-width: none;
   }
   .report-filters {
-    position: relative;
+    --slide: 14px;
   }
   .asked-bar {
     position: relative;
   }
-  :is(.report-filters, .asked-bar) .menu-box.menu-box {
+  .asked-bar .menu-box.menu-box {
     --edge: var(--gutter);
     width: calc(100vw - 2 * var(--gutter));
     max-width: none;
@@ -668,8 +708,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .asked[data-stale] tbody td {
-    animation: none;
+  .asked[data-stale] .report-panel::after {
+    display: none;
   }
   .split li button i,
   .day-brush i {

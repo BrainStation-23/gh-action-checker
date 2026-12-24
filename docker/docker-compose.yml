@@ -24,6 +24,7 @@ services:
       GIT_SECONDS: ${GIT_SECONDS:-120}
       GIT_RETRIES: ${GIT_RETRIES:-1}
       APP_NAME: ${APP_NAME:-}
+      HIDDEN: ${HIDDEN:-person,branch,commit,date}
       CODE_HOST: ${CODE_HOST:-github}
       CODE_HOST_READ: ${CODE_HOST_READ:-on}
       CODE_HOST_TOKEN: ${CODE_HOST_TOKEN:-}

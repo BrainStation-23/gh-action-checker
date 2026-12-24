@@ -1,7 +1,8 @@
 // Which of the learner's projects the page is about, and which branch its tabs show. Both stay from tab to tab.
 import { use, useEffect, useState } from 'react'
 import { Icon } from '@/components/ui/icon'
-import { Select, type Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
+import { Select } from '@/components/ui/select'
 import { ask } from '@/lib/api'
 import { branchParts } from '@/lib/branch'
 import type { Learner } from '@/lib/dto'
@@ -75,6 +76,7 @@ function BranchPick({ learner, host, tab, branch, onBranch }: ScopeProps) {
   const options = names.map((name): Option => ({
     value: name,
     label: name,
+    tells: 'branch',
     short: branchParts(name)[1],
     icon: name === learner.branch ? 'medal' : 'branch',
     group: translate(name === learner.branch ? 'branch.checked' : 'branch.others'),
@@ -104,7 +106,7 @@ export function OtherBranch({ learner, branch, back }: { learner: Learner; branc
   return (
     <p className="notice" role="status">
       <Icon name="info" />
-      <span>
+      <span data-tells="branch">
         {translate(marked.length ? 'marks.other.marked' : 'marks.other', {
           branch: branchParts(branch)[1],
           checked: branchParts(learner.branch)[1],
@@ -129,7 +131,7 @@ export function Scope(props: ScopeProps) {
       <ProjectPick learner={props.learner} tab={props.tab} />
       <BranchPick {...props} />
       {props.branch && COUNTED.includes(props.tab) && (
-        <p className="count" role="status">
+        <p className="count" role="status" data-tells="branch">
           {translate('branch.only', { branch: branchParts(props.branch)[1] })}
         </p>
       )}

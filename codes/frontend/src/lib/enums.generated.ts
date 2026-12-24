@@ -284,3 +284,7 @@ export type PageSize = (typeof PAGE_SIZE)[number]
 /** a fact the bar at the foot of the window can show */
 export const DOCK_FIGURE = ['checked', 'next', 'running', 'learners'] as const
 export type DockFigure = (typeof DOCK_FIGURE)[number]
+
+/** what can tell who a person is, and can be hidden on the pages */
+export const VEIL = ['person', 'branch', 'commit', 'date'] as const
+export type Veil = (typeof VEIL)[number]

@@ -19,7 +19,7 @@ from app.settings import Settings
 from app.support.answers import Texts
 from app.support.health import Probe
 
-NARROW: Final = ("q", "is.{column}", "min.{column}", "max.{column}", "from", "to", "sort", "page", "per", "board", "cols", "group", "split", "measure")
+NARROW: Final = ("q", "unseen", "is.{column}", "not.{column}", "min.{column}", "max.{column}", "from", "to", "sort", "page", "per", "board", "cols", "group", "split", "measure")
 """What a report may be asked besides its language: app/modules/reports/query.py reads them."""
 
 
@@ -62,7 +62,7 @@ def _add_digests(routes: Routes, reports: ReportSource) -> None:
 def _add_bundle(routes: Routes, reports: ReportSource) -> None:
     known = {name.value: name for name in ReportName}
 
-    @routes.get("/api/bundle/file.{form}", "bundle_file", ApiPart.REPORTS, 422, also=("q", "is.{column}", "from", "to"))
+    @routes.get("/api/bundle/file.{form}", "bundle_file", ApiPart.REPORTS, 422, also=("q", "is.{column}", "not.{column}", "from", "to"))
     def bundle(request: Request, form: ExportFormat, names: str, lang: Lang = Lang.EN) -> Response:
         """`names` lists the reports, with a comma between."""
         asked = [(name, value) for name, value in request.query_params.multi_items() if name != "names"]

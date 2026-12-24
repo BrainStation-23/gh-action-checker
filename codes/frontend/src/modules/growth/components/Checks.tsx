@@ -61,7 +61,7 @@ export function Checks({ grown }: { grown: Grown }) {
   const steps = countedOf(grown)
   const large = grown.off > Math.max(20, (steps.at(-1)?.sizes.reduce((sum, lines) => sum + lines, 0) ?? 0) * 0.01)
   return (
-    <section className="grow-checks" id="checks">
+    <section className="grow-checks" id="checks" data-own="">
       <header>
         <h2 className="titled">
           <span className="well">

@@ -1,7 +1,8 @@
 // What a list of runs can be narrowed by. Each choice says how many runs it would leave with the other filters as they are.
 import { DateRange } from '@/components/ui/date-range'
-import { Select, type Option } from '@/components/ui/select'
+import type { Option } from '@/components/ui/option'
 import type { Module, Tool } from '@/lib/dto'
+import { offered, type ChoiceField } from '@/lib/filters'
 import { groupBy } from '@/lib/group'
 import { nameParts, projectName } from '@/lib/results'
 import { CHECKER, useEventName } from '@/lib/runs'
@@ -49,7 +50,7 @@ function choicesOf(
   words: Words,
   filter: Filter,
   pool: readonly RunItem[],
-  props: RunFiltersProps,
+  props: Pick<RunFiltersProps, 'modules' | 'tools'>,
   eventName: (event: string) => string,
 ): Option[] {
   const { modules, tools } = props
@@ -84,43 +85,43 @@ function choicesOf(
   }
 }
 
-export function RunFilters(props: RunFiltersProps) {
-  const { items, wanted, filters, from, onSet } = props
+export function useRunFields(props: Omit<RunFiltersProps, 'from' | 'onSet'>): ChoiceField[] {
+  const { items, wanted, filters } = props
   const words = useWords()
   const eventName = useEventName()
+  return offered(
+    filters.map(filter => {
+      const pool = poolOf(items, filter, wanted)
+      const left = pool.filter(item => isWanted(item, wanted, filter))
+      return {
+        key: filter,
+        label: words.translate(`run.${filter}`),
+        icon: FILTER_ICON[filter],
+        options: countedIn(choicesOf(words, filter, pool, props, eventName), pool, left, item => valuesOf(item, filter)),
+        picked: wanted.picked[filter],
+      }
+    }),
+  )
+}
+
+/** What a pick changes in the address: another module drops what belongs to the one before. */
+export const runChange = (filter: string, values: readonly string[]) => ({
+  ...(filter === 'module' && OF_ONE_MODULE),
+  [filter]: values.join(',') || null,
+})
+
+/** The days the runs fell on. */
+export function RunDays({ items, wanted, from, onSet }: Pick<RunFiltersProps, 'items' | 'wanted' | 'from' | 'onSet'>) {
   const days = daysOf(items)
+  if (days.length < 2) return null
   return (
-    <>
-      {filters.map(filter => {
-        const pool = poolOf(items, filter, wanted)
-        const left = pool.filter(item => isWanted(item, wanted, filter))
-        const options = countedIn(choicesOf(words, filter, pool, props, eventName), pool, left, item => valuesOf(item, filter))
-        if (options.length < 2 && !wanted.picked[filter].length) return null
-        return (
-          <Select
-            key={filter}
-            multiple
-            label={words.translate(`run.${filter}`)}
-            icon={FILTER_ICON[filter]}
-            options={options}
-            value={[...wanted.picked[filter]]}
-            testid={`${from}-${filter}`}
-            onPick={value => {
-              onSet({ ...(filter === 'module' && OF_ONE_MODULE), [filter]: value.join(',') || null })
-            }}
-          />
-        )
-      })}
-      {days.length > 1 && (
-        <DateRange
-          testid={`${from}-range`}
-          range={wanted.range}
-          counts={new Map(days.map(({ day, counts }) => [day, Object.values(counts).reduce((sum, count) => sum + count, 0)]))}
-          onPick={({ from: first, to: last }) => {
-            onSet({ from: first || null, to: last || null })
-          }}
-        />
-      )}
-    </>
+    <DateRange
+      testid={`${from}-range`}
+      range={wanted.range}
+      counts={new Map(days.map(({ day, counts }) => [day, Object.values(counts).reduce((sum, count) => sum + count, 0)]))}
+      onPick={({ from: first, to: last }) => {
+        onSet({ from: first || null, to: last || null })
+      }}
+    />
   )
 }

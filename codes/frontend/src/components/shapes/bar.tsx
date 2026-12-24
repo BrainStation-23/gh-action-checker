@@ -2,6 +2,7 @@
 import { Named, Track } from '@/components/shapes/parts'
 import { Bone, Ink, Pill, Say, type Size } from '@/components/ui/bones'
 import { Mark } from '@/components/ui/icon'
+import { Joined } from '@/components/ui/joined'
 import { DIGEST_NAME } from '@/lib/enums.generated'
 import { measured } from '@/lib/measured'
 
@@ -100,6 +101,7 @@ export const TopShape = ({ page }: { page: string }) => (
       <Bone className="live-mark" />
       <Pill className="btn quiet switch" size={[5, 7]} />
       <Bone className="btn square switch" />
+      <Bone className="btn square" />
       <Pill className="btn quiet menu-open" size={4} />
     </div>
     <Ink name="top" />
@@ -141,6 +143,18 @@ export function StepsShape({ page }: { page: string }) {
       </div>
       <Ink name="trail" />
     </div>
+  )
+}
+
+/** What the page lets you choose first, while the page is on its way and the steps are there already. */
+export function JoinedShape({ page }: { page: string }) {
+  const joined = JOINED[page]
+  if (!joined) return null
+  return (
+    <Joined waiting instead={page === 'digest'}>
+      <Track sizes={joined} />
+      <Ink name="trail" />
+    </Joined>
   )
 }
 

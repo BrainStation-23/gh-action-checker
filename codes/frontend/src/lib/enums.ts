@@ -25,6 +25,7 @@ import {
   type SitePart,
   type StageState,
   type Strength,
+  type Veil,
 } from '@/lib/enums.generated'
 
 export interface Closed<Value extends string> {
@@ -183,4 +184,5 @@ export const REPORT_ICON: Readonly<Record<ReportName, string>> = {
   claims: 'target',
 }
 export const SOURCE_ICON: Readonly<Record<ModelSource, string>> = { signed: 'commit', log: 'chat', setup: 'sliders', mention: 'files' }
+export const VEIL_ICON: Readonly<Record<Veil, string>> = { person: 'user', branch: 'branch', commit: 'commit', date: 'calendar' }
 export const CLAIM_ICON: Readonly<Record<ClaimKind, string>> = { link: 'link', path: 'folder', command: 'terminal' }

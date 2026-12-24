@@ -2,33 +2,13 @@
 // action menu when `value` is empty.
 import { Fragment, useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { useWords } from '@/lib/words'
-import { Avatar, AvatarStack, type Face } from '@/components/ui/avatar'
+import { Avatar } from '@/components/ui/avatar'
 import { Icon } from '@/components/ui/icon'
+import { isFound, Mark, OptionBody, useWhose, type Option } from '@/components/ui/option'
 import { Rolling } from '@/components/ui/rolling'
-import { callout } from '@/lib/callout'
 import { useDismiss } from '@/lib/dom'
-import { hasAll } from '@/lib/has-all'
 import { showRow, standOver } from '@/lib/over'
-import { nameParts } from '@/lib/results'
 
-export interface Option {
-  value: string
-  label: string
-  /** what the button shows once it is the one picked, when the whole label would be too long there */
-  short?: string
-  icon?: string
-  /** the class that gives the icon the colour of what it stands for */
-  tone?: string
-  /** a person's picture in place of the icon */
-  face?: Face
-  /** whose it is; their names find it too */
-  people?: readonly Face[]
-  /** what else tells it apart, quiet under the name */
-  note?: string
-  count?: number
-  /** the heading it stands under; options of one group come one after another */
-  group?: string
-}
 interface Props {
   label: string
   icon: string
@@ -47,44 +27,14 @@ interface Props {
 const SEARCH_FROM = 9
 /** People are looked for by name sooner than a word that stands in plain sight. */
 const PEOPLE_FROM = 5
-const [NAMED, FACES] = [2, 3]
 /** A name without a space, such as a branch's: a narrow menu would break it in two. */
 const LONG = /\S{20}/
 const LOOKS = { field: 'btn plain', arrow: 'trail-arrow', here: 'trail-here' } as const
 
-const Mark = ({ option }: { option: Option }) => {
-  if (option.face) return <Avatar {...option.face} size="sm" />
-  return option.icon ? <Icon name={option.icon} {...(option.tone && { className: `st ${option.tone}` })} /> : null
-}
 /** On the button what belongs to one person wears their face. */
 const Picked = ({ option }: { option: Option }) => {
   const [only, another] = option.people ?? []
   return only && !another ? <Avatar {...only} size="sm" /> : <Mark option={option} />
-}
-
-const isFound = ({ label, note = '', people = [] }: Option, query: string) =>
-  hasAll(query.trim(), label, note, ...people.map(one => one.name))
-const nameOf = (face: Face) => nameParts(face.name).name
-
-/** An option with its people: the ones that were typed for first, all of them in its callout. */
-function useWhose() {
-  const { translate } = useWords()
-  return ({ label, icon, note, people }: Option, query: string) => {
-    if (!people?.length) return { line: note ?? '', card: {} }
-    const typed = query.trim()
-    const names = people.map(nameOf)
-    const first = typed ? names.toSorted((one, two) => Number(hasAll(typed, two)) - Number(hasAll(typed, one))) : names
-    const some = `${first.slice(0, NAMED).join(', ')}${first.length > NAMED ? '…' : ''}`
-    return {
-      line: [some, note].filter(Boolean).join(' · '),
-      card: callout({
-        title: label,
-        value: translate('learners.n', { n: names.length }),
-        note: [names.join(', '), note].filter(Boolean).join(' · '),
-        ...(icon && { icon }),
-      }),
-    }
-  }
 }
 
 interface RowProps {
@@ -98,9 +48,8 @@ interface RowProps {
   onPick: () => void
 }
 function Row({ id, option, query, picked, active, testid, onReach, onPick }: RowProps) {
-  const { digits } = useWords()
   const { line, card } = useWhose()(option, query)
-  const { value, label, count, people } = option
+  const { value, count } = option
   return (
     <li
       id={id}
@@ -118,17 +67,7 @@ function Row({ id, option, query, picked, active, testid, onReach, onPick }: Row
       onClick={onPick}
       {...card}
     >
-      <Mark option={option} />
-      <span>
-        {label}
-        {line && <small className="whose-line">{line}</small>}
-      </span>
-      {people && people.length > 0 && <AvatarStack people={people} title={label} most={FACES} />}
-      {count !== undefined && (
-        <small>
-          <Rolling text={digits(count)} />
-        </small>
-      )}
+      <OptionBody option={option} line={line} />
       {picked && <Icon name="s-pass" className="picked" />}
     </li>
   )
@@ -247,7 +186,11 @@ export function Select({
         {...(open && !searches ? { 'aria-activedescendant': `${id}-${active}`, 'aria-controls': id } : {})}
       >
         {look !== 'arrow' && (marked ? <Picked option={marked} /> : <Icon name={icon} />)}
-        {look !== 'arrow' && <span>{(text ?? chosen.length > 1) ? <Rolling text={says} /> : says}</span>}
+        {look !== 'arrow' && (
+          <span data-tells={text ?? chosen.length > 1 ? undefined : first?.tells}>
+            {(text ?? chosen.length > 1) ? <Rolling text={says} /> : says}
+          </span>
+        )}
         <Icon name="chevron" className="caret" />
       </button>
       {isSet && (

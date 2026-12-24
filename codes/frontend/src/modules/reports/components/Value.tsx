@@ -3,13 +3,15 @@ import { Avatar } from '@/components/ui/avatar'
 import { Meter } from '@/components/ui/feedback'
 import { Icon } from '@/components/ui/icon'
 import { RepoLink } from '@/components/ui/repo-link'
+import { TechIcons } from '@/components/ui/tech-icons'
 import { BranchTag } from '@/components/ui/work-tags'
+import { callout } from '@/lib/callout'
 import type { Cell, ReportColumn, ReportRow } from '@/lib/dto'
 import { linkTo } from '@/lib/host'
 import { nameParts } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
-import { hueOf, iconOf, toneClass } from '@/modules/reports/lib/looks'
+import { columnIcon, hueOf, iconOf, optionIcon, toneClass } from '@/modules/reports/lib/looks'
 
 const text = (value: Cell | undefined) => (typeof value === 'string' ? value : '')
 
@@ -65,6 +67,39 @@ export function Choice({ column, value }: { column: ReportColumn; value: string 
   )
 }
 
+/** Of a long list the first few; the rest is counted, and named in the callout. */
+const MOST = 3
+/** What a repo is built with needs no names: its logos are known, and the callout says the rest. */
+const STACK = 'stack'
+function Choices({ column, values }: { column: ReportColumn; values: readonly string[] }) {
+  const { translate, digits, site } = useWords()
+  if (column.key === STACK) return <TechIcons marks={values.map(key => ({ key, name: column.labels[key] ?? key, icon: optionIcon(site, column, key) }))} />
+  const shown = values.length > MOST + 1 ? values.slice(0, MOST) : values
+  const rest = values.slice(shown.length)
+  return (
+    <span className="row-choices">
+      {shown.map(one => (
+        <span key={one}>
+          <Choice column={column} value={one} />
+        </span>
+      ))}
+      {rest.length > 0 && (
+        <span
+          className="row-more"
+          {...callout({
+            title: column.title || translate(`rep.col.${column.key}`),
+            icon: columnIcon(column.key),
+            note: rest.map(one => column.labels[one] ?? one).join(', '),
+          })}
+        >
+          +{digits(rest.length)}
+          <span className="sr">{rest.map(one => column.labels[one] ?? one).join(', ')}</span>
+        </span>
+      )}
+    </span>
+  )
+}
+
 function Amount({ value, isShare }: { value: number; isShare: boolean }) {
   const { full, num } = useWords()
   if (isShare)
@@ -116,16 +151,8 @@ export function Value({ column, row, inModule = false }: ValueProps) {
       </Link>
     )
   if (typeof value === 'number') return <Amount value={value} isShare={column.kind === 'percent'} />
-  if (column.kind === 'choice')
-    return (
-      <span className="row-choices">
-        {(Array.isArray(value) ? value : [value]).map(one => (
-          <span key={one}>
-            <Choice column={column} value={one} />
-          </span>
-        ))}
-      </span>
-    )
+  if (Array.isArray(value)) return <Choices column={column} values={value} />
+  if (column.kind === 'choice') return <Choice column={column} value={value} />
   if (column.kind === 'moment') return clock(text(value), 'dated')
   if (column.kind === 'period') return <Period period={text(value)} />
   if (column.kind === 'day') return date(text(value), 'dated')

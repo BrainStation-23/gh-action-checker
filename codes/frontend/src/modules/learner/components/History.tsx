@@ -37,10 +37,12 @@ function Row({ learner, commit, href }: Pick<TabProps, 'learner' | 'href'> & { c
     <li className={isMarked(learner, commit.sha) ? 'marked' : ''}>
       <Face person={commit} />
       <div>
-        <Link href={href({ tab: 'commits', commit: commit.sha })}>{title}</Link>
+        <Link href={href({ tab: 'commits', commit: commit.sha })} data-tells="commit">
+          {title}
+        </Link>
         {isMarked(learner, commit.sha) && <MarkedFlag />}
         <small>
-          {nameOf(commit)}, <Ago time={commit.at} />
+          <span data-tells="person">{nameOf(commit)}</span>, <Ago time={commit.at} />
           {commit.parents > 1 && `, ${translate('commit.merge')}`}
           {rest.join('').trim() && `, ${translate('commit.notes')}`}
         </small>
@@ -55,7 +57,7 @@ function Row({ learner, commit, href }: Pick<TabProps, 'learner' | 'href'> & { c
       >
         <Icon name="code" />
       </Link>
-      <OutLink href={linkTo(site.host, 'commit', learner.repo, commit.sha)} label={translate('gh.open.commit')} note={title} />
+      <OutLink href={linkTo(site.host, 'commit', learner.repo, commit.sha)} label={translate('gh.open.commit')} note={title} tells="commit" />
     </li>
   )
 }
@@ -89,7 +91,7 @@ function More({
         <section key={date}>
           <h3>
             <Icon name="calendar" />
-            {date}
+            <span data-tells="date">{date}</span>
           </h3>
           <ol className="rows">
             {commits.map(commit => (
@@ -247,12 +249,12 @@ function One({ learner, host, param, href }: TabProps) {
               <header className="commit-head">
                 <h2>
                   <Icon name="commit" />
-                  {title}
+                  <span data-tells="commit">{title}</span>
                 </h2>
-                {rest.join('\n').trim() && <pre>{rest.join('\n').trim()}</pre>}
+                {rest.join('\n').trim() && <pre data-tells="commit">{rest.join('\n').trim()}</pre>}
                 <p>
                   <Face person={commit} />
-                  <b>{nameOf(commit)}</b>
+                  <b data-tells="person">{nameOf(commit)}</b>
                   <Ago time={commit.at} />
                   <code>{commit.sha.slice(0, 7)}</code>
                   <CopyButton text={commit.sha} label={translate('commit.copy')} />
@@ -327,20 +329,26 @@ function Pulls({ learner, host, param, go }: TabProps) {
                     {translate(pull.draft ? 'pull.draft' : `pull.${pull.state}`)}
                   </span>
                   <div>
-                    <Link href={linkTo(site.host, 'pull', learner.repo, pull.number)}>{pull.title}</Link>
+                    <Link href={linkTo(site.host, 'pull', learner.repo, pull.number)} data-tells="commit">
+                      {pull.title}
+                    </Link>
                     <small>
-                      #{pull.number} {pull.by}, <Ago time={pull.at} />
+                      <span data-tells="person">
+                        #{pull.number} {pull.by}
+                      </span>
+                      , <Ago time={pull.at} />
                     </small>
                   </div>
                   <small className="route">
-                    <code>{pull.head}</code>
+                    <code data-tells="branch">{pull.head}</code>
                     <Icon name="next" />
-                    <code>{pull.base}</code>
+                    <code data-tells="branch">{pull.base}</code>
                   </small>
                   <OutLink
                     href={linkTo(site.host, 'pull', learner.repo, pull.number)}
                     label={translate('gh.open.pull')}
                     note={`#${pull.number} ${pull.title}`}
+                    tells="commit"
                   />
                 </li>
               ))}

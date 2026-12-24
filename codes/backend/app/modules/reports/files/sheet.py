@@ -77,6 +77,8 @@ class Sheet:
             yield self.say("rep.search"), asked.find
         for key, picked in asked.picked.items():
             yield self.head(key), ", ".join(self.table.label(key, value) for value in sorted(picked))
+        for key, refused in asked.refused.items():
+            yield self.head(key), self.say("filter.but", values=", ".join(self.table.label(key, value) for value in sorted(refused)))
         for key in sorted(asked.least.keys() | asked.most.keys()):
             low, high = asked.least.get(key), asked.most.get(key)
             yield self.head(key), self.digits(f"{'' if low is None else f'{low:g}'} – {'' if high is None else f'{high:g}'}".strip())

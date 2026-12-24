@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Final, Self
 
-from app.enums import CacheStore, LogChannel, LogForm, LogLevel
+from app.enums import CacheStore, LogChannel, LogForm, LogLevel, Veil
 from app.support.codehost import CodeHost
 
 BACKEND = Path(__file__).resolve().parent.parent
@@ -18,7 +18,14 @@ DIST = ROOT / "codes" / "frontend" / "dist"
 """The built pages."""
 RESOURCES = BACKEND / "resources"
 STORAGE = BACKEND / "storage"
-CHOSEN: Final[Mapping[str, type[StrEnum]]] = {"LOG_LEVEL": LogLevel, "LOG_FORM": LogForm, "LOG_CHANNEL": LogChannel, "CACHE_STORE": CacheStore}
+NOTHING: Final = "off"
+CHOSEN: Final[Mapping[str, Collection[str]]] = {
+    "LOG_LEVEL": [*LogLevel],
+    "LOG_FORM": [*LogForm],
+    "LOG_CHANNEL": [*LogChannel],
+    "CACHE_STORE": [*CacheStore],
+    "HIDDEN": [*Veil, NOTHING],
+}
 
 
 def _number(env: Mapping[str, str], name: str, default: int, least: int = 1) -> int:
@@ -44,6 +51,14 @@ def _some_of[Choice: StrEnum](env: Mapping[str, str], name: str, default: Choice
     """Several with a comma between, each once."""
     asked = _names(env, name)
     return tuple(one for one in type(default) if one in asked) or (default,)
+
+
+def _hidden(env: Mapping[str, str]) -> tuple[Veil, ...]:
+    """A kind that was written wrong hides too much, never too little."""
+    asked = _names(env, "HIDDEN")
+    if asked == (NOTHING,):
+        return ()
+    return tuple(one for one in Veil if one in asked) if asked and set(asked) <= set(Veil) else tuple(Veil)
 
 
 def _on(env: Mapping[str, str], name: str, default: str = "on") -> bool:
@@ -107,6 +122,8 @@ class Settings:
 
     #: what the pages, the files and the browser's tab call this site; empty: the name in site.yml
     app_name: str
+    #: what a new reader's pages hide; each reader changes it in the settings
+    hidden: tuple[Veil, ...]
     code_host: CodeHost
     #: ask the host for runs, pull requests and issues
     code_host_read: bool
@@ -164,6 +181,7 @@ class Settings:
             redis_url=env.get("REDIS_URL", "").strip(),
             disk_free_bytes=_number(env, "DISK_FREE_MB", 200, least=0) * 1_000_000,
             app_name=env.get("APP_NAME", "").strip(),
+            hidden=_hidden(env),
             code_host=host,
             code_host_read=_on(env, "CODE_HOST_READ") and bool(host.api),
             code_host_token=env.get("CODE_HOST_TOKEN", "").strip(),

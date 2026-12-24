@@ -6,6 +6,7 @@ import { ask } from '@/lib/api'
 import { branchKey, branchParts } from '@/lib/branch'
 import { callout } from '@/lib/callout'
 import type { Learner } from '@/lib/dto'
+import type { Veil } from '@/lib/enums.generated'
 import { moduleKeyOf, projectName, projectNumber, projectShort } from '@/lib/results'
 import { Link } from '@/lib/router'
 import { projectHue, projectIcon } from '@/lib/signs'
@@ -24,18 +25,20 @@ interface TagProps {
   /** none in a row that is a link already */
   href?: string | undefined
   testid?: string
+  /** what its name tells of a person */
+  tells?: Veil
   children: ReactNode
 }
-export function Tag({ source = 'git', className = '', icon, title, name, hue = '', href, testid, children }: TagProps) {
+export function Tag({ source = 'git', className = '', icon, title, name, hue = '', href, testid, tells, children }: TagProps) {
   const says = {
     className: `work-tag of-${source} ${className} ${hue}`,
-    ...callout({ title, note: name, icon }),
+    ...callout({ title, note: name, icon, noteTells: tells }),
     ...(testid && { 'data-testid': testid }),
   }
   const inside = (
     <>
       <Icon name={icon} />
-      {children}
+      {tells ? <span data-tells={tells}>{children}</span> : children}
     </>
   )
   if (!href) return <span {...says}>{inside}</span>
@@ -72,7 +75,7 @@ export function BranchTag({ name, title, ...rest }: Omit<OfLearner, 'learner'> &
   const { translate } = useWords()
   const [folders, own] = branchParts(name)
   return (
-    <Tag className="branch-tag" icon="branch" title={title ?? translate('place.branch')} name={name} {...rest}>
+    <Tag className="branch-tag" icon="branch" tells="branch" title={title ?? translate('place.branch')} name={name} {...rest}>
       {folders && <i>{folders}</i>}
       <b>{own}</b>
     </Tag>

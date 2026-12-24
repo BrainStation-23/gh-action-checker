@@ -28,6 +28,7 @@ export const TileShape = ({ width, alone = false }: { width: string; alone?: boo
         <Bone className="hue" />
         <Say as="b" size={[8, 6]} />
       </span>
+      <Say className="tile-says" size={[37, 32]} />
       <span className="tile-figure">
         <Say as="b" className="figure" size={3} />
         <Say as="small" size={[11, 9]} />
@@ -35,7 +36,6 @@ export const TileShape = ({ width, alone = false }: { width: string; alone?: boo
       <span className="tile-art">
         <Bars count={12} height={ART[width] ?? 62} />
       </span>
-      <Say className="tile-says" size={[37, 32]} />
     </a>
     {alone && <Ink />}
   </li>

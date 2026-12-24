@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } f
 import { Bone, Ink, Say, times, uneven } from '@/components/ui/bones'
 import { Icon } from '@/components/ui/icon'
 import { Safe } from '@/components/ui/safe'
+import { useHiddenKinds } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 import { Found, type Keys } from '@/modules/search/components/Found'
 import type { Action } from '@/modules/search/lib/entries'
@@ -33,6 +34,8 @@ interface SearchProps {
 }
 export default function Search({ open, onClose, onAct }: SearchProps) {
   const { translate } = useWords()
+  const isBlurred = useHiddenKinds().includes('person')
+  const asks = translate(isBlurred ? 'seek.field.hidden' : 'seek.field')
   const [query, setQuery] = useState('')
   const [active, setActive] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
@@ -96,8 +99,8 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder={translate('seek.field')}
-            aria-label={translate('seek.field')}
+            placeholder={asks}
+            aria-label={asks}
             aria-expanded="true"
             aria-controls={id}
             aria-activedescendant={active || undefined}
@@ -127,16 +130,22 @@ export default function Search({ open, onClose, onAct }: SearchProps) {
             }}
           />
         </Safe>
-        <p className="finder-foot" aria-hidden="true">
-          <span>
+        <p className="finder-foot" data-hidden={isBlurred || undefined}>
+          <span aria-hidden="true">
             <kbd>↑</kbd>
             <kbd>↓</kbd>
             {translate('seek.move')}
           </span>
-          <span>
+          <span aria-hidden="true">
             <kbd>↵</kbd>
             {translate('seek.go')}
           </span>
+          {isBlurred && (
+            <span className="left-out">
+              <Icon name="eye-off" />
+              {translate('seek.hidden')}
+            </span>
+          )}
         </p>
       </div>
     </dialog>

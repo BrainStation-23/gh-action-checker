@@ -36,9 +36,7 @@
   letter-spacing: var(--track-figure);
 }
 .learner-head .ava.xl {
-  box-shadow:
-    0 0 0 4px color-mix(in oklab, var(--panel) 70%, transparent),
-    0 14px 28px -14px color-mix(in oklab, var(--light, var(--ink)) 60%, transparent);
+  box-shadow: 0 14px 28px -14px color-mix(in oklab, var(--light, var(--ink)) 60%, transparent);
 }
 .learner-head .says > p {
   margin-top: 3px;

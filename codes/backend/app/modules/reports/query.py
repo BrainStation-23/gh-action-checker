@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Final, Self
 
 from app.contracts import Asked, BadQuestion, Json
-from app.enums import ColumnKind, ColumnTotal, PageSize, Period
+from app.enums import ColumnKind, ColumnTotal, PageSize, Period, Veil
 from app.modules.reports.columns import NUMBERS, Column, Row, Table, Value
 
 TIME: Final = re.compile(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?")
@@ -17,6 +17,15 @@ NUMBER: Final = re.compile(r"-?\d{1,9}(\.\d{1,3})?")
 MOST_WORDS: Final = 60
 LONGEST: Final = 120
 MOST_PAGES: Final = 9999
+TELLS: Final[Mapping[str, Veil]] = {
+    "learner": Veil.PERSON,
+    "repo": Veil.PERSON,
+    "branch": Veil.BRANCH,
+    "checked": Veil.BRANCH,
+    "sha": Veil.COMMIT,
+    "title": Veil.COMMIT,
+}
+"""The columns that tell who a person is, each by the kind a reader can hide."""
 
 
 def _columns(table: Table, text: str) -> tuple[Column, ...]:
@@ -41,7 +50,11 @@ def _time(text: str, rest: str) -> str:
 @dataclass(slots=True)
 class Question:
     find: str = ""
+    unseen: set[Veil] = field(default_factory=set)
+    """What the reader hides. The words are not looked for in it, as a match would tell what it says."""
     picked: dict[str, set[str]] = field(default_factory=dict)
+    refused: dict[str, set[str]] = field(default_factory=dict)
+    """The values a row must not have."""
     least: dict[str, float] = field(default_factory=dict)
     most: dict[str, float] = field(default_factory=dict)
     since: str = ""
@@ -70,8 +83,10 @@ class Question:
         match part:
             case "q":
                 self.find = " ".join(value.casefold().split())
-            case "is":
-                self.picked.setdefault(self._known(table, key, facet=True), set()).add(value)
+            case "unseen" if value in Veil:
+                self.unseen.add(Veil(value))
+            case "is" | "not":
+                (self.picked if part == "is" else self.refused).setdefault(self._known(table, key, facet=True), set()).add(value)
             case "min" | "max":
                 (self.least if part == "min" else self.most)[self._known(table, key)] = _number(value)
             case "from":
@@ -139,18 +154,18 @@ class Found:
                 self.numbers[key].append(value)
 
 
-def _said(table: Table, row: Row) -> str:
+def _said(table: Table, row: Row, unseen: Collection[Veil]) -> str:
     texts = (
         table.label(column.key, value)
         for column in table.columns
-        if column.kind in {ColumnKind.TEXT, ColumnKind.CHOICE}
+        if column.kind in {ColumnKind.TEXT, ColumnKind.CHOICE} and TELLS.get(column.key) not in unseen
         for value in values_of(row.get(column.key))
     )
     return " ".join(texts).casefold()
 
 
 def _reads(table: Table, question: Question, row: Row) -> bool:
-    return not question.find or all(word in _said(table, row) for word in question.find.split())
+    return not question.find or all(word in _said(table, row, question.unseen) for word in question.find.split())
 
 
 def _day(when: Column | None, row: Row) -> str:
@@ -177,8 +192,9 @@ def _outside(question: Question, row: Row) -> set[str]:
 
 
 def _missed(question: Question, row: Row) -> list[str]:
-    """The picked choices this row does not have."""
-    return [key for key, wanted in question.picked.items() if wanted.isdisjoint(values_of(row.get(key)))]
+    """The choices that leave this row out: it has none of the picked values, or one of the refused."""
+    lacks = {key for key, wanted in question.picked.items() if wanted.isdisjoint(values_of(row.get(key)))}
+    return [*lacks, *(key for key, bad in question.refused.items() if key not in lacks and not bad.isdisjoint(values_of(row.get(key))))]
 
 
 def _count(found: Found, table: Table, question: Question, row: Row, outside: Collection[str]) -> None:

@@ -116,8 +116,9 @@ tech:
   capacitor: { name: Capacitor, bn: ক্যাপাসিটর, kind: framework, packages: '@capacitor/core' }
   cordova: { name: Cordova, bn: কর্ডোভা, kind: framework, mono: true, packages: 'cordova(-.*)?' }
   blazor: { name: Blazor, bn: ব্লেজর, kind: framework, packages: 'microsoft\.aspnetcore\.components\..*' }
+  abp: { name: ABP Framework, bn: এবিপি ফ্রেমওয়ার্ক, kind: framework, icon: layers, packages: 'volo\.abp(\..*)?|@abp/.*' }
   unity: { name: Unity, bn: ইউনিটি, kind: framework, mono: true, files: '(^|/)ProjectSettings/ProjectVersion\.txt$' }
-  unreal: { name: Unreal Engine, bn: আনরিয়েল ইঞ্জিন, kind: framework, files: '\.uproject$' }
+  unreal: { name: Unreal Engine, bn: আনরিয়েল ইঞ্জিন, kind: framework, mono: true, files: '\.uproject$' }
   godot: { name: Godot, bn: গোডট, kind: framework, files: '(^|/)project\.godot$' }
   arduino: { name: Arduino, bn: আরডুইনো, kind: framework, files: '\.ino$' }
   symfony: { name: Symfony, bn: সিমফনি, kind: framework, mono: true, packages: 'symfony/(framework-bundle|symfony)' }
@@ -184,6 +185,14 @@ tech:
   zod: { name: Zod, bn: জড, kind: library, packages: '(@zod/)?zod|zod-.*' }
   pydantic: { name: Pydantic, bn: পাইডান্টিক, kind: library, packages: 'pydantic(-settings)?' }
   axios: { name: Axios, bn: অ্যাক্সিওস, kind: library, packages: 'axios' }
+  httpx: { name: HTTPX, bn: এইচটিটিপিএক্স, kind: library, icon: across, packages: 'httpx' }
+  classvalidator: { name: class-validator, bn: ক্লাস ভ্যালিডেটর, kind: library, icon: all, packages: 'class-validator' }
+  dotenv: { name: dotenv, bn: ডট এনভ, kind: library, packages: 'dotenv|python-dotenv|django-environ|dotenvy|dotnetenv|vlucas/phpdotenv' }
+  pino: { name: Pino, bn: পিনো, kind: library, packages: 'pino|pino-.*|nestjs-pino' }
+  lucide: { name: Lucide, bn: লুসিড, kind: library, packages: 'lucide|lucide-.*|@lucide/.*' }
+  excel: { name: Excel files, bn: এক্সেল ফাইল, kind: library, packages: 'openpyxl|xlsx|xlsxwriter|exceljs|closedxml|epplus|npoi|maatwebsite/excel|phpoffice/phpspreadsheet|poi-ooxml' }
+  word: { name: Word files, bn: ওয়ার্ড ফাইল, kind: library, packages: 'python-docx|docx|docxtemplater|mammoth|documentformat\.openxml|phpoffice/phpword' }
+  pdf: { name: PDF files, bn: পিডিএফ ফাইল, kind: library, packages: 'pdfkit|pdf-lib|pdfmake|jspdf|pypdf2?|pdfplumber|pymupdf|reportlab|weasyprint|questpdf|pdfpig|itext(7|sharp|pdf)?|barryvdh/laravel-dompdf|dompdf/dompdf|pdfbox' }
   lodash: { name: Lodash, bn: লোড্যাশ, kind: library, packages: 'lodash(-es)?' }
   i18next: { name: i18next, bn: আই১৮নেক্সট, kind: library, packages: 'i18next|react-i18next|next-i18next' }
   graphql: { name: GraphQL, bn: গ্রাফকিউএল, kind: library, packages: 'graphql|graphene(-django)?|strawberry-graphql|hotchocolate\..*|@nestjs/graphql', files: '\.(graphql|gql)$' }
@@ -204,15 +213,21 @@ tech:
   thymeleaf: { name: Thymeleaf, bn: থাইমলিফ, kind: library, packages: '(spring-boot-starter-)?thymeleaf.*' }
   drf: { name: Django REST Framework, bn: জ্যাঙ্গো রেস্ট ফ্রেমওয়ার্ক, kind: library, mono: true, packages: 'djangorestframework(-.*)?' }
   auth0: { name: Auth0, bn: অথ জিরো, kind: library, packages: 'auth0(-.*)?|@auth0/.*' }
+  openid: { name: OpenID Connect, bn: ওপেন আইডি কানেক্ট, kind: library, packages: 'openiddict(\..*)?|openid-client|passport-openidconnect|microsoft\.aspnetcore\.authentication\.openidconnect' }
+  jwt: { name: JSON Web Token, bn: জেসন ওয়েব টোকেন, kind: library, packages: 'jsonwebtoken|jose|jwt|@nestjs/jwt|express-jwt|passport-jwt|pyjwt|python-jose|djangorestframework[-_]simplejwt|(tymon|firebase|php-open-source-saver)/(php-)?jwt(-auth)?|jjwt(-.*)?|java-jwt|microsoft\.aspnetcore\.authentication\.jwtbearer|(system|microsoft)\.identitymodel\.(tokens\.jwt|jsonwebtokens)|.*/golang-jwt/jwt' }
+  passport: { name: Passport, bn: পাসপোর্ট, kind: library, packages: 'passport|@nestjs/passport|laravel/passport' }
+  bcrypt: { name: bcrypt, bn: বিক্রিপ্ট, kind: library, icon: f-lock, packages: 'bcrypt(js)?|bcrypt\.net-next|passlib' }
+  helmet: { name: Helmet, bn: হেলমেট, kind: library, icon: shield, packages: 'helmet|@fastify/helmet' }
   keycloak: { name: Keycloak, bn: কিক্লোক, kind: library, mono: true, packages: 'keycloak-.*', images: '(.*/)?keycloak' }
   stripe: { name: Stripe, bn: স্ট্রাইপ, kind: library, packages: 'stripe(\.net)?|@stripe/.*|stripe/stripe-php' }
 
   # where the data is kept, and what reads it
   postgresql: { name: PostgreSQL, bn: পোস্টগ্রেএসকিউএল, kind: data, packages: 'pg|psycopg(2|2-binary|-binary)?|asyncpg|npgsql(\..*)?|postgresql', images: '(.*/)?(postgres|postgis)', said: 'postgres(ql)?(\+\w+)?://|provider\s*=\s*"postgresql"|django\.db\.backends\.postgresql|jdbc:postgresql' }
-  mysql: { name: MySQL, bn: মাইএসকিউএল, kind: data, mono: true, packages: 'mysql2?|mysqlclient|pymysql|pomelo\.entityframeworkcore\.mysql|mysql-connector-.*', images: '(.*/)?mysql', said: 'mysql(\+\w+)?://|provider\s*=\s*"mysql"|django\.db\.backends\.mysql|jdbc:mysql|DB_CONNECTION=mysql' }
-  mariadb: { name: MariaDB, bn: মারিয়াডিবি, kind: data, mono: true, packages: 'mariadb', images: '(.*/)?mariadb' }
+  mysql: { name: MySQL, bn: মাইএসকিউএল, kind: data, packages: 'mysql2?|mysqlclient|pymysql|pomelo\.entityframeworkcore\.mysql|mysql-connector-.*', images: '(.*/)?mysql', said: 'mysql(\+\w+)?://|provider\s*=\s*"mysql"|django\.db\.backends\.mysql|jdbc:mysql|DB_CONNECTION=mysql' }
+  mariadb: { name: MariaDB, bn: মারিয়াডিবি, kind: data, packages: 'mariadb', images: '(.*/)?mariadb' }
   sqlserver: { name: SQL Server, bn: এসকিউএল সার্ভার, kind: data, packages: 'microsoft\.entityframeworkcore\.sqlserver|microsoft\.data\.sqlclient|mssql|tedious|pyodbc', images: 'mcr\.microsoft\.com/mssql/.*' }
   sqlite: { name: SQLite, bn: এসকিউলাইট, kind: data, mono: true, packages: 'better-sqlite3|sqlite3?|microsoft\.entityframeworkcore\.sqlite', said: 'sqlite(\+\w+)?://|provider\s*=\s*"sqlite"|django\.db\.backends\.sqlite3|DB_CONNECTION=sqlite' }
+  pglite: { name: PGlite, bn: পিজিলাইট, kind: data, packages: '@electric-sql/pglite' }
   mongodb: { name: MongoDB, bn: মঙ্গোডিবি, kind: data, packages: 'mongodb|mongoose|pymongo|mongodb\.driver', images: '(.*/)?mongo', said: 'mongodb(\+srv)?://' }
   redis: { name: Redis, bn: রেডিস, kind: data, packages: 'ioredis|redis|stackexchange\.redis|predis/predis', images: '(.*/)?(redis|valkey)([-/].*)?', said: 'rediss?://' }
   prisma: { name: Prisma, bn: প্রিজমা, kind: data, mono: true, packages: 'prisma|@prisma/client', files: '(^|/)schema\.prisma$' }
@@ -289,7 +304,7 @@ tech:
   dbt: { name: dbt, bn: ডিবিটি, kind: science, packages: 'dbt-(core|postgres|snowflake|bigquery|redshift)', files: '(^|/)dbt_project\.yml$' }
 
   # servers, queues, builds, clouds and what watches them
-  docker: { name: Docker, bn: ডকার, kind: delivery, mono: true, files: '(^|/)([\w.-]*Dockerfile[\w.-]*|(docker-)?compose[\w.-]*\.ya?ml)$' }
+  docker: { name: Docker, bn: ডকার, kind: delivery, files: '(^|/)([\w.-]*Dockerfile[\w.-]*|(docker-)?compose[\w.-]*\.ya?ml)$' }
   kubernetes: { name: Kubernetes, bn: কুবারনেটিস, kind: delivery, files: '(^|/)(k8s|kubernetes|helm)/.*\.ya?ml$|(^|/)Chart\.yaml$' }
   nginx: { name: nginx, bn: এনজিনএক্স, kind: delivery, images: '(.*/)?nginx(-unprivileged)?', files: '(^|/)nginx[\w.-]*(\.conf|/)' }
   gunicorn: { name: Gunicorn, bn: গানিকর্ন, kind: delivery, packages: 'gunicorn' }
@@ -334,10 +349,12 @@ tech:
   apache: { name: Apache, bn: অ্যাপাচি, kind: delivery, images: '(.*/)?httpd', files: '(^|/)(\.htaccess|httpd\.conf)$' }
   haproxy: { name: HAProxy, bn: এইচএ প্রক্সি, kind: delivery, mono: true, images: '(.*/)?haproxy', files: '(^|/)haproxy\.cfg$' }
   envoy: { name: Envoy, bn: এনভয়, kind: delivery, images: 'envoyproxy/.*' }
-  tomcat: { name: Tomcat, bn: টমক্যাট, kind: delivery, mono: true, images: '(.*/)?tomcat' }
+  tomcat: { name: Tomcat, bn: টমক্যাট, kind: delivery, images: '(.*/)?tomcat' }
   uvicorn: { name: Uvicorn, bn: ইউভিকর্ন, kind: delivery, mono: true, packages: 'uvicorn' }
   pm2: { name: PM2, bn: পিএম২, kind: delivery, packages: 'pm2', files: '(^|/)ecosystem\.config\.[cm]?js$' }
   nodemon: { name: nodemon, bn: নোডমন, kind: delivery, packages: 'nodemon' }
+  tsnode: { name: ts-node, bn: টিএস নোড, kind: delivery, packages: 'ts-node|ts-node-dev' }
+  mailpit: { name: Mailpit, bn: মেলপিট, kind: delivery, images: '(.*/)?mailpit' }
   nats: { name: NATS, bn: ন্যাটস, kind: delivery, packages: 'nats(-py|\.net|\.client)?|@nats-io/.*|github\.com/nats-io/nats\.go', images: 'nats' }
   pulsar: { name: Apache Pulsar, bn: অ্যাপাচি পালসার, kind: delivery, packages: 'pulsar-client', images: 'apachepulsar/.*' }
   mqtt: { name: MQTT, bn: এমকিউটিটি, kind: delivery, packages: 'mqtt|paho-mqtt|mqttnet|asyncio-mqtt', images: '(eclipse-mosquitto|emqx(/.*)?)' }
@@ -368,9 +385,9 @@ tech:
   nuget: { name: NuGet, bn: নুগেট, kind: delivery, files: '(^|/)(nuget\.config|packages\.config|Directory\.Packages\.props)$' }
   cocoapods: { name: CocoaPods, bn: কোকোপডস, kind: delivery, files: '(^|/)Podfile$' }
   turborepo: { name: Turborepo, bn: টার্বোরেপো, kind: delivery, packages: 'turbo', files: '(^|/)turbo\.json$' }
-  nx: { name: Nx, bn: এনএক্স, kind: delivery, packages: 'nx|@nx/.*|@nrwl/.*', files: '(^|/)nx\.json$' }
+  nx: { name: Nx, bn: এনএক্স, kind: delivery, mono: true, packages: 'nx|@nx/.*|@nrwl/.*', files: '(^|/)nx\.json$' }
   lerna: { name: Lerna, bn: লার্না, kind: delivery, packages: 'lerna', files: '(^|/)lerna\.json$' }
-  webpack: { name: webpack, bn: ওয়েবপ্যাক, kind: delivery, mono: true, packages: 'webpack|webpack-cli|@angular-devkit/build-angular', files: '(^|/)webpack[\w.-]*\.[cm]?[jt]s$' }
+  webpack: { name: webpack, bn: ওয়েবপ্যাক, kind: delivery, packages: 'webpack|webpack-cli|@angular-devkit/build-angular', files: '(^|/)webpack[\w.-]*\.[cm]?[jt]s$' }
   rollup: { name: Rollup, bn: রোলআপ, kind: delivery, packages: 'rollup|@rollup/.*' }
   esbuild: { name: esbuild, bn: ইএসবিল্ড, kind: delivery, mono: true, packages: 'esbuild|@angular/build' }
   parcel: { name: Parcel, bn: পার্সেল, kind: delivery, packages: 'parcel(-bundler)?' }
@@ -381,11 +398,11 @@ tech:
   playwright: { name: Playwright, bn: প্লেরাইট, kind: tests, packages: '@playwright/test|playwright|pytest-playwright|microsoft\.playwright(\..*)?' }
   cypress: { name: Cypress, bn: সাইপ্রেস, kind: tests, mono: true, packages: 'cypress' }
   vitest: { name: Vitest, bn: ভিটেস্ট, kind: tests, packages: 'vitest' }
-  jest: { name: Jest, bn: জেস্ট, kind: tests, packages: 'jest|jest-expo' }
+  jest: { name: Jest, bn: জেস্ট, kind: tests, packages: 'jest|jest-expo|ts-jest' }
   karma: { name: Karma, bn: কারমা, kind: tests, packages: 'karma' }
   jasmine: { name: Jasmine, bn: জ্যাসমিন, kind: tests, packages: 'jasmine-core' }
   pytest: { name: pytest, bn: পাইটেস্ট, kind: tests, packages: 'pytest' }
-  xunit: { name: xUnit, bn: এক্সইউনিট, kind: tests, mono: true, packages: 'xunit(\.v3)?' }
+  xunit: { name: xUnit, bn: এক্সইউনিট, kind: tests, mono: true, packages: 'xunit(\.v3|\.runner\..*)?' }
   junit: { name: JUnit, bn: জেইউনিট, kind: tests, packages: 'junit.*|spring-boot-starter-test' }
   mocha: { name: Mocha, bn: মোকা, kind: tests, packages: 'mocha' }
   chai: { name: Chai, bn: চাই, kind: tests, packages: 'chai' }
@@ -406,6 +423,13 @@ tech:
   mockito: { name: Mockito, bn: মকিটো, kind: tests, mono: true, packages: 'mockito-.*|mockk(-.*)?' }
   testcontainers: { name: Testcontainers, bn: টেস্টকন্টেইনারস, kind: tests, mono: true, packages: 'testcontainers(\..*)?|@testcontainers/.*' }
   msw: { name: Mock Service Worker, bn: মক সার্ভিস ওয়ার্কার, kind: tests, packages: 'msw' }
+  supertest: { name: SuperTest, bn: সুপারটেস্ট, kind: tests, icon: api, packages: 'supertest' }
+  jsdom: { name: jsdom, bn: জেএসডম, kind: tests, packages: 'jsdom|jest-environment-jsdom' }
+  fastcheck: { name: fast-check, bn: ফাস্ট চেক, kind: tests, icon: repeat, packages: 'fast-check|@fast-check/.*' }
+  axe: { name: axe, bn: এক্স, kind: tests, icon: eye, packages: 'axe-core|@axe-core/.*|jest-axe|vitest-axe|cypress-axe' }
+  fluentassertions: { name: FluentAssertions, bn: ফ্লুয়েন্ট অ্যাসারশনস, kind: tests, icon: chat, packages: 'fluentassertions|shouldly|awesomeassertions' }
+  nsubstitute: { name: NSubstitute, bn: এনসাবস্টিটিউট, kind: tests, icon: swap, packages: 'nsubstitute' }
+  coverage: { name: Coverage, bn: কাভারেজ, kind: tests, packages: 'coverage|pytest-cov|coverlet\..*|@vitest/coverage-.*|nyc|c8|simplecov|jacoco-maven-plugin' }
   k6: { name: k6, bn: কে৬, kind: tests, images: '(grafana|loadimpact)/k6', files: '(^|/)k6/.*\.[jt]s$' }
   locust: { name: Locust, bn: লোকাস্ট, kind: tests, mono: true, packages: 'locust', files: '(^|/)locustfile\.py$' }
   gatling: { name: Gatling, bn: গ্যাটলিং, kind: tests, packages: 'gatling-.*' }
@@ -419,7 +443,7 @@ tech:
   prettier: { name: Prettier, bn: প্রিটিয়ার, kind: quality, packages: 'prettier' }
   stylelint: { name: Stylelint, bn: স্টাইললিন্ট, kind: quality, mono: true, packages: 'stylelint' }
   ruff: { name: Ruff, bn: রাফ, kind: quality, mono: true, packages: 'ruff' }
-  openapi: { name: OpenAPI, bn: ওপেন এপিআই, kind: quality, files: '(^|/)openapi[\w.-]*\.(ya?ml|json)$', packages: 'swashbuckle\.aspnetcore|drf-spectacular|@nestjs/swagger' }
+  openapi: { name: OpenAPI, bn: ওপেন এপিআই, kind: quality, files: '(^|/)openapi[\w.-]*\.(ya?ml|json)$', packages: 'swashbuckle\.aspnetcore|microsoft\.aspnetcore\.openapi|drf-spectacular|@nestjs/swagger|openapi-(typescript|fetch)' }
   biome: { name: Biome, bn: বায়োম, kind: quality, packages: '@biomejs/biome', files: '(^|/)biome\.jsonc?$' }
   black: { name: Black, bn: ব্ল্যাক, kind: quality, mono: true, packages: 'black' }
   flake8: { name: Flake8, bn: ফ্লেক৮, kind: quality, mono: true, packages: 'flake8(-.*)?', files: '(^|/)\.flake8$' }
@@ -433,7 +457,9 @@ tech:
   editorconfig: { name: EditorConfig, bn: এডিটরকনফিগ, kind: quality, mono: true, files: '(^|/)\.editorconfig$' }
   precommit: { name: pre-commit, bn: প্রি কমিট, kind: quality, files: '(^|/)\.pre-commit-config\.ya?ml$', packages: 'pre-commit' }
   husky: { name: Husky, bn: হাস্কি, kind: quality, mono: true, packages: 'husky', files: '(^|/)\.husky/' }
-  commitlint: { name: commitlint, bn: কমিটলিন্ট, kind: quality, mono: true, packages: '@commitlint/.*' }
+  commitlint: { name: commitlint, bn: কমিটলিন্ট, kind: quality, packages: '@commitlint/.*' }
+  jscpd: { name: jscpd, bn: জেএসসিপিডি, kind: quality, icon: copies, packages: 'jscpd' }
+  pipaudit: { name: pip-audit, bn: পিপ অডিট, kind: quality, icon: audit, packages: 'pip-audit|safety' }
   semanticrelease: { name: semantic-release, bn: সেমান্টিক রিলিজ, kind: quality, mono: true, packages: 'semantic-release|@semantic-release/.*|python-semantic-release' }
   dependabot: { name: Dependabot, bn: ডিপেন্ডাবট, kind: quality, files: '^\.github/dependabot\.ya?ml$' }
   renovate: { name: Renovate, bn: রেনোভেট, kind: quality, files: '(^|/)(renovate\.json5?|\.renovaterc(\.json)?)$' }
