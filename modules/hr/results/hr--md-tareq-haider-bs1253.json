@@ -1,9 +1,9 @@
 {
- "asked": "47b49deabfffd0f53902e468a7a1e9b92d0cb14b3da3bea2dc5feb1fbc2563d6",
+ "asked": "3d831e05850c0dbe9ccc7bba41ca5907245ad86957eed25dad7acea9015181ad",
  "checks": {
   "aidlc": {
    "commit": "57f7330",
-   "detail": "10/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills",
+   "detail": "12/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -26,9 +26,9 @@
      "status": "pass"
     },
     {
-     "detail": "no inception/**/requirements*.md",
+     "detail": "aidlc-docs/brd.md, aidlc-docs/prd.md, aidlc-docs/srs.md",
      "name": "requirements",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "no question file with [Answer]: tags",
@@ -71,9 +71,9 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed, .dockerignore for 1 Dockerfile(s); worth adding to .gitignore: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "docs/api/openapi.yaml",
@@ -221,22 +221,22 @@
   },
   "lint": {
    "commit": "57f7330",
-   "detail": "12/14 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1), YAML_YAMLLINT (20)",
+   "detail": "13/14 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1)",
    "items": [
     {
-     "detail": "1 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/api_spectral/",
+     "detail": "1 error(s) in 1 file(s); ❌ [ERROR] docs/api/openapi.yaml",
      "errors": 1,
      "name": "API_SPECTRAL",
      "status": "fail"
     },
     {
-     "detail": "1 warning(s), not blocking in 145 file(s)",
+     "detail": "1 warning(s), not blocking in 130 file(s)",
      "errors": 0,
      "name": "CSHARP_CSHARPIER",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 142 file(s)",
+     "detail": "1 warning(s), not blocking in 127 file(s)",
      "errors": 0,
      "name": "CSHARP_DOTNET_FORMAT",
      "status": "pass"
@@ -302,17 +302,17 @@
      "status": "pass"
     },
     {
-     "detail": "20 error(s) in 3 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/yaml_yamllint/",
-     "errors": 20,
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
      "name": "YAML_YAMLLINT",
-     "status": "fail"
+     "status": "pass"
     }
    ],
    "status": "partial"
   },
   "security": {
    "commit": "57f7330",
-   "detail": "found by semgrep; clean: gitleaks, trivy",
+   "detail": "clean: gitleaks, trivy, semgrep",
    "items": [
     {
      "detail": "no secrets in the history of the checked branch",
@@ -325,12 +325,12 @@
      "status": "pass"
     },
     {
-     "detail": "found risky code patterns; 1 found: missing-user-entrypoint in Dockerfile:36",
+     "detail": "no risky code patterns",
      "name": "semgrep",
-     "status": "fail"
+     "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "test": {
    "commit": "57f7330",
@@ -340,13 +340,13 @@
      "command": "make test",
      "counts": "352 passed, 0 failed, 0 skipped",
      "coverage": 49.0,
-     "detail": "352 passed, 0 failed, 0 skipped, coverage 49.0%, 640s; the install before it did not finish",
+     "detail": "352 passed, 0 failed, 0 skipped, coverage 49.0%, 626s; the install before it did not finish",
      "exit": 0,
      "failed": 0,
      "name": "dotnet (Makefile)",
      "passed": 352,
      "path": ".",
-     "seconds": 640,
+     "seconds": 626,
      "skipped": 0,
      "stack": "dotnet",
      "status": "pass",
@@ -356,7 +356,7 @@
    "status": "pass"
   }
  },
- "fingerprint": "31afb02b4a03d116050fd5f6ec90ca16c308233dc49537e7f8e0535d97ead1f3",
+ "fingerprint": "4218fd18929240ebdfdd4d3a1a8033410bc44b66fc881a922d4910ac1ac5b75d",
  "head": "57f73300a078e19d389bb692f0f823d696f36c2c",
  "lock": "2026-12-18T21:00:00+06:00 TareqHaider93/FleetManagement@",
  "recheck": "aidlc,architecture,docker,lint,quality,security,test",

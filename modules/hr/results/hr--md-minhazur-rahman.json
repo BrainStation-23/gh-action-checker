@@ -1,9 +1,9 @@
 {
- "asked": "c27014082b42e8ac32fb5b0c0e3b914e8018d8bbaffd8b2e50b6f8da962e67ca",
+ "asked": "4ff81fce6a4c0bc402dca6e0c4a1254e1c60880122e932c7a628bd0866d4800b",
  "checks": {
   "aidlc": {
    "commit": "d1a18b1",
-   "detail": "13/15 passed; AI-DLC files: missing: inception/application-design/data-model.md; ignore files: .gitignore does not cover: .env, .windsurf, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .skills",
+   "detail": "15 record and doc checks passed",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,9 +11,9 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/application-design/data-model.md",
+     "detail": "12 required file(s) present and filled in",
      "name": "AI-DLC files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "installed in _bmad/, agent named in 7 business doc(s)",
@@ -26,7 +26,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements-clarification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "detail": "aidlc-docs/inception/requirements/requirements.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md",
      "name": "requirements",
      "status": "pass"
     },
@@ -71,9 +71,9 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .env, .windsurf, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed, .dockerignore for 2 Dockerfile(s); worth adding to .gitignore: .windsurf, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "docs/api/openapi.yaml",
@@ -81,7 +81,7 @@
      "status": "pass"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   },
   "architecture": {
    "commit": "d1a18b1",
@@ -152,13 +152,13 @@
      "status": "pass"
     },
     {
-     "detail": "7 error(s) in 14 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "7 error(s) in 14 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 7,
      "name": "CSS_STYLELINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/dockerfile_hadolint/",
+     "detail": "1 error(s) in 2 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 1,
      "name": "DOCKERFILE_HADOLINT",
      "status": "fail"
@@ -170,19 +170,19 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 13 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 13 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 13 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -218,7 +218,7 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 4 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "YAML_YAMLLINT",
      "status": "pass"
@@ -228,7 +228,7 @@
   },
   "security": {
    "commit": "d1a18b1",
-   "detail": "found by trivy, semgrep; clean: gitleaks",
+   "detail": "found by semgrep; clean: gitleaks, trivy",
    "items": [
     {
      "detail": "no secrets in the history of the checked branch",
@@ -236,9 +236,9 @@
      "status": "pass"
     },
     {
-     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 1 found: Image user should not be 'root' (web/Dockerfile)",
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
      "name": "trivy",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "found risky code patterns; 5 found: github-actions-mutable-action-tag in .github/workflows/ci.yml:20; github-actions-mutable-action-tag in .github/workflows/ci.yml:21; github-actions-mutable-action-tag in .github/workflows/ci.yml:42; dynamic-proxy-host in web/nginx.conf:35 and 1 more",
@@ -250,30 +250,31 @@
   },
   "test": {
    "commit": "d1a18b1",
-   "detail": "0/1 part(s) passed, 200 passed, 6 failed, 0 skipped, coverage 95.8%",
+   "detail": "1/1 part(s) passed, 308 passed, 0 failed, 0 skipped, coverage 97.1% from 2 report(s)",
    "items": [
     {
      "command": "make test",
-     "counts": "200 passed, 6 failed, 0 skipped",
-     "coverage": 95.8,
-     "detail": "`make test` exit 2; 200 passed, 6 failed, 0 skipped, coverage 95.8%, 20s; why: Tests:       6 failed, 200 passed, 206 total; with the project's .env and services",
-     "exit": 2,
-     "failed": 6,
+     "counts": "308 passed, 0 failed, 0 skipped",
+     "coverage": 97.1,
+     "detail": "308 passed, 0 failed, 0 skipped, coverage 97.1%, 101s",
+     "exit": 0,
+     "failed": 0,
      "name": "node, react, playwright (Makefile)",
-     "passed": 200,
+     "passed": 308,
      "path": ".",
-     "seconds": 20,
+     "seconds": 101,
      "skipped": 0,
      "stack": "node, react, playwright",
-     "status": "fail",
+     "status": "pass",
      "step": "test"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   }
  },
- "fingerprint": "cf3d8230dbf7237efc5f224e7550fce302474b8694e20ddbee62ab7e7b52290d",
- "head": "ce343a8fe2ed7c1ebbefc0fa6f1ae63dd55d0f6f",
+ "fingerprint": "0ce424dc233e0547647fbbcee0d87f5b442e9af35d6ae80ae87209998728ace6",
+ "head": "d1a18b14215712d5b37052f953f86ad1bd3abdfa",
+ "lock": "2026-12-23T23:59:59+06:00 minhazur-rahman250/hr-leave-project@hr-project",
  "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
  "sources": {}
 }

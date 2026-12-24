@@ -1,9 +1,9 @@
 {
- "asked": "71d37e34364a2790177f57d6efe3cb1478c4086eddb3d408e41fb6c42922849d",
+ "asked": "361e839f2a7837448b0b98fd006af3635cfc951ca27675cdffafdd5d6969806a",
  "checks": {
   "aidlc": {
    "commit": "8d485c0",
-   "detail": "13/15 passed; AI-DLC files: missing: inception/requirements/requirements.md; ignore files: .gitignore does not cover: .windsurf, .codex, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .agents, .skills; AI tool folder committed: .agents/",
+   "detail": "13/15 passed; AI-DLC files: missing: inception/requirements/requirements.md; ignore files: AI tool folder committed: .agents/",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -26,7 +26,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/modules/crm/inception/requirements/requirement-verification-questions.md, aidlc-docs/modules/crm/reviews/agy/20261219-requirements-final.md",
+     "detail": "docs/Requirements/ERP_Core_Platform_Requirement_Amendments.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md",
      "name": "requirements",
      "status": "pass"
     },
@@ -71,7 +71,7 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .windsurf, .codex, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .agents, .skills; AI tool folder committed: .agents/",
+     "detail": "AI tool folder committed: .agents/",
      "name": "ignore files",
      "status": "fail"
     },
@@ -108,7 +108,7 @@
      "status": "pass"
     },
     {
-     "detail": "3 service(s) up; answers on :4200/, :5080/health",
+     "detail": "3 service(s) up; answers on :5080/, :4200/",
      "name": "runs: docker-compose.yml",
      "status": "pass"
     }
@@ -545,7 +545,7 @@
   },
   "lint": {
    "commit": "8d485c0",
-   "detail": "12/17 linter(s) clean (flavor dotnetweb); errors in API_SPECTRAL (1), CSS_STYLELINT (148), HTML_HTMLHINT (1), JSON_JSONLINT (1), YAML_YAMLLINT (512)",
+   "detail": "15/17 linter(s) clean (flavor dotnetweb); errors in API_SPECTRAL (1), CSS_STYLELINT (148)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -554,19 +554,19 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/api_spectral/",
+     "detail": "1 error(s) in 1 file(s); ❌ [ERROR] docs/api/openapi.yaml",
      "errors": 1,
      "name": "API_SPECTRAL",
      "status": "fail"
     },
     {
-     "detail": "1 warning(s), not blocking in 255 file(s)",
+     "detail": "1 warning(s), not blocking in 244 file(s)",
      "errors": 0,
      "name": "CSHARP_CSHARPIER",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 203 file(s)",
+     "detail": "1 warning(s), not blocking in 192 file(s)",
      "errors": 0,
      "name": "CSHARP_DOTNET_FORMAT",
      "status": "pass"
@@ -578,7 +578,7 @@
      "status": "pass"
     },
     {
-     "detail": "148 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "148 error(s) in 2 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 148,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -590,25 +590,25 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/html_htmlhint/",
-     "errors": 1,
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
      "name": "HTML_HTMLHINT",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "1 error(s) in 17 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/json_jsonlint/",
-     "errors": 1,
+     "detail": "0 error(s) in 10 file(s)",
+     "errors": 0,
      "name": "JSON_JSONLINT",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 17 file(s)",
+     "detail": "1 warning(s), not blocking in 10 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 17 file(s)",
+     "detail": "0 error(s) in 10 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -644,10 +644,10 @@
      "status": "pass"
     },
     {
-     "detail": "512 error(s) in 3 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/yaml_yamllint/",
-     "errors": 512,
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
      "name": "YAML_YAMLLINT",
-     "status": "fail"
+     "status": "pass"
     }
    ],
    "status": "partial"
@@ -667,7 +667,7 @@
      "status": "fail"
     },
     {
-     "detail": "found risky code patterns; 11 found: github-actions-mutable-action-tag in .github/workflows/ci.yml:29; github-actions-mutable-action-tag in .github/workflows/ci.yml:30; github-actions-mutable-action-tag in .github/workflows/ci.yml:38; github-actions-mutable-action-tag in .github/workflows/ci.yml:49 and 7 more",
+     "detail": "found risky code patterns; 10 found: github-actions-mutable-action-tag in .github/workflows/ci.yml:29; github-actions-mutable-action-tag in .github/workflows/ci.yml:30; github-actions-mutable-action-tag in .github/workflows/ci.yml:38; github-actions-mutable-action-tag in .github/workflows/ci.yml:49 and 6 more",
      "name": "semgrep",
      "status": "fail"
     }
@@ -676,51 +676,51 @@
   },
   "test": {
    "commit": "8d485c0",
-   "detail": "1/3 part(s) passed, 18 passed, 0 failed, 0 skipped, coverage 8.3%",
+   "detail": "2/3 part(s) passed, 143 passed, 123 failed, 0 skipped, coverage 16.3%",
    "items": [
     {
-     "command": "dotnet test --collect:\"XPlat Code Coverage\"",
-     "counts": "",
-     "coverage": null,
-     "detail": "no test was counted; test count not read, 12s",
-     "exit": 0,
-     "failed": null,
+     "command": "dotnet test ../../Erp.slnx --results-directory TestResults --collect:\"XPlat Code Coverage\"",
+     "counts": "92 passed, 123 failed, 0 skipped",
+     "coverage": 19.8,
+     "detail": "`dotnet test ../../Erp.slnx --results-directory TestResults --collect:\"XPlat Code Coverage\"` exit 1; 92 passed, 123 failed, 0 skipped, coverage 19.8%, 38s; why: Failed!  - Failed:   123, Passed:    25, Skipped:     0, Total:   148, Duration: 8 s - Erp.ApiTests.dll (net10.0); with the project's .env and services",
+     "exit": 1,
+     "failed": 123,
      "name": "dotnet (src/Erp.Api)",
-     "passed": null,
+     "passed": 92,
      "path": "src/Erp.Api",
-     "seconds": 12,
-     "skipped": null,
+     "seconds": 38,
+     "skipped": 0,
      "stack": "dotnet",
      "status": "fail",
      "step": "test"
     },
     {
-     "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
-     "counts": "",
-     "coverage": null,
-     "detail": "`npx ng test --watch=false --browsers=ChromeHeadless --code-coverage` exit 1; test count not read, 1s; why: the test script does not take --coverage: Error: Unknown argument: code-coverage; with the project's .env and services",
-     "exit": 1,
-     "failed": null,
+     "command": "npx ng test --watch=false --coverage",
+     "counts": "33 passed, 0 failed, 0 skipped",
+     "coverage": 17.4,
+     "detail": "33 passed, 0 failed, 0 skipped, coverage 17.4%, 14s",
+     "exit": 0,
+     "failed": 0,
      "name": "angular (web)",
-     "passed": null,
+     "passed": 33,
      "path": "web",
-     "seconds": 1,
-     "skipped": null,
+     "seconds": 14,
+     "skipped": 0,
      "stack": "angular",
-     "status": "fail",
+     "status": "pass",
      "step": "test"
     },
     {
      "command": "npx playwright test",
      "counts": "18 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "18 passed, 0 failed, 0 skipped, 62s; with the project's .env and services",
+     "detail": "18 passed, 0 failed, 0 skipped, 49s; with the project's .env and services",
      "exit": 0,
      "failed": 0,
      "name": "playwright (e2e)",
      "passed": 18,
      "path": "e2e",
-     "seconds": 62,
+     "seconds": 49,
      "skipped": 0,
      "stack": "playwright",
      "status": "pass",
@@ -730,7 +730,7 @@
    "status": "partial"
   }
  },
- "fingerprint": "5b47770e0f26425f16082f889cbf506d48a22eb7a51c2bd5b70be5a3210faf16",
+ "fingerprint": "9cfe727b03fd66b6b3f3a5853dc7adc1ad477868d5b4b0850d662876e5dc21fe",
  "head": "8d485c0f74f18c6c7cbd1b6db30b030c6fad7118",
  "lock": "2026-12-23T15:35:00+06:00 fuadwasi/ERP_net_23@feature/crm-quotations-module",
  "recheck": "quality",

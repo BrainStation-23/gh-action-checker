@@ -1,9 +1,9 @@
 {
- "asked": "4741cad19e64149c4975062f8e0aeb96221034152fe4986c5acf31b15ea8a7f2",
+ "asked": "a6f4960dd808cc0531197f79bbbccaaa5552f2aa0fbba82d290a37b88e74bc4f",
  "checks": {
   "aidlc": {
    "commit": "590cf5e",
-   "detail": "12/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; README: no heading for: setup; ignore files: .gitignore does not cover: .continue, .cline, .augment, .junie, .amazonq, .skills",
+   "detail": "13/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; README: no heading for: setup",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -26,7 +26,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/requirements/requirements-analysis-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "detail": "aidlc-docs/inception/requirements/requirements.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md",
      "name": "requirements",
      "status": "pass"
     },
@@ -71,9 +71,9 @@
      "status": "fail"
     },
     {
-     "detail": ".gitignore does not cover: .continue, .cline, .augment, .junie, .amazonq, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed, .dockerignore for 1 Dockerfile(s); worth adding to .gitignore: .continue, .cline, .augment, .junie, .amazonq, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "openapi.yaml",
@@ -98,7 +98,7 @@
      "status": "pass"
     },
     {
-     "detail": "found: logic, data; missing: entry points",
+     "detail": "found: entry points, logic, data",
      "name": "layers: python (app)",
      "status": "pass"
     },
@@ -189,7 +189,7 @@
   },
   "lint": {
    "commit": "590cf5e",
-   "detail": "14/20 linter(s) clean (flavor cupcake); errors in BASH_SHELLCHECK (1), CSS_STYLELINT (5), HTML_HTMLHINT (99), PYTHON_FLAKE8 (1110), PYTHON_PYLINT (284), YAML_YAMLLINT (179)",
+   "detail": "15/19 linter(s) clean (flavor cupcake); errors in BASH_SHELLCHECK (1), CSS_STYLELINT (5), PYTHON_FLAKE8 (1), PYTHON_PYLINT (8)",
    "items": [
     {
      "detail": "2 warning(s), not blocking in 2 file(s)",
@@ -198,7 +198,7 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/bash_shellcheck/",
+     "detail": "1 error(s) in 2 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 1,
      "name": "BASH_SHELLCHECK",
      "status": "fail"
@@ -210,7 +210,7 @@
      "status": "pass"
     },
     {
-     "detail": "5 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "5 error(s) in 1 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 5,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -222,25 +222,19 @@
      "status": "pass"
     },
     {
-     "detail": "99 error(s) in 31 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/html_htmlhint/",
-     "errors": 99,
-     "name": "HTML_HTMLHINT",
-     "status": "fail"
-    },
-    {
-     "detail": "0 error(s) in 5 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 5 file(s)",
+     "detail": "1 warning(s), not blocking in 3 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 5 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -258,31 +252,31 @@
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 183 file(s)",
+     "detail": "1 warning(s), not blocking in 173 file(s)",
      "errors": 0,
      "name": "PYTHON_BLACK",
      "status": "pass"
     },
     {
-     "detail": "1110 error(s) in 183 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_flake8/",
-     "errors": 1110,
+     "detail": "1 error(s) in 173 file(s); ❌ [ERROR] for workspace /tmp/lint",
+     "errors": 1,
      "name": "PYTHON_FLAKE8",
      "status": "fail"
     },
     {
-     "detail": "128 warning(s), not blocking in 183 file(s)",
+     "detail": "124 warning(s), not blocking in 173 file(s)",
      "errors": 0,
      "name": "PYTHON_ISORT",
      "status": "pass"
     },
     {
-     "detail": "284 error(s) in 183 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_pylint/",
-     "errors": 284,
+     "detail": "8 error(s) in 173 file(s); ❌ [ERROR] for workspace /tmp/lint",
+     "errors": 8,
      "name": "PYTHON_PYLINT",
      "status": "fail"
     },
     {
-     "detail": "0 error(s) in 183 file(s)",
+     "detail": "0 error(s) in 173 file(s)",
      "errors": 0,
      "name": "PYTHON_RUFF",
      "status": "pass"
@@ -306,10 +300,10 @@
      "status": "pass"
     },
     {
-     "detail": "179 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/yaml_yamllint/",
-     "errors": 179,
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
      "name": "YAML_YAMLLINT",
-     "status": "fail"
+     "status": "pass"
     }
    ],
    "status": "partial"
@@ -344,13 +338,13 @@
      "command": "make test",
      "counts": "1479 passed, 0 failed, 0 skipped",
      "coverage": 99.4,
-     "detail": "1479 passed, 0 failed, 0 skipped, coverage 99.4%, 174s; with the project's .env and services",
+     "detail": "1479 passed, 0 failed, 0 skipped, coverage 99.4%, 213s; with the project's .env and services",
      "exit": 0,
      "failed": 0,
      "name": "python, static, playwright (Makefile)",
      "passed": 1479,
      "path": ".",
-     "seconds": 174,
+     "seconds": 213,
      "skipped": 0,
      "stack": "python, static, playwright",
      "status": "pass",
@@ -360,8 +354,9 @@
    "status": "pass"
   }
  },
- "fingerprint": "78c79e8a8f9fd7f4d5f5f4259f6e87dcaf521e0aeb8a1b688036d04c4889137f",
- "head": "c244a8b311ce81963bc055939451e4e53a896517",
+ "fingerprint": "22b74dfb5df5621e5d87ee67c8ea8affe94c9d5da7ac9dd3eb002039b4225c4a",
+ "head": "590cf5e48f8305810c014e7ab779d96c07947430",
+ "lock": "2026-12-18T21:00:00+06:00 mohsina-rifa/hr-recruitment-module@",
  "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

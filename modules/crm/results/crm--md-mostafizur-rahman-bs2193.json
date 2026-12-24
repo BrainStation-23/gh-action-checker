@@ -1,9 +1,9 @@
 {
- "asked": "87dbc8c22aef7fe71b5f3f9021cfa3d42ff83d0aa2e5310e1f9e92c4b46d73fe",
+ "asked": "6ffae7babe1f9ac9de0a44158268dd323387c3f108be0de81e59a63c04dbea09",
  "checks": {
   "aidlc": {
    "commit": "2d08d80",
-   "detail": "14/15 passed; ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "15 record and doc checks passed",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -26,7 +26,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc/spaces/default/intents/261220-acme-blooms-crm/inception/requirements-analysis/requirements-analysis-questions.md, aidlc/spaces/default/intents/261220-acme-blooms-crm/inception/requirements-analysis/requirements.md",
+     "detail": "aidlc/spaces/default/intents/261220-acme-blooms-crm/inception/requirements-analysis/requirements.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md",
      "name": "requirements",
      "status": "pass"
     },
@@ -71,9 +71,9 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed, .dockerignore for 2 Dockerfile(s); worth adding to .gitignore: .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "docs/openapi.yaml",
@@ -81,7 +81,7 @@
      "status": "pass"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   },
   "architecture": {
    "commit": "2d08d80",
@@ -98,7 +98,7 @@
      "status": "pass"
     },
     {
-     "detail": "found: entry points, data; missing: logic",
+     "detail": "found: entry points, logic, data",
      "name": "layers: node (backend)",
      "status": "pass"
     },
@@ -108,7 +108,7 @@
      "status": "pass"
     },
     {
-     "detail": "3 service(s) up; answers on :3000/, :3001/",
+     "detail": "3 service(s) up; answers on :3001/, :3000/",
      "name": "runs: docker-compose.yml",
      "status": "pass"
     }
@@ -153,43 +153,43 @@
      "status": "pass"
     },
     {
-     "detail": "3 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "3 error(s) in 1 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 3,
      "name": "CSS_STYLELINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/dockerfile_hadolint/",
+     "detail": "1 error(s) in 2 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 1,
      "name": "DOCKERFILE_HADOLINT",
      "status": "fail"
     },
     {
-     "detail": "0 error(s) in 42 file(s)",
+     "detail": "0 error(s) in 4 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 42 file(s)",
+     "detail": "1 warning(s), not blocking in 4 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 42 file(s)",
+     "detail": "0 error(s) in 4 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
     },
     {
-     "detail": "1590 warning(s), not blocking in 235 file(s)",
+     "detail": "2 warning(s), not blocking in 1 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 235 file(s)",
+     "detail": "1 warning(s), not blocking in 1 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
      "status": "pass"
@@ -213,7 +213,7 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 2 file(s)",
+     "detail": "0 error(s) in 1 file(s)",
      "errors": 0,
      "name": "YAML_YAMLLINT",
      "status": "pass"
@@ -223,7 +223,7 @@
   },
   "security": {
    "commit": "2d08d80",
-   "detail": "found by trivy, semgrep; clean: gitleaks",
+   "detail": "found by trivy; clean: gitleaks, semgrep",
    "items": [
     {
      "detail": "no secrets in the history of the checked branch",
@@ -236,9 +236,9 @@
      "status": "fail"
     },
     {
-     "detail": "found risky code patterns; 2 found: missing-user in backend/Dockerfile:20; missing-user in frontend/Dockerfile:19",
+     "detail": "no risky code patterns",
      "name": "semgrep",
-     "status": "fail"
+     "status": "pass"
     }
    ],
    "status": "partial"
@@ -251,13 +251,13 @@
      "command": "make test",
      "counts": "237 passed, 0 failed, 0 skipped",
      "coverage": 100.0,
-     "detail": "237 passed, 0 failed, 0 skipped, coverage 100.0%, 30s",
+     "detail": "237 passed, 0 failed, 0 skipped, coverage 100.0%, 22s",
      "exit": 0,
      "failed": 0,
      "name": "node, react, playwright (Makefile)",
      "passed": 237,
      "path": ".",
-     "seconds": 30,
+     "seconds": 22,
      "skipped": 0,
      "stack": "node, react, playwright",
      "status": "pass",
@@ -267,7 +267,7 @@
    "status": "pass"
   }
  },
- "fingerprint": "3b9728b534bd1e7eb838c64ae7d94e58babe096e5be1846b2da5a1645d3be040",
+ "fingerprint": "5f0a1d01ff80df4edc618d4cc7e2d39f9d975e8066aa180c1db7c176afc0416e",
  "head": "2d08d80adba793ea1fb5f629ffeb61819a53a730",
  "lock": "2026-12-23T15:35:00+06:00 mostafiz2025/leave-management-system@feature/crm-leads-pipeline",
  "recheck": "quality",

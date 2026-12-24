@@ -1,9 +1,9 @@
 {
- "asked": "b7f60cf890746546617b5593cf6a585e840f36266473430cbaf708eed5485b97",
+ "asked": "0fc1d7148fe793e98d64651121783ffaea987204b5b89b4ed2beccc8f7c3f536",
  "checks": {
   "aidlc": {
    "commit": "4322a02",
-   "detail": "7/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; README: starter template lines (<...>) left; ignore files: .gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "11/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,7 +11,7 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/requirements/requirements.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "detail": "missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md",
      "name": "AI-DLC files",
      "status": "fail"
     },
@@ -26,9 +26,9 @@
      "status": "pass"
     },
     {
-     "detail": "no inception/**/requirements*.md",
+     "detail": "aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md, aidlc-docs/inception/SRS.md",
      "name": "requirements",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "no question file with [Answer]: tags",
@@ -36,7 +36,7 @@
      "status": "fail"
     },
     {
-     "detail": "aidlc-docs/inception/user-stories.md",
+     "detail": "aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/user-stories.md, aidlc-docs/workflow/lifecycle-plan.md",
      "name": "design or plan",
      "status": "pass"
     },
@@ -46,9 +46,9 @@
      "status": "pass"
     },
     {
-     "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "detail": "8 stories, 12 Given/When/Then criteria",
      "name": "stories and acceptance criteria",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "architecture, data-model drawn",
@@ -66,14 +66,14 @@
      "status": "pass"
     },
     {
-     "detail": "starter template lines (<...>) left",
+     "detail": "1069 words, setup, usage and tests covered",
      "name": "README",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed; worth adding to .gitignore: .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "docs/api/openapi.json",
@@ -85,7 +85,7 @@
   },
   "architecture": {
    "commit": "4322a02",
-   "detail": "5/6 passed; runs: dotnet (api): install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403: [/home/runner/work/gh-action-checker/gh-actio",
+   "detail": "5/6 passed; runs: dotnet (api): install failed (`dotnet restore`): Failed to restore /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj (in 528 ms).",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -108,7 +108,7 @@
      "status": "pass"
     },
     {
-     "detail": "install failed (`dotnet restore`): /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj : error NU1403:  [/home/runner/work/gh-action-checker/gh-actio",
+     "detail": "install failed (`dotnet restore`): Failed to restore /home/runner/work/gh-action-checker/gh-action-checker/work/api/src/FleetHr.Api/FleetHr.Api.csproj (in 528 ms).",
      "name": "runs: dotnet (api)",
      "status": "fail"
     },
@@ -122,7 +122,40 @@
   },
   "codeql-csharp": {
    "commit": "4322a02",
-   "detail": "0 error(s), 4 warning(s), 0 note(s)",
+   "detail": "0 error(s), 1 warning(s), 3 note(s)",
+   "items": [
+    {
+     "count": 1,
+     "level": "warning",
+     "name": "Dereferenced variable may be null",
+     "places": [
+      "api/src/FleetHr.Api/Controllers/MobileTripsController.cs:219"
+     ],
+     "rule": "cs/dereferenced-value-may-be-null",
+     "status": "warn"
+    },
+    {
+     "count": 2,
+     "level": "note",
+     "name": "Missed opportunity to use Where",
+     "places": [
+      "api/src/FleetHr.Api/Infrastructure/DbSeeder.cs:40",
+      "api/src/FleetHr.Api/Infrastructure/DbSeeder.cs:63"
+     ],
+     "rule": "cs/linq/missed-where",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Missed opportunity to use Select",
+     "places": [
+      "api/src/FleetHr.Api/Services/SafeTextTemplateRenderer.cs:28"
+     ],
+     "rule": "cs/linq/missed-select",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "codeql-javascript-typescript": {
@@ -149,25 +182,99 @@
   },
   "duplication": {
    "commit": "4322a02",
-   "detail": "16.4% duplicated lines (allowed 5%)",
-   "status": "fail"
+   "detail": "1.9% duplicated lines (allowed 5%)",
+   "status": "pass"
   },
   "lint": {
    "commit": "4322a02",
-   "detail": "MegaLinter timed out after 25 minutes",
-   "status": "fail"
+   "detail": "10/11 linter(s) clean (flavor dotnetweb); the others were not done after 25 minutes; re-run it; errors in CSS_STYLELINT",
+   "items": [
+    {
+     "detail": "found errors; ❌ [ERROR] for workspace /tmp/lint",
+     "errors": 1,
+     "name": "CSS_STYLELINT",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "API_SPECTRAL",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "HTML_HTMLHINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "CSHARP_CSHARPIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "CSHARP_DOTNET_FORMAT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "not done after 25 minutes; re-run it",
+     "errors": 0,
+     "name": "OTHER_LINTERS",
+     "status": "missing"
+    }
+   ],
+   "status": "partial"
   },
   "security": {
    "commit": "4322a02",
    "detail": "found by trivy; clean: gitleaks, semgrep",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
     {
-     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 8 found: @angular/common 19.2.25 needs 22.0.1, 21.2.17, 20.3.25 (CVE-2026-54266, web/package-lock.json); @angular/common 19.2.25 needs 22.0.1, 21.2.17, 20.3.25 (CVE-2026-54268, web/package-lock.json); @angular/common 19.2.25 needs 22.0.2, 21.2.19, 20.3.27 (CVE-2026-68945, web/package-lock.json); @angular/compiler 19.2.25 needs 22.0.1, 21.2.19, 20.3.27 (CVE-2026-69151, web/package-lock.json) and 4 more",
      "name": "trivy",
      "status": "fail"
     },
@@ -184,10 +291,10 @@
    "detail": "1/3 part(s) passed, 1 passed, 0 failed, 0 skipped, no coverage report",
    "items": [
     {
-     "detail": "install failed: `dotnet restore` (exit 1)",
+     "detail": "install failed: `dotnet restore` (exit 1): Failed to restore /home/runner/work/gh-action-checker/gh-action-checker/work/api/tests/FleetHr.UnitTests/FleetHr.UnitTests.csproj (in 383 ms).; with the project's .env and services",
      "name": "dotnet (api)",
      "path": "api",
-     "seconds": 8,
+     "seconds": 1,
      "stack": "dotnet",
      "status": "fail",
      "step": "install"
@@ -196,13 +303,13 @@
      "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
      "counts": "1 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "1 passed, 0 failed, 0 skipped, 33s",
+     "detail": "1 passed, 0 failed, 0 skipped, 35s",
      "exit": 0,
      "failed": 0,
      "name": "angular (web)",
      "passed": 1,
      "path": "web",
-     "seconds": 33,
+     "seconds": 35,
      "skipped": 0,
      "stack": "angular",
      "status": "pass",
@@ -212,13 +319,13 @@
      "command": "npx playwright test",
      "counts": "",
      "coverage": null,
-     "detail": "`npx playwright test` exit 1; test count not read, 51s",
+     "detail": "`npx playwright test` exit 1; test count not read, 2s; why: Error: Process from config.webServer was not able to start. Exit code: 1; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "playwright (e2e)",
      "passed": null,
      "path": "e2e",
-     "seconds": 51,
+     "seconds": 2,
      "skipped": null,
      "stack": "playwright",
      "status": "fail",

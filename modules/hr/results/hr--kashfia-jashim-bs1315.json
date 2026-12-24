@@ -1,9 +1,9 @@
 {
- "asked": "6255325f4593bd10af5c8495c59fb5b7cf3945f1a4729863d73ea6409eec4e9f",
+ "asked": "e6b5af48a2b44353908788b253c9d3f1e07ea032a88a605d6eb6f049480fb382",
  "checks": {
   "aidlc": {
    "commit": "d23776f",
-   "detail": "13/15 passed; AI-DLC files: missing: inception/application-design/data-model.md; ignore files: .gitignore does not cover: .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .agents, .skills",
+   "detail": "15 record and doc checks passed",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,9 +11,9 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/application-design/data-model.md",
+     "detail": "12 required file(s) present and filled in",
      "name": "AI-DLC files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "installed in _bmad/, agent named in 7 business doc(s)",
@@ -26,7 +26,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/requirements/requirement-change-questions.md, aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "detail": "aidlc-docs/inception/requirements/requirements.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md",
      "name": "requirements",
      "status": "pass"
     },
@@ -71,9 +71,9 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .agents, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed; worth adding to .gitignore: .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .agents, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "docs/api/openapi.json",
@@ -81,11 +81,11 @@
      "status": "pass"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   },
   "architecture": {
    "commit": "d23776f",
-   "detail": "4/5 passed; runs: python (.): exited before answering (code 127): /bin/sh: 1: flask: not found",
+   "detail": "5 architecture and run checks passed",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -108,12 +108,12 @@
      "status": "pass"
     },
     {
-     "detail": "exited before answering (code 127): /bin/sh: 1: flask: not found",
+     "detail": "starts and answers on :18080/",
      "name": "runs: python (.)",
-     "status": "fail"
+     "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "codeql-python": {
    "commit": "d23776f",
@@ -163,10 +163,10 @@
   },
   "lint": {
    "commit": "d23776f",
-   "detail": "9/13 linter(s) clean (flavor python); errors in API_SPECTRAL (1), PYTHON_BANDIT (350), PYTHON_FLAKE8 (481), PYTHON_PYLINT (97)",
+   "detail": "10/13 linter(s) clean (flavor python); errors in API_SPECTRAL (1), PYTHON_FLAKE8 (4), PYTHON_PYLINT (3)",
    "items": [
     {
-     "detail": "1 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/api_spectral/",
+     "detail": "1 error(s) in 1 file(s); ❌ [ERROR] docs/api/openapi.json",
      "errors": 1,
      "name": "API_SPECTRAL",
      "status": "fail"
@@ -202,37 +202,37 @@
      "status": "pass"
     },
     {
-     "detail": "350 error(s) in 81 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_bandit/",
-     "errors": 350,
+     "detail": "0 error(s) in 58 file(s)",
+     "errors": 0,
      "name": "PYTHON_BANDIT",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 81 file(s)",
+     "detail": "1 warning(s), not blocking in 80 file(s)",
      "errors": 0,
      "name": "PYTHON_BLACK",
      "status": "pass"
     },
     {
-     "detail": "481 error(s) in 81 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_flake8/",
-     "errors": 481,
+     "detail": "4 error(s) in 80 file(s); ❌ [ERROR] for workspace /tmp/lint",
+     "errors": 4,
      "name": "PYTHON_FLAKE8",
      "status": "fail"
     },
     {
-     "detail": "62 warning(s), not blocking in 81 file(s)",
+     "detail": "62 warning(s), not blocking in 80 file(s)",
      "errors": 0,
      "name": "PYTHON_ISORT",
      "status": "pass"
     },
     {
-     "detail": "97 error(s) in 81 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_pylint/",
-     "errors": 97,
+     "detail": "3 error(s) in 80 file(s); ❌ [ERROR] for workspace /tmp/lint",
+     "errors": 3,
      "name": "PYTHON_PYLINT",
      "status": "fail"
     },
     {
-     "detail": "0 error(s) in 81 file(s)",
+     "detail": "0 error(s) in 80 file(s)",
      "errors": 0,
      "name": "PYTHON_RUFF",
      "status": "pass"
@@ -276,13 +276,13 @@
      "command": "make test",
      "counts": "102 passed, 0 failed, 0 skipped",
      "coverage": 93.9,
-     "detail": "102 passed, 0 failed, 0 skipped, coverage 93.9%, 31s",
+     "detail": "102 passed, 0 failed, 0 skipped, coverage 93.9%, 39s",
      "exit": 0,
      "failed": 0,
      "name": "python (Makefile)",
      "passed": 102,
      "path": ".",
-     "seconds": 31,
+     "seconds": 39,
      "skipped": 0,
      "stack": "python",
      "status": "pass",
@@ -292,7 +292,7 @@
    "status": "pass"
   }
  },
- "fingerprint": "a16be1360d3d32445ef902d459856c7360408670c86e582c8f065921e48335d1",
+ "fingerprint": "4341d537e5f98be6abdb0afc4f07bd7dc25d41e2ea3d239be76ff71e1b1ba4b1",
  "head": "d23776f3e7e1b59e60312b3020c9b4d9119f0f4f",
  "lock": "2026-12-18T21:00:00+06:00 JKashfia/acme-fleet-hr@",
  "recheck": "aidlc,architecture,docker,lint,quality,security,test",

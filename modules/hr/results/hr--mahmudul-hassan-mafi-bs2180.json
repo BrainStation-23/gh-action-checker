@@ -1,9 +1,9 @@
 {
- "asked": "bd67bd55d839eeafbef58f8b0d5bd806d3f4ff413f0a22eff03c8b38f803b85f",
+ "asked": "210978e7523e007b8583aee3cb6185874a06b9c98fa642bf435e9e2e18326fb5",
  "checks": {
   "aidlc": {
    "commit": "c1b65dd",
-   "detail": "12/15 passed; AI-DLC files: missing: inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; README: no heading for: setup; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "13/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; README: no heading for: setup",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,7 +11,7 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "detail": "missing: construction/build-and-test/build-and-test-summary.md",
      "name": "AI-DLC files",
      "status": "fail"
     },
@@ -26,12 +26,12 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "detail": "aidlc-docs/inception/requirements/requirements.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md",
      "name": "requirements",
      "status": "pass"
     },
     {
-     "detail": "4 question file(s), every answer filled",
+     "detail": "5 question file(s), every answer filled",
      "name": "questions answered",
      "status": "pass"
     },
@@ -71,9 +71,9 @@
      "status": "fail"
     },
     {
-     "detail": ".gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed, .dockerignore for 2 Dockerfile(s); worth adding to .gitignore: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "api/openapi.yaml",
@@ -98,7 +98,7 @@
      "status": "pass"
     },
     {
-     "detail": "found: logic, data; missing: entry points",
+     "detail": "found: entry points, logic, data",
      "name": "layers: node (api)",
      "status": "pass"
     },
@@ -108,7 +108,7 @@
      "status": "pass"
     },
     {
-     "detail": "3 service(s) up; answers on :3000/",
+     "detail": "3 service(s) up; answers on :3001/, :3000/; open settings of .env filled in",
      "name": "runs: docker-compose.yml",
      "status": "pass"
     }
@@ -180,7 +180,7 @@
      "status": "pass"
     },
     {
-     "detail": "54 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "54 error(s) in 1 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 54,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -192,19 +192,19 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 9 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 9 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 9 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -240,7 +240,7 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 2 file(s)",
+     "detail": "0 error(s) in 1 file(s)",
      "errors": 0,
      "name": "YAML_YAMLLINT",
      "status": "pass"
@@ -278,23 +278,23 @@
      "command": "npm test -- --coverage",
      "counts": "737 passed, 0 failed, 0 skipped",
      "coverage": 80.6,
-     "detail": "737 passed, 0 failed, 0 skipped, coverage 80.6%, 57s",
+     "detail": "737 passed, 0 failed, 0 skipped, coverage 80.6%, 34s",
      "exit": 0,
      "failed": 0,
      "name": "node (api)",
      "passed": 737,
      "path": "api",
-     "seconds": 57,
+     "seconds": 34,
      "skipped": 0,
      "stack": "node",
      "status": "pass",
      "step": "test"
     },
     {
-     "command": "npm test -- --coverage",
+     "command": "npm test",
      "counts": "",
      "coverage": null,
-     "detail": "`npm test -- --coverage` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
+     "detail": "`npm test` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "react (web)",
@@ -310,13 +310,13 @@
      "command": "npx playwright test",
      "counts": "",
      "coverage": null,
-     "detail": "`npx playwright test` exit 1; test count not read, 2s; why: Error: Process from config.webServer exited early.; with the project's .env and services",
+     "detail": "`npx playwright test` exit 1; test count not read, 1s; why: Error: Process from config.webServer exited early.; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "playwright (e2e)",
      "passed": null,
      "path": "e2e",
-     "seconds": 2,
+     "seconds": 1,
      "skipped": null,
      "stack": "playwright",
      "status": "fail",
@@ -326,7 +326,7 @@
    "status": "partial"
   }
  },
- "fingerprint": "acb32ce43099d7581ab818288e96a10a0896619170fac5d1935f9f866081b3e6",
+ "fingerprint": "515bf2ba1ce08973bf025d89c2702d35c57b404e0a442c0591a041ff7613598f",
  "head": "c1b65dd78fa005fa6e10a0cd560a38da1230e99b",
  "lock": "2026-12-18T21:00:00+06:00 mafiulululu/acme-leave-management@",
  "recheck": "aidlc,architecture,docker,lint,quality,security,test",

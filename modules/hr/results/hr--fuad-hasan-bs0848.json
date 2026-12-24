@@ -1,9 +1,9 @@
 {
- "asked": "34b6b254bd578c86a114821ac767e1d415301712fb172d942abca1f2f53cd7d4",
+ "asked": "bfd3d025981e926c3f081c634d12ab9e3db5422bf1b0e721a5f4231418cb728f",
  "checks": {
   "aidlc": {
    "commit": "980076b",
-   "detail": "13/15 passed; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "14/15 passed; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder)",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -26,7 +26,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/plans/requirements-traceability.md, aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "detail": "aidlc-docs/inception/plans/requirements-traceability.md, aidlc-docs/inception/requirements/requirements.md, aidlc-docs/inception/requirements/brd.md",
      "name": "requirements",
      "status": "pass"
     },
@@ -71,9 +71,9 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed, .dockerignore for 2 Dockerfile(s); worth adding to .gitignore: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "docs/api/openapi.yaml",
@@ -85,7 +85,7 @@
   },
   "architecture": {
    "commit": "980076b",
-   "detail": "5 architecture and run checks passed",
+   "detail": "6 architecture and run checks passed",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -108,8 +108,13 @@
      "status": "pass"
     },
     {
-     "detail": "2 service(s) up; answers on :8025/",
-     "name": "runs: docker-compose.yml",
+     "detail": "starts and answers on :18080/; with its .env",
+     "name": "runs: dotnet (api)",
+     "status": "pass"
+    },
+    {
+     "detail": "builds (`npx ng build`)",
+     "name": "runs: angular (web)",
      "status": "pass"
     }
    ],
@@ -134,10 +139,10 @@
      "level": "note",
      "name": "Generic catch clause",
      "places": [
-      "api/Infrastructure/OutboxDispatcher.cs:68",
-      "api/Infrastructure/OutboxDispatcher.cs:130",
       "api/Infrastructure/RuleEvaluationWorker.cs:20",
-      "api/Infrastructure/RuleEvaluationWorker.cs:47"
+      "api/Infrastructure/OutboxDispatcher.cs:68",
+      "api/Infrastructure/RuleEvaluationWorker.cs:47",
+      "api/Infrastructure/OutboxDispatcher.cs:130"
      ],
      "rule": "cs/catch-of-all-exceptions",
      "status": "warn"
@@ -182,11 +187,16 @@
   },
   "complexity": {
    "commit": "980076b",
-   "detail": "7 function(s) above complexity 15 (allowed 5); worst: bodyFor, WarningCandidate::ExpiryAsync, Seed::RunAsync",
+   "detail": "7 function(s) above complexity 15 (allowed 5); worst: bodyFor, (anonymous), WarningCandidate::ExpiryAsync",
    "items": [
     {
      "detail": "bodyFor has 297 NLOC, 18 CCN, 1157 token, 1 PARAM, 313 length, 0 ND",
      "name": "web/src/app/pages/pages.spec.ts:167:",
+     "status": "fail"
+    },
+    {
+     "detail": "(anonymous) has 544 NLOC, 47 CCN, 2481 token, 1 PARAM, 572 length, 0 ND",
+     "name": "e2e/tests/access-control.spec.ts:16:",
      "status": "fail"
     },
     {
@@ -200,11 +210,6 @@
      "status": "fail"
     },
     {
-     "detail": "RuleEndpoints::PublishRule has 68 NLOC, 17 CCN, 574 token, 4 PARAM, 75 length, 0 ND",
-     "name": "api/Api/RuleEndpoints.cs:198:",
-     "status": "fail"
-    },
-    {
      "detail": "IdentityEndpoints::UpdateUser has 51 NLOC, 28 CCN, 498 token, 5 PARAM, 57 length, 0 ND",
      "name": "api/Api/IdentityEndpoints.cs:286:",
      "status": "fail"
@@ -215,8 +220,8 @@
      "status": "fail"
     },
     {
-     "detail": "(anonymous) has 544 NLOC, 47 CCN, 2481 token, 1 PARAM, 572 length, 0 ND",
-     "name": "e2e/tests/access-control.spec.ts:16:",
+     "detail": "RuleEndpoints::PublishRule has 68 NLOC, 17 CCN, 574 token, 4 PARAM, 75 length, 0 ND",
+     "name": "api/Api/RuleEndpoints.cs:198:",
      "status": "fail"
     }
    ],
@@ -224,7 +229,7 @@
   },
   "docker": {
    "commit": "980076b",
-   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "detail": "dockerized: api/Dockerfile, web/Dockerfile build",
    "status": "pass"
   },
   "duplication": {
@@ -234,7 +239,7 @@
   },
   "lint": {
    "commit": "980076b",
-   "detail": "15/21 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), HTML_HTMLHINT (4), JSON_JSONLINT (1), POWERSHELL_POWERSHELL (36), YAML_YAMLLINT (167)",
+   "detail": "18/21 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), POWERSHELL_POWERSHELL (36)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -261,13 +266,13 @@
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 44 file(s)",
+     "detail": "1 warning(s), not blocking in 33 file(s)",
      "errors": 0,
      "name": "CSHARP_CSHARPIER",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 41 file(s)",
+     "detail": "1 warning(s), not blocking in 30 file(s)",
      "errors": 0,
      "name": "CSHARP_DOTNET_FORMAT",
      "status": "pass"
@@ -279,37 +284,37 @@
      "status": "pass"
     },
     {
-     "detail": "12 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "12 error(s) in 2 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 12,
      "name": "CSS_STYLELINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/dockerfile_hadolint/",
+     "detail": "1 error(s) in 2 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 1,
      "name": "DOCKERFILE_HADOLINT",
      "status": "fail"
     },
     {
-     "detail": "4 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/html_htmlhint/",
-     "errors": 4,
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
      "name": "HTML_HTMLHINT",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "1 error(s) in 11 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/json_jsonlint/",
-     "errors": 1,
+     "detail": "0 error(s) in 8 file(s)",
+     "errors": 0,
      "name": "JSON_JSONLINT",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "0 error(s) in 11 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 11 file(s)",
+     "detail": "0 error(s) in 8 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -327,7 +332,7 @@
      "status": "pass"
     },
     {
-     "detail": "36 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/powershell_powershell/",
+     "detail": "36 error(s) in 1 file(s); ❌ [ERROR] scripts/start.ps1",
      "errors": 36,
      "name": "POWERSHELL_POWERSHELL",
      "status": "fail"
@@ -357,10 +362,10 @@
      "status": "pass"
     },
     {
-     "detail": "167 error(s) in 3 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/yaml_yamllint/",
-     "errors": 167,
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
      "name": "YAML_YAMLLINT",
-     "status": "fail"
+     "status": "pass"
     }
    ],
    "status": "partial"
@@ -380,7 +385,7 @@
      "status": "fail"
     },
     {
-     "detail": "found risky code patterns; 5 found: missing-user-entrypoint in api/Dockerfile:16; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:45; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:49; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:64 and 1 more",
+     "detail": "found risky code patterns; 4 found: csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:45; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:49; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:64; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:69",
      "name": "semgrep",
      "status": "fail"
     }
@@ -389,61 +394,61 @@
   },
   "test": {
    "commit": "980076b",
-   "detail": "1/3 part(s) passed, 23 passed, 0 failed, 0 skipped, coverage 7.7%",
+   "detail": "1/3 part(s) passed, 80 passed, 90 failed, 0 skipped, coverage 9.5%",
    "items": [
     {
-     "command": "dotnet test --collect:\"XPlat Code Coverage\"",
-     "counts": "",
-     "coverage": null,
-     "detail": "no test was counted; test count not read, 2s",
-     "exit": 0,
-     "failed": null,
+     "command": "dotnet test ../Acme.slnx --results-directory TestResults --collect:\"XPlat Code Coverage\"",
+     "counts": "20 passed, 88 failed, 0 skipped",
+     "coverage": 7.7,
+     "detail": "`dotnet test ../Acme.slnx --results-directory TestResults --collect:\"XPlat Code Coverage\"` exit 1; 20 passed, 88 failed, 0 skipped, coverage 7.7%, 8s; why: Failed!  - Failed:    88, Passed:     0, Skipped:     0, Total:    88, Duration: 2 s - Acme.ApiTests.dll (net10.0); with the project's .env and services",
+     "exit": 1,
+     "failed": 88,
      "name": "dotnet (api)",
-     "passed": null,
+     "passed": 20,
      "path": "api",
-     "seconds": 2,
-     "skipped": null,
+     "seconds": 8,
+     "skipped": 0,
      "stack": "dotnet",
      "status": "fail",
      "step": "test"
     },
     {
-     "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
-     "counts": "",
-     "coverage": null,
-     "detail": "`npx ng test --watch=false --browsers=ChromeHeadless --code-coverage` exit 1; test count not read, 0s; why: the test script does not take --coverage: Error: Unknown argument: code-coverage; with the project's .env and services",
-     "exit": 1,
-     "failed": null,
+     "command": "npx ng test --watch=false --coverage",
+     "counts": "39 passed, 0 failed, 0 skipped",
+     "coverage": 81.1,
+     "detail": "39 passed, 0 failed, 0 skipped, coverage 81.1%, 10s",
+     "exit": 0,
+     "failed": 0,
      "name": "angular (web)",
-     "passed": null,
+     "passed": 39,
      "path": "web",
-     "seconds": 0,
-     "skipped": null,
+     "seconds": 10,
+     "skipped": 0,
      "stack": "angular",
-     "status": "fail",
+     "status": "pass",
      "step": "test"
     },
     {
      "command": "npx playwright test",
-     "counts": "23 passed, 0 failed, 0 skipped",
+     "counts": "21 passed, 2 failed, 0 skipped",
      "coverage": null,
-     "detail": "23 passed, 0 failed, 0 skipped, 47s",
-     "exit": 0,
-     "failed": 0,
+     "detail": "`npx playwright test` exit 1; 21 passed, 2 failed, 0 skipped, 42s; why: 2 failed; with the project's .env and services",
+     "exit": 1,
+     "failed": 2,
      "name": "playwright (e2e)",
-     "passed": 23,
+     "passed": 21,
      "path": "e2e",
-     "seconds": 47,
+     "seconds": 42,
      "skipped": 0,
      "stack": "playwright",
-     "status": "pass",
+     "status": "fail",
      "step": "test"
     }
    ],
    "status": "partial"
   }
  },
- "fingerprint": "827be5733623137ff2998331de3b4cd5be21491cd5208d604315c751eaaa6395",
+ "fingerprint": "39017a2880c3a74335c938317dbb38689868b3a7830d9afe73b596332ac4133c",
  "head": "980076bc72e415fa47dd1456b38999fe686f6780",
  "lock": "2026-12-18T21:00:00+06:00 fuadwasi/AcmeLogistics_FleetnHR@",
  "recheck": "aidlc,architecture,docker,lint,quality,security,test",

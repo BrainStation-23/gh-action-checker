@@ -1,9 +1,9 @@
 {
- "asked": "0609c5abe8f2d8bf4114e91b5069d5711fc036bc806811717fcb7aaaa55d3635",
+ "asked": "d3eb5384b4e42b2c946d43cb8dc82f93cb8e280827e8102ffc3381f807d353c9",
  "checks": {
   "aidlc": {
    "commit": "b47543c",
-   "detail": "12/15 passed; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); questions answered: no question file with [Answer]: tags; ignore files: .gitignore does not cover: .windsurf, .codex, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
+   "detail": "13/15 passed; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); ignore files: no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -26,14 +26,14 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/requirements.md",
+     "detail": "aidlc-docs/inception/requirements.md, aidlc-docs/inception/brd.md, aidlc-docs/inception/prd.md",
      "name": "requirements",
      "status": "pass"
     },
     {
-     "detail": "no question file with [Answer]: tags",
+     "detail": "1 question file(s), every answer filled",
      "name": "questions answered",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/execution-plan.md, aidlc-docs/inception/stories.md",
@@ -71,7 +71,7 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .windsurf, .codex, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
+     "detail": "no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
      "name": "ignore files",
      "status": "fail"
     },
@@ -108,7 +108,7 @@
      "status": "pass"
     },
     {
-     "detail": "3 service(s) up; answers on :3000/, :4000/",
+     "detail": "3 service(s) up; answers on :4000/, :3000/",
      "name": "runs: docker-compose.yml",
      "status": "pass"
     }
@@ -178,19 +178,19 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 5 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 5 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 5 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -226,7 +226,7 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 2 file(s)",
+     "detail": "0 error(s) in 1 file(s)",
      "errors": 0,
      "name": "YAML_YAMLLINT",
      "status": "pass"
@@ -236,7 +236,7 @@
   },
   "security": {
    "commit": "b47543c",
-   "detail": "found by trivy, semgrep; clean: gitleaks",
+   "detail": "found by trivy; clean: gitleaks, semgrep",
    "items": [
     {
      "detail": "no secrets in the history of the checked branch",
@@ -249,9 +249,9 @@
      "status": "fail"
     },
     {
-     "detail": "found risky code patterns; 1 found: missing-user in api/Dockerfile:26",
+     "detail": "no risky code patterns",
      "name": "semgrep",
-     "status": "fail"
+     "status": "pass"
     }
    ],
    "status": "partial"
@@ -280,7 +280,7 @@
    "status": "pass"
   }
  },
- "fingerprint": "de1e452a1fddf1f6f3893885a864dffb78fc52bddab79603ed0255401fce4748",
+ "fingerprint": "e1d19532da560af0a501956a6d33dde5d496c00da5c0330b7de65b404926148f",
  "head": "b47543ca36ae059a0be1273f3daefa28ed5a11fa",
  "lock": "2026-12-23T15:35:00+06:00 SeFatAhMed1848/acme-blooms-crm@main",
  "recheck": "quality",

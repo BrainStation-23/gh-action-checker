@@ -1,9 +1,9 @@
 {
- "asked": "802dea0ee0e18802f777862c03c29ba78e6fb5897b52599ce028edddafd3dd65",
+ "asked": "5124d8bb648ebfe83cb6d27af29761a19d6356503d7debaa58490daaa033c25b",
  "checks": {
   "aidlc": {
    "commit": "496593d",
-   "detail": "10/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "12/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -26,9 +26,9 @@
      "status": "pass"
     },
     {
-     "detail": "no inception/**/requirements*.md",
+     "detail": "_bmad-output/brd.md, _bmad-output/prd.md, aidlc-docs/inception/requirements/srs.md",
      "name": "requirements",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "no question file with [Answer]: tags",
@@ -71,9 +71,9 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+     "detail": ".gitignore covers secrets, no AI tool folder committed; worth adding to .gitignore: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
      "name": "ignore files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "docs/api/openapi.yaml",
@@ -85,7 +85,7 @@
   },
   "architecture": {
    "commit": "496593d",
-   "detail": "5/6 passed; runs: react (web): `npm run build` failed: src/App.tsx(847,69): error TS2339: Property 'role' does not exist on type '{ id: string; nameEn: string; nameBn: string; team?: { name: string; } | null | undef",
+   "detail": "5/6 passed; runs: react (web): `npm run build` failed: the code does not compile: src/App.tsx(847,69): error TS2339: Property 'role' does not exist on type '{ id: string; nameEn: string; nameBn: string; team?: { name: string; } | null | undefined; }'.",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -98,7 +98,7 @@
      "status": "pass"
     },
     {
-     "detail": "found: entry points, logic, data",
+     "detail": "found: logic, data; missing: entry points",
      "name": "layers: node (api)",
      "status": "pass"
     },
@@ -113,7 +113,7 @@
      "status": "pass"
     },
     {
-     "detail": "`npm run build` failed: src/App.tsx(847,69): error TS2339: Property 'role' does not exist on type '{ id: string; nameEn: string; nameBn: string; team?: { name: string; } | null | undef",
+     "detail": "`npm run build` failed: the code does not compile: src/App.tsx(847,69): error TS2339: Property 'role' does not exist on type '{ id: string; nameEn: string; nameBn: string; team?: { name: string; } | null | undefined; }'.",
      "name": "runs: react (web)",
      "status": "fail"
     }
@@ -170,7 +170,7 @@
   },
   "lint": {
    "commit": "496593d",
-   "detail": "11/12 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74)",
+   "detail": "10/11 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -179,7 +179,7 @@
      "status": "pass"
     },
     {
-     "detail": "74 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "74 error(s) in 1 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 74,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -191,31 +191,31 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 6 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 6 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 6 file(s)",
+     "detail": "0 error(s) in 3 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 4 file(s)",
+     "detail": "1 warning(s), not blocking in 2 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 4 file(s)",
+     "detail": "0 error(s) in 2 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
      "status": "pass"
@@ -236,12 +236,6 @@
      "detail": "0 error(s) in 1 file(s)",
      "errors": 0,
      "name": "YAML_V8R",
-     "status": "pass"
-    },
-    {
-     "detail": "0 error(s) in 1 file(s)",
-     "errors": 0,
-     "name": "YAML_YAMLLINT",
      "status": "pass"
     }
    ],
@@ -277,23 +271,23 @@
      "command": "npm test -- --coverage",
      "counts": "14 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "14 passed, 0 failed, 0 skipped, 4s",
+     "detail": "14 passed, 0 failed, 0 skipped, 6s",
      "exit": 0,
      "failed": 0,
      "name": "node (api)",
      "passed": 14,
      "path": "api",
-     "seconds": 4,
+     "seconds": 6,
      "skipped": 0,
      "stack": "node",
      "status": "pass",
      "step": "test"
     },
     {
-     "command": "npm test -- --coverage",
+     "command": "npm test",
      "counts": "",
      "coverage": null,
-     "detail": "`npm test -- --coverage` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
+     "detail": "`npm test` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "react (web)",
@@ -325,7 +319,7 @@
    "status": "partial"
   }
  },
- "fingerprint": "34ca38a30b5530d8416b4ed1eeee67a45575120235442045c58ebeb1fe44fe6f",
+ "fingerprint": "d14cf7347462f9719b343f05b2f219a9e9778f337ad7c4df5a969406c38dc762",
  "head": "496593d1b6dee4441b19ff5d580c253e9d45d696",
  "lock": "2026-12-18T21:00:00+06:00 SeFatAhMed1848/acme-leave@",
  "recheck": "aidlc,architecture,docker,lint,quality,security,test",

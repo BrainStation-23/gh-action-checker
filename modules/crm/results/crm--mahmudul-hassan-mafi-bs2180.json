@@ -1,9 +1,9 @@
 {
- "asked": "0b392c96efb79fa48848ef69ce932477ba6fea98335fba18a95839acaeb8fa0a",
+ "asked": "01befd1e169db777a3fdfb3711d5d5e1b893524742b37f8fb8cea6866154b661",
  "checks": {
   "aidlc": {
    "commit": "67bf5ad",
-   "detail": "4/15 passed; aidlc-docs folder: no aidlc-docs/ for this project; aidlc-docs/ at the top of the repo is older than it; AI-DLC files: missing: aidlc-state.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; BMAD: no 'BMAD agent:' line in: docs/03-requirement-analysis.md, docs/01-brd.md, docs/02-prd.md, docs/04-srs.md; state file: aidlc-docs/aidlc-state.md is missing; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); diagrams: no diagram for: architecture, data-model (Mermaid block or image in the design documents); construction records: nothing under construction/ yet; audit log: no audit.md; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "detail": "4/15 passed; aidlc-docs folder: no aidlc-docs/ for this project; aidlc-docs/ at the top of the repo is older than it; AI-DLC files: missing: aidlc-state.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; BMAD: no 'BMAD agent:' line in: docs/03-requirement-analysis.md, docs/01-brd.md, docs/02-prd.md, docs/04-srs.md; state file: aidlc-docs/aidlc-state.md is missing; questions answered: no question file with [Answer]: tags; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); diagrams: no diagram for: architecture, data-model (Mermaid block or image in the design documents); construction records: nothing under construction/ yet; audit log: no audit.md; ignore files: no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
    "items": [
     {
      "detail": "no aidlc-docs/ for this project; aidlc-docs/ at the top of the repo is older than it",
@@ -26,7 +26,7 @@
      "status": "fail"
     },
     {
-     "detail": "docs/03-requirement-analysis.md",
+     "detail": "docs/03-requirement-analysis.md, docs/01-brd.md, docs/02-prd.md",
      "name": "requirements",
      "status": "pass"
     },
@@ -71,7 +71,7 @@
      "status": "pass"
     },
     {
-     "detail": ".gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills; no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
+     "detail": "no .dockerignore for api/Dockerfile; no .dockerignore for web/Dockerfile",
      "name": "ignore files",
      "status": "fail"
     },
@@ -98,7 +98,7 @@
      "status": "pass"
     },
     {
-     "detail": "found: logic, data; missing: entry points",
+     "detail": "found: entry points, logic, data",
      "name": "layers: node (api)",
      "status": "pass"
     },
@@ -108,7 +108,7 @@
      "status": "fail"
     },
     {
-     "detail": "3 service(s) up; answers on :3000/, :3001/",
+     "detail": "3 service(s) up; answers on :3001/, :3000/",
      "name": "runs: docker-compose.yml",
      "status": "pass"
     }
@@ -162,7 +162,7 @@
    "detail": "10/11 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (79)",
    "items": [
     {
-     "detail": "79 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "detail": "79 error(s) in 2 file(s); ❌ [ERROR] for workspace /tmp/lint",
      "errors": 79,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -174,19 +174,19 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 8 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 8 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 8 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -260,23 +260,23 @@
      "command": "npm test -- --coverage",
      "counts": "50 passed, 0 failed, 0 skipped",
      "coverage": 35.4,
-     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 15s",
+     "detail": "50 passed, 0 failed, 0 skipped, coverage 35.4%, 12s",
      "exit": 0,
      "failed": 0,
      "name": "node (api)",
      "passed": 50,
      "path": "api",
-     "seconds": 15,
+     "seconds": 12,
      "skipped": 0,
      "stack": "node",
      "status": "pass",
      "step": "test"
     },
     {
-     "command": "npm test -- --coverage",
+     "command": "npm test",
      "counts": "",
      "coverage": null,
-     "detail": "`npm test -- --coverage` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
+     "detail": "`npm test` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "react (web)",
@@ -292,13 +292,13 @@
      "command": "npx playwright test",
      "counts": "5 passed, 0 failed, 0 skipped",
      "coverage": null,
-     "detail": "5 passed, 0 failed, 0 skipped, 14s; with the project's .env and services",
+     "detail": "5 passed, 0 failed, 0 skipped, 13s; with the project's .env and services",
      "exit": 0,
      "failed": 0,
      "name": "playwright (e2e)",
      "passed": 5,
      "path": "e2e",
-     "seconds": 14,
+     "seconds": 13,
      "skipped": 0,
      "stack": "playwright",
      "status": "pass",
@@ -308,7 +308,7 @@
    "status": "partial"
   }
  },
- "fingerprint": "516d08b8e88dab3ba331b184104eedb55abda9674b3e62fe1985b2d94ca264db",
+ "fingerprint": "bf01ce473196ee8a8ecec3f50627faab10bc3f0d67443dd324eeae671e3e492d",
  "head": "67bf5ad39c0a2f8f052f0e9801a44a822b93042a",
  "lock": "2026-12-23T15:35:00+06:00 mafiulululu/acme-leave-management@feature/week-2-crm",
  "recheck": "quality",
