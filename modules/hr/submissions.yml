@@ -37,9 +37,11 @@ submissions:
     parts:
       - { path: src/api, stack: dotnet }
 
-  # - name: Md. Sazzad Hossain (BS0294)
-  #   project: project-3
-  #   track: code
+  - name: Md. Sazzad Hossain (BS0294)
+    repo: official-bs23/acme-fleet-hr-letters
+    project: project-3
+    track: code
+    stack: node
 
   - name: Fuad Hasan (BS0848)
     repo: fuadwasi/AcmeLogistics_FleetnHR
