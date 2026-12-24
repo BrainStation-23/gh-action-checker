@@ -118,9 +118,11 @@ submissions:
   #   track: code
   #   stack:
 
-  # - name: Md. Sazzad Hossain (BS0294)
-  #   repo:
-  #   ref:
-  #   project:
-  #   track: code
-  #   stack:
+  - name: Md. Sazzad Hossain (BS0294)
+    repo: official-bs23/acme-furniture-quotations
+    project: project-3
+    track: code
+    parts:
+      - { path: api, stack: node }
+      - { path: web, stack: react }
+      - { path: e2e, stack: playwright }
