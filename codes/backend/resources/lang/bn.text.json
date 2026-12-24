@@ -136,7 +136,7 @@
   "Build and test": "বানান ও টেস্ট করুন",
   "Every rule and edge case has a test": "প্রতিটি নিয়ম ও প্রান্তিক অবস্থার টেস্ট আছে",
   "Push": "পুশ",
-  "Public repo": "পাবলিক রিপো",
+  "Public repo, newest commit on main": "পাবলিক রিপো, সবচেয়ে নতুন কমিট main-এ",
   "Read the report": "রিপোর্ট পড়ুন",
   "Fix what it lists and push again": "যা লেখা আছে ঠিক করে আবার পুশ করুন",
   "Keep your repo public until the results are out.": "ফল প্রকাশ না হওয়া পর্যন্ত রিপো পাবলিক রাখুন।",

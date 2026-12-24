@@ -193,7 +193,7 @@ opening only.
 - npm audit, zizmor, actionlint and gitleaks found nothing. What semgrep marks was looked through and is meant to be so.
 - 400 blank lines in a commit message held the reader up for 13 seconds, and twice as many about 20 times longer. Files that list packages had a milder form of it. Twelve kinds of hostile repo are now read in under 2 seconds each, and eleven saved repos give the same answer as before.
 - Control characters no longer reach a line of the log. Files changed equally often keep their order after a restart.
-- Open: `scripts/serve.py`, the older local server, gives out a hidden file when the dot in its address is encoded. The mend makes every learner be checked again, so it waits for a yes.
+- `scripts/serve.py`, the older local server, gave out a hidden file when the dot in its address was encoded, and answered HEAD without its host check. Mended on 2026-12-24: it looks at the file it would open, and HEAD is guarded like GET. `tests/test_serve.py` asks for it.
 
 ## Two builds, the rules of Sonar, the app, checked 2026-12-24
 
@@ -237,11 +237,11 @@ opening only.
 - Every element of 32 pages, about 50,000 in each run, was recorded before and after the styles moved into classes: light English at 1440 px, dark Bangla at 375 px, both also while loading, and the drawn reports on paper. The comparison found that a printed report had lost its size of text, because page files cannot hold rules for the root of the page; the rules stand in `base.css` now. What is left are the steps of 5 degrees in the warm colours, the sign of a running check, which had lost its ring, and half pixels.
 - `en.json` and `bn.json` have the same keys in the same order. On the Bangla pages the texts without a Bangla letter were listed: a button without a name, four sentences of the checker, its 18 causes of a failure and one line of the question paper were missing. They are there now, and `tests/test_said.py` asks for the Bangla of every cause and of every sentence of the guide. Names of tools, rules of CodeQL, files, branches and commits stay as they are.
 - Every answer of the API was held against the type the pages read it as. That found a fault nobody had seen: "Who wrote it" in the code of a repo asked for a time under a name the server does not use, and the view broke. It is mended. 70 answers over the saved results were held against them as well: a part that is wrong and costs nothing came in a state the pages have no word for, and would have broken its card. The server names it "partial" now. `make types` holds 51 answers against their types from now on.
-- One text of `config/guide.yml`, the step "Push", is cut at its comma because it is not in quotes. It was left: a push to `config/` starts a run.
+- One text of `config/guide.yml`, the step "Push", was cut at its comma because it was not in quotes. It has them now, and its Bangla is whole.
+- RA-70 in a real run: the marks of all 13 repos came back as they had been worked out from the saved findings.
 
 ## Not checked
 
-- RA-70 in a real run: its share was only worked out from the saved findings and the file lists.
 - `DEPLOY.md` on a real server, with Caddy or nginx in front.
 - A real phone, the real Safari, a screen reader. WebKit without a graphics card draws the glass slowly.
 - A real Redis and a real syslog.

@@ -109,18 +109,32 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def do_GET(self) -> None:  # noqa: N802 (http.server's name)
+    def _hidden(self) -> bool:
+        """Whether the file that would be sent is, or lies in, a dot-file or dot-folder. It is asked of the path the
+        server itself opens, so no other way to write the address (%2eenv) gets past it."""
+        inside = os.path.relpath(self.translate_path(self.path), self.directory)
+        return inside != os.curdir and any(part.startswith(".") for part in Path(inside).parts)
+
+    def _refused(self) -> bool:
         if not self._loopback():
             self.send_error(HTTPStatus.FORBIDDEN)
+            return True
+        if self._hidden():
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return True
+        return False
+
+    def do_GET(self) -> None:  # noqa: N802 (http.server's name)
+        if self._refused():
             return
-        path = urlsplit(self.path).path
-        if path == "/api/sync":
+        if urlsplit(self.path).path == "/api/sync":
             self._json(HTTPStatus.OK, SYNC.state())
             return
-        if any(part.startswith(".") for part in path.split("/") if part):
-            self.send_error(HTTPStatus.NOT_FOUND)
-            return
         super().do_GET()
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        if not self._refused():
+            super().do_HEAD()
 
     def do_POST(self) -> None:  # noqa: N802
         if not self._loopback() or urlsplit(self.path).path != "/api/sync" or self.headers.get(HEADER) != "1":
