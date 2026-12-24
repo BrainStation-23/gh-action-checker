@@ -1,0 +1,115 @@
+# The stories of this module, for the question paper, the guide and problem-statements.md, which scripts/site_data.py
+# writes from this file. project: the key in module.yml, whose full brief, with its tables and endpoints, is
+# projects/<key>/brief.md. Every business and person is invented.
+stories:
+  - project: project-1
+    title: "Boipara Books"
+    who: "The shop owner, the manager, salespeople and store staff"
+    problem: "When a salesperson goes on leave nobody takes over their orders, and schools buy elsewhere."
+    story:
+      - "Boipara Books sells books, stationery and gifts in its shop and online. Its biggest orders come from schools that buy textbooks for a whole class each term. It has 2 sales staff, 3 cashiers and 2 store staff, and runs a stall at a two-week book fair every year. Today it keeps everything in notebooks and email."
+      - "In January a school asked for 300 class-six textbooks. Its salesperson went on leave for a week, nobody else knew, and the school bought elsewhere. At last year's book fair, schools left their details at the stall and nobody called them back."
+    task: "Build one system for Boipara Books that joins its customers (CRM) and its staff (HR), with an API, a database and screens for the owner, manager, salesperson and staff roles."
+    needs:
+      - text: "CRM: customers, with their type (school, shop, person) and their history of orders and contacts."
+      - text: "CRM: enquiries moving through stages: new, quotation, won, lost. A lost one has a reason."
+      - text: "CRM: an owner and a next follow-up date on each open enquiry. Follow-ups two working days late are listed for the manager."
+      - text: "CRM: a monthly report of won, open and lost enquiries per salesperson."
+      - text: "HR: employees, with their department, role and login. A salesperson can be marked as trained for school accounts."
+      - text: "HR: leave requests and approval, counted in working days against a yearly balance."
+      - text: "HR: check-in and check-out."
+      - text: "HR: a weekly roster of who works which day and shift, including the book fair stall. It refuses a person on approved leave and a person in two shifts at the same time."
+      - text: "Together: when a salesperson's leave is approved, their open orders move to a colleague who is checked in and has the fewest open orders. A school order moves only to a colleague trained for school accounts. The colleague gets an in-app notice and a follow-up for each order, due the next working day."
+        example: "The January story: the leave is approved, and the school's 300 books land with a trained colleague, who calls the school the next working day."
+      - text: "Together: an enquiry entered at the book fair stall goes to the person rostered at the stall at that moment."
+      - text: "Together: if nobody eligible is checked in, the orders wait without an owner and the shop owner gets an in-app notice. They move at the next check-in of an eligible colleague."
+      - text: "Together: if the leave is cancelled after the orders have moved, they stay with the colleague, and the history of who held each order is kept."
+    decide:
+      - text: "How many open orders one person may hold before the next one goes to the manager instead."
+    out: "Hiring, performance reviews, payroll, half-day leave, monthly hours reports, point of sale, stock, online shop and accounting."
+
+  - project: project-2
+    title: "Sutoli Tees"
+    who: "The shop owner, the sales manager, salespeople and print operators"
+    problem: "New leads go to salespeople who are not at work, and clients wait for days and order elsewhere."
+    story:
+      - "Sutoli Tees sells plain and printed T-shirts in its shop and online. Its biggest orders are from companies that want 100 to 500 tees in mixed sizes and colours. It has 5 sales staff (2 of them senior) and 6 print operators, who work two shifts: 10:00–16:00 and 16:00–22:00. Leads are shared in a group chat, attendance is a paper register, and targets are in a spreadsheet."
+      - "Last month a 300-piece lead went to a salesperson who was on leave. The client waited six days and ordered elsewhere."
+    task: "Build one system for Sutoli Tees that joins its leads (CRM) and its staff (HR), with an API, a database and screens for the owner, sales manager, salesperson and operator roles."
+    needs:
+      - text: "CRM: customers, with their history."
+      - text: "CRM: leads with the quantity, sizes, colours and deadline."
+      - text: "CRM: stages: new, contacted, quotation, won, lost. A lost one has a reason."
+      - text: "CRM: a report of won, open and lost leads per salesperson, with how fast each lead was first contacted."
+      - text: "HR: employees, with their role, seniority and login."
+      - text: "HR: leave requests and approval, counted in working days."
+      - text: "HR: check-in and check-out."
+      - text: "HR: the two shifts and a weekly roster of who works which day and shift. It refuses a person on approved leave and a person in two shifts at the same time."
+      - text: "Together: a new lead goes only to a salesperson who is rostered for the current shift, checked in and not on approved leave. A lead of 100 pieces or more goes only to a senior salesperson. Among those, the one with the fewest open leads gets it; on a tie, the one who has waited longest since their last lead. The salesperson gets an in-app notice."
+        example: "Last month's story: one senior salesperson is on leave, the other checks in, and the 300-piece lead goes to the one at work."
+      - text: "Together: if nobody eligible is checked in, the lead waits and the sales manager gets an in-app notice; it is given out at the next check-in. A salesperson who has checked out counts as away, even if their shift has not ended."
+      - text: "Together: a lead not moved to \"contacted\" within 2 working hours goes to the next eligible salesperson, and the manager is told."
+        example: "The clock counts shift hours on working days only: a lead that arrives at 21:30 on a Thursday is due at 11:30 on Sunday."
+      - text: "Together: each salesperson has a monthly target on their employee record, and sees their won revenue against it at any time."
+    decide:
+      - text: "Whether the target counts won leads or confirmed orders."
+    out: "Hiring, performance reviews, payroll, printing work, point of sale, stock, online shop, accounting and commissions."
+
+  - project: project-3
+    title: "Bokul Blooms"
+    who: "The shop owner, sales staff, florists and delivery riders"
+    problem: "The shop takes events without knowing who is free that day, so weddings are left short of staff."
+    story:
+      - "Bokul Blooms is a flower shop that earns most of its money decorating weddings and family events: holud nights, receptions, birthdays, aqiqahs and get-togethers. It has 6 florists, 3 sales staff and 4 delivery riders. Its busiest months are the wedding season, from November to February. Enquiries sit on staff phones, and overtime is counted in a notebook."
+      - "Last December the shop took two weddings on a day when two florists were on leave. A rider worked fourteen hours, and one stage was finished after the guests arrived."
+    task: "Build one system for Bokul Blooms that joins its events (CRM) and its staff (HR), with an API, a database and screens for the owner, sales, florist and rider roles."
+    needs:
+      - text: "CRM: customers, with their history of events."
+      - text: "CRM: enquiries moving through stages: new, site visit, quotation, won, lost. A lost one has a reason."
+      - text: "CRM: on each event, its date, its type (day or evening), and how many florists and riders it needs."
+      - text: "CRM: an owner and a next follow-up date on each open enquiry, and a list of upcoming events."
+      - text: "HR: employees, with their role (florist, rider, sales) and login."
+      - text: "HR: leave requests and approval, full day or half day."
+      - text: "HR: check-in and check-out, with overtime worked out from them and shown per person per month."
+      - text: "HR: a weekly roster of who works which day and shift. It refuses a person on approved leave and a person in two shifts at the same time."
+      - text: "Together: naming the people for each won event, from those rostered on its date. Nobody is named for two events on the same day."
+      - text: "Together: an event shows how many florists and riders are free on its date: those rostered that day, minus those on approved leave and those already named for another event that day. A person on half-day leave counts as free for an evening event only."
+      - text: "Together: an event cannot be marked as won when too few are free, unless the owner overrides it and writes a reason."
+        example: "Last December's story: a second wedding on a short day is stopped, and the owner sees why."
+      - text: "Together: if leave is approved for a day that already has a won event, and the event becomes short of staff, the event is marked \"at risk\" and the owner and its salesperson get an in-app notice. It is not cancelled."
+    decide:
+      - text: "How many hours past a shift count as overtime, and when the system warns."
+    out: "Hiring, performance reviews, payroll, point of sale, stock, online shop and accounting."
+
+# The same for every project of this module, on the question paper after the shared instructions.
+common:
+  - text: "A team of three or four people builds one project and hands in one repo."
+  - text: "All three projects ask for 12 requirements: 4 for CRM, 4 for HR and 4 that join them."
+  - text: "Nothing exists yet: build the whole system from scratch. The tables and endpoints in each brief are a starting point; change them if your design needs to, and say why in the SRS."
+  - text: "Write at least 8 stories, each with a Given / When / Then criterion, and trace every business need: need, feature, requirement, story, acceptance criterion, test."
+  - text: "Add a request-flow sequence diagram for the project's key rule, from the user's click to the database and the notification."
+    example: "A Mermaid sequenceDiagram: browser, API, service, database, notification."
+  - text: "The app must start with docker compose up: the back end, the front end, the database and any worker."
+  - text: "Serve the API docs from the running app, and commit a Postman collection with one environment file each for local, staging and production, with no real secret in them."
+    example: "docs/api/postman/collection.json and docs/api/postman/local.postman_environment.json."
+  - text: "Count working days only: Friday and Saturday are the weekend. Judge dates and deadlines in Dhaka time (UTC+6)."
+  - text: "Each user sees only their own records, and a manager only their team's. Anyone else's answer 404."
+  - text: "Only approved leave counts. Leave that is pending, refused or cancelled never makes a person absent."
+  - text: "Every open lead or order has one owner and a next follow-up date. A lost one has a reason."
+  - text: "Names, letters and searches work in Bangla as well as English. Money is in taka (BDT) and shown with its sign."
+  - text: "Write the QA files in aidlc-docs/construction/qa/ (test-plan.md, the test cases, the bugs, qa-signoff.md and uat.md) and the plan in aidlc-docs/operations/deployment-plan.md."
+  - text: "Put the slides in presentation/ as a PDF. Each team has 45 minutes: 23 to present with a live demo, 20 for questions and 2 for handover, and every member presents."
+  - text: "The trainers mark the presentation out of 100, apart from the checker's marks: requirement analysis 70, application demo 10, architecture 8, AI-DLC and BMAD 6, deployment 6."
+
+# Words this module uses, added after the shared ones in config/guide.yml.
+words:
+  - term: Lead
+    means: "A customer who has asked about buying something."
+  - term: Follow-up
+    means: "A planned call to a customer, with a date."
+  - term: Quotation
+    means: "A price offer sent to a customer."
+  - term: Roster
+    means: "The weekly plan of who works which day and shift."
+  - term: Check-in
+    means: "The moment a person records that they are at work. Check-out records that they have left."

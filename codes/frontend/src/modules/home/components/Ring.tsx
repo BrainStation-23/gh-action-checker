@@ -1,11 +1,12 @@
 // The orb's ring of light: the voice-ring package, a canvas in a chunk of its own. Green once a check went well, red once it failed,
-// blue and at work while one goes on; it bends toward a pointer that comes near. Asked for stillness, it holds one frame.
-import { useSyncExternalStore } from 'react'
+// blue and at work while one goes on; it bends toward a pointer that comes near. Left alone, or asked for stillness, it holds one frame.
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { VoiceRing, type VoiceOrbEmotion, type VoiceOrbState } from 'voice-ring'
 import type { Run } from '@/lib/dto'
 
 const WIDE = 96
 const PHONE = 80
+const REST_MS = 8000
 const FEELS: Readonly<Record<Run['result'], VoiceOrbEmotion | null>> = {
   running: 'calm',
   passed: 'positive',
@@ -37,10 +38,24 @@ function doing(look: Run['result'] | null, pointed: boolean): VoiceOrbState {
   return pointed ? 'idle' : 'listening'
 }
 
+function useRest(awake: boolean): boolean {
+  const [rests, setRests] = useState(false)
+  useEffect(() => {
+    if (awake) return
+    const timer = window.setTimeout(setRests, REST_MS, true)
+    return () => {
+      window.clearTimeout(timer)
+      setRests(false)
+    }
+  }, [awake])
+  return rests
+}
+
 export default function Ring({ look, pointed }: { look: Run['result'] | null; pointed: boolean }) {
   const dark = useSyncExternalStore(watchTheme, isDark)
   const phone = useMedia('(max-width: 760px)')
   const still = useMedia('(prefers-reduced-motion: reduce)')
+  const rests = useRest(pointed || look === 'running')
   return (
     <VoiceRing
       aria-hidden
@@ -54,7 +69,7 @@ export default function Ring({ look, pointed }: { look: Run['result'] | null; po
       calm={0.32}
       idle={0.14}
       hoverBend={0.8}
-      paused={still}
+      paused={still || rests}
     />
   )
 }

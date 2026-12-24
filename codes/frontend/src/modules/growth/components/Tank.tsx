@@ -46,7 +46,6 @@ function useBox(): [(node: HTMLElement | null) => (() => void) | undefined, Size
 }
 
 let measure: CanvasRenderingContext2D | null | undefined
-/** How wide a word is on a sign. */
 function wideOf(word: string): number {
   measure ??= document.createElement('canvas').getContext('2d')
   if (!measure) return word.length * 8

@@ -5,7 +5,7 @@ import { Missing } from '@/app/routes'
 import { askDoc } from '@/lib/api'
 import { linkTo } from '@/lib/host'
 import { Markdown, pathFrom } from '@/lib/markdown'
-import { Link, useRoute } from '@/lib/router'
+import { anchor, Link, useRoute } from '@/lib/router'
 import { titleOf } from '@/lib/title'
 import { useWords } from '@/lib/words'
 import { Icon } from '@/components/ui/icon'
@@ -71,7 +71,7 @@ export default function Read({ id: name = '' }: { id?: string }) {
   /* before the first picture, so the list never pushes the text down */
   useLayoutEffect(() => {
     setHeads([...(article.current?.querySelectorAll('h2') ?? [])].map(head => ({ id: head.id, text: head.textContent })))
-    if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView()
+    if (location.hash) document.getElementById(anchor())?.scrollIntoView()
   }, [doc])
   const body = useMemo(
     () =>

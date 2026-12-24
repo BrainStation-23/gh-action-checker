@@ -73,7 +73,6 @@ export function runningTotal(repos: readonly RepoActivity[], metric: Metric): { 
   })
 }
 
-/** Changed lines by kind of commit and kind of file, added up over the repos. */
 export function movesOf(repos: readonly RepoActivity[]): Move<CommitKind, FileKind>[] {
   return repos.flatMap(repo => repo.moves.map(([from, to, amount]) => ({ from, to, amount })))
 }

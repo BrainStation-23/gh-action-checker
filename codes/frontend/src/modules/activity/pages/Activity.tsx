@@ -21,7 +21,7 @@ import { ask, useMaybe } from '@/lib/api'
 import type { Module } from '@/lib/dto'
 import { useTitle } from '@/lib/dom'
 import { useModule } from '@/lib/module'
-import { go, useRoute, withQuery } from '@/lib/router'
+import { go, queryNow, useRoute, withQuery } from '@/lib/router'
 import { withBuilt } from '@/lib/tech'
 import { ANY_WORK, askedOf, isAsked, KINDS } from '@/lib/uses'
 import { useWords } from '@/lib/words'
@@ -29,6 +29,7 @@ import { Papers, Talk } from '@/modules/activity/components/AiLog'
 import { AiDials } from '@/modules/activity/components/AiDials'
 import { AiMatrix } from '@/modules/activity/components/AiMatrix'
 import { AiTable } from '@/modules/activity/components/AiTable'
+import { Teams } from '@/modules/activity/components/Contributors'
 import { HostNews } from '@/modules/activity/components/HostNews'
 import { Clock, Comb, DayKinds, Growth, Habits, Moves, Sizes } from '@/modules/activity/components/Graphs'
 import { CommitKinds, Hours, Languages, Lines, useBucketText } from '@/modules/activity/components/Panels'
@@ -181,7 +182,7 @@ function Counted() {
       </main>
     )
   const set = (changes: Record<string, string | null>) => {
-    go(withQuery('/activity', query, changes), { replace: true, keepScroll: true })
+    go(withQuery('/activity', queryNow(), changes), { replace: true, keepScroll: true })
   }
   const repos = rows.map(row => row.repo)
   const isFirst = activity !== null && !all.length && module.learners.some(learner => isWaiting(activity.learners[learner.id]))
@@ -234,6 +235,7 @@ function Counted() {
             <Hours repos={repos} />
             <Clock repos={repos} />
             <PartName part="work" />
+            <Teams rows={rows} />
             <Comb rows={rows} />
             <DayKinds repos={repos} />
             <CommitKinds repos={repos} />

@@ -47,7 +47,6 @@ const [TO_COME, LATE] = [0.3, 0.5]
 const SETTLE = 10
 const MOST_PUSH = 14
 
-/** How many columns the water of this width has. */
 export const columnsOf = (width: number) => makeWater(Math.max(1, width), 1, 0).rise.length
 
 function paintsOf(canvas: HTMLCanvasElement): Paints {

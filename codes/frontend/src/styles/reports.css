@@ -3,10 +3,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 20px;
-}
-.reports .page-head {
-  margin-bottom: 0;
+  gap: var(--between);
 }
 .menu-box.bundle-box {
   width: 460px;
@@ -87,7 +84,7 @@
 .asked {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--between);
 }
 
 .glance {

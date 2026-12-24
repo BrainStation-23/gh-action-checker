@@ -273,6 +273,10 @@ class ActivitySource(RepoReport, Protocol):
         """Every commit that is not a merge, by learner, the newest first."""
         ...
 
+    def listed(self, report: Json) -> Json:
+        """The report as the pages about everyone need it, without what only one repo's page shows."""
+        ...
+
     def uses(self) -> Json:
         """The technologies, tools, models and languages of each learner's repo."""
         ...

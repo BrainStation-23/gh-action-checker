@@ -43,15 +43,26 @@ export function calloutOf(mark: HTMLElement): Callout | null {
 }
 
 const DEPTH = 3
+const INSIDE = 12
 const isCut = (node: HTMLElement) => node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 4
-/** The text under the pointer when its end is hidden: the callout then says the whole of it. */
+function hidesEnd(node: Element): node is HTMLElement {
+  if (!(node instanceof HTMLElement) || !node.textContent.trim() || !isCut(node)) return false
+  const style = getComputedStyle(node)
+  return style.overflow !== 'visible' && (style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none')
+}
+/** The text under the pointer, or in the control that has the focus, when its end is hidden. */
 export function cutText(from: Element): HTMLElement | null {
   let node: Element | null = from
-  for (let depth = 0; node && depth < DEPTH; depth++, node = node.parentElement) {
-    if (!(node instanceof HTMLElement) || !node.textContent.trim()) continue
-    const style = getComputedStyle(node)
-    const clips = style.textOverflow === 'ellipsis' || style.webkitLineClamp !== 'none'
-    if (clips && style.overflow !== 'visible' && isCut(node)) return node
-  }
-  return null
+  for (let depth = 0; node && depth < DEPTH; depth++, node = node.parentElement) if (hidesEnd(node)) return node
+  return from.matches('a, button') ? ([...from.querySelectorAll('*')].slice(0, INSIDE).find(hidesEnd) ?? null) : null
+}
+
+const plain = (text: string) => text.replace(/\s+/g, ' ').trim()
+/** A mark's card, with the whole of a text whose end is hidden when the card does not say it yet. */
+export function withWhole(card: Callout | null, cut: HTMLElement | null): Callout | null {
+  if (!cut) return card
+  const whole = plain(cut.textContent)
+  if (!card) return { title: whole }
+  if (plain(JSON.stringify(card)).includes(plain(JSON.stringify(whole).slice(1, -1)))) return card
+  return { ...card, title: whole, note: [card.title, card.note].filter(Boolean).join('\n\n') }
 }

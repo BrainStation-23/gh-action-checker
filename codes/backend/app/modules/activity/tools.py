@@ -86,6 +86,10 @@ class ToolRules:
     def words(self) -> list[str]:
         return [tool.word for tool in self.tools if tool.named]
 
+    def signs(self, name: str) -> bool:
+        """Whether a name in a commit's last lines is one of the tools."""
+        return any(tool.signed and tool.signed.search(name) for tool in self.tools)
+
     def catalogue(self) -> list[Json]:
         return [{"key": tool.key, "name": tool.name, "icon": tool.icon, "kind": tool.kind.value} for tool in self.tools]
 

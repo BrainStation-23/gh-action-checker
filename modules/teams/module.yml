@@ -1,0 +1,29 @@
+# One module = one week's (or one block's) work. Here a team of three or four people hands in one repo, so each row of
+# submissions.yml is a team. The marks here come from the repo alone; the demo is marked by the trainers.
+title: "HR and CRM team projects"
+week: "Week 3"
+# Active modules run on the schedule; any module can still be run by hand.
+active: true
+# Lock (optional): commits after this day never count or change a result. One learner's own date: the same line in submissions.yml.
+# lock: 2026-12-22
+
+# The three projects, one for each team: key → title.
+# Briefs live in projects/<key>/brief.md.
+projects:
+  project-1: { title: "Boipara Books" }
+  project-2: { title: "Sutoli Tees" }
+  project-3: { title: "Bokul Blooms" }
+
+# Scoring for this module only (optional): same shape as config/scoring.yml; categories and items merge by key.
+# scoring:
+#   items:
+#     - { key: docker, category: should, marks: 10 }
+
+# Rules for this module only (names from config/settings.conf), e.g. the deadline.
+env:
+  # Set before the session, e.g. 2026-12-20T17:00:00+06:00: the last commit before it is checked.
+  SUBMISSION_DEADLINE: ""
+  # What the teams' paper asks for: at least 8 stories, and a start with `docker compose up`.
+  AIDLC_MIN_STORIES: "8"
+  MIN_COVERAGE: "0"
+  DOCKER_REQUIRED: "true"

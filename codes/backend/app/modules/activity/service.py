@@ -24,6 +24,8 @@ from app.support.rounds import Rounds
 log = Journal("activity")
 HELD: Final = frozenset({"written_commits", "tech", "growth", "grown"})
 """Kept for other answers, left out of the activity page's own."""
+LISTED_COMMITS, LEAST_COMMITS = 3000, 10
+"""The newest commits all repos share in the answer for the pages about everyone, and how many each has at least."""
 PICTURES: Final = {
     ".png": "image/png",
     ".jpg": "image/jpeg",
@@ -44,6 +46,22 @@ def _uses(found: Json, kinds: dict[str, str]) -> dict[str, list[str]]:
         UseKind.METHOD: [key for key in tools if kinds[key] == ToolKind.METHOD],
         UseKind.MODEL: list(dict.fromkeys(one["model"] for one in found.get("models", []) if one["source"] != ModelSource.MENTION)),
         UseKind.LANGUAGE: [one["name"] for one in found.get("languages", []) if one["code"]],
+    }
+
+
+def _shown(found: Json) -> Json:
+    return {key: value for key, value in found.items() if key not in HELD}
+
+
+def _listed(found: Json, commits: int) -> Json:
+    if "claims" not in found:
+        return found
+    return {
+        **found,
+        "latest": found["latest"][:commits],
+        "touched": [],
+        "ways": [{**way, "samples": []} for way in found["ways"]],
+        "claims": {**found["claims"], "list": []},
     }
 
 
@@ -120,8 +138,14 @@ class Activity:
         return {
             **self._about(),
             "minutes": self._settings.activity_minutes if self._settings.auto_sync else 0,
-            "learners": {learner: {key: value for key, value in one.items() if key not in HELD} for learner, one in found.items()},
+            "learners": {learner: _shown(one) for learner, one in found.items()},
         }
+
+    def listed(self, report: Json) -> Json:
+        """The report for the pages about everyone: what only a repo's own page shows stays out, so many repos are still a small answer."""
+        learners = report["learners"]
+        commits = max(LEAST_COMMITS, LISTED_COMMITS // max(1, len(learners)))
+        return {**report, "learners": {learner: _listed(one, commits) for learner, one in learners.items()}}
 
     def commits(self) -> dict[str, list[Json]]:
         with self._lock:
@@ -170,7 +194,10 @@ class Activity:
         return found
 
     def _work(self, learner: str, copy: GitCopy, asked: Asking) -> Json:
-        """One branch counted the way the repo is: up to the lock date, and without the modules before this one."""
+        """One branch counted the way the repo is: up to the lock date, and without the modules before this one. Without a name, the repo itself."""
+        if not asked.ref:
+            with self._lock:
+                return _shown(self._found.get(learner, {"state": RepoState.WAITING.value}))
         ref = next(ref for ref in self._repos if ref.learner == learner)
         if self._reader is None:
             raise NoAnswer("the rules are broken")
@@ -179,8 +206,7 @@ class Activity:
         copy.share = ref.share
         tip = copy.narrow(asked.ref)
         found = self._reader.count(copy, ref.commit if asked.ref == ref.share.branch else tip, ref.until)
-        kept = {key: value for key, value in found.items() if key not in HELD}
-        return {"state": RepoState.READY.value, "folder": copy.share.folder, **kept}
+        return {"state": RepoState.READY.value, "folder": copy.share.folder, **_shown(found)}
 
     def picture(self, learner: str, asked: Asking) -> File | None:
         media = PICTURES.get(PurePosixPath(asked.path).suffix.lower())

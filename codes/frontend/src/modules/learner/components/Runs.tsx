@@ -10,7 +10,7 @@ import { Refusal } from '@/components/ui/refusal'
 import { Rolling } from '@/components/ui/rolling'
 import { useMaybe } from '@/lib/api'
 import { linkTo } from '@/lib/host'
-import { go, useRoute, withQuery } from '@/lib/router'
+import { go, queryNow, withQuery } from '@/lib/router'
 import { useNewestRuns } from '@/lib/runs'
 import { useWords } from '@/lib/words'
 import type { TabProps } from '@/modules/learner/components/kit'
@@ -25,7 +25,6 @@ import { ANY_RUN, isOf, isWanted, wantedOf } from '@/modules/runs/lib/list'
 const OWN_FILTERS = ['workflow', 'event'] as const
 
 function List({ learner, param, href }: TabProps) {
-  const { query } = useRoute()
   const { translate, lang, span, site } = useWords()
   const live = useNewestRuns(learner.id)
   const { data } = live
@@ -68,7 +67,7 @@ function List({ learner, param, href }: TabProps) {
   const list = items.filter(item => isWanted(item, wanted))
   const rows = list.filter(item => isOf(item, wanted.result))
   const set = (changes: Record<string, string | null>) => {
-    go(withQuery(`/learner/${learner.id}`, query, changes), { replace: true, keepScroll: true, glide: true })
+    go(withQuery(`/learner/${learner.id}`, queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }
   return (
     <section className="panel">

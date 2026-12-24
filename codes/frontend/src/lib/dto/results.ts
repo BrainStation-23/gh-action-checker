@@ -31,7 +31,6 @@ export interface Part {
   step?: string
   seconds?: number | null
   command?: string
-  /** what a code scanner found, rule by rule */
   rules?: FoundRule[]
 }
 export interface Check {

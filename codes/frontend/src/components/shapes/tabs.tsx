@@ -26,7 +26,6 @@ const PanelShape = ({ title, note, height, wide = false }: { title: Size; note: 
   </section>
 )
 const factsOf = (count: number) => Array.from({ length: count }, (_, index) => [uneven(index, 7, 13), uneven(index, 14, 24)] as const)
-/** The numbers and graphs of the activity. */
 const GraphsShape = ({ facts, first, pair }: { facts: number; first: number; pair: number }) => (
   <div className="activity">
     <Facts facts={factsOf(facts)} />

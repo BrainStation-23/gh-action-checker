@@ -6,7 +6,7 @@
 .paper-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 20px;
+  gap: var(--between);
   align-items: start;
 }
 .maker {
@@ -220,7 +220,7 @@ ol.lines {
 @media (max-width: 900px) {
   .paper-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: var(--between);
   }
   .maker {
     position: relative;

@@ -146,7 +146,6 @@ export function useMaybe<Name extends keyof Answers>(name: Name, lang: Lang): An
   if (!found) spared.set(asked, safe)
   return use(safe)
 }
-/** The API's own list of its addresses. */
 export const askApi = (lang: Lang): Promise<ApiList> => keep(`/api/endpoints?lang=${lang}`)
 /** A document, or null when there is none by that name; with no name, the README. */
 export function askDoc(key: string, lang: Lang): Promise<Doc | null> {
@@ -160,9 +159,9 @@ export const askGrown = (learner: string, branch = ''): Promise<Grown | null> =>
     return grown ?? (branch ? askGrown(learner) : null)
   })
 
-/** One branch of a repo counted by itself, as the whole repo is. Null when there is no such branch. */
+/** One branch of a repo counted by itself; without a name, the whole repo with all its details. Null when there is no such branch. */
 export const askWork = (learner: string, branch: string): Promise<RepoAnswers['work'] | null> =>
-  keepRecent<RepoAnswers['work'] | null>(`/api/repos/${encodeURIComponent(learner)}/work?ref=${encodeURIComponent(branch)}`, url =>
+  keepRecent<RepoAnswers['work'] | null>(`/api/repos/${encodeURIComponent(learner)}/work${branch && `?ref=${encodeURIComponent(branch)}`}`, url =>
     read<RepoAnswers['work']>(url).catch(absent),
   )
 

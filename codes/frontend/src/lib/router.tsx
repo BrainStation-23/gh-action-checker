@@ -135,12 +135,23 @@ export function arrive(): void {
   unfold()
 }
 
+/** Part of an address as it reads. One that was cut or typed wrong stays as it is, so its page still opens. */
+function readable(part: string): string {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}
+/** The part of the page the address names. */
+export const anchor = (): string => readable(location.hash.slice(1))
+
 const ROW_HEIGHT = 90
 const GLOW_MS = 1600
 
 /** To the part of the page the address names, or to its start. One row among many lights up for a moment. */
 function toAnchor(): void {
-  const part = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+  const part = document.getElementById(anchor())
   if (!part) {
     window.scrollTo(0, 0)
     return
@@ -154,7 +165,7 @@ function toAnchor(): void {
 /* Links made for the old static pages: learner.html#id=…, read.html?doc=…, index.html#module/learner. */
 function fromOldAddress(): string | null {
   const page = /\/(index|learner|guide|paper|how-it-works|read)\.html$/.exec(location.pathname)?.[1]
-  const hash = decodeURIComponent(location.hash.slice(1))
+  const hash = anchor()
   if (page === 'learner') {
     const found = new URLSearchParams(hash)
     const id = found.get('id') ?? ''
@@ -183,7 +194,7 @@ function read(): Route {
   const now = location.pathname + location.search
   if (now !== current) {
     current = now
-    route = { path: decodeURIComponent(location.pathname), query: new URLSearchParams(location.search) }
+    route = { path: readable(location.pathname), query: new URLSearchParams(location.search) }
   }
   return route
 }
@@ -217,6 +228,9 @@ export function go(href: string, { replace = false, keepScroll = false, glide = 
   tell(glide)
   if (samePage && location.hash) requestAnimationFrame(toAnchor)
 }
+
+/** The query as asked for last. A change starts from it and not from what is drawn, so a quick second one keeps the first. */
+export const queryNow = () => new URLSearchParams(location.search)
 
 /** `base` with these query values set; an empty value takes the name away. */
 export function withQuery(base: string, query: URLSearchParams, changes: Record<string, string | null | undefined>): string {

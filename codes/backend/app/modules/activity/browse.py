@@ -45,7 +45,7 @@ def _sha(copy: GitCopy, ref: str) -> str:
 
 
 def _path(path: str) -> str:
-    if len(path) > 500 or "\0" in path or path.startswith(("/", "-")):
+    if len(path) > 500 or "\0" in path or path.startswith(("/", "-")) or ".." in path.split("/"):
         raise BadQuestion("path")
     return path
 
@@ -96,7 +96,7 @@ def tree(copy: GitCopy, asked: Asking) -> Json:
 def latest(copy: GitCopy, asked: Asking) -> Json:
     """The commit that last changed each entry of a folder; an entry untouched for MOST_STEPS commits is left out."""
     sha, folder = _sha(copy, asked.ref), _path(asked.path).rstrip("/")
-    where = ("--", folder) if folder else ()
+    where = ("--", f":(literal){folder}") if folder else ()
     found = copy.run("log", f"--max-count={MOST_STEPS}", "--no-renames", "--name-only", f"--format={CHANGED}", sha, *where)
     start = len(folder) + 1 if folder else 0
     entries: dict[str, Json] = {}
@@ -128,7 +128,7 @@ def picture(copy: GitCopy, asked: Asking) -> bytes:
 
 
 def commits(copy: GitCopy, asked: Asking) -> Json:
-    where = ("--follow", "--", _path(asked.path)) if asked.path else ()
+    where = ("--follow", "--", f":(literal){_path(asked.path)}") if asked.path else ()
     skip = (asked.page - 1) * asked.per
     found = copy.run("log", f"--format={COMMIT}", f"--max-count={asked.per}", f"--skip={skip}", _sha(copy, asked.ref), *where)
     return {"commits": [_commit(cells) for cells in _records(found, 5)]}

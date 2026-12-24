@@ -72,8 +72,8 @@
       scale: 1;
     }
   }
-  /* the lines of a page's or a card's own icon are drawn again */
-  :is(.nav a, .tabbar a, .fact, .panel > header, .dock-parts button):hover .i:not([data-i^='tool-']) {
+  /* the lines of a card's own icon are drawn again */
+  :is(.fact, .panel > header):hover .i:not([data-i^='tool-']) {
     stroke-dasharray: 70;
     animation: trace 720ms var(--ease);
   }

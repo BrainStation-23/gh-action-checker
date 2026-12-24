@@ -61,7 +61,6 @@ export const Bars = ({ count, height }: { count: number; height: number }) => (
 
 export const Lines = ({ sizes }: { sizes: readonly Size[] }) => sizes.map((size, index) => <Say key={index} as="p" size={size} />)
 
-/** A sign and its name. */
 export const Named = ({ size, sign = 'i' }: { size: Size; sign?: string }) => (
   <>
     <Bone className={sign} />

@@ -1,4 +1,4 @@
-// @ts-nocheck: Liquid Glass UI 3.4 by Bilal Abdullah Gürşen, MIT (LICENSE beside this file); github.com/bilalgursen/liquid-glass, unchanged but for this line, [data-glass-option], for links, and --glass-surface, for a bar whose colour is on a layer of its own.
+// @ts-nocheck: Liquid Glass UI 3.4 by Bilal Abdullah Gürşen, MIT (LICENSE beside this file); github.com/bilalgursen/liquid-glass, unchanged but for this line, [data-glass-option], for links, --glass-surface, for a bar whose colour is on a layer of its own, --glass-icon, the colour of a chosen icon, LINES and pictureOf, for icons that are only linked to and are ready before the lens passes, and `tail`, by which a lens stretches as it goes.
 'use client'
 
 // GlassLens — the sliding glass lens of a segmented control / tab bar. Bring your own
@@ -35,7 +35,7 @@ import { useEffect, useRef } from 'react'
 
 import { drawAround } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
-import { SPRINGS, clamp, getGlassEngine, lerp, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
+import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80
@@ -43,6 +43,9 @@ const OPTICS = (OPTION_UNITS * 1.35) / 120
 /** The lens swells while it travels: width +12 %, height +35 %. */
 const TRAVEL_W = 0.12
 const TRAVEL_H = 0.35
+/** How much longer a lens gets as it goes, of its size, and how much of its height it gives for that. */
+const STRETCH = 1.1
+const THIN = 0.16
 /** A press on another option is held this long (ms) before glass appears under it; a quicker click sends the lens travelling. */
 const HOLD = 100
 /** The click that chooses comes right after the press is let go: this long (ms) without one, and the glass that appeared goes out. */
@@ -57,7 +60,34 @@ function cornerOf(el: Element, w: number, h: number) {
   return v.endsWith('%') ? (Math.min(w, h) * parseFloat(v)) / 100 : parseFloat(v) || 0
 }
 
+/** Where the lines of an icon come from that is only linked to (`<use>`): a picture cannot follow that link. */
+export const LINES: { of: ((el: SVGSVGElement) => Element | null) | null } = { of: null }
+
 const svgCache = new WeakMap<Element, Map<string, HTMLImageElement>>()
+
+function pictureOf(el: SVGSVGElement, color: string, w: number, h: number, redraw: () => void) {
+  let byColor = svgCache.get(el)
+  if (!byColor) svgCache.set(el, (byColor = new Map()))
+  let img = byColor.get(color)
+  if (!img) {
+    const clone = el.cloneNode(true) as SVGSVGElement
+    clone.removeAttribute('class')
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    clone.setAttribute('width', String(w))
+    clone.setAttribute('height', String(h))
+    clone.style.color = color
+    const drawn = LINES.of?.(el)
+    if (drawn) {
+      clone.setAttribute('viewBox', drawn.getAttribute('viewBox') ?? '0 0 24 24')
+      clone.replaceChildren(...Array.from(drawn.childNodes, node => node.cloneNode(true)))
+    }
+    img = new Image()
+    img.onload = redraw
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
+    byColor.set(color, img)
+  }
+  return img
+}
 
 function drawSvg(
   ctx: CanvasRenderingContext2D,
@@ -69,21 +99,7 @@ function drawSvg(
   h: number,
   redraw: () => void,
 ) {
-  let byColor = svgCache.get(el)
-  if (!byColor) svgCache.set(el, (byColor = new Map()))
-  let img = byColor.get(color)
-  if (!img) {
-    const clone = el.cloneNode(true) as SVGSVGElement
-    clone.removeAttribute('class')
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    clone.setAttribute('width', String(w))
-    clone.setAttribute('height', String(h))
-    clone.style.color = color
-    img = new Image()
-    img.onload = redraw
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
-    byColor.set(color, img)
-  }
+  const img = pictureOf(el, color, w, h, redraw)
   if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h)
 }
 
@@ -98,6 +114,7 @@ function paintOptions(
   front: CanvasRenderingContext2D,
   root: HTMLElement,
   selectedColor: string,
+  selectedIcon: string,
   through: (own: string) => string,
   redraw: () => void,
 ) {
@@ -117,8 +134,8 @@ function paintOptions(
     const y = r.top - o.top
     if (el instanceof SVGSVGElement) {
       if (r.width < 1 || r.height < 1) return
-      drawSvg(back, el, through(st.color), x, y, r.width, r.height, redraw)
-      drawSvg(front, el, selectedColor, x, y, r.width, r.height, redraw)
+      drawSvg(back, el, selectedIcon, x, y, r.width, r.height, redraw)
+      drawSvg(front, el, selectedIcon, x, y, r.width, r.height, redraw)
       return
     }
     if (st.display !== 'contents' && r.width > 1 && r.height > 1) {
@@ -217,6 +234,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     let color: Rgb = [0, 0, 0]
     let surface: Rgb = [1, 1, 1]
     let selectedColor = 'white'
+    let selectedIcon = ''
     /** The track the options sit on, as the clear lens shows it. */
     let track: Rgb = [1, 1, 1]
     const luminance = (c: readonly number[]) => {
@@ -239,6 +257,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     const mh: Spring = { x: 0, v: 0 }
     /** Corner radius (px) of a rounded-rectangle lens; it travels with the size. */
     const mr: Spring = { x: 0, v: 0 }
+    /** Where the end of the lens that comes after is: the lens reaches from it to `mx` (`my` in a column), as a drop does that is drawn along. */
+    const tail: Spring = { x: 0, v: 0 }
     const press: Spring = { x: 0, v: 0 }
     /** The size of glass that appears apart from the selection: it grows out of the press, 0 to 1. */
     const bud: Spring = { x: 1, v: 0 }
@@ -248,7 +268,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       mw.x = b.w
       mh.x = b.h
       mr.x = b.r ?? Math.min(b.w, b.h) / 2
-      mx.v = my.v = mw.v = mh.v = mr.v = 0
+      tail.x = vertical ? b.y : b.x
+      mx.v = my.v = mw.v = mh.v = mr.v = tail.v = 0
     }
     const options = () =>
       [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"], [data-glass-option]')].map(el => {
@@ -326,8 +347,10 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       ctx,
       dirty: false,
       visible: false,
-      step: (dt, still) => {
+      step: (passed, still) => {
         if (!active || !target) return false
+        // After a late frame the lens goes on from where it was seen, and does not make up for it in one leap.
+        const dt = Math.min(passed, 1 / 45)
         if (still) {
           stop()
           return false
@@ -346,9 +369,11 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         const b = stepSpring(my, goal.y, spring, dt)
         const c = stepSpring(mw, goal.w, spring, dt)
         const d = stepSpring(mh, goal.h, spring, dt)
+        const t = stepSpring(tail, vertical ? goal.y : goal.x, dragging ? SPRINGS.dragTail : SPRINGS.tail, dt)
         const f = goal.r !== null && stepSpring(mr, goal.r, spring, dt)
-        // The lens stays clear until it is within 6 % of an option's size along its axis from its target.
-        const traveling = !dragging && Math.hypot(mx.x - goal.x, my.x - goal.y) > (vertical ? target.h : target.w) * 0.06
+        // The lens stays clear until both its ends are within 8 % of an option's size along its axis from its target.
+        const left = Math.max(Math.hypot(mx.x - goal.x, my.x - goal.y), Math.abs(tail.x - (vertical ? goal.y : goal.x)))
+        const traveling = !dragging && left > (vertical ? target.h : target.w) * 0.08
         // A lens that arrives by itself is lit softly as it lands (the engine's rule, above GLOW).
         if (wasTraveling && !traveling && !pressed && !apart && !leaving) engine.light(view, { brief: true })
         wasTraveling = traveling
@@ -356,13 +381,13 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         const open = pressed || traveling || apart
         if (!open || leaving) delete root.dataset.glassTraveling
         else if ('glassMoving' in root.dataset) root.dataset.glassTraveling = ''
-        const e = stepSpring(press, open ? 1 : 0, SPRINGS.press, dt)
+        const e = stepSpring(press, open ? 1 : 0, open ? SPRINGS.press : SPRINGS.land, dt)
         const g = stepSpring(bud, leaving ? 0 : 1, SPRINGS.press, dt)
         if (leaving && bud.x < 0.02) {
           stop()
           return false
         }
-        const moving = a || b || c || d || e || f || g
+        const moving = a || b || c || d || e || f || g || t
         // The lens has landed, and stays for as long as its light does: handed back to the flat
         // highlight sooner, the rest of the light would go out in one frame.
         if (!moving && !pressed && !apart && !engine.lit(view)) stop()
@@ -376,7 +401,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         if (s < 0.02) return null
         const p = clamp(press.x, -0.12, 1.15)
         const pc = clamp(press.x)
-        const frost = 1 - pc
+        // It is clear before it bends what is under it and flat before it is solid, so no word is seen twice.
+        const frost = 1 - clamp(pc / 0.45)
+        const bend = clamp((pc - 0.45) / 0.55)
         const padX = 16
         // Room for the larger of the lens and its target: it may travel between sizes.
         const tall = Math.max(target.h, mh.x)
@@ -386,8 +413,13 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         // The optics follow the lens's own height, so they scale as it changes size.
         const unit = (mh.x / OPTION_UNITS) * s
         const swell = 1 + TRAVEL_H * p
-        const hx = (mw.x / 2) * (1 + TRAVEL_W * p) * s
-        const hy = (mh.x / 2) * swell * s
+        // Drawn along, it grows longer by up to STRETCH of its size and as much thinner as a drop would.
+        const size = vertical ? mh.x : mw.x
+        const pull = STRETCH * size * Math.tanh(((vertical ? my.x : mx.x) - tail.x) / (STRETCH * size))
+        const long = Math.abs(pull) / 2
+        const thin = 1 - THIN * (Math.abs(pull) / (STRETCH * size))
+        const hx = ((mw.x / 2) * (1 + TRAVEL_W * p) * (vertical ? thin : 1) + (vertical ? 0 : long)) * s
+        const hy = ((mh.x / 2) * swell * (vertical ? 1 : thin) + (vertical ? long : 0)) * s
         const bevel = lerp(OPTION_UNITS * 0.42, 62 * OPTICS, pc)
         const pill = target.r === null
         // The highlight's corners, growing with the glass; a pill stays a pill.
@@ -398,8 +430,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
           width: root.offsetWidth + 2 * padX,
           height: root.offsetHeight + padTop + padBottom,
           unit,
-          cx: padX + mx.x,
-          cy: padTop + my.x,
+          cx: padX + mx.x - (vertical ? 0 : pull / 2),
+          cy: padTop + my.x - (vertical ? pull / 2 : 0),
           hx,
           hy,
           radius,
@@ -419,14 +451,14 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
             paint: (back, front) => {
               back.translate(padX, padTop)
               front.translate(padX, padTop)
-              paintOptions(back, front, root, selectedColor, through, () => {
+              paintOptions(back, front, root, selectedColor, selectedIcon || selectedColor, through, () => {
                 view.dirty = true
                 engine.wake()
               })
             },
-            refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
-            magnify: 0.12 * pc,
-            dispersion: 0.12 * pc,
+            refract: lerp(6, 37, bend) * OPTICS * lerp(0.06, 1, bend),
+            magnify: 0.12 * bend,
+            dispersion: 0.12 * bend,
             blurCenter: lerp(0.35, 4, frost),
             blurEdge: lerp(2.2, 4, frost),
             frost,
@@ -491,7 +523,14 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       const t = engine.resolveColor(getComputedStyle(root).backgroundColor)
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
+      const own = getComputedStyle(root).getPropertyValue('--glass-icon')
+      selectedIcon = own && rgbCss(engine.resolveColor(own).slice(0, 3))
       if (!active) selectedColor = st.color
+      // The icons are ready before the lens first passes them.
+      for (const svg of root.querySelectorAll('svg')) {
+        const { width, height } = svg.getBoundingClientRect()
+        if (width > 1 && height > 1) pictureOf(svg, selectedIcon || selectedColor, width, height, () => {})
+      }
       // The corners the highlight shows: its own, or its option's when the option clips it.
       let r = cornerOf(hl, b.width, b.height)
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))

@@ -1,7 +1,7 @@
 // What the results page shows, read from the address so a filtered view can be shared. Bands and levels go in by
 // place, not by title: titles change with the language.
 import { numberIn } from '@/lib/numbers'
-import { go, useRoute, withQuery } from '@/lib/router'
+import { go, queryNow, useRoute, withQuery } from '@/lib/router'
 import { BAND_ICON, bandsOf, bucketOf, itemIcon, levelsOf, lostOf, markOf, projectName, statusWord, toneOf } from '@/lib/results'
 import { builtKeys, techLook } from '@/lib/tech'
 import { hasAll } from '@/lib/has-all'
@@ -67,7 +67,7 @@ export function useView(): View {
     marks: marksIn(get('marks')),
     missing: MISSING.find(one => one === get('missing')) ?? 'out',
     set: (changes, push = false) => {
-      go(withQuery('/results', query, changes), { replace: !push, keepScroll: true, glide: !AT_ONCE.some(name => name in changes) })
+      go(withQuery('/results', queryNow(), changes), { replace: !push, keepScroll: true, glide: !AT_ONCE.some(name => name in changes) })
     },
   }
 }
@@ -83,7 +83,6 @@ export const CLEAR = {
   marks: null,
 } satisfies Changes
 
-/** The values a learner has for a filter. */
 function valuesOf(module: Module, learner: Learner, facet: Facet): string[] {
   switch (facet) {
     case 'level':
@@ -187,7 +186,6 @@ export function markSteps({ learners }: Module): Step[] {
   ])
 }
 
-/** The filter a chart set, in words. */
 export function chartFilter(module: Module, view: View, words: Words): string {
   const [key, status] = view.mark.split(':')
   const item = module.scoring.items.find(one => one.key === key)

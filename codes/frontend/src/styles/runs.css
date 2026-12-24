@@ -2,10 +2,7 @@
 .runs {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-.runs .page-head {
-  margin-bottom: 0;
+  gap: var(--between);
 }
 .panel {
   min-width: 0;
@@ -266,7 +263,7 @@
 .run-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 16px;
+  gap: var(--between);
   align-items: start;
 }
 .run-grid .wide {

@@ -33,7 +33,7 @@ const PAGES: Readonly<Record<string, ReturnType<typeof page>>> = {
   learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs calendar', 'results', 'tech'),
   activity: page(() => import('@/modules/activity/pages/Activity'), 'activity graphs ai', 'results', 'activity', 'host', 'tech'),
   runs: page(() => import('@/modules/runs/pages/Runs'), 'runs graphs calendar', 'results', 'host', 'tech'),
-  growth: page(() => import('@/modules/growth/pages/Growth'), 'growth', 'results', 'growth', 'activity'),
+  growth: page(() => import('@/modules/growth/pages/Growth'), 'growth', 'results', 'growth', 'tech'),
   reports: page(() => import('@/modules/reports/pages/Reports'), 'activity reports calendar graphs digests range', 'results'),
   how: page(() => import('@/modules/how/pages/How'), 'how how-rules rule-book solids graphs', 'how'),
   guide: page(() => import('@/modules/guide/pages/Guide'), 'guide', 'guide'),
@@ -67,7 +67,6 @@ const OWN_READS: Readonly<Record<string, (rest: string, lang: Lang, search: stri
   growth: (_, lang, search) => warmGrowth(lang, new URLSearchParams(search)),
 }
 
-/** The code and the styles of the page at an address. */
 export const codeOf = async (path: string): Promise<unknown> => pageOf(path)?.load()
 
 type Address = Pick<Location, 'pathname' | 'search'>

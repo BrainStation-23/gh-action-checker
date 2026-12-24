@@ -32,7 +32,6 @@ export interface RunViewProps {
   hrefOf: (job: number) => string
   /** what the repo is about, beside the result */
   about?: ReactNode
-  /** the work on a branch */
   branchHref?: (name: string) => string
   /** the page of a commit, of a file with its line; none for a repo this site does not show */
   commitHref?: (sha: string) => string

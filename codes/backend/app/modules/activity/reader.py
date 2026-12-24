@@ -17,6 +17,7 @@ from app.modules.activity.history import Commit, HistoryRules, in_time, read_com
 from app.modules.activity.insight import AiReader
 from app.modules.activity.logs import LogRules
 from app.modules.activity.models import ModelRules
+from app.modules.activity.people import PeopleRules
 from app.modules.activity.stages import StageRules
 from app.modules.activity.tech import TechRules, built_with
 from app.modules.activity.tokens import TokenRules, estimate
@@ -42,10 +43,11 @@ def _made[Rules](name: str, make: Callable[[Json], Rules]) -> Rules:
         raise
 
 
-def _counting(rules: Json) -> tuple[CodeRules, HistoryRules, WorkRules, GrowthRules]:
+def _counting(rules: Json, tools: ToolRules) -> tuple[CodeRules, HistoryRules, WorkRules, GrowthRules]:
     code = CodeRules.read(rules)
     work = WorkRules.read(rules, code)
-    history = HistoryRules(code.own, rules["aliases"], rules["limits"]["people"], rules["limits"]["files"])
+    people = PeopleRules(rules["limits"]["people"], re.compile(rules["bots"]), tools.signs)
+    history = HistoryRules(code.own, rules["aliases"], people, rules["limits"]["files"])
     return code, history, work, GrowthRules.read(rules, work)
 
 
@@ -63,9 +65,9 @@ class RepoReader:
     @classmethod
     def from_files(cls) -> Self:
         """Raises when a file does not hold what it should."""
-        code, history, work, growth = _made("activity.yml", _counting)
         models, claims, tokens = _made("ai-insight.yml", lambda told: (ModelRules.read(told), ClaimRules.read(told), TokenRules.read(told)))
-        _made("ai-tools.yml", ToolRules.read)
+        tools = _made("ai-tools.yml", ToolRules.read)
+        code, history, work, growth = _made("activity.yml", lambda told: _counting(told, tools))
         _made("ai-logs.yml", lambda told: (LogRules.read(told), StageRules.read(told), re.compile(told["papers"]), told["branch"], told["skip"]))
         ai = _made("ai-ways.yml", lambda ways: AiReader.read(code, _load("ai-tools.yml"), _load("ai-logs.yml"), ways, models))
         return cls(code, history, work, TechRules.read(tech_file()), ai, claims, tokens, growth)

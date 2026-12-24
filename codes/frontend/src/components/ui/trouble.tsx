@@ -64,7 +64,6 @@ export interface TroubleProps {
   subject?: string
   /** how often a reader has asked again in vain */
   tries: number
-  /** shows what is there now */
   onShow: (byHand: boolean) => void
 }
 

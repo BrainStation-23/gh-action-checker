@@ -6,7 +6,7 @@ import { measured } from '@/lib/measured'
 import { meanOf, bandTone, categoryOf, itemIcon, markOf, nameParts, projectName, toneOf, toneOfBand, levelsOf } from '@/lib/results'
 import { callout } from '@/lib/callout'
 import { PAGE_ICON } from '@/lib/enums'
-import { go, Link, withQuery } from '@/lib/router'
+import { go, Link, queryNow, withQuery } from '@/lib/router'
 import type { Item, Learner, Module } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 import { Avatar } from '@/components/ui/avatar'
@@ -245,7 +245,7 @@ export function Board({ module, view, list, picks, onOpen, onPick }: BoardProps)
                         data-tip={`${item.title}: ${kind.title}, ${translate('marks.n', { n: item.marks })}`}
                         data-testid={`results-sort-${item.key}`}
                         onClick={() => {
-                          view.set({ sort: view.sort === item.key ? null : item.key })
+                          view.set({ sort: queryNow().get('sort') === item.key ? null : item.key })
                         }}
                       >
                         <Icon name={itemIcon(site, item.key)} />

@@ -1,7 +1,7 @@
 .results {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--between);
 }
 .results > * {
   min-width: 0;
@@ -649,7 +649,7 @@ mark {
 .charts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--between);
 }
 /* only where the browser holds the view when a card above it gets its real height */
 @supports (overflow-anchor: auto) {
@@ -1234,7 +1234,7 @@ mark {
 }
 @media (max-width: 760px) {
   .results {
-    gap: 14px;
+    gap: var(--between);
     padding-bottom: 40px;
   }
   .summary {

@@ -24,7 +24,6 @@ export interface IndexLine {
   face?: { name: string; repo: string }
 }
 
-/** Every answer of the API by its name. */
 export interface Answers extends Record<PageName, unknown> {
   site: Site
   results: Results

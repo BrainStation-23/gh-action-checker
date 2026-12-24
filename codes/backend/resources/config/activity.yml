@@ -6,7 +6,10 @@ test: '(^|/)(tests?|__tests__|spec|e2e|[\w.]+\.Tests?)/|[._-](test|spec)s?\.\w+$
 
 # Longest lists shown.
 # `commits`: the newest ones drawn one by one. `steps`: the newest ones the Growth page plays, `branches`: how many it knows.
-limits: { people: 12, files: 10, languages: 12, commits: 400, steps: 3000, branches: 8 }
+limits: { people: 200, files: 10, languages: 12, commits: 400, steps: 3000, branches: 8 }
+
+# Authors that are no people: they are left out of who made the commits.
+bots: '(?i)\[bot\]|^(dependabot|renovate|github-actions|gitlab-ci|semantic-release)\b'
 
 # The most changed lines a commit of that size has; anything above is "huge". A commit up to `small` is easy to review.
 sizes: { tiny: 10, small: 50, medium: 200, large: 1000 }

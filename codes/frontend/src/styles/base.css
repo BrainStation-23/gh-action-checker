@@ -201,7 +201,11 @@ main > .empty:only-child {
   grid-template: 'sign title tools' auto 'sign lede tools' auto / auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px 20px;
-  margin-block: 4px 28px;
+  margin-block: 4px var(--between);
+}
+/* these pages leave the same room between all their parts */
+:is(.activity, .api, .digest, .growth, .reports, .results, .runs) > .page-head {
+  margin-bottom: 0;
 }
 .page-head h1 {
   grid-area: title;
@@ -441,6 +445,9 @@ body::before {
 [data-glass-traveling] :is([aria-checked='true'], [aria-current]) {
   color: var(--ink-2);
 }
+[data-glass-traveling] [aria-current] .i.i.i {
+  color: inherit;
+}
 .seg button > small {
   color: var(--ink-3);
   font-size: var(--text-1);
@@ -625,7 +632,7 @@ body::before {
   stroke-dasharray: 1 1;
 }
 .live-sign .runs-down {
-  animation: ring-down calc(var(--total) * 1s) linear infinite;
+  animation: ring-down calc(var(--total) * 1s) steps(60) infinite;
 }
 @keyframes ring-down {
   to {
@@ -1257,6 +1264,7 @@ table.plain {
 @media (max-width: 880px) {
   :root {
     --gutter: 16px;
+    --between: 16px;
     --round: 22px;
     --round-well: 14px;
     --round-box: 14px;

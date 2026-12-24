@@ -4,7 +4,6 @@ const known = new Map<string, number>()
 /* a font that arrives late may be a little wider than the one it replaces */
 const SLACK = 1.04
 
-/** Width in px of `text` at `size` rem. */
 export function textWidth(text: string, size: number, weight: number): number {
   const root = getComputedStyle(document.documentElement)
   const font = `${weight} ${size * Number.parseFloat(root.fontSize)}px ${getComputedStyle(document.body).fontFamily}`

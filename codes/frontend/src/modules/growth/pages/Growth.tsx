@@ -15,7 +15,7 @@ import type { Learner, Module } from '@/lib/dto'
 import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
 import { useTitle } from '@/lib/dom'
 import { useModule } from '@/lib/module'
-import { go, useRoute, withQuery } from '@/lib/router'
+import { go, queryNow, useRoute, withQuery } from '@/lib/router'
 import { nameParts } from '@/lib/results'
 import { ANY_WORK, askedOf, isAsked, type WorkKind } from '@/lib/uses'
 import { useWords } from '@/lib/words'
@@ -96,7 +96,7 @@ const COMING = (
 function Shown() {
   const { translate, lang } = useWords()
   const { query } = useRoute()
-  const [{ modules }, growth, { tools }] = [use(ask('results', lang)), use(ask('growth', lang)), use(ask('activity', lang))]
+  const [{ modules }, growth, { tools }] = [use(ask('results', lang)), use(ask('growth', lang)), use(ask('tech', lang))]
   const [module, onModule] = useModule(modules, { without: OF_MODULE, glide: true })
   const learner = module && learnerOf(module, query, growth)
   usePageParts('growth', learner ? PARTS : NO_PARTS)
@@ -106,7 +106,7 @@ function Shown() {
   const wanted = useMemo(() => ({ learner, branch, has: isGrown(row) }), [learner, branch, row])
   const held = useDeferredValue(wanted)
   const set = useCallback((changes: Record<string, string | null>) => {
-    go(withQuery('/growth', new URLSearchParams(location.search), changes), { replace: true, keepScroll: true, glide: true })
+    go(withQuery('/growth', queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }, [])
   const sort = query.get('sort')
   const key = module?.key ?? ''

@@ -2,10 +2,7 @@
 .api {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-.api .page-head {
-  margin-bottom: 4px;
+  gap: var(--between);
 }
 .api code,
 .api pre {
@@ -193,8 +190,7 @@
   display: grid;
   grid-template-columns: minmax(290px, 350px) minmax(0, 1fr);
   align-items: start;
-  gap: 20px;
-  margin-top: 8px;
+  gap: var(--between);
 }
 .addresses {
   position: sticky;

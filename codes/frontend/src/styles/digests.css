@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 20px;
+  gap: var(--between);
 }
 /* the line that tells when the bar is stuck takes a row of its own: with its gap that is the room above the bar */
 .digest {
@@ -419,7 +419,7 @@ a.stands:focus-visible {
 .digest-parts {
   display: flex;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: var(--between);
 }
 .digest-parts > .panel {
   flex: 1 1 calc(50% - 10px);
@@ -813,7 +813,7 @@ a.stands:focus-visible {
 .digest-choices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--between);
 }
 .digest-choice {
   --light: var(--b);
@@ -927,7 +927,6 @@ a.stands:focus-visible {
   }
 }
 .tables-title {
-  margin-block: 18px -4px;
   font-size: var(--text-5);
   letter-spacing: var(--track-title);
 }

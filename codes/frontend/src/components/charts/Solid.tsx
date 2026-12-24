@@ -25,7 +25,6 @@ export const Light = ({ id }: { id: string }) => (
 interface SolidProps {
   /** the picture whose light falls on it */
   light: string
-  /** its own name in that picture */
   name: string | number
   view: View
   outline: readonly Spot[]

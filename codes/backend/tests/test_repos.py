@@ -112,7 +112,7 @@ class RepoTest(unittest.TestCase):
         self.assertEqual((idea["commits"], idea["last"][:10]), (3, "2026-03-04"))
         self.assertEqual({key: idea[key] for key in ("commits", "days", "people")}, {key: self.told()[key] for key in ("commits", "days", "people")})
         self.assertFalse({"grown", "growth", "written_commits", "tech"} & main.keys(), "what other pages ask for is not sent along")
-        for name in ("no-such-branch", "v1", self.sha, ""):
+        for name in ("no-such-branch", "v1", self.sha):
             with self.subTest(name), self.assertRaises(BadQuestion):
                 self.look(RepoPart.WORK, ref=name)
 
@@ -121,13 +121,17 @@ class RepoTest(unittest.TestCase):
         blame = self.look(RepoPart.BLAME, ref="idea", path="api/main.py")
         self.assertEqual([run[1:] for run in blame["runs"]], [[1, 1], [2, 1]])
         self.assertEqual(blame["commits"][self.sha]["title"], "fix: two")
+        for part in (RepoPart.COMMITS, RepoPart.LATEST):
+            with self.subTest(part), self.assertRaises(BadQuestion):
+                self.look(part, ref="idea", path="..")
+        self.assertEqual(self.look(RepoPart.COMMITS, ref="idea", path=":!api")["commits"], [], "a path is a name, not a pattern")
         graph = self.look(RepoPart.GRAPH)["commits"]
         self.assertEqual((len(graph), graph[0]["parents"]), (3, [graph[1]["sha"]]))
         self.assertEqual([line[:2] for line in self.look(RepoPart.SEARCH, ref="idea", find="TWO =")["lines"]], [["api/main.py", 2]])
         self.assertEqual(self.look(RepoPart.COMPARE, base="main", ref="idea"), {"ahead": 1, "behind": 0})
 
     def test_refuses_what_is_no_name_of_anything(self) -> None:
-        for asked in ({"ref": "--output=x"}, {"ref": "main..idea"}, {"ref": "nope"}, {"ref": "main", "path": "/etc/passwd"}, {"ref": "main", "path": "gone.py"}):
+        for asked in ({"ref": "--output=x"}, {"ref": "main..idea"}, {"ref": "nope"}, {"ref": "main", "path": "/etc/passwd"}, {"ref": "main", "path": "gone.py"}, {"ref": "main", "path": "api/../../x"}):
             with self.subTest(asked), self.assertRaises(BadQuestion):
                 self.look(RepoPart.TEXT, **asked)
         self.assertIsNone(self.activity.look("nobody", RepoPart.REFS, Asking()))
@@ -139,11 +143,20 @@ class RepoTest(unittest.TestCase):
 
     def test_finds_what_the_documents_claim_and_the_repo_does_not_have(self) -> None:
         claims = self.told()["claims"]
+        self.assertEqual(self.look(RepoPart.WORK)["claims"], claims)
+        self.assertEqual(self.activity.listed(self.activity.report())["learners"]["learner-1"]["claims"], {**claims, "list": []}, "among the others a repo says only how many")
         self.assertEqual(
             [(one["kind"], one["said"]) for one in claims["list"]],
             [("link", "docs/gone.md"), ("path", "api/missing.py"), ("command", "make fly"), ("command", "npm run dev")],
         )
         self.assertEqual((claims["checked"], claims["wrong"]), (7, 4))
+
+    def test_many_repos_are_still_a_small_answer(self) -> None:
+        one = self.told()
+        many = {"learners": {str(number): {**one, "latest": one["latest"][:1] * 400} for number in range(600)}}
+        listed = self.activity.listed(many)["learners"]["0"]
+        self.assertEqual((len(listed["latest"]), listed["touched"], {len(way["samples"]) for way in listed["ways"]}), (10, [], {0}))
+        self.assertEqual({way["key"]: way["count"] for way in listed["ways"]}, {way["key"]: way["count"] for way in one["ways"]})
 
     def test_the_guess_at_tokens_is_a_range(self) -> None:
         tokens = self.told()["tokens"]

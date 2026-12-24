@@ -1,4 +1,4 @@
-// @ts-nocheck: Liquid Glass UI 3.4 by Bilal Abdullah Gürşen, MIT (LICENSE beside this file); github.com/bilalgursen/liquid-glass, unchanged but for this line.
+// @ts-nocheck: Liquid Glass UI 3.4 by Bilal Abdullah Gürşen, MIT (LICENSE beside this file); github.com/bilalgursen/liquid-glass, unchanged but for this line and the springs `tail`, `dragTail` and `land`.
 // Liquid Glass engine — one shared WebGL2 context that draws every glass surface on the
 // page and copies each result into the surface's own 2D <canvas>, so a page full of
 // glass never hits the browser's WebGL context limit.
@@ -543,6 +543,10 @@ export const SPRINGS = {
   slide: { omega: 14, zeta: 0.75 },
   /** A dragged lens following the finger. */
   drag: { omega: 40, zeta: 0.999 },
+  /** The end of a lens that comes after, on its way to another option and under a finger; and the glass that turns solid again. */
+  tail: { omega: 11, zeta: 1 },
+  dragTail: { omega: 24, zeta: 1 },
+  land: { omega: 16, zeta: 0.6 },
 } as const
 
 /**

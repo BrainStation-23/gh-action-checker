@@ -5,23 +5,6 @@ import { useMiddle } from '@/lib/dom'
 import { useGlass, type Glass } from '@/lib/glass'
 import { go, isPlain, Link, pick } from '@/lib/router'
 
-/** An icon with its lines in it once the glass is there: the glass draws no line that is only linked to. */
-export function GlassIcon({ name, glass }: { name: string; glass: Glass | null }) {
-  const drawn = glass?.lines(name)
-  if (!drawn) return <Icon name={name} />
-  return (
-    <svg
-      key={name}
-      className="i"
-      viewBox={drawn.getAttribute('viewBox') ?? '0 0 24 24'}
-      aria-hidden="true"
-      ref={svg => {
-        svg?.replaceChildren(...Array.from(drawn.childNodes, node => document.importNode(node, true)))
-      }}
-    />
-  )
-}
-
 /** What lies under the choice that is on, and becomes the lens when another one is picked. */
 export const Drop = ({ glass, isOn }: { glass: Glass | null; isOn: boolean }) =>
   glass && isOn ? <i data-glass-highlight="" aria-hidden="true" /> : null
@@ -95,7 +78,7 @@ export function Strip({ label, stops, here: kept, className = '', follows = fals
             }}
           >
             <Drop glass={glass} isOn={key === lit} />
-            <GlassIcon name={icon} glass={glass} />
+            <Icon name={icon} />
             {text}
           </Link>
         )

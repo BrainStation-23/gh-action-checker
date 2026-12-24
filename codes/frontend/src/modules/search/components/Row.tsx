@@ -10,7 +10,6 @@ import { piecesOf } from '@/modules/search/lib/match'
 interface RowProps {
   entry: Entry
   id: string
-  /** its place in the list */
   place: number
   /** what was asked for, to mark it in the texts */
   pattern: RegExp | null

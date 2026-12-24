@@ -88,9 +88,13 @@ export function useStuck<Bar extends HTMLElement>(moves = '') {
 /** A track wider than its place is scrolled until what is open in it stands in the middle. */
 export function useMiddle<Track extends HTMLElement>(open: string) {
   const track = useRef<Track>(null)
+  const isSet = useRef(false)
   useEffect(() => {
     const here = track.current?.querySelector<HTMLElement>('[aria-current], [aria-pressed="true"], [aria-checked="true"]')
-    if (track.current && here) track.current.scrollLeft = here.offsetLeft - (track.current.clientWidth - here.offsetWidth) / 2
+    if (!track.current || !here) return
+    const left = here.offsetLeft - (track.current.clientWidth - here.offsetWidth) / 2
+    track.current.scrollTo({ left, behavior: isSet.current && !calm() ? 'smooth' : 'auto' })
+    isSet.current = true
   }, [open])
   return track
 }

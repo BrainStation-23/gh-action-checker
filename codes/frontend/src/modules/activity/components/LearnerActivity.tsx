@@ -13,6 +13,7 @@ import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { useWords } from '@/lib/words'
 import { Clock, Comb, DayKinds, Growth, Habits, Moves, Sizes } from '@/modules/activity/components/Graphs'
+import { People } from '@/modules/activity/components/Contributors'
 import { CommitKinds, FileKinds, Hours, Languages, Lines } from '@/modules/activity/components/Panels'
 import { Waiting } from '@/modules/activity/components/Waiting'
 import { emptyWord, isRead } from '@/modules/activity/lib/activity'
@@ -71,33 +72,6 @@ function FactsCard({ repo }: { repo: RepoActivity }) {
 }
 const Facts = guarded({ id: 'facts', icon: 'pulse', title: 'tab.activity', look: 'line' }, FactsCard)
 
-function PeopleCard({ repo }: { repo: RepoActivity }) {
-  const { translate, full, short, date } = useWords()
-  const most = Math.max(1, ...repo.people.map(person => person.commits))
-  return (
-    <Panel hint="people" icon="people" title={translate('act.people')} note={translate('act.people.text')}>
-      <ul className="ranks">
-        {repo.people.map(person => (
-          <li key={person.name}>
-            <p>
-              <b>{person.name}</b>
-              <span>{translate('act.commits.n', { n: person.commits })}</span>
-            </p>
-            <span className="share">
-              <i className="as-wide" {...measured({ v: person.commits / most })} />
-            </span>
-            <small title={`${full(person.added)} / ${full(person.removed)}`}>
-              {translate('act.updown', { up: short(person.added), down: short(person.removed) })} ·{' '}
-              {translate('act.lastday', { day: date(person.last, 'short') })}
-            </small>
-          </li>
-        ))}
-      </ul>
-    </Panel>
-  )
-}
-const People = guarded({ id: 'people', icon: 'people', title: 'act.people' }, PeopleCard)
-
 function TouchedCard({ repo, href }: RepoProps) {
   const { translate } = useWords()
   const most = Math.max(1, ...repo.touched.map(([, count]) => count))
@@ -132,7 +106,7 @@ export default function LearnerActivity({ learner, branch, href }: { learner: Le
   const { translate, lang } = useWords()
   const activity = use(ask('activity', lang))
   const whole = activity.learners[learner.id]
-  const repo = (branch && isRead(whole) ? use(askWork(learner.id, branch)) : null) ?? whole
+  const repo = (isRead(whole) ? use(askWork(learner.id, branch)) : null) ?? whole
   if (!isRead(repo))
     return (
       <Empty icon="pulse" title={translate(emptyWord(repo, learner.lock))}>

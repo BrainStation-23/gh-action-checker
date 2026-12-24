@@ -61,6 +61,15 @@ function useTried() {
   return { fixed, flip, clear }
 }
 
+/** The side a tab comes from: where it lies in the row, seen from the one that was open. */
+function useSide(place: number): 'before' | 'after' {
+  const [seen, setSeen] = useState<{ place: number; side: 'before' | 'after' }>({ place, side: 'after' })
+  if (seen.place === place) return seen.side
+  const side = place < seen.place ? 'before' : 'after'
+  setSeen({ place, side })
+  return side
+}
+
 function Page({ module, learner }: { module: Module; learner: One }) {
   const { translate, has, site } = useWords()
   const { query } = useRoute()
@@ -81,7 +90,9 @@ function Page({ module, learner }: { module: Module; learner: One }) {
     go(href(changes), { replace })
   }
   const wanted = param('tab') || (param('item') ? 'marks' : all.tab)
-  const tab = tabsOf(site).find(([key]) => key === wanted)?.[0] ?? 'marks'
+  const tabs = tabsOf(site)
+  const tab = tabs.find(([key]) => key === wanted)?.[0] ?? 'marks'
+  const side = useSide(tabs.findIndex(([key]) => key === tab))
   const item = module.scoring.items.some(one => one.key === param('item')) ? param('item') : firstItem(module, learner)
   const tools: TabProps = { learner, host, param, href, go: move }
   const warm = (key: Tab) => {
@@ -128,7 +139,7 @@ function Page({ module, learner }: { module: Module; learner: One }) {
         {tab === 'marks' && <OtherBranch learner={learner} branch={branch} back={href({ tab: 'marks', item, ref: '' })} />}
       </Quiet>
       {has(`tab.${tab}.says`) && <p className="tab-says">{translate(`tab.${tab}.says`)}</p>}
-      <div className="tab-body" key={tab}>
+      <div className="tab-body" data-from={side} key={tab}>
         <Safe
           id={`tab-${tab}`}
           icon={iconOfTab(tab)}

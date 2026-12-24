@@ -6,25 +6,28 @@ import { calm } from '@/lib/dom'
 
 export interface Glass {
   Lens: ComponentType<{ value: string; orientation: 'horizontal' }>
-  /** The lines of an icon by name: the lens takes a picture of the tabs, and a picture cannot follow a link to them. */
-  lines: (name: string) => Element | null
 }
 
 async function load(): Promise<Glass | null> {
-  const [{ GlassLens }, { getGlassEngine, SPRINGS, LIGHT, GLOW_BRIEF }, sprite] = await Promise.all([
+  const [{ GlassLens, LINES }, { getGlassEngine, SPRINGS, LIGHT, GLOW_BRIEF }, sprite] = await Promise.all([
     import('@/vendor/liquid-glass/glass-lens'),
     import('@/vendor/liquid-glass/engine'),
     fetch(spriteUrl).then(answer => answer.text()),
   ])
   /* a browser without WebGL 2 keeps the plain thumb */
   if (!getGlassEngine()) return null
-  /* The kit's own times are for a showpiece: a lens took over a second to come to rest. A tab is pressed all day. */
-  Object.assign(SPRINGS.slide, { omega: 34, zeta: 0.88 })
-  Object.assign(SPRINGS.press, { omega: 38, zeta: 0.85 })
+  /* The kit's own times are for a showpiece, over a second to come to rest, and a tab is pressed all day. The front of the
+     lens leads and its end follows, so it is never in one place on one frame and beside it on the next. */
+  Object.assign(SPRINGS.slide, { omega: 24, zeta: 0.84 })
+  Object.assign(SPRINGS.tail, { omega: 19, zeta: 1 })
+  Object.assign(SPRINGS.land, { omega: 48, zeta: 1 })
+  /* it is clear before it has gone far, so the words it passes are never seen twice */
+  Object.assign(SPRINGS.press, { omega: 70, zeta: 1 })
   Object.assign(LIGHT, { rise: 0.08, fade: 0.1 })
   Object.assign(GLOW_BRIEF, { hold: 0.01, fadeSpeed: 42, spreadSpeed: 34 })
   const drawn = new DOMParser().parseFromString(sprite, 'image/svg+xml')
-  return { Lens: GlassLens, lines: name => drawn.getElementById(name) }
+  LINES.of = icon => (icon.dataset.i ? drawn.getElementById(icon.dataset.i) : null)
+  return { Lens: GlassLens }
 }
 let coming: Promise<Glass | null> | undefined
 const bring = () => (coming ??= load().catch(() => null))

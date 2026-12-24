@@ -12,7 +12,6 @@ interface State {
   /** the stop the address asked for when this one was opened: a new address opens another */
   asked: string
   open: string
-  /** the part that is told */
   part: number
   playing: boolean
   /** a run is under way, so what comes later is not there yet */

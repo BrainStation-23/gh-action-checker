@@ -259,7 +259,7 @@ export default function LearnerAi({ learner, branch, href }: { learner: Learner;
   const { translate, lang, site } = useWords()
   const activity = use(ask('activity', lang))
   const whole = activity.learners[learner.id]
-  const repo = (branch && isRead(whole) ? use(askWork(learner.id, branch)) : null) ?? whole
+  const repo = (isRead(whole) ? use(askWork(learner.id, branch)) : null) ?? whole
   if (!isRead(repo))
     return (
       <Empty icon="spark" title={translate(emptyWord(repo, learner.lock))}>

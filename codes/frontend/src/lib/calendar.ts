@@ -12,7 +12,6 @@ export const monthOf = (day: string) => day.slice(0, 7)
 export const dayOf = (moment: string) => moment.slice(0, 10)
 export const timeOf = (moment: string) => moment.slice(11, 16)
 
-/** Today where the reader is. */
 export function today(): string {
   const now = new Date()
   return text(now.getTime() - now.getTimezoneOffset() * 60_000)

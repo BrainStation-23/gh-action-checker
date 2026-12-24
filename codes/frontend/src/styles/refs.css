@@ -134,8 +134,13 @@ a.work-tag:active {
   padding: 0 13px 0 11px;
   font-size: calc(var(--text-3) * 0.95);
 }
+/* the lines between the parts are drawn over the edge, so a part that starts a row of its own has none */
 .work-tags.large .git-ref {
+  flex-wrap: wrap;
   border-radius: 11px;
+}
+.work-tags.large .git-ref > * {
+  margin-left: -1px;
 }
 .work-tags.large .git-ref.git-ref > .repo-link {
   gap: 8px;
@@ -159,14 +164,5 @@ a.work-tag:active {
     min-width: 40px;
     justify-content: center;
     line-height: 36px;
-  }
-}
-@media (max-width: 760px) {
-  .work-tags.large .git-ref {
-    display: grid;
-    justify-items: start;
-  }
-  .work-tags.large .git-ref > * + * {
-    background: none;
   }
 }

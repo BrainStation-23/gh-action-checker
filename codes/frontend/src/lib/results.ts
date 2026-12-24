@@ -203,7 +203,6 @@ export const reasonsOf = (detail: string | undefined) =>
     .map(part => part.trim())
     .filter(Boolean)
 
-/** Everyone of a module as the choices of a menu. */
 export const learnerChoices = (module: Module, linkTo: (id: string) => string) =>
   module.learners.map(({ id, name, repo }) => ({ value: linkTo(id), label: name, face: { name, repo } }))
 

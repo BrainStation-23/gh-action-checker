@@ -8,11 +8,13 @@
   --ink: oklch(0.2 0.015 265);
   --ink-2: oklch(0.4 0.012 265);
   --ink-3: oklch(0.46 0.016 265);
-  --line: oklch(0.35 0.012 265 / 0.12);
-  --line-2: oklch(0.35 0.012 265 / 0.2);
+  --line: oklch(0.35 0.012 265 / 0.09);
+  --line-2: oklch(0.35 0.012 265 / 0.14);
+  /* the room between the parts of a page: the same everywhere, and on a phone the same as at its sides */
+  --between: 20px;
   /* the edge of a control under the pointer, and of one that is chosen or typed in: a tint, not a dark line */
-  --edge-near: oklch(0.45 0.05 265 / 0.3);
-  --edge-on: oklch(0.7 0.13 45 / 0.5);
+  --edge-near: oklch(0.45 0.05 265 / 0.24);
+  --edge-on: oklch(0.7 0.13 45 / 0.45);
   --accent: oklch(0.535 0.186 38);
   --accent-soft: oklch(0.955 0.03 48);
   /* The accent as a ground: the same soft peach in both themes, under a dark ink. As a line or a text it is --accent. */
@@ -156,10 +158,10 @@ html:lang(bn) {
   --ink: oklch(0.955 0.003 265);
   --ink-2: oklch(0.82 0.006 265);
   --ink-3: oklch(0.735 0.012 265);
-  --line: oklch(1 0 0 / 0.08);
-  --line-2: oklch(1 0 0 / 0.14);
-  --edge-near: var(--ink-3);
-  --edge-on: var(--accent);
+  --line: oklch(1 0 0 / 0.065);
+  --line-2: oklch(1 0 0 / 0.1);
+  --edge-near: oklch(1 0 0 / 0.2);
+  --edge-on: oklch(0.74 0.15 47 / 0.55);
   --accent: oklch(0.74 0.15 47);
   --accent-soft: oklch(0.275 0.035 45);
   --green: oklch(0.75 0.15 158);

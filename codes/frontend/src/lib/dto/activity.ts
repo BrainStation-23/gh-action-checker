@@ -50,7 +50,6 @@ export interface Way {
   key: string
   icon: string
   strength: Strength
-  /** what its samples are */
   gives: SampleKind
   /** the command that shows the same by hand */
   how: string
@@ -100,6 +99,8 @@ export interface Tokens {
 export interface Person {
   name: string
   commits: number
+  /** part of the commits that are no merges, 0 to 1; all shares add up to 1 */
+  share: number
   added: number
   removed: number
   last: string

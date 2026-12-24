@@ -108,7 +108,7 @@ class Source:
             PageName.HOW: self._how,
             PageName.GUIDE: lambda _: {key: value for key, value in self._guide.items() if key != "docs"},
             PageName.LANG: self._texts,
-            PageName.ACTIVITY: lambda lang: named(self._counts(), lang) if self._activity else None,
+            PageName.ACTIVITY: lambda lang: named(self._activity.listed(self._counts()), lang) if self._activity else None,
             PageName.TECH: lambda lang: named(self._activity.uses(), lang) if self._activity else {"learners": {}, "tools": [], "uses": {}},
             PageName.HOST: lambda _: self._news.report() if self._news else None,
             PageName.GROWTH: lambda _: self._activity.growth() if self._activity else None,

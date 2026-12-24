@@ -78,7 +78,7 @@ class ActivityTest(unittest.TestCase):
         hours = data["hours"]
         assert isinstance(hours, list)
         self.assertEqual([at for at, count in enumerate(hours) if count], [9, 24 + 23])
-        self.assertEqual(data["people"], [{"name": "শিক্ষার্থী", "commits": 2, "added": 4, "removed": 0, "last": "2026-03-03"}])
+        self.assertEqual(data["people"], [{"name": "শিক্ষার্থী", "commits": 2, "share": 1.0, "added": 4, "removed": 0, "last": "2026-03-03"}])
 
     def test_a_signed_commit_is_proof_and_names_the_model(self) -> None:
         self.repo.commit(

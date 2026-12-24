@@ -39,7 +39,6 @@ export function ModulePick({ modules, value, onPick, testid }: ModulePickProps) 
   )
 }
 
-/** The pick, or the name of the only module there is. */
 export function ModuleName({ module, ...rest }: Omit<ModulePickProps, 'value'> & { module: { key: string; title: string; week: string } }) {
   if (rest.modules.length > 1)
     return (

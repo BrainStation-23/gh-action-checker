@@ -11,7 +11,7 @@ input[type='checkbox'] {
   width: 20px;
   height: 20px;
   margin: 0;
-  border: 1px solid var(--ink-3);
+  border: 1px solid color-mix(in oklab, var(--ink-3) 62%, transparent);
   border-radius: 7px;
   corner-shape: squircle;
   background: var(--key);
@@ -111,6 +111,10 @@ input[type='checkbox']:disabled {
 .filter-top {
   display: block;
   height: 0;
+}
+/* below a heading the line above the bar brings a gap of its own, which the bar takes back */
+* + .filter-top + .filter-bar {
+  margin-top: calc(var(--between) * -1);
 }
 .filter-bar {
   position: sticky;

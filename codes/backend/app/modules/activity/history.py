@@ -12,10 +12,11 @@ from typing import Final
 from app.contracts import Json
 from app.enums import CommitKind
 from app.modules.activity.git import GitCopy
+from app.modules.activity.people import PeopleRules, contributors
 
 RECORD: Final = "\x1e"
 CELL: Final = "\x1f"
-FORMAT: Final = RECORD + CELL.join(("%H", "%P", "%an", "%aI", "%cI", "%B")) + CELL
+FORMAT: Final = RECORD + CELL.join(("%H", "%P", "%aN", "%aE", "%aI", "%cI", "%B")) + CELL
 KIND: Final = re.compile(r"([A-Za-z]+)(\([^)]*\))?!?:")
 RENAMED: Final = re.compile(r"\{(.*?) => (.*?)\}")
 
@@ -34,6 +35,8 @@ class Commit:
     sha: str
     parents: int
     author: str
+    email: str
+    """Only tells who is who: it is never shown and never sent."""
     written: datetime
     made: datetime
     """When it was put into the branch, which a rebase changes: a lock date goes by this one, as the check run does."""
@@ -73,10 +76,10 @@ def _change(row: str) -> Change | None:
 
 
 def _commit(record: str) -> Commit:
-    sha, parents, author, written, made, message, stats = record.split(CELL, 6)
+    sha, parents, author, email, written, made, message, stats = record.split(CELL, 7)
     changes = tuple(change for row in stats.splitlines() if (change := _change(row)))
     dates = (datetime.fromisoformat(written), datetime.fromisoformat(made))
-    return Commit(sha, len(parents.split()), author.strip(), *dates, message.strip(), changes)
+    return Commit(sha, len(parents.split()), author.strip(), email.strip(), *dates, message.strip(), changes)
 
 
 def read_commits(copy: GitCopy) -> list[Commit]:
@@ -84,7 +87,7 @@ def read_commits(copy: GitCopy) -> list[Commit]:
     if not copy.heads():
         return []
     text = copy.log("--numstat", "-M", "--no-textconv", "--no-ext-diff", f"--format={FORMAT}")
-    return [_commit(record) for record in text.split(RECORD) if record.count(CELL) >= 6]
+    return [_commit(record) for record in text.split(RECORD) if record.count(CELL) >= 7]
 
 
 def in_time(commits: list[Commit], until: str) -> list[Commit]:
@@ -108,14 +111,12 @@ class _Tally:
     added: int = 0
     removed: int = 0
     signed: int = 0
-    last: str = ""
 
-    def count(self, commit: Commit, lines: tuple[int, int], signed: bool) -> None:
+    def count(self, lines: tuple[int, int], signed: bool) -> None:
         self.commits += 1
         self.added += lines[0]
         self.removed += lines[1]
         self.signed += signed
-        self.last = max(self.last, commit.written.date().isoformat())
 
 
 type Own = Callable[[str], bool]
@@ -138,29 +139,22 @@ def _streak(days: Iterable[str]) -> int:
 class HistoryRules:
     own: Own
     aliases: dict[str, str]
-    people: int
+    people: PeopleRules
     files: int
 
 
 def summarise(commits: Sequence[Commit], signed: frozenset[str], rules: HistoryRules) -> Json:
     days: defaultdict[str, _Tally] = defaultdict(_Tally)
-    people: defaultdict[str, _Tally] = defaultdict(_Tally)
-    names: dict[str, str] = {}
     hours = [0] * 168
     kinds: Counter[CommitKind] = Counter()
     touched: Counter[str] = Counter()
-    for commit in commits:
-        lines = _lines(commit, rules.own)
-        by_ai = commit.sha in signed
-        days[commit.written.date().isoformat()].count(commit, lines, by_ai)
-        person = commit.author.casefold()
-        names.setdefault(person, commit.author)
-        people[person].count(commit, lines, by_ai)
+    sizes = [_lines(commit, rules.own) for commit in commits]
+    for commit, lines in zip(commits, sizes, strict=True):
+        days[commit.written.date().isoformat()].count(lines, commit.sha in signed)
         hours[commit.written.weekday() * 24 + commit.written.hour] += 1
         if not commit.merge:
             kinds[kind_of(commit.title, rules.aliases)] += 1
         touched.update(sorted({change.path for change in commit.changes if rules.own(change.path)}))
-    ranked = sorted(people.items(), key=lambda pair: -pair[1].commits)
     return {
         "commits": len(commits),
         "merges": sum(commit.merge for commit in commits),
@@ -171,11 +165,7 @@ def summarise(commits: Sequence[Commit], signed: frozenset[str], rules: HistoryR
         "days": [[day, one.commits, one.added, one.removed, one.signed] for day, one in sorted(days.items())],
         "hours": hours,
         "kinds": {kind.value: kinds[kind] for kind in CommitKind if kinds[kind]},
-        "peopleCount": len(people),
-        "people": [
-            {"name": names[key], "commits": one.commits, "added": one.added, "removed": one.removed, "last": one.last}
-            for key, one in ranked[: rules.people]
-        ],
+        **contributors(commits, sizes, rules.people),
         "touched": [[path, count] for path, count in touched.most_common(rules.files) if count > 1],
         "last": commits[0].written.isoformat() if commits else "",
     }

@@ -21,7 +21,7 @@ import type { Learner } from '@/lib/dto'
 import { RUN_HUE, RUN_ICON, RUN_RESULTS } from '@/lib/enums'
 import { useLength } from '@/lib/length'
 import { moduleKeyOf, nameParts } from '@/lib/results'
-import { go, Link, useRoute, withQuery } from '@/lib/router'
+import { go, Link, queryNow, useRoute, withQuery } from '@/lib/router'
 import { CHECKER, useNewestRuns } from '@/lib/runs'
 import { withBuilt } from '@/lib/tech'
 import { projectKey } from '@/lib/uses'
@@ -124,7 +124,7 @@ function Everything() {
   const list = items.filter(item => isWanted(item, wanted))
   const rows = list.filter(item => isOf(item, wanted.result))
   const set = (changes: Record<string, string | null>) => {
-    go(withQuery('/runs', query, changes), { replace: true, keepScroll: true, glide: true })
+    go(withQuery('/runs', queryNow(), changes), { replace: true, keepScroll: true, glide: true })
   }
   usePageParts('runs', list.length ? PARTS : NO_PARTS)
   return (

@@ -1,0 +1,40 @@
+# The teams of this module, one row for each: name is the team's name. The checker clones each public repo (any owner); nothing goes into their repo.
+#
+#   name:    shown on the scoreboard (required)
+#   repo:    owner/name or https://github.com/owner/name (required, public)
+#   project: a key from module.yml projects (project-1 | project-2 | project-3)
+#   track:   code | design | service-desk (default code)
+#   stack:   one or more of config/stacks.yml, e.g. angular  or  [dotnet, angular]
+#            (permitted names and examples: SUBMISSION-FORMAT.md)
+#   parts:   for a repo with several apps in folders, instead of stack:
+#              - { path: api, stack: dotnet }
+#              - { path: web, stack: angular }
+#   ref:     branch or tag to check (default: the repo's default branch)
+#   folder:  the folder this project lives in, when the repo holds other modules too, e.g. week-2-crm
+#            (parts are then seen from that folder)
+#   docs:    with folder: the documents at the top of the repo that are this project's though older than the folder,
+#            e.g. aidlc-docs (newer ones count by themselves)
+#   sources: other repos or branches of this project, each cloned into its own folder, e.g.
+#              - { folder: web, repo: owner/hr-web, ref: develop }
+#              - { folder: mobile, ref: mobile }          (same repo, another branch)
+#   recheck: the next run checks only learners with this, only these sections; everything else is skipped and
+#            keeps its saved result. true (this learner, every check), [lint, test], or { lint: true, test: false }
+#            (aidlc, lint, architecture, test, security, docker, quality, sonar); runs once per list
+#   install / test: commands that replace the automatic ones (run at the repo root)
+#   env:     rule changes for this person only (beats module.yml env), e.g. { MIN_COVERAGE: "60" }
+#   lock:    the last day or moment that counts for this person only (beats module.yml), e.g. 2026-12-20T18:50:59+06:00
+#   skip:    true to leave this entry out
+#
+# Order of test commands: install/test here > the repo's Makefile (install, test) > config/stacks.yml defaults.
+
+# Nothing is handed in yet. When a team sends its repo link, copy the YAML block of its SUBMISSION.md here.
+
+submissions:
+#  - name: Team One
+#    repo: owner/name
+#    project: project-1
+#    track: code
+#    parts:
+#      - { path: api, stack: laravel }
+#      - { path: web, stack: vue }
+#      - { path: e2e, stack: playwright }

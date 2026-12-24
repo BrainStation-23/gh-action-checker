@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { Bubble, CalloutBody, type Placer } from '@/components/ui/callout'
 import type { Edges } from '@/lib/bubble'
-import { calloutOf, cutText, hueOf, type Callout } from '@/lib/callout'
+import { calloutOf, cutText, hueOf, withWhole, type Callout } from '@/lib/callout'
 import type { Term } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 
@@ -72,7 +72,8 @@ function useSpot() {
         return
       }
       current = mark
-      const card = calloutOf(mark) ?? { title: mark.textContent.trim() }
+      const cut = event.target instanceof Element && mark.contains(event.target) ? cutText(event.target) : mark
+      const card = withWhole(calloutOf(mark), cut) ?? { title: mark.textContent.trim() }
       const hue = card.hue ?? (card.tone ? '' : hueOf(mark))
       /* drawn within the event itself: it is there with the next frame, whatever else the page is doing */
       flushSync(() => {

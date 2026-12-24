@@ -184,7 +184,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px 20px;
-  margin-bottom: 20px;
+  margin-bottom: var(--between);
   font-size: var(--text-2);
 }
 .read-bar > a {
@@ -240,7 +240,7 @@
 @media (max-width: 960px) {
   .read-grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: var(--between);
   }
   .toc {
     position: static;

@@ -12,7 +12,7 @@ import { Unread } from '@/app/unread'
 import { Icon, Mark } from '@/components/ui/icon'
 import { Lens } from '@/components/ui/lens'
 import { Quiet } from '@/components/ui/safe'
-import { Drop, GlassIcon } from '@/components/ui/strip'
+import { Drop } from '@/components/ui/strip'
 import { Tip } from '@/components/ui/tip'
 import { Toast } from '@/components/ui/toast'
 import type { Lang } from '@/lib/enums.generated'
@@ -99,7 +99,7 @@ function Tab({ href, icon, glass, short = false }: Place & Wears & { short?: boo
   return (
     <Link href={wayTo(href)} aria-current={isOn ? 'page' : undefined} data-glass-option="" data-testid={`nav-${icon}`}>
       <Drop glass={glass} isOn={isOn} />
-      <GlassIcon name={icon} glass={glass} />
+      <Icon name={icon} />
       <span>{translate(short && has(`nav.${icon}.short`) ? `nav.${icon}.short` : `nav.${icon}`)}</span>
     </Link>
   )
@@ -130,7 +130,7 @@ function Help({ glass }: Wears) {
         }}
       >
         <Drop glass={glass} isOn={isOn} />
-        <GlassIcon name="help" glass={glass} />
+        <Icon name="help" />
         <span>{translate('nav.help')}</span>
         <Icon name="chevron" className="caret" />
       </button>
@@ -191,7 +191,7 @@ function TabBar({ onMenu }: { onMenu: () => void }) {
         onClick={onMenu}
       >
         <Drop glass={glass} isOn={elsewhere} />
-        <GlassIcon name="menu" glass={glass} />
+        <Icon name="menu" />
         <span>{translate('menu')}</span>
       </button>
     </nav>

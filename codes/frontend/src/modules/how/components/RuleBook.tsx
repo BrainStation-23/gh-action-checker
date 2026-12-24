@@ -15,7 +15,6 @@ import { isSharedIn, marksAt, marksIn, valuesOf } from '@/modules/how/parts'
 const RESULTS: readonly Status[] = ['pass', 'partial', 'fail', 'missing', 'na']
 const WIDE = '(min-width: 861px)'
 
-/** What each result is worth. */
 function Worth({ rules }: { rules: Rules }) {
   const { translate } = useWords()
   return (

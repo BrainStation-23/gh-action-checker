@@ -86,7 +86,6 @@ const drawn = ({ translate }: Words) =>
     }),
   )
 
-/** The parts of the page on screen. */
 const here = (parts: readonly PagePart[], { translate }: Words) =>
   parts.map(([id, icon, name = translate(`jump.${id}`)]) =>
     entry({ key: `#${id}`, group: 'here', title: name, note: '', more: translate('onpage'), icon, part: id }),

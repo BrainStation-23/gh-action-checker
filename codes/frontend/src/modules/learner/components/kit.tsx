@@ -26,7 +26,6 @@ export const FIELDS = [
   { key: 'motion', values: ['full', 'off'], icons: ['play', 'pause'] },
 ] as const
 export type Choices = Record<(typeof FIELDS)[number]['key'], string>
-/** The first value of each field is its default. */
 const DEFAULTS = Object.fromEntries(FIELDS.map(field => [field.key, field.values[0]])) as Choices
 const KEY = 'gac-learner'
 const changes = announcer()

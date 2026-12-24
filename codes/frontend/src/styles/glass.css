@@ -95,6 +95,9 @@
 :is(.nav, .seg, .tabbar) {
   --lens: oklch(0.995 0.001 258);
 }
+:is(.nav, .tabs, .tabbar) {
+  --glass-icon: var(--accent);
+}
 [data-theme='dark'] :is(.nav, .seg, .tabbar) {
   --lens: color-mix(in oklab, var(--ink) 19%, var(--ground));
 }

@@ -57,7 +57,6 @@ export interface Collection {
 export interface ApiList {
   endpoints: Endpoint[]
   settings: Setting[]
-  /** what each header of an answer is for */
   headers: Record<string, string>
   collections: Collection[]
 }

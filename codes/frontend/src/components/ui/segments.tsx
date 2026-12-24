@@ -1,5 +1,6 @@
 import { startTransition, useOptimistic, type KeyboardEvent } from 'react'
-import { Drop, GlassIcon } from '@/components/ui/strip'
+import { Icon } from '@/components/ui/icon'
+import { Drop } from '@/components/ui/strip'
 import { useMiddle } from '@/lib/dom'
 import { useGlass } from '@/lib/glass'
 import { pick } from '@/lib/router'
@@ -85,7 +86,7 @@ export function Segments<Value extends string>({
           }}
         >
           <Drop glass={glass} isOn={option.value === value} />
-          <GlassIcon name={option.icon} glass={glass} />
+          <Icon name={option.icon} />
           {!bare && <span>{option.label}</span>}
           {option.amount !== undefined && <small>{digits(option.amount)}</small>}
         </button>

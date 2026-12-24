@@ -2,13 +2,10 @@
 .growth {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--between);
 }
 .growth > .seg {
   align-self: flex-start;
-}
-.growth .page-head {
-  margin-bottom: 0;
 }
 /* the bar comes in once the head of the picture has gone up under the top bar */
 .grow-top {
@@ -1270,7 +1267,7 @@ a.small-card:focus-visible {
 }
 @media (max-width: 700px) {
   .growth {
-    gap: 14px;
+    gap: var(--between);
   }
   .grow-top {
     margin-bottom: -110px;
