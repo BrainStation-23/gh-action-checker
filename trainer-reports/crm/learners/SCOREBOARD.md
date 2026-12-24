@@ -2,7 +2,7 @@
 
 Projects: [project-1](projects/project-1/brief.md) Leads and Pipeline (about 2 hours) · [project-2](projects/project-2/brief.md) Sales Follow-ups (about 3 hours) · [project-3](projects/project-3/brief.md) Quotations (about 4 hours)
 
-Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51456563217)). ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not run (earns 0). Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
+Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51495876839)). ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not run (earns 0). Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
 
 **Must pass** (Needed in full to pass.): No secrets · **Should pass** (Not needed in full to pass; listed as next to fix.): AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests · **Good to have** (Never needed to pass; earns marks when it passes.): Dependencies and risky code, Code quality, CodeQL, Docker
 
