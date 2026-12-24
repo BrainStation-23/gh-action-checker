@@ -2,7 +2,7 @@
 
 Projects: [project-1](projects/project-1/brief.md) Leave Management (about 2 hours) · [project-2](projects/project-2/brief.md) Recruitment (about 3 hours) · [project-3](projects/project-3/brief.md) Fleet Management with rule-based HR letters and a mobile API (about 3 hours)
 
-Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51556000757)). ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not run (earns 0). Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
+Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23/gh-action-checker/actions/runs/51581936515)). ✅ pass · 🟡 partial (some parts passed) · ❌ fail · ⚠️ no result · n/a not run (earns 0). Each item shows the marks earned; a partial result earns the share of its parts that passed. Click a name for the full report.
 
 **Must pass** (Needed in full to pass.): No secrets · **Should pass** (Not needed in full to pass; listed as next to fix.): AI-DLC and docs, BMAD, Lint, Architecture and implementation, Unit tests · **Good to have** (Never needed to pass; earns marks when it passes.): Dependencies and risky code, Code quality, CodeQL, Docker
 
@@ -17,23 +17,24 @@ Built by the `check-all` workflow ([this run](https://github.com/BrainStation-23
 | [Md. Tareq Haider (BS1253)](reports/hr--md-tareq-haider-bs1253.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet | [TareqHaider93/FleetManagement](https://github.com/TareqHaider93/FleetManagement) `57f7330` | ✅ passed | 🟡 10.9/15 | ✅ 5 | 🟡 9.3/10 | ✅ 15 | ✅ 20 | ✅ 5 | ✅ 10 | 🟡 5/10 | ✅ 5 | ✅ 5 | 90.2/100 | 90.2% | Excellent |
 | [Mahmudul Amin (BS1323)](reports/hr--mahmudul-amin-bs1323.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet, angular, playwright | [mahmudul-bs23/RMGHRModule](https://github.com/mahmudul-bs23/RMGHRModule) `4322a02` | ✅ passed | 🟡 10.9/15 | ❌ 0/5 | 🟡 8.3/10 | 🟡 12.5/15 | 🟡 6.7/20 | ✅ 5 | 🟡 5/10 | ✅ 10 | ✅ 5 | n/a | 63.4/100 | 63.4% | Fair |
 | [Fuad Hasan (BS0848)](reports/hr--fuad-hasan-bs0848.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | dotnet, angular, playwright | [fuadwasi/AcmeLogistics_FleetnHR](https://github.com/fuadwasi/AcmeLogistics_FleetnHR) `980076b` | ✅ passed | ✅ 15 | ❌ 0/5 | 🟡 8.6/10 | ✅ 15 | 🟡 6.7/20 | ✅ 5 | ❌ 0/10 | ❌ 0/10 | ✅ 5 | ✅ 5 | 60.2/100 | 60.2% | Fair |
+| [Md. Sazzad Hossain (BS0294)](reports/hr--md-sazzad-hossain-bs0294.md) | Fleet Management with rule-based HR letters and a mobile API (about 3 hours) | - | node | [official-bs23/acme-fleet-hr-letters](https://github.com/official-bs23/acme-fleet-hr-letters) `3329f56` | ❌ needs No secrets | ✅ 15 | ✅ 5 | ✅ 10 | ✅ 15 | ✅ 20 | ❌ 0/5 | 🟡 5/10 | ✅ 10 | ✅ 5 | ✅ 5 | 90/100 | 90% | Excellent |
 
 ## Checks overview
 
-Passed: **9 of 9** · average **81.6%** of the marks. To pass: at least 60% of the marks, and in full: No secrets.
+Passed: **9 of 10** · average **82.4%** of the marks. To pass: at least 60% of the marks, and in full: No secrets.
 
 | Item | Category | Marks | ✅ | 🟡 | ❌ | ⚠️ | n/a | Average earned |
 |---|---|---|---|---|---|---|---|---|
-| AI-DLC and docs | Should pass | 15 | 3 | 6 | 0 | 0 | 0 | 12.9 |
-| BMAD | Should pass | 5 | 7 | 0 | 2 | 0 | 0 | 3.9 |
-| Lint | Should pass | 10 | 0 | 9 | 0 | 0 | 0 | 8.5 |
-| Architecture and implementation | Should pass | 15 | 7 | 2 | 0 | 0 | 0 | 14.4 |
-| Unit tests | Should pass | 20 | 5 | 4 | 0 | 0 | 0 | 14.1 |
-| No secrets | Must pass | 5 | 9 | 0 | 0 | 0 | 0 | 5.0 |
-| Dependencies and risky code | Good to have | 10 | 4 | 4 | 1 | 0 | 0 | 6.7 |
-| Code quality | Good to have | 10 | 6 | 2 | 1 | 0 | 0 | 7.8 |
-| CodeQL | Good to have | 5 | 9 | 0 | 0 | 0 | 0 | 5.0 |
-| Docker | Good to have | 5 | 6 | 0 | 0 | 0 | 3 | 5.0 |
+| AI-DLC and docs | Should pass | 15 | 4 | 6 | 0 | 0 | 0 | 13.1 |
+| BMAD | Should pass | 5 | 8 | 0 | 2 | 0 | 0 | 4.0 |
+| Lint | Should pass | 10 | 1 | 9 | 0 | 0 | 0 | 8.7 |
+| Architecture and implementation | Should pass | 15 | 8 | 2 | 0 | 0 | 0 | 14.5 |
+| Unit tests | Should pass | 20 | 6 | 4 | 0 | 0 | 0 | 14.7 |
+| No secrets | Must pass | 5 | 9 | 0 | 1 | 0 | 0 | 4.5 |
+| Dependencies and risky code | Good to have | 10 | 4 | 5 | 1 | 0 | 0 | 6.5 |
+| Code quality | Good to have | 10 | 7 | 2 | 1 | 0 | 0 | 8.0 |
+| CodeQL | Good to have | 5 | 10 | 0 | 0 | 0 | 0 | 5.0 |
+| Docker | Good to have | 5 | 7 | 0 | 0 | 0 | 3 | 5.0 |
 
 ## Results by stack
 
@@ -41,7 +42,7 @@ Passed: **9 of 9** · average **81.6%** of the marks. To pass: at least 60% of t
 |---|---|---|---|---|---|---|---|---|
 | angular | 2 | 2 | 0 | 40 | 0 | 0 | 81.1% | 0/2 |
 | dotnet | 3 | 1 | 2 | 372 | 88 | 0 | 28.4% | 0/3 |
-| node | 4 | 4 | 0 | 1293 | 0 | 0 | 89.6% | 0/4 |
+| node | 5 | 5 | 0 | 1433 | 0 | 0 | 91.2% | 1/5 |
 | playwright | 7 | 3 | 4 | 2042 | 2 | 0 | 95.9% | 0/7 |
 | python | 2 | 2 | 0 | 1581 | 0 | 0 | 96.7% | 0/2 |
 | react | 4 | 2 | 2 | 542 | 0 | 0 | 94.1% | 0/4 |

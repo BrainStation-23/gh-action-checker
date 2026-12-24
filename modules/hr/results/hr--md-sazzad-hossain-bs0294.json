@@ -1,0 +1,280 @@
+{
+ "asked": "9bcdbe945575d31d600314856ea89f56e8b6ae4024ea947ae1d0e8e00a9fcafc",
+ "checks": {
+  "aidlc": {
+   "commit": "3329f56",
+   "detail": "15 record and doc checks passed",
+   "items": [
+    {
+     "detail": "aidlc-docs/ found",
+     "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "12 required file(s) present and filled in",
+     "name": "AI-DLC files",
+     "status": "pass"
+    },
+    {
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/requirements/requirements.md, aidlc-docs/inception/requirements/brd.md, aidlc-docs/inception/requirements/prd.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "3 question file(s), every answer filled",
+     "name": "questions answered",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/plans/application-design-plan.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "23 stories, 92 Given/When/Then criteria",
+     "name": "stories and acceptance criteria",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/construction/acme-api/code/code-summary.md, aidlc-docs/construction/build-and-test/build-and-test-summary.md, aidlc-docs/construction/build-and-test/build-instructions.md",
+     "name": "construction records",
+     "status": "pass"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "508 words, setup, usage and tests covered",
+     "name": "README",
+     "status": "pass"
+    },
+    {
+     "detail": ".gitignore covers secrets, no AI tool folder committed, .dockerignore for 1 Dockerfile(s); worth adding to .gitignore: .agents, .skills",
+     "name": "ignore files",
+     "status": "pass"
+    },
+    {
+     "detail": "docs/api/openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "architecture": {
+   "commit": "3329f56",
+   "detail": "5 architecture and run checks passed",
+   "items": [
+    {
+     "detail": "architecture and data model headings found; architecture, data-model drawn",
+     "name": "architecture document",
+     "status": "pass"
+    },
+    {
+     "detail": "1 part(s) present, with code, named in the design",
+     "name": "parts match the design",
+     "status": "pass"
+    },
+    {
+     "detail": "found: entry points, logic, data",
+     "name": "layers: node (.)",
+     "status": "pass"
+    },
+    {
+     "detail": "docs/api/openapi.yaml",
+     "name": "API docs",
+     "status": "pass"
+    },
+    {
+     "detail": "3 service(s) up; answers on :3000/",
+     "name": "runs: docker-compose.yml",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "codeql-javascript-typescript": {
+   "commit": "3329f56",
+   "detail": "0 error(s), 1 warning(s), 0 note(s)",
+   "items": [
+    {
+     "count": 1,
+     "level": "warning",
+     "name": "Resources exhaustion from deep object traversal",
+     "places": [
+      "src/letter-rules/rule-logic.ts:115"
+     ],
+     "rule": "js/resource-exhaustion-from-deep-object-traversal",
+     "status": "warn"
+    }
+   ],
+   "status": "pass"
+  },
+  "complexity": {
+   "commit": "3329f56",
+   "detail": "0 function(s) above complexity 15 (allowed 5)",
+   "status": "pass"
+  },
+  "docker": {
+   "commit": "3329f56",
+   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "status": "pass"
+  },
+  "duplication": {
+   "commit": "3329f56",
+   "detail": "1.2% duplicated lines (allowed 5%)",
+   "status": "pass"
+  },
+  "lint": {
+   "commit": "3329f56",
+   "detail": "12/12 linter(s) clean (flavor javascript)",
+   "items": [
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "API_SPECTRAL",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "DOCKERFILE_HADOLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 4 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 4 file(s)",
+     "errors": 0,
+     "name": "JSON_NPM_PACKAGE_JSON_LINT",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 4 file(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 4 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "4 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWNLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
+     "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s)",
+     "errors": 0,
+     "name": "REPOSITORY_GIT_DIFF",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "YAML_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 1 file(s)",
+     "errors": 0,
+     "name": "YAML_YAMLLINT",
+     "status": "pass"
+    }
+   ],
+   "status": "pass"
+  },
+  "security": {
+   "commit": "3329f56",
+   "detail": "found by gitleaks, semgrep; clean: trivy",
+   "items": [
+    {
+     "detail": "found secrets in the history of the checked branch; 7 found: generic-api-key in src/auth/auth.controller.ts:15 (commit a3905ae); generic-api-key in src/auth/auth.controller.ts:52 (commit a3905ae); generic-api-key in src/auth/auth.controller.ts:70 (commit a3905ae); generic-api-key in docs/api/openapi.yaml:27 (commit 0de0882) and 3 more",
+     "name": "gitleaks",
+     "status": "fail"
+    },
+    {
+     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
+     "name": "trivy",
+     "status": "pass"
+    },
+    {
+     "detail": "found risky code patterns; 1 found: ajv-allerrors-true in src/letter-rules/rule-logic.ts:70",
+     "name": "semgrep",
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "test": {
+   "commit": "3329f56",
+   "detail": "1/1 part(s) passed, 140 passed, 0 failed, 0 skipped, coverage 96.1% from 1 report(s)",
+   "items": [
+    {
+     "command": "make test",
+     "counts": "140 passed, 0 failed, 0 skipped",
+     "coverage": 96.1,
+     "detail": "140 passed, 0 failed, 0 skipped, coverage 96.1%, 20s",
+     "exit": 0,
+     "failed": 0,
+     "name": "node (Makefile)",
+     "passed": 140,
+     "path": ".",
+     "seconds": 20,
+     "skipped": 0,
+     "stack": "node",
+     "status": "pass",
+     "step": "test"
+    }
+   ],
+   "status": "pass"
+  }
+ },
+ "fingerprint": "faa064c3d289f4787893fab5c25e78599735b11d80c91ca0b654340d1ced6f02",
+ "head": "3329f56ac1fc0876a2048367933a574bc8a93ebd",
+ "lock": "2026-12-18T21:00:00+06:00 official-bs23/acme-fleet-hr-letters@",
+ "recheck": "",
+ "sources": {}
+}
