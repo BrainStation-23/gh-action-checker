@@ -30,17 +30,23 @@
 .work-tag > .i {
   flex: none;
 }
-.work-tag > :is(i, b) {
+/* a name that can be hidden stands in a box of its own: it has to give way as the name in it does */
+.work-tag > [data-tells] {
+  display: inline-flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.work-tag :is(i, b) {
   min-width: 0;
   overflow: hidden;
   font: inherit;
   text-overflow: ellipsis;
 }
-.work-tag > b {
+.work-tag b {
   font-weight: var(--weight-label);
 }
 /* the folders of a branch, or the name beside a project's number: the first to give way */
-.work-tag > i {
+.work-tag i {
   flex-shrink: 1000;
   color: var(--ink-2);
 }

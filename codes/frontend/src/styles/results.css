@@ -330,8 +330,16 @@ mark {
 .who .work-tag.of-project > b {
   flex: none;
 }
+/* a short branch is read whole; a long one is cut before it takes the place of the project */
 .who .git-ref {
+  flex: none;
   max-width: 46%;
+}
+.who .work-tag.of-git {
+  padding: 0 6px 0 9px;
+}
+.who .work-tag.of-git > .i {
+  margin-right: 5px;
 }
 /* its callout says that it leads away */
 .who .repo-link .i[data-i='out'] {
@@ -1260,7 +1268,7 @@ mark {
 .compare .work-tag {
   max-width: 132px;
 }
-.compare .work-tag > i {
+.compare .work-tag i {
   display: none;
 }
 .pickbar {

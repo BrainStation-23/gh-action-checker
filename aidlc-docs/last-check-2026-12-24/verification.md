@@ -12,6 +12,13 @@
   that it scrolls in its own box, never the page. On a phone every result is a card.
 - With people hidden, 23 pages at 1440 px (light, English) and 390 px (dark, Bangla) show no name, commit or branch.
 
+## Found after the first push
+
+- The sign of the host lay on the name of the branch in 12 of 13 rows. The pictures before the push were taken with people
+  hidden, and the blur covered it. The name stood in a box of its own that did not give way, so it was never cut short.
+- Now a script measures, with names shown, whether any letters or signs lie on each other. It finds the fault in the old
+  version and none in the new one: 1440, 1024 and 390 px, light and dark, English and Bangla.
+
 ## Not checked
 
 - Safari and Firefox.
