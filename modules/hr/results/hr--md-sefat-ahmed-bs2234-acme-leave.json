@@ -3,7 +3,7 @@
  "checks": {
   "aidlc": {
    "commit": "496593d",
-   "detail": "10/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "10/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .skills",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,12 +11,12 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/requirements/requirements.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "detail": "missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md",
      "name": "AI-DLC files",
      "status": "fail"
     },
     {
-     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "detail": "installed in _bmad/, agent named in 6 business doc(s)",
      "name": "BMAD",
      "status": "pass"
     },
@@ -36,7 +36,7 @@
      "status": "fail"
     },
     {
-     "detail": "aidlc-docs/inception/user-stories/user-stories.md",
+     "detail": "aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/user-stories/user-stories.md",
      "name": "design or plan",
      "status": "pass"
     },
@@ -123,6 +123,22 @@
   "codeql-javascript-typescript": {
    "commit": "496593d",
    "detail": "0 error(s), 10 warning(s), 0 note(s)",
+   "items": [
+    {
+     "count": 10,
+     "level": "warning",
+     "name": "Missing rate limiting",
+     "places": [
+      "api/src/app.ts:102",
+      "api/src/app.ts:123",
+      "api/src/app.ts:129",
+      "api/src/app.ts:171",
+      "api/src/app.ts:228"
+     ],
+     "rule": "js/missing-rate-limiting",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "complexity": {
@@ -154,7 +170,7 @@
   },
   "lint": {
    "commit": "496593d",
-   "detail": "11/14 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74), HTML_DJLINT (2), TYPESCRIPT_STANDARD (1)",
+   "detail": "11/12 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (74)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -163,15 +179,9 @@
      "status": "pass"
     },
     {
-     "detail": "74 error(s) in 1 file(s)",
+     "detail": "74 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
      "errors": 74,
      "name": "CSS_STYLELINT",
-     "status": "fail"
-    },
-    {
-     "detail": "2 error(s) in 1 file(s)",
-     "errors": 2,
-     "name": "HTML_DJLINT",
      "status": "fail"
     },
     {
@@ -181,19 +191,19 @@
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 8 file(s)",
+     "detail": "0 error(s) in 6 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 8 file(s)",
+     "detail": "0 error(s) in 6 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 8 file(s)",
+     "detail": "0 error(s) in 6 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -215,12 +225,6 @@
      "errors": 0,
      "name": "REPOSITORY_GIT_DIFF",
      "status": "pass"
-    },
-    {
-     "detail": "1 error(s) in 14 file(s)",
-     "errors": 1,
-     "name": "TYPESCRIPT_STANDARD",
-     "status": "fail"
     },
     {
      "detail": "1 warning(s), not blocking in 1 file(s)",
@@ -248,7 +252,7 @@
    "detail": "clean: gitleaks, trivy, semgrep",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
@@ -267,24 +271,63 @@
   },
   "test": {
    "commit": "496593d",
-   "detail": "0/1 part(s) passed, no coverage report",
+   "detail": "1/3 part(s) passed, 14 passed, 0 failed, 0 skipped, no coverage report",
    "items": [
     {
-     "detail": "install failed: `make install` (exit 2)",
-     "name": "node, react, playwright (Makefile)",
-     "path": ".",
-     "seconds": 6,
-     "stack": "node, react, playwright",
+     "command": "npm test -- --coverage",
+     "counts": "14 passed, 0 failed, 0 skipped",
+     "coverage": null,
+     "detail": "14 passed, 0 failed, 0 skipped, 4s",
+     "exit": 0,
+     "failed": 0,
+     "name": "node (api)",
+     "passed": 14,
+     "path": "api",
+     "seconds": 4,
+     "skipped": 0,
+     "stack": "node",
+     "status": "pass",
+     "step": "test"
+    },
+    {
+     "command": "npm test -- --coverage",
+     "counts": "",
+     "coverage": null,
+     "detail": "`npm test -- --coverage` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
+     "exit": 1,
+     "failed": null,
+     "name": "react (web)",
+     "passed": null,
+     "path": "web",
+     "seconds": 0,
+     "skipped": null,
+     "stack": "react",
      "status": "fail",
-     "step": "install"
+     "step": "test"
+    },
+    {
+     "command": "npx playwright test",
+     "counts": "",
+     "coverage": null,
+     "detail": "`npx playwright test` exit 1; test count not read, 1s; why: a package or a generated file is missing: [WebServer] Error: Cannot find module '/home/runner/work/gh-action-checker/gh-action-checker/work/api/dist/server.js'; with the project's .env and services",
+     "exit": 1,
+     "failed": null,
+     "name": "playwright (e2e)",
+     "passed": null,
+     "path": "e2e",
+     "seconds": 1,
+     "skipped": null,
+     "stack": "playwright",
+     "status": "fail",
+     "step": "test"
     }
    ],
-   "status": "fail"
+   "status": "partial"
   }
  },
  "fingerprint": "34ca38a30b5530d8416b4ed1eeee67a45575120235442045c58ebeb1fe44fe6f",
  "head": "496593d1b6dee4441b19ff5d580c253e9d45d696",
  "lock": "2026-12-18T21:00:00+06:00 SeFatAhMed1848/acme-leave@",
- "recheck": "",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

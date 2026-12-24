@@ -5,4 +5,5 @@ One scoreboard per module. Add a module from Actions → new-module, or with `py
 | Module | Week | Active | Learners | Average marks | Passed | Scoreboard |
 |---|---|---|---|---|---|---|
 | CRM module | Week 2 | yes | 4 | 75% | 4 | [open](modules/crm/SCOREBOARD.md) |
-| HR module | Week 1 | no | 9 | 54% | 2 | [open](modules/hr/SCOREBOARD.md) |
+| HR module | Week 1 | yes | 9 | 70% | 6 | [open](modules/hr/SCOREBOARD.md) |
+| HR and CRM team projects | Week 3 | yes | 0 | - | 0 | [open](modules/teams/SCOREBOARD.md) |

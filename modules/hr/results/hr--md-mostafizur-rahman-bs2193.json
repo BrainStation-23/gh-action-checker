@@ -1,98 +1,198 @@
 {
+ "asked": "6d389c10fac924215407d032c8498493d4a712d77dc6b71a1a35bc4c68ff4ccd",
  "checks": {
   "aidlc": {
-   "commit": "6e1413e",
-   "detail": "0/4 passed; aidlc-docs folder: no aidlc-docs/ at the repo root; README: no heading for: setup, usage, test; starter template lines (<...>) left; ignore files: no .gitignore at the repo root; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "commit": "6cb6984",
+   "detail": "13/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; ignore files: .gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
    "items": [
     {
-     "detail": "no aidlc-docs/ at the repo root",
+     "detail": "aidlc-docs/ found",
      "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
      "status": "fail"
     },
     {
-     "detail": "no heading for: setup, usage, test; starter template lines (<...>) left",
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/requirements/requirement-clarification-questions.md, aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "4 question file(s), every answer filled",
+     "name": "questions answered",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/plans/application-design-plan.md, aidlc-docs/inception/plans/execution-plan.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "17 stories, 19 Given/When/Then criteria",
+     "name": "stories and acceptance criteria",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/construction/plans/leave-management-code-generation-plan.md",
+     "name": "construction records",
+     "status": "pass"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "750 words, setup, usage and tests covered",
      "name": "README",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "no .gitignore at the repo root",
+     "detail": ".gitignore does not cover: .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
      "name": "ignore files",
      "status": "fail"
     },
     {
-     "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)",
+     "detail": "docs/api/openapi.yaml",
      "name": "API docs",
-     "status": "fail"
+     "status": "pass"
     }
    ],
    "status": "fail"
   },
   "architecture": {
-   "commit": "6e1413e",
-   "detail": "0/7 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/); parts match the design: node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with; layers: node (api): folder missing; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml); runs: node (api): folder missing; runs: react (web): folder missing; runs: playwright (e2e): folder missing",
+   "commit": "6cb6984",
+   "detail": "5 architecture and run checks passed",
    "items": [
     {
-     "detail": "no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/)",
+     "detail": "architecture and data model headings found; architecture, data-model drawn",
      "name": "architecture document",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with",
+     "detail": "3 part(s) present, with code, named in the design",
      "name": "parts match the design",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "folder missing",
+     "detail": "found: entry points, logic, data",
      "name": "layers: node (api)",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "no OpenAPI document committed (for example docs/api/openapi.yaml)",
+     "detail": "docs/api/openapi.yaml",
      "name": "API docs",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "folder missing",
-     "name": "runs: node (api)",
-     "status": "fail"
-    },
-    {
-     "detail": "folder missing",
-     "name": "runs: react (web)",
-     "status": "fail"
-    },
-    {
-     "detail": "folder missing",
-     "name": "runs: playwright (e2e)",
-     "status": "fail"
+     "detail": "3 service(s) up; answers on :3000/, :3001/; open settings of .env filled in",
+     "name": "runs: docker-compose.yml",
+     "status": "pass"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   },
   "codeql-javascript-typescript": {
-   "commit": "6e1413e",
+   "commit": "6cb6984",
    "detail": "0 error(s), 0 warning(s), 0 note(s)",
    "status": "pass"
   },
   "complexity": {
-   "commit": "6e1413e",
+   "commit": "6cb6984",
    "detail": "0 function(s) above complexity 15 (allowed 5)",
    "status": "pass"
   },
   "docker": {
-   "commit": "6e1413e",
-   "detail": "not dockerized (runs without Docker)",
-   "status": "na"
+   "commit": "6cb6984",
+   "detail": "dockerized: docker-compose.yml is valid and builds",
+   "status": "pass"
   },
   "duplication": {
-   "commit": "6e1413e",
-   "detail": "0.0% duplicated lines (allowed 5%)",
+   "commit": "6cb6984",
+   "detail": "0.3% duplicated lines (allowed 5%)",
    "status": "pass"
   },
   "lint": {
-   "commit": "6e1413e",
-   "detail": "3/3 linter(s) clean (flavor javascript)",
+   "commit": "6cb6984",
+   "detail": "12/15 linter(s) clean (flavor javascript); errors in API_SPECTRAL (1), CSS_STYLELINT (96), DOCKERFILE_HADOLINT (1)",
    "items": [
+    {
+     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/api_spectral/",
+     "errors": 1,
+     "name": "API_SPECTRAL",
+     "status": "fail"
+    },
+    {
+     "detail": "2 warning(s), not blocking in 2 file(s)",
+     "errors": 0,
+     "name": "BASH_EXEC",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "BASH_SHELLCHECK",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 2 file(s)",
+     "errors": 0,
+     "name": "BASH_SHFMT",
+     "status": "pass"
+    },
+    {
+     "detail": "96 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
+     "errors": 96,
+     "name": "CSS_STYLELINT",
+     "status": "fail"
+    },
+    {
+     "detail": "1 error(s) in 3 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/dockerfile_hadolint/",
+     "errors": 1,
+     "name": "DOCKERFILE_HADOLINT",
+     "status": "fail"
+    },
+    {
+     "detail": "0 error(s) in 8 file(s)",
+     "errors": 0,
+     "name": "JSON_JSONLINT",
+     "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 8 file(s)",
+     "errors": 0,
+     "name": "JSON_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 8 file(s)",
+     "errors": 0,
+     "name": "JSON_V8R",
+     "status": "pass"
+    },
     {
      "detail": "1 warning(s), not blocking in 1 file(s)",
      "errors": 0,
@@ -110,63 +210,76 @@
      "errors": 0,
      "name": "REPOSITORY_GIT_DIFF",
      "status": "pass"
+    },
+    {
+     "detail": "1 warning(s), not blocking in 3 file(s)",
+     "errors": 0,
+     "name": "YAML_PRETTIER",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 3 file(s)",
+     "errors": 0,
+     "name": "YAML_V8R",
+     "status": "pass"
+    },
+    {
+     "detail": "0 error(s) in 3 file(s)",
+     "errors": 0,
+     "name": "YAML_YAMLLINT",
+     "status": "pass"
     }
    ],
-   "status": "pass"
+   "status": "partial"
   },
   "security": {
-   "commit": "6e1413e",
-   "detail": "clean: gitleaks, trivy, semgrep",
+   "commit": "6cb6984",
+   "detail": "found by trivy, semgrep; clean: gitleaks",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
     {
-     "detail": "no fixable HIGH,CRITICAL dependency and config issues",
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 1 found: Image user should not be 'root' (e2e/Dockerfile)",
      "name": "trivy",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "no risky code patterns",
+     "detail": "found risky code patterns; 1 found: missing-user in e2e/Dockerfile:6",
      "name": "semgrep",
-     "status": "pass"
+     "status": "fail"
+    }
+   ],
+   "status": "partial"
+  },
+  "test": {
+   "commit": "6cb6984",
+   "detail": "1/1 part(s) passed, 48 passed, 0 failed, 0 skipped, coverage 91.1% from 4 report(s)",
+   "items": [
+    {
+     "command": "make test",
+     "counts": "48 passed, 0 failed, 0 skipped",
+     "coverage": 91.1,
+     "detail": "48 passed, 0 failed, 0 skipped, coverage 91.1%, 202s",
+     "exit": 0,
+     "failed": 0,
+     "name": "node, react, playwright (Makefile)",
+     "passed": 48,
+     "path": ".",
+     "seconds": 202,
+     "skipped": 0,
+     "stack": "node, react, playwright",
+     "status": "pass",
+     "step": "test"
     }
    ],
    "status": "pass"
-  },
-  "test": {
-   "commit": "6e1413e",
-   "detail": "0/3 part(s) passed, no coverage report",
-   "items": [
-    {
-     "detail": "folder api not found in the repo",
-     "name": "node (api)",
-     "path": "api",
-     "stack": "node",
-     "status": "fail"
-    },
-    {
-     "detail": "folder web not found in the repo",
-     "name": "react (web)",
-     "path": "web",
-     "stack": "react",
-     "status": "fail"
-    },
-    {
-     "detail": "folder e2e not found in the repo",
-     "name": "playwright (e2e)",
-     "path": "e2e",
-     "stack": "playwright",
-     "status": "fail"
-    }
-   ],
-   "status": "fail"
   }
  },
  "fingerprint": "e56491e52678b692b1ea2ec04920766356cb63e3cc2b2c989228209abaa3f233",
  "head": "6e1413ef7659bb5e9a8dcf1129c276411ed2b7a8",
- "recheck": "",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

@@ -3,7 +3,7 @@
  "checks": {
   "aidlc": {
    "commit": "d23776f",
-   "detail": "12/15 passed; AI-DLC files: missing: inception/application-design/data-model.md; state file: aidlc-state.md marks no stage done or in progress; ignore files: .gitignore does not cover: .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .agents, .skills",
+   "detail": "13/15 passed; AI-DLC files: missing: inception/application-design/data-model.md; ignore files: .gitignore does not cover: .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .agents, .skills",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -21,9 +21,9 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-state.md marks no stage done or in progress",
+     "detail": "aidlc-state.md shows progress",
      "name": "state file",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "aidlc-docs/inception/requirements/requirement-change-questions.md, aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements.md",
@@ -46,7 +46,7 @@
      "status": "pass"
     },
     {
-     "detail": "9 stories, 10 Given/When/Then criteria",
+     "detail": "9 stories, 9 Given/When/Then criteria",
      "name": "stories and acceptance criteria",
      "status": "pass"
     },
@@ -117,7 +117,33 @@
   },
   "codeql-python": {
    "commit": "d23776f",
-   "detail": "0 error(s), 6 warning(s), 0 note(s)",
+   "detail": "0 error(s), 0 warning(s), 6 note(s)",
+   "items": [
+    {
+     "count": 4,
+     "level": "note",
+     "name": "Unused global variable",
+     "places": [
+      "alembic/versions/0001_initial.py:13",
+      "alembic/versions/0001_initial.py:14",
+      "alembic/versions/0001_initial.py:15",
+      "alembic/versions/0001_initial.py:16"
+     ],
+     "rule": "py/unused-global-variable",
+     "status": "warn"
+    },
+    {
+     "count": 2,
+     "level": "note",
+     "name": "Statement has no effect",
+     "places": [
+      "app/core/clock.py:12",
+      "app/hr/mail.py:25"
+     ],
+     "rule": "py/ineffectual-statement",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "complexity": {
@@ -137,10 +163,10 @@
   },
   "lint": {
    "commit": "d23776f",
-   "detail": "9/15 linter(s) clean (flavor python); errors in API_SPECTRAL (1), PYTHON_BANDIT (350), PYTHON_FLAKE8 (481), PYTHON_MYPY (15), PYTHON_PYLINT (97), PYTHON_PYRIGHT (138)",
+   "detail": "9/13 linter(s) clean (flavor python); errors in API_SPECTRAL (1), PYTHON_BANDIT (350), PYTHON_FLAKE8 (481), PYTHON_PYLINT (97)",
    "items": [
     {
-     "detail": "1 error(s) in 1 file(s)",
+     "detail": "1 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/api_spectral/",
      "errors": 1,
      "name": "API_SPECTRAL",
      "status": "fail"
@@ -176,7 +202,7 @@
      "status": "pass"
     },
     {
-     "detail": "350 error(s) in 81 file(s)",
+     "detail": "350 error(s) in 81 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_bandit/",
      "errors": 350,
      "name": "PYTHON_BANDIT",
      "status": "fail"
@@ -188,7 +214,7 @@
      "status": "pass"
     },
     {
-     "detail": "481 error(s) in 81 file(s)",
+     "detail": "481 error(s) in 81 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_flake8/",
      "errors": 481,
      "name": "PYTHON_FLAKE8",
      "status": "fail"
@@ -200,21 +226,9 @@
      "status": "pass"
     },
     {
-     "detail": "15 error(s) in 81 file(s)",
-     "errors": 15,
-     "name": "PYTHON_MYPY",
-     "status": "fail"
-    },
-    {
-     "detail": "97 error(s) in 81 file(s)",
+     "detail": "97 error(s) in 81 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_pylint/",
      "errors": 97,
      "name": "PYTHON_PYLINT",
-     "status": "fail"
-    },
-    {
-     "detail": "138 error(s) in 81 file(s)",
-     "errors": 138,
-     "name": "PYTHON_PYRIGHT",
      "status": "fail"
     },
     {
@@ -234,12 +248,12 @@
   },
   "security": {
    "commit": "d23776f",
-   "detail": "found by gitleaks; clean: trivy, semgrep",
+   "detail": "clean: gitleaks, trivy, semgrep",
    "items": [
     {
-     "detail": "found secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "no fixable HIGH,CRITICAL dependency and config issues",
@@ -252,7 +266,7 @@
      "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "test": {
    "commit": "d23776f",
@@ -262,13 +276,13 @@
      "command": "make test",
      "counts": "102 passed, 0 failed, 0 skipped",
      "coverage": 93.9,
-     "detail": "102 passed, 0 failed, 0 skipped, coverage 93.9%, 37s",
+     "detail": "102 passed, 0 failed, 0 skipped, coverage 93.9%, 31s",
      "exit": 0,
      "failed": 0,
      "name": "python (Makefile)",
      "passed": 102,
      "path": ".",
-     "seconds": 37,
+     "seconds": 31,
      "skipped": 0,
      "stack": "python",
      "status": "pass",
@@ -281,6 +295,6 @@
  "fingerprint": "a16be1360d3d32445ef902d459856c7360408670c86e582c8f065921e48335d1",
  "head": "d23776f3e7e1b59e60312b3020c9b4d9119f0f4f",
  "lock": "2026-12-18T21:00:00+06:00 JKashfia/acme-fleet-hr@",
- "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

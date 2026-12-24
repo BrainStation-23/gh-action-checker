@@ -46,7 +46,7 @@
      "status": "pass"
     },
     {
-     "detail": "57 stories, 233 Given/When/Then criteria",
+     "detail": "56 stories, 230 Given/When/Then criteria",
      "name": "stories and acceptance criteria",
      "status": "pass"
     },
@@ -85,7 +85,7 @@
   },
   "architecture": {
    "commit": "c1b65dd",
-   "detail": "4/5 passed; runs: docker-compose.yml: docker compose up (exit 1); not running: api, db, web",
+   "detail": "5 architecture and run checks passed",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -108,16 +108,38 @@
      "status": "pass"
     },
     {
-     "detail": "docker compose up (exit 1); not running: api, db, web",
+     "detail": "3 service(s) up; answers on :3000/",
      "name": "runs: docker-compose.yml",
-     "status": "fail"
+     "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "codeql-javascript-typescript": {
    "commit": "c1b65dd",
-   "detail": "0 error(s), 2 warning(s), 0 note(s)",
+   "detail": "1 error(s), 1 warning(s), 0 note(s); errors in 1 of 142 file(s), 0.7% (allowed 5%)",
+   "items": [
+    {
+     "count": 1,
+     "level": "error",
+     "name": "Clear-text logging of sensitive information",
+     "places": [
+      "api/src/seed/seed.ts:276"
+     ],
+     "rule": "js/clear-text-logging",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "warning",
+     "name": "Use of password hash with insufficient computational effort",
+     "places": [
+      "api/src/auth/token.ts:64"
+     ],
+     "rule": "js/insufficient-password-hash",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "complexity": {
@@ -149,7 +171,7 @@
   },
   "lint": {
    "commit": "c1b65dd",
-   "detail": "11/14 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (54), JAVASCRIPT_STANDARD (1), TYPESCRIPT_STANDARD (1)",
+   "detail": "11/12 linter(s) clean (flavor javascript); errors in CSS_STYLELINT (54)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -158,7 +180,7 @@
      "status": "pass"
     },
     {
-     "detail": "54 error(s) in 1 file(s)",
+     "detail": "54 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
      "errors": 54,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -170,25 +192,19 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
-     "name": "JAVASCRIPT_STANDARD",
-     "status": "fail"
-    },
-    {
-     "detail": "0 error(s) in 12 file(s)",
+     "detail": "0 error(s) in 9 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 12 file(s)",
+     "detail": "0 error(s) in 9 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 12 file(s)",
+     "detail": "0 error(s) in 9 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
@@ -210,12 +226,6 @@
      "errors": 0,
      "name": "REPOSITORY_GIT_DIFF",
      "status": "pass"
-    },
-    {
-     "detail": "1 error(s) in 120 file(s)",
-     "errors": 1,
-     "name": "TYPESCRIPT_STANDARD",
-     "status": "fail"
     },
     {
      "detail": "1 warning(s), not blocking in 2 file(s)",
@@ -243,12 +253,12 @@
    "detail": "found by trivy; clean: gitleaks, semgrep",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
     {
-     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 10 found: body-parser 1.20.4 needs 2.4.0, 1.20.9 (CVE-2026-111181, api/package-lock.json); multer 2.0.2 needs 2.5.0 (CVE-2026-113872, api/package-lock.json); multer 2.0.2 needs 2.1.0 (CVE-2026-2359, api/package-lock.json); multer 2.0.2 needs 2.1.0 (CVE-2026-3304, api/package-lock.json) and 6 more",
      "name": "trivy",
      "status": "fail"
     },
@@ -268,13 +278,13 @@
      "command": "npm test -- --coverage",
      "counts": "737 passed, 0 failed, 0 skipped",
      "coverage": 80.6,
-     "detail": "737 passed, 0 failed, 0 skipped, coverage 80.6%, 35s",
+     "detail": "737 passed, 0 failed, 0 skipped, coverage 80.6%, 57s",
      "exit": 0,
      "failed": 0,
      "name": "node (api)",
      "passed": 737,
      "path": "api",
-     "seconds": 35,
+     "seconds": 57,
      "skipped": 0,
      "stack": "node",
      "status": "pass",
@@ -284,13 +294,13 @@
      "command": "npm test -- --coverage",
      "counts": "",
      "coverage": null,
-     "detail": "`npm test -- --coverage` exit 1; test count not read, 5s",
+     "detail": "`npm test -- --coverage` exit 1; test count not read, 0s; why: package.json has no such script: npm error Missing script: \"test\"; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "react (web)",
      "passed": null,
      "path": "web",
-     "seconds": 5,
+     "seconds": 0,
      "skipped": null,
      "stack": "react",
      "status": "fail",
@@ -300,13 +310,13 @@
      "command": "npx playwright test",
      "counts": "",
      "coverage": null,
-     "detail": "`npx playwright test` exit 1; test count not read, 96s",
+     "detail": "`npx playwright test` exit 1; test count not read, 2s; why: Error: Process from config.webServer exited early.; with the project's .env and services",
      "exit": 1,
      "failed": null,
      "name": "playwright (e2e)",
      "passed": null,
      "path": "e2e",
-     "seconds": 96,
+     "seconds": 2,
      "skipped": null,
      "stack": "playwright",
      "status": "fail",
@@ -319,6 +329,6 @@
  "fingerprint": "acb32ce43099d7581ab818288e96a10a0896619170fac5d1935f9f866081b3e6",
  "head": "c1b65dd78fa005fa6e10a0cd560a38da1230e99b",
  "lock": "2026-12-18T21:00:00+06:00 mafiulululu/acme-leave-management@",
- "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

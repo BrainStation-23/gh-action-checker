@@ -1,16 +1,72 @@
 {
+ "asked": "4741cad19e64149c4975062f8e0aeb96221034152fe4986c5acf31b15ea8a7f2",
  "checks": {
   "aidlc": {
-   "commit": "c244a8b",
-   "detail": "1/4 passed; aidlc-docs folder: no aidlc-docs/ at the repo root; README: no README.md at the repo root; ignore files: .gitignore does not cover: .continue, .cline, .augment, .junie, .amazonq, .skills",
+   "commit": "590cf5e",
+   "detail": "12/15 passed; AI-DLC files: missing: construction/build-and-test/build-and-test-summary.md; README: no heading for: setup; ignore files: .gitignore does not cover: .continue, .cline, .augment, .junie, .amazonq, .skills",
    "items": [
     {
-     "detail": "no aidlc-docs/ at the repo root",
+     "detail": "aidlc-docs/ found",
      "name": "aidlc-docs folder",
+     "status": "pass"
+    },
+    {
+     "detail": "missing: construction/build-and-test/build-and-test-summary.md",
+     "name": "AI-DLC files",
      "status": "fail"
     },
     {
-     "detail": "no README.md at the repo root",
+     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "name": "BMAD",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-state.md shows progress",
+     "name": "state file",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/requirements/requirements-analysis-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "name": "requirements",
+     "status": "pass"
+    },
+    {
+     "detail": "22 question file(s), every answer filled",
+     "name": "questions answered",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/inception/application-design/architecture-diagram.md, aidlc-docs/inception/contract-design/contract-design-questions.md, aidlc-docs/inception/delivery-planning/bolt-plan.md",
+     "name": "design or plan",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture and data model headings found",
+     "name": "design sections",
+     "status": "pass"
+    },
+    {
+     "detail": "39 stories, 290 Given/When/Then criteria",
+     "name": "stories and acceptance criteria",
+     "status": "pass"
+    },
+    {
+     "detail": "architecture, data-model drawn",
+     "name": "diagrams",
+     "status": "pass"
+    },
+    {
+     "detail": "aidlc-docs/construction/u1-foundation/code-generation/code-generation-plan.md, aidlc-docs/construction/u1-foundation/code-generation/code-generation-questions.md, aidlc-docs/construction/u1-foundation/code-generation/code-summary.md",
+     "name": "construction records",
+     "status": "pass"
+    },
+    {
+     "detail": "audit.md found",
+     "name": "audit log",
+     "status": "pass"
+    },
+    {
+     "detail": "no heading for: setup",
      "name": "README",
      "status": "fail"
     },
@@ -20,7 +76,7 @@
      "status": "fail"
     },
     {
-     "detail": "week-1-hr/openapi.yaml",
+     "detail": "openapi.yaml",
      "name": "API docs",
      "status": "pass"
     }
@@ -28,26 +84,26 @@
    "status": "fail"
   },
   "architecture": {
-   "commit": "c244a8b",
-   "detail": "2/5 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/); parts match the design: python (app): folder missing; static (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with; layers: python (app): folder missing",
+   "commit": "590cf5e",
+   "detail": "5 architecture and run checks passed",
    "items": [
     {
-     "detail": "no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in inception/application-design/)",
+     "detail": "architecture and data model headings found; architecture, data-model drawn",
      "name": "architecture document",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "python (app): folder missing; static (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with",
+     "detail": "3 part(s) present, with code, named in the design",
      "name": "parts match the design",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "folder missing",
+     "detail": "found: logic, data; missing: entry points",
      "name": "layers: python (app)",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "week-1-hr/openapi.yaml",
+     "detail": "openapi.yaml",
      "name": "API docs",
      "status": "pass"
     },
@@ -57,36 +113,83 @@
      "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "codeql-javascript-typescript": {
-   "commit": "c244a8b",
+   "commit": "590cf5e",
    "detail": "0 error(s), 0 warning(s), 0 note(s)",
    "status": "pass"
   },
   "codeql-python": {
-   "commit": "c244a8b",
-   "detail": "0 error(s), 9 warning(s), 0 note(s)",
+   "commit": "590cf5e",
+   "detail": "6 error(s), 0 warning(s), 3 note(s); errors in 4 of 166 file(s), 2.4% (allowed 5%)",
+   "items": [
+    {
+     "count": 5,
+     "level": "error",
+     "name": "Log Injection",
+     "places": [
+      "app/applications/api.py:172",
+      "app/jobs/api.py:107",
+      "app/jobs/api.py:109",
+      "app/applications/services.py:53",
+      "app/applications/services.py:145"
+     ],
+     "rule": "py/log-injection",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "error",
+     "name": "An assert statement has a side-effect",
+     "places": [
+      "app/offers/tests/test_us6_1_create.py:369"
+     ],
+     "rule": "py/side-effect-in-assert",
+     "status": "warn"
+    },
+    {
+     "count": 2,
+     "level": "note",
+     "name": "Cyclic import",
+     "places": [
+      "app/applications/views.py:32",
+      "app/jobs/views.py:76"
+     ],
+     "rule": "py/cyclic-import",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Unused import",
+     "places": [
+      "app/offers/tests/support.py:13"
+     ],
+     "rule": "py/unused-import",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "complexity": {
-   "commit": "c244a8b",
+   "commit": "590cf5e",
    "detail": "0 function(s) above complexity 15 (allowed 5)",
    "status": "pass"
   },
   "docker": {
-   "commit": "c244a8b",
+   "commit": "590cf5e",
    "detail": "dockerized: docker-compose.yml is valid and builds",
    "status": "pass"
   },
   "duplication": {
-   "commit": "c244a8b",
-   "detail": "1.9% duplicated lines (allowed 5%)",
+   "commit": "590cf5e",
+   "detail": "0.0% duplicated lines (allowed 5%)",
    "status": "pass"
   },
   "lint": {
-   "commit": "c244a8b",
-   "detail": "14/25 linter(s) clean (flavor cupcake); errors in BASH_SHELLCHECK (1), CSS_STYLELINT (5), HTML_DJLINT (46), HTML_HTMLHINT (99), JAVASCRIPT_STANDARD (1), PYTHON_FLAKE8 (1110)",
+   "commit": "590cf5e",
+   "detail": "14/20 linter(s) clean (flavor cupcake); errors in BASH_SHELLCHECK (1), CSS_STYLELINT (5), HTML_HTMLHINT (99), PYTHON_FLAKE8 (1110), PYTHON_PYLINT (284), YAML_YAMLLINT (179)",
    "items": [
     {
      "detail": "2 warning(s), not blocking in 2 file(s)",
@@ -95,7 +198,7 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 2 file(s)",
+     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/bash_shellcheck/",
      "errors": 1,
      "name": "BASH_SHELLCHECK",
      "status": "fail"
@@ -107,7 +210,7 @@
      "status": "pass"
     },
     {
-     "detail": "5 error(s) in 1 file(s)",
+     "detail": "5 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
      "errors": 5,
      "name": "CSS_STYLELINT",
      "status": "fail"
@@ -119,49 +222,37 @@
      "status": "pass"
     },
     {
-     "detail": "46 error(s) in 31 file(s)",
-     "errors": 46,
-     "name": "HTML_DJLINT",
-     "status": "fail"
-    },
-    {
-     "detail": "99 error(s) in 31 file(s)",
+     "detail": "99 error(s) in 31 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/html_htmlhint/",
      "errors": 99,
      "name": "HTML_HTMLHINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 27 file(s)",
-     "errors": 1,
-     "name": "JAVASCRIPT_STANDARD",
-     "status": "fail"
-    },
-    {
-     "detail": "0 error(s) in 54 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_JSONLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 54 file(s)",
+     "detail": "1 warning(s), not blocking in 5 file(s)",
      "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 54 file(s)",
+     "detail": "0 error(s) in 5 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
     },
     {
-     "detail": "3158 warning(s), not blocking in 289 file(s)",
+     "detail": "6 warning(s), not blocking in 1 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
     },
     {
-     "detail": "1 warning(s), not blocking in 289 file(s)",
+     "detail": "1 warning(s), not blocking in 1 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
      "status": "pass"
@@ -173,7 +264,7 @@
      "status": "pass"
     },
     {
-     "detail": "1110 error(s) in 183 file(s)",
+     "detail": "1110 error(s) in 183 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_flake8/",
      "errors": 1110,
      "name": "PYTHON_FLAKE8",
      "status": "fail"
@@ -185,21 +276,9 @@
      "status": "pass"
     },
     {
-     "detail": "21 error(s) in 183 file(s)",
-     "errors": 21,
-     "name": "PYTHON_MYPY",
-     "status": "fail"
-    },
-    {
-     "detail": "284 error(s) in 183 file(s)",
+     "detail": "284 error(s) in 183 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/python_pylint/",
      "errors": 284,
      "name": "PYTHON_PYLINT",
-     "status": "fail"
-    },
-    {
-     "detail": "859 error(s) in 183 file(s)",
-     "errors": 859,
-     "name": "PYTHON_PYRIGHT",
      "status": "fail"
     },
     {
@@ -215,12 +294,6 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 10 file(s)",
-     "errors": 1,
-     "name": "TYPESCRIPT_STANDARD",
-     "status": "fail"
-    },
-    {
      "detail": "1 warning(s), not blocking in 2 file(s)",
      "errors": 0,
      "name": "YAML_PRETTIER",
@@ -233,7 +306,7 @@
      "status": "pass"
     },
     {
-     "detail": "179 error(s) in 2 file(s)",
+     "detail": "179 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/yaml_yamllint/",
      "errors": 179,
      "name": "YAML_YAMLLINT",
      "status": "fail"
@@ -242,13 +315,13 @@
    "status": "partial"
   },
   "security": {
-   "commit": "c244a8b",
-   "detail": "found by gitleaks, semgrep; clean: trivy",
+   "commit": "590cf5e",
+   "detail": "found by semgrep; clean: gitleaks, trivy",
    "items": [
     {
-     "detail": "found secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "no fixable HIGH,CRITICAL dependency and config issues",
@@ -256,7 +329,7 @@
      "status": "pass"
     },
     {
-     "detail": "found risky code patterns",
+     "detail": "found risky code patterns; 5 found: unvalidated-password in app/accounts/models.py:26; no-csrf-exempt in app/applications/views.py:104; missing-throttle-config in app/config/settings.py:150; extends-custom-expression in app/interviews/models.py:23 and 1 more",
      "name": "semgrep",
      "status": "fail"
     }
@@ -264,36 +337,31 @@
    "status": "partial"
   },
   "test": {
-   "commit": "c244a8b",
-   "detail": "0/3 part(s) passed, no coverage report",
+   "commit": "590cf5e",
+   "detail": "1/1 part(s) passed, 1479 passed, 0 failed, 0 skipped, coverage 99.4% from 1 report(s)",
    "items": [
     {
-     "detail": "folder app not found in the repo",
-     "name": "python (app)",
-     "path": "app",
-     "stack": "python",
-     "status": "fail"
-    },
-    {
-     "detail": "folder web not found in the repo",
-     "name": "static (web)",
-     "path": "web",
-     "stack": "static",
-     "status": "fail"
-    },
-    {
-     "detail": "folder e2e not found in the repo",
-     "name": "playwright (e2e)",
-     "path": "e2e",
-     "stack": "playwright",
-     "status": "fail"
+     "command": "make test",
+     "counts": "1479 passed, 0 failed, 0 skipped",
+     "coverage": 99.4,
+     "detail": "1479 passed, 0 failed, 0 skipped, coverage 99.4%, 174s; with the project's .env and services",
+     "exit": 0,
+     "failed": 0,
+     "name": "python, static, playwright (Makefile)",
+     "passed": 1479,
+     "path": ".",
+     "seconds": 174,
+     "skipped": 0,
+     "stack": "python, static, playwright",
+     "status": "pass",
+     "step": "test"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   }
  },
  "fingerprint": "78c79e8a8f9fd7f4d5f5f4259f6e87dcaf521e0aeb8a1b688036d04c4889137f",
  "head": "c244a8b311ce81963bc055939451e4e53a896517",
- "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

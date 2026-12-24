@@ -1,76 +1,77 @@
 {
+ "asked": "c27014082b42e8ac32fb5b0c0e3b914e8018d8bbaffd8b2e50b6f8da962e67ca",
  "checks": {
   "aidlc": {
-   "commit": "ce343a8",
-   "detail": "11/15 passed; AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; state file: aidlc-state.md marks no stage done or in progress; ignore files: .gitignore does not cover: .env, .windsurf, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .skills; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
+   "commit": "1a17383",
+   "detail": "0/15 passed; aidlc-docs folder: no aidlc-docs/ at the repo root; AI-DLC files: missing: aidlc-state.md, inception/requirements/requirements.md, inception/requirements/brd.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); no business document that names a BMAD agent; state file: aidlc-docs/aidlc-state.md is missing; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; design or plan: no design, plan or stories file under inception/; design sections: no heading for: architecture, data model (in inception/application-design/); stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); diagrams: no diagram for: architecture, data-model (Mermaid block or image in the design documents); construction records: nothing under construction/ yet; audit log: no audit.md; README: 63 words (needs 100); no heading for: setup, usage, test; ignore files: no .gitignore at the repo root; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml)",
    "items": [
     {
-     "detail": "aidlc-docs/ found",
+     "detail": "no aidlc-docs/ at the repo root",
      "name": "aidlc-docs folder",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "detail": "missing: aidlc-state.md, inception/requirements/requirements.md, inception/requirements/brd.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
      "name": "AI-DLC files",
      "status": "fail"
     },
     {
-     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "detail": "BMAD not installed (no _bmad or .bmad-core or bmad folder); no business document that names a BMAD agent",
      "name": "BMAD",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "aidlc-state.md marks no stage done or in progress",
+     "detail": "aidlc-docs/aidlc-state.md is missing",
      "name": "state file",
      "status": "fail"
     },
     {
-     "detail": "aidlc-docs/inception/requirements/requirement-verification-questions.md, aidlc-docs/inception/requirements/requirements-clarification-questions.md, aidlc-docs/inception/requirements/requirements.md",
+     "detail": "no inception/**/requirements*.md",
      "name": "requirements",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "10 question file(s), every answer filled",
+     "detail": "no question file with [Answer]: tags",
      "name": "questions answered",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/application-design/unit-of-work-story-map.md, aidlc-docs/inception/plans/application-design-plan.md",
+     "detail": "no design, plan or stories file under inception/",
      "name": "design or plan",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "architecture and data model headings found",
+     "detail": "no heading for: architecture, data model (in inception/application-design/)",
      "name": "design sections",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "21 stories, 109 Given/When/Then criteria",
+     "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
      "name": "stories and acceptance criteria",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "architecture, data-model drawn",
+     "detail": "no diagram for: architecture, data-model (Mermaid block or image in the design documents)",
      "name": "diagrams",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "aidlc-docs/construction/leave-api/functional-design/business-logic-model.md, aidlc-docs/construction/leave-api/functional-design/business-rules.md, aidlc-docs/construction/leave-api/functional-design/domain-entities.md",
+     "detail": "nothing under construction/ yet",
      "name": "construction records",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "audit.md found",
+     "detail": "no audit.md",
      "name": "audit log",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "732 words, setup, usage and tests covered",
+     "detail": "63 words (needs 100); no heading for: setup, usage, test",
      "name": "README",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": ".gitignore does not cover: .env, .windsurf, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .skills",
+     "detail": "no .gitignore at the repo root",
      "name": "ignore files",
      "status": "fail"
     },
@@ -83,16 +84,16 @@
    "status": "fail"
   },
   "architecture": {
-   "commit": "ce343a8",
-   "detail": "1/7 passed; parts match the design: node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; layers: node (api): folder missing; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml); runs: node (api): folder missing; runs: react (web): folder missing; runs: playwright (e2e): folder missing",
+   "commit": "1a17383",
+   "detail": "0/7 passed; architecture document: no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in the design documents); parts match the design: node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with; layers: node (api): folder missing; API docs: no OpenAPI document committed (for example docs/api/openapi.yaml); runs: node (api): folder missing; runs: react (web): folder missing; runs: playwright (e2e): folder missing",
    "items": [
     {
-     "detail": "architecture and data model headings found; architecture, data-model drawn",
+     "detail": "no heading for: architecture, data model (in inception/application-design/); no diagram for: architecture, data-model (Mermaid block or image in the design documents)",
      "name": "architecture document",
-     "status": "pass"
+     "status": "fail"
     },
     {
-     "detail": "node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing",
+     "detail": "node (api): folder missing; react (web): folder missing; playwright (e2e): folder missing; no design under aidlc-docs/inception/ to compare the parts with",
      "name": "parts match the design",
      "status": "fail"
     },
@@ -122,34 +123,34 @@
      "status": "fail"
     }
    ],
-   "status": "partial"
+   "status": "fail"
   },
   "codeql-javascript-typescript": {
-   "commit": "ce343a8",
+   "commit": "1a17383",
    "detail": "0 error(s), 0 warning(s), 0 note(s)",
    "status": "pass"
   },
   "complexity": {
-   "commit": "ce343a8",
+   "commit": "1a17383",
    "detail": "0 function(s) above complexity 15 (allowed 5)",
    "status": "pass"
   },
   "docker": {
-   "commit": "ce343a8",
+   "commit": "1a17383",
    "detail": "not dockerized (runs without Docker)",
    "status": "na"
   },
   "duplication": {
-   "commit": "ce343a8",
+   "commit": "1a17383",
    "detail": "0.0% duplicated lines (allowed 5%)",
    "status": "pass"
   },
   "lint": {
-   "commit": "ce343a8",
+   "commit": "1a17383",
    "detail": "3/3 linter(s) clean (flavor javascript)",
    "items": [
     {
-     "detail": "12 warning(s), not blocking in 1 file(s)",
+     "detail": "0 error(s) in 1 file(s)",
      "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
@@ -170,11 +171,11 @@
    "status": "pass"
   },
   "security": {
-   "commit": "ce343a8",
+   "commit": "1a17383",
    "detail": "clean: gitleaks, trivy, semgrep",
    "items": [
     {
-     "detail": "no secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
      "status": "pass"
     },
@@ -192,8 +193,8 @@
    "status": "pass"
   },
   "test": {
-   "commit": "ce343a8",
-   "detail": "0/3 part(s) passed, no coverage report",
+   "commit": "1a17383",
+   "detail": "none of the folders api, web, e2e is on the checked branch; see ref: and folder: in submissions.yml",
    "items": [
     {
      "detail": "folder api not found in the repo",
@@ -222,6 +223,6 @@
  },
  "fingerprint": "cf3d8230dbf7237efc5f224e7550fce302474b8694e20ddbee62ab7e7b52290d",
  "head": "ce343a8fe2ed7c1ebbefc0fa6f1ae63dd55d0f6f",
- "recheck": "aidlc,architecture,docker,lint,quality,security,sonar,test",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

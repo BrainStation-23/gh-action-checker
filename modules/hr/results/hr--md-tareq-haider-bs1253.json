@@ -3,7 +3,7 @@
  "checks": {
   "aidlc": {
    "commit": "57f7330",
-   "detail": "8/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; design or plan: no design, plan or stories file under inception/; stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills",
+   "detail": "10/15 passed; AI-DLC files: missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md; requirements: no inception/**/requirements*.md; questions answered: no question file with [Answer]: tags; construction records: nothing under construction/ yet; ignore files: .gitignore does not cover: .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .opencode, .qwen, .trae, .junie, .amazonq, .agents, .skills",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,12 +11,12 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/requirements/requirements.md, inception/requirements/prd.md, inception/requirements/srs.md, inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/plans/execution-plan.md, inception/application-design/application-design.md, inception/application-design/data-model.md, construction/build-and-test/build-and-test-summary.md",
+     "detail": "missing: inception/requirements/requirements.md, inception/plans/execution-plan.md, construction/build-and-test/build-and-test-summary.md",
      "name": "AI-DLC files",
      "status": "fail"
     },
     {
-     "detail": "installed in _bmad/, agent named in 7 business doc(s)",
+     "detail": "installed in _bmad/, agent named in 6 business doc(s)",
      "name": "BMAD",
      "status": "pass"
     },
@@ -36,9 +36,9 @@
      "status": "fail"
     },
     {
-     "detail": "no design, plan or stories file under inception/",
+     "detail": "aidlc-docs/inception/application-design/architecture.md",
      "name": "design or plan",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "architecture and data model headings found",
@@ -46,9 +46,9 @@
      "status": "pass"
     },
     {
-     "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "detail": "21 stories, 81 Given/When/Then criteria",
      "name": "stories and acceptance criteria",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "architecture, data-model drawn",
@@ -85,7 +85,7 @@
   },
   "architecture": {
    "commit": "57f7330",
-   "detail": "4/5 passed; runs: docker-compose.yml: docker compose up (exit 1); not running: api, db, test",
+   "detail": "5 architecture and run checks passed",
    "items": [
     {
      "detail": "architecture and data model headings found; architecture, data-model drawn",
@@ -108,16 +108,100 @@
      "status": "pass"
     },
     {
-     "detail": "docker compose up (exit 1); not running: api, db, test",
+     "detail": "3 service(s) up; answers on :8080/; open settings of .env filled in",
      "name": "runs: docker-compose.yml",
-     "status": "fail"
+     "status": "pass"
     }
    ],
-   "status": "partial"
+   "status": "pass"
   },
   "codeql-csharp": {
    "commit": "57f7330",
-   "detail": "0 error(s), 264 warning(s), 0 note(s)",
+   "detail": "4 error(s), 3 warning(s), 150 note(s); errors in 1 of 127 file(s), 0.8% (allowed 5%)",
+   "items": [
+    {
+     "count": 4,
+     "level": "error",
+     "name": "Log entries created from user input",
+     "places": [
+      "src/api/FleetManagement/Common/ExceptionHandling.cs:42",
+      "src/api/FleetManagement/Common/ExceptionHandling.cs:43",
+      "src/api/FleetManagement/Common/ExceptionHandling.cs:50",
+      "src/api/FleetManagement/Common/ExceptionHandling.cs:51"
+     ],
+     "rule": "cs/log-forging",
+     "status": "warn"
+    },
+    {
+     "count": 2,
+     "level": "warning",
+     "name": "Missing Dispose call on local IDisposable",
+     "places": [
+      "src/api/FleetManagement/OpenApiWriter.cs:94",
+      "src/tests/FleetManagement.Api.Tests/Contract/CrossTenantContractTests.cs:100"
+     ],
+     "rule": "cs/local-not-disposed",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "warning",
+     "name": "Useless upcast",
+     "places": [
+      "src/api/FleetManagement/Letters/LetterDispatchEndpoints.cs:246"
+     ],
+     "rule": "cs/useless-upcast",
+     "status": "warn"
+    },
+    {
+     "count": 143,
+     "level": "note",
+     "name": "Static field written by instance method",
+     "places": [
+      "src/tests/FleetManagement.Api.Tests/Contract/CrossTenantContractTests.cs:48",
+      "src/tests/FleetManagement.Api.Tests/Contract/CrossTenantContractTests.cs:54",
+      "src/tests/FleetManagement.Api.Tests/Contract/CrossTenantContractTests.cs:57",
+      "src/tests/FleetManagement.Api.Tests/Contract/CrossTenantContractTests.cs:60",
+      "src/tests/FleetManagement.Api.Tests/Contract/CrossTenantContractTests.cs:67"
+     ],
+     "rule": "cs/static-field-written-by-instance",
+     "status": "warn"
+    },
+    {
+     "count": 4,
+     "level": "note",
+     "name": "Call to 'System.IO.Path.Combine' may silently drop its earlier arguments",
+     "places": [
+      "src/api/FleetManagement/OpenApiWriter.cs:77",
+      "src/api/FleetManagement/OpenApiWriter.cs:79",
+      "src/api/FleetManagement/OpenApiWriter.cs:85",
+      "src/tests/FleetManagement.Api.Tests/Contract/OpenApiDriftTests.cs:363"
+     ],
+     "rule": "cs/path-combine",
+     "status": "warn"
+    },
+    {
+     "count": 2,
+     "level": "note",
+     "name": "Missed opportunity to use Select",
+     "places": [
+      "src/tests/FleetManagement.Api.Tests/Contract/PagedListContractTests.cs:307",
+      "src/tests/FleetManagement.Tests/Domain/Letters/RuleEvaluatorTests.cs:292"
+     ],
+     "rule": "cs/linq/missed-select",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Inefficient use of ContainsKey",
+     "places": [
+      "src/tests/FleetManagement.Api.Tests/Contract/OpenApiDriftTests.cs:178"
+     ],
+     "rule": "cs/inefficient-containskey",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "complexity": {
@@ -132,34 +216,34 @@
   },
   "duplication": {
    "commit": "57f7330",
-   "detail": "21.5% duplicated lines (allowed 5%)",
+   "detail": "5.8% duplicated lines (allowed 5%)",
    "status": "fail"
   },
   "lint": {
    "commit": "57f7330",
-   "detail": "13/15 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1), YAML_YAMLLINT (20)",
+   "detail": "12/14 linter(s) clean (flavor dotnet); errors in API_SPECTRAL (1), YAML_YAMLLINT (20)",
    "items": [
     {
-     "detail": "1 error(s) in 1 file(s)",
+     "detail": "1 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/api_spectral/",
      "errors": 1,
      "name": "API_SPECTRAL",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 145 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 145 file(s)",
+     "errors": 0,
      "name": "CSHARP_CSHARPIER",
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 142 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 142 file(s)",
+     "errors": 0,
      "name": "CSHARP_DOTNET_FORMAT",
      "status": "pass"
     },
     {
-     "detail": "3 error(s) in 3 file(s)",
-     "errors": 3,
+     "detail": "3 warning(s), not blocking in 3 file(s)",
+     "errors": 0,
      "name": "CSHARP_ROSLYNATOR",
      "status": "pass"
     },
@@ -188,20 +272,14 @@
      "status": "pass"
     },
     {
-     "detail": "129 error(s) in 106 file(s)",
-     "errors": 129,
+     "detail": "129 warning(s), not blocking in 106 file(s)",
+     "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 106 file(s)",
+     "detail": "1 warning(s), not blocking in 106 file(s)",
      "errors": 0,
-     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
-     "status": "pass"
-    },
-    {
-     "detail": "1 error(s) in 106 file(s)",
-     "errors": 1,
      "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
      "status": "pass"
     },
@@ -212,8 +290,8 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 3 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 3 file(s)",
+     "errors": 0,
      "name": "YAML_PRETTIER",
      "status": "pass"
     },
@@ -224,7 +302,7 @@
      "status": "pass"
     },
     {
-     "detail": "20 error(s) in 3 file(s)",
+     "detail": "20 error(s) in 3 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/yaml_yamllint/",
      "errors": 20,
      "name": "YAML_YAMLLINT",
      "status": "fail"
@@ -234,12 +312,12 @@
   },
   "security": {
    "commit": "57f7330",
-   "detail": "found by gitleaks, semgrep; clean: trivy",
+   "detail": "found by semgrep; clean: gitleaks, trivy",
    "items": [
     {
-     "detail": "found secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "no fixable HIGH,CRITICAL dependency and config issues",
@@ -247,7 +325,7 @@
      "status": "pass"
     },
     {
-     "detail": "found risky code patterns",
+     "detail": "found risky code patterns; 1 found: missing-user-entrypoint in Dockerfile:36",
      "name": "semgrep",
      "status": "fail"
     }
@@ -256,24 +334,31 @@
   },
   "test": {
    "commit": "57f7330",
-   "detail": "0/1 part(s) passed, no coverage report",
+   "detail": "1/1 part(s) passed, 352 passed, 0 failed, 0 skipped, coverage 49.0% from 2 report(s)",
    "items": [
     {
-     "detail": "install failed: `make install` (exit 124)",
+     "command": "make test",
+     "counts": "352 passed, 0 failed, 0 skipped",
+     "coverage": 49.0,
+     "detail": "352 passed, 0 failed, 0 skipped, coverage 49.0%, 640s; the install before it did not finish",
+     "exit": 0,
+     "failed": 0,
      "name": "dotnet (Makefile)",
+     "passed": 352,
      "path": ".",
-     "seconds": 1200,
+     "seconds": 640,
+     "skipped": 0,
      "stack": "dotnet",
-     "status": "fail",
+     "status": "pass",
      "step": "install"
     }
    ],
-   "status": "fail"
+   "status": "pass"
   }
  },
  "fingerprint": "31afb02b4a03d116050fd5f6ec90ca16c308233dc49537e7f8e0535d97ead1f3",
  "head": "57f73300a078e19d389bb692f0f823d696f36c2c",
  "lock": "2026-12-18T21:00:00+06:00 TareqHaider93/FleetManagement@",
- "recheck": "architecture",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }

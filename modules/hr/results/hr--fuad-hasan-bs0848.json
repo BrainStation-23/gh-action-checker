@@ -3,7 +3,7 @@
  "checks": {
   "aidlc": {
    "commit": "980076b",
-   "detail": "11/15 passed; AI-DLC files: missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); stories and acceptance criteria: 0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion); ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
+   "detail": "13/15 passed; BMAD: BMAD not installed (no _bmad or .bmad-core or bmad folder); ignore files: .gitignore does not cover: .claude, .cursor, .windsurf, .codex, .gemini, .kiro, .continue, .roo, .cline, .clinerules, .augment, .qwen, .trae, .junie, .amazonq, .skills",
    "items": [
     {
      "detail": "aidlc-docs/ found",
@@ -11,9 +11,9 @@
      "status": "pass"
     },
     {
-     "detail": "missing: inception/user-stories/personas.md, inception/user-stories/epics.md, inception/user-stories/stories.md, inception/application-design/data-model.md",
+     "detail": "12 required file(s) present and filled in",
      "name": "AI-DLC files",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "BMAD not installed (no _bmad or .bmad-core or bmad folder)",
@@ -36,7 +36,7 @@
      "status": "pass"
     },
     {
-     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/application-design/unit-of-work-story-map.md, aidlc-docs/inception/plans/application-design-plan.md",
+     "detail": "aidlc-docs/inception/application-design/application-design.md, aidlc-docs/inception/application-design/architecture.md, aidlc-docs/inception/application-design/unit-of-work-story-map.md",
      "name": "design or plan",
      "status": "pass"
     },
@@ -46,9 +46,9 @@
      "status": "pass"
     },
     {
-     "detail": "0 stories, 0 Given/When/Then criteria (needs 3+ stories, each with a criterion)",
+     "detail": "48 stories, 164 Given/When/Then criteria",
      "name": "stories and acceptance criteria",
-     "status": "fail"
+     "status": "pass"
     },
     {
      "detail": "architecture, data-model drawn",
@@ -117,7 +117,62 @@
   },
   "codeql-csharp": {
    "commit": "980076b",
-   "detail": "0 error(s), 8 warning(s), 0 note(s)",
+   "detail": "0 error(s), 1 warning(s), 7 note(s)",
+   "items": [
+    {
+     "count": 1,
+     "level": "warning",
+     "name": "Useless upcast",
+     "places": [
+      "tests/api/AccessControlTests.cs:137"
+     ],
+     "rule": "cs/useless-upcast",
+     "status": "warn"
+    },
+    {
+     "count": 4,
+     "level": "note",
+     "name": "Generic catch clause",
+     "places": [
+      "api/Infrastructure/OutboxDispatcher.cs:68",
+      "api/Infrastructure/OutboxDispatcher.cs:130",
+      "api/Infrastructure/RuleEvaluationWorker.cs:20",
+      "api/Infrastructure/RuleEvaluationWorker.cs:47"
+     ],
+     "rule": "cs/catch-of-all-exceptions",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Complex condition",
+     "places": [
+      "tests/api/IdempotencyTests.cs:106"
+     ],
+     "rule": "cs/complex-condition",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Missed opportunity to use Select",
+     "places": [
+      "api/Application/Services.cs:167"
+     ],
+     "rule": "cs/linq/missed-select",
+     "status": "warn"
+    },
+    {
+     "count": 1,
+     "level": "note",
+     "name": "Missed opportunity to use Where",
+     "places": [
+      "api/Application/LetterPipeline.cs:232"
+     ],
+     "rule": "cs/linq/missed-where",
+     "status": "warn"
+    }
+   ],
    "status": "pass"
   },
   "codeql-javascript-typescript": {
@@ -174,12 +229,12 @@
   },
   "duplication": {
    "commit": "980076b",
-   "detail": "23.2% duplicated lines (allowed 5%)",
+   "detail": "5.5% duplicated lines (allowed 5%)",
    "status": "fail"
   },
   "lint": {
    "commit": "980076b",
-   "detail": "16/25 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), HTML_DJLINT (4), HTML_HTMLHINT (4), JAVASCRIPT_STANDARD (1), JSON_JSONLINT (1)",
+   "detail": "15/21 linter(s) clean (flavor dotnetweb); errors in CSS_STYLELINT (12), DOCKERFILE_HADOLINT (1), HTML_HTMLHINT (4), JSON_JSONLINT (1), POWERSHELL_POWERSHELL (36), YAML_YAMLLINT (167)",
    "items": [
     {
      "detail": "0 error(s) in 1 file(s)",
@@ -188,8 +243,8 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
      "name": "BASH_EXEC",
      "status": "pass"
     },
@@ -200,97 +255,79 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
      "name": "BASH_SHFMT",
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 44 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 44 file(s)",
+     "errors": 0,
      "name": "CSHARP_CSHARPIER",
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 41 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 41 file(s)",
+     "errors": 0,
      "name": "CSHARP_DOTNET_FORMAT",
      "status": "pass"
     },
     {
-     "detail": "3 error(s) in 3 file(s)",
-     "errors": 3,
+     "detail": "3 warning(s), not blocking in 3 file(s)",
+     "errors": 0,
      "name": "CSHARP_ROSLYNATOR",
      "status": "pass"
     },
     {
-     "detail": "12 error(s) in 2 file(s)",
+     "detail": "12 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/css_stylelint/",
      "errors": 12,
      "name": "CSS_STYLELINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 2 file(s)",
+     "detail": "1 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/dockerfile_hadolint/",
      "errors": 1,
      "name": "DOCKERFILE_HADOLINT",
      "status": "fail"
     },
     {
-     "detail": "4 error(s) in 2 file(s)",
-     "errors": 4,
-     "name": "HTML_DJLINT",
-     "status": "fail"
-    },
-    {
-     "detail": "4 error(s) in 2 file(s)",
+     "detail": "4 error(s) in 2 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/html_htmlhint/",
      "errors": 4,
      "name": "HTML_HTMLHINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
-     "name": "JAVASCRIPT_STANDARD",
-     "status": "fail"
-    },
-    {
-     "detail": "1 error(s) in 14 file(s)",
+     "detail": "1 error(s) in 11 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/json_jsonlint/",
      "errors": 1,
      "name": "JSON_JSONLINT",
      "status": "fail"
     },
     {
-     "detail": "1 error(s) in 14 file(s)",
-     "errors": 1,
+     "detail": "0 error(s) in 11 file(s)",
+     "errors": 0,
      "name": "JSON_PRETTIER",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 14 file(s)",
+     "detail": "0 error(s) in 11 file(s)",
      "errors": 0,
      "name": "JSON_V8R",
      "status": "pass"
     },
     {
-     "detail": "2 error(s) in 1 file(s)",
-     "errors": 2,
+     "detail": "2 warning(s), not blocking in 1 file(s)",
+     "errors": 0,
      "name": "MARKDOWN_MARKDOWNLINT",
      "status": "pass"
     },
     {
-     "detail": "0 error(s) in 1 file(s)",
+     "detail": "1 warning(s), not blocking in 1 file(s)",
      "errors": 0,
-     "name": "MARKDOWN_MARKDOWN_LINK_CHECK",
-     "status": "pass"
-    },
-    {
-     "detail": "1 error(s) in 1 file(s)",
-     "errors": 1,
      "name": "MARKDOWN_MARKDOWN_TABLE_FORMATTER",
      "status": "pass"
     },
     {
-     "detail": "36 error(s) in 1 file(s)",
+     "detail": "36 error(s) in 1 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/powershell_powershell/",
      "errors": 36,
      "name": "POWERSHELL_POWERSHELL",
      "status": "fail"
@@ -308,14 +345,8 @@
      "status": "pass"
     },
     {
-     "detail": "1 error(s) in 34 file(s)",
-     "errors": 1,
-     "name": "TYPESCRIPT_STANDARD",
-     "status": "fail"
-    },
-    {
-     "detail": "1 error(s) in 3 file(s)",
-     "errors": 1,
+     "detail": "1 warning(s), not blocking in 3 file(s)",
+     "errors": 0,
      "name": "YAML_PRETTIER",
      "status": "pass"
     },
@@ -326,7 +357,7 @@
      "status": "pass"
     },
     {
-     "detail": "167 error(s) in 3 file(s)",
+     "detail": "167 error(s) in 3 file(s); See documentation on https://megalinter.io/8.8.0/descriptors/yaml_yamllint/",
      "errors": 167,
      "name": "YAML_YAMLLINT",
      "status": "fail"
@@ -336,46 +367,85 @@
   },
   "security": {
    "commit": "980076b",
-   "detail": "found by gitleaks, trivy, semgrep; clean: none",
+   "detail": "found by trivy, semgrep; clean: gitleaks",
    "items": [
     {
-     "detail": "found secrets in the whole git history",
+     "detail": "no secrets in the history of the checked branch",
      "name": "gitleaks",
-     "status": "fail"
+     "status": "pass"
     },
     {
-     "detail": "found fixable HIGH,CRITICAL dependency and config issues",
+     "detail": "found fixable HIGH,CRITICAL dependency and config issues; 2 found: Image user should not be 'root' (api/Dockerfile); Image user should not be 'root' (web/Dockerfile)",
      "name": "trivy",
      "status": "fail"
     },
     {
-     "detail": "found risky code patterns",
+     "detail": "found risky code patterns; 5 found: missing-user-entrypoint in api/Dockerfile:16; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:45; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:49; csharp-sqli in api/Infrastructure/TenantSessionInterceptor.cs:64 and 1 more",
      "name": "semgrep",
      "status": "fail"
     }
    ],
-   "status": "fail"
+   "status": "partial"
   },
   "test": {
    "commit": "980076b",
-   "detail": "0/1 part(s) passed, no coverage report",
+   "detail": "1/3 part(s) passed, 23 passed, 0 failed, 0 skipped, coverage 7.7%",
    "items": [
     {
-     "detail": "install failed: `make install` (exit 2)",
-     "name": "dotnet, angular, playwright (Makefile)",
-     "path": ".",
-     "seconds": 0,
-     "stack": "dotnet, angular, playwright",
+     "command": "dotnet test --collect:\"XPlat Code Coverage\"",
+     "counts": "",
+     "coverage": null,
+     "detail": "no test was counted; test count not read, 2s",
+     "exit": 0,
+     "failed": null,
+     "name": "dotnet (api)",
+     "passed": null,
+     "path": "api",
+     "seconds": 2,
+     "skipped": null,
+     "stack": "dotnet",
      "status": "fail",
-     "step": "install"
+     "step": "test"
+    },
+    {
+     "command": "npx ng test --watch=false --browsers=ChromeHeadless --code-coverage",
+     "counts": "",
+     "coverage": null,
+     "detail": "`npx ng test --watch=false --browsers=ChromeHeadless --code-coverage` exit 1; test count not read, 0s; why: the test script does not take --coverage: Error: Unknown argument: code-coverage; with the project's .env and services",
+     "exit": 1,
+     "failed": null,
+     "name": "angular (web)",
+     "passed": null,
+     "path": "web",
+     "seconds": 0,
+     "skipped": null,
+     "stack": "angular",
+     "status": "fail",
+     "step": "test"
+    },
+    {
+     "command": "npx playwright test",
+     "counts": "23 passed, 0 failed, 0 skipped",
+     "coverage": null,
+     "detail": "23 passed, 0 failed, 0 skipped, 47s",
+     "exit": 0,
+     "failed": 0,
+     "name": "playwright (e2e)",
+     "passed": 23,
+     "path": "e2e",
+     "seconds": 47,
+     "skipped": 0,
+     "stack": "playwright",
+     "status": "pass",
+     "step": "test"
     }
    ],
-   "status": "fail"
+   "status": "partial"
   }
  },
  "fingerprint": "827be5733623137ff2998331de3b4cd5be21491cd5208d604315c751eaaa6395",
  "head": "980076bc72e415fa47dd1456b38999fe686f6780",
  "lock": "2026-12-18T21:00:00+06:00 fuadwasi/AcmeLogistics_FleetnHR@",
- "recheck": "architecture",
+ "recheck": "aidlc,architecture,docker,lint,quality,security,test",
  "sources": {}
 }
