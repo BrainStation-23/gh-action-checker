@@ -5,25 +5,12 @@ import { callout } from '@/lib/callout'
 import type { How } from '@/lib/dto'
 import { useWords } from '@/lib/words'
 
-/** The rooms of a run: the jobs in each, the sign on its door, and what it may do. */
-const ROOMS = [
-  { key: 'code', jobs: ['scan', 'test', 'quality'], sign: 'key', shut: true, may: ['eye'] },
-  { key: 'gate', jobs: ['sonar'], sign: 'key', shut: false, may: ['eye'] },
-  { key: 'write', jobs: ['scoreboard'], sign: 'commit', shut: false, may: ['b-git'] },
-] as const
-const NOTES = [
-  ['1', 'key'],
-  ['2', 'commit'],
-  ['3', 'tag'],
-  ['4', 'search'],
-] as const
-
 export function Rooms({ how }: { how: How }) {
   const { translate, site } = useWords()
   return (
     <Panel id="safe" icon="shield" title={translate('how.safe')} note={translate('how.safe.text')}>
       <ol className="rooms">
-        {ROOMS.map(({ key, jobs, sign, shut }) => (
+        {how.rooms.map(({ key, jobs, sign, shut }) => (
           <li key={key} className={key}>
             <span className={shut ? 'door no-key' : 'door'}>
               <Icon name={sign} />
@@ -44,7 +31,7 @@ export function Rooms({ how }: { how: How }) {
         ))}
       </ol>
       <ul className="chips">
-        {NOTES.map(([note, icon]) => (
+        {how.safe.map(([note, icon]) => (
           <li
             key={note}
             className="chip"

@@ -9,7 +9,6 @@ export const toneOf = (tone: Tone | undefined) => `tone-${tone ?? 'grey'}`
 /** A learner's id starts with the key of their module. */
 export const moduleKeyOf = (id: string) => id.split('--')[0] ?? ''
 export const statusWord = (module: { scoring: Module['scoring'] }, status: Status) => module.scoring.statuses[status].title
-export const BAND_ICON: Readonly<Record<Tone, string>> = { green: 'medal', blue: 'passed', amber: 'gauge', red: 'flag', grey: 'tag' }
 export const bandsOf = (module: Module): Band[] => [...module.scoring.bands].sort((one, two) => two.min - one.min)
 export const toneOfBand = (module: Module, title: string): Tone | undefined => module.scoring.bands.find(band => band.title === title)?.tone
 export const bandTone = (module: Module, title: string): string => toneOf(toneOfBand(module, title))
@@ -149,9 +148,14 @@ export function projected(module: Module, learner: Learner, fixed: ReadonlySet<s
   let extra = 0
   let open = false
   for (const item of module.scoring.items) {
-    const lost = partsOf(module, learner, item).parts.filter(isLost)
+    const { mark, parts } = partsOf(module, learner, item)
+    const lost = parts.filter(isLost)
     const won = lost.filter(part => fixed.has(partId(item, part)))
-    extra += won.reduce((sum, part) => sum + part.worth, 0)
+    /* an item judged as a whole may have earned a part of its marks already */
+    extra += Math.min(
+      lostOf(mark),
+      won.reduce((sum, part) => sum + part.worth, 0),
+    )
     if (categoryOf(module, item.category).required && won.length < lost.length) open = true
   }
   const percent = Math.min(100, ((learner.earned + extra) / (learner.total || 100)) * 100)

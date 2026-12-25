@@ -16,5 +16,7 @@ const HUES: Readonly<Record<string, string>> = {
   sign: 'hue-tile-sky',
   paper: 'hue-tile-peach',
   api: 'hue-tile-violet',
+  user: 'hue-chart-5',
+  key: 'hue-chart-3',
 }
 export const pageHue = (icon: string): string => HUES[icon] ?? 'hue-chart-1'

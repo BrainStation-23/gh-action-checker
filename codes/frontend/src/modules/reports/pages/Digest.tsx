@@ -1,14 +1,13 @@
 // A drawn report: a group for those who lead it, or one person for that person. The server makes the whole of it, so the
 // page and every file say the same.
-import { use, useEffect, useMemo } from 'react'
+import { use, useEffect } from 'react'
 import { DigestShape } from '@/components/shapes/digest'
 import { Button } from '@/components/ui/button'
 import { Empty } from '@/components/ui/feedback'
 import { Quiet, Safe } from '@/components/ui/safe'
 import { ask, askDigest } from '@/lib/api'
-import { NO_PARTS, usePageParts, type PagePart } from '@/lib/dock'
 import { useTitle } from '@/lib/dom'
-import type { Digest as Drawn, Module } from '@/lib/dto'
+import type { Module } from '@/lib/dto'
 import type { DigestName } from '@/lib/enums.generated'
 import { moduleOf } from '@/lib/module'
 import { nameParts } from '@/lib/results'
@@ -17,11 +16,10 @@ import { moduleIcon } from '@/lib/signs'
 import { useHidden } from '@/lib/veil'
 import { useWords } from '@/lib/words'
 import { DigestBar } from '@/modules/reports/components/digest/Bar'
-import { Lead, restOf } from '@/modules/reports/components/digest/Lead'
-import { Part } from '@/modules/reports/components/digest/Parts'
+import { Pages } from '@/modules/reports/components/digest/Pages'
 import { People } from '@/modules/reports/components/digest/People'
 import { digestLink, digestOf } from '@/modules/reports/lib/digest'
-import { onPaper, usePaperLook } from '@/modules/reports/lib/paper'
+import { usePaperLook } from '@/modules/reports/lib/paper'
 import '@/styles/activity.css'
 import '@/styles/graphs.css'
 import '@/styles/digests.css'
@@ -57,52 +55,6 @@ function Body({ name, subject }: { name: DigestName; subject: string }) {
       </Empty>
     )
   return <Pages digest={digest} />
-}
-
-const LEAD: PagePart = ['digest-lead', 'report']
-/** The parts of both reports; a report shows those it has. */
-const PARTS: readonly PagePart[] = [
-  ['part-items', 'trend'],
-  ['part-help', 'help'],
-  ['part-projects', 'folders'],
-  ['part-climb', 'trend'],
-  ['part-fix', 'rule'],
-  ['part-days', 'calendar'],
-  ['part-tested', 'it-test'],
-  ['part-ai', 'spark'],
-  ['part-tools', 'chip'],
-]
-
-function Pages({ digest }: { digest: Drawn }) {
-  const { translate, lang } = useWords()
-  /* the margins of a page cannot be blurred */
-  const title = useHidden() && digest.name === 'student' ? '' : digest.title
-  const parts = useMemo(() => {
-    const ids = new Set(restOf(digest).map(part => `part-${part.key}`))
-    const found = PARTS.filter(([id]) => ids.has(id))
-    return found.length ? [LEAD, ...found] : NO_PARTS
-  }, [digest])
-  usePageParts(digest.name, parts)
-  return (
-    <>
-      <style>{onPaper({ title, checked: digest.checked }, translate(`dig.${digest.name}`), translate('app'), lang)}</style>
-      <Safe id="digest-lead" icon="report" title={digest.title} wide>
-        <Lead digest={digest} />
-      </Safe>
-      <div className="digest-parts">
-        {restOf(digest).map(part => (
-          <Safe key={part.key} id={`part-${part.key}`} icon={part.icon} title={part.title} wide>
-            <Part part={part} digest={digest} />
-          </Safe>
-        ))}
-      </div>
-      {digest.left?.map(text => (
-        <p key={text} className="reading">
-          {text}
-        </p>
-      ))}
-    </>
-  )
 }
 
 export default function Digest({ name }: { name: DigestName }) {

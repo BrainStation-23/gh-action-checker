@@ -7,7 +7,7 @@ import { recall, remember } from '@/lib/dom'
 import { closed } from '@/lib/enums'
 import { VEIL, type Veil } from '@/lib/enums.generated'
 import { pullFocus, type Point } from '@/lib/focus'
-import { learnCounted, learnSpoken, toldAlone, toldBy } from '@/lib/secrets'
+import { isSentence, learnCounted, learnSpoken, toldAlone, toldBy } from '@/lib/secrets'
 import { storeOf } from '@/lib/store'
 
 const KEY = 'gac-names'
@@ -108,7 +108,7 @@ function toldOfCount(box: Element, texts: readonly string[]): Veil[] {
   const kind = box.closest(`[${COUNTS}]`)?.getAttribute(COUNTS)
   return KINDS.isValue(kind) ? [kind] : []
 }
-const toldOfOne = (text: string): Veil[] => (isDated(text) ? [...toldAlone(text), 'date'] : toldAlone(text))
+const toldOfOne = (text: string): Veil[] => (isDated(text) && !isSentence(text) ? [...toldAlone(text), 'date'] : toldAlone(text))
 function check(box: Element): void {
   if (box.matches(OURS)) return
   const whole = box.closest(WHOLE)

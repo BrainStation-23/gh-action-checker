@@ -31,8 +31,8 @@ function page(get: Load, css: string, ...reads: PageName[]) {
 
 const PAGES: Readonly<Record<string, ReturnType<typeof page>>> = {
   '': page(() => import('@/modules/home/pages/Home'), 'home solids', 'results', 'activity', 'host'),
-  results: page(() => import('@/modules/results/pages/Results'), 'results range', 'results', 'tech'),
-  learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs calendar', 'results', 'tech'),
+  results: page(() => import('@/modules/results/pages/Results'), 'results range why', 'results', 'tech'),
+  learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs calendar notes why', 'results', 'tech'),
   activity: page(() => import('@/modules/activity/pages/Activity'), 'activity graphs ai', 'results', 'activity', 'host', 'tech'),
   runs: page(() => import('@/modules/runs/pages/Runs'), 'runs graphs calendar', 'results', 'host', 'tech'),
   growth: page(() => import('@/modules/growth/pages/Growth'), 'growth', 'results', 'growth', 'tech'),
@@ -42,6 +42,8 @@ const PAGES: Readonly<Record<string, ReturnType<typeof page>>> = {
   paper: page(() => import('@/modules/paper/pages/Paper'), 'paper calendar', 'guide'),
   endpoints: page(() => import('@/modules/api/pages/Api'), 'api'),
   docs: page(() => import('@/modules/docs/pages/Read'), 'read'),
+  me: page(() => import('@/modules/me/pages/Me'), 'activity asks calendar graphs digests me why', 'results'),
+  trainer: page(() => import('@/modules/trainer/pages/Trainer'), 'asks notes trainer', 'results'),
 }
 
 const pageOf = (path: string) => PAGES[path.split('/')[1] ?? '']
@@ -100,16 +102,19 @@ const MAIN: readonly Place[] = [
   { href: '/reports', icon: 'report' },
 ]
 const HELP: readonly Place[] = [
+  { href: '/me', icon: 'user' },
   { href: '/how', icon: 'route' },
   { href: '/guide', icon: 'sign' },
   { href: '/paper', icon: 'paper' },
   { href: '/endpoints', icon: 'api' },
+  { href: '/trainer', icon: 'key' },
 ]
 /** The tabs a phone has room for beside its menu. */
 export const PHONE_TABS = 4
 const isOn = (site: Site, { href }: Place): boolean => {
   if (href === '/activity' || href === '/growth') return site.activity
   if (href === '/runs') return site.news
+  if (href === '/trainer') return site.trainer !== 'off'
   return href !== '/endpoints' || site.api
 }
 export const tabsOf = (site: Site): Place[] => MAIN.filter(place => isOn(site, place))

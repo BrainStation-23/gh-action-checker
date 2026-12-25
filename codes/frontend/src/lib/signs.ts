@@ -1,18 +1,28 @@
 // The sign of a thing whose data brings none: known by its key, by a word of its name, or by its place.
+import type { Site } from '@/lib/dto'
+import type { Tone } from '@/lib/enums.generated'
+
 type Named = readonly (readonly [word: RegExp, icon: string])[]
 const byName = (list: Named, name: string): string | undefined => list.find(([word]) => word.test(name))?.[1]
 
-/** What a module is about. One that is not here yet is a folder. */
-const MODULES: Readonly<Record<string, string>> = { hr: 'people', crm: 'chat', all: 'layers' }
-export const moduleIcon = (key: string): string => MODULES[key] ?? 'folder'
+/** The ones the backend keeps (site.yml), from the first answer on. The pages have no list of their own. */
+interface Kept {
+  icons: Pick<Site['icons'], 'modules' | 'projects' | 'events' | 'bands'>
+  hues: readonly string[]
+}
+let kept: Kept = { icons: { modules: {}, projects: [], events: {}, bands: {} }, hues: [] }
+export const learnSigns = ({ icons, hues }: Kept): void => {
+  kept = { icons, hues }
+}
 
+/** What a module is about. One that is not in the list yet is a folder. */
+export const moduleIcon = (key: string): string => kept.icons.modules[key] ?? 'folder'
 /** Every module calls its projects project-1, project-2 and so on, and their titles change with the language: what tells
- *  them apart is their place. A box, a cube and layers look alike when small, so they stand far apart. */
-const PROJECTS: readonly string[] = ['box', 'map', 'rocket', 'design', 'cube', 'layers']
-export const projectIcon = (index: number): string => PROJECTS[index] ?? 'folder'
-/** The colours the reports give the projects of a module, in the same order (HUES in digests/read.py). */
-const PROJECT_HUES: readonly string[] = ['chart-2', 'chart-4', 'chart-6', 'chart-5', 'chart-3', 'chart-1']
-export const projectHue = (index: number): string => `hue-${PROJECT_HUES[index] ?? 'chart-rest'}`
+ *  them apart is their place. */
+export const projectIcon = (index: number): string => kept.icons.projects[index] ?? 'folder'
+/** The colour the reports give a project too. */
+export const projectHue = (index: number): string => `hue-${kept.hues[index] ?? 'chart-rest'}`
+export const bandIcon = (tone: Tone = 'grey'): string => kept.icons.bands[tone] ?? 'medal'
 
 const DOCUMENTS: Named = [
   [/readme/i, 'book'],
@@ -72,17 +82,8 @@ const SECTIONS: Named = [
 ]
 export const sectionIcon = (name: string): string => byName(SECTIONS, name) ?? 'paper'
 
-/** The same as `events` in site.yml, which only the reports are sent. Any other event is a pulse: `play` already says that
- *  somebody started the run by hand. */
-const EVENTS: Readonly<Record<string, string>> = {
-  push: 'commit',
-  pull_request: 'pull',
-  workflow_dispatch: 'play',
-  schedule: 'clock',
-  dynamic: 'setting',
-  release: 'tag',
-}
-export const eventIcon = (event: string): string => EVENTS[event] ?? 'pulse'
+/** What started a run. An event that is not in the list is a pulse: `play` already says that somebody started it by hand. */
+export const eventIcon = (event: string): string => kept.icons.events[event] ?? 'pulse'
 
 /** The most telling word first: "Docker build" is about Docker, "Build and test" about the tests. */
 const WORKFLOWS: Named = [

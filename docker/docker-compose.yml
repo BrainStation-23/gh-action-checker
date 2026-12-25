@@ -24,6 +24,14 @@ services:
       GIT_RETRIES: ${GIT_RETRIES:-1}
       APP_NAME: ${APP_NAME:-}
       HIDDEN: ${HIDDEN:-person,branch,commit,date}
+      TRAINER_KEY: ${TRAINER_KEY:-}
+      ALERT_URL: ${ALERT_URL:-}
+      ALERT_MAIL: ${ALERT_MAIL:-}
+      SMTP_URL: ${SMTP_URL:-}
+      ALERT_LANG: ${ALERT_LANG:-en}
+      ALERT_ABOUT: ${ALERT_ABOUT:-run,fall,deadline}
+      ALERT_MINUTES: ${ALERT_MINUTES:-10}
+      ALERT_HOURS: ${ALERT_HOURS:-24}
       CODE_HOST: ${CODE_HOST:-github}
       CODE_HOST_READ: ${CODE_HOST_READ:-on}
       CODE_HOST_TOKEN: ${CODE_HOST_TOKEN:-}

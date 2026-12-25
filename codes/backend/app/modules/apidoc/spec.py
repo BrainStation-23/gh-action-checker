@@ -16,6 +16,7 @@ from serve import HEADER
 from app.contracts import Json
 from app.enums import ApiPart, HttpMethod
 from app.modules.apidoc.shapes import shape_of
+from app.settings import TRAINER_HEADER
 from app.support.examples import ANYWHERE, examples
 
 type Said = Mapping[str, str]
@@ -83,6 +84,8 @@ def _sent(about: Json, answers: Mapping[int, list[Json]], said: Said) -> list[Js
         found.append({"name": ASKS_HEADER, "in": "header", "required": False, "schema": {"type": "string"}})
     if HTTPStatus.FORBIDDEN in answers:
         found.append({"name": HEADER, "in": "header", "required": True, "schema": {"type": "string", "enum": ["1"]}})
+    if HTTPStatus.UNAUTHORIZED in answers:
+        found.append({"name": TRAINER_HEADER, "in": "header", "required": False, "schema": {"type": "string"}})
     return [{**one, "description": said[f"api.in.{one['name']}"]} for one in found]
 
 

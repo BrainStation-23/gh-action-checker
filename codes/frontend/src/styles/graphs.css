@@ -261,7 +261,8 @@
   border-radius: 50%;
   background: var(--b);
 }
-.rings small {
+.rings small,
+.pills small {
   display: block;
   color: var(--ink-3);
   font-size: var(--text-2);
@@ -282,11 +283,6 @@
   align-items: center;
   gap: 12px;
   font-variant-numeric: tabular-nums;
-}
-.pills small {
-  display: block;
-  color: var(--ink-3);
-  font-size: var(--text-2);
 }
 .pills li > :is(b, small) {
   text-align: right;

@@ -8,6 +8,15 @@
 # One setting as an example of the four layers it can be given in. What stands in config/settings.conf is read from there.
 layers: { setting: COMPLEXITY_MAX, says: { repo: 18, module: 12, learner: 20 } }
 
+# Who may do what. `jobs` are stops of a run; `sign` is on the door, and `shut` crosses it out: there is no key inside.
+# Their words are `how.room.<key>` of resources/lang.
+rooms:
+  - { key: code, jobs: [scan, test, quality], sign: key, shut: true }
+  - { key: gate, jobs: [sonar], sign: key, shut: false }
+  - { key: write, jobs: [scoreboard], sign: commit, shut: false }
+# What keeps a run safe: `how.safe.<key>`, each with its sign.
+safe: { "1": key, "2": commit, "3": tag, "4": search }
+
 stops:
   learner:
     gets: The brief

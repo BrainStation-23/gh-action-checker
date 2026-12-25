@@ -36,10 +36,6 @@ import { WorkTags } from '@/components/ui/work-tags'
 import { Compare } from '@/modules/results/components/Compare'
 import { FixFirst } from '@/modules/results/components/FixFirst'
 
-const TOOLS = ['lint', 'security', 'aidlc', 'architecture'] as const
-
-const OTHERS = ['docker', 'sonar'] as const
-
 const gloss = (text: string): ReactNode => <Gloss>{text}</Gloss>
 
 function Fold({ title, note, icon, children }: { title: string; note?: string; icon: string; children: ReactNode }) {
@@ -172,11 +168,11 @@ function Tests({ module, learner }: { module: Module; learner: Learner }) {
 function Checks({ module, learner }: { module: Module; learner: Learner }) {
   const { translate, site } = useWords()
   const quality = qualityOf(learner)
-  const others = OTHERS.filter(key => statusOf(learner, key) !== 'na')
+  const others = site.report.beside.filter(key => statusOf(learner, key) !== 'na')
   return (
     <div className="folds">
       <Tests module={module} learner={learner} />
-      {TOOLS.map(key => {
+      {site.report.folds.map(key => {
         const check = learner.checks[key]
         if (!check || check.status === 'na') return null
         return (

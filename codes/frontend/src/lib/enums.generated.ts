@@ -37,7 +37,7 @@ export const LANG = ['en', 'bn'] as const
 export type Lang = (typeof LANG)[number]
 
 /** an answer of the API that a page is built from */
-export const PAGE_NAME = ['site', 'results', 'how', 'guide', 'lang', 'activity', 'host', 'tech', 'growth'] as const
+export const PAGE_NAME = ['site', 'results', 'how', 'guide', 'lang', 'activity', 'host', 'tech', 'growth', 'past'] as const
 export type PageName = (typeof PAGE_NAME)[number]
 
 /** how a check came out */
@@ -179,7 +179,7 @@ export const LOG_MARK = ['plain', 'group', 'command', 'notice', 'warning', 'erro
 export type LogMark = (typeof LOG_MARK)[number]
 
 /** a group of addresses of the API, in the order its page lists them */
-export const API_PART = ['pages', 'repos', 'runs', 'reports', 'upkeep'] as const
+export const API_PART = ['pages', 'repos', 'runs', 'reports', 'trainer', 'upkeep'] as const
 export type ApiPart = (typeof API_PART)[number]
 
 /** one way an address of the API can answer: as asked, at an edge, or not at all */
@@ -202,6 +202,7 @@ export const API_CASE = [
   'wrong_host',
   'stranger',
   'hidden',
+  'locked',
   'unknown',
   'busy',
   'long',
@@ -293,6 +294,22 @@ export type DockFigure = (typeof DOCK_FIGURE)[number]
 /** what can tell who a person is, and can be hidden on the pages */
 export const VEIL = ['person', 'branch', 'commit', 'date'] as const
 export type Veil = (typeof VEIL)[number]
+
+/** how the trainer's part of the site is reached */
+export const TRAINER_DOOR = ['open', 'key', 'off'] as const
+export type TrainerDoor = (typeof TRAINER_DOOR)[number]
+
+/** how an alert goes out */
+export const ALERT_WAY = ['chat', 'mail'] as const
+export type AlertWay = (typeof ALERT_WAY)[number]
+
+/** what an alert is about */
+export const ALERT_KIND = ['run', 'fall', 'deadline'] as const
+export type AlertKind = (typeof ALERT_KIND)[number]
+
+/** what is known to have changed between two checks that gave other marks */
+export const SHIFT_CAUSE = ['first', 'push', 'place', 'marking', 'checker', 'again'] as const
+export type ShiftCause = (typeof SHIFT_CAUSE)[number]
 
 /** how each language is written: langs.yml */
 export const LANGUAGES = {

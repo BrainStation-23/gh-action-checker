@@ -209,7 +209,10 @@ One FastAPI process answers, reads in the background and serves the built React 
 | Activity | A bare copy of each git history: commits, languages, technologies, files, who wrote a line | `app/modules/activity/` |
 | AI use | Tools, models, estimated tokens, logs, instructions followed, claims that do not match | `activity/tools.py`, `ways.py`, `logs.py`, `tokens.py`, `claims.py` |
 | Growth | What stood after every commit, what came first, six measured signs | `activity/growth.py` |
+| Why marks changed | Each saved check beside the one before it, and what is known to have changed | `activity/past.py`, `shifts.py`, `src/modules/past/` |
 | Code host | Runs, jobs, logs, pull requests and issues | `app/modules/host/` |
+| Trainer's part | Repos with the same code, notes about learners, alerts | `app/modules/trainer/`, `activity/alike.py`, `app/doors.py` |
+| My page | A learner's own result and what to fix first. Who it is stays in the browser, as saved filters do | `src/modules/me/`, `src/lib/kept.ts` |
 | Reports | 13 tables (`sets/`), nine formats (`files/`), and two drawn reports, one of the group and one of a person (`digests/`) | `app/modules/reports/` |
 | Results and papers | Results, question paper and instructions in six formats, and the deadline for a calendar | `app/modules/reports/documents/` |
 | API page | The addresses with examples, and files for Postman, Insomnia, Bruno, `.http` and OpenAPI | `app/modules/apidoc/` |
@@ -257,10 +260,47 @@ No code changes here: a line in one of the files of `codes/backend/resources/con
 | `how.yml` | The steps of the page How it works |
 | `glossary.yml` | Words that explain themselves when you point at them |
 | `linters.yml` | What each MegaLinter name looks at, so a page says "JavaScript · standard" |
+| `alike.yml` | When code counts as the same, and from how much on a pair is worth a look |
 
 A new technology: a line in `tech.yml`, a line with the same key under `tech` in `glossary.yml` in both languages, and its logo
 as `codes/frontend/public/logos/<key>.svg` (one colour: `logos/mono/` and `mono: true`). What nobody listed still shows, with a
 plain icon.
+
+### The trainer's part
+
+The page **For trainers** and the notes on a learner's page. The rest of the site asks for no key.
+
+| `TRAINER_KEY` | `ALLOWED_HOSTS` | Who gets in |
+|---|---|---|
+| empty | empty | whoever sits at this machine |
+| empty | set | nobody: the pages do not show it, and its addresses answer 404 |
+| set | either | who types the key. The browser forgets it when the tab closes; 20 wrong keys a minute, then 429 |
+
+**The same code.** Six lines in a row that two repos of a module share count, and lines that a quarter of the module has do
+not: they come from a template. The repos are compared after they are read, from the copies the site has. It never changes a
+mark, and alike is not the same as copied: a trainer looks at both sides and decides. The limits: `alike.yml`.
+
+**Notes** are in one file, `trainer/notes.json` in the volume, and in no report, search or log. Nothing else holds them:
+[make copies](DEPLOY.md#backup).
+
+**Alerts** go to a chat, by mail, or both: when a check has ended, when marks fell, and when a deadline is near. They are off
+until `ALERT_URL`, or `SMTP_URL` and `ALERT_MAIL`, is set. A message names no learner. `make alert` sends one to try.
+
+### Why marks changed
+
+Every run commits its results, so this repo's history holds each check. The site keeps a copy of that history and compares
+`modules/<module>/site.json` with the version before it. No mark is changed by this.
+
+| Cause | When it is named |
+|---|---|
+| New commit | another commit was checked |
+| Other branch or setting | another repo, branch or folder; or, when nothing else changed, another entry or setting |
+| Marking rules | an item is worth other marks, or a part of one counts differently |
+| Checker changed | a commit since this learner's last check touched the files that `scripts/state.py` lists, the settings or the module's own file |
+| Checked again | none of these, and a check still ended differently |
+
+All that changed are named together: which of them moved how many marks cannot be known. The copy is fetched when the results
+here are newer than it. Without it the panels say so and the rest of the site works as before.
 
 ### How a page stays current
 

@@ -98,7 +98,7 @@ export function Menu({ open, onClose, children }: { open: boolean; onClose: () =
         </nav>
         <nav className="menu-pages" aria-label={translate('nav.help')}>
           <h2>
-            <Icon name="help" />
+            <Icon name="more" />
             {translate('nav.help')}
           </h2>
           <Pages places={helpOf(site)} from="menu" onGo={onClose} />

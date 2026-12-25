@@ -17,7 +17,7 @@ from app.settings import Settings
 from app.support.journal import Journal
 from app.support.reading import whole
 from app.support.repos import folder_name, is_repo
-from app.support.rounds import Rounds
+from app.support.rounds import Follower, Rounds
 from app.support.stores import Store
 
 log = Journal("host")
@@ -38,8 +38,9 @@ def _for_page(one: Json) -> Json:
     return {**one, "runs": {**runs, "last": one["runs"].get(HELD, runs.get("last", []))}}
 
 
-class HostNews:
+class HostNews(Follower):
     def __init__(self, settings: Settings, dialect: Dialect, api: Api, store: Store, own: str = "") -> None:
+        super().__init__(Rounds("host", settings.code_host_minutes, self.refresh, by_clock=settings.auto_sync))
         self._parts = dialect.parts
         self._settings = settings
         self._api = api
@@ -50,31 +51,12 @@ class HostNews:
         self._lock = threading.Lock()
         self._repos: tuple[RepoRef, ...] = ()
         self._found: dict[str, Json] = {}
-        self._revision = 0
-        self._online = True
         self._soonest = 0.0
-        self._rounds = Rounds("host", settings.code_host_minutes, self.refresh, by_clock=settings.auto_sync)
-
-    @property
-    def revision(self) -> int:
-        return self._revision
 
     @property
     def ready(self) -> bool:
         """It needs no rules of its own."""
         return True
-
-    @property
-    def running(self) -> bool:
-        return self._rounds.running
-
-    @property
-    def busy(self) -> bool:
-        return self._rounds.busy
-
-    @property
-    def online(self) -> bool:
-        return self._online
 
     def start(self) -> None:
         self._rounds.start()

@@ -16,9 +16,10 @@ from typing import Any, Final
 
 from app.contracts import Json
 from app.enums import ApiCase, CollectionName, DigestName, PageName
+from app.settings import TRAINER_HEADER
 from app.support.examples import FILE, NO_BODY
 from fastapi import FastAPI
-from little_site import LittleSite, little_site
+from little_site import KEY, NOTE, LittleSite, little_site
 from serve import HEADER
 
 type Headers = Mapping[str, str]
@@ -27,7 +28,7 @@ PAGE: Final[Headers] = {HEADER: "1"}
 NUMBER: Final = "7f3a91c2b8d40e65"
 KEPT: Final = ("Content-Type", "Cache-Control", "ETag", "Retry-After", "Content-Disposition", "X-Request-ID")
 """The headers a caller has a use for. The rest is the same on every answer."""
-SAMPLES: Final[Mapping[str, str]] = {"learner": "learner-1", "run": "102", "job": "501", "form": "csv", "key": "readme", "part": "refs", "ref": "main", "path": "docs/logo.svg"}
+SAMPLES: Final[Mapping[str, str]] = {"learner": "learner-1", "run": "102", "job": "501", "form": "csv", "key": "readme", "part": "refs", "other": "learner-2", "note": NOTE, "ref": "main", "path": "docs/logo.svg"}
 OWN: Final[Mapping[tuple[str, str], str]] = {
     ("page", "name"): PageName.SITE,
     ("report", "name"): "learners",
@@ -131,6 +132,30 @@ def usual(key: str, method: str, path: str, about: Json) -> Iterator[Ask]:
         yield replace(plain, case=ApiCase.NEEDED, path=_filled(path, key))
 
 
+NOTE_SAID: Final = {"learner": "learner-1", "text": "Asked for a second look at the tests."}
+
+
+def _door(path: str) -> list[Ask]:
+    """How an address of the trainer's part answers whoever has no key, and too many who guess it."""
+    guess = {TRAINER_HEADER: "not-the-key-at-all"}
+    return [
+        Ask(ApiCase.READY, path, site="key", headers={TRAINER_HEADER: KEY}),
+        Ask(ApiCase.LOCKED, path, site="key"),
+        Ask(ApiCase.OFTEN, path, site="key", headers=guess, times=21),
+        Ask(ApiCase.UNKNOWN, path, "off", site="served"),
+    ]
+
+
+def _posted(path: str, body: Json | None) -> list[Ask]:
+    guess = {**PAGE, TRAINER_HEADER: "not-the-key-at-all"}
+    return [
+        Ask(ApiCase.READY, path, headers=PAGE, body=body),
+        Ask(ApiCase.STRANGER, path, body=body),
+        Ask(ApiCase.LOCKED, path, site="key", headers=PAGE, body=body),
+        Ask(ApiCase.OFTEN, path, site="key", headers=guess, body=body, times=21),
+    ]
+
+
 def _parts() -> Iterator[Ask]:
     """Every part of a repo has an answer of its own."""
     asked = {
@@ -227,6 +252,24 @@ MORE: Final[Mapping[str, Sequence[Ask]]] = {
         Ask(ApiCase.READY, "/api/runs/learner-1/jobs/501/log", site="signed"),
         Ask(ApiCase.SIGN_IN, "/api/runs/learner-1/jobs/501/log"),
         Ask(ApiCase.GONE, "/api/runs/learner-1/jobs/999/log", site="signed gone"),
+    ],
+    "alike": _door("/api/trainer/alike"),
+    "alike_pair": [
+        *_door("/api/trainer/alike/learner-1/learner-2"),
+        Ask(ApiCase.UNKNOWN, "/api/trainer/alike/learner-1/nobody"),
+        Ask(ApiCase.DOWN, "/api/trainer/alike/learner-1/learner-2", site="mute"),
+    ],
+    "notes": _door("/api/trainer/notes"),
+    "alerts": _door("/api/trainer/alerts"),
+    "note_add": [
+        *_posted("/api/trainer/notes", NOTE_SAID),
+        Ask(ApiCase.UNKNOWN, "/api/trainer/notes", headers=PAGE, body={**NOTE_SAID, "learner": "nobody"}),
+        Ask(ApiCase.BODY, "/api/trainer/notes", headers=PAGE, body={**NOTE_SAID, "text": ""}),
+        Ask(ApiCase.LONG, "/api/trainer/notes", headers=PAGE, body={**NOTE_SAID, "text": "a" * 16_000}),
+    ],
+    "note_remove": [
+        *_posted(f"/api/trainer/notes/{NOTE}/remove", None),
+        Ask(ApiCase.UNKNOWN, "/api/trainer/notes/nothing/remove", headers=PAGE),
     ],
     "doc": [Ask(ApiCase.UNKNOWN, "/api/docs/nothing")],
     "page": [

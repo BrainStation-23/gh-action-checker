@@ -122,6 +122,7 @@ person, and wins.
 | `make web`, `make api` | Builds the pages; runs the app without Docker (`make api PORT=9000` for another port) |
 | `make test`, `make types`, `make lint` | Tests; strict types and the shape of every API answer; lint and unused code |
 | `make index`, `make enums`, `make api-examples` | Writes the search index, the lists for the pages, the examples of the API page |
+| `make alert` | Sends one test message to the chat or the mail that is set ([alerts](ARCHITECTURE.md#the-trainers-part)) |
 | `make secrets` | Looks for secrets in the history and the files |
 
 ## Read on

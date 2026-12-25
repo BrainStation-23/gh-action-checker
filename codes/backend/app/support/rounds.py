@@ -79,6 +79,32 @@ class Rounds:
         return self._seconds if self._by_clock else None
 
 
+class Follower:
+    """What a reader of the repos says of its rounds."""
+
+    def __init__(self, rounds: Rounds) -> None:
+        self._rounds = rounds
+        self._revision = 0
+        self._online = True
+
+    @property
+    def revision(self) -> int:
+        return self._revision
+
+    @property
+    def running(self) -> bool:
+        return self._rounds.running
+
+    @property
+    def busy(self) -> bool:
+        return self._rounds.busy
+
+    @property
+    def online(self) -> bool:
+        """Whether the last round reached the code host for at least one repo."""
+        return self._online
+
+
 class Few:
     """Lets something happen, but not more than `most` times in `seconds`."""
 

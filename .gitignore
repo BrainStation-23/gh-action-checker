@@ -24,6 +24,8 @@ id_ed25519*
 .pypirc
 .netrc
 gitleaks-report*.json
+# A copy of the trainers' notes (DEPLOY.md): it is about people
+docker/notes.json
 
 # AI assistants and agent tools: personal settings, local skills, caches and logs
 .claude/

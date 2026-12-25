@@ -27,7 +27,7 @@ from app.support.reading import READER, files_changed
 from app.support.stores import Memory, Store
 
 CONFIG: Final = ("scoring.yml", "guide.yml", "settings.conf", "stacks.yml", "site/glossary.json", "site/how-it-works.json")
-ANSWERED: Final = tuple(page for page in PageName if page not in {PageName.ACTIVITY, PageName.GROWTH, PageName.HOST})
+ANSWERED: Final = tuple(page for page in PageName if page not in {PageName.ACTIVITY, PageName.GROWTH, PageName.PAST, PageName.HOST})
 """Without a copy of the repos and without the code host."""
 
 

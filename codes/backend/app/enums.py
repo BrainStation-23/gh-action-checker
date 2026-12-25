@@ -24,6 +24,7 @@ class PageName(StrEnum):
     HOST = "host"
     TECH = "tech"
     GROWTH = "growth"
+    PAST = "past"
 
 
 class Status(StrEnum):
@@ -333,6 +334,7 @@ class ApiPart(StrEnum):
     REPOS = "repos"
     RUNS = "runs"
     REPORTS = "reports"
+    TRAINER = "trainer"
     UPKEEP = "upkeep"
 
 
@@ -357,6 +359,7 @@ class ApiCase(StrEnum):
     WRONG_HOST = "wrong_host"
     STRANGER = "stranger"
     HIDDEN = "hidden"
+    LOCKED = "locked"
     UNKNOWN = "unknown"
     BUSY = "busy"
     LONG = "long"
@@ -647,6 +650,40 @@ class SettingLayer(StrEnum):
     CONF = "conf"
 
 
+class TrainerDoor(StrEnum):
+    """how the trainer's part of the site is reached"""
+
+    OPEN = "open"
+    KEY = "key"
+    OFF = "off"
+
+
+class ShiftCause(StrEnum):
+    """what is known to have changed between two checks that gave other marks"""
+
+    FIRST = "first"
+    PUSH = "push"
+    PLACE = "place"
+    MARKING = "marking"
+    CHECKER = "checker"
+    AGAIN = "again"
+
+
+class AlertWay(StrEnum):
+    """how an alert goes out"""
+
+    CHAT = "chat"
+    MAIL = "mail"
+
+
+class AlertKind(StrEnum):
+    """what an alert is about"""
+
+    RUN = "run"
+    FALL = "fall"
+    DEADLINE = "deadline"
+
+
 SHARED: tuple[type[StrEnum], ...] = (
     HttpMethod,
     ParamPlace,
@@ -702,4 +739,8 @@ SHARED: tuple[type[StrEnum], ...] = (
     PageSize,
     DockFigure,
     Veil,
+    TrainerDoor,
+    AlertWay,
+    AlertKind,
+    ShiftCause,
 )

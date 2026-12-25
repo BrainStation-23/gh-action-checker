@@ -5,6 +5,7 @@ import { ask, useMaybe } from '@/lib/api'
 import { meanOf, stopsOf } from '@/lib/results'
 import type { Learner, Module, Waiting } from '@/lib/dto'
 import { isJoined, joined, leftIn, personOf } from '@/lib/joined'
+import { late } from '@/lib/late'
 import { withBuilt } from '@/lib/tech'
 import { useWords } from '@/lib/words'
 import { warm } from '@/lib/warmth'
@@ -115,6 +116,8 @@ const PARTS: readonly PagePart[] = [
   ['stacks', 'it-test'],
   ['built', 'cube'],
 ]
+const WITH_WHY: readonly PagePart[] = [...PARTS, ['why', 'swap']]
+const Checks = late(() => import('@/modules/past/components/Checks'))
 /* the filters and the open report belong to one module */
 const OF_MODULE = { ...CLEAR, open: null }
 
@@ -156,7 +159,7 @@ function PickBar({
 
 export default function Results() {
   const words = useWords()
-  const { translate, lang } = words
+  const { translate, lang, site } = words
   const [results, tech] = [use(ask('results', lang)), useMaybe('tech', lang)]
   const modules = useMemo(() => withBuilt(results, tech), [results, tech])
   const view = useView()
@@ -165,7 +168,8 @@ export default function Results() {
   const [module, choose] = useModule(choices, { without: OF_MODULE, glide: true })
   const [picks, setPicks] = useState<ReadonlySet<string>>(new Set())
   const [comparing, setComparing] = useState(false)
-  usePageParts('results', module?.learners.length ? PARTS : NO_PARTS)
+  const isTold = site.past && !!module && !isJoined(module)
+  usePageParts('results', module?.learners.length ? (isTold ? WITH_WHY : PARTS) : NO_PARTS)
   const list = useMemo(() => (module ? visible(module, view, words) : []), [module, view, words])
   const { set } = view
   const later = useDeferredValue(view.open)
@@ -234,6 +238,11 @@ export default function Results() {
         <Board module={module} view={view} list={list} picks={picks} onOpen={open} onPick={pick} />
       </Safe>
       <Charts module={module} open={later} onOpen={open} onFilter={filter} />
+      {isTold && (
+        <Safe key={module.key} id="why" icon="swap" title={translate('why.group')} wide>
+          <Checks.Part module={module} />
+        </Safe>
+      )}
       <Quiet id="picks">
         <PickBar
           module={module}

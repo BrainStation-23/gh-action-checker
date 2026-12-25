@@ -24,6 +24,7 @@ TYPES: Final[Mapping[str, str]] = {
     "report": "ReportPage",
     "digest": "Digest",
     "growth": "Grown",
+    "past_one": "Shifts",
     "runs_newest": "NewestRuns",
     "run_one": "OneRun",
     "run_log": "JobLog",
@@ -33,6 +34,11 @@ TYPES: Final[Mapping[str, str]] = {
     "refresh_state": "Reading",
     "health": "HealthAnswer",
     "health_ready": "HealthAnswer",
+    "alike": "Alike",
+    "alike_pair": "Beside",
+    "notes": "Notes",
+    "note_add": "Note",
+    "alerts": "AlertState",
 }
 """What the pages read an address as. One that is not here is a file, or nothing a page reads."""
 FINE: Final = 300

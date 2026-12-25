@@ -14,7 +14,7 @@ const PLACES: readonly (readonly [page: string, name: Size, onPhone?: Size])[] =
   ['runs', [4, 3], [4, 3]],
   ['growth', [6, 8]],
   ['reports', [7, 7]],
-  ['help', [4, 6], [4, 4]],
+  ['help', [4, 3], [4, 3]],
 ]
 /** The steps over a page: how long the name of each is. */
 const STEPS: Readonly<Record<string, readonly Size[]>> = {

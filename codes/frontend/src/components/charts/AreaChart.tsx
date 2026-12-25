@@ -2,6 +2,7 @@
 import { useId } from 'react'
 import { Counted } from '@/components/charts/Counted'
 import { DrawnLine } from '@/components/charts/DrawnLine'
+import { GridLines } from '@/components/charts/GridLines'
 import { callout, type Callout } from '@/lib/callout'
 import { roundTop, type Point } from '@/lib/curve'
 import { measured } from '@/lib/measured'
@@ -47,21 +48,7 @@ export function AreaChart({ points, label, tick, hue = 'hue-chart-1' }: AreaChar
             <stop offset="0" className="hued" stopOpacity="0.28" />
             <stop offset="1" className="hued" stopOpacity="0" />
           </linearGradient>
-          {Array.from({ length: TICKS + 1 }, (_, index) => (top / TICKS) * index).map((value, index) => (
-            <g key={index}>
-              <line
-                className="grid-line"
-                data-base={value === 0 || undefined}
-                x1={EDGE.left}
-                x2={width - EDGE.right}
-                y1={y(value)}
-                y2={y(value)}
-              />
-              <text x={EDGE.left - 10} y={y(value)} dy="0.35em" textAnchor="end">
-                <Counted value={value} format={tick} />
-              </text>
-            </g>
-          ))}
+          <GridLines top={top} steps={TICKS} left={EDGE.left} right={width - EDGE.right} placeOf={y} format={tick} />
           <g className="drawn">
             <DrawnLine keys={points.map(point => point.key)} points={places} base={y(0)} width={width} under={{ fill: `url(#${id})` }} />
           </g>

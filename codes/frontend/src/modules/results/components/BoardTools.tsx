@@ -10,7 +10,8 @@ import { useResultFile } from '@/lib/documents'
 import type { Learner, Module } from '@/lib/dto'
 import { offered, type Field } from '@/lib/filters'
 import { isOpen, OPEN, type Bounds } from '@/lib/range'
-import { BAND_ICON, bandsOf, itemIcon, levelsOf, toneOf } from '@/lib/results'
+import { bandsOf, itemIcon, levelsOf, toneOf } from '@/lib/results'
+import { bandIcon } from '@/lib/signs'
 import { WORK_ICON } from '@/lib/uses'
 import { useWords, type Words } from '@/lib/words'
 import { Find } from '@/modules/results/components/Find'
@@ -57,7 +58,7 @@ function Marks({ module, view }: { module: Module; view: View }) {
                 pick(isPicked ? OPEN : bounds)
               }}
             >
-              <Icon name={BAND_ICON[tone ?? 'grey']} className={`st ${toneOf(tone)}`} />
+              <Icon name={bandIcon(tone)} className={`st ${toneOf(tone)}`} />
               {title}
               <small>{digits(min)}%+</small>
             </button>

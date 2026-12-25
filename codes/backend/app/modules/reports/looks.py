@@ -13,13 +13,12 @@ RESULT: Final[dict[str, tuple[str, Tone]]] = {
     RunResult.STOPPED: ("pause", Tone.GREY),
     RunResult.RUNNING: ("play", Tone.BLUE),
 }
-BAND: Final[dict[str, str]] = {Tone.GREEN: "medal", Tone.BLUE: "passed", Tone.AMBER: "gauge", Tone.RED: "flag", Tone.GREY: "tag"}
-"""The same as BAND_ICON in codes/frontend/src/lib/results.ts: a band has one icon on every page."""
 
 
 def icons(facts: Facts) -> dict[str, Labels]:
     tools = {key: tool["icon"] for key, tool in facts.tools.items()}
-    bands = {band["title"]: BAND.get(band.get("tone", Tone.GREY), "medal") for module in facts.modules for band in module["scoring"]["bands"]}
+    of_band = facts.pictures.get("bands", {})
+    bands = {band["title"]: of_band.get(band.get("tone", Tone.GREY), "medal") for module in facts.modules for band in module["scoring"]["bands"]}
     models = {one["model"]: facts.makers.get(one["maker"], {}).get("icon", "chip") for repo in facts.repos.values() for one in repo.get("models", [])}
     return {
         "tool": tools,

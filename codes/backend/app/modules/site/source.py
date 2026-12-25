@@ -19,9 +19,9 @@ from typing import Final
 import scoring
 import site_data
 
-from app.contracts import ActivitySource, Answer, Json, NewsSource, RepoRef
+from app.contracts import ActivitySource, Answer, Json, NewsSource, PastSource, RepoRef
 from app.enums import Lang, PageName
-from app.modules.site.how import layers, stops_with_parts
+from app.modules.site.how import layers, rooms, stops_with_parts
 from app.modules.site.people import person_words
 from app.modules.site.saved import GUIDE, Saved
 from app.modules.site.shares import head_count, shares
@@ -54,7 +54,7 @@ REPORT: Final = re.compile(r"report/([\w-]+)/([\w-]+)")
 MINUTES: Final = re.compile(r"(\d+) minutes")
 PICTURE: Final = re.compile(r"\]\(codes/frontend/public/([\w-]+\.svg)")
 SIZE: Final = re.compile(r'<svg [^>]*width="(\d+)" height="(\d+)"')
-AS_WRITTEN: Final = frozenset({PageName.LANG, PageName.ACTIVITY, PageName.HOST, PageName.TECH, PageName.GROWTH})
+AS_WRITTEN: Final = frozenset({PageName.LANG, PageName.ACTIVITY, PageName.HOST, PageName.TECH, PageName.GROWTH, PageName.PAST})
 LOOK_SECONDS: Final = 1.0
 """Between two looks at the files, however many answers are asked for meanwhile."""
 MOST_FAULTS: Final = 20
@@ -86,7 +86,7 @@ def _names(rows: Iterable[Json]) -> set[str]:
 class Source:
     """The current state of the files, with one ready answer per page and language."""
 
-    def __init__(self, settings: Settings, activity: ActivitySource | None, news: NewsSource | None, look_seconds: float = LOOK_SECONDS) -> None:
+    def __init__(self, settings: Settings, activity: ActivitySource | None, news: NewsSource | None, look_seconds: float = LOOK_SECONDS, past: PastSource | None = None) -> None:
         self._settings = settings
         self._look_seconds = look_seconds
         self._looked = float("-inf")
@@ -94,6 +94,7 @@ class Source:
         self._texts = Texts(settings)
         self._history = activity
         self._news = news
+        self._past = past
         self._lock = threading.Lock()
         self._files = ""
         self._version = ""
@@ -115,6 +116,7 @@ class Source:
             PageName.TECH: lambda lang: named(self._activity.uses(), lang) if self._activity else {"learners": {}, "tools": [], "models": {}, "proofs": {}, "uses": {}},
             PageName.HOST: lambda _: self._news.report() if self._news else None,
             PageName.GROWTH: lambda _: self._activity.growth() if self._activity else None,
+            PageName.PAST: lambda _: self._past.report() if self._past else None,
         }
 
     @property
@@ -142,6 +144,16 @@ class Source:
             if lang not in self._told:
                 self._told[lang] = translate(told(self._modules, lang), words(f"{lang}.text"))
             return self._version, self._told[lang]
+
+    def deadlines(self) -> dict[str, str]:
+        with self._lock:
+            self._refresh()
+            return dict(self._locks.modules)
+
+    def learners(self) -> frozenset[str]:
+        with self._lock:
+            self._refresh()
+            return frozenset({entry.id for entry in self._locks.entries} | {row["id"] for module in self._modules for row in module["learners"]})
 
     def library(self, lang: Lang) -> tuple[str, Json]:
         with self._lock:
@@ -171,7 +183,7 @@ class Source:
         if time.monotonic() - self._looked >= self._look_seconds:
             self._look_at_files()
             self._looked = time.monotonic()
-        followed = [source for source in (self._history, self._news) if source]
+        followed = [source for source in (self._history, self._news, self._past) if source]
         version = "-".join(filter(None, [self._files, str(READER.revision), *(str(source.revision) for source in followed), self._locks.mark]))
         if version == self._version:
             return
@@ -197,10 +209,13 @@ class Source:
         self._locks = self._locks.again()
         waiting = self._locks.unchecked({row["id"] for row in rows})
         parts, until = shares([*self._modules, *waiting]), self._locks.learners
-        repos = [RepoRef(row["id"], row["repo"], row["commit"], until.get(row["id"], ""), parts[row["id"]]) for row in rows]
+        module_of = {row["id"]: module["key"] for module in self._modules for row in module["learners"]}
+        repos = [RepoRef(row["id"], row["repo"], row["commit"], until.get(row["id"], ""), parts[row["id"]], module_of[row["id"]]) for row in rows]
         for source in (self._history, self._news):
             if source:
                 source.follow(repos)
+        if self._past:
+            self._past.follow(self._modules)
         for lang in Lang:
             self._read_words(lang)
 
@@ -250,8 +265,7 @@ class Source:
         shown = look()
         for inside in ("name", "facts"):
             shown.pop(inside)
-        for reports_only in ("languages", "events"):
-            shown["icons"].pop(reports_only)
+        shown["icons"].pop("languages")
         docs = self._guide["docs"]
         parts = Parts(log, PageName.SITE)
         techs = parts.fields(("tech",), lambda: looks(used(self._modules, self._techs()), lang))
@@ -263,6 +277,7 @@ class Source:
             "learners": head_count(self._modules),
             "activity": self._activity is not None,
             "news": self._news is not None,
+            "past": self._past is not None,
             "refresh": self._activity is not None or self._news is not None,
             "host": self._settings.code_host.look(lang),
             "api": self._settings.api_docs,
@@ -282,6 +297,7 @@ class Source:
             "faults": parts.rows("faults", lambda: self._faults(lang)),
             "people": self._people(shown["repo"]),
             "hidden": self._settings.hidden,
+            "trainer": self._settings.trainer_door,
         }
 
     def _people(self, own: str) -> list[str]:
@@ -329,7 +345,7 @@ class Source:
         rules = site_data._rules(scoring.rules())
         host = self._settings.code_host
         names = {**self._texts.names(lang), "ci-icon": host.runs_icon, "host-icon": host.icon}
-        return {"stops": stops_with_parts(stops, rules, words(f"{lang}.text"), names), "scoring": rules, "layers": layers()}
+        return {"stops": stops_with_parts(stops, rules, words(f"{lang}.text"), names), "scoring": rules, "layers": layers(), **rooms()}
 
     def _doc(self, name: str) -> Json | None:
         if name in self._guide["docs"]:

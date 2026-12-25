@@ -143,6 +143,43 @@ export const Paper = () => (
   </main>
 )
 
+/** What asks before it opens: a sign, a title, a line and a field. */
+const Asks = () => (
+  <section className="stage asks">
+    <Sign />
+    <Say as="h1" size={[24, 22]} />
+    <Say as="p" size={[76, 66]} />
+    <form>
+      <Pill className="field" size={30} />
+      <Pill className="btn solid" size={[12, 14]} />
+    </form>
+  </section>
+)
+export const MyPage = () => (
+  <main className="wrap digest me">
+    <Asks />
+  </main>
+)
+export const Trainer = () => (
+  <main className="wrap trainer">
+    <PageHead title={[12, 16]} lede={[34, 34]} />
+    <section className="panel wide">
+      <header>
+        <Title size={[12, 12]} />
+        <Say as="p" size={[88, 78]} />
+      </header>
+      <div className="alike-says">
+        <Bone className="disc" />
+        <p>
+          <Say as="b" size={[38, 36]} />
+          <Say size={[66, 70]} />
+        </p>
+      </div>
+      <Lines sizes={[60, 72, 54]} />
+    </section>
+  </main>
+)
+
 /** The parts of the server on the API's page. */
 export const PartShapes = () =>
   SITE_PART.map((part, index) => (

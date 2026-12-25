@@ -9,7 +9,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Final, Self
 
-from app.enums import CacheStore, LogChannel, LogForm, LogLevel, Veil
+from app.enums import AlertKind, CacheStore, Lang, LogChannel, LogForm, LogLevel, TrainerDoor, Veil
 from app.support.codehost import CodeHost
 
 BACKEND = Path(__file__).resolve().parent.parent
@@ -25,7 +25,13 @@ CHOSEN: Final[Mapping[str, Collection[str]]] = {
     "LOG_CHANNEL": [*LogChannel],
     "CACHE_STORE": [*CacheStore],
     "HIDDEN": [*Veil, NOTHING],
+    "ALERT_LANG": [*Lang],
+    "ALERT_ABOUT": [*AlertKind],
 }
+TRAINER_HEADER: Final = "X-Checker-Key"
+"""What carries the trainer's key. Never a part of an address: those are kept in histories and logs."""
+LEAST_KEY: Final = 16
+"""Letters of a trainer's key. A shorter one can be guessed, and a header carries plain letters only: such a key opens nothing."""
 
 
 def _number(env: Mapping[str, str], name: str, default: int, least: int = 1) -> int:
@@ -65,9 +71,15 @@ def _on(env: Mapping[str, str], name: str, default: str = "on") -> bool:
     return (env.get(name, "").strip().lower() or default) not in {"off", "0", "false", "no"}
 
 
+def _is_key(key: str) -> bool:
+    return len(key) >= LEAST_KEY and key.isascii() and key.isprintable() and " " not in key
+
+
 def misread(env: Mapping[str, str] = os.environ) -> list[str]:
-    """The settings that ask for something that is not among their choices."""
-    return [name for name, choices in CHOSEN.items() if not set(_names(env, name)) <= set(choices)]
+    """The settings that ask for something that is not among their choices, and a key that opens nothing."""
+    key = env.get("TRAINER_KEY", "").strip()
+    weak = ["TRAINER_KEY"] if key and not _is_key(key) else []
+    return [name for name, choices in CHOSEN.items() if not set(_names(env, name)) <= set(choices)] + weak
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +136,21 @@ class Settings:
     app_name: str
     #: what a new reader's pages hide; each reader changes it in the settings
     hidden: tuple[Veil, ...]
+    #: what a trainer types to reach the trainer's part. Empty: open on this machine, off on a server
+    trainer_key: str
+    #: the folder of the trainers' notes
+    trainer_dir: Path
+    #: a chat's webhook; it is a secret of its own
+    alert_url: str
+    alert_mail: tuple[str, ...]
+    #: smtps://user:password@host:465
+    smtp_url: str
+    alert_lang: Lang
+    alert_about: tuple[AlertKind, ...]
+    #: between two looks at what is new
+    alert_minutes: int
+    #: before a deadline
+    alert_hours: int
     code_host: CodeHost
     #: ask the host for runs, pull requests and issues
     code_host_read: bool
@@ -184,6 +211,15 @@ class Settings:
             disk_free_bytes=_number(env, "DISK_FREE_MB", 200, least=0) * 1_000_000,
             app_name=env.get("APP_NAME", "").strip(),
             hidden=_hidden(env),
+            trainer_key=env.get("TRAINER_KEY", "").strip(),
+            trainer_dir=Path(env.get("TRAINER_DIR") or copies / "trainer"),
+            alert_url=env.get("ALERT_URL", "").strip(),
+            alert_mail=_names(env, "ALERT_MAIL"),
+            smtp_url=env.get("SMTP_URL", "").strip(),
+            alert_lang=_one_of(env, "ALERT_LANG", Lang.EN),
+            alert_about=tuple(AlertKind(one) for one in AlertKind if one in _names(env, "ALERT_ABOUT")) or tuple(AlertKind),
+            alert_minutes=_number(env, "ALERT_MINUTES", 10),
+            alert_hours=_number(env, "ALERT_HOURS", 24),
             code_host=host,
             code_host_read=_on(env, "CODE_HOST_READ") and bool(host.api),
             code_host_token=env.get("CODE_HOST_TOKEN", "").strip(),
@@ -201,3 +237,10 @@ class Settings:
             page_retries=_number(env, "PAGE_RETRIES", 2, least=0),
             page_wait_ms=_number(env, "PAGE_WAIT_MS", 400, least=50),
         )
+
+    @property
+    def trainer_door(self) -> TrainerDoor:
+        """With a key it is always asked for. Without one only a site that answers to no name but this machine's is open."""
+        if self.trainer_key:
+            return TrainerDoor.KEY if _is_key(self.trainer_key) else TrainerDoor.OFF
+        return TrainerDoor.OFF if self.allowed_hosts else TrainerDoor.OPEN

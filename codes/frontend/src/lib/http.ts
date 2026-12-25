@@ -4,6 +4,7 @@
 import axios, { AxiosError, type AxiosRequestConfig, type AxiosResponse } from 'axios'
 import { noteBuild } from '@/lib/build'
 import type { Site } from '@/lib/dto'
+import { keepKey, KEY_HEADER, TRAINER_PART, trainerKey } from '@/lib/trainer-key'
 import { NO_QUESTION, Trouble, type Question } from '@/lib/trouble'
 
 declare global {
@@ -17,7 +18,7 @@ type Rules = Pick<Site['asking'], 'seconds' | 'retries' | 'waitMs'>
 let rules: Rules = { seconds: 30, retries: 2, waitMs: 400 }
 
 const NUMBER = 'X-Request-ID'
-const [SERVER_FAULT, NO_ANSWER] = [500, 503]
+const [LOCKED, SERVER_FAULT, NO_ANSWER] = [401, 500, 503]
 const NOT_READY: readonly number[] = [408, 425, 429, 502, NO_ANSWER, 504]
 const HALF = 8
 
@@ -54,14 +55,16 @@ export function headerOf(answer: AxiosResponse, name: string): string | null {
 }
 
 /* These have the id of a learner or a commit in their path, which no log may hold. */
-const WITH_ID = /^(\/api\/(?:repos|growth|runs)\/)[^/]+/
-const routeOf = (url: string) => (url.split('?')[0] ?? '').replace(WITH_ID, '$1{id}')
+const WITH_ID = /^(\/api\/(?:repos|growth|runs|trainer\/notes)\/)[^/]+/
+const WITH_TWO = /^(\/api\/trainer\/alike\/).+/
+const routeOf = (url: string) => (url.split('?')[0] ?? '').replace(WITH_ID, '$1{id}').replace(WITH_TWO, '$1{id}/{id}')
 
 const asked = new WeakMap<object, number>()
 http.interceptors.request.use(config => {
   config.headers.set(NUMBER, newNumber())
   /* the server takes a change only from its own pages */
   if (config.method !== 'get') config.headers.set('X-Checker-Sync', '1')
+  if (config.url?.startsWith(TRAINER_PART) && trainerKey() && !config.headers.has(KEY_HEADER)) config.headers.set(KEY_HEADER, trainerKey())
   asked.set(config, performance.now())
   return config
 })
@@ -95,6 +98,8 @@ http.interceptors.response.use(
     return answer
   },
   (error: unknown) => {
+    /* the key was changed on the server */
+    if (error instanceof AxiosError && error.response?.status === LOCKED) keepKey('')
     throw troubleOf(error)
   },
 )

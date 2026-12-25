@@ -9,12 +9,14 @@ from typing import Final, Self
 
 from app.contracts import Json
 from app.enums import FaultKind
+from app.modules.activity.alike import AlikeRules, prints_of
 from app.modules.activity.claims import ClaimRules, check_claims
 from app.modules.activity.code import CodeRules, count_files
 from app.modules.activity.git import GitCopy
 from app.modules.activity.growth import GrowthRules, Mark, grow
 from app.modules.activity.history import Commit, HistoryRules, in_time, read_commits, summarise
 from app.modules.activity.insight import AiReader, Seen
+from app.modules.activity.likeness import PRINTS
 from app.modules.activity.logs import LogRules
 from app.modules.activity.models import ModelRules
 from app.modules.activity.people import PeopleRules
@@ -74,6 +76,7 @@ class RepoReader:
     claims: ClaimRules
     tokens: TokenRules
     growth: GrowthRules
+    alike: AlikeRules
 
     @classmethod
     def from_files(cls) -> Self:
@@ -83,7 +86,7 @@ class RepoReader:
         code, history, work, growth = _made("activity.yml", lambda told: _counting(told, tools))
         _made("ai-logs.yml", lambda told: (LogRules.read(told), StageRules.read(told), re.compile(told["papers"]), told["branch"], told["skip"]))
         ai = _made("ai-ways.yml", lambda ways: AiReader.read(code, _load("ai-tools.yml"), _load("ai-logs.yml"), ways, models))
-        return cls(code, history, work, TechRules.read(tech_file()), ai, claims, tokens, growth)
+        return cls(code, history, work, TechRules.read(tech_file()), ai, claims, tokens, growth, _made("alike.yml", AlikeRules.read))
 
     def about(self) -> Json:
         """What the counts are named and drawn by."""
@@ -94,7 +97,9 @@ class RepoReader:
         every, parts = read_commits(copy), Parts(log, "repo")
         found, signed = self._counted(copy, every, checked, until, parts)
         grown = parts.fields(GROWN, lambda: grow(copy, copy.heads(), every, signed, Mark(checked, until), self.growth))
-        return _without_lacking({**found, **grown, "made": copy.made(checked)}, parts)
+        commit = copy.last(checked, until)
+        alike = parts.fields((PRINTS,), lambda: {PRINTS: prints_of(copy, commit, self.code, self.alike)}) if commit else {}
+        return _without_lacking({**found, **grown, **alike, "made": copy.made(checked)}, parts)
 
     def count(self, copy: GitCopy, checked: str, until: str = "") -> Json:
         """The same without how the repo grew: every branch has that by itself."""

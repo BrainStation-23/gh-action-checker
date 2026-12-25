@@ -3,6 +3,7 @@ import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { FilterMenu } from '@/components/ui/filter-menu'
 import { FilterPills } from '@/components/ui/filter-pills'
+import { KeptFilters } from '@/components/ui/kept-filters'
 import { Rolling } from '@/components/ui/rolling'
 import type { Veil } from '@/lib/enums.generated'
 import { isSet, type Field } from '@/lib/filters'
@@ -67,6 +68,7 @@ export function Filtering({ fields, from, count, countTells, narrowed, onSet, on
           onClose={close}
           onSet={onSet}
         />
+        <KeptFilters />
         {children}
         {narrowed && !isAsked && clear}
         <span className="count" role="status" data-tells={countTells}>

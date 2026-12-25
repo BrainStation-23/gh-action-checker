@@ -1,9 +1,9 @@
 // Several amounts over time on one scale. The reader picks how they are drawn and which of them are; the choice of style is
 // kept. Each moment has a full-height strip, so the pointer never has to hit a line.
 import { useId, useState } from 'react'
-import { Counted } from '@/components/charts/Counted'
 import type { Axis } from '@/components/charts/types'
 import { DrawnLine } from '@/components/charts/DrawnLine'
+import { GridLines } from '@/components/charts/GridLines'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
 import { Segments } from '@/components/ui/segments'
@@ -98,21 +98,7 @@ function Plot({ label, series, moments, format, look, width }: LineChartProps & 
   const bar = Math.min(16, Math.max(2, (slot * 0.72) / Math.max(1, series.length)))
   return (
     <svg width={width} height={HEIGHT} role="img" aria-label={label}>
-      {Array.from({ length: TICKS + 1 }, (_, index) => (top / TICKS) * index).map((value, index) => (
-        <g key={index}>
-          <line
-            className="grid-line"
-            data-base={value === 0 || undefined}
-            x1={EDGE.left}
-            x2={width - EDGE.right}
-            y1={y(value)}
-            y2={y(value)}
-          />
-          <text x={EDGE.left - 10} y={y(value)} dy="0.35em" textAnchor="end">
-            <Counted value={value} format={format} />
-          </text>
-        </g>
-      ))}
+      <GridLines top={top} steps={TICKS} left={EDGE.left} right={width - EDGE.right} placeOf={y} format={format} />
       <g>
         {series.map((one, place) => {
           const points = one.values.map((value, index): Point => [x(index), y(value)])

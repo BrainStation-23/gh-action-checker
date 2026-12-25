@@ -1,4 +1,4 @@
-import type { HostKind, HostLink, TechKind, Veil } from '@/lib/enums.generated'
+import type { HostKind, HostLink, TechKind, Tone, TrainerDoor, Veil } from '@/lib/enums.generated'
 
 export interface Term {
   /** for a word a page explains by its key: a technology, a tool, an idea */
@@ -71,6 +71,8 @@ export interface Site {
   activity: boolean
   /** the code host is asked for runs, pull requests and issues */
   news: boolean
+  /** why marks changed can be told */
+  past: boolean
   host: HostLook
   /** the server can be told to look at the repos again now */
   refresh: boolean
@@ -84,7 +86,17 @@ export interface Site {
     categories: Record<string, string>
     kinds: Record<TechKind, string> & Record<string, string>
     parts: [word: string, icon: string][]
+    modules: Record<string, string>
+    projects: string[]
+    /** what started a run */
+    events: Record<string, string>
+    /** the bands of the marks, by their colour */
+    bands: Partial<Record<Tone, string>>
   }
+  /** the colours of a module's projects, in their order */
+  hues: string[]
+  /** the checks of a result: those that open, and those told in one place */
+  report: { folds: string[]; beside: string[] }
   /** the technologies the repos are built with */
   tech: Record<string, TechEntry>
   /** the languages of the code, by the name the counts and the code host give them */
@@ -100,4 +112,6 @@ export interface Site {
   people: string[]
   /** what a reader who has not chosen yet does not see */
   hidden: Veil[]
+  /** whether the trainer's part is open here, asks for a key, or is off */
+  trainer: TrainerDoor
 }

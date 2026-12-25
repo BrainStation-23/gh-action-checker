@@ -4,7 +4,6 @@ import { memo } from 'react'
 import { isJoined } from '@/lib/joined'
 import {
   average,
-  BAND_ICON,
   bandsOf,
   bucketOf,
   categoryOf,
@@ -16,6 +15,7 @@ import {
   toneOf,
   weighed,
 } from '@/lib/results'
+import { bandIcon } from '@/lib/signs'
 import { measured } from '@/lib/measured'
 import { techLook } from '@/lib/tech'
 import type { Status } from '@/lib/dto'
@@ -186,7 +186,7 @@ function BandsCard({ module, onFilter }: ChartProps) {
                   onFilter({ band: String(band.at) })
                 }}
               >
-                <Icon name={BAND_ICON[band.tone ?? 'grey']} />
+                <Icon name={bandIcon(band.tone)} />
                 <span>{band.title}</span>
                 <small>{digits(band.min)}%+</small>
                 <b>

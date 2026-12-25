@@ -28,6 +28,15 @@ SHOWN: Final[tuple[tuple[str, str], ...]] = (
     ("GIT_RETRIES", "git_retries"),
     ("APP_NAME", "app_name"),
     ("HIDDEN", "hidden"),
+    ("TRAINER_KEY", "trainer_key"),
+    ("TRAINER_DIR", "trainer_dir"),
+    ("ALERT_URL", "alert_url"),
+    ("ALERT_MAIL", "alert_mail"),
+    ("SMTP_URL", "smtp_url"),
+    ("ALERT_LANG", "alert_lang"),
+    ("ALERT_ABOUT", "alert_about"),
+    ("ALERT_MINUTES", "alert_minutes"),
+    ("ALERT_HOURS", "alert_hours"),
     ("CODE_HOST", "code_host"),
     ("CODE_HOST_READ", "code_host_read"),
     ("CODE_HOST_TOKEN", "code_host_token"),
@@ -63,7 +72,13 @@ SHOWN: Final[tuple[tuple[str, str], ...]] = (
 MEGABYTE: Final = 1_000_000
 
 
+PEOPLE: Final = frozenset({"alert_mail"})
+"""Settings that name somebody: the page only says that they are set."""
+
+
 def _said(settings: Settings, name: str, field: str) -> object:
+    if field in PEOPLE:
+        return bool(getattr(settings, field))
     value = _plain(getattr(settings, field))
     return value // MEGABYTE if name.endswith("_MB") and isinstance(value, int) else value
 

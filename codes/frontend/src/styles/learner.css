@@ -51,6 +51,20 @@
   color: var(--ink-2);
   font-size: var(--text-3);
 }
+/* the other modules, and what a trainer noted */
+.learner-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+}
+.learner-more:empty {
+  display: none;
+}
+.learner-more > .strip {
+  margin: 0;
+}
 .in-modules a > span:not(.i) {
   display: grid;
   line-height: var(--lead-title);
@@ -800,7 +814,8 @@
 .people a:hover {
   background: var(--sunk);
 }
-.people small {
+.people small,
+.file :is(header, summary) small {
   display: block;
   color: var(--ink-3);
   font-size: var(--text-2);
@@ -887,11 +902,6 @@ summary > .i:first-child {
 .file :is(header, summary) b {
   font-weight: var(--weight-title);
   overflow-wrap: anywhere;
-}
-.file :is(header, summary) small {
-  display: block;
-  color: var(--ink-3);
-  font-size: var(--text-2);
 }
 .file > .md {
   padding: 32px;

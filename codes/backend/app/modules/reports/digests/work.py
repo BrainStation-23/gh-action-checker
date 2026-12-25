@@ -9,7 +9,7 @@ from app.contracts import Json
 from app.enums import CommitKind, Picture, Strength, ToolKind, Veil
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Mark, Part
-from app.modules.reports.digests.read import HUES, REST, Work, columns, hue_at, name_of, work_of
+from app.modules.reports.digests.read import REST, Work, columns, hue_at, hues, name_of, work_of
 from app.modules.reports.sets.ai import rules_kept
 from app.modules.reports.sets.base import tools_of
 from app.support.journal import Journal
@@ -119,7 +119,8 @@ def tools(say: Say, facts: Facts, pairs: Sequence[Pair]) -> Part | None:
     if not rings:
         return None
     rings.sort(key=lambda ring: -(ring.value or 0))
-    colored = tuple(_colored(ring, HUES[index % len(HUES)]) for index, ring in enumerate(rings))
+    wheel = hues()
+    colored = tuple(_colored(ring, wheel[index % len(wheel)]) for index, ring in enumerate(rings))
     first = colored[0]
     says = say("dig.tools.says", tool=first.name, a=sum(int(one.value or 0) for one in first.parts), b=len(first.parts))
     return Part("tools", Picture.HOLDERS, "spark", say("dig.tools"), says, colored)

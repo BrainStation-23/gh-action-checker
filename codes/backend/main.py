@@ -18,8 +18,10 @@ sys.path[:0] = [str(BACKEND), str(BACKEND.parent.parent / "scripts")]
 
 import serve
 from app.api import Sources
+from app.api_trainer import TrainerSources
 from app.enums import SitePart
 from app.modules.activity.git import git_version
+from app.modules.activity.past import Past
 from app.modules.activity.service import Activity
 from app.modules.host.client import HostApi
 from app.modules.host.dialects import DIALECTS
@@ -29,6 +31,9 @@ from app.modules.reports.documents.service import Documents
 from app.modules.reports.service import Reports
 from app.modules.search.service import Index
 from app.modules.site.source import Source
+from app.modules.trainer.alerts import Alerts
+from app.modules.trainer.notes import Notes
+from app.modules.trainer.ways import ways_of
 from app.settings import Settings, misread
 from app.support.answers import Texts, look
 from app.support.channels import Channels
@@ -107,12 +112,16 @@ def main() -> None:
         log.warn("a file was broken at the start", fault.kind.value, file=fault.place, at=fault.position or "", hint=fault.instead.value)
     activity = Activity(settings) if settings.activity else None
     news, runs = host_of(settings, store)
-    source = Source(settings, activity, news)
+    past = Past(settings, look()["repo"]) if settings.activity else None
+    source = Source(settings, activity, news, past=past)
     source.warm()
-    for worker in (activity, news, sync_of(settings)):
+    for worker in (activity, news, past, sync_of(settings)):
         if worker:
             worker.start()
     texts = Texts(settings)
+    alerts = Alerts(settings, texts, source, ways_of(settings))
+    if alerts.on:
+        Rounds("alerts", settings.alert_minutes, alerts.look).start()
     reports = Reports(texts, source, activity, news)
     followed = [one for one in (activity, news) if one]
     sources = Sources(
@@ -122,7 +131,9 @@ def main() -> None:
         index=Index(store, source, texts, settings),
         repos=activity,
         runs=runs,
-        refresh=Again(settings.refresh_seconds, followed) if followed else None,
+        refresh=Again(settings.refresh_seconds, [*followed, *([past] if past else [])]) if followed else None,
+        past=past,
+        trainer=TrainerSources(Notes(settings.trainer_dir, source.learners), alerts, activity),
     )
     app = create_app(settings, sources, probes(settings, source, followed, store, channels))
     where = f"{settings.host}:{settings.port}"

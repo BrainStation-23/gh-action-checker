@@ -7,8 +7,9 @@ from typing import Final
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
-from app.api_upkeep import FRESH, LOOPBACK
+from app.api_upkeep import FRESH
 from app.contracts import Addresses
+from app.doors import LOOPBACK
 from app.enums import ApiPart, CollectionName, Lang
 from app.modules.apidoc.service import ApiDocs
 from app.routes import Routes, reply

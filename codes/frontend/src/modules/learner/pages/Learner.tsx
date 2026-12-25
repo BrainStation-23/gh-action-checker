@@ -14,6 +14,7 @@ import type { Learner as One, Module } from '@/lib/dto'
 import { hostOf, ownCopy } from '@/lib/host'
 import { firstItem, nameParts, pathIn } from '@/lib/results'
 import { go, Link, useRoute, withQuery } from '@/lib/router'
+import { late } from '@/lib/late'
 import { withBuilt } from '@/lib/tech'
 import { useHidden } from '@/lib/veil'
 import { useWords } from '@/lib/words'
@@ -25,6 +26,8 @@ import { TabBar } from '@/modules/learner/components/TabBar'
 import { useChoices, Wait, type TabProps } from '@/modules/learner/components/kit'
 import { Code, History, iconOfTab, LearnerActivity, LearnerAi, LOADS, Runs, tabsOf, type Tab } from '@/modules/learner/lib/tabs'
 import { PageHead } from '@/components/ui/page-head'
+
+const Shifts = late(() => import('@/modules/past/components/Shifts'))
 
 function Nobody({ modules }: { modules: Module[] }) {
   const { translate } = useWords()
@@ -164,6 +167,11 @@ function Page({ module, learner }: { module: Module; learner: One }) {
               personLink={id => withQuery(`/learner/${id}`, new URLSearchParams(), { tab: 'marks', item })}
               codeLink={(path, line = '') => within({ tab: 'code', path, line, ref: '' })}
             />
+          )}
+          {tab === 'marks' && site.past && (
+            <Safe id="why" icon="swap" title={translate('why.title')} wide>
+              <Shifts.Part learner={learner.id} />
+            </Safe>
           )}
           {tab === 'activity' && <LearnerActivity.Part learner={learner} branch={branch} href={within} />}
           {tab === 'ai' && <LearnerAi.Part learner={learner} branch={branch} href={within} />}

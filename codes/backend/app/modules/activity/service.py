@@ -14,16 +14,17 @@ from app.contracts import Answer, Asking, BadQuestion, File, Json, NoAnswer, Rep
 from app.enums import ModelSource, RepoPart, RepoState, Strength, ToolKind, UseKind
 from app.modules.activity.browse import PARTS, picture
 from app.modules.activity.git import GitCopy, GitError
+from app.modules.activity.likeness import PRINTS, Likeness, Side, beside
 from app.modules.activity.reader import RepoReader
 from app.settings import Settings
 from app.support.answers import pack
 from app.support.journal import Journal, reason
 from app.support.kept import Kept
 from app.support.parts import BROKEN
-from app.support.rounds import Rounds
+from app.support.rounds import Follower, Rounds
 
 log = Journal("activity")
-HELD: Final = frozenset({"written_commits", "tech", "growth", "grown", "made"})
+HELD: Final = frozenset({"written_commits", "tech", "growth", "grown", "made", PRINTS})
 """Kept for other answers, left out of the activity page's own."""
 LISTED_COMMITS, LEAST_COMMITS = 3000, 10
 """The newest commits all repos share in the answer for the pages about everyone, and how many each has at least."""
@@ -36,6 +37,8 @@ PICTURES: Final = {
     ".ico": "image/x-icon",
     ".svg": "image/svg+xml",
 }
+LAID_BYTES: Final = 2_000_000
+"""How much of the pairs laid side by side stays in memory."""
 AT_ONCE: Final = 3
 """How many readers may have git look something up at the same time."""
 
@@ -93,10 +96,11 @@ def _grown(found: Json) -> Json:
     return {"state": found.get("state", RepoState.WAITING.value), **found.get("growth", {})}
 
 
-class Activity:
+class Activity(Follower):
     """The counts of every followed repo, kept current by one thread."""
 
     def __init__(self, settings: Settings, reader: RepoReader | None = None, load: Callable[[], RepoReader] = RepoReader.from_files) -> None:
+        super().__init__(Rounds("activity", settings.activity_minutes, self.refresh, by_clock=settings.auto_sync))
         self._settings = settings
         self._load = load
         self._unfit = ""
@@ -106,11 +110,10 @@ class Activity:
         self._repos: tuple[RepoRef, ...] = ()
         self._found: dict[str, Json] = {}
         self._seen: dict[str, tuple[RepoRef, str]] = {}
-        self._revision = 0
-        self._online = True
-        self._rounds = Rounds("activity", settings.activity_minutes, self.refresh, by_clock=settings.auto_sync)
         self._looked: Kept[tuple[int, str, RepoPart, Asking], Answer] = Kept(settings.repo_cache_bytes, lambda answer: len(answer.body) + len(answer.packed))
         self._looking = threading.BoundedSemaphore(AT_ONCE)
+        self._likeness = Likeness()
+        self._laid: Kept[tuple[int, str, str], Answer] = Kept(LAID_BYTES, lambda answer: len(answer.body) + len(answer.packed))
 
     def _loaded(self) -> RepoReader | None:
         """The rules, or None while a file of theirs is broken: the site shows the rest, and `follow` tries again."""
@@ -126,23 +129,6 @@ class Activity:
     @property
     def ready(self) -> bool:
         return self._reader is not None
-
-    @property
-    def revision(self) -> int:
-        return self._revision
-
-    @property
-    def running(self) -> bool:
-        return self._rounds.running
-
-    @property
-    def busy(self) -> bool:
-        return self._rounds.busy
-
-    @property
-    def online(self) -> bool:
-        """Whether the last round reached the code host for at least one repo."""
-        return self._online
 
     def follow(self, repos: Sequence[RepoRef]) -> None:
         """Called when the files changed, so rules that were broken are read again."""
@@ -221,6 +207,31 @@ class Activity:
         if branch and grown and branch not in grown:
             raise BadQuestion("branch")
         return grown.get(branch) if branch else next(iter(grown.values()), None)
+
+    def alike(self) -> Json:
+        return self._likeness.report()
+
+    def beside(self, one: str, other: str) -> Answer | None:
+        refs = {ref.learner: ref for ref in self._repos}
+        with self._lock:
+            prints = {learner: found[PRINTS] for learner, found in self._found.items() if PRINTS in found}
+        if one == other or self._reader is None or not {one, other} <= refs.keys() & prints.keys():
+            return None
+        if refs[one].module != refs[other].module:
+            return None
+        key = (self._revision, one, other)
+        found = self._laid.get(key)
+        if found is None:
+            every = [prints[ref.learner] for ref in self._repos if ref.module == refs[one].module and ref.learner in prints]
+            with self._turn():
+                sides = self._side(refs[one]), self._side(refs[other])
+                found = pack(beside(sides, (prints[one], prints[other]), every, self._reader.alike))
+            self._laid.put(key, found)
+        return found
+
+    def _side(self, ref: RepoRef) -> Side:
+        copy = self._copy(ref, min(self._settings.git_seconds, self._settings.page_seconds))
+        return Side(copy, copy.last(ref.commit, ref.until))
 
     def look(self, learner: str, part: RepoPart, asked: Asking) -> Answer | None:
         copy = self._copy_of(learner)
@@ -318,6 +329,10 @@ class Activity:
             reached.append(self._read(ref, f"{index} of {len(repos)}", fetch=ref.repo not in fetched and wanted(ref)))
             if reached[-1]:
                 fetched.add(ref.repo)
+        if self._reader:
+            with self._lock:
+                found = self._found
+            self._likeness.compare(repos, found, self._reader.alike, self._revision)
         return reached
 
     def _read(self, ref: RepoRef, place: str = "", *, fetch: bool) -> bool:

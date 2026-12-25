@@ -3,13 +3,13 @@ import type { ReactNode } from 'react'
 
 import type { Tone } from '@/lib/dto'
 import { Icon } from '@/components/ui/icon'
-import { BAND_ICON } from '@/lib/results'
+import { bandIcon } from '@/lib/signs'
 
 export function Band({ tone, children }: { tone: Tone | undefined; children: ReactNode }) {
   const known = tone ?? 'grey'
   return (
     <span className={`chip tone-${known}`}>
-      <Icon name={BAND_ICON[known]} />
+      <Icon name={bandIcon(known)} />
       {children}
     </span>
   )

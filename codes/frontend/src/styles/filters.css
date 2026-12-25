@@ -347,3 +347,86 @@
     animation: none;
   }
 }
+
+/* filters kept under a name (components/ui/kept-filters.tsx) */
+.filtering .btn.bare {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+.menu-box.kept-box {
+  width: min(330px, 100vw - 2 * var(--gutter));
+  max-width: none;
+}
+.kept-box li {
+  gap: 2px;
+  padding: 0;
+}
+.kept-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 5px 4px 5px 12px;
+  text-align: left;
+}
+.kept-open .i:not(.picked) {
+  color: var(--ink-3);
+}
+.kept-open small {
+  display: block;
+  font-size: var(--text-2);
+}
+.kept-away {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ink-3);
+}
+.kept-away .i {
+  width: 14px;
+  height: 14px;
+}
+.kept-new {
+  display: flex;
+  gap: 6px;
+}
+.kept-box ul + .kept-new {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.kept-new .field {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.kept-says {
+  padding: 8px 10px 4px;
+  color: var(--ink-2);
+  font-size: var(--text-3);
+}
+.kept-says b {
+  display: block;
+  color: var(--ink);
+  font-weight: var(--weight-label);
+}
+.kept-here {
+  padding: 8px 10px 4px;
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+@media (hover: hover) {
+  .kept-box li:hover {
+    background: var(--near);
+  }
+  .kept-away:hover {
+    background: color-mix(in oklab, var(--red-ink) 13%, transparent);
+    color: var(--red-ink);
+  }
+}

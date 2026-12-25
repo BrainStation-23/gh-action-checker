@@ -92,6 +92,10 @@ function Hero({ modules, module, onModule }: HeroProps) {
             <Icon name="results" />
             <span>{translate('home.go')}</span>
           </Link>
+          <Link className="btn plain" href="/me" data-testid="home-me">
+            <Icon name="user" />
+            <span>{translate('nav.user')}</span>
+          </Link>
         </nav>
         <Orb />
       </div>

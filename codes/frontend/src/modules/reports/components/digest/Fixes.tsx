@@ -1,13 +1,19 @@
 // What to fix, item by item: how much of it is there, what it gives back, and what the check still misses.
+import type { ReactNode } from 'react'
 import { Coded } from '@/components/ui/coded'
 import { Icon } from '@/components/ui/icon'
 import { Rolling } from '@/components/ui/rolling'
-import type { DigestPart } from '@/lib/dto'
+import type { DigestMark, DigestPart } from '@/lib/dto'
 import { measured } from '@/lib/measured'
 import { Link } from '@/lib/router'
 import { percentOf, markHue } from '@/modules/reports/lib/digest'
 
-export function Fixes({ part }: { part: DigestPart }) {
+interface FixesProps {
+  part: DigestPart
+  /** what stands at the end of an item's name */
+  tick?: (mark: DigestMark) => ReactNode
+}
+export function Fixes({ part, tick }: FixesProps) {
   return (
     <ol className="fixes">
       {part.marks.map((mark, place) => (
@@ -16,7 +22,10 @@ export function Fixes({ part }: { part: DigestPart }) {
             <span className="hue">
               <Icon name={mark.icon ?? 'tag'} />
             </span>
-            <h3>{mark.href ? <Link href={mark.href}>{mark.name}</Link> : mark.name}</h3>
+            <h3>
+              {mark.href ? <Link href={mark.href}>{mark.name}</Link> : mark.name}
+              {tick?.(mark)}
+            </h3>
             <b className="figure">
               <Rolling text={mark.note ?? ''} />
             </b>

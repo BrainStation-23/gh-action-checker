@@ -2,7 +2,7 @@
 import type { ComponentType } from 'react'
 import { Digest } from '@/components/shapes/digest'
 import { Growth } from '@/components/shapes/growth'
-import { Docs, Endpoints, Guide, Missing, Paper } from '@/components/shapes/help'
+import { Docs, Endpoints, Guide, Missing, MyPage, Paper, Trainer } from '@/components/shapes/help'
 import { Home } from '@/components/shapes/home'
 import { How } from '@/components/shapes/how'
 import { Learner } from '@/components/shapes/learner'
@@ -25,5 +25,7 @@ export const SHAPES: Readonly<Record<string, ComponentType>> = {
   paper: Paper,
   endpoints: Endpoints,
   docs: Docs,
+  me: MyPage,
+  trainer: Trainer,
 }
 export { Missing }

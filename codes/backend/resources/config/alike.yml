@@ -1,0 +1,21 @@
+# How the trainer's page finds the same code in two repos of a module.
+
+# So many lines in a row have to be the same. Blank lines, brackets, comments and imports are left out before.
+run: 6
+# A run of lines that more than this share of the module's repos hold is a template's, not a person's. It never needs fewer
+# repos than `least`.
+common: { share: 0.25, least: 3 }
+# A pair is worth a look from so many shared lines on, when they are at least this share of one of the two.
+look: { lines: 40, share: 0.05 }
+# How many pairs are listed, those that share the most first, and how much of one pair is laid side by side.
+pairs: 100
+beside: { files: 30, blocks: 12, lines: 40 }
+# Larger files, and all that is over this many bytes of one repo, are not compared.
+limits: { file: 200000, repo: 6000000 }
+
+# Lines that say nothing about who wrote them.
+empty: '^([\W_]*|(end|else|try|finally|pass|return|break|continue|default:?|do|then|fi|done|begin)[\W_]*)$'
+comment: '^(//|/\*|\*|#(?!include|\[)|--|<!--|"""|'''''')'
+import: '^(import\b|from\s+\S+\s+import\b|using\s+[\w.= ]+;$|#include\b|package\s|require\b|use\s+[\w\\:]+|export\s+(\*|\{[^}]*\})\s+from\b|namespace\s)'
+# Files a tool wrote.
+made: '(?i)(^|/)(migrations?|generated|__generated__|snapshots?|fixtures|public|assets|wwwroot/lib)/|\.(min|g|designer|generated|config|d)\.\w+$|(^|/)(manage|settings|vite-env|eslint[\w.-]*|jest[\w.-]*|karma[\w.-]*|reportWebVitals|setupTests)\.\w+$'

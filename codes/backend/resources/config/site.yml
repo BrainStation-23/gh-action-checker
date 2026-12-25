@@ -18,6 +18,13 @@ icons:
   kinds: { framework: code, library: layers, data: database, science: sigma, delivery: rocket, tests: it-test, quality: passed, assistant: spark, method: it-aidlc, git: commit, ci: play, ai: chip, marks: medal }
   # Languages of the code. One that has a line of its own in tech.yml needs none here.
   languages: { TypeScript: b-ts, JavaScript: b-js, CoffeeScript: /logos/coffeescript.svg, C#: /logos/dotnet.svg, Razor: /logos/dotnet.svg, MSBuild: /logos/dotnet.svg, Visual Basic: /logos/dotnet.svg, XAML: /logos/dotnet.svg, Blade: /logos/laravel.svg, Objective-C: /logos/mono/ios.svg, HTML: b-html, CSS: b-css, SCSS: /logos/sass.svg, SQL: f-data, PLpgSQL: f-data, TSQL: f-data, PLSQL: f-data, Shell: b-bash, Batchfile: /logos/batchfile.svg, Markdown: b-md, YAML: b-yaml, JSON: b-json, Dockerfile: it-docker, Makefile: /logos/mono/make.svg, Git: b-git, Word: /logos/word.svg, PowerPoint: /logos/powerpoint.svg, PDF: /logos/pdf.svg, Text: txt, LaTeX: /logos/latex.svg, PlantUML: /logos/plantuml.svg, Mermaid: /logos/mermaid.svg, draw.io: /logos/drawio.svg, XML: /logos/xml.svg, TOML: /logos/toml.svg, INI: setting, Properties: setting, HCL: /logos/terraform.svg, Jupyter Notebook: /logos/jupyter.svg, Gherkin: /logos/cucumber.svg, Protocol Buffers: /logos/protobuf.svg }
+  # What a module is about, by its key. `all` is every module at once.
+  modules: { hr: people, crm: chat, teams: graph, all: layers }
+  # The projects of a module by their place: each one calls them project-1, project-2 and so on. A box, a cube and layers
+  # look alike when small, so they stand far apart.
+  projects: [box, map, rocket, design, cube, layers]
+  # The bands of the marks, by the colour config/scoring.yml gives them.
+  bands: { green: medal, blue: passed, amber: gauge, red: flag, grey: tag }
   # What started a run.
   events: { push: commit, pull_request: pull, workflow_dispatch: play, schedule: clock, dynamic: setting, release: tag }
   # One part of a check, by the first words here that its name holds. A name that starts with / is a picture.
@@ -79,6 +86,12 @@ icons:
     - [flutter, /logos/flutter.svg]
     - [runs, play]
     - [layers, layers]
+
+# The colours of a module's projects, in the same order; names of codes/frontend/src/styles/tokens.css. One more is grey.
+hues: [chart-2, chart-4, chart-6, chart-5, chart-3, chart-1]
+
+# The checks of a result on the Results page: those with a part of their own that opens, and those told beside the quality.
+report: { folds: [lint, security, aidlc, architecture], beside: [docker, sonar] }
 
 # Where the "How marks are spread" chart starts a new column, in percent.
 spread: [0, 50, 70, 85, 95]

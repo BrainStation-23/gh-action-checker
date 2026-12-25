@@ -35,7 +35,7 @@ function patternOf(): RegExp {
   const months = wordsOf(LANGS.values.flatMap(monthsIn))
   const ago = wordsOf(LANGS.values.flatMap(agoIn))
   return new RegExp(
-    `\\p{Nd}\\s*(?:${months})|(?:${months})\\s+\\p{Nd}|(?<!\\p{L})(?:${ago})(?![\\p{L}\\p{M}])|(?<!\\p{Nd})\\p{Nd}{2}:\\p{Nd}{2}(?!\\p{Nd})|\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}`,
+    `\\p{Nd}\\s*(?:${months})(?![a-z])|(?:${months})\\s+\\p{Nd}|(?<!\\p{L})(?:${ago})(?![\\p{L}\\p{M}])|(?<!\\p{Nd})\\p{Nd}{2}:\\p{Nd}{2}(?!\\p{Nd})|\\p{Nd}{4}-\\p{Nd}{2}-\\p{Nd}{2}`,
     'iu',
   )
 }

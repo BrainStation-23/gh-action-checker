@@ -21,6 +21,8 @@ from app.support.tech import catalogue
 HOLE: Final = re.compile(r"\{(\w+)\}")
 NUMBERS: Final = frozenset({"n", "m", "k", "p"})
 NUMBER: Final = r"\d[\d.]*"
+FILE: Final = r"(?:(?!: ).)+?"
+"""A file is never `name: file`: the name is said by itself."""
 SPLIT: Final = re.compile(r",\s*")
 ABSENT: Final = re.compile(r"missing|does not cover|not found|no heading", re.IGNORECASE)
 """A sentence about files the repo does not have: the pages do not link to those."""
@@ -44,7 +46,8 @@ class Line:
             raise TypeError("a sentence without its translation")
         pieces = HOLE.split(said)
         texts, holes = pieces[::2], pieces[1::2]
-        marked = [f"(?P<{hole}>{NUMBER if hole in NUMBERS else whole})" for hole in holes]
+        kinds = {**dict.fromkeys(NUMBERS, NUMBER), "file": FILE}
+        marked = [f"(?P<{hole}>{kinds.get(hole, whole)})" for hole in holes]
         pattern = "".join(part for pair in zip(map(re.escape, texts), [*marked, ""], strict=True) for part in pair)
         return cls(re.compile(pattern, re.DOTALL), max(texts, key=len), becomes)
 

@@ -62,11 +62,11 @@ def _limits(key: str, usual: str, modules: Sequence[tuple[str, dict[str, str]]])
 
 
 def _part(part: Json, settings: dict[str, str], marks: dict[str, float], modules: Sequence[tuple[str, dict[str, str]]]) -> Json:
-    run = SETTING.sub(lambda name: settings.get(name[1], name[0]), part.get("run", ""))
-    limits = {name: _limits(key, settings.get(key, ""), modules) for name, key in part.get("limits", {}).items()}
-    items = {key: marks[key] for key in part.get("items", ()) if key in marks}
-    rules = [{"key": kind, "text": text} for rule in part.get("rules", ()) for kind, text in rule.items()]
-    points = [{"name": name, "text": text} for name, text in part.get("points", {}).items()]
+    run = SETTING.sub(lambda name: settings.get(name[1], name[0]), part.get("run") or "")
+    limits = {name: _limits(key, settings.get(key, ""), modules) for name, key in (part.get("limits") or {}).items()}
+    items = {key: marks[key] for key in part.get("items") or () if key in marks}
+    rules = [{"key": kind, "text": text} for rule in part.get("rules") or () for kind, text in rule.items()]
+    points = [{"name": name, "text": text} for name, text in (part.get("points") or {}).items()]
     return {**part, "run": run, "limits": limits, "items": items, "rules": rules, "points": points}
 
 
@@ -97,6 +97,12 @@ def layers() -> Json:
     setting = example.get("setting", "")
     says = {**dict.fromkeys(SettingLayer, ""), **example.get("says", {}), SettingLayer.CONF: _settings().get(setting, "")}
     return {"setting": setting, "says": {layer: str(value) for layer, value in says.items()}}
+
+
+def rooms() -> Json:
+    """Which jobs hold a key and which may write, and what else keeps a run safe."""
+    drawn = _drawn()
+    return {"rooms": drawn.get("rooms") or [], "safe": [[key, sign] for key, sign in (drawn.get("safe") or {}).items()]}
 
 
 def stops_with_parts(stops: dict[str, Json], scoring: Json, texts: dict[str, str], names: dict[str, str]) -> dict[str, Json]:

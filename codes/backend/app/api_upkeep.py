@@ -8,9 +8,10 @@ from typing import Annotated, Final
 from fastapi import HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
-from serve import HEADER, SYNC
+from serve import SYNC
 
 from app.contracts import Refresh
+from app.doors import own_page
 from app.enums import ApiPart, LogOutcome, PageFault
 from app.routes import Routes
 from app.settings import Settings
@@ -18,7 +19,6 @@ from app.support.health import Health, Probe
 from app.support.journal import NUMBER, Journal
 from app.support.rounds import Few
 
-LOOPBACK: Final = ("127.0.0.1", "localhost", "[::1]")
 FRESH: Final = {"Cache-Control": "no-store"}
 FAULTS_A_MINUTE: Final = 30
 log = Journal("page")
@@ -77,14 +77,6 @@ def _of_page(broken: Broken) -> dict[str, object]:
     }
 
 
-def _own_page(request: Request, settings: Settings) -> None:
-    """A POST from this site's page carries the page's header, and an Origin of this site if it has one."""
-    origin = request.headers.get("origin", "").partition("://")[2]
-    host = origin.rpartition(":")[0] if ":" in origin and not origin.endswith("]") else origin
-    if request.headers.get(HEADER) != "1" or (origin and host not in (*LOOPBACK, *settings.allowed_hosts)):
-        raise HTTPException(403)
-
-
 def _add_sync(routes: Routes, settings: Settings) -> None:
     """scripts/serve.py's own Sync. It writes files, so SYNC=off leaves it out where they are read-only."""
     if not settings.sync:
@@ -101,7 +93,7 @@ def _add_sync(routes: Routes, settings: Settings) -> None:
 
     @routes.post("/api/sync", "sync_start", ApiPart.UPKEEP, 403, 409, status=202)
     def sync_start(request: Request) -> JSONResponse:
-        _own_page(request, settings)
+        own_page(request, settings)
         started = SYNC.start()
         return JSONResponse(SYNC.state(), status_code=202 if started else 409, headers=FRESH)
 
@@ -114,7 +106,7 @@ def _add_refresh(routes: Routes, settings: Settings, refresh: Refresh) -> None:
     @routes.post("/api/refresh", "refresh", ApiPart.UPKEEP, 403, 429, status=202)
     def again(request: Request, due: bool = False) -> Response:
         """`due`: only what was not read for a while. A page that syncs by itself asks this at every turn."""
-        _own_page(request, settings)
+        own_page(request, settings)
         if due:
             refresh.if_due()
         elif not refresh.now():
@@ -127,7 +119,7 @@ def _add_faults(routes: Routes, settings: Settings) -> None:
 
     @routes.post("/api/faults", "fault", ApiPart.UPKEEP, 403, 413, 429, status=204)
     def fault(request: Request, broken: Broken) -> Response:
-        _own_page(request, settings)
+        own_page(request, settings)
         if not few():
             raise HTTPException(429, headers={"Retry-After": "60"})
         log.warn(TOLD[broken.kind], broken.why, **_of_page(broken))

@@ -12,6 +12,8 @@ interface Props {
   set: boolean
   /** what the choice is, in place of the label */
   text?: string
+  /** its sign alone, where a bar has no room for a word: the label is a callout */
+  bare?: boolean
   className?: string
   children: (close: () => void) => ReactNode
 }
@@ -46,7 +48,7 @@ function usePressed(open: boolean): boolean {
   return pressed
 }
 
-export function Popover({ label, icon, testid, set, text, className = '', children }: Props) {
+export function Popover({ label, icon, testid, set, text, bare = false, className = '', children }: Props) {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => {
     setOpen(false)
@@ -61,10 +63,11 @@ export function Popover({ label, icon, testid, set, text, className = '', childr
     <div className="select" ref={box}>
       <button
         type="button"
-        className={`btn plain ${set ? 'set' : ''}`}
+        className={`btn plain ${set ? 'set' : ''} ${bare ? 'bare' : ''}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={text ? `${label}: ${text}` : label}
+        data-tip={bare && !open ? [label, text].filter(Boolean).join(': ') : undefined}
         data-testid={testid}
         onClick={() => {
           setOpen(!open)
@@ -72,8 +75,8 @@ export function Popover({ label, icon, testid, set, text, className = '', childr
       >
         <Icon name={icon} />
         {/* the button grows only after the click: its neighbour would move from under the pointer */}
-        <span>{open || pressed ? label : (text ?? label)}</span>
-        <Icon name="chevron" className="caret" />
+        {!bare && <span>{open || pressed ? label : (text ?? label)}</span>}
+        {!bare && <Icon name="chevron" className="caret" />}
       </button>
       {open && (
         <div ref={standOver} className={`menu-box ${className}`} role="dialog" aria-label={label}>

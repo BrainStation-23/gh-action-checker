@@ -6,6 +6,7 @@ The examples of the API page are what the real app says about it (api_examples.p
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import tempfile
 import time
@@ -20,9 +21,11 @@ from unittest import mock
 import scoring
 import site_data
 from app.api import Sources
-from app.contracts import Json, NoAnswer, Refresh
+from app.api_trainer import TrainerSources
+from app.contracts import Json, NoAnswer, Refresh, RepoRef
 from app.enums import FaultKind, Instead, SitePart
 from app.modules.activity.git import GitCopy
+from app.modules.activity.past import Past
 from app.modules.activity.reader import RepoReader
 from app.modules.activity.service import Activity
 from app.modules.host.client import HostError, LimitReached, Reply
@@ -33,6 +36,9 @@ from app.modules.reports.documents.service import Documents
 from app.modules.reports.service import Reports
 from app.modules.search.service import Index
 from app.modules.site.source import Source
+from app.modules.trainer.alerts import Alerts
+from app.modules.trainer.notes import Notes
+from app.modules.trainer.ways import Chat
 from app.settings import ROOT, Settings
 from app.support.answers import Texts, look
 from app.support.health import Found, Probe
@@ -52,6 +58,15 @@ LOGO: Final = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle
 SIGNED: Final = "feat: leave form\n\nCo-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
 LOG: Final = f"{DAY}T09:00:00Z ##[group]Run make test\n{DAY}T09:00:03Z 12 passed\n{DAY}T09:00:04Z ##[error]exit code 1\n"
 DOT: Final = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+
+
+KEY: Final = "a-key-of-many-letters"
+NOTE: Final = "5d0c7e1f9a3b2c48"
+RULES: Final = "".join(
+    f"def {name}(days: int) -> int:\n    left = {left} - days\n    if left < 0:\n        raise ValueError('{name} is used up')\n    return left\n\n\n"
+    for name, left in (("casual", 10), ("sick", 14), ("earned", 20), ("festival", 11), ("unpaid", 30), ("study", 5), ("parental", 90), ("moving", 1), ("remote", 24), ("blood", 2))
+)
+"""Fifty lines of code that two invented repos share."""
 
 
 def _run(number: int, name: str, result: str | None) -> Json:
@@ -195,9 +210,9 @@ def _row(module: Module, number: int, repo: str, commit: str, status: str) -> Ro
 
 
 class One(Repo):
-    def __init__(self, folder: Path) -> None:
-        self.tree = folder / "tree"
-        self.git_dir = folder / "acme__one.git"
+    def __init__(self, folder: Path, name: str = "one") -> None:
+        self.tree = folder / f"tree-{name}"
+        self.git_dir = folder / f"acme__{name}.git"
         self.tree.mkdir()
         self.git("init", "--quiet", "--initial-branch=main")
 
@@ -214,6 +229,48 @@ def _repo(folder: Path) -> str:
     repo.commit("fix: two is three", {"api/main.py": "one = 1\ntwo = 3\n"}, "2026-03-04T09:00:00+06:00")
     repo.git("checkout", "-q", "main")
     return GitCopy(folder, "acme/one", 20).heads()["main"]
+
+
+def alike_pair(folder: Path, settings: Settings) -> Activity:
+    """Two repos of a module, `acme/left` and `acme/right`, that hold the same rules in files of other names."""
+    refs = []
+    for number, (name, path) in enumerate((("left", "api/leave.py"), ("right", "src/rules.py")), 1):
+        repo = One(folder, name)
+        repo.commit("feat: leave rules", {path: f"SITE = '{name}'\n\n\n{RULES}"}, f"2026-03-0{number}T09:00:00+06:00")
+        commit = GitCopy(folder, f"acme/{name}", 20).heads()["main"]
+        refs.append(RepoRef(f"learner-{number}", f"acme/{name}", commit, module="shop"))
+    pair = Activity(settings, RepoReader.from_files())
+    pair.follow(refs)
+    pair.read_kept()
+    return pair
+
+
+def _earlier(data: Json, updated: str, changed: Mapping[int, Json]) -> str:
+    """The results as an older check left them: the first item of some learners had another end."""
+    found = json.loads(json.dumps(data))
+    found["updated"] = updated
+    for place, about in changed.items():
+        row = found["learners"][place]
+        mark = row["marks"][0]
+        whole = about["status"] == "pass"
+        earned = mark["marks"] if whole else 0
+        row["earned"] += earned - mark["earned"]
+        row["percent"] = round(row["earned"] / row["total"] * 100, 1)
+        row["commit"] = about.get("commit", row["commit"])
+        mark |= {"status": about["status"], "earned": earned, "share": float(whole), "detail": "All 1 checks passed" if whole else "1 check to fix"}
+    return json.dumps(found)
+
+
+def checker_repo(folder: Path, data: Json) -> None:
+    """The checker's own repo with three checks: the first, one after a push, and one after the checker was changed."""
+    repo = One(folder, OWN.rpartition("/")[2])
+    results = "modules/shop/site.json"
+    passed = {"status": "pass"}
+    first = {0: {"status": "fail", "commit": "4c1d2e3f"}, 1: passed}
+    repo.commit("chore: update scoreboard", {results: _earlier(data, "2026-02-26T09:00:00Z", first)}, "2026-02-26T15:00:00+06:00")
+    repo.commit("chore: update scoreboard", {results: _earlier(data, "2026-02-27T09:00:00Z", {1: passed})}, "2026-02-27T15:00:00+06:00")
+    repo.commit("fix: read a report line by line", {"scripts/lint_check.py": "LINES = True\n"}, "2026-02-28T10:00:00+06:00")
+    repo.commit("chore: update scoreboard", {results: json.dumps(data)}, f"{DAY}T15:00:00+06:00")
 
 
 @dataclass
@@ -236,6 +293,12 @@ class LittleSite:
     def __init__(self, box: Path) -> None:
         self.settings = replace(Settings.read({}), activity_dir=box, cache_dir=box, refresh_seconds=60)
         self._apps: dict[str, FastAPI] = {}
+        notes = box / "trainer" / "notes.json"
+        notes.parent.mkdir()
+        kept = {"id": NOTE, "learner": "learner-1", "text": "Asked about the lock date. Will push again.", "at": f"{DAY}T09:00:00+00:00"}
+        notes.write_text(json.dumps({"notes": [kept]}), encoding="utf-8")
+        self.settings = replace(self.settings, trainer_dir=notes.parent)
+        self.pair = alike_pair(box, self.settings)
         self.syncs = Syncs()
         self.clock = Clock()
         self.host = Host()
@@ -244,6 +307,7 @@ class LittleSite:
         module.path.mkdir()
         rows = [_row(module, 1, "acme/one", _repo(box), "pass"), _row(module, 2, "acme/two", "9b1c0de", "fail")]
         site_data.write_module(module, rows, module.path, scoring.rules())
+        checker_repo(box, json.loads((module.path / "site.json").read_text(encoding="utf-8")))
         self.modules = [module]
         self.entries = [row.entry for row in rows]
 
@@ -253,10 +317,12 @@ class LittleSite:
     def _sources(self, settings: Settings, refresh: Refresh, *, read: bool, alone: bool) -> Sources:
         activity, store = Activity(settings, RepoReader.from_files()), open_store(settings)
         news = HostNews(settings, GITHUB, self.host, store, OWN)
-        source = Source(settings, activity, None if alone else news)
+        past = Past(settings, OWN)
+        source = Source(settings, activity, None if alone else news, past=past)
         source.warm()
         if read:
             activity.read_kept()
+            past.read_kept()
             news.refresh()
         texts = Texts(settings)
         runs = HostRuns(settings, GITHUB, self.host, store, news.repo_of, news.own_runs)
@@ -267,11 +333,13 @@ class LittleSite:
             index=Index(store, source, texts, settings),
             repos=activity,
             runs=runs,
+            past=past,
             refresh=refresh,
+            trainer=TrainerSources(Notes(settings.trainer_dir, source.learners), Alerts(settings, texts, source, [Chat("https://chat.example/hook")]), self.pair),
         )
 
     def app(self, state: str) -> FastAPI:
-        """`state` says what is not as usual, in words apart: busy, often, off, down, spare, signed, waiting, alone, faulty, broke, mute."""
+        """`state` says what is not as usual, in words apart: busy, often, off, down, spare, signed, waiting, alone, faulty, broke, mute, key, served."""
         said = set(state.split())
         self.syncs.running = "busy" in said
         self.faulty = "faulty" in said
@@ -283,12 +351,14 @@ class LittleSite:
 
     def _built(self, said: set[str]) -> FastAPI:
         settings = replace(self.settings, sync="off" not in said, code_host_token="a-token" if "signed" in said else "")
+        settings = replace(settings, trainer_key=KEY if "key" in said else "", allowed_hosts=("checker.example.com",) if "served" in said else ())
         sources = self._sources(settings, Asked("often" not in said), read="waiting" not in said, alone="alone" in said)
         if "broke" in said:
             sources = replace(sources, pages=mock.Mock(answer=mock.Mock(side_effect=RuntimeError("a part of the server broke"))))
         if "mute" in said:
             silent = mock.Mock(side_effect=NoAnswer("git"))
             sources = replace(sources, repos=mock.Mock(look=silent, picture=silent))
+            sources = replace(sources, trainer=replace(sources.trainer, alike=mock.Mock(beside=silent)) if sources.trainer else None)
         return create_app(settings, sources, [_probe(part, said) for part in SitePart])
 
     def turn(self, state: str) -> None:
@@ -337,6 +407,8 @@ def little_site() -> Iterator[LittleSite]:
             ("app.api_upkeep.SYNC", site.syncs),
             ("app.modules.host.runs.time", site.clock),
             ("app.modules.activity.service.datetime", Then),
+            ("app.modules.trainer.notes.datetime", Then),
+            ("app.modules.trainer.notes.secrets.token_hex", lambda _: "8c1f4a90e2b7d356"),
             ("app.modules.reports.service.datetime", Then),
             ("app.modules.host.service.datetime", Then),
             ("app.modules.site.source.look", lambda: {**look(), "repo": OWN}),

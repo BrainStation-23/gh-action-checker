@@ -138,7 +138,7 @@ function Help({ glass }: Wears) {
         }}
       >
         <Drop glass={glass} isOn={isOn} />
-        <Icon name="help" />
+        <Icon name="more" />
         <span>{translate('nav.help')}</span>
         <Icon name="chevron" className="caret" />
       </button>

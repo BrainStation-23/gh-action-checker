@@ -1,0 +1,153 @@
+/* The trainers' notes: a list of them, and the pane on a learner's page where one is written. */
+.notes {
+  display: grid;
+  gap: 1px;
+}
+.notes > li {
+  display: grid;
+  gap: 4px;
+  padding-block: 12px;
+}
+.notes > li + li {
+  border-top: 1px solid var(--line);
+}
+.notes p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.notes footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.note-about {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.note-about:hover b {
+  text-decoration: underline;
+}
+.note-away {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 28px;
+  min-height: 28px;
+  justify-content: center;
+  border-radius: 99px;
+  color: var(--ink-3);
+  font-weight: var(--weight-label);
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.note-away::after {
+  position: absolute;
+  inset: -7px;
+  content: '';
+}
+.note-away .i {
+  width: 14px;
+  height: 14px;
+}
+.note-away:is(:hover, [data-armed]) {
+  background: color-mix(in oklab, var(--red-ink) 12%, transparent);
+  color: var(--red-ink);
+}
+.note-away[data-armed] {
+  padding-inline: 11px;
+}
+
+.menu-box.note-box {
+  width: min(400px, 100vw - 2 * var(--gutter));
+  max-width: none;
+  padding: 14px;
+}
+.note-box .notes {
+  max-height: min(260px, 36dvh);
+  margin-top: 6px;
+}
+.note-box .notes > li {
+  display: grid;
+  padding: 10px 4px;
+  border-radius: 0;
+  font-size: inherit;
+}
+.note-box .notes > li:active {
+  background: none;
+}
+.note-new {
+  display: grid;
+  gap: 8px;
+}
+.note-new textarea {
+  width: 100%;
+  min-height: 84px;
+  max-height: 40dvh;
+  padding: 11px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(var(--round-box) * var(--smooth));
+  corner-shape: squircle;
+  outline: 0;
+  background: var(--key);
+  color: var(--ink);
+  font-size: var(--text-4);
+  resize: vertical;
+  field-sizing: content;
+  transition: border-color 150ms;
+}
+.note-new textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.note-new textarea:hover {
+  border-color: var(--edge-near);
+}
+.note-new textarea:focus {
+  border-color: var(--edge-on);
+}
+.note-new footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.note-new small,
+.note-who {
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.note-trouble {
+  display: flex;
+  gap: 8px;
+  color: var(--red-ink);
+  font-size: var(--text-3);
+}
+.note-trouble .i {
+  flex: none;
+  margin-top: 3px;
+}
+.note-who {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.note-who .i {
+  flex: none;
+  margin-top: 2px;
+}
+@media (max-width: 620px) {
+  .note-new textarea {
+    font-size: var(--text-field);
+  }
+}

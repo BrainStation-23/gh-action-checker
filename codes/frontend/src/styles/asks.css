@@ -1,0 +1,59 @@
+/* What asks for one thing before it opens: whose page it is (modules/me), and the trainer's key (modules/trainer). */
+.asks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 680px);
+  margin: clamp(12px, 8vh, 80px) auto 0;
+  padding: 44px clamp(18px, 6vw, 56px) 48px;
+  text-align: center;
+}
+.asks .page-sign {
+  margin-bottom: 8px;
+}
+.asks > p {
+  max-width: 46ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.asks form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+.asks .field {
+  flex: 1;
+  min-width: 0;
+}
+.asks :is(.field, .btn) {
+  min-height: 46px;
+}
+.asks .field input {
+  font-size: var(--text-field);
+}
+.asks .field:has([aria-invalid='true']) {
+  border-color: color-mix(in oklab, var(--red) 55%, transparent);
+}
+.asks > .asks-why {
+  display: flex;
+  gap: 9px;
+  max-width: 100%;
+  margin-top: 6px;
+  text-align: left;
+}
+.asks-why .i {
+  flex: none;
+  margin-top: 3px;
+  color: var(--red-ink);
+}
+.asks-why b {
+  color: var(--ink);
+  font-weight: var(--weight-title);
+}
+@media (max-width: 620px) {
+  .asks form {
+    flex-direction: column;
+  }
+}

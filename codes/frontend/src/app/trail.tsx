@@ -161,7 +161,7 @@ function docSteps({ translate, has, site }: Words, { query }: Route, key: string
 }
 
 function helpSteps(words: Words, { path }: Route, wayTo: WayTo): Step[] {
-  const help = { key: 'help', label: words.translate('nav.help'), icon: 'help' }
+  const help = { key: 'help', label: words.translate('nav.help'), icon: 'more' }
   const places = helpOf(words.site)
   const beside = places.map(placeOption(words, wayTo))
   const index = places.findIndex(place => isHere(place.href, path))

@@ -51,12 +51,14 @@ def _ended(name: str, ending: str | None) -> str:
     return name + ENDINGS[ending][bool(VOWEL.search(name))] if joins else f"{name}-{ending}"
 
 
-PLAIN_ICONS: Final[Json] = {"items": {}, "categories": {}, "kinds": {}, "languages": {}, "events": {}, "parts": []}
+PLAIN_ICONS: Final[Json] = {"items": {}, "categories": {}, "kinds": {}, "languages": {}, "events": {}, "bands": {}, "modules": {}, "projects": [], "parts": []}
 PLAIN_LOOK: Final[Json] = {
     "icons": PLAIN_ICONS,
     "name": {},
     "repo": "",
     "instructions": [],
+    "hues": [],
+    "report": {"folds": [], "beside": []},
     "spread": [0],
     "flow": {"stages": [], "optional": [], "after": {}, "icons": {}, "checks": {}},
     "facts": {},

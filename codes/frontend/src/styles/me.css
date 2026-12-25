@@ -1,0 +1,157 @@
+/* My page (modules/me): the marks beside what is ticked as fixed. */
+.digest.me {
+  padding-top: var(--between);
+}
+
+/* what the marks are now, and what they could be */
+.me-gain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 24px;
+  margin-bottom: 22px;
+  padding: 16px 20px;
+  border-radius: calc(var(--round-well) * var(--smooth));
+  corner-shape: squircle;
+  background: var(--well);
+}
+.me-gain p {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.me-gain .figure {
+  font-size: var(--text-7);
+  font-weight: var(--weight-figure);
+  letter-spacing: var(--track-figure);
+}
+.me-gain .me-hint {
+  grid-row: 3;
+  color: var(--ink-2);
+  font-size: var(--text-3);
+}
+.me-gain .btn {
+  grid-area: 1 / 2 / span 3;
+}
+.me-track {
+  position: relative;
+  grid-area: 2 / 1;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--sunk);
+  overflow: hidden;
+}
+.me-track i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transform-origin: left;
+  transition: scale 320ms var(--spring);
+}
+.me-track .now {
+  background: var(--green);
+}
+.me-track .next {
+  background: color-mix(in oklab, var(--green) 45%, transparent);
+}
+.me .fixes h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.me-tick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 11px 0 5px;
+  border: 1px solid var(--line-2);
+  border-radius: 99px;
+  background: var(--key);
+  color: var(--ink-2);
+  font-size: var(--text-2);
+  font-weight: var(--weight-label);
+  letter-spacing: 0;
+  transition:
+    background-color 130ms,
+    border-color 130ms,
+    color 130ms,
+    scale 100ms ease-out;
+}
+/* room for a finger around it */
+.me-tick::after {
+  position: absolute;
+  inset: -9px -4px;
+  content: '';
+}
+.me-tick .i {
+  width: 16px;
+  height: 16px;
+  padding: 1px;
+  border-radius: 50%;
+  background: var(--sunk);
+  color: transparent;
+  transition:
+    background-color 130ms,
+    color 130ms;
+}
+.me-tick:hover {
+  border-color: var(--edge-near);
+}
+.me-tick:active {
+  scale: 0.96;
+}
+.me-tick[aria-checked='true'] {
+  border-color: color-mix(in oklab, var(--green) 55%, transparent);
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
+.me-tick[aria-checked='true'] .i {
+  background: color-mix(in oklab, var(--green) 30%, transparent);
+  color: var(--green-ink);
+}
+.me-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 6px;
+}
+.me-foot p {
+  display: flex;
+  flex: 1 1 320px;
+  align-items: center;
+  gap: 9px;
+  color: var(--ink-2);
+  font-size: var(--text-3);
+}
+.me-foot p .i {
+  flex: none;
+}
+@media (max-width: 620px) {
+  .me-gain {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+  }
+  .me-gain .btn {
+    grid-area: auto;
+    justify-self: start;
+    margin-left: -12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .me-track i {
+    transition: none;
+  }
+}
+@media print {
+  .me-foot,
+  .me-gain {
+    display: none;
+  }
+}

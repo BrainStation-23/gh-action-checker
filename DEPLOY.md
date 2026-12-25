@@ -21,7 +21,7 @@ flowchart LR
 | Linux with Docker Engine, the Compose plugin, `git` and `make` | any current release |
 | Memory | 192 MB for the site, 96 MB more with Redis; never swap |
 | CPU | half a core at most, a quarter more with Redis |
-| Disk | 180 MB for the image and about 2 MB for each learner's history; building needs 2 GB for a while |
+| Disk | 180 MB for the image and about 2 MB for each learner's history, and 25 MB for this repo's own; building needs 2 GB for a while |
 | Way out | HTTPS to the code host; for the build also to Docker Hub, npm, PyPI and Alpine |
 | Way in | 80 and 443, for the proxy. Never 8770 |
 
@@ -96,8 +96,8 @@ Over HTTPS a browser offers to install the site as an app, with its own window a
 ## Settings
 
 All of them live in `docker/.env`. [docker/.env.example](docker/.env.example) lists each one with its default, what it does and
-when to change it. After a change: `make up`. The app's API page lists what is in force; of the token and the Redis address it
-says only that they are there.
+when to change it. After a change: `make up`. The app's API page lists what is in force; of the secrets and the
+Redis address it says only that they are there.
 
 These are the ones a server most often needs:
 
@@ -105,6 +105,8 @@ These are the ones a server most often needs:
 |---|---|
 | `ALLOWED_HOSTS` | always behind a proxy: the names people open the site by, with commas |
 | `CODE_HOST_TOKEN` | job logs are wanted, or GitHub's 60 questions an hour are too few; with a token it is 5,000. **Secret**; public read access is enough |
+| `TRAINER_KEY` | trainers want similar code and notes there: without a key that part is closed on a server. **Secret**; `openssl rand -hex 16` makes one |
+| `ALERT_URL`, or `SMTP_URL` and `ALERT_MAIL` | a chat or a mailbox should hear of ended checks, fallen marks and near deadlines. **Secret**; `make alert` tries it |
 | `AUTO_SYNC` | the server should read the repos by the clock, and not only when a reader asks: `on` |
 | `API_DOCS` | readers do not need the API page: `off` |
 | `TZ` | the log should not be in UTC |
@@ -217,8 +219,19 @@ Docker starts the container again after a crash or a reboot, not when it is only
 
 ## Backup
 
-Only `docker/.env`. Marks, briefs and settings are in git, and the volume holds copies that the app makes again. The files of
-the `file` log channel are in the volume too: copy them first if you need them. To start with empty volumes:
+`docker/.env`, and the notes of the trainers if they write any. Marks, briefs and settings are in git, and the rest of the
+volume is copies that the app makes again. A copy of the notes, and back:
+
+```bash
+cd docker && docker compose exec -T site cat /data/activity/trainer/notes.json > notes.json
+```
+
+```bash
+cd docker && docker compose exec -T site sh -c 'umask 077 && mkdir -p /data/activity/trainer && cat > /data/activity/trainer/notes.json' < notes.json
+```
+
+Keep that file out of git: it is about people. The next command empties the volumes. **It deletes the notes for good**, and the
+files of the `file` log channel: copy them first.
 
 ```bash
 cd docker && docker compose down --volumes && docker compose up -d

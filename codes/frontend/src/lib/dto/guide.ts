@@ -49,10 +49,21 @@ export interface Layers {
   setting: string
   says: Record<SettingLayer, string>
 }
+/** Some jobs that may do the same. */
+export interface Room {
+  key: string
+  jobs: string[]
+  /** what is on its door; crossed out when it is `shut` */
+  sign: string
+  shut: boolean
+}
 export interface How {
   stops: Record<string, Stop>
   scoring: Rules
   layers: Layers
+  rooms: Room[]
+  /** what else keeps a run safe, each with its sign */
+  safe: [key: string, icon: string][]
 }
 
 export interface Line {

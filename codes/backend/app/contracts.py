@@ -46,6 +46,8 @@ class RepoRef:
     until: str = ""
     """The lock date as a time with its zone: later commits are not counted. Empty: there is none."""
     share: Share = Share()
+    module: str = ""
+    """Whose work it is compared with: the others of its module."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +149,61 @@ class RepoSource(Protocol):
         ...
 
 
+class PastSource(Protocol):
+    """Gives why marks changed: each check compared with the one before."""
+
+    @property
+    def revision(self) -> int:
+        """A number that grows whenever the answer changes."""
+        ...
+
+    def follow(self, modules: Sequence[Json]) -> None:
+        """Sets the results the site shows now."""
+        ...
+
+    def report(self) -> Json:
+        """The newest checks of every module that moved anyone's marks."""
+        ...
+
+    def one(self, learner: str, lang: Lang) -> Answer | None:
+        """Every change of one learner's marks, or None when nobody has that id."""
+        ...
+
+
+class AlikeSource(Protocol):
+    """Gives which repos of a module hold the same lines."""
+
+    def alike(self) -> Json:
+        """The pairs of every module, and which repos could not be compared."""
+        ...
+
+    def beside(self, one: str, other: str) -> Answer | None:
+        """The same lines of two repos side by side, or None when one of them is not there."""
+        ...
+
+
+class NoteSource(Protocol):
+    """Keeps what trainers write about a learner."""
+
+    def every(self) -> list[Json]:
+        """All of them, the newest first."""
+        ...
+
+    def add(self, learner: str, text: str) -> Json | None:
+        """The new note, or None when nobody has that id. Raises BadQuestion when there are too many."""
+        ...
+
+    def remove(self, note: str) -> bool:
+        """False when there is no such note."""
+        ...
+
+
+class AlertSource(Protocol):
+    """Tells what alerts are sent and how the last one went."""
+
+    def state(self) -> Json: ...
+
+
 class RunSource(Protocol):
     """Gives the runs of a repo while they go on: the newest, one with its jobs, and what a job printed."""
 
@@ -168,6 +225,18 @@ class ModuleSource(Protocol):
 
     def current(self, lang: Lang) -> tuple[str, list[Json]]:
         """A mark that changes with the data, and every module in one language."""
+        ...
+
+
+class CheckSource(ModuleSource, Protocol):
+    """Gives what an alert is about: the results and the deadlines."""
+
+    def deadlines(self) -> dict[str, str]:
+        """Until when a module's work counts, by its key."""
+        ...
+
+    def learners(self) -> frozenset[str]:
+        """The id of everyone who handed in."""
         ...
 
 

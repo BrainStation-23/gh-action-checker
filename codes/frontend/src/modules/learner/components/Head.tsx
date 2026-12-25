@@ -1,5 +1,5 @@
 // Who this is and how far the repo has come: the total as a ring, and every mark drawn part by part.
-import { ViewTransition } from 'react'
+import { Suspense, ViewTransition } from 'react'
 import { Avatar } from '@/components/ui/avatar'
 import { Band } from '@/components/ui/band'
 import { Button } from '@/components/ui/button'
@@ -7,6 +7,7 @@ import { Icon } from '@/components/ui/icon'
 import { LockChip } from '@/components/ui/lock'
 import { Rolling } from '@/components/ui/rolling'
 import type { Item, Learner, Module } from '@/lib/dto'
+import { late } from '@/lib/late'
 import { measured } from '@/lib/measured'
 import { bandTone, isLost, itemIcon, nameParts, partId, partsOf, passRule, projected, toneOfBand, type Worth } from '@/lib/results'
 import { Link, withQuery } from '@/lib/router'
@@ -16,6 +17,9 @@ import { Hint, type TabProps } from '@/modules/learner/components/kit'
 import { InModules } from '@/modules/learner/components/InModules'
 import { Marked } from '@/modules/learner/components/Marked'
 import { digestLink } from '@/modules/reports/lib/digest'
+
+/** Only a trainer needs its code. */
+const Notes = late(() => import('@/modules/trainer/components/LearnerNotes'))
 
 interface HeadProps {
   module: Module
@@ -130,7 +134,14 @@ export function Head({ module, learner, fixed, item, branch, href, onClear }: He
             {translate('dig.student')}
           </Link>
         </p>
-        <InModules learner={learner} />
+        <div className="learner-more">
+          <InModules learner={learner} />
+          {site.trainer !== 'off' && (
+            <Suspense>
+              <Notes.Part learner={learner.id} />
+            </Suspense>
+          )}
+        </div>
       </div>
       <div className={`total ${tone}`} {...measured({ v: next.percent / 100 })}>
         <p className="ring-face" aria-live="polite">

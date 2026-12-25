@@ -17,9 +17,9 @@ from app.enums import Status
 from app.modules.reports.columns import Facts
 from app.modules.reports.digests.model import Mark
 from app.modules.reports.sets.ai import MISSED
+from app.support.answers import look
 from app.support.say import Say
 
-HUES: Final = ("chart-2", "chart-4", "chart-6", "chart-5", "chart-3", "chart-1")
 REST: Final = "chart-rest"
 MOST_DAYS: Final = 42
 """A longer time is counted by the week, or by some weeks, so a column stays wide enough to see."""
@@ -35,8 +35,13 @@ def name_of(learner: Json) -> str:
     return CODE.sub("", str(learner["name"])) or str(learner["name"])
 
 
+def hues() -> list[str]:
+    """The colours of things that stand in a row, as the pages give them to projects."""
+    return look()["hues"] or [REST]
+
+
 def hue_at(place: int) -> str:
-    return HUES[place] if place < len(HUES) else REST
+    return dict(enumerate(hues())).get(place, REST)
 
 
 @dataclass(frozen=True, slots=True)

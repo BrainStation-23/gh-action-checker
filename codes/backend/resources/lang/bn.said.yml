@@ -151,6 +151,7 @@ lines:
   '{n} part(s) present, with code, named in the design': '{n}টি অংশ আছে, সঙ্গে কোড, ডিজাইনে নামও আছে'
   '{n} architecture and run checks passed': 'আর্কিটেকচার আর চালু হওয়ার {n}টি যাচাই পাস'
   'found: {list}': 'আছে: {list}'
+  '{n} found: {names}': '{n}টি পাওয়া গেছে: {names}'
   'missing: {list}': 'নেই: {list}'
   docker compose up stopped at the time limit: docker compose up সময় শেষে থেমে গেছে
   'docker compose up (exit {n})': 'docker compose up চলেনি (কোড {n})'
@@ -209,6 +210,7 @@ lines:
   '0 error(s)': কোনো ভুল নেই
   '{n} error(s)': '{n}টি ভুল'
   'MegaLinter timed out after {n} minutes': 'মেগালিন্টার {n} মিনিট পর থেমে গেছে'
+  'the others were not done after {n} minutes': 'বাকিগুলো {n} মিনিটেও শেষ হয়নি'
   'MegaLinter (flavor {kind}) found no errors': 'মেগালিন্টার ({kind}) কোনো ভুল পায়নি'
   'MegaLinter (flavor {kind}) found errors': 'মেগালিন্টার ({kind}) ভুল পেয়েছে'
 

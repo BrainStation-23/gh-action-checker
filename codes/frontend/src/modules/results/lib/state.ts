@@ -2,7 +2,8 @@
 // place, not by title: titles change with the language.
 import { numberIn } from '@/lib/numbers'
 import { go, queryNow, useRoute, withQuery } from '@/lib/router'
-import { BAND_ICON, bandsOf, itemIcon, levelsOf, lostOf, markOf, projectName, statusWord, toneOf } from '@/lib/results'
+import { bandsOf, itemIcon, levelsOf, lostOf, markOf, projectName, statusWord, toneOf } from '@/lib/results'
+import { bandIcon } from '@/lib/signs'
 import { builtKeys, techLook } from '@/lib/tech'
 import { hasAll } from '@/lib/has-all'
 import type { Bounds, Step } from '@/lib/range'
@@ -120,7 +121,7 @@ function choicesOf(module: Module, facet: Facet, words: Words): Option[] {
       return bandsOf(module).map((band, index) => ({
         value: String(index),
         label: band.title,
-        icon: BAND_ICON[band.tone ?? 'grey'],
+        icon: bandIcon(band.tone),
         tone: toneOf(band.tone),
       }))
     case 'needs':

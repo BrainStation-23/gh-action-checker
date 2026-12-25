@@ -155,6 +155,11 @@ class GitCopy:
         """When a commit was put there, by the clock the lock date is held against. Empty: the copy has no such commit."""
         return self.run("show", "--no-patch", "--format=%cI", commit).strip() if self.has(commit) else ""
 
+    def added(self, commit: str, path: str) -> str:
+        """When a file came into the repo under this name, as its commit says. Empty when git does not tell."""
+        whole = f"{self.share.folder}/{path}" if self.share.folder else path
+        return self.answer("log", "-1", "--format=%cI", "--diff-filter=A", commit, "--", f":(literal){whole}").strip()
+
     def tags(self, until: str = "") -> int:
         made = self.run("for-each-ref", "--format=%(creatordate:unix)", "refs/tags").splitlines()
         if not until:
@@ -204,6 +209,24 @@ class GitCopy:
     def text(self, commit: str, path: str, most: int = 65_536) -> str:
         return self.first(most, "cat-file", "blob", self._file(commit, path))
 
+    def texts(self, commit: str, paths: Sequence[str]) -> list[tuple[str, str]]:
+        """Many files of a commit at once, each with its text. The caller sees to their size."""
+        ids = self.blobs(commit)
+        wanted = [path for path in paths if path in ids]
+        if not wanted:
+            return []
+        said = self._call("cat-file", "--batch", told="".join(f"{ids[path]}\n" for path in wanted).encode()).stdout
+        found, spot = [], 0
+        for path in wanted:
+            head = said.find(b"\n", spot)
+            size = said[spot:head].rpartition(b" ")[2]
+            if head < 0 or not size.isdigit():
+                raise GitError("a file was not given")
+            ends = head + 1 + int(size)
+            found.append((path, said[head + 1 : ends].decode(errors="replace")))
+            spot = ends + 1
+        return found
+
     def size(self, commit: str, path: str) -> int | None:
         """How large a file is in bytes, or None when the commit has no such file. A folder is none."""
         if self._call("cat-file", "-t", self._file(commit, path)).stdout.strip() != b"blob":
@@ -229,9 +252,9 @@ class GitCopy:
             raise GitError(done.stderr.decode(errors="replace").strip()[-200:])
         return done.stdout.decode(errors="replace")
 
-    def _call(self, *words: str) -> subprocess.CompletedProcess[bytes]:
+    def _call(self, *words: str, told: bytes = b"") -> subprocess.CompletedProcess[bytes]:
         try:
-            return subprocess.run(self._command(words), capture_output=True, timeout=self._seconds, env=_environment(), check=False)
+            return subprocess.run(self._command(words), input=told, capture_output=True, timeout=self._seconds, env=_environment(), check=False)
         except (OSError, subprocess.TimeoutExpired) as error:
             raise GitError(type(error).__name__) from error
 

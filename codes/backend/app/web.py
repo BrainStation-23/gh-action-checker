@@ -13,8 +13,8 @@ from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.api import Sources, add_api
-from app.api_upkeep import LOOPBACK
 from app.contracts import BadQuestion, NoAnswer
+from app.doors import LOOPBACK
 from app.enums import Lang
 from app.settings import DIST, Settings
 from app.support.answers import Texts

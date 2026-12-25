@@ -5,13 +5,15 @@ import { announcer } from '@/lib/store'
 import { use, useSyncExternalStore } from 'react'
 import { FALLBACK, pageLang } from '@/lib/lang'
 import { suspect } from '@/lib/outage'
-import type { Answers, ApiList, Digest, Doc, Grown, Lang, RepoAnswers, ReportPage, Site } from '@/lib/dto'
+import type { Answers, ApiList, Beside, Digest, Doc, Grown, Lang, RepoAnswers, ReportPage, Shifts, Site, TrainerAnswers } from '@/lib/dto'
 import type { DigestName, ReportName } from '@/lib/enums.generated'
 import { tellQuestion } from '@/lib/faults'
 import { keepFew } from '@/lib/few'
 import { became, held } from '@/lib/held'
 import { insist, setRules, tell } from '@/lib/http'
 import { learn } from '@/lib/secrets'
+import { learnSigns } from '@/lib/signs'
+import { TRAINER_PART } from '@/lib/trainer-key'
 import { kindOf, NO_QUESTION, onNextPage, Trouble } from '@/lib/trouble'
 import { startHiding } from '@/lib/veil'
 
@@ -35,12 +37,18 @@ let version = ''
 const marks = new WeakMap<object, string>()
 const markOf = (data: unknown) => (typeof data === 'object' && data !== null ? marks.get(data) : undefined)
 
+/** What the rest of the pages has to know before anything is drawn. */
+function learnSite(site: Site): void {
+  startHiding(site.hidden)
+  learnSigns(site)
+}
+
 type Again = () => Promise<void>
 /** Reads an address once. What goes wrong is a `Trouble`; `again` is what its card does when it is told to. */
 export async function once<Data>(url: string, again: Again = () => refresh([url])): Promise<Data> {
   const { data, mark } = await tell(url, again)
   learn(data)
-  if (url.startsWith('/api/site?')) startHiding((data as Site).hidden)
+  if (url.startsWith('/api/site?')) learnSite(data as Site)
   if (mark) marks.set(data, mark)
   return data as Data
 }
@@ -104,6 +112,10 @@ export const askGrown = (learner: string, branch = ''): Promise<Grown | null> =>
     return grown ?? (branch ? askGrown(learner) : null)
   })
 
+/** Every change of one learner's marks, or null when nobody has that id. */
+export const askShifts = (learner: string, lang: Lang): Promise<Shifts | null> =>
+  keepRecent<Shifts | null>(`/api/past/${encodeURIComponent(learner)}?lang=${lang}`, url => read<Shifts>(url).catch(absent))
+
 /** A field the server could not make is a trouble of the card that reads it, and of no other. */
 function withLacking(work: RepoAnswers['work'], url: string): RepoAnswers['work'] {
   const again = () => refresh([url])
@@ -127,6 +139,18 @@ export function askDigest(name: DigestName, subject: string, lang: Lang): Promis
   return keepRecent<Digest | null>(`/api/digests/${name}?of=${encodeURIComponent(subject)}&lang=${lang}`, url =>
     read<Digest>(url).catch(absent),
   )
+}
+
+/** What only a trainer reads; lib/http.ts sends the key with it. */
+export const askTrainer = <Name extends keyof TrainerAnswers>(name: Name): Promise<TrainerAnswers[Name]> => keep(TRAINER_PART + name)
+/** The same lines of two repos side by side, or null when one of them is gone. */
+export const askBeside = (one: string, other: string): Promise<Beside | null> =>
+  keepRecent<Beside | null>(`${TRAINER_PART}alike/${encodeURIComponent(one)}/${encodeURIComponent(other)}`, url =>
+    read<Beside>(url).catch(absent),
+  )
+/** Nothing of the trainer's part stays behind once it is locked. */
+export function forgetTrainer(): void {
+  for (const url of [...kept.keys()]) if (url.startsWith(TRAINER_PART)) kept.delete(url)
 }
 
 /** One page of a report, or null when its filters make no sense. */

@@ -2,6 +2,7 @@ import type { Activity } from '@/lib/dto/activity'
 import type { Growth } from '@/lib/dto/growth'
 import type { Guide, How } from '@/lib/dto/guide'
 import type { News } from '@/lib/dto/host'
+import type { Past } from '@/lib/dto/past'
 import type { Results, TechAnswer } from '@/lib/dto/results'
 import type { Site } from '@/lib/dto/site'
 import type { PageName, SearchGroup } from '@/lib/enums.generated'
@@ -34,5 +35,6 @@ export interface Answers extends Record<PageName, unknown> {
   host: News
   tech: TechAnswer
   growth: Growth
+  past: Past
   search: { lines: IndexLine[] }
 }

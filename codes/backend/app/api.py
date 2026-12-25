@@ -11,8 +11,9 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from app.api_docs import add_docs
 from app.api_documents import add_documents
 from app.api_repos import add_repos, add_runs
+from app.api_trainer import TrainerSources, add_trainer
 from app.api_upkeep import add_upkeep
-from app.contracts import BadQuestion, DocumentSource, IndexSource, PageSource, Refresh, ReportSource, RepoSource, RunSource
+from app.contracts import BadQuestion, DocumentSource, IndexSource, PageSource, PastSource, Refresh, ReportSource, RepoSource, RunSource
 from app.enums import ApiPart, DigestName, ExportFormat, Lang, PageName, ReportName
 from app.routes import Routes, reply, saved_as
 from app.settings import Settings
@@ -35,6 +36,8 @@ class Sources:
     repos: RepoSource | None = None
     runs: RunSource | None = None
     refresh: Refresh | None = None
+    past: PastSource | None = None
+    trainer: TrainerSources | None = None
 
 
 def _add_reports(routes: Routes, reports: ReportSource, shown: Shown) -> None:
@@ -85,6 +88,12 @@ def _add_pages(routes: Routes, source: PageSource) -> None:
         return reply(request, source.answer(name, lang))
 
 
+def _add_past(routes: Routes, past: PastSource) -> None:
+    @routes.get("/api/past/{learner}", "past_one", ApiPart.PAGES, 304, 404)
+    def one(request: Request, learner: str, lang: Lang = Lang.EN) -> Response:
+        return reply(request, past.one(learner, lang))
+
+
 def _add_search(routes: Routes, index: IndexSource) -> None:
     @routes.get("/api/search", "search", ApiPart.PAGES, 304)
     def search(request: Request, lang: Lang = Lang.EN) -> Response:
@@ -105,6 +114,10 @@ def add_api(app: FastAPI, settings: Settings, sources: Sources, probes: Sequence
         add_repos(routes, sources.repos)
     if sources.runs:
         add_runs(routes, sources.runs)
+    if sources.past:
+        _add_past(routes, sources.past)
+    if sources.trainer:
+        add_trainer(routes, settings, sources.trainer)
     if settings.api_docs:
         add_docs(app, routes, settings, texts)
     _add_pages(routes, sources.pages)

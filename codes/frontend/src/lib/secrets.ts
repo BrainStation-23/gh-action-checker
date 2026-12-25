@@ -81,6 +81,10 @@ export function learnSpoken(texts: Iterable<string>): void {
   for (const text of texts) spoken.add(plain(text))
 }
 
+/** Fewer words of the site, such as "last week", may stand for a date all the same. */
+const SENTENCE = 5
+export const isSentence = (text: string): boolean => plain(text).split(/\s+/).length >= SENTENCE && spoken.has(plain(text))
+
 const isPerson = (word: string) => people.has(word) || (JOINT.test(word) && word.split(JOINT).some(part => people.has(part)))
 /** What a text tells: a commit's title can hold a name too. */
 export function toldBy(text: string): Veil[] {

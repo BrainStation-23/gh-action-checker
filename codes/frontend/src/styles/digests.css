@@ -107,7 +107,8 @@
 .lead-who > div {
   min-width: 0;
 }
-.lead-who .page-sign {
+.lead-who .page-sign,
+.choice-says .hue {
   width: 46px;
   height: 46px;
   border-radius: 15px;
@@ -356,7 +357,8 @@ a.stands:focus-visible {
   border-radius: var(--round-well);
   background: linear-gradient(100deg, color-mix(in oklab, var(--b) 15%, transparent), color-mix(in oklab, var(--b) 5%, transparent));
 }
-.next-steps .hue {
+.next-steps .hue,
+.digest-tiles .hue {
   width: 38px;
   height: 38px;
   font-size: var(--text-4);
@@ -790,11 +792,6 @@ a.stands:focus-visible {
   border-radius: var(--round-well);
   background: linear-gradient(120deg, color-mix(in oklab, var(--b) 15%, transparent), color-mix(in oklab, var(--b) 5%, transparent));
 }
-.digest-tiles .hue {
-  width: 38px;
-  height: 38px;
-  font-size: var(--text-4);
-}
 .digest-tiles p {
   display: grid;
   line-height: var(--lead-title);
@@ -835,12 +832,6 @@ a.stands:focus-visible {
 }
 .choice-says {
   align-self: center;
-}
-.choice-says .hue {
-  width: 46px;
-  height: 46px;
-  border-radius: 15px;
-  font-size: var(--text-5);
 }
 .choice-says h2 {
   margin-top: 16px;

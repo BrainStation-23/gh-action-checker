@@ -7,6 +7,7 @@ export const PART_ICON: Readonly<Record<ApiPart, string>> = {
   repos: 'fork',
   runs: 'play',
   reports: 'report',
+  trainer: 'key',
   upkeep: 'server',
 }
 export const CASE_ICON: Readonly<Record<ApiCase, string>> = {
@@ -26,6 +27,7 @@ export const CASE_ICON: Readonly<Record<ApiCase, string>> = {
   gone: 'ignore',
   off: 'pause',
   wrong_host: 'badge',
+  locked: 'key',
   hidden: 'eye-off',
   stranger: 'shield',
   unknown: 'question',

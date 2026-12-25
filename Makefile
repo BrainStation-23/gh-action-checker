@@ -9,7 +9,7 @@ PORT ?= 8771
 PYTHON := uv run -q --no-project --with-requirements codes/backend/requirements.txt
 CODE := MYPYPATH=codes/backend:scripts PYTHONPATH=codes/backend:scripts PYTHONDONTWRITEBYTECODE=1
 
-.PHONY: help env up down logs dev dev-down web api index enums enums-check api-examples types lint test secrets
+.PHONY: help env up down logs dev dev-down web api alert index enums enums-check api-examples types lint test secrets
 
 help: ## Show the commands
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{ printf "%-12s %s\n", $$1, $$2 }'
@@ -38,6 +38,9 @@ web: ## Build the pages for `make api`
 api: env ## Run the site without Docker, with Sync: http://127.0.0.1:8771 (PORT=... to change)
 	set -a; [ ! -f docker/.env ] || . docker/.env; set +a; $(PYTHON) python codes/backend/main.py $(PORT)
 
+alert: env ## Send one test message by every way that is set (ALERT_URL, or SMTP_URL and ALERT_MAIL)
+	set -a; [ ! -f docker/.env ] || . docker/.env; set +a; $(CODE) $(PYTHON) python -m app.console.alert
+
 index: env ## Rebuild the search index
 	set -a; [ ! -f docker/.env ] || . docker/.env; set +a; $(CODE) $(PYTHON) python -m app.console.index
 
@@ -56,8 +59,9 @@ types: enums-check ## Strict types on both sides
 	$(CODE) $(PYTHON) python codes/backend/tests/answer_types.py
 	cd codes/frontend && npx tsc --noEmit --project ../../tools/answers
 
-test: ## Test the backend; it needs git and no network
+test: ## Test both sides; it needs git and no network
 	$(CODE) $(PYTHON) python -m unittest discover -s codes/backend/tests
+	cd codes/frontend && npm run -s test
 
 RUFF := uvx -q ruff@0.17.8 check --config tools/lint/ruff.toml --no-cache
 
