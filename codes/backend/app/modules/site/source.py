@@ -23,6 +23,7 @@ from app.contracts import ActivitySource, Answer, Json, NewsSource, PastSource, 
 from app.enums import Lang, PageName
 from app.modules.site.how import layers, rooms, stops_with_parts
 from app.modules.site.people import person_words
+from app.modules.site.places import places_of
 from app.modules.site.saved import GUIDE, Saved
 from app.modules.site.shares import head_count, shares
 from app.settings import DIST, ROOT, Settings
@@ -210,7 +211,7 @@ class Source:
         waiting = self._locks.unchecked({row["id"] for row in rows})
         parts, until = shares([*self._modules, *waiting]), self._locks.learners
         module_of = {row["id"]: module["key"] for module in self._modules for row in module["learners"]}
-        repos = [RepoRef(row["id"], row["repo"], row["commit"], until.get(row["id"], ""), parts[row["id"]], module_of[row["id"]]) for row in rows]
+        repos = [RepoRef(row["id"], row["repo"], row["commit"], until.get(row["id"], ""), parts[row["id"]], module_of[row["id"]], places_of(row)) for row in rows]
         for source in (self._history, self._news):
             if source:
                 source.follow(repos)

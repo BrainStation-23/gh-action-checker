@@ -27,6 +27,7 @@ import { useChoices, Wait, type TabProps } from '@/modules/learner/components/ki
 import { Code, History, iconOfTab, LearnerActivity, LearnerAi, LOADS, Runs, tabsOf, type Tab } from '@/modules/learner/lib/tabs'
 import { PageHead } from '@/components/ui/page-head'
 
+const Origins = late(() => import('@/modules/learner/components/Origins'))
 const Shifts = late(() => import('@/modules/past/components/Shifts'))
 
 function Nobody({ modules }: { modules: Module[] }) {
@@ -167,6 +168,11 @@ function Page({ module, learner }: { module: Module; learner: One }) {
               personLink={id => withQuery(`/learner/${id}`, new URLSearchParams(), { tab: 'marks', item })}
               codeLink={(path, line = '') => within({ tab: 'code', path, line, ref: '' })}
             />
+          )}
+          {tab === 'marks' && host.deep && (
+            <Quiet id="origins">
+              <Origins.Part key={learner.id} learner={learner} deep={host.deep} href={href} />
+            </Quiet>
           )}
           {tab === 'marks' && site.past && (
             <Safe id="why" icon="swap" title={translate('why.title')} wide>

@@ -188,6 +188,7 @@ class RepoPart(StrEnum):
     BLAME = "blame"
     SEARCH = "search"
     WORK = "work"
+    ORIGINS = "origins"
 
 
 class FileKind(StrEnum):

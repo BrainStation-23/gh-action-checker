@@ -1,6 +1,6 @@
 import type { RepoActivity } from '@/lib/dto/activity'
 import type { RepoPart } from '@/lib/enums.generated'
-import type { Blame, Branch, CodeFound, Commit, FullCommit, Graph, Latest, Tag, Tree } from '@/lib/host/types'
+import type { Blame, Branch, CodeFound, Commit, FullCommit, Graph, Latest, Origins, Tag, Tree } from '@/lib/host/types'
 
 /** What each part of a repo answers (codes/backend/app/modules/activity/browse.py). */
 export interface RepoAnswers extends Record<RepoPart, unknown> {
@@ -14,6 +14,7 @@ export interface RepoAnswers extends Record<RepoPart, unknown> {
   graph: Graph
   blame: Blame
   search: CodeFound
+  origins: Origins
   /** the counts of any branch, made when they are asked for */
   work: RepoActivity
 }

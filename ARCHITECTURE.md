@@ -210,6 +210,7 @@ One FastAPI process answers, reads in the background and serves the built React 
 | AI use | Tools, models, estimated tokens, logs, instructions followed, claims that do not match | `activity/tools.py`, `ways.py`, `logs.py`, `tokens.py`, `claims.py` |
 | Growth | What stood after every commit, what came first, six measured signs | `activity/growth.py` |
 | Why marks changed | Each saved check beside the one before it, and what is known to have changed | `activity/past.py`, `shifts.py`, `src/modules/past/` |
+| Which commit brought it | The lines a check named, by the commit that last wrote them | `site/places.py`, `activity/origins.py`, `learner/components/Origins.tsx` |
 | Code host | Runs, jobs, logs, pull requests and issues | `app/modules/host/` |
 | Trainer's part | Repos with the same code, notes about learners, alerts | `app/modules/trainer/`, `activity/alike.py`, `app/doors.py` |
 | My page | A learner's own result and what to fix first. Who it is stays in the browser, as saved filters do | `src/modules/me/`, `src/lib/kept.ts` |
@@ -285,6 +286,13 @@ mark, and alike is not the same as copied: a trainer looks at both sides and dec
 
 **Alerts** go to a chat, by mail, or both: when a check has ended, when marks fell, and when a deadline is near. They are off
 until `ALERT_URL`, or `SMTP_URL` and `ALERT_MAIL`, is set. A message names no learner. `make alert` sends one to try.
+
+### Which commit brought it
+
+A check names files and lines: CodeQL's first five places of each rule, and what Semgrep and Gitleaks found. For the version
+that was marked, `git blame` tells which commit last wrote each of these lines; changes of white space and lines moved inside
+a file are looked through. A secret keeps the commit Gitleaks named. It tells where a line comes from, not when the mistake
+was first made: a line that was rewritten belongs to the rewrite.
 
 ### Why marks changed
 

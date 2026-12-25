@@ -1,0 +1,117 @@
+/* Which commit brought it (modules/learner/components/Origins): one row for each commit, its places under it. */
+.origins > li + li {
+  border-top: 1px solid var(--line);
+}
+.origins summary {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1.4fr) minmax(60px, 1fr) 6.5em 20px;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 60px;
+  margin-inline: -12px;
+  padding: 8px 12px;
+  border-radius: calc(var(--round-row) * var(--smooth));
+  corner-shape: squircle;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 140ms;
+}
+@media (hover: hover) {
+  .origins summary:hover {
+    background: color-mix(in oklab, var(--ink) 4%, transparent);
+  }
+}
+.origins summary:active {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.origins summary > .i:first-child {
+  width: 1.15em;
+  color: var(--ink-2);
+  rotate: none;
+}
+.origins .caret {
+  color: var(--ink-3);
+  transition: rotate 200ms var(--spring);
+}
+.origins [open] > summary .caret {
+  rotate: 180deg;
+}
+.origin-says {
+  display: grid;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+.origin-says b {
+  font-weight: var(--weight-label);
+}
+.origin-says small,
+.origin-open small {
+  color: var(--ink-3);
+  font-size: var(--text-2);
+}
+.origin-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--sunk);
+}
+.origin-bar i {
+  display: block;
+  width: max(calc(var(--v) * 100%), 8px);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--red);
+}
+.origins em {
+  color: var(--red-ink);
+  font-style: normal;
+  font-weight: var(--weight-label);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.origin-open {
+  display: grid;
+  gap: 16px;
+  margin-block: 4px 16px;
+  padding: 16px 20px;
+  border-radius: calc(var(--round-well) * var(--smooth));
+  corner-shape: squircle;
+  background: var(--well);
+}
+.origin-open .btn {
+  justify-self: start;
+}
+.origin-open ul {
+  display: grid;
+  gap: 12px;
+}
+.origin-open li b {
+  font-weight: var(--weight-label);
+}
+.origin-open p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+.origin-open a:not(.btn) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  min-height: 30px;
+}
+
+@media (max-width: 720px) {
+  .origins summary {
+    grid-template-columns: 22px minmax(0, 1fr) auto 20px;
+  }
+  .origin-bar {
+    display: none;
+  }
+  .origin-open {
+    padding: 14px;
+  }
+}

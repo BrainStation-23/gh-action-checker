@@ -37,6 +37,17 @@ class Share:
 
 
 @dataclass(frozen=True, slots=True)
+class NamedPlace:
+    """A line of a repo that a check found something in."""
+
+    path: str
+    line: int
+    rule: str
+    commit: str = ""
+    """The commit the check found it in; empty: the version that was checked."""
+
+
+@dataclass(frozen=True, slots=True)
 class RepoRef:
     """A learner's repo and the commit that was checked."""
 
@@ -48,6 +59,8 @@ class RepoRef:
     share: Share = Share()
     module: str = ""
     """Whose work it is compared with: the others of its module."""
+    named: tuple[NamedPlace, ...] = ()
+    """The lines the last check named."""
 
 
 @dataclass(frozen=True, slots=True)

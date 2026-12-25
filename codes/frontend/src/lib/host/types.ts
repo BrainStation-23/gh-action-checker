@@ -67,6 +67,26 @@ export interface CodeFound {
   cut: boolean
 }
 export type Latest = Partial<Record<string, { sha: string; name: string; at: string; title: string }>>
+/** A line the check found something in. `past`: in that commit, and maybe in no file any more. */
+export interface NamedPlace {
+  path: string
+  line: number
+  rule: string
+  past: boolean
+}
+export interface Origin {
+  sha: string
+  name: string
+  at: string
+  title: string
+  places: NamedPlace[]
+}
+/** The commits that last wrote the lines the check named; `lost` of them could not be followed. */
+export interface Origins {
+  commits: Origin[]
+  named: number
+  lost: number
+}
 /** What only the server's own copy of a repo can answer. */
 export interface DeepLook {
   tags: () => Promise<Tag[]>
@@ -75,6 +95,7 @@ export interface DeepLook {
   graph: () => Promise<Graph>
   blame: (ref: string, path: string) => Promise<Blame>
   search: (ref: string, find: string) => Promise<CodeFound>
+  origins: () => Promise<Origins>
 }
 export interface Repo {
   about: string | null

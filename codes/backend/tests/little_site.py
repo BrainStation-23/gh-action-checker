@@ -273,6 +273,10 @@ def checker_repo(folder: Path, data: Json) -> None:
     repo.commit("chore: update scoreboard", {results: json.dumps(data)}, f"{DAY}T15:00:00+06:00")
 
 
+RULE: Final[Json] = {"name": "Unused variable", "rule": "py/unused-local-variable", "level": "note", "status": "partial", "count": 2, "places": ["api/main.py:1", "api/main.py:2"]}
+"""What CodeQL found in the first repo."""
+
+
 @dataclass
 class Asked:
     """The button that reads the repos again; `free` is false when it was pressed a moment ago."""
@@ -306,6 +310,7 @@ class LittleSite:
         module = Module("shop", "Shop module", DAY, True, {"project-1": "Leave requests"}, {}, box / "shop", lock=LOCK)
         module.path.mkdir()
         rows = [_row(module, 1, "acme/one", _repo(box), "pass"), _row(module, 2, "acme/two", "9b1c0de", "fail")]
+        rows[0].quality_parts["codeql-python"] = {"status": "partial", "detail": "", "items": [RULE]}
         site_data.write_module(module, rows, module.path, scoring.rules())
         checker_repo(box, json.loads((module.path / "site.json").read_text(encoding="utf-8")))
         self.modules = [module]

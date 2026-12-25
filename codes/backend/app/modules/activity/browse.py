@@ -54,7 +54,7 @@ def main_branch(heads: dict[str, str]) -> str:
     return next((name for name in MAIN if name in heads), next(iter(heads), ""))
 
 
-def _records(text: str, cells: int) -> Iterator[list[str]]:
+def records(text: str, cells: int) -> Iterator[list[str]]:
     for record in text.split(RECORD)[1:]:
         found = record.rstrip("\n").split(CELL, cells - 1)
         if len(found) == cells:
@@ -134,12 +134,12 @@ def commits(copy: GitCopy, asked: Asking) -> Json:
     where = ("--follow", "--", f":(literal){_path(asked.path)}") if asked.path else ()
     skip = (asked.page - 1) * asked.per
     found = copy.run("log", f"--format={COMMIT}", f"--max-count={asked.per}", f"--skip={skip}", _sha(copy, asked.ref), *where)
-    return {"commits": [_commit(cells) for cells in _records(found, 5)]}
+    return {"commits": [_commit(cells) for cells in records(found, 5)]}
 
 
 def commit(copy: GitCopy, asked: Asking) -> Json:
     sha = _sha(copy, asked.ref)
-    about = next(_records(copy.run("log", "-1", f"--format={COMMIT}", sha), 5))
+    about = next(records(copy.run("log", "-1", f"--format={COMMIT}", sha), 5))
     sides = [f"{sha}^1", sha] if about[1] else ["--root", sha]
     fixed = ("diff-tree", "-r", "-M", "--no-commit-id", "--no-ext-diff", "--no-textconv")
     names = copy.run(*fixed, "--name-status", "-z", *sides).split("\0")
@@ -180,7 +180,7 @@ def graph(copy: GitCopy, _: Asking) -> Json:
     found = copy.run("log", "--branches", "--tags", "--topo-order", "--decorate=short", f"--max-count={GRAPH}", f"--format={SHORT}")
     rows = [
         {"sha": sha, "parents": parents.split(), "name": name, "at": written, "title": title, "refs": [one.strip() for one in names.split(",") if one.strip()]}
-        for sha, parents, name, written, title, names in _records(found, 6)
+        for sha, parents, name, written, title, names in records(found, 6)
     ]
     return {"commits": rows, "cut": len(rows) == GRAPH}
 

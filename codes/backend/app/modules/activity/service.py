@@ -15,6 +15,7 @@ from app.enums import ModelSource, RepoPart, RepoState, Strength, ToolKind, UseK
 from app.modules.activity.browse import PARTS, picture
 from app.modules.activity.git import GitCopy, GitError
 from app.modules.activity.likeness import PRINTS, Likeness, Side, beside
+from app.modules.activity.origins import origins
 from app.modules.activity.reader import RepoReader
 from app.settings import Settings
 from app.support.answers import pack
@@ -110,7 +111,7 @@ class Activity(Follower):
         self._repos: tuple[RepoRef, ...] = ()
         self._found: dict[str, Json] = {}
         self._seen: dict[str, tuple[RepoRef, str]] = {}
-        self._looked: Kept[tuple[int, str, RepoPart, Asking], Answer] = Kept(settings.repo_cache_bytes, lambda answer: len(answer.body) + len(answer.packed))
+        self._looked: Kept[tuple[int, RepoRef, RepoPart, Asking], Answer] = Kept(settings.repo_cache_bytes, lambda answer: len(answer.body) + len(answer.packed))
         self._looking = threading.BoundedSemaphore(AT_ONCE)
         self._likeness = Likeness()
         self._laid: Kept[tuple[int, str, str], Answer] = Kept(LAID_BYTES, lambda answer: len(answer.body) + len(answer.packed))
@@ -234,23 +235,27 @@ class Activity(Follower):
         return Side(copy, copy.last(ref.commit, ref.until))
 
     def look(self, learner: str, part: RepoPart, asked: Asking) -> Answer | None:
-        copy = self._copy_of(learner)
-        if copy is None:
+        ref, copy = self._ref_of(learner), self._copy_of(learner)
+        if ref is None or copy is None:
             return None
-        key = (self._revision, learner, part, asked)
+        key = (self._revision, ref, part, asked)
         found = self._looked.get(key)
         if found is None:
             with self._turn():
-                found = pack(self._work(learner, copy, asked) if part is RepoPart.WORK else PARTS[part](copy, asked))
+                found = pack(self._part(ref, copy, part, asked))
             self._looked.put(key, found)
         return found
 
-    def _work(self, learner: str, copy: GitCopy, asked: Asking) -> Json:
+    def _part(self, ref: RepoRef, copy: GitCopy, part: RepoPart, asked: Asking) -> Json:
+        if part is RepoPart.WORK:
+            return self._work(ref, copy, asked)
+        return origins(copy, ref) if part is RepoPart.ORIGINS else PARTS[part](copy, asked)
+
+    def _work(self, ref: RepoRef, copy: GitCopy, asked: Asking) -> Json:
         """One branch counted the way the repo is: up to the lock date, and without the modules before this one. Without a name, the repo itself."""
         if not asked.ref:
             with self._lock:
-                return _shown(self._found.get(learner, {"state": RepoState.WAITING.value}))
-        ref = next(ref for ref in self._repos if ref.learner == learner)
+                return _shown(self._found.get(ref.learner, {"state": RepoState.WAITING.value}))
         if self._reader is None:
             raise NoAnswer("the rules are broken")
         if asked.ref not in copy.branches():
@@ -284,9 +289,12 @@ class Activity(Follower):
         finally:
             self._looking.release()
 
+    def _ref_of(self, learner: str) -> RepoRef | None:
+        return next((ref for ref in self._repos if ref.learner == learner), None)
+
     def _copy_of(self, learner: str) -> GitCopy | None:
         """The whole repo, to look around in."""
-        ref = next((ref for ref in self._repos if ref.learner == learner), None)
+        ref = self._ref_of(learner)
         try:
             copy = self._copy(ref, min(self._settings.git_seconds, self._settings.page_seconds)) if ref else None
             if copy:

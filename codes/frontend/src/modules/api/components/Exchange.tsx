@@ -100,6 +100,7 @@ const ABOUT_ICON: Readonly<Record<string, string>> = {
   compare: 'plusminus',
   graph: 'fork',
   blame: 'user',
+  origins: 'commit',
   search: 'search',
   postman: '/logos/postman.svg',
   'postman-here': 'home',

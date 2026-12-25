@@ -32,7 +32,7 @@ function page(get: Load, css: string, ...reads: PageName[]) {
 const PAGES: Readonly<Record<string, ReturnType<typeof page>>> = {
   '': page(() => import('@/modules/home/pages/Home'), 'home solids', 'results', 'activity', 'host'),
   results: page(() => import('@/modules/results/pages/Results'), 'results range why', 'results', 'tech'),
-  learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs calendar notes why', 'results', 'tech'),
+  learner: page(() => import('@/modules/learner/pages/Learner'), 'learner desk read activity graphs ai runs calendar notes origins why', 'results', 'tech'),
   activity: page(() => import('@/modules/activity/pages/Activity'), 'activity graphs ai', 'results', 'activity', 'host', 'tech'),
   runs: page(() => import('@/modules/runs/pages/Runs'), 'runs graphs calendar', 'results', 'host', 'tech'),
   growth: page(() => import('@/modules/growth/pages/Growth'), 'growth', 'results', 'growth', 'tech'),

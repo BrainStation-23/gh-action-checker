@@ -65,6 +65,7 @@ export function ownCopy(id: string, outer: CodeHost, limits: LearnerLimits): Cod
       graph: () => read('graph', {}, data => data),
       blame: (ref, path) => read('blame', { ref, path }, data => data),
       search: (ref, find) => read('search', { ref, q: find }, data => data),
+      origins: () => read('origins', {}, data => data),
     },
   }
 }
